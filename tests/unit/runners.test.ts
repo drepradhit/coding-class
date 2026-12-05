@@ -1,26 +1,7 @@
-import { Worker as NodeWorker } from "node:worker_threads";
+import { nodeWorker } from "@/lib/runners/node-worker";
 import { buildSrcdoc } from "@/lib/runners/html";
-import { runJs, type WorkerLike } from "@/lib/runners/js";
+import { runJs } from "@/lib/runners/js";
 import { decodeShare, encodeShare } from "@/lib/share";
-
-// Runs the real worker source in a Node worker thread with a Web Worker-shaped shim.
-function nodeWorker(source: string): WorkerLike {
-  const w = new NodeWorker(
-    `const { parentPort } = require("node:worker_threads");
-     globalThis.self = globalThis;
-     globalThis.postMessage = (m) => parentPort.postMessage(m);
-     parentPort.on("message", (data) => globalThis.onmessage && globalThis.onmessage({ data }));
-     ${source}`,
-    { eval: true },
-  );
-  const api: WorkerLike = {
-    onmessage: null,
-    postMessage: (m) => w.postMessage(m),
-    terminate: () => void w.terminate(),
-  };
-  w.on("message", (data) => api.onmessage?.({ data } as MessageEvent));
-  return api;
-}
 
 describe("runJs", () => {
   test("captures console output in order", async () => {

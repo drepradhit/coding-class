@@ -1,10 +1,6 @@
 import { AppShell } from "@/components/shell/AppShell";
-import { mockPendingExercises, mockProfile } from "@/lib/mock";
+import { allExercises } from "@/lib/exercises";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
-  return (
-    <AppShell profile={mockProfile} pendingExercises={mockPendingExercises}>
-      {children}
-    </AppShell>
-  );
+  return <AppShell exerciseIds={allExercises().map((e) => e.id)}>{children}</AppShell>;
 }

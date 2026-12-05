@@ -1,6 +1,7 @@
 import { CaretDown } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
-import { lessonUrl, type Lesson } from "@/lib/content";
+import { DoneMark } from "@/components/progress/LessonProgress";
+import { lessonId, lessonUrl, type Lesson } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 type Module = { slug: string; title: string; lessons: Lesson[] };
@@ -29,11 +30,12 @@ function ModuleList({ modules, current }: { modules: Module[]; current: string }
                         href={lessonUrl(l)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-h-10 items-center rounded-pill px-4 py-2 text-small leading-snug",
+                          "flex min-h-10 items-center justify-between gap-2 rounded-pill px-4 py-2 text-small leading-snug",
                           active ? "bg-ink font-semibold text-on-dark" : "text-secondary hover:bg-surface-muted hover:text-primary",
                         )}
                       >
                         {l.title}
+                        <DoneMark id={lessonId(l)} />
                       </Link>
                     </li>
                   );

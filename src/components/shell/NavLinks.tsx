@@ -5,21 +5,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Tooltip } from "radix-ui";
 import { Badge } from "@/components/ui/Badge";
+import { useProgress } from "@/lib/progress/store";
 import { cn } from "@/lib/utils";
 import { isActive, isRailRoute, SIDEBAR_NAV } from "./nav";
 import { NavIcon } from "./NavIcon";
 
-type NavLinksProps = { badges?: { exercises?: number } };
+type NavLinksProps = { exerciseIds: string[] };
 
-export function NavLinks({ badges = {} }: NavLinksProps) {
+export function NavLinks({ exerciseIds }: NavLinksProps) {
   const pathname = usePathname();
+  const done = useProgress((s) => s.exercises);
+  const pending = exerciseIds.filter((id) => done[id]?.status !== "passed").length;
   const rail = isRailRoute(pathname);
   return (
     <Tooltip.Provider delayDuration={200}>
       <ul className="flex flex-col gap-1">
         {SIDEBAR_NAV.map((item) => {
           const active = isActive(pathname, item.href);
-          const count = item.badgeKey ? badges[item.badgeKey] : undefined;
+          const count = item.badgeKey === "exercises" ? pending : undefined;
           return (
             <li key={item.href}>
               <Tooltip.Root>

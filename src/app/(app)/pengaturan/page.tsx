@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/shell/ComingSoon";
+import { SettingsPanel } from "@/components/progress/SettingsPanel";
 
 export const metadata: Metadata = { title: "Pengaturan" };
 
-export default function Page() {
-  return <ComingSoon title="Pengaturan" description="Pengaturan profil dan progres sedang disiapkan." />;
+export default function PengaturanPage() {
+  return (
+    <div className="flex flex-col gap-8">
+      <h1 className="text-h1">Profil & Pengaturan</h1>
+      <SettingsPanel />
+    </div>
+  );
 }

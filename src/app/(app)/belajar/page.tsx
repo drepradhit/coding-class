@@ -3,7 +3,7 @@ import { TrackCard } from "@/components/lesson/TrackCard";
 import { Pill } from "@/components/ui/Pill";
 import { Reveal } from "@/components/ui/Reveal";
 import { TechIcon } from "@/components/shell/TechIcon";
-import { allTracks, lessonUrl, trackLessons } from "@/lib/content";
+import { allTracks, lessonId, lessonUrl, trackLessons } from "@/lib/content";
 import { TRACKS } from "@/lib/tracks";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default function BelajarPage() {
                 slug={t.slug}
                 title={t.title}
                 description={t.description}
-                lessonCount={lessons.length}
+                lessonIds={lessons.map(lessonId)}
                 firstHref={lessons[0] && lessonUrl(lessons[0])}
               />
             </Reveal>

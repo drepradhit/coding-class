@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { CodeBlock } from "@/components/code/CodeBlock";
 import { TryIt } from "@/components/code/TryIt";
+import { Exercise } from "@/components/exercise/Exercise";
 import { Callout } from "./Callout";
 import { CodeTabs } from "./CodeTabs";
 import { KeyTerm } from "./KeyTerm";
@@ -22,6 +23,7 @@ export const mdxComponents = {
     </div>
   ),
   TryIt,
+  Exercise,
   Callout,
   CodeTabs,
   KeyTerm,
