@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { BottomTabBar } from "./BottomTabBar";
 import { FloatingBubbles } from "./FloatingBubbles";
 import { MobileTopBar } from "./MobileTopBar";
+import { ShellGrid } from "./ShellGrid";
 import { Sidebar, type SidebarProfile } from "./Sidebar";
 
 type AppShellProps = {
@@ -28,12 +29,12 @@ export function AppShell({
         <div className="relative mx-auto min-h-dvh max-w-[1360px] bg-surface md:min-h-0 md:rounded-shell md:shadow-shell">
           <FloatingBubbles />
           <MobileTopBar name={profile.name} />
-          <div className="grid gap-8 p-5 pb-32 md:grid-cols-[72px_minmax(0,1fr)] md:pb-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:p-8 xl:grid-cols-[240px_minmax(0,1fr)]">
+          <ShellGrid>
             <Sidebar profile={profile} pendingExercises={pendingExercises} />
             <main id="konten" className="min-w-0">
               {children}
             </main>
-          </div>
+          </ShellGrid>
         </div>
       </div>
       <BottomTabBar />

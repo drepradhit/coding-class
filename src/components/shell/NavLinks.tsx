@@ -6,13 +6,14 @@ import { usePathname } from "next/navigation";
 import { Tooltip } from "radix-ui";
 import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
-import { isActive, SIDEBAR_NAV } from "./nav";
+import { isActive, isRailRoute, SIDEBAR_NAV } from "./nav";
 import { NavIcon } from "./NavIcon";
 
 type NavLinksProps = { badges?: { exercises?: number } };
 
 export function NavLinks({ badges = {} }: NavLinksProps) {
   const pathname = usePathname();
+  const rail = isRailRoute(pathname);
   return (
     <Tooltip.Provider delayDuration={200}>
       <ul className="flex flex-col gap-1">
@@ -27,7 +28,7 @@ export function NavLinks({ badges = {} }: NavLinksProps) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex h-11 items-center gap-3 rounded-pill px-4 text-body font-medium transition-colors max-lg:justify-center max-lg:px-0",
+                      "relative flex h-11 items-center gap-3 rounded-pill px-4 text-body font-medium transition-colors rail:justify-center rail:px-0",
                       active ? "font-semibold text-on-dark" : "text-primary hover:bg-surface-muted",
                     )}
                   >
@@ -40,13 +41,13 @@ export function NavLinks({ badges = {} }: NavLinksProps) {
                     )}
                     <span className="relative flex items-center gap-3">
                       <NavIcon name={item.icon} />
-                      <span className="max-lg:sr-only">{item.label}</span>
+                      <span className="rail:sr-only">{item.label}</span>
                     </span>
                     {!!count && (
                       <Badge
                         count={count}
                         inverted={active}
-                        className="relative ml-auto max-lg:absolute max-lg:-top-1 max-lg:-right-1 max-lg:scale-90"
+                        className="relative ml-auto rail:absolute rail:-top-1 rail:-right-1 rail:scale-90"
                       />
                     )}
                   </Link>
@@ -55,7 +56,7 @@ export function NavLinks({ badges = {} }: NavLinksProps) {
                   <Tooltip.Content
                     side="right"
                     sideOffset={10}
-                    className="z-50 rounded-pill bg-ink px-3 py-1.5 text-tiny text-on-dark lg:hidden"
+                    className={cn("z-50 rounded-pill bg-ink px-3 py-1.5 text-tiny text-on-dark", !rail && "lg:hidden")}
                   >
                     {item.label}
                   </Tooltip.Content>

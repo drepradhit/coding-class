@@ -1,0 +1,16 @@
+import { expect, test } from "@playwright/test";
+
+test("open HTML track, read a lesson, move with arrow keys and prev/next", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
+  await page.goto("/belajar");
+  await page.getByRole("link", { name: "Mulai", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Apa Itu HTML?" })).toBeVisible();
+  await expect(page.getByText("Warung Bu Siti").first()).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("heading", { level: 1, name: "Struktur Dokumen HTML" })).toBeVisible();
+  await page.getByRole("link", { name: /Berikutnya/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Elemen, Tag, dan Atribut" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+  expect(problems).toEqual([]);
+});

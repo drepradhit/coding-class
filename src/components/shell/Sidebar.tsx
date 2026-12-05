@@ -20,15 +20,15 @@ export function Sidebar({ profile, pendingExercises }: SidebarProps) {
   return (
     <aside className="sticky top-10 hidden h-fit flex-col gap-8 self-start md:flex">
       <div className="flex flex-col items-center gap-3 text-center">
-        <div className="relative flex items-end max-lg:flex-col max-lg:items-center">
-          <Logo className="max-lg:hidden" />
+        <div className="relative flex items-end rail:flex-col rail:items-center">
+          <Logo className="rail:hidden" />
           <Avatar
             name={profile.name}
             size={64}
-            className="-ml-3 shadow-[var(--ring-avatar)] max-lg:ml-0 max-lg:size-12!"
+            className="-ml-3 shadow-[var(--ring-avatar)] rail:ml-0 rail:size-12!"
           />
         </div>
-        <div className="flex w-full flex-col gap-1.5 max-lg:hidden">
+        <div className="flex w-full flex-col gap-1.5 rail:hidden">
           <p className="text-title">{profile.name}</p>
           <p className="text-small text-muted">
             Level {profile.level} · {profile.xp.toLocaleString("id-ID")} XP
@@ -46,7 +46,7 @@ export function Sidebar({ profile, pendingExercises }: SidebarProps) {
         <NavLinks badges={{ exercises: pendingExercises }} />
       </nav>
 
-      <div className="relative mt-6 flex flex-col items-center gap-3 rounded-card border-[1.5px] border-dashed border-border-dashed p-6 text-center max-lg:hidden">
+      <div className="relative mt-6 flex flex-col items-center gap-3 rounded-card border-[1.5px] border-dashed border-border-dashed p-6 text-center rail:hidden">
         <span className="grid size-16 place-items-center rounded-card bg-pastel-cream">
           <Lightning weight="fill" size={30} aria-hidden="true" color="var(--track-javascript)" />
         </span>

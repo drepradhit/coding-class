@@ -23,3 +23,8 @@ export const TAB_NAV: NavItem[] = [
 export function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/** Routes that need the width: lesson pages and the playground collapse the sidebar to icons. */
+export function isRailRoute(pathname: string) {
+  return /^\/belajar\/[^/]+\/.+/.test(pathname) || pathname.startsWith("/playground");
+}
