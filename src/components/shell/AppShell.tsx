@@ -3,19 +3,11 @@ import { BottomTabBar } from "./BottomTabBar";
 import { FloatingBubbles } from "./FloatingBubbles";
 import { MobileTopBar } from "./MobileTopBar";
 import { ShellGrid } from "./ShellGrid";
-import { Sidebar, type SidebarProfile } from "./Sidebar";
+import { Sidebar } from "./Sidebar";
 
-type AppShellProps = {
-  profile: SidebarProfile;
-  pendingExercises: number;
-  children: ReactNode;
-};
+type AppShellProps = { exerciseIds: string[]; children: ReactNode };
 
-export function AppShell({
-  profile,
-  pendingExercises,
-  children,
-}: AppShellProps) {
+export function AppShell({ exerciseIds, children }: AppShellProps) {
   return (
     <>
       <a
@@ -28,9 +20,9 @@ export function AppShell({
         {/* No overflow-hidden: floating bubbles and the playground bar must cross the shell edge. */}
         <div className="relative mx-auto min-h-dvh max-w-[1360px] bg-surface md:min-h-0 md:rounded-shell md:shadow-shell">
           <FloatingBubbles />
-          <MobileTopBar name={profile.name} />
+          <MobileTopBar />
           <ShellGrid>
-            <Sidebar profile={profile} pendingExercises={pendingExercises} />
+            <Sidebar exerciseIds={exerciseIds} />
             <main id="konten" className="min-w-0">
               {children}
             </main>

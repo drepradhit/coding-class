@@ -4,7 +4,6 @@ import { siCss, siHtml5, siReact } from "simple-icons";
 import { buttonClasses } from "@/components/ui/Button";
 import { ShapeTile } from "@/components/ui/ShapeTile";
 import { TechIcon } from "@/components/shell/TechIcon";
-import type { TrackSlug } from "@/lib/tracks";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
@@ -46,12 +45,13 @@ export function ChallengeCards() {
   );
 }
 
-export function RecommendList({ items }: { items: { track: TrackSlug; title: string; href: string }[] }) {
+export function RecommendList({ items }: { items: { track: string; title: string; href: string }[] }) {
   return (
     <section aria-labelledby="rekomendasi" className="flex flex-col gap-4">
       <h2 id="rekomendasi" className="text-h3">
         Rekomendasi Materi
       </h2>
+      {items.length === 0 && <p className="text-small text-secondary">Semua materi yang tersedia sudah kamu kerjakan.</p>}
       <ul className="flex flex-col gap-4">
         {items.map((it) => {
           const meta = trackMeta(it.track);

@@ -61,9 +61,15 @@ const lessons = defineCollection({
       path: s.path(),
       toc: s.toc({ maxDepth: 3 }),
       metadata: s.metadata(),
+      raw: s.raw(),
       body: s.mdx(),
     })
-    .transform((data) => ({ ...data, ...lessonPath(data.path) })),
+    // First fenced block becomes the dashboard card's code preview; raw itself isn't shipped.
+    .transform(({ raw, ...data }) => ({
+      ...data,
+      ...lessonPath(data.path),
+      codeSample: /```[\w-]*\n([\s\S]*?)```/.exec(raw)?.[1]?.trim() ?? "",
+    })),
 });
 
 export default defineConfig({

@@ -1,49 +1,28 @@
 import { Lightning } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
-import { Avatar } from "@/components/ui/Avatar";
+import { MyAvatar, ProfileSummary } from "@/components/progress/ProfileSummary";
 import { buttonClasses } from "@/components/ui/Button";
-import { XPBar } from "@/components/ui/XPBar";
 import { Logo } from "./Logo";
 import { NavLinks } from "./NavLinks";
 
-export type SidebarProfile = {
-  name: string;
-  level: number;
-  xp: number;
-  /** 0..1 progress towards the next level */
-  levelProgress: number;
-};
+type SidebarProps = { exerciseIds: string[] };
 
-type SidebarProps = { profile: SidebarProfile; pendingExercises: number };
-
-export function Sidebar({ profile, pendingExercises }: SidebarProps) {
+export function Sidebar({ exerciseIds }: SidebarProps) {
   return (
     <aside className="sticky top-10 hidden h-fit flex-col gap-8 self-start md:flex">
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="relative flex items-end rail:flex-col rail:items-center">
           <Logo className="rail:hidden" />
-          <Avatar
-            name={profile.name}
+          <MyAvatar
             size={64}
             className="-ml-3 shadow-[var(--ring-avatar)] rail:ml-0 rail:size-12!"
           />
         </div>
-        <div className="flex w-full flex-col gap-1.5 rail:hidden">
-          <p className="text-title">{profile.name}</p>
-          <p className="text-small text-muted">
-            Level {profile.level} · {profile.xp.toLocaleString("id-ID")} XP
-          </p>
-          <XPBar
-            value={profile.levelProgress * 100}
-            max={100}
-            label={`Progres menuju level ${profile.level + 1}`}
-            className="mx-auto mt-1 w-40"
-          />
-        </div>
+        <ProfileSummary />
       </div>
 
       <nav aria-label="Navigasi utama">
-        <NavLinks badges={{ exercises: pendingExercises }} />
+        <NavLinks exerciseIds={exerciseIds} />
       </nav>
 
       <div className="relative mt-6 flex flex-col items-center gap-3 rounded-card border-[1.5px] border-dashed border-border-dashed p-6 text-center rail:hidden">

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { ProgressHydrator } from "@/components/progress/ProgressHydrator";
 import { ToastProvider } from "@/components/ui/Toast";
 import "@/styles/globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id" className={`${jakarta.variable} ${jetbrains.variable} antialiased`}>
       <body>
         <ToastProvider>{children}</ToastProvider>
+        <ProgressHydrator />
       </body>
     </html>
   );

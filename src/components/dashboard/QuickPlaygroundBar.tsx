@@ -1,6 +1,6 @@
 import { Play } from "@phosphor-icons/react/dist/ssr";
 import { siCss, siHtml5, siJavascript } from "simple-icons";
-import { Avatar } from "@/components/ui/Avatar";
+import { MyAvatar } from "@/components/progress/ProfileSummary";
 import { buttonClasses } from "@/components/ui/Button";
 import { TechIcon } from "@/components/shell/TechIcon";
 import { cn } from "@/lib/utils";
@@ -12,14 +12,14 @@ const LANGS = [
 ];
 
 /** Plain GET form: /playground reads ?lang=&code= (built in M4), works without JS. */
-export function QuickPlaygroundBar({ name }: { name: string }) {
+export function QuickPlaygroundBar() {
   return (
     <form
       action="/playground"
       className="z-20 flex flex-col gap-4 rounded-card bg-surface-muted p-5 xl:sticky xl:bottom-6 xl:-mb-[76px] xl:shadow-float"
     >
       <div className="flex items-center gap-3">
-        <Avatar name={name} size={36} />
+        <MyAvatar size={36} />
         <label htmlFor="quick-code" className="sr-only">
           Kode untuk dijalankan
         </label>
