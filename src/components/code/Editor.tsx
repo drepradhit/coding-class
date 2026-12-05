@@ -62,7 +62,7 @@ export default function Editor({ value, lang, label, onChange, onRun }: EditorPr
       theme="none"
       height="100%"
       className="h-full"
-      basicSetup={{ foldGutter: false, highlightActiveLineGutter: true, searchKeymap: false }}
+      basicSetup={{ foldGutter: false, highlightActiveLine: false, highlightActiveLineGutter: false, searchKeymap: false }}
     />
   );
 }

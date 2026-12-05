@@ -43,6 +43,7 @@
   --border: #e7e7ee;
   --border-dashed: #d4d4dc;
   --code-bg: #17171c;
+  --code-tag: #ffb38a;
 
   /* Track accents (§3.2); each track pairs one of these with a --pastel-* */
   --track-mulai: var(--accent-green);
@@ -106,6 +107,7 @@
   --color-border: var(--border);
   --color-border-dashed: var(--border-dashed);
   --color-code: var(--code-bg);
+  --color-code-tag: var(--code-tag);
 }
 
 @theme {
@@ -289,4 +291,23 @@
   & tbody tr td:last-child {
     border-radius: 0 12px 12px 0;
   }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(calc(-50% - 12px));
+  }
+}
+
+/* Entrance animations in CSS so content paints before hydration. Starts at 0.4, not 0:
+   Chrome never counts content first painted at opacity 0 as LCP, which would push LCP to late elements. */
+@keyframes enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(var(--enter-y, 12px));
+  }
+}
+
+@utility animate-enter {
+  animation: enter 350ms var(--ease-out-soft) both;
 }

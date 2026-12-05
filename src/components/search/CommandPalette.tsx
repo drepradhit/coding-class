@@ -1,0 +1,182 @@
+"use client";
+
+import { BookOpenText, KeyReturn, MagnifyingGlass, PencilSimpleLine, TextAlignLeft } from "@phosphor-icons/react";
+import { useRouter } from "next/navigation";
+import { Dialog } from "radix-ui";
+import { useEffect, useId, useRef, useState } from "react";
+import type { SearchItem } from "@/app/search-index.json/route";
+import { cn } from "@/lib/utils";
+import { GROUPS, searchIndex, type Result } from "./search";
+
+type Pagefind = {
+  search: (q: string) => Promise<{
+    results: { data: () => Promise<{ url: string; excerpt: string; meta: { title?: string }; filters: { tipe?: string[] } }> }[];
+  }>;
+};
+
+const ICON = { Materi: TextAlignLeft, Referensi: BookOpenText, Latihan: PencilSimpleLine };
+
+// Pagefind is generated at build time into /pagefind; in dev (or if it fails) we search the JSON title index.
+let engine: Promise<{ pagefind: Pagefind | null; index: SearchItem[] }> | null = null;
+function loadEngine() {
+  engine ??= (async () => {
+    const index: SearchItem[] = await fetch("/search-index.json").then((r) => r.json()).catch(() => []);
+    try {
+      const url = "/pagefind/pagefind.js";
+      const pagefind = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)) as Pagefind;
+      return { pagefind, index };
+    } catch {
+      return { pagefind: null, index };
+    }
+  })();
+  return engine;
+}
+
+async function run(q: string): Promise<Result[]> {
+  const { pagefind, index } = await loadEngine();
+  if (!pagefind) return searchIndex(index, q);
+  const res = await pagefind.search(q);
+  const data = await Promise.all(res.results.slice(0, 24).map((r) => r.data()));
+  return data.map((d) => {
+    const href = d.url.replace(/\.html$/, "");
+    const hit = index.find((i) => i.href === href);
+    const type = (d.filters.tipe?.[0] as Result["type"]) ?? hit?.type ?? "Materi";
+    return { type, title: hit?.title ?? d.meta.title ?? href, href, track: hit?.track ?? "", excerpt: d.excerpt.replace(/<[^>]+>/g, "") };
+  });
+}
+
+export function CommandPalette() {
+  const router = useRouter();
+  const listId = useId();
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState<Result[]>([]);
+  const [active, setActive] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const reqId = useRef(0);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setOpen((o) => !o);
+      }
+    };
+    const onOpen = () => setOpen(true);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("cc:search", onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("cc:search", onOpen);
+    };
+  }, []);
+
+  async function search(value: string) {
+    setQ(value);
+    setActive(0);
+    const id = ++reqId.current;
+    if (!value.trim()) return setResults([]);
+    setLoading(true);
+    const r = await run(value).catch(() => []);
+    if (id !== reqId.current) return; // a newer query already started
+    setResults(r);
+    setLoading(false);
+  }
+
+  const ordered = GROUPS.flatMap((g) => results.filter((r) => r.type === g));
+  const go = (r?: Result) => {
+    if (!r) return;
+    setOpen(false);
+    router.push(r.href);
+  };
+
+  return (
+    <Dialog.Root
+      open={open}
+      onOpenChange={(o) => {
+        setOpen(o);
+        if (o) void loadEngine();
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed top-[10vh] left-1/2 z-50 flex max-h-[75vh] w-[min(94vw,640px)] -translate-x-1/2 animate-pop-in flex-col overflow-hidden rounded-card bg-surface shadow-shell"
+        >
+          <Dialog.Title className="sr-only">Cari materi, referensi, dan latihan</Dialog.Title>
+          <div className="flex items-center gap-3 border-b border-border px-5">
+            <MagnifyingGlass weight="bold" size={20} aria-hidden="true" className="shrink-0 text-muted" />
+            <input
+              autoFocus
+              role="combobox"
+              aria-expanded={ordered.length > 0}
+              aria-controls={listId}
+              aria-activedescendant={ordered[active] ? `${listId}-${active}` : undefined}
+              aria-label="Kata kunci"
+              placeholder="Cari flexbox, array map, form…"
+              value={q}
+              onChange={(e) => void search(e.target.value)}
+              onKeyDown={(e) => {
+                if (!["ArrowDown", "ArrowUp", "Enter"].includes(e.key)) return;
+                e.preventDefault();
+                if (e.key === "ArrowDown") setActive((a) => Math.min(a + 1, ordered.length - 1));
+                if (e.key === "ArrowUp") setActive((a) => Math.max(a - 1, 0));
+                if (e.key === "Enter") go(ordered[active]);
+              }}
+              className="h-14 flex-1 bg-transparent text-body-lg outline-none focus-visible:shadow-none"
+            />
+            <kbd className="rounded-md bg-surface-muted px-2 py-1 text-tiny text-secondary">Esc</kbd>
+          </div>
+          <div className="overflow-y-auto p-2">
+            {!q.trim() && <p className="p-4 text-small text-secondary">Ketik kata kunci untuk mencari di materi, referensi, dan latihan.</p>}
+            {q.trim() && !loading && ordered.length === 0 && (
+              <p role="status" className="p-4 text-small text-secondary">
+                Tidak ada hasil untuk &ldquo;{q}&rdquo;. Coba kata lain, misalnya nama tag atau properti.
+              </p>
+            )}
+            <ul id={listId} role="listbox" aria-label="Hasil pencarian">
+              {GROUPS.map((g) => {
+                const items = ordered.filter((r) => r.type === g);
+                if (!items.length) return null;
+                const Icon = ICON[g];
+                return (
+                  <li key={g} role="presentation">
+                    <p className="px-3 pt-3 pb-1 text-tiny text-secondary">{g}</p>
+                    <ul role="presentation">
+                      {items.map((r) => {
+                        const i = ordered.indexOf(r);
+                        return (
+                          <li
+                            key={r.href}
+                            id={`${listId}-${i}`}
+                            role="option"
+                            aria-selected={i === active}
+                            onMouseEnter={() => setActive(i)}
+                            onClick={() => go(r)}
+                            className={cn("flex cursor-pointer items-center gap-3 rounded-media px-3 py-2.5", i === active && "bg-surface-muted")}
+                          >
+                            <Icon weight="fill" size={18} aria-hidden="true" className="shrink-0" />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate font-semibold">{r.title}</span>
+                              <span className="block truncate text-small text-secondary">{r.excerpt}</span>
+                            </span>
+                            {i === active && (
+                              <span className="grid h-6 place-items-center rounded-pill bg-surface px-2" aria-hidden="true">
+                                <KeyReturn weight="bold" size={14} />
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

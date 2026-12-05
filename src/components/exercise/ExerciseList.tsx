@@ -2,8 +2,7 @@
 
 import { CheckCircle } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
 import { useProgress } from "@/lib/progress/store";
@@ -66,17 +65,22 @@ function Chips<T extends string>({
   );
 }
 
+const noop = () => () => {};
+
 export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
-  const params = useSearchParams();
+  // Query string read without useSearchParams, so the list stays in the static HTML (no Suspense bailout).
+  const search = useSyncExternalStore(noop, () => location.search, () => "");
+  const params = new URLSearchParams(search);
   const pick = <T extends string>(key: string, allowed: readonly T[]) => {
     const v = params.get(key);
     return allowed.includes(v as T) ? (v as T) : null;
   };
   const tracks = [...new Set(items.map((e) => e.track))];
-  const [track, setTrack] = useState(() => pick("track", tracks));
-  const [type, setType] = useState(() =>
-    pick("tipe", Object.keys(TYPES) as (keyof typeof TYPES)[]),
-  );
+  // `undefined` = not touched yet, so the URL decides.
+  const [trackPick, setTrack] = useState<string | null | undefined>(undefined);
+  const [typePick, setType] = useState<keyof typeof TYPES | null | undefined>(undefined);
+  const track = trackPick === undefined ? pick("track", tracks) : trackPick;
+  const type = typePick === undefined ? pick("tipe", Object.keys(TYPES) as (keyof typeof TYPES)[]) : typePick;
   const [status, setStatus] = useState<keyof typeof STATUS | null>(null);
   const results = useProgress((s) => s.exercises);
 

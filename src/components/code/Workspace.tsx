@@ -1,21 +1,16 @@
 "use client";
 
 import { ArrowCounterClockwise, Play } from "@phosphor-icons/react";
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { buildSrcdoc } from "@/lib/runners/html";
 import { runJs } from "@/lib/runners/js";
 import type { FileKind, Files, LogEntry } from "@/lib/runners/types";
 import { cn } from "@/lib/utils";
+import { CodeEditor } from "./CodeEditor";
 import { ConsolePanel } from "./ConsolePanel";
 import { Preview } from "./Preview";
 
-const Editor = dynamic(() => import("./Editor"), {
-  ssr: false,
-  loading: () => <Skeleton className="size-full rounded-none bg-code" />,
-});
 
 const WIDE = "(min-width: 768px)";
 function subscribeWide(cb: () => void) {
@@ -103,7 +98,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
         </div>
       )}
       <div className="min-h-0 flex-1">
-        <Editor
+        <CodeEditor
           key={active}
           lang={active}
           label={`Editor ${LABEL[active]}`}

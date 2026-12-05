@@ -12,7 +12,7 @@ test("design page renders without console errors and is keyboard reachable", asy
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toBeVisible();
   await page.getByRole("button", { name: "Tampilkan toast" }).click();
-  await expect(page.getByRole("status")).toContainText("+20 XP");
+  await expect(page.getByRole("status").filter({ hasText: "+20 XP" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
   expect(problems).toEqual([]);

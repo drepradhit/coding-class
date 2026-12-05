@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated: content build output and the Pagefind search bundle.
+    ".velite/**",
+    "public/pagefind/**",
+    "public/static/**",
   ]),
 ]);
 

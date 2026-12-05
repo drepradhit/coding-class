@@ -19,14 +19,14 @@ export function LessonCard({ lesson, meta: metaText, trackPercent }: LessonCardP
           <TechIcon icon={meta.icon} size={20} color={meta.accent} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-title">
+          <h2 className="truncate text-title">
             <Link
               href={lesson.href}
               className="after:absolute after:inset-0 after:rounded-card focus-visible:shadow-none focus-visible:after:shadow-[var(--ring-focus)]"
             >
               {lesson.title}
             </Link>
-          </h3>
+          </h2>
           <p className="truncate text-tiny text-secondary">
             {meta.title} · {lesson.module} · {metaText}
           </p>

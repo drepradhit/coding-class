@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { cn } from "@/lib/utils";
 
 type Ref = { href: string; title: string } | null;
 
@@ -37,7 +38,7 @@ export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
         <span className="hidden flex-1 sm:block" />
       )}
       {next && (
-        <Link href={next.href} className={`${card} items-end bg-ink text-right text-on-dark`}>
+        <Link href={next.href} className={cn(card, "items-end bg-ink text-right text-on-dark")}>
           <span className="flex items-center gap-1.5 text-tiny text-on-dark/80">
             Berikutnya <ArrowRight weight="bold" size={14} aria-hidden="true" />
           </span>

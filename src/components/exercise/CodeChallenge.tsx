@@ -1,21 +1,16 @@
 "use client";
 
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
-import dynamic from "next/dynamic";
 import { useCallback, useState } from "react";
+import { CodeEditor } from "@/components/code/CodeEditor";
 import { ConsolePanel } from "@/components/code/ConsolePanel";
 import { Button } from "@/components/ui/Button";
-import { Skeleton } from "@/components/ui/Skeleton";
 import type { Exercise } from "@/lib/exercise";
 import { gradeDom, gradeJs, type TestResult } from "@/lib/grade";
 import type { LogEntry } from "@/lib/runners/types";
 import { ExerciseShell, useExerciseFeedback } from "./ExerciseShell";
 import { TestResults } from "./TestResults";
 
-const Editor = dynamic(() => import("@/components/code/Editor"), {
-  ssr: false,
-  loading: () => <Skeleton className="size-full rounded-none bg-code" />,
-});
 
 type ChallengeExercise = Extract<Exercise, { type: "code-challenge" }>;
 
@@ -52,7 +47,7 @@ export function CodeChallenge({
     <ExerciseShell {...e} scope={scope} showHint={failed} linkTitle={linkTitle}>
       <div className="flex flex-col gap-3">
         <div className="h-64 overflow-hidden rounded-media bg-code">
-          <Editor
+          <CodeEditor
             lang={e.runner === "js" ? "js" : "html"}
             label={`Editor untuk ${e.title}`}
             value={code}

@@ -5,7 +5,9 @@ import { notFound } from "next/navigation";
 import { MDXContent } from "@/components/lesson/MDXContent";
 import { ComingSoon } from "@/components/shell/ComingSoon";
 import { TechIcon } from "@/components/shell/TechIcon";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { buttonClasses } from "@/components/ui/Button";
+import { SITE_URL } from "@/lib/site";
 import { getTrack, lessonUrl, trackLessons, trackModules } from "@/lib/content";
 import { TRACKS, trackMeta } from "@/lib/tracks";
 
@@ -31,6 +33,18 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
 
   return (
     <div className="flex flex-col gap-8">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Course",
+          name: `Belajar ${t.title}`,
+          description: t.description,
+          inLanguage: "id",
+          isAccessibleForFree: true,
+          url: `${SITE_URL}/belajar/${track}`,
+          provider: { "@type": "Organization", name: "Coding Class", url: SITE_URL },
+        }}
+      />
       <header className="flex flex-col gap-5 rounded-card p-8 md:flex-row md:items-center" style={{ backgroundColor: `var(--${meta.pastel})` }}>
         <span className="grid size-20 shrink-0 place-items-center rounded-card bg-surface">
           <TechIcon icon={meta.icon} size={44} color={meta.accent} />
@@ -54,7 +68,7 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
                 <span className="grid size-10 shrink-0 place-items-center rounded-pill bg-surface text-small font-bold">{i + 1}</span>
                 <span className="flex-1">
                   <span className="block text-title">{m.title}</span>
-                  <span className="text-small text-muted">{m.lessons.length} materi</span>
+                  <span className="text-small text-secondary">{m.lessons.length} materi</span>
                 </span>
                 <CaretDown weight="bold" size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" />
               </summary>

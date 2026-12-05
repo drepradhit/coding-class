@@ -6,6 +6,7 @@ import { exercises } from "#exercises";
 import { checkContent } from "../src/lib/content-check";
 import { buildTestDoc, gradeJs, type TestResult } from "../src/lib/grade";
 import { nodeWorker } from "../src/lib/runners/node-worker";
+import { REF_LANGS, refEntries, type RefLang } from "../src/lib/reference";
 import { TRACKS } from "../src/lib/tracks";
 
 const read = (f: string) => JSON.parse(readFileSync(new URL(`../.velite/${f}`, import.meta.url), "utf8"));
@@ -24,6 +25,12 @@ for (const e of exercises) {
 }
 const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
 for (const id of new Set(dup)) errors.push(`latihan ${id}: id duplikat`);
+
+// Reference entries: unique slugs per language (schema itself is enforced when the module loads).
+for (const lang of Object.keys(REF_LANGS) as RefLang[]) {
+  const slugs = refEntries(lang).map((e) => e.slug);
+  for (const s of new Set(slugs.filter((x, i) => slugs.indexOf(x) !== i))) errors.push(`referensi ${lang}: slug duplikat "${s}"`);
+}
 
 // Every solution must pass its own tests.
 const failed = (id: string, results: TestResult[]) => {
