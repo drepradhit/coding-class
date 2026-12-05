@@ -66,6 +66,8 @@ export function ExerciseShell({
 }: ShellProps) {
   const meta = trackMeta(track);
   const passed = useProgress((s) => s.exercises[id]?.status === "passed");
+  // Inside lessons (linkTitle) exercises sit under "## Latihan"; on their own page directly under the h1.
+  const Heading = linkTitle ? "h3" : "h2";
 
   return (
     <section
@@ -92,7 +94,7 @@ export function ExerciseShell({
         )}
       </header>
       <div className="flex flex-col gap-1">
-        <h3 id={`ex-${id}`} className="text-title">
+        <Heading id={`ex-${id}`} className="text-title">
           {linkTitle ? (
             <Link
               href={`/latihan/${id}`}
@@ -103,7 +105,7 @@ export function ExerciseShell({
           ) : (
             title
           )}
-        </h3>
+        </Heading>
         <p className="text-body">{prompt}</p>
       </div>
       {children}

@@ -1,24 +1,28 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ProgressHydrator } from "@/components/progress/ProgressHydrator";
+import { CommandPalette } from "@/components/search/CommandPalette";
 import { ToastProvider } from "@/components/ui/Toast";
+import { SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
 
+// Both are variable fonts: one file covers every weight.
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
-  weight: ["400", "600"],
+  preload: false, // code font is never the LCP element
   display: "swap",
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  openGraph: { siteName: "Coding Class", locale: "id_ID", type: "website" },
   title: { default: "Coding Class", template: "%s · Coding Class" },
   description: "Belajar ngoding gratis dalam bahasa Indonesia, langsung praktik di browser.",
 };
@@ -29,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <ToastProvider>{children}</ToastProvider>
         <ProgressHydrator />
+        <CommandPalette />
       </body>
     </html>
   );

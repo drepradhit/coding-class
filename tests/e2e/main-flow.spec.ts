@@ -1,0 +1,39 @@
+import { expect, test } from "@playwright/test";
+
+test("landing → HTML track → TryIt → exercise → progress on dashboard", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (m) => ["error", "warning"].includes(m.type()) && problems.push(m.text()));
+  page.on("pageerror", (e) => problems.push(e.message));
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Mulai Belajar Gratis" }).click();
+  await expect(page).toHaveURL(/\/belajar$/);
+  await page.getByRole("link", { name: "Mulai", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Apa Itu HTML?" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Coba Sendiri" }).first().click();
+  await expect(page.locator(".cm-editor").first()).toBeVisible();
+
+  const blank = page.getByRole("region", { name: "Lengkapi judul paling besar" });
+  await blank.getByLabel("Bagian kosong 1").fill("h1");
+  await blank.getByLabel("Bagian kosong 2").fill("h1");
+  await blank.getByRole("button", { name: "Cek Jawaban" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "+20 XP" })).toBeVisible();
+
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { level: 1, name: "Lanjutkan Belajar" })).toBeVisible();
+  await page.goto("/pengaturan");
+  await expect(page.getByText("20", { exact: true })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("Ctrl+K search finds a reference entry and opens it", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.keyboard.press("ControlOrMeta+k");
+  const box = page.getByRole("combobox", { name: "Kata kunci" });
+  await box.fill("justify");
+  await expect(page.getByRole("option").first()).toContainText("justify-content");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/referensi\/css\/justify-content/);
+  await expect(page.getByRole("heading", { level: 1, name: "justify-content" })).toBeVisible();
+});

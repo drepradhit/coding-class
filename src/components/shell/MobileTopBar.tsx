@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MyAvatar } from "@/components/progress/ProfileSummary";
+import { SearchButton } from "@/components/search/SearchButton";
 import { Logo } from "./Logo";
 
 export function MobileTopBar() {
@@ -9,9 +10,12 @@ export function MobileTopBar() {
         <Logo size={36} />
         Coding Class
       </Link>
-      <Link href="/pengaturan" aria-label="Profil dan pengaturan" className="rounded-pill">
-        <MyAvatar size={40} />
-      </Link>
+      <div className="flex items-center gap-2">
+        <SearchButton variant="icon" />
+        <Link href="/pengaturan" aria-label="Profil dan pengaturan" className="rounded-pill">
+          <MyAvatar size={40} />
+        </Link>
+      </div>
     </header>
   );
 }

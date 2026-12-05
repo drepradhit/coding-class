@@ -16,7 +16,7 @@ function ModuleList({ modules, current }: { modules: Module[]; current: string }
             <details open={open || undefined} className="group">
               <summary className="flex h-10 list-none items-center justify-between gap-2 rounded-pill px-3 text-small font-bold hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
                 <span>
-                  <span className="mr-1.5 text-muted">{String(mi + 1).padStart(2, "0")}</span>
+                  <span className="mr-1.5 text-secondary">{String(mi + 1).padStart(2, "0")}</span>
                   {m.title}
                 </span>
                 <CaretDown weight="bold" size={14} aria-hidden="true" className="transition-transform group-open:rotate-180" />

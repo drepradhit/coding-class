@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { ExerciseList } from "@/components/exercise/ExerciseList";
-import { Skeleton } from "@/components/ui/Skeleton";
 import { allExercises } from "@/lib/exercises";
 
 export const metadata: Metadata = {
@@ -17,9 +15,7 @@ export default function LatihanPage() {
         <h1 className="text-h1">Latihan</h1>
         <p className="text-secondary">Jawabanmu langsung dicek di browser. Benar di percobaan pertama dapat XP penuh.</p>
       </header>
-      <Suspense fallback={<Skeleton className="h-96 w-full rounded-card" />}>
-        <ExerciseList items={items} />
-      </Suspense>
+      <ExerciseList items={items} />
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { PrevNext } from "@/components/lesson/PrevNext";
 import { Toc } from "@/components/lesson/Toc";
 import { CompleteLessonButton, LessonVisit, TrackProgress } from "@/components/progress/LessonProgress";
 import { allLessons, getLesson, getTrack, lessonId, lessonNeighbors, lessonUrl, trackLessons, trackModules } from "@/lib/content";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL } from "@/lib/site";
 import { trackMeta } from "@/lib/tracks";
 
 export function generateStaticParams() {
@@ -20,7 +22,14 @@ async function load(params: PageProps<"/belajar/[track]/[...lesson]">["params"])
 
 export async function generateMetadata({ params }: PageProps<"/belajar/[track]/[...lesson]">): Promise<Metadata> {
   const { lesson } = await load(params);
-  return lesson ? { title: lesson.title, description: lesson.description } : {};
+  if (!lesson) return {};
+  const og = `/api/og?l=${encodeURIComponent(lessonId(lesson))}`;
+  return {
+    title: lesson.title,
+    description: lesson.description,
+    alternates: { canonical: lessonUrl(lesson) },
+    openGraph: { title: lesson.title, description: lesson.description, type: "article", images: [{ url: og, width: 1200, height: 630 }] },
+  };
 }
 
 export default async function LessonPage({ params }: PageProps<"/belajar/[track]/[...lesson]">) {
@@ -47,6 +56,32 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
         <p className="mt-2 mb-8 text-small text-muted">
           {lesson.duration} menit · Level {lesson.level}
         </p>
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "LearningResource",
+                name: lesson.title,
+                description: lesson.description,
+                inLanguage: "id",
+                educationalLevel: lesson.level,
+                timeRequired: `PT${lesson.duration}M`,
+                dateModified: lesson.updatedAt,
+                isAccessibleForFree: true,
+                url: `${SITE_URL}${lessonUrl(lesson)}`,
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Belajar", item: `${SITE_URL}/belajar` },
+                  { "@type": "ListItem", position: 2, name: t.title, item: `${SITE_URL}/belajar/${track}` },
+                  { "@type": "ListItem", position: 3, name: lesson.title, item: `${SITE_URL}${lessonUrl(lesson)}` },
+                ],
+              },
+            ],
+          }}
+        />
         <LessonVisit id={id} />
         <MDXContent code={lesson.body} />
         <CompleteLessonButton id={id} trackLessonIds={trackIds} />

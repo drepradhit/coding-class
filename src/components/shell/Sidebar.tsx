@@ -4,6 +4,7 @@ import { MyAvatar, ProfileSummary } from "@/components/progress/ProfileSummary";
 import { buttonClasses } from "@/components/ui/Button";
 import { Logo } from "./Logo";
 import { NavLinks } from "./NavLinks";
+import { SearchButton } from "@/components/search/SearchButton";
 
 type SidebarProps = { exerciseIds: string[] };
 
@@ -21,7 +22,9 @@ export function Sidebar({ exerciseIds }: SidebarProps) {
         <ProfileSummary />
       </div>
 
-      <nav aria-label="Navigasi utama">
+      <SearchButton />
+
+      <nav aria-label="Navigasi utama" className="-mt-4">
         <NavLinks exerciseIds={exerciseIds} />
       </nav>
 
