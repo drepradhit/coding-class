@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { LessonSidebar } from "@/components/lesson/LessonSidebar";
+import { MDXContent } from "@/components/lesson/MDXContent";
+import { PrevNext } from "@/components/lesson/PrevNext";
+import { Toc } from "@/components/lesson/Toc";
+import { allLessons, getLesson, getTrack, lessonNeighbors, lessonUrl, trackModules } from "@/lib/content";
+
+export function generateStaticParams() {
+  return allLessons().map((l) => ({ track: l.trackSlug, lesson: l.slug.split("/") }));
+}
+
+async function load(params: PageProps<"/belajar/[track]/[...lesson]">["params"]) {
+  const { track, lesson } = await params;
+  return { track, lesson: getLesson(track, lesson.join("/")) };
+}
+
+export async function generateMetadata({ params }: PageProps<"/belajar/[track]/[...lesson]">): Promise<Metadata> {
+  const { lesson } = await load(params);
+  return lesson ? { title: lesson.title, description: lesson.description } : {};
+}
+
+export default async function LessonPage({ params }: PageProps<"/belajar/[track]/[...lesson]">) {
+  const { track, lesson } = await load(params);
+  const t = getTrack(track);
+  if (!lesson || !t) notFound();
+  const { prev, next } = lessonNeighbors(track, lesson.slug);
+  const ref = (l: typeof prev) => (l ? { href: lessonUrl(l), title: l.title } : null);
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_200px]">
+      <LessonSidebar trackTitle={t.title} modules={trackModules(track)} current={lesson.slug} />
+      <article className="min-w-0 max-w-[720px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
+        <nav aria-label="Breadcrumb" className="mb-3 text-small text-muted">
+          <Link href="/belajar" className="rounded-pill hover:text-primary">Belajar</Link>
+          {" / "}
+          <Link href={`/belajar/${track}`} className="rounded-pill hover:text-primary">{t.title}</Link>
+          {" / "}
+          <span>{lesson.module}</span>
+        </nav>
+        <h1 className="text-h1">{lesson.title}</h1>
+        <p className="mt-2 mb-8 text-small text-muted">
+          {lesson.duration} menit · Level {lesson.level}
+        </p>
+        <MDXContent code={lesson.body} />
+        <PrevNext prev={ref(prev)} next={ref(next)} />
+      </article>
+      <aside className="hidden xl:block">
+        <div className="sticky top-8">
+          <Toc items={lesson.toc} />
+        </div>
+      </aside>
+    </div>
+  );
+}
