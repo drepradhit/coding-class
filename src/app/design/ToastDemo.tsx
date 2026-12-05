@@ -2,7 +2,7 @@
 
 import { Lightning } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/Button";
-import { ToastProvider, useToast } from "@/components/ui/Toast";
+import { useToast } from "@/components/ui/Toast";
 
 function Trigger() {
   const { show } = useToast();
@@ -14,9 +14,5 @@ function Trigger() {
 }
 
 export function ToastDemo() {
-  return (
-    <ToastProvider>
-      <Trigger />
-    </ToastProvider>
-  );
+  return <Trigger />;
 }

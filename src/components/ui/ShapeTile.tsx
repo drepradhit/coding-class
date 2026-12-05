@@ -56,6 +56,7 @@ export function ShapeTile({
           alt=""
           width={size}
           height={size}
+          loading="eager"
           className="absolute inset-0 size-full rounded-pill object-cover"
         />
       )}
