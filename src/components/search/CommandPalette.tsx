@@ -6,7 +6,7 @@ import { Dialog } from "radix-ui";
 import { useEffect, useId, useRef, useState } from "react";
 import type { SearchItem } from "@/app/search-index.json/route";
 import { cn } from "@/lib/utils";
-import { GROUPS, searchIndex, type Result } from "./search";
+import { GROUPS, mergeResults, plainExcerpt, searchIndex, type Result } from "./search";
 
 type Pagefind = {
   search: (q: string) => Promise<{
@@ -37,12 +37,13 @@ async function run(q: string): Promise<Result[]> {
   if (!pagefind) return searchIndex(index, q);
   const res = await pagefind.search(q);
   const data = await Promise.all(res.results.slice(0, 24).map((r) => r.data()));
-  return data.map((d) => {
+  const fullText = data.map((d): Result => {
     const href = d.url.replace(/\.html$/, "");
     const hit = index.find((i) => i.href === href);
     const type = (d.filters.tipe?.[0] as Result["type"]) ?? hit?.type ?? "Materi";
-    return { type, title: hit?.title ?? d.meta.title ?? href, href, track: hit?.track ?? "", excerpt: d.excerpt.replace(/<[^>]+>/g, "") };
+    return { type, title: hit?.title ?? d.meta.title ?? href, href, track: hit?.track ?? "", excerpt: plainExcerpt(d.excerpt) };
   });
+  return mergeResults(index, q, fullText);
 }
 
 export function CommandPalette() {
@@ -83,7 +84,11 @@ export function CommandPalette() {
     setLoading(false);
   }
 
-  const ordered = GROUPS.flatMap((g) => results.filter((r) => r.type === g));
+  // Groups follow their best-ranked result, so an exact title hit in Referensi isn't buried under Materi.
+  const groups = GROUPS.filter((g) => results.some((r) => r.type === g)).sort(
+    (a, b) => results.findIndex((r) => r.type === a) - results.findIndex((r) => r.type === b),
+  );
+  const ordered = groups.flatMap((g) => results.filter((r) => r.type === g));
   const go = (r?: Result) => {
     if (!r) return;
     setOpen(false);
@@ -136,7 +141,7 @@ export function CommandPalette() {
               </p>
             )}
             <ul id={listId} role="listbox" aria-label="Hasil pencarian">
-              {GROUPS.map((g) => {
+              {groups.map((g) => {
                 const items = ordered.filter((r) => r.type === g);
                 if (!items.length) return null;
                 const Icon = ICON[g];

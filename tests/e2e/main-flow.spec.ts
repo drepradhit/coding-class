@@ -8,7 +8,7 @@ test("landing → HTML track → TryIt → exercise → progress on dashboard", 
   await page.goto("/");
   await page.getByRole("link", { name: "Mulai Belajar Gratis" }).click();
   await expect(page).toHaveURL(/\/belajar$/);
-  await page.getByRole("link", { name: "Mulai", exact: true }).click();
+  await page.locator('a[href="/belajar/html/pengenalan/apa-itu-html"]', { hasText: "Mulai" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Apa Itu HTML?" })).toBeVisible();
 
   await page.getByRole("button", { name: "Coba Sendiri" }).first().click();
