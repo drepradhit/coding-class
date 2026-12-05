@@ -1,8 +1,19 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/shell/ComingSoon";
+import { PlaygroundLoader } from "@/components/playground/PlaygroundLoader";
 
-export const metadata: Metadata = { title: "Playground" };
+export const metadata: Metadata = {
+  title: "Playground",
+  description: "Tulis HTML, CSS, dan JavaScript lalu lihat hasilnya langsung di browser. Kode tersimpan otomatis dan bisa dibagikan lewat link.",
+};
 
-export default function Page() {
-  return <ComingSoon title="Playground" description="Playground HTML, CSS, dan JavaScript sedang disiapkan." />;
+export default function PlaygroundPage() {
+  return (
+    <div className="flex flex-col gap-4">
+      <header>
+        <h1 className="text-h2">Playground</h1>
+        <p className="text-small text-secondary">Kode tersimpan otomatis di browser ini. Tekan Bagikan untuk membuat link.</p>
+      </header>
+      <PlaygroundLoader />
+    </div>
+  );
 }
