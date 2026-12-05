@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import { Children, isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./CopyButton";
 
@@ -26,4 +26,13 @@ export function CodeBlock({ "data-code": code = "", "data-lang": lang = "text", 
       </pre>
     </figure>
   );
+}
+
+/** MDX wraps fenced blocks in Fragments; collect every highlighted <pre> element inside `node`. */
+export function findPres(node: ReactNode): ReactElement<CodePreProps>[] {
+  return Children.toArray(node).flatMap((child) => {
+    if (!isValidElement<CodePreProps & { children?: ReactNode }>(child)) return [];
+    if (child.props["data-code"] !== undefined) return [child];
+    return findPres(child.props.children);
+  });
 }

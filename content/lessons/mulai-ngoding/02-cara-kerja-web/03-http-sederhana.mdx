@@ -1,0 +1,94 @@
+---
+title: HTTP Sederhana
+description: Bahasa yang dipakai browser dan server untuk berkomunikasi, termasuk method dan status code.
+track: mulai-ngoding
+module: Cara Kerja Web
+order: 3
+duration: 8
+level: pemula
+exercises: [mulai-ngoding-http-01, mulai-ngoding-http-02]
+tags: [http, https, method, status code, get, post]
+updatedAt: 2026-12-06
+---
+
+Client dan server butuh aturan bicara yang sama supaya saling paham. Aturan itu bernama **HTTP**. Di materi ini kamu akan kenal bentuk dasar request dan response HTTP.
+
+## HTTP itu apa?
+
+**HTTP** (*HyperText Transfer Protocol*) adalah **protokol**, yaitu kesepakatan tentang cara mengirim pesan di web. **HTTPS** adalah versi amannya: isinya dienkripsi, jadi orang lain di jaringan yang sama tidak bisa mengintip.
+
+Sebuah request HTTP sederhana kira-kira berbentuk seperti ini:
+
+```text
+GET /menu HTTP/1.1
+Host: warungbusiti.id
+```
+
+Artinya: "Tolong berikan halaman `/menu` dari situs `warungbusiti.id`."
+
+## Method: jenis permintaan
+
+Setiap request punya **method** yang menjelaskan maksudnya:
+
+| Method | Arti | Contoh |
+| --- | --- | --- |
+| GET | Ambil data | Membuka halaman, melihat daftar produk |
+| POST | Kirim data baru | Mendaftar akun, mengirim komentar |
+| PUT / PATCH | Ubah data | Mengganti foto profil |
+| DELETE | Hapus data | Menghapus postingan |
+
+Saat kamu mengetik alamat di browser, browser selalu memakai GET. Saat kamu mengisi form pendaftaran lalu menekan kirim, biasanya yang dipakai POST.
+
+## Status code: jawaban singkat server
+
+Setiap response diawali **status code**, angka tiga digit yang meringkas hasilnya:
+
+- **200 OK**: berhasil.
+- **301 / 302**: halaman pindah alamat.
+- **404 Not Found**: halaman tidak ditemukan.
+- **500 Internal Server Error**: ada masalah di server.
+
+Mudahnya: angka yang diawali 2 berarti beres, 3 berarti pindah, 4 berarti kesalahan dari sisi client, dan 5 berarti kesalahan dari sisi server.
+
+<Callout type="info">
+Halaman "404" yang lucu-lucu di berbagai situs muncul karena server menjawab request dengan status 404, lalu menampilkan halaman khusus untuk kasus itu.
+</Callout>
+
+## Lihat status code langsung
+
+Kode di bawah mengirim dua request: satu ke alamat yang ada, satu ke alamat yang tidak ada. Perhatikan status yang dikembalikan.
+
+<TryIt>
+```js
+const ada = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+console.log("Alamat yang ada:", ada.status, ada.statusText);
+
+const tidakAda = await fetch("https://jsonplaceholder.typicode.com/halaman-yang-tidak-ada");
+console.log("Alamat yang tidak ada:", tidakAda.status);
+```
+</TryIt>
+
+## Header dan body
+
+Selain method dan status, pesan HTTP punya dua bagian lain:
+
+- **Header** berisi informasi tambahan, misalnya jenis data yang dikirim (`Content-Type`) atau bahasa yang diinginkan.
+- **Body** berisi isi pesannya, misalnya HTML halaman atau data form yang dikirim.
+
+Request GET biasanya tidak punya body. Request POST biasanya punya, karena ada data yang dikirim.
+
+<Callout type="tip">
+Kamu tidak perlu menghafal semua status code. Cukup kenali 200, 404, dan 500 dulu. Sisanya bisa dicari saat dibutuhkan.
+</Callout>
+
+## Ringkasan
+
+- HTTP adalah protokol komunikasi antara client dan server. HTTPS adalah versi terenkripsinya.
+- Method menjelaskan maksud request: GET, POST, PUT/PATCH, DELETE.
+- Status code meringkas hasil: 2xx berhasil, 3xx pindah, 4xx salah di client, 5xx salah di server.
+- Pesan HTTP punya header (informasi tambahan) dan body (isi).
+
+## Latihan
+
+<Exercise id="mulai-ngoding-http-01" />
+<Exercise id="mulai-ngoding-http-02" />

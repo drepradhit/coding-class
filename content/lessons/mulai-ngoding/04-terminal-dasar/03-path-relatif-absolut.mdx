@@ -1,0 +1,102 @@
+---
+title: Path Relatif dan Absolut
+description: Cara menunjuk lokasi file, baik dari akar sistem maupun dari posisi saat ini, di terminal dan di HTML.
+track: mulai-ngoding
+module: Terminal Dasar
+order: 3
+duration: 8
+level: pemula
+exercises: [mulai-ngoding-path-01, mulai-ngoding-path-02]
+tags: [path, relatif, absolut, folder, link]
+updatedAt: 2026-12-06
+---
+
+Saat memindahkan folder di terminal atau memasang gambar di HTML, kamu harus memberi tahu lokasi file. Lokasi itu disebut **path**. Di materi ini kamu akan paham dua cara menulisnya.
+
+## Path itu alamat file
+
+Folder di komputer tersusun seperti pohon. Di paling atas ada **root** (akar), lalu bercabang ke folder-folder di dalamnya. Path adalah urutan folder yang harus dilewati untuk sampai ke sebuah file, dipisahkan garis miring `/`.
+
+```text
+/
+└── home
+    └── budi
+        └── toko-kue
+            ├── index.html
+            ├── css
+            │   └── style.css
+            └── gambar
+                └── logo.png
+```
+
+## Path absolut: dari akar
+
+**Path absolut** ditulis lengkap dari root, selalu diawali `/` (atau huruf drive seperti `C:\` di Windows). Contoh:
+
+```text
+/home/budi/toko-kue/gambar/logo.png
+```
+
+Path absolut menunjuk lokasi yang sama dari mana pun kamu berada. Kekurangannya: panjang, dan langsung rusak kalau proyeknya dipindah ke komputer lain.
+
+## Path relatif: dari posisi sekarang
+
+**Path relatif** ditulis mulai dari folder tempat kamu berada. Ada dua simbol khusus:
+
+- `.` berarti folder saat ini.
+- `..` berarti folder induk (satu tingkat di atas).
+
+Misalnya kamu berada di folder `toko-kue`:
+
+| Path relatif | Menunjuk ke |
+| --- | --- |
+| `index.html` | `toko-kue/index.html` |
+| `css/style.css` | `toko-kue/css/style.css` |
+| `../` | `budi` (folder induk) |
+
+Kalau kamu berada di folder `css` dan ingin ke `logo.png`, path relatifnya `../gambar/logo.png`: naik satu tingkat ke `toko-kue`, lalu masuk ke `gambar`.
+
+## Path di HTML
+
+Aturan yang sama berlaku di HTML. Dari `index.html`, gambar dipasang dengan path relatif:
+
+```html
+<img src="gambar/logo.png" alt="Logo Toko Kue" />
+<link rel="stylesheet" href="css/style.css" />
+```
+
+Path relatif membuat proyek tetap jalan di komputer siapa pun dan saat di-upload ke hosting, karena hubungan antar folder di dalam proyek tidak berubah.
+
+<Callout type="tip">
+Di web, path yang diawali `/` artinya mulai dari root **situs**, bukan root komputer. Misalnya `/gambar/logo.png` di situs `tokokue.id` berarti `https://tokokue.id/gambar/logo.png`.
+</Callout>
+
+## Coba hitung path relatif
+
+Browser menyelesaikan path relatif berdasarkan alamat halaman saat ini. JavaScript bisa menunjukkan hasil akhirnya:
+
+<TryIt>
+```js
+const halaman = "https://tokokue.id/blog/resep/brownies.html";
+
+console.log(new URL("foto.jpg", halaman).href);
+console.log(new URL("../index.html", halaman).href);
+console.log(new URL("../../gambar/logo.png", halaman).href);
+console.log(new URL("/kontak.html", halaman).href);
+```
+</TryIt>
+
+Perhatikan bagaimana setiap `../` membuat alamatnya naik satu folder, dan path yang diawali `/` selalu mulai dari domain.
+
+## Ringkasan
+
+- Path adalah alamat file, berupa urutan folder dipisah `/`.
+- Path absolut ditulis lengkap dari root.
+- Path relatif ditulis dari posisi sekarang. `.` folder ini, `..` folder induk.
+- Di HTML, path relatif membuat proyek tetap jalan saat dipindah.
+- Di web, path yang diawali `/` dihitung dari root situs.
+
+## Latihan
+
+<Exercise id="mulai-ngoding-path-01" />
+<Exercise id="mulai-ngoding-path-02" />

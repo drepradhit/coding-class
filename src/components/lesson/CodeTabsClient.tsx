@@ -1,0 +1,27 @@
+"use client";
+
+import { Tabs } from "radix-ui";
+import type { ReactNode } from "react";
+
+export function CodeTabsClient({ labels, blocks }: { labels: string[]; blocks: ReactNode[] }) {
+  return (
+    <Tabs.Root defaultValue="0" className="my-6">
+      <Tabs.List aria-label="Pilih bahasa" className="flex gap-1">
+        {labels.map((l, i) => (
+          <Tabs.Trigger
+            key={i}
+            value={String(i)}
+            className="h-8 cursor-pointer rounded-pill px-3.5 text-small font-semibold text-secondary data-[state=active]:bg-ink data-[state=active]:text-on-dark"
+          >
+            {l}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+      {blocks.map((b, i) => (
+        <Tabs.Content key={i} value={String(i)} className="[&>figure]:mt-3">
+          {b}
+        </Tabs.Content>
+      ))}
+    </Tabs.Root>
+  );
+}

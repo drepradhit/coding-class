@@ -14,3 +14,13 @@ test("all words must match; empty query returns nothing", () => {
   expect(searchIndex(items, "flexbox posisi").map((r) => r.href)).toEqual(["/r/1"]);
   expect(searchIndex(items, "   ")).toEqual([]);
 });
+
+test("mergeResults puts title hits before full-text hits and dedupes", async () => {
+  const { mergeResults, plainExcerpt } = await import("@/components/search/search");
+  const fullText = [
+    { type: "Materi" as const, title: "Flowchart", href: "/m/flow", track: "x", excerpt: "justify-items" },
+    { type: "Referensi" as const, title: "justify-content", href: "/r/1", track: "css", excerpt: "" },
+  ];
+  expect(mergeResults(items, "justify", fullText).map((r) => r.href)).toEqual(["/r/1", "/m/flow"]);
+  expect(plainExcerpt("&lt;style&gt; <mark>a</mark> &amp; b")).toBe("<style> a & b");
+});
