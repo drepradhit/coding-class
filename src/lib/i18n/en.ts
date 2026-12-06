@@ -194,6 +194,7 @@ export const en: Messages = {
     lead: "What do you want to become? Pick a career and your character will guide you course by course.",
     open: "Start the journey",
     stops: (n: number) => `${n} courses`,
+    role: "Class",
     chosen: (b: string) => `Your path: ${b}`,
     guide: "Guide",
     stop: (i: number, n: number, course: string) => `Stop ${i} of ${n}: ${course}`,

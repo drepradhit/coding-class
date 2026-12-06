@@ -72,7 +72,7 @@ export function Buddy({ action = "idle", avatar, say, interactive, className }: 
       onPointerLeave={interactive ? () => setHover(false) : undefined}
     >
       {say && (
-        <span className="pixel absolute bottom-full left-1/2 mb-3 -translate-x-1/2 bg-surface px-2.5 py-0.5 font-pixel text-body-lg whitespace-nowrap text-ink">
+        <span className="pixel absolute bottom-full left-1/2 mb-3 w-max max-w-[11rem] -translate-x-1/2 bg-surface px-2.5 py-0.5 text-center font-pixel text-body-lg leading-tight text-ink">
           {say}
         </span>
       )}

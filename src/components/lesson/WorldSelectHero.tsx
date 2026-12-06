@@ -42,7 +42,7 @@ export function WorldSelectHero() {
     <header className="pixel relative isolate flex flex-col gap-5 overflow-hidden bg-sky-50 p-6 sm:flex-row sm:items-end sm:p-8">
       <PixelIcon name="cloud" size={72} className="absolute top-5 right-[10%] -z-10" />
       <PixelIcon name="cloud" size={44} className="absolute top-16 left-[45%] -z-10 opacity-80" />
-      <div className="relative flex shrink-0 justify-center pt-12 sm:w-40">
+      <div className="relative flex shrink-0 justify-center pt-16 sm:w-44">
         <Buddy action={rolling ? "walk" : "wave"} say={m.hello} className="h-28" />
       </div>
       <div className="flex flex-1 flex-col gap-3 sm:pb-2">
