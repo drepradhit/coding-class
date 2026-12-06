@@ -1,0 +1,86 @@
+---
+title: Structs and impl
+description: Group data with structs, add methods and constructors with impl, and print contents with derive Debug.
+track: rust
+module: Structs and Enums
+order: 1
+duration: 7
+level: menengah
+exercises: [rust-struct-01, rust-struct-02]
+tags: [struct, impl, method, self, derive, Debug]
+updatedAt: 2026-12-06
+---
+
+## Structs
+
+```rust
+#[derive(Debug)]
+struct Hero {
+    name: String,
+    hp: u32,
+    level: u8,
+}
+
+let bit = Hero { name: String::from("Bit"), hp: 100, level: 1 };
+println!("{} HP {}", bit.name, bit.hp);
+println!("{:?}", bit);
+```
+
+<Output>
+Bit HP 100
+Hero \{ name: "Bit", hp: 100, level: 1 \}
+</Output>
+
+`#[derive(Debug)]` asks Rust to write the `{:?}` format for you.
+
+## impl: methods that belong to the struct
+
+```rust
+impl Hero {
+    fn new(name: &str) -> Self {
+        Self { name: name.to_string(), hp: 100, level: 1 }
+    }
+
+    fn is_alive(&self) -> bool {
+        self.hp > 0
+    }
+
+    fn take_hit(&mut self, dmg: u32) {
+        self.hp = self.hp.saturating_sub(dmg);
+    }
+}
+
+let mut rani = Hero::new("Rani");
+rani.take_hit(130);
+println!("{} alive? {}", rani.name, rani.is_alive());
+```
+
+<Output>
+Rani alive? false
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="Hero::new">A function without self, called with ::</FlowStep>
+<FlowStep icon="search" title="&self">A method that reads</FlowStep>
+<FlowStep icon="fix" title="&mut self">A method that changes</FlowStep>
+</Flow>
+
+<Callout type="info">
+`saturating_sub` subtracts but stops at 0. A `u32` can't be negative, so plain subtraction past 0 would make the program panic.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `struct Name { field: Type, ... }` groups data.
+- `impl Name { ... }` holds related methods and functions.
+- `&self` reads, `&mut self` changes, no self = a function like `new`.
+- `#[derive(Debug)]` turns on `{:?}`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="rust-struct-01" />
+<Exercise id="rust-struct-02" />

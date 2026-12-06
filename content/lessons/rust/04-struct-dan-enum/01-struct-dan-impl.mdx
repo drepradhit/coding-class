@@ -1,0 +1,86 @@
+---
+title: Struct dan impl
+description: Kelompokkan data dengan struct, tambahkan method dan fungsi pembuat dengan impl, dan tampilkan isinya dengan derive Debug.
+track: rust
+module: Struct dan Enum
+order: 1
+duration: 7
+level: menengah
+exercises: [rust-struct-01, rust-struct-02]
+tags: [struct, impl, method, self, derive, Debug]
+updatedAt: 2026-12-06
+---
+
+## Struct
+
+```rust
+#[derive(Debug)]
+struct Hero {
+    name: String,
+    hp: u32,
+    level: u8,
+}
+
+let bit = Hero { name: String::from("Bit"), hp: 100, level: 1 };
+println!("{} HP {}", bit.name, bit.hp);
+println!("{:?}", bit);
+```
+
+<Output>
+Bit HP 100
+Hero \{ name: "Bit", hp: 100, level: 1 \}
+</Output>
+
+`#[derive(Debug)]` meminta Rust membuatkan format `{:?}` secara otomatis.
+
+## impl: method milik struct
+
+```rust
+impl Hero {
+    fn new(name: &str) -> Self {
+        Self { name: name.to_string(), hp: 100, level: 1 }
+    }
+
+    fn is_alive(&self) -> bool {
+        self.hp > 0
+    }
+
+    fn take_hit(&mut self, dmg: u32) {
+        self.hp = self.hp.saturating_sub(dmg);
+    }
+}
+
+let mut rani = Hero::new("Rani");
+rani.take_hit(130);
+println!("{} hidup? {}", rani.name, rani.is_alive());
+```
+
+<Output>
+Rani hidup? false
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="Hero::new">Fungsi tanpa self, dipanggil dengan ::</FlowStep>
+<FlowStep icon="search" title="&self">Method yang membaca</FlowStep>
+<FlowStep icon="fix" title="&mut self">Method yang mengubah</FlowStep>
+</Flow>
+
+<Callout type="info">
+`saturating_sub` mengurangi tapi berhenti di 0. Tipe `u32` tidak boleh negatif, jadi pengurangan biasa yang melewati 0 akan membuat program panik.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `struct Nama { field: Tipe, ... }` mengelompokkan data.
+- `impl Nama { ... }` berisi method dan fungsi terkait.
+- `&self` membaca, `&mut self` mengubah, tanpa self = fungsi seperti `new`.
+- `#[derive(Debug)]` mengaktifkan `{:?}`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="rust-struct-01" />
+<Exercise id="rust-struct-02" />

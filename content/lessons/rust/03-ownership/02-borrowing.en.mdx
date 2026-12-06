@@ -1,0 +1,103 @@
+---
+title: Borrowing and References
+description: Lend values with & without moving ownership, change them through &mut, and learn the borrowing rules.
+track: rust
+module: Ownership
+order: 2
+duration: 8
+level: menengah
+exercises: [rust-borrow-01, rust-borrow-02]
+tags: [borrowing, reference, "&", "&mut", "&str", slice]
+updatedAt: 2026-12-06
+---
+
+## Borrow, don't take
+
+```rust
+fn count_letters(text: &String) -> usize {
+    text.len()
+}
+
+let name = String::from("Rani");
+let n = count_letters(&name);
+println!("{name} has {n} letters");
+```
+
+<Output>
+Rani has 4 letters
+</Output>
+
+`&name` lends the name to the function. Ownership stays with `name`, so it's still usable afterwards.
+
+## A borrow that can change things
+
+```rust
+fn add_star(text: &mut String) {
+    text.push_str(" ★");
+}
+
+let mut title = String::from("Champion");
+add_star(&mut title);
+println!("{title}");
+```
+
+<Output>
+Champion ★
+</Output>
+
+## The borrowing rules
+
+<Compare>
+<Side title="Many &" tone="teal" good>
+
+Any number of borrowers may **read** at once.
+
+</Side>
+<Side title="One &mut" tone="sun" good>
+
+Or exactly **one** borrower may **change** it, and nobody else borrows meanwhile.
+
+</Side>
+</Compare>
+
+<Chat>
+<Say who="kamu">Why so strict?</Say>
+<Say who="bit">Picture someone writing in a book while someone else reads it. These rules prevent **data races** at compile time, even in programs that run in parallel.</Say>
+</Chat>
+
+## &str: a slice of text
+
+```rust
+fn first_word(s: &str) -> &str {
+    s.split(' ').next().unwrap_or("")
+}
+
+let line = String::from("hello world");
+println!("{}", first_word(&line));
+println!("{}", first_word("good morning"));
+```
+
+<Output>
+hello
+good
+</Output>
+
+<Callout type="tip">
+For text parameters you only read, use `&str`. The function then accepts both `&String` and text literals.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `&x` borrows for reading, `&mut x` borrows for changing.
+- Borrowing doesn't move ownership.
+- Many `&` or one `&mut`, never both at once.
+- `&str` is a slice of text; great for parameters.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="rust-borrow-01" />
+<Exercise id="rust-borrow-02" />
