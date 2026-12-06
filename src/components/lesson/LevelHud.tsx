@@ -117,19 +117,19 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
         </div>
         {checkpoints.length > 0 && (
           <nav aria-label={m.lesson.checkpoints}>
-            <ol className="flex items-center">
+            <ol className="-m-1 flex items-center overflow-x-auto p-1">
               {checkpoints.map((c, i) => {
                 const state = i < active ? "done" : i === active ? "here" : "todo";
                 return (
                   <Fragment key={c.url}>
-                    {i > 0 && <li aria-hidden="true" className={cn("h-1 min-w-2 flex-1", i <= active ? "bg-teal-500" : "bg-surface-sunken")} />}
+                    {i > 0 && <li aria-hidden="true" className={cn("h-1 min-w-1 flex-1 sm:min-w-2", i <= active ? "bg-teal-500" : "bg-surface-sunken")} />}
                     <li>
                       <a
                         href={c.url}
                         title={c.title}
                         aria-current={state === "here" ? "location" : undefined}
                         className={cn(
-                          "pixel-btn grid size-8 place-items-center font-pixel text-body text-ink",
+                          "pixel-btn grid size-7 place-items-center font-pixel text-body text-ink sm:size-8",
                           state === "done" ? "bg-sun-400" : state === "here" ? "bg-teal-400" : "bg-surface",
                           isBoss(c) && state === "todo" && "bg-coral-50",
                         )}
