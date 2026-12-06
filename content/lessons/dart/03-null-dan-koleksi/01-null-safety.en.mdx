@@ -1,0 +1,97 @@
+---
+title: Null Safety
+description: Use nullable types, the ?., ??, and ! operators, and late so Dart apps don't crash on null.
+track: dart
+module: Null and Collections
+order: 1
+duration: 7
+level: menengah
+exercises: [dart-null-01, dart-null-02]
+tags: ["null", nullable, "?.", "??", "!", late]
+updatedAt: 2026-12-06
+---
+
+## By default: never null
+
+<Compare>
+<Side title="String name" tone="teal">
+
+Always holds text. `name = null` is rejected.
+
+</Side>
+<Side title="String? nickname" tone="sun">
+
+May be null. Dart won't allow `nickname.length` until you handle the null case.
+
+</Side>
+</Compare>
+
+```dart
+String name = 'Rani';
+String? nickname;            // null by default
+
+print(name.length);
+print(nickname?.length);
+print(nickname ?? 'no nickname');
+
+nickname ??= 'Ran';          // fill it if it's still null
+print(nickname);
+```
+
+<Output>
+4
+null
+no nickname
+Ran
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="a?.b">If a is null, the result is null</FlowStep>
+<FlowStep icon="check" title="a ?? b">If a is null, use b</FlowStep>
+<FlowStep icon="fix" title="a ??= b">Set a to b if a is still null</FlowStep>
+<FlowStep icon="bug" title="a!">Force it; crashes on null</FlowStep>
+</Flow>
+
+## A check "promotes" the type
+
+```dart
+void greet(String? name) {
+  if (name == null) {
+    print('Hi, guest');
+    return;
+  }
+  print('Hi, ${name.toUpperCase()}');   // here name is definitely a String
+}
+```
+
+## late: filled in later
+
+```dart
+late String token;
+
+void login() {
+  token = 'abc123';
+}
+```
+
+`late` promises the variable will be set before it's read. Break that promise and the program errors at runtime.
+
+<Callout type="warning">
+`!` and `late` switch off null protection. Use them sparingly; prefer `?.`, `??`, and `if` checks.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Types without `?` can't be null; `Type?` can.
+- `?.`, `??`, and `??=` handle null safely.
+- After `if (x != null)`, Dart knows x isn't null.
+- `!` and `late` are allowed but can cause crashes.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dart-null-01" />
+<Exercise id="dart-null-02" />

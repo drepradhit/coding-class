@@ -1,0 +1,110 @@
+---
+title: Future, async, and await
+description: Wait for slow work like fetching data from the internet with Future, async, and await, then handle its errors.
+track: dart
+module: Classes and Async
+order: 2
+duration: 8
+level: lanjut
+exercises: [dart-async-01, dart-async-02]
+tags: [Future, async, await, try, catch, Future.wait]
+updatedAt: 2026-12-06
+---
+
+## Future: a promise of a result later
+
+<Scene action="think" say="Your order is still being made...">
+When you order food online, you get an order number first and the food follows. A `Future` is that order number: a promise that the result will arrive later.
+</Scene>
+
+```dart
+Future<String> fetchUser() async {
+  await Future.delayed(Duration(seconds: 1));
+  return 'Rani';
+}
+
+void main() async {
+  print('Loading...');
+  var name = await fetchUser();
+  print('Hi, $name');
+}
+```
+
+<Output>
+Loading...
+Hi, Rani
+</Output>
+
+<Flow>
+<FlowStep icon="bag" title="Future<T>">A promise of a T</FlowStep>
+<FlowStep icon="code" title="async">This function may wait</FlowStep>
+<FlowStep icon="search" title="await">Wait here without freezing the app</FlowStep>
+</Flow>
+
+## Errors in async code
+
+```dart
+Future<int> loadScore() async {
+  await Future.delayed(Duration(milliseconds: 300));
+  throw Exception('server busy');
+}
+
+void main() async {
+  try {
+    var s = await loadScore();
+    print(s);
+  } catch (e) {
+    print('Failed: $e');
+  } finally {
+    print('Done');
+  }
+}
+```
+
+<Output>
+Failed: Exception: server busy
+Done
+</Output>
+
+## Many Futures at once
+
+```dart
+var results = await Future.wait([
+  fetchUser(),
+  fetchUser(),
+]);
+print(results);
+```
+
+<Compare>
+<Side title="await one by one" tone="coral">
+
+Two 1-second tasks = about 2 seconds.
+
+</Side>
+<Side title="Future.wait" tone="teal" good>
+
+Two tasks running together = about 1 second.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+In Flutter, `FutureBuilder` shows a "loading", "done", or "failed" view based on a Future's state.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `Future<T>` is a promise of a T.
+- An `async` function can use `await` to wait for a Future.
+- Handle async errors with `try` / `catch` / `finally`.
+- `Future.wait` runs several Futures at once.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dart-async-01" />
+<Exercise id="dart-async-02" />

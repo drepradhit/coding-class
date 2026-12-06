@@ -1,0 +1,97 @@
+---
+title: Null Safety
+description: Pakai tipe nullable, operator ?., ??, dan !, serta late, supaya aplikasi Dart tidak crash karena null.
+track: dart
+module: Null dan Koleksi
+order: 1
+duration: 7
+level: menengah
+exercises: [dart-null-01, dart-null-02]
+tags: ["null", nullable, "?.", "??", "!", late]
+updatedAt: 2026-12-06
+---
+
+## Default: tidak boleh null
+
+<Compare>
+<Side title="String name" tone="teal">
+
+Pasti berisi teks. `name = null` ditolak.
+
+</Side>
+<Side title="String? nickname" tone="sun">
+
+Boleh null. Dart tidak mengizinkan `nickname.length` sebelum kamu menangani kemungkinan null.
+
+</Side>
+</Compare>
+
+```dart
+String name = 'Rani';
+String? nickname;            // otomatis null
+
+print(name.length);
+print(nickname?.length);
+print(nickname ?? 'tanpa julukan');
+
+nickname ??= 'Ran';          // isi kalau masih null
+print(nickname);
+```
+
+<Output>
+4
+null
+tanpa julukan
+Ran
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="a?.b">Kalau a null, hasilnya null</FlowStep>
+<FlowStep icon="check" title="a ?? b">Kalau a null, pakai b</FlowStep>
+<FlowStep icon="fix" title="a ??= b">Isi a dengan b kalau a masih null</FlowStep>
+<FlowStep icon="bug" title="a!">Paksa; crash kalau null</FlowStep>
+</Flow>
+
+## Pengecekan membuat tipe "naik kelas"
+
+```dart
+void greet(String? name) {
+  if (name == null) {
+    print('Halo, tamu');
+    return;
+  }
+  print('Halo, ${name.toUpperCase()}');   // di sini name pasti String
+}
+```
+
+## late: diisi nanti
+
+```dart
+late String token;
+
+void login() {
+  token = 'abc123';
+}
+```
+
+`late` berjanji variabel pasti diisi sebelum dibaca. Kalau janji itu dilanggar, program error saat berjalan.
+
+<Callout type="warning">
+Tanda `!` dan `late` mematikan perlindungan null. Pakai seperlunya, utamakan `?.`, `??`, dan pengecekan `if`.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Tipe tanpa `?` tidak boleh null; `Tipe?` boleh.
+- `?.`, `??`, dan `??=` menangani null dengan aman.
+- Setelah `if (x != null)`, Dart tahu x bukan null.
+- `!` dan `late` boleh dipakai, tapi bisa membuat crash.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dart-null-01" />
+<Exercise id="dart-null-02" />
