@@ -1,6 +1,12 @@
 // Registry of every exercise. content:check fails if a file in this folder is missing here.
 import type { Exercise } from "@/lib/exercise";
 import javascriptPack from "./javascript";
+import uiuxPack from "./uiux";
+import dsaPack from "./dsa";
+import gitPack from "./git";
+import nodePack from "./node";
+import reactPack from "./react";
+import mulaiNgodingPack from "./mulai-ngoding";
 import cssPack from "./css";
 import dartPack from "./dart";
 import swiftPack from "./swift";
@@ -119,5 +125,11 @@ export const exercises: Exercise[] = [
   ...laravelPack,
   ...phpPack,
   ...typescriptPack,
+  ...uiuxPack,
+  ...dsaPack,
+  ...gitPack,
+  ...nodePack,
+  ...reactPack,
+  ...mulaiNgodingPack,
   ...htmlPack,
 ];
