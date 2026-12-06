@@ -1097,6 +1097,207 @@ const pack = [
     explain: "A tidy semantic skeleton: a header with navigation, one main holding the article, and a footer below.",
     tests: ["A link inside <nav> in <header>", "Exactly one <main>", "An <h1> inside an <article> in <main>", "A <footer>"],
   }),
+
+  // 06 Form
+  quiz("html-form-01", 1, {
+    title: "Data yang hilang",
+    prompt: "Form punya kolom `<input type=\"text\" id=\"hobi\">` tanpa atribut `name`. Saat form dikirim, apa yang terjadi pada isian hobi?",
+    hint: "Ingat kotak hijau di materi: kolom mana yang tidak muncul?",
+    options: [
+      ["Terkirim dengan nama `hobi`, diambil dari id", "id tidak dipakai sebagai nama data. Itu tugas name."],
+      ["Tidak ikut terkirim sama sekali", "Betul. Browser hanya mengirim kolom yang punya `name`."],
+      ["Form gagal dikirim dan muncul error", "Form tetap terkirim, hanya kolom itu yang tertinggal."],
+      ["Terkirim dengan nama kosong", "Kolom tanpa name dilewati sepenuhnya."],
+    ],
+  }, {
+    title: "Missing data",
+    prompt: "A form has `<input type=\"text\" id=\"hobby\">` with no `name`. When the form is submitted, what happens to the hobby value?",
+    hint: "Remember the green box in the lesson: which field didn't show up?",
+    options: [
+      ["It's sent as `hobby`, taken from the id", "The id isn't used as the data name. That's name's job."],
+      ["It isn't sent at all", "Right. Browsers only send fields that have a `name`."],
+      ["The form fails with an error", "The form still submits; only that field is left behind."],
+      ["It's sent with an empty name", "Fields without a name are skipped entirely."],
+    ],
+  }),
+  blank("html-form-02", "<label [[0]]=\"telepon\">Nomor HP</label>\n<input type=\"tel\" [[1]]=\"telepon\" [[2]]=\"no_hp\">", [["for"], ["id"], ["name"]], {
+    title: "Sambungkan label",
+    prompt: "Hubungkan label ke kolomnya, lalu beri kolom itu nama data `no_hp` untuk dikirim ke server.",
+    hint: "Label menunjuk ke id kolom. Nama data yang dikirim memakai atribut lain.",
+    explain: "`for` di label harus sama dengan `id` di input. `name` adalah nama data yang dikirim, jadi nilainya boleh berbeda dari id.",
+  }, {
+    title: "Connect the label",
+    prompt: "Connect the label to its field, then give the field the data name `no_hp` to send to the server.",
+    hint: "The label points at the field's id. The data name uses a different attribute.",
+    explain: "`for` on the label must match the input's `id`. `name` is the name of the data sent, so it can differ from the id.",
+  }),
+  challenge("html-form-03", "html", {
+    starter: "<!-- Form login: method post, email dengan label, password, tombol submit -->\n",
+    solution: "<form action=\"/login\" method=\"post\">\n  <p>\n    <label for=\"email\">Email</label>\n    <input type=\"email\" id=\"email\" name=\"email\">\n  </p>\n  <p>\n    <label for=\"password\">Password</label>\n    <input type=\"password\" id=\"password\" name=\"password\">\n  </p>\n  <button type=\"submit\">Masuk</button>\n</form>\n",
+    checks: [{ dom: { selector: "form", attr: { method: "post" } } }, { dom: { selector: "label[for=\"email\"]", exists: true } }, { dom: { selector: "input#email[type=\"email\"][name]", exists: true } }, { dom: { selector: "input[type=\"password\"][name]", exists: true } }, { dom: { selector: "form button[type=\"submit\"]", exists: true } }],
+  }, {
+    title: "Form login",
+    prompt: "Buat `<form>` dengan `method=\"post\"`. Isinya: `<label for=\"email\">` dan `<input type=\"email\" id=\"email\">` yang punya `name`, kolom password yang punya `name`, dan `<button type=\"submit\">`.",
+    hint: "Password selalu dikirim dengan post. Pasangkan `for` label dengan `id` kolom.",
+    explain: "Form login yang benar memakai post, setiap kolom punya label dan name, dan tombolnya bertipe submit.",
+    tests: ["Form memakai method=\"post\"", "Ada <label for=\"email\">", "Ada input email dengan id email dan name", "Ada input password dengan name", "Ada tombol submit"],
+  }, {
+    title: "Login form",
+    prompt: "Build a `<form>` with `method=\"post\"`. Inside: a `<label for=\"email\">` and an `<input type=\"email\" id=\"email\">` with a `name`, a password field with a `name`, and a `<button type=\"submit\">`.",
+    hint: "Passwords are always sent with post. Match the label's `for` to the field's `id`.",
+    explain: "A proper login form uses post, every field has a label and a name, and the button is a submit button.",
+    tests: ["The form uses method=\"post\"", "There's a <label for=\"email\">", "An email input with id email and a name", "A password input with a name", "A submit button"],
+  }),
+
+  quiz("html-input-01", 2, {
+    title: "Keyboard angka di HP",
+    prompt: "Kamu ingin keyboard angka langsung muncul di HP saat pengguna mengisi nomor telepon. `type` apa yang dipakai?",
+    hint: "Ada type khusus untuk telepon.",
+    options: [
+      ["`text`", "Keyboard huruf yang muncul, pengguna harus pindah sendiri ke angka."],
+      ["`number`", "number untuk jumlah yang bisa dihitung. Nomor telepon bisa diawali 0 dan tidak dihitung."],
+      ["`tel`", "Betul. `type=\"tel\"` memunculkan keyboard telepon di HP."],
+      ["`range`", "range adalah slider, bukan untuk mengetik nomor."],
+    ],
+  }, {
+    title: "A number keypad on phones",
+    prompt: "You want the number keypad to appear on phones when users enter a phone number. Which `type` do you use?",
+    hint: "There's a type made for phones.",
+    options: [
+      ["`text`", "A letter keyboard appears; users must switch to numbers themselves."],
+      ["`number`", "number is for countable amounts. Phone numbers can start with 0 and aren't counted."],
+      ["`tel`", "Right. `type=\"tel\"` brings up the phone keypad."],
+      ["`range`", "range is a slider, not for typing numbers."],
+    ],
+  }),
+  blank("html-input-02", "<label>Level pedas <input type=\"[[0]]\" name=\"pedas\" min=\"0\" max=\"5\"></label>\n<label>Foto <input type=\"[[1]]\" name=\"foto\" [[2]]=\"image/*\"></label>", [["range"], ["file"], ["accept"]], {
+    title: "Slider dan unggah foto",
+    prompt: "Jadikan kolom pertama sebuah slider, kolom kedua pemilih file, dan batasi file yang boleh dipilih hanya gambar.",
+    hint: "Slider namanya \"rentang\" dalam bahasa Inggris. Atribut pembatas jenis file artinya \"menerima\".",
+    explain: "`type=\"range\"` membuat slider, `type=\"file\"` membuka pemilih file, dan `accept=\"image/*\"` hanya menerima gambar.",
+  }, {
+    title: "Slider and photo upload",
+    prompt: "Make the first field a slider, the second a file picker, and limit the picker to images only.",
+    hint: "A slider picks from a range. The attribute that limits file types means \"accept\".",
+    explain: "`type=\"range\"` makes a slider, `type=\"file\"` opens a file picker, and `accept=\"image/*\"` only accepts images.",
+  }),
+  challenge("html-input-03", "html", {
+    starter: "<form>\n  <!-- email, tanggal lahir, warna favorit, dan jumlah tiket 1-10 -->\n</form>\n",
+    solution: "<form>\n  <p><label>Email <input type=\"email\" name=\"email\"></label></p>\n  <p><label>Tanggal lahir <input type=\"date\" name=\"lahir\"></label></p>\n  <p><label>Warna favorit <input type=\"color\" name=\"warna\"></label></p>\n  <p><label>Jumlah tiket <input type=\"number\" name=\"tiket\" min=\"1\" max=\"10\"></label></p>\n</form>\n",
+    checks: [{ dom: { selector: "input[type=\"email\"][name]", exists: true } }, { dom: { selector: "input[type=\"date\"][name]", exists: true } }, { dom: { selector: "input[type=\"color\"][name]", exists: true } }, { dom: { selector: "input[type=\"number\"][min=\"1\"][max=\"10\"][name]", exists: true } }],
+  }, {
+    title: "Form pemesanan tiket",
+    prompt: "Di dalam form, buat empat kolom berlabel, masing-masing dengan `name`: email, tanggal lahir (`date`), warna favorit (`color`), dan jumlah tiket (`number`) dengan batas 1 sampai 10.",
+    hint: "Batas angka memakai `min` dan `max`. Bungkus setiap kolom dengan `<label>`.",
+    explain: "Setiap jenis data punya `type` yang pas, sehingga browser memberi kontrol dan pengecekan yang tepat.",
+    tests: ["Ada input email dengan name", "Ada input date dengan name", "Ada input color dengan name", "Ada input number min 1 max 10 dengan name"],
+  }, {
+    title: "Ticket order form",
+    prompt: "Inside the form, make four labelled fields, each with a `name`: email, date of birth (`date`), favorite color (`color`), and ticket count (`number`) limited to 1 through 10.",
+    hint: "Number limits use `min` and `max`. Wrap each field in a `<label>`.",
+    explain: "Each kind of data has a fitting `type`, so the browser gives the right control and checks.",
+    tests: ["An email input with a name", "A date input with a name", "A color input with a name", "A number input min 1 max 10 with a name"],
+  }),
+
+  quiz("html-pilihan-01", 3, {
+    title: "Radio yang semuanya bisa dipilih",
+    prompt: "Kamu membuat tiga radio untuk ukuran S, M, L. Anehnya, ketiganya bisa terpilih bersamaan. Apa yang salah?",
+    hint: "Apa yang membuat radio tahu bahwa mereka satu kelompok?",
+    options: [
+      ["Lupa atribut checked", "checked hanya memilih sejak awal, tidak mengatur kelompok."],
+      ["Seharusnya pakai checkbox", "Checkbox justru boleh pilih banyak. Untuk pilih satu, radio sudah benar."],
+      ["value-nya sama semua", "value yang sama membuat data tidak bisa dibedakan, tapi bukan penyebab ini."],
+      ["Ketiganya punya name yang berbeda", "Betul. Radio sekelompok harus punya `name` yang sama supaya saling melepas."],
+    ],
+  }, {
+    title: "Radios that all stay selected",
+    prompt: "You made three radios for sizes S, M, L. Strangely, all three can be selected at once. What's wrong?",
+    hint: "What tells radios they belong to one group?",
+    options: [
+      ["The checked attribute is missing", "checked only preselects; it doesn't form a group."],
+      ["They should be checkboxes", "Checkboxes allow many. For pick-one, radios are right."],
+      ["Their values are all the same", "Identical values make the data ambiguous, but that's not the cause here."],
+      ["Each has a different name", "Right. Radios in one group must share the same `name` to deselect each other."],
+    ],
+  }),
+  blank("html-pilihan-02", "<select [[0]]=\"kota\">\n  <[[1]] value=\"bdg\">Bandung</option>\n  <option value=\"jog\">Yogyakarta</option>\n</select>\n<textarea name=\"pesan\" rows=\"3\">Tolong cepat, ya</[[2]]>", [["name"], ["option"], ["textarea"]], {
+    title: "Daftar turun dan teks panjang",
+    prompt: "Beri nama data pada select, lengkapi pilihan pertamanya, lalu tutup kolom teks panjang.",
+    hint: "Nama data selalu memakai atribut yang sama. Lihat tag penutup pilihan kedua. Kolom teks panjang punya tag penutup.",
+    explain: "`name` ditulis di `<select>`, setiap pilihan adalah `<option>`, dan `<textarea>` punya tag penutup dengan isi awal di antaranya.",
+  }, {
+    title: "Dropdowns and long text",
+    prompt: "Give the select a data name, complete its first option, then close the long-text field.",
+    hint: "The data name always uses the same attribute. Look at the second option's closing tag. The long-text field has a closing tag.",
+    explain: "`name` goes on `<select>`, each choice is an `<option>`, and `<textarea>` has a closing tag with its starting text in between.",
+  }),
+  challenge("html-pilihan-03", "html", {
+    starter: "<form>\n  <!-- fieldset dengan legend \"Metode pembayaran\" dan 3 radio -->\n\n  <!-- textarea untuk catatan -->\n</form>\n",
+    solution: "<form>\n  <fieldset>\n    <legend>Metode pembayaran</legend>\n    <label><input type=\"radio\" name=\"bayar\" value=\"transfer\"> Transfer</label>\n    <label><input type=\"radio\" name=\"bayar\" value=\"ewallet\"> Dompet digital</label>\n    <label><input type=\"radio\" name=\"bayar\" value=\"cod\"> Bayar di tempat</label>\n  </fieldset>\n  <label for=\"catatan\">Catatan</label>\n  <textarea id=\"catatan\" name=\"catatan\"></textarea>\n</form>\n",
+    checks: [{ dom: { selector: "fieldset > legend", exists: true } }, { dom: { selector: "fieldset input[type=\"radio\"][name=\"bayar\"]", count: 3 } }, { dom: { selector: "input[type=\"radio\"]:not([value])", exists: false } }, { dom: { selector: "textarea[name]", exists: true } }],
+  }, {
+    title: "Checkout mini",
+    prompt: "Buat `<fieldset>` dengan `<legend>` \"Metode pembayaran\" dan tiga radio ber-`name=\"bayar\"`, masing-masing dengan `value` sendiri. Di bawahnya, tambahkan `<textarea>` yang punya `name`.",
+    hint: "Ketiga radio memakai name yang sama, tapi value-nya berbeda.",
+    explain: "fieldset dan legend memberi judul kelompok, name yang sama menyatukan radio, dan value menentukan data yang dikirim.",
+    tests: ["Ada <legend> di dalam <fieldset>", "Ada 3 radio name=\"bayar\" di fieldset", "Setiap radio punya value", "Ada <textarea> dengan name"],
+  }, {
+    title: "Mini checkout",
+    prompt: "Make a `<fieldset>` with a `<legend>` \"Payment method\" and three radios with `name=\"bayar\"`, each with its own `value`. Below it, add a `<textarea>` with a `name`.",
+    hint: "All three radios share the name, but their values differ.",
+    explain: "fieldset and legend title the group, a shared name links the radios, and value decides the data sent.",
+    tests: ["A <legend> inside <fieldset>", "3 radios with name=\"bayar\" in the fieldset", "Every radio has a value", "A <textarea> with a name"],
+  }),
+
+  quiz("html-validasi-01", 0, {
+    title: "Cukupkah validasi HTML?",
+    prompt: "Form pendaftaranmu sudah memakai `required`, `minlength`, dan `pattern`. Apakah server masih perlu memeriksa datanya lagi?",
+    hint: "Siapa yang mengendalikan browser?",
+    options: [
+      ["Ya, karena validasi di browser bisa dilewati", "Betul. Pengguna bisa menghapus atribut lewat DevTools atau mengirim data tanpa form. Server wajib memeriksa ulang."],
+      ["Tidak, browser sudah menolak data yang salah", "Browser hanya menolak di form yang tidak diutak-atik."],
+      ["Tidak, kecuali pakai method get", "Method tidak mengubah apa pun soal ini."],
+      ["Hanya kalau form punya password", "Semua data dari luar harus diperiksa, bukan hanya password."],
+    ],
+  }, {
+    title: "Is HTML validation enough?",
+    prompt: "Your sign-up form already uses `required`, `minlength` and `pattern`. Does the server still need to check the data?",
+    hint: "Who controls the browser?",
+    options: [
+      ["Yes, because browser validation can be bypassed", "Right. Users can remove attributes in DevTools or send data without the form. The server must check again."],
+      ["No, the browser already rejects bad data", "Only in a form nobody tampered with."],
+      ["No, unless the method is get", "The method changes nothing here."],
+      ["Only if the form has a password", "All outside data must be checked, not just passwords."],
+    ],
+  }),
+  blank("html-validasi-02", "<input name=\"nama\" [[0]]>\n<input type=\"password\" name=\"sandi\" [[1]]=\"8\">\n<input name=\"kodepos\" [[2]]=\"[0-9]{5}\" title=\"Tepat 5 angka\">", [["required"], ["minlength"], ["pattern"]], {
+    title: "Pasang satpamnya",
+    prompt: "Wajibkan nama diisi, minta password minimal 8 karakter, dan pastikan kode pos tepat 5 angka.",
+    hint: "Atribut boolean untuk wajib, atribut panjang minimum, dan atribut pola.",
+    explain: "`required` mewajibkan isi, `minlength` mengatur panjang minimal, dan `pattern` memeriksa pola dengan regex.",
+  }, {
+    title: "Post the guards",
+    prompt: "Make the name required, require at least 8 characters for the password, and make sure the postcode is exactly 5 digits.",
+    hint: "A boolean attribute for required, a minimum-length attribute, and a pattern attribute.",
+    explain: "`required` makes a field mandatory, `minlength` sets a minimum length, and `pattern` checks a regex pattern.",
+  }),
+  challenge("html-validasi-03", "html", {
+    starter: "<form>\n  <p><label>Username <input name=\"username\"></label></p>\n  <p><label>Umur <input type=\"number\" name=\"umur\"></label></p>\n  <p><label>Kode pos <input name=\"kodepos\"></label></p>\n  <button type=\"submit\">Daftar</button>\n</form>\n",
+    solution: "<form>\n  <p><label>Username <input name=\"username\" required minlength=\"3\"></label></p>\n  <p><label>Umur <input type=\"number\" name=\"umur\" min=\"7\" max=\"100\"></label></p>\n  <p><label>Kode pos <input name=\"kodepos\" pattern=\"[0-9]{5}\" title=\"Tepat 5 angka\"></label></p>\n  <button type=\"submit\">Daftar</button>\n</form>\n",
+    checks: [{ dom: { selector: "input[name=\"username\"][required][minlength=\"3\"]", exists: true } }, { dom: { selector: "input[name=\"umur\"][min=\"7\"][max=\"100\"]", exists: true } }, { dom: { selector: "input[name=\"kodepos\"][pattern=\"[0-9]{5}\"]", exists: true } }],
+  }, {
+    title: "Form pendaftaran yang aman",
+    prompt: "Tambahkan validasi: username wajib diisi dan minimal 3 karakter, umur antara 7 dan 100, dan kode pos harus cocok dengan pola `[0-9]{5}`.",
+    hint: "Tiga kolom, tiga jenis atribut: required + minlength, min + max, pattern.",
+    explain: "Setiap aturan ditulis sebagai atribut, dan browser memeriksa semuanya saat tombol Daftar ditekan.",
+    tests: ["Username required dan minlength=\"3\"", "Umur min=\"7\" dan max=\"100\"", "Kode pos memakai pattern=\"[0-9]{5}\""],
+  }, {
+    title: "A safer sign-up form",
+    prompt: "Add validation: the username is required with at least 3 characters, the age is between 7 and 100, and the postcode must match the pattern `[0-9]{5}`.",
+    hint: "Three fields, three kinds of attribute: required + minlength, min + max, pattern.",
+    explain: "Each rule is an attribute, and the browser checks them all when Daftar (sign up) is pressed.",
+    tests: ["Username is required with minlength=\"3\"", "Age has min=\"7\" and max=\"100\"", "Postcode uses pattern=\"[0-9]{5}\""],
+  }),
 ];
 
 export default pack;

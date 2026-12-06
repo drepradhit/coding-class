@@ -1,0 +1,188 @@
+---
+title: Form Validation
+description: Reject wrong input before a form is sent, with required, minlength, min, max and pattern, no JavaScript needed.
+track: html
+module: Forms
+order: 4
+duration: 14
+level: menengah
+exercises: [html-validasi-01, html-validasi-02, html-validasi-03]
+tags: [validation, required, pattern, minlength, min, max]
+updatedAt: 2026-12-07
+---
+
+## A guard at the form's door
+
+<Chat>
+<Say who="kamu">Someone signed up with an empty name and an age of 999. How do I stop that?</Say>
+<Say who="bit">Put a **guard** at the form's door! HTML has built-in validation attributes. The browser checks every field when submit is pressed and refuses if something's off.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="user" title="Press submit">The user finishes filling in</FlowStep>
+<FlowStep icon="search" title="The browser checks">Each field against its rules</FlowStep>
+<FlowStep icon="bug" title="Something wrong?">Sending stops, the bad field gets a message</FlowStep>
+<FlowStep icon="check" title="All good">The form goes to the server</FlowStep>
+</Flow>
+
+## `required`: must be filled in
+
+<TryIt>
+```html
+<form>
+  <p><label>Name <input name="name" required></label></p>
+  <p><label><input type="checkbox" name="agree" required> I agree</label></p>
+  <button type="submit">Sign up</button>
+</form>
+```
+</TryIt>
+
+Press Sign up without filling anything in. The browser refuses and points at the first empty field.
+
+## Text length: `minlength` and `maxlength`
+
+<TryIt>
+```html
+<form>
+  <p>
+    <label>Username (3–15 letters)
+      <input name="username" minlength="3" maxlength="15" required>
+    </label>
+  </p>
+  <p>
+    <label>Password (at least 8 characters)
+      <input type="password" name="password" minlength="8" required>
+    </label>
+  </p>
+  <button type="submit">Create account</button>
+</form>
+```
+</TryIt>
+
+`maxlength` even stops users typing past the limit. `minlength` is only checked when the form is sent.
+
+## Number and date ranges: `min` and `max`
+
+<TryIt>
+```html
+<form>
+  <p><label>Age <input type="number" name="age" min="7" max="100" required></label></p>
+  <p><label>Pickup date <input type="date" name="pickup" min="2026-12-08" max="2026-12-31"></label></p>
+  <p><label>Amount (multiples of 5) <input type="number" name="amount" step="5" min="0"></label></p>
+  <button type="submit">Send</button>
+</form>
+```
+</TryIt>
+
+Try an age of 999 or an amount of 7, then press Send.
+
+## Custom patterns: `pattern`
+
+For trickier rules, like "a phone number starts with 08 and has 10 to 13 digits", use `pattern`. Its value is a **regular expression** (regex), a mini language for describing text patterns.
+
+<TryIt>
+```html
+<form>
+  <p>
+    <label>Phone number
+      <input type="tel" name="phone" pattern="08[0-9]{8,11}" title="Starts with 08, 10 to 13 digits in total" required>
+    </label>
+  </p>
+  <p>
+    <label>Postcode
+      <input name="postcode" pattern="[0-9]{5}" title="Exactly 5 digits" inputmode="numeric">
+    </label>
+  </p>
+  <button type="submit">Send</button>
+</form>
+```
+</TryIt>
+
+Reading `08[0-9]{8,11}`:
+
+```text
+08        must start with "0" then "8"
+[0-9]     one digit, from 0 to 9
+{8,11}    that digit repeated 8 to 11 times
+```
+
+So the total length is 2 + 8 = 10 up to 2 + 11 = 13 digits. The `title` text shows up in the error message, so write the rule in plain words there.
+
+<Callout type="info">
+Regex is a big topic of its own. For now, just recognize these three forms: `[0-9]` for one digit, `[a-z]` for one lowercase letter, and `{n}` or `{min,max}` for how many times it repeats.
+</Callout>
+
+## Validation from `type`
+
+Remember the last lesson? Some `type`s bring their own validation:
+
+- `type="email"` rejects input without `@`.
+- `type="url"` rejects addresses that don't start with `http://` or `https://`.
+- `type="number"` rejects letters.
+
+## Coloring with CSS
+
+The browser marks every field as valid or not. CSS can use that to add color:
+
+<TryIt>
+```html
+<style>
+  input:user-invalid { border: 3px solid crimson; }
+  input:user-valid { border: 3px solid seagreen; }
+</style>
+
+<form>
+  <p><label>Email <input type="email" name="email" required></label></p>
+  <p><label>Age <input type="number" name="age" min="7" max="100"></label></p>
+</form>
+```
+</TryIt>
+
+Type something and move to another field. The border turns red or green. `:user-invalid` only kicks in after the user interacts, so the form isn't covered in red when it first opens.
+
+## One important warning
+
+<Scene action="sad" say="The HTML guard can be bypassed through the back door...">
+
+HTML validation runs in **the user's browser**. A mischievous person can open DevTools, delete `required`, and send whatever they like. Some even send data directly without opening the form at all.
+
+</Scene>
+
+<Compare>
+<Side title="Validation in the browser" tone="sky">
+
+- Points out mistakes quickly.
+- Makes filling in forms more pleasant.
+- **Can be bypassed.**
+
+</Side>
+<Side title="Validation on the server" tone="teal">
+
+- Re-checks every piece of incoming data.
+- Users can't bypass it.
+- **Required** for security.
+
+</Side>
+</Compare>
+
+So HTML validation is for **user comfort**, not security. The real check must happen again on the server, which you'll learn in the backend courses.
+
+## Summary
+
+<Recap>
+
+- `required` makes a field mandatory.
+- `minlength` and `maxlength` limit text length.
+- `min`, `max` and `step` limit numbers and dates.
+- `pattern` checks a regex pattern. Explain the rule in `title`.
+- Types like email and url bring their own validation.
+- CSS `:user-invalid` and `:user-valid` color fields.
+- HTML validation is for comfort. The server must always check again.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-validasi-01" />
+<Exercise id="html-validasi-02" />
+<Exercise id="html-validasi-03" />
