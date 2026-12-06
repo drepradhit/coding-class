@@ -25,7 +25,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-surface px-3 text-tiny text-navy transition-transform active:scale-[0.97]"
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-surface-sunken px-3 text-tiny text-primary transition-transform active:scale-[0.97]"
           >
             <Play weight="fill" size={12} aria-hidden="true" />
             Coba Sendiri

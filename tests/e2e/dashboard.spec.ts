@@ -7,7 +7,7 @@ test("dashboard shows the continue banner, activity and nav works", async ({ pag
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { level: 1, name: "Beranda" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Apa Itu Programming?" })).toBeVisible();
-  await expect(page.getByText("Aktivitas 7 hari terakhir")).toBeVisible();
+  await expect(page.getByText(/dalam 7 hari/)).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Navigasi utama" }).filter({ visible: true });
   await nav.getByRole("link", { name: "Latihan" }).first().click();
   await expect(page).toHaveURL(/\/latihan$/);

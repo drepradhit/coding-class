@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/Button";
 import { TrackTile } from "@/components/ui/TrackTile";
 import type { LessonSummary } from "@/lib/content";
 import { useProgress } from "@/lib/progress/store";
@@ -13,23 +12,34 @@ export function NextLessons({ lessons }: { lessons: LessonSummary[] }) {
   const last = useProgress((s) => s.lastVisited);
   const shown = forYou(lessons, completed, last?.lessonId ?? null, 1);
   const items = recommendations(lessons, completed, shown, 4);
-  if (!items.length) return <p className="rounded-card bg-surface-muted p-5 text-small text-secondary">Semua materi yang tersedia sudah kamu selesaikan.</p>;
+  if (!items.length) return <p className="font-mono text-small text-secondary">{"// semua materi yang tersedia sudah kamu selesaikan"}</p>;
   return (
-    <ul className="flex flex-col gap-1">
+    <ol className="flex flex-col">
       {items.map((l, i) => (
-        <li key={l.id} className="flex items-center gap-3 rounded-card p-3">
-          <TrackTile track={l.track} size={40} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-small font-semibold">{l.title}</span>
-            <span className="block truncate text-tiny text-muted">
-              {l.module} · {l.duration} menit
+        <li key={l.id}>
+          <Link href={l.href} className="group flex items-center gap-3 rounded-control px-2 py-2.5 transition-colors duration-150 hover:bg-surface-muted">
+            <span aria-hidden="true" className="w-5 font-mono text-tiny text-muted tabular-nums">
+              {String(i + 1).padStart(2, "0")}
             </span>
-          </span>
-          <Link href={l.href} aria-label={`Mulai ${l.title}`} className={cn(buttonClasses(i === 0 ? "accent" : "secondary", "sm"), "h-8 px-3 text-tiny")}>
-            Mulai
+            <TrackTile track={l.track} size={32} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-small font-semibold">{l.title}</span>
+              <span className="block truncate font-mono text-tiny text-muted">
+                {l.module} · {l.duration} menit
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "rounded-control px-2 py-1 font-mono text-tiny font-semibold transition-colors",
+                i === 0 ? "bg-coral-700 text-on-accent" : "text-muted group-hover:text-primary",
+              )}
+            >
+              mulai ↵
+            </span>
           </Link>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

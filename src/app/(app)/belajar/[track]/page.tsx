@@ -1,4 +1,4 @@
-import { CaretDown } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,8 +45,8 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
           provider: { "@type": "Organization", name: "Coding Class", url: SITE_URL },
         }}
       />
-      <header className="flex flex-col gap-5 rounded-card p-8 md:flex-row md:items-center" style={{ backgroundColor: `var(--${meta.tone}-50)` }}>
-        <span className="grid size-20 shrink-0 place-items-center rounded-card bg-surface">
+      <header className="flex flex-col gap-5 rounded-panel border border-border p-8 md:flex-row md:items-center" style={{ backgroundColor: `var(--${meta.tone}-50)` }}>
+        <span className="grid size-20 shrink-0 place-items-center rounded-card border border-border bg-page">
           <TechIcon icon={meta.icon} size={44} color={meta.accent} />
         </span>
         <div className="flex flex-1 flex-col gap-2">
@@ -63,24 +63,25 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
       <ol className="flex flex-col gap-3">
         {modules.map((m, i) => (
           <li key={m.slug}>
-            <details open={i === 0 || undefined} className="group rounded-card bg-surface-muted">
-              <summary className="flex cursor-pointer list-none items-center gap-4 rounded-card p-5 [&::-webkit-details-marker]:hidden">
-                <span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface text-small font-bold">{i + 1}</span>
-                <span className="flex-1">
-                  <span className="block text-title">{m.title}</span>
-                  <span className="text-small text-secondary">{m.lessons.length} materi</span>
-                </span>
-                <CaretDown weight="bold" size={16} aria-hidden="true" className="transition-transform group-open:rotate-180" />
+            <details open={i === 0 || undefined} className="group overflow-hidden rounded-panel border border-border bg-surface">
+              <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 transition-colors hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
+                <CaretRight weight="bold" size={14} aria-hidden="true" className="text-muted transition-transform group-open:rotate-90" />
+                <span className="font-mono text-small text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                <span className="flex-1 font-mono text-title font-bold">{m.title}</span>
+                <span className="font-mono text-tiny text-muted">{m.lessons.length} materi</span>
               </summary>
-              <ul className="flex flex-col gap-2 px-5 pb-5">
-                {m.lessons.map((l) => (
+              <ul className="divide-y divide-border border-t border-border">
+                {m.lessons.map((l, j) => (
                   <li key={l.slug}>
-                    <Link href={lessonUrl(l)} className="flex items-center justify-between gap-3 rounded-card bg-surface px-5 py-4 hover:shadow-sm">
-                      <span>
-                        <span className="block font-semibold">{l.title}</span>
+                    <Link href={lessonUrl(l)} className="group/l flex items-center gap-4 py-3.5 pr-5 pl-12 transition-colors hover:bg-surface-muted">
+                      <span aria-hidden="true" className="font-mono text-tiny text-muted tabular-nums">
+                        {i + 1}.{j + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold group-hover/l:text-teal-700">{l.title}</span>
                         <span className="text-small text-secondary">{l.description}</span>
                       </span>
-                      <span className="shrink-0 text-small text-muted">{l.duration} menit</span>
+                      <span className="shrink-0 font-mono text-tiny text-muted">{l.duration} menit</span>
                     </Link>
                   </li>
                 ))}

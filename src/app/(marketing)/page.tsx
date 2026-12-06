@@ -1,13 +1,13 @@
-import { Check } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExerciseView } from "@/components/exercise/ExerciseView";
-import { CoderScene } from "@/components/illustrations/CoderScene";
-import { ReaderScene } from "@/components/illustrations/ReaderScene";
 import { Footer } from "@/components/marketing/Footer";
+import { HeroCode } from "@/components/marketing/HeroCode";
 import { LiveDemo } from "@/components/marketing/LiveDemo";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { buttonClasses } from "@/components/ui/Button";
+import { Panel } from "@/components/ui/Panel";
 import { TrackTile } from "@/components/ui/TrackTile";
 import { allTracks, lessonUrl, trackLessons } from "@/lib/content";
 import { getExercise } from "@/lib/exercises";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Platform belajar coding gratis berbahasa Indonesia. Baca materi singkat, coba kodenya langsung di browser, lalu kerjakan latihan dengan pengecekan otomatis.",
 };
 
-const FACTS = ["Gratis, tanpa daftar", "Bahasa Indonesia", "Kode jalan di browser"];
+const FACTS = ["gratis, tanpa daftar", "bahasa Indonesia", "kode jalan di browser"];
 
 export default function LandingPage() {
   const tracks = allTracks().map((t) => ({ ...t, lessons: trackLessons(t.slug) }));
@@ -29,35 +29,37 @@ export default function LandingPage() {
   return (
     <div className="mx-auto max-w-[1280px] px-5 lg:px-10">
       <MarketingNav />
-      <main className="flex flex-col gap-24 pb-16 lg:gap-32">
-        <section className="grid items-center gap-10 pt-8 lg:grid-cols-[1fr_1.05fr] lg:pt-12">
-          <div className="flex flex-col gap-6">
-            <h1 className="text-display">Belajar ngoding dari nol, langsung praktik di browser</h1>
-            <p className="max-w-[48ch] text-body-lg text-secondary">
+      <main className="flex flex-col gap-24 pb-16 lg:gap-36">
+        <section className="grid items-center gap-12 pt-10 lg:grid-cols-[1.1fr_1fr] lg:pt-16">
+          <div className="flex flex-col gap-7">
+            <p className="font-mono text-small text-muted">
+              <span className="text-teal-700">$</span> belajar --dari-nol
+            </p>
+            <h1 className="text-display">
+              Belajar ngoding dari nol, <span className="text-teal-700">langsung praktik</span> di browser
+            </h1>
+            <p className="max-w-[50ch] text-body-lg text-secondary">
               Materi pendek dalam bahasa Indonesia, editor kode di setiap halaman, dan latihan yang langsung dicek. Mulai dari cara kerja web sampai JavaScript.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href={firstHref} className={buttonClasses("primary", "lg")}>
                 Mulai materi pertama
+                <ArrowRight weight="bold" size={18} aria-hidden="true" />
               </Link>
               <Link href="/belajar" className={buttonClasses("secondary", "lg")}>
                 Lihat jalur belajar
               </Link>
             </div>
-            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-small text-secondary">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-small text-secondary">
               {FACTS.map((f) => (
-                <li key={f} className="flex items-center gap-1.5">
-                  <Check weight="bold" size={16} className="text-teal-700" aria-hidden="true" />
+                <li key={f}>
+                  <span aria-hidden="true" className="text-teal-700">✓ </span>
                   {f}
                 </li>
               ))}
             </ul>
           </div>
-          {/* The scene stands on the panel's floor: contained, nothing floats outside it. */}
-          <div className="relative aspect-[4/3] overflow-hidden rounded-banner bg-teal-400">
-            <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[22%] bg-teal-500" />
-            <CoderScene className="absolute right-[4%] bottom-0 h-[88%] w-auto" />
-          </div>
+          <HeroCode />
         </section>
 
         <section aria-labelledby="jalur" className="flex flex-col gap-8">
@@ -72,26 +74,26 @@ export default function LandingPage() {
               Semua jalur
             </Link>
           </div>
-          <ol className="grid gap-3 md:grid-cols-2">
-            {tracks.map((t, i) => (
-              <li key={t.slug}>
-                <Link
-                  href={`/belajar/${t.slug}`}
-                  className="group flex h-full items-start gap-4 rounded-card border border-border p-5 transition-[box-shadow,border-color] duration-150 hover:border-transparent hover:shadow-sm"
-                >
-                  <TrackTile track={t.slug} size={52} />
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="text-tiny text-muted tabular-nums">Langkah {i + 1}</span>
-                    <span className="text-h3">{t.title}</span>
-                    <span className="text-small text-secondary">{t.description}</span>
-                    <span className="mt-1 text-small font-semibold text-teal-700">
-                      {t.lessons.length ? `${t.lessons.length} materi` : "Materi sedang ditulis"}
+          <Panel file="jalur-belajar/" tone="sky" bodyClassName="p-0">
+            <ol className="divide-y divide-border">
+              {tracks.map((t, i) => (
+                <li key={t.slug}>
+                  <Link
+                    href={`/belajar/${t.slug}`}
+                    className="group grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-5 py-4 transition-colors duration-150 hover:bg-surface-muted md:grid-cols-[2.5rem_auto_14rem_minmax(0,1fr)_auto]"
+                  >
+                    <span className="font-mono text-small text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                    <TrackTile track={t.slug} size={40} />
+                    <span className="font-mono text-title font-bold">{t.slug}/</span>
+                    <span className="col-span-3 text-small text-secondary md:col-span-1">{t.description}</span>
+                    <span className="col-span-3 font-mono text-small text-teal-700 md:col-span-1 md:text-right">
+                      {t.lessons.length ? `${t.lessons.length} materi →` : "// sedang ditulis"}
                     </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </Panel>
         </section>
 
         <section aria-labelledby="coba" className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
@@ -128,19 +130,16 @@ export default function LandingPage() {
           </section>
         )}
 
-        <section aria-labelledby="mulai" className="relative grid overflow-hidden rounded-banner bg-coral-500 lg:grid-cols-[1.2fr_1fr]">
-          <div className="flex flex-col items-start gap-5 p-8 md:p-12">
-            <h2 id="mulai" className="max-w-[20ch] text-h1 text-navy">
-              Materi pertamamu cuma 7 menit
-            </h2>
-            <p className="max-w-[44ch] text-navy">Mulai dari &ldquo;Apa Itu Programming?&rdquo;, jalankan kode pertamamu, dan dapatkan XP pertama hari ini.</p>
-            <Link href={firstHref} className={cn(buttonClasses("primary", "lg"), "bg-navy hover:bg-navy-hover")}>
-              Buka materi pertama
-            </Link>
-          </div>
-          <div className="relative hidden items-end justify-center lg:flex">
-            <ReaderScene className="h-[260px] w-auto" />
-          </div>
+        <section aria-labelledby="mulai" className="flex flex-col items-start gap-6 rounded-banner bg-teal-700 p-8 text-on-accent md:p-14">
+          <p className="font-mono text-small">$ buka materi-pertama.md</p>
+          <h2 id="mulai" className="max-w-[22ch] text-display text-[clamp(2rem,4.5vw,3rem)]">
+            Materi pertamamu cuma 7 menit
+          </h2>
+          <p className="max-w-[48ch] text-body-lg">Mulai dari &ldquo;Apa Itu Programming?&rdquo;, jalankan kode pertamamu, dan dapatkan XP pertama hari ini.</p>
+          <Link href={firstHref} className={cn(buttonClasses("primary", "lg"), "bg-navy text-on-dark hover:bg-navy-hover")}>
+            Buka materi pertama
+            <ArrowRight weight="bold" size={18} aria-hidden="true" />
+          </Link>
         </section>
       </main>
       <Footer />

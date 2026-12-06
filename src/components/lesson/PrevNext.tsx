@@ -38,8 +38,8 @@ export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
         <span className="hidden flex-1 sm:block" />
       )}
       {next && (
-        <Link href={next.href} className={cn(card, "items-end bg-teal-700 text-right text-on-dark hover:bg-teal-800")}>
-          <span className="flex items-center gap-1.5 text-tiny text-on-dark">
+        <Link href={next.href} className={cn(card, "items-end bg-teal-700 text-right text-on-accent hover:bg-teal-800")}>
+          <span className="flex items-center gap-1.5 text-tiny text-on-accent">
             Berikutnya <ArrowRight weight="bold" size={14} aria-hidden="true" />
           </span>
           <span className="text-title">{next.title}</span>

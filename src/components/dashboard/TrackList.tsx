@@ -4,35 +4,48 @@ import Link from "next/link";
 import { TrackTile } from "@/components/ui/TrackTile";
 import type { LessonSummary } from "@/lib/content";
 import { useProgress } from "@/lib/progress/store";
-import { trackMeta } from "@/lib/tracks";
-import { cn } from "@/lib/utils";
 
-const CHIP = { teal: "bg-teal-50 text-teal-800", coral: "bg-coral-50 text-coral-800", sun: "bg-sun-50 text-sun-700", sky: "bg-sky-50 text-sky-800" };
+const CELLS = 10;
+
+/** Progress drawn as a terminal bar, e.g. ■■■□□□□□□□. */
+function bar(done: number, total: number) {
+  const n = total ? Math.round((done / total) * CELLS) : 0;
+  return { on: "■".repeat(n), off: "□".repeat(CELLS - n) };
+}
 
 export function TrackList({ tracks, lessons }: { tracks: { slug: string; title: string }[]; lessons: LessonSummary[] }) {
   const completed = useProgress((s) => s.completedLessons);
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="flex flex-col">
       {tracks.map((t) => {
         const ids = lessons.filter((l) => l.track === t.slug);
         const done = ids.filter((l) => completed[l.id]).length;
-        const meta = trackMeta(t.slug);
+        const b = bar(done, ids.length);
         return (
           <li key={t.slug}>
-            <Link
-              href={`/belajar/${t.slug}`}
-              className="group flex items-center gap-3 rounded-card p-3 transition-[background-color,box-shadow] duration-150 hover:bg-surface hover:shadow-sm"
-            >
-              <TrackTile track={t.slug} />
+            <Link href={`/belajar/${t.slug}`} className="group flex items-center gap-3 rounded-control px-2 py-2.5 transition-colors duration-150 hover:bg-surface-muted">
+              <TrackTile track={t.slug} size={36} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-title">{t.title}</span>
-                <span className="text-small text-muted tabular-nums">
-                  {ids.length ? `${done}/${ids.length} materi selesai` : "Materi sedang ditulis"}
-                </span>
+                <span className="block truncate font-mono text-small font-semibold">{t.slug}/</span>
+                {ids.length ? (
+                  <span className="flex items-center gap-2 font-mono text-tiny text-muted tabular-nums">
+                    <span aria-hidden="true" className="tracking-[0.08em]">
+                      <span className="text-teal-700">{b.on}</span>
+                      {b.off}
+                    </span>
+                    <span>
+                      {done}/{ids.length}
+                      <span className="sr-only"> materi selesai</span>
+                    </span>
+                  </span>
+                ) : (
+                  <span className="font-mono text-tiny text-muted">{"// sedang ditulis"}</span>
+                )}
               </span>
-              <span className={cn("rounded-control px-3 py-1.5 text-tiny font-semibold transition-colors", CHIP[meta.tone], "group-hover:bg-coral-700 group-hover:text-on-dark")}>
-                {done ? "Lanjut" : "Buka"}
+              <span aria-hidden="true" className="font-mono text-small text-muted transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-teal-700">
+                →
               </span>
+              <span className="sr-only">{done ? `Lanjut ${t.title}` : `Buka ${t.title}`}</span>
             </Link>
           </li>
         );

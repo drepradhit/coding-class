@@ -7,7 +7,7 @@ const LiveDemoApp = dynamic(() => import("./LiveDemoApp"), { ssr: false, loading
 
 // Same footprint as the loaded editor, so nothing shifts when it arrives.
 function Placeholder() {
-  return <div aria-hidden="true" className="h-[480px] rounded-panel border border-border bg-page md:h-[444px]" />;
+  return <div aria-hidden="true" className="h-[480px] rounded-panel border border-border bg-surface md:h-[444px]" />;
 }
 
 /** CodeMirror (~570KB) is only fetched once the demo is about to scroll into view, not on the landing's first load. */

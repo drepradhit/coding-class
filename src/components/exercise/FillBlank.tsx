@@ -33,7 +33,7 @@ export function FillBlank({
           report(r.every(Boolean));
         }}
       >
-        <pre className="overflow-x-auto rounded-card bg-code p-5 font-mono leading-loose text-code text-on-dark">
+        <pre className="overflow-x-auto rounded-card border border-border bg-code-bg p-5 font-mono leading-loose text-code text-on-dark">
           <code>
             {segments.map((s, i) =>
               "text" in s ? (
@@ -57,7 +57,7 @@ export function FillBlank({
                     width: `${Math.max(...e.answers[s.blank]!.map((a) => a.length), 3) + 2}ch`,
                   }}
                   className={cn(
-                    "mx-0.5 h-7 rounded-pill bg-surface px-2 text-center font-mono text-[14px] text-navy focus-visible:shadow-[0_0_0_2px_var(--coral-500)]",
+                    "mx-0.5 h-7 rounded-pill bg-surface-sunken px-2 text-center font-mono text-[14px] text-primary focus-visible:shadow-[0_0_0_2px_var(--coral-500)]",
                     result &&
                       (result[s.blank] ? "bg-success-bg" : "bg-error-bg"),
                   )}

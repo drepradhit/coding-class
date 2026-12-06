@@ -78,16 +78,16 @@ export function ExerciseShell({
     <section
       ref={scope}
       aria-labelledby={`ex-${id}`}
-      className="my-6 grid gap-x-5 gap-y-4 rounded-panel p-5 sm:grid-cols-[88px_minmax(0,1fr)] sm:p-6"
+      className="my-6 grid gap-x-5 gap-y-4 rounded-panel border border-border p-5 sm:grid-cols-[96px_minmax(0,1fr)] sm:p-6"
       style={{ backgroundColor: `var(--${meta.tone}-50)` }}
     >
       {/* The buddy sits in its own column of the card and reacts to your answer. */}
-      <div className="hidden self-start overflow-hidden rounded-card bg-surface sm:row-span-4 sm:block">
-        <Mascot mood={mood} className="block w-full" />
+      <div className="hidden self-start overflow-hidden rounded-card border border-border bg-page sm:row-span-4 sm:block">
+        <Mascot mood={mood} className="aspect-square w-full text-[17px]" />
       </div>
       <header className="flex flex-wrap items-center gap-2">
         <Pill tone="white">{TYPE_LABEL[type]}</Pill>
-        <Mascot mood={mood} className="ml-auto size-12 rounded-control bg-surface sm:hidden" />
+        <Mascot mood={mood} className="ml-auto h-12 rounded-control border border-border bg-page px-3 text-[13px] sm:hidden" />
         {passed && (
           <Pill
             tone="white"
@@ -122,7 +122,7 @@ export function ExerciseShell({
       {showHint && (
         <p
           role="status"
-          className="flex gap-2 rounded-card bg-surface p-4 text-small"
+          className="flex gap-2 rounded-card border border-border bg-page p-4 text-small"
         >
           <Lightbulb
             weight="fill"

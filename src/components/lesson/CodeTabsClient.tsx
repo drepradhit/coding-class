@@ -11,7 +11,7 @@ export function CodeTabsClient({ labels, blocks }: { labels: string[]; blocks: R
           <Tabs.Trigger
             key={i}
             value={String(i)}
-            className="h-8 cursor-pointer rounded-control px-3.5 text-small font-semibold text-secondary data-[state=active]:bg-teal-700 data-[state=active]:text-on-dark"
+            className="h-8 cursor-pointer rounded-control px-3.5 text-small font-semibold text-secondary data-[state=active]:bg-teal-700 data-[state=active]:text-on-accent"
           >
             {l}
           </Tabs.Trigger>
