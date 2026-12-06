@@ -24,7 +24,7 @@ export function pixelRects(rows: PixelMap, palette: Palette): PixelRect[] {
   return out;
 }
 
-export const ICONS: Record<"heart" | "heartEmpty" | "coin" | "cloud" | "star" | "note", { rows: PixelMap; palette: Palette }> = {
+export const ICONS: Record<"heart" | "heartEmpty" | "coin" | "cloud" | "star" | "note" | "pc", { rows: PixelMap; palette: Palette }> = {
   cloud: {
     rows: ["......wwww......", "....wwwwwwww....", "..wwwwwwwwwwww..", ".wwwwwwwwwwwwww.", "wwwwwwwwwwwwwwww", ".bbbbbbbbbbbbbb."],
     palette: { w: "#ffffff", b: "var(--sky-50)" },
@@ -44,6 +44,10 @@ export const ICONS: Record<"heart" | "heartEmpty" | "coin" | "cloud" | "star" | 
   note: {
     rows: ["...kk.", "...k.k", "...k..", "...k..", ".kkk..", "kkkk..", ".kk..."],
     palette: { k: "var(--ink)" },
+  },
+  pc: {
+    rows: ["kkkkkkkkkk", "kbbbbbbbbk", "kbkbbbbkbk", "kbbbbbbbbk", "kbbkkkkbbk", "kbbbbbbbbk", "kkkkkkkkkk", "....kk....", "..kkkkkk.."],
+    palette: { k: "var(--ink)", b: "var(--sky-500)" },
   },
   coin: {
     rows: [".kkkk.", "kywyyk", "kwyYyk", "kyyYyk", "kyyyyk", ".kkkk."],
