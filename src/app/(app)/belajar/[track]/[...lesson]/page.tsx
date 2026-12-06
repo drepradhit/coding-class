@@ -50,6 +50,8 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
       <article className="min-w-0 max-w-[760px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
         <LevelHud
           id={id}
+          track={track}
+          exercises={lesson.exercises}
           code={code}
           mapHref={`/belajar/${track}`}
           checkpoints={lesson.toc.map(({ title, url }) => ({ title, url }))}

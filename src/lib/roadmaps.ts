@@ -160,3 +160,15 @@ export function route(r: Roadmap, branchId?: string): Stop[] {
   // A course on the road only once, even if a branch repeats one from the start.
   return [...r.start, ...(branch?.stops ?? []), ...r.finish].filter((x) => !seen.has(x.track) && seen.add(x.track));
 }
+
+/** The roadmap you started that has `track` on its road, and the course after it (none at the finish line). */
+export function nextOnRoad(started: Record<string, string>, track: string) {
+  for (const r of ROADMAPS) {
+    const branch = started[r.slug];
+    if (!branch) continue;
+    const road = route(r, branch).map((x) => x.track);
+    const i = road.indexOf(track);
+    if (i >= 0) return { slug: r.slug, title: r.title, next: road[i + 1] };
+  }
+  return null;
+}

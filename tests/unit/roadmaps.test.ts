@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ROADMAPS, route } from "@/lib/roadmaps";
+import { nextOnRoad, ROADMAPS, route } from "@/lib/roadmaps";
 import { TRACKS } from "@/lib/tracks";
 
 describe("roadmaps", () => {
@@ -12,5 +12,12 @@ describe("roadmaps", () => {
     expect(route(full, "laravel").map((s) => s.track)).toEqual(["mulai-ngoding", "html", "css", "javascript", "git", "sql", "php", "laravel"]);
     const fe = ROADMAPS.find((r) => r.slug === "frontend")!;
     expect(new Set(route(fe, "desain").map((s) => s.track)).size).toBe(route(fe, "desain").length);
+  });
+  it("find the next course on a road you started", () => {
+    expect(nextOnRoad({}, "html")).toBeNull();
+    expect(nextOnRoad({ frontend: "react" }, "html")).toMatchObject({ slug: "frontend", next: "css" });
+    expect(nextOnRoad({ fullstack: "laravel" }, "php")).toMatchObject({ slug: "fullstack", next: "laravel" });
+    expect(nextOnRoad({ fullstack: "laravel" }, "laravel")).toMatchObject({ slug: "fullstack", next: undefined });
+    expect(nextOnRoad({ "data-analyst": "main" }, "rust")).toBeNull();
   });
 });
