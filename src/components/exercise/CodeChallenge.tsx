@@ -23,7 +23,7 @@ export function CodeChallenge({
   linkTitle?: boolean;
 }) {
   const m = useMessages();
-  const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp);
   const [code, setCode] = useState(e.starter);
   const [results, setResults] = useState<TestResult[] | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -46,7 +46,7 @@ export function CodeChallenge({
   }, [code, e, report, m]);
 
   return (
-    <ExerciseShell {...e} scope={scope} mood={mood} showHint={failed} linkTitle={linkTitle}>
+    <ExerciseShell {...e} scope={scope} mood={mood} misses={misses} showHint={failed} linkTitle={linkTitle}>
       <div className="flex flex-col gap-3">
         <div className="h-64 overflow-hidden rounded-card pixel bg-code-bg">
           <CodeEditor

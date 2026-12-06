@@ -18,14 +18,14 @@ export function FillBlank({
   linkTitle?: boolean;
 }) {
   const m = useMessages();
-  const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp);
   const segments = parseBlanks(e.code);
   const [values, setValues] = useState<string[]>(() => e.answers.map(() => ""));
   const [result, setResult] = useState<boolean[] | null>(null);
   const wrong = result?.some((r) => !r) ?? false;
 
   return (
-    <ExerciseShell {...e} scope={scope} mood={mood} showHint={wrong} linkTitle={linkTitle}>
+    <ExerciseShell {...e} scope={scope} mood={mood} misses={misses} showHint={wrong} linkTitle={linkTitle}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(ev) => {

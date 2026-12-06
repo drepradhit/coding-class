@@ -20,7 +20,7 @@ test("playground runs JS, shows console output, and shares via URL hash", async 
   const frame = page.locator('iframe[title="Hasil kode"]').contentFrame();
   await expect(frame.getByRole("heading", { name: "Halo, Coding Class!" })).toBeVisible();
   await frame.getByRole("button", { name: "Sapa aku" }).click();
-  await expect(page.getByRole("log")).toContainText("Halo juga!");
+  await expect(page.getByRole("log")).toContainText("Disapa 1 kali");
   await page.getByRole("button", { name: "Bagikan" }).click();
   await expect(page).toHaveURL(/#code=/);
   const url = page.url();

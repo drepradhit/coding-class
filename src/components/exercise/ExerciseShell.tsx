@@ -1,42 +1,53 @@
 "use client";
 
 import { CheckCircle, Lightbulb } from "@phosphor-icons/react";
-import { useAnimate, useReducedMotion } from "motion/react";
+import { motion, useAnimate, useReducedMotion, type TargetAndTransition } from "motion/react";
 import Link from "next/link";
-import { useCallback, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
 import { useProgress } from "@/lib/progress/store";
 import { trackMeta } from "@/lib/tracks";
+import { cn } from "@/lib/utils";
 import { confetti, SHAKE } from "./feedback";
 import { Rich } from "./Rich";
 
-/** Records the attempt and plays the feedback: confetti + XP toast, or a shake. */
+/** Records the attempt and plays the feedback: confetti + XP toast, or a shake and then the hint. */
 export function useExerciseFeedback(id: string, xp: number) {
   const [scope, animate] = useAnimate<HTMLElement>();
-  const [mood, setMood] = useState<BuddyAction>("idle");
+  // null = the question's own resting pose.
+  const [mood, setMood] = useState<BuddyAction | null>(null);
+  // Bumped on every wrong answer so the hint animation replays.
+  const [misses, setMisses] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const reduce = useReducedMotion();
   const { show } = useToast();
   const m = useMessages();
   const report = useCallback(
     (ok: boolean) => {
       const gained = useProgress.getState().recordExercise(id, ok, xp);
-      setMood(ok ? "happy" : "sad");
+      clearTimeout(timer.current);
       if (ok) {
+        setMood("happy");
         void confetti();
         show(
           gained > 0 ? m.exercise.correctXp(gained) : m.exercise.correct,
           <CheckCircle weight="fill" aria-hidden="true" />,
         );
-      } else if (!reduce && scope.current) {
-        void animate(scope.current, SHAKE, { duration: 0.4 });
+        return;
       }
+      // Sad for a moment, then point at the hint.
+      setMood("sad");
+      setMisses((n) => n + 1);
+      timer.current = setTimeout(() => setMood("ready"), 650);
+      if (!reduce && scope.current) void animate(scope.current, SHAKE, { duration: 0.4 });
     },
     [id, xp, show, reduce, animate, scope, m],
   );
-  return { scope, report, mood };
+  return { scope, report, mood, misses };
 }
 
 type ShellProps = {
@@ -48,10 +59,28 @@ type ShellProps = {
   hint: string;
   showHint: boolean;
   scope: RefObject<HTMLElement | null>;
-  mood: BuddyAction;
+  mood: BuddyAction | null;
+  misses: number;
   linkTitle?: boolean;
   children: ReactNode;
 };
+
+const TONES = ["teal", "coral", "sun", "sky"] as const;
+const SPRING = { type: "spring", stiffness: 420, damping: 22 } as const;
+// Per question: resting pose and how the character enters, so question 1, 2, 3 each feel different.
+const LOOKS: { pose: BuddyAction; from: TargetAndTransition }[] = [
+  { pose: "idle", from: { y: -48, opacity: 0 } },
+  { pose: "think", from: { x: -40, rotate: -12, opacity: 0 } },
+  { pose: "ready", from: { scale: 0.2, rotate: 20, opacity: 0 } },
+  { pose: "carry", from: { y: 40, opacity: 0 } },
+];
+
+/** The question's look from its number (…-01, …-02): box color starts at the course color, then rotates. */
+export function questionLook(id: string, tone: string) {
+  const n = Math.max(0, Number(id.slice(-2)) - 1 || 0);
+  const start = Math.max(0, TONES.indexOf(tone as (typeof TONES)[number]));
+  return { tone: TONES[(start + n) % TONES.length]!, ...LOOKS[n % LOOKS.length]! };
+}
 
 export function ExerciseShell({
   id,
@@ -63,31 +92,47 @@ export function ExerciseShell({
   showHint,
   scope,
   mood,
+  misses,
   linkTitle,
   children,
 }: ShellProps) {
   const m = useMessages();
-  const meta = trackMeta(track);
+  const reduce = useReducedMotion();
+  const look = questionLook(id, trackMeta(track).tone);
   const passed = useProgress((s) => s.exercises[id]?.status === "passed");
   // Inside lessons (linkTitle) exercises sit under "## Latihan"; on their own page directly under the h1.
   const Heading = linkTitle ? "h3" : "h2";
+  const action = mood === "happy" || (showHint && mood) ? mood : look.pose;
+  const enter = reduce ? {} : { initial: look.from, whileInView: { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }, viewport: { once: true }, transition: SPRING };
 
   return (
     <section
       ref={scope}
       aria-labelledby={`ex-${id}`}
       className="pixel my-8 grid gap-x-6 gap-y-4 p-5 sm:grid-cols-[104px_minmax(0,1fr)] sm:p-6"
-      style={{ backgroundColor: `var(--${meta.tone}-50)` }}
+      style={{ backgroundColor: `var(--${look.tone}-50)` }}
     >
-      {/* The buddy sits in its own column of the card and reacts to your answer. */}
-      <div className="pixel hidden aspect-square items-end justify-center self-start bg-page pb-1 sm:row-span-4 sm:flex">
-        <Buddy action={mood} interactive className="h-[82%]" />
-      </div>
+      {/* The buddy has its own column; on a wrong answer it slides down beside the hint. */}
+      <motion.div
+        layout={!reduce}
+        transition={SPRING}
+        className={cn(
+          "pixel relative hidden aspect-square items-end justify-center bg-page pb-1 sm:row-span-4 sm:flex",
+          showHint ? "self-end" : "self-start",
+        )}
+      >
+        <motion.span key={`hop-${misses}`} className="flex h-[82%] justify-center" animate={!reduce && showHint ? { y: [0, -22, 0] } : undefined} transition={{ duration: 0.45, ease: "easeOut" }}>
+          <motion.span className="flex h-full justify-center" {...enter}>
+            <Buddy action={action} interactive className="h-full" />
+          </motion.span>
+        </motion.span>
+        {showHint && <Bang key={`bang-${misses}`} />}
+      </motion.div>
       <header className="flex flex-wrap items-center gap-2">
         <Pill tone="white">{m.exercise.quest} · {m.exercise.types[type]}</Pill>
-        <span className="pixel ml-auto flex size-14 items-end justify-center bg-page sm:hidden">
-          <Buddy action={mood} className="h-12" />
-        </span>
+        <motion.span className={cn("pixel ml-auto flex size-14 items-end justify-center bg-page sm:hidden", showHint && "invisible")} {...enter}>
+          <Buddy action={action} className="h-12" />
+        </motion.span>
         {passed && (
           <Pill
             tone="white"
@@ -119,24 +164,67 @@ export function ExerciseShell({
         <p className="text-body"><Rich text={prompt} /></p>
       </div>
       {children}
-      {showHint && (
-        <p
-          role="status"
-          className="pixel flex gap-2 bg-surface p-4 text-small"
-        >
-          <Lightbulb
-            weight="fill"
-            size={18}
-            color="var(--warning)"
-            aria-hidden="true"
-            className="mt-0.5 shrink-0"
-          />
-          <span>
-            <strong>{m.exercise.hint}</strong>
-            <Rich text={hint} />
+      {showHint && <HintBubble key={misses} hint={hint} label={m.exercise.hint} action={action} />}
+    </section>
+  );
+}
+
+/** RPG "!" that pops over the character's head when it has something to say. */
+function Bang() {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span
+      aria-hidden="true"
+      className="pixel absolute -top-4 -right-3 grid size-8 place-items-center bg-sun-400 font-pixel text-h3 text-ink"
+      initial={reduce ? false : { scale: 0, y: 10, rotate: -30 }}
+      animate={{ scale: [0, 1.35, 1], y: 0, rotate: 0 }}
+      transition={{ duration: 0.4, delay: 0.25 }}
+    >
+      !
+    </motion.span>
+  );
+}
+
+const TYPE_MS = 22;
+
+/** The hint as a speech bubble from the character, typed out like an RPG dialog box. */
+function HintBubble({ hint, label, action }: { hint: string; label: string; action: BuddyAction }) {
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(reduce ? hint.length : 0);
+  useEffect(() => {
+    if (reduce || n >= hint.length) return;
+    const t = setTimeout(() => setN((x) => x + 1), n === 0 ? 450 : TYPE_MS);
+    return () => clearTimeout(t);
+  }, [n, hint.length, reduce]);
+  // Keep backtick pairs closed while typing so half-typed code still renders as code.
+  let typed = hint.slice(0, n);
+  if ((typed.match(/`/g)?.length ?? 0) % 2) typed = typed.endsWith("`") ? typed.slice(0, -1) : typed + "`";
+  const done = n >= hint.length;
+
+  return (
+    <div className="flex items-end gap-3">
+      <span className="pixel flex size-14 shrink-0 items-end justify-center bg-page sm:hidden">
+        <Buddy action={action} className="h-12" />
+      </span>
+      <motion.div
+        className="pixel relative flex flex-1 gap-2 bg-surface p-4 text-small"
+        style={{ transformOrigin: "left bottom" }}
+        initial={reduce ? false : { opacity: 0, scale: 0.5, x: -20 }}
+        animate={{ opacity: 1, scale: 1, x: 0 }}
+        transition={{ ...SPRING, delay: reduce ? 0 : 0.3 }}
+      >
+        {/* Tail toward the character. */}
+        <span aria-hidden="true" className="absolute bottom-4 -left-[13px] border-y-[8px] border-r-[10px] border-y-transparent border-r-ink" />
+        <Lightbulb weight="fill" size={18} color="var(--warning)" aria-hidden="true" className="mt-0.5 shrink-0" />
+        <p role="status" className="min-w-0">
+          <strong>{label}</strong>
+          <span className="sr-only">{hint.replaceAll("`", "")}</span>
+          <span aria-hidden="true">
+            <Rich text={typed} />
+            {!done && <span className="ml-0.5 inline-block animate-blink">▌</span>}
           </span>
         </p>
-      )}
-    </section>
+      </motion.div>
+    </div>
   );
 }

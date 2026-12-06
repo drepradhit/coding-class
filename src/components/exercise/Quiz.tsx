@@ -19,13 +19,13 @@ export function Quiz({
   linkTitle?: boolean;
 }) {
   const m = useMessages();
-  const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp);
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState<number | null>(null);
   const wrong = checked !== null && !e.options[checked]!.correct;
 
   return (
-    <ExerciseShell {...e} scope={scope} mood={mood} showHint={wrong} linkTitle={linkTitle}>
+    <ExerciseShell {...e} scope={scope} mood={mood} misses={misses} showHint={wrong} linkTitle={linkTitle}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(ev) => {
