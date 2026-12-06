@@ -16,5 +16,7 @@ export function localizeExercise<E extends Exercise>(e: E, locale: Locale): E {
 export const allExercises = (locale: Locale = "id") => exercises.map((e) => localizeExercise(e, locale));
 export const getExercise = (id: string, locale: Locale = "id") => {
   const e = exercises.find((x) => x.id === id);
-  return e && { ...localizeExercise(e, locale), bank: answerBank(e, exercises) };
+  if (!e) return undefined;
+  const bank = answerBank(e, exercises);
+  return bank ? ({ ...localizeExercise(e, locale), bank } as Exercise) : localizeExercise(e, locale);
 };

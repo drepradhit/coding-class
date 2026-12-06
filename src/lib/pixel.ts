@@ -24,7 +24,27 @@ export function pixelRects(rows: PixelMap, palette: Palette): PixelRect[] {
   return out;
 }
 
-export const ICONS: Record<"heart" | "heartEmpty" | "coin" | "cloud" | "star" | "note" | "pc", { rows: PixelMap; palette: Palette }> = {
+export const ICONS: Record<"heart" | "heartEmpty" | "coin" | "cloud" | "star" | "note" | "pc" | "bug", { rows: PixelMap; palette: Palette }> = {
+  // The area boss: a big bug you squash by answering right.
+  bug: {
+    rows: [
+      "..k..........k..",
+      "...k........k...",
+      "....kkkkkkkk....",
+      "...krrrrrrrrk...",
+      "..krrwkrrkwrrk..",
+      "..krrwwrrwwrrk..",
+      "kkkrrrrrrrrrrkkk",
+      "...krrkkkkrrk...",
+      "kkkrrkwkkwkrrkkk",
+      "...krrrrrrrrk...",
+      "kkkrsrrrrrrsrkkk",
+      "...krrrrrrrrk...",
+      "....kkkkkkkk....",
+      "...kk......kk...",
+    ],
+    palette: { k: "var(--ink)", r: "var(--coral-500)", w: "#ffffff", s: "var(--sun-400)" },
+  },
   cloud: {
     rows: ["......wwww......", "....wwwwwwww....", "..wwwwwwwwwwww..", ".wwwwwwwwwwwwww.", "wwwwwwwwwwwwwwww", ".bbbbbbbbbbbbbb."],
     palette: { w: "#ffffff", b: "var(--sky-50)" },

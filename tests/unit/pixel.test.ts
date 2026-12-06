@@ -62,7 +62,8 @@ describe("snakeSlot", () => {
       { row: 2, col: 1 },
       { row: 3, col: 1 },
     ]);
-  });
+    // Importing the whole map component is slow when the full suite runs in parallel.
+  }, 20_000);
 });
 
 describe("walkPath", () => {
