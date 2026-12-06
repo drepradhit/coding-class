@@ -3,6 +3,11 @@ import type { ComponentProps } from "react";
 import { CodeBlock } from "@/components/code/CodeBlock";
 import { TryIt } from "@/components/code/TryIt";
 import { Exercise } from "@/components/exercise/Exercise";
+import { BoxModel } from "@/components/diagram/BoxModel";
+import { DomTree } from "@/components/diagram/DomTree";
+import { FlexLab } from "@/components/diagram/FlexLab";
+import { MemorySteps } from "@/components/diagram/MemorySteps";
+import { TagAnatomy } from "@/components/diagram/TagAnatomy";
 import { Callout } from "./Callout";
 import { Chat, Say } from "./Chat";
 import { Compare, Side } from "./Compare";
@@ -42,4 +47,9 @@ export const mdxComponents = {
   Side,
   Scene,
   Recap,
+  TagAnatomy,
+  DomTree,
+  BoxModel,
+  FlexLab,
+  MemorySteps,
 };
