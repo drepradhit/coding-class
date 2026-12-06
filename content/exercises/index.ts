@@ -9,6 +9,8 @@ import rustPack from "./rust";
 import goPack from "./go";
 import laravelPack from "./laravel";
 import phpPack from "./php";
+import typescriptPack from "./typescript";
+import htmlPack from "./html";
 import csharpPack from "./csharp";
 import javaPack from "./java";
 import cppPack from "./cpp";
@@ -56,14 +58,6 @@ import mnPseudocode02 from "./mulai-ngoding/mulai-ngoding-pseudocode-02";
 import mnPseudocode03 from "./mulai-ngoding/mulai-ngoding-pseudocode-03";
 import mnProyek01 from "./mulai-ngoding/mulai-ngoding-proyek-01";
 import mnProyek02 from "./mulai-ngoding/mulai-ngoding-proyek-02";
-import htmlAtribut01 from "./html/html-atribut-01";
-import htmlAtribut02 from "./html/html-atribut-02";
-import htmlAtribut03 from "./html/html-atribut-03";
-import htmlPengenalan01 from "./html/html-pengenalan-01";
-import htmlPengenalan02 from "./html/html-pengenalan-02";
-import htmlStruktur01 from "./html/html-struktur-01";
-import htmlStruktur02 from "./html/html-struktur-02";
-import htmlStruktur03 from "./html/html-struktur-03";
 import jsJumlah01 from "./javascript/js-jumlah-01";
 
 export const exercises: Exercise[] = [
@@ -108,14 +102,6 @@ export const exercises: Exercise[] = [
   mnPseudocode03,
   mnProyek01,
   mnProyek02,
-  htmlPengenalan01,
-  htmlPengenalan02,
-  htmlStruktur01,
-  htmlStruktur02,
-  htmlStruktur03,
-  htmlAtribut01,
-  htmlAtribut02,
-  htmlAtribut03,
   jsJumlah01,
   ...python,
   ...sqlPack,
@@ -132,4 +118,6 @@ export const exercises: Exercise[] = [
   ...javascriptPack,
   ...laravelPack,
   ...phpPack,
+  ...typescriptPack,
+  ...htmlPack,
 ];
