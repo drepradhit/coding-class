@@ -1,0 +1,104 @@
+---
+title: Fungsi dan Referensi
+description: Bungkus langkah jadi fungsi, beri nilai default, buat overload, dan ubah variabel lewat referensi.
+track: cpp
+module: Alur dan Fungsi
+order: 2
+duration: 8
+level: pemula
+exercises: [cpp-fungsi-01, cpp-fungsi-02]
+tags: [function, overloading, default argument, reference, const reference]
+updatedAt: 2026-12-06
+---
+
+## Fungsi = resep yang bisa dipanggil ulang
+
+```cpp
+int damage(int attack, int defense) {
+    return attack - defense;
+}
+
+int main() {
+    std::cout << damage(50, 20) << "\n";
+}
+```
+
+<Output>
+30
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="Parameter">attack = 50, defense = 20</FlowStep>
+<FlowStep icon="cpu" title="Badan fungsi">50 - 20</FlowStep>
+<FlowStep icon="check" title="return">30 dikirim balik</FlowStep>
+</Flow>
+
+## Nilai default dan overloading
+
+```cpp
+void greet(std::string name, std::string mark = "!") {
+    std::cout << "Halo " << name << mark << "\n";
+}
+
+int twice(int x)    { return x * 2; }
+double twice(double x) { return x * 2; }
+
+greet("Bit");          // Halo Bit!
+greet("Rani", "?");    // Halo Rani?
+twice(4);              // versi int: 8
+twice(1.5);            // versi double: 3
+```
+
+<Chat>
+<Say who="kamu">Dua fungsi namanya sama, nggak bentrok?</Say>
+<Say who="bit">Tidak, selama parameternya beda. Itu namanya **overloading**: compiler memilih versi yang cocok dengan argumennya.</Say>
+</Chat>
+
+## Referensi: kirim aslinya, bukan salinan
+
+<Compare>
+<Side title="By value: int x" tone="coral">
+
+Fungsi menerima **fotokopi**. Mengubahnya tidak mengubah aslinya.
+
+</Side>
+<Side title="By reference: int& x" tone="teal">
+
+Fungsi menerima **nama lain** untuk variabel aslinya. Ubah di sana, berubah di sini.
+
+</Side>
+</Compare>
+
+```cpp
+void heal(int& hp) {
+    hp += 25;
+}
+
+int main() {
+    int hp = 50;
+    heal(hp);
+    std::cout << hp << "\n";
+}
+```
+
+<Output>
+75
+</Output>
+
+Untuk data besar yang hanya dibaca, pakai `const std::string& text`: tidak disalin (cepat) dan tidak bisa diubah (aman).
+
+## Ringkasan
+
+<Recap>
+
+- Fungsi punya tipe kembali, nama, parameter, dan `return`.
+- Parameter bisa punya nilai default.
+- Overloading: nama sama, parameter beda.
+- `T&` mengubah variabel asli; `const T&` membaca tanpa menyalin.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="cpp-fungsi-01" />
+<Exercise id="cpp-fungsi-02" />

@@ -1,0 +1,97 @@
+---
+title: Lambda dan Template
+description: Tulis fungsi kecil di tempat dengan lambda, dan tulis satu fungsi untuk banyak tipe dengan template.
+track: cpp
+module: C++ Modern
+order: 2
+duration: 8
+level: lanjut
+exercises: [cpp-lambda-01, cpp-lambda-02]
+tags: [lambda, capture, template, generic]
+updatedAt: 2026-12-06
+---
+
+## Lambda: fungsi tanpa nama
+
+<Chat>
+<Say who="kamu">Aku mau sort pemain dari skor terbesar. Harus bikin fungsi terpisah?</Say>
+<Say who="bit">Tidak perlu. Tulis fungsi kecilnya langsung di tempat dengan **lambda**.</Say>
+</Chat>
+
+```cpp
+std::vector<int> scores = {70, 95, 80};
+std::sort(scores.begin(), scores.end(), [](int a, int b) {
+    return a > b;
+});
+// 95 80 70
+```
+
+<Flow>
+<FlowStep icon="bag" title="[ ]">Capture: ambil variabel dari luar</FlowStep>
+<FlowStep icon="list" title="( )">Parameter</FlowStep>
+<FlowStep icon="code" title="{ }">Badan fungsi</FlowStep>
+</Flow>
+
+## Capture: membawa variabel dari luar
+
+```cpp
+int bonus = 10;
+auto addBonus = [bonus](int s) { return s + bonus; };
+std::cout << addBonus(50) << "\n";
+
+int count = 0;
+auto tick = [&count]() { count++; };
+tick();
+tick();
+std::cout << count << "\n";
+```
+
+<Output>
+60
+2
+</Output>
+
+<Compare>
+<Side title="[bonus]" tone="sky">
+
+Menyalin nilainya saat lambda dibuat.
+
+</Side>
+<Side title="[&count]" tone="teal">
+
+Memakai variabel aslinya, jadi perubahannya terasa di luar.
+
+</Side>
+</Compare>
+
+## Template: satu fungsi, banyak tipe
+
+```cpp
+template <typename T>
+T biggest(T a, T b) {
+    return a > b ? a : b;
+}
+
+biggest(3, 9);                                       // 9
+biggest(2.5, 1.5);                                   // 2.5
+biggest(std::string("apel"), std::string("jeruk"));  // jeruk
+```
+
+<Scene action="happy" say="Satu cetakan, compiler yang memperbanyak!">
+`T` adalah tempat kosong untuk tipe. Saat kamu memanggil `biggest(3, 9)`, compiler membuatkan versi `int` secara otomatis. `std::vector<T>` juga dibuat dengan cara yang sama.
+</Scene>
+
+## Ringkasan
+
+<Recap>
+
+- Lambda: `[capture](parameter) { badan }`.
+- `[x]` menyalin, `[&x]` memakai variabel aslinya.
+- `template <typename T>` membuat fungsi atau class untuk tipe apa pun.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="cpp-lambda-01" />
+<Exercise id="cpp-lambda-02" />

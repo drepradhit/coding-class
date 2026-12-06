@@ -1,0 +1,111 @@
+---
+title: map, set, and algorithm
+description: Look up data by key with map, keep unique values with set, and sort with sort.
+track: cpp
+module: Standard Library
+order: 2
+duration: 8
+level: menengah
+exercises: [cpp-stl-01, cpp-stl-02]
+tags: [map, set, sort, algorithm, STL]
+updatedAt: 2026-12-06
+---
+
+## Pick the container that fits the question
+
+<Compare>
+<Side title="vector" tone="sky">
+
+"What's item #3?" Ordered, access by number.
+
+</Side>
+<Side title="map" tone="teal">
+
+"What's Rani's score?" Access by key.
+
+</Side>
+<Side title="set" tone="sun">
+
+"Have we visited this city?" Unique items, no duplicates.
+
+</Side>
+</Compare>
+
+## map: a key → value dictionary
+
+```cpp
+#include <map>
+
+std::map<std::string, int> score;
+score["Rani"] = 90;
+score["Bimo"] = 75;
+score["Rani"] += 5;
+
+for (const auto& [name, value] : score) {
+    std::cout << name << ": " << value << "\n";
+}
+std::cout << score.count("Dewi") << "\n";
+```
+
+<Output>
+Bimo: 75
+Rani: 95
+0
+</Output>
+
+`std::map` is always sorted by key. `count(k)` is 1 if the key exists, 0 if not.
+
+<Callout type="warning">
+Reading `score["Dewi"]` when Dewi isn't there **creates** a new entry worth 0. Check first with `count` or `find`.
+</Callout>
+
+## set: no duplicates
+
+```cpp
+#include <set>
+
+std::set<std::string> visited = {"Bogor", "Solo"};
+visited.insert("Bogor");
+visited.insert("Medan");
+std::cout << visited.size() << "\n";
+```
+
+<Output>
+3
+</Output>
+
+## algorithm: ready-made tools
+
+```cpp
+#include <algorithm>
+#include <vector>
+
+std::vector<int> v = {40, 10, 30, 20};
+std::sort(v.begin(), v.end());
+// v = 10 20 30 40
+
+auto biggest = *std::max_element(v.begin(), v.end());   // 40
+bool has30 = std::find(v.begin(), v.end(), 30) != v.end(); // true
+```
+
+<Flow>
+<FlowStep icon="list" title="begin()">Start of the range</FlowStep>
+<FlowStep icon="list" title="end()">One step past the end</FlowStep>
+<FlowStep icon="cpu" title="std::sort">Works on that range</FlowStep>
+</Flow>
+
+## Summary
+
+<Recap>
+
+- `map<K, V>`: look values up by key, sorted by key.
+- `set<T>`: a collection of unique values.
+- `<algorithm>` has `sort`, `find`, `max_element`, and much more.
+- Algorithms work on the range from `begin()` to `end()`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="cpp-stl-01" />
+<Exercise id="cpp-stl-02" />

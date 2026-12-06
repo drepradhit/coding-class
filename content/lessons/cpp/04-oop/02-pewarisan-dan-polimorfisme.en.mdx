@@ -1,0 +1,96 @@
+---
+title: Inheritance and Polymorphism
+description: Derive a class from another, replace its behavior with virtual and override, and treat many kinds of objects the same way.
+track: cpp
+module: Object-Oriented Programming
+order: 2
+duration: 9
+level: menengah
+exercises: [cpp-warisan-01, cpp-warisan-02]
+tags: [inheritance, virtual, override, polymorphism]
+updatedAt: 2026-12-06
+---
+
+## Inheritance: "is a kind of"
+
+<Flow>
+<FlowStep icon="user" title="Enemy">name, hp, attack()</FlowStep>
+<FlowStep icon="bug" title="Slime : Enemy">Inherits everything</FlowStep>
+<FlowStep icon="fix" title="Dragon : Enemy">Inherits, but attacks differently</FlowStep>
+</Flow>
+
+```cpp
+class Enemy {
+public:
+    virtual ~Enemy() = default;
+    virtual std::string attack() const { return "attacks"; }
+};
+
+class Slime : public Enemy {
+public:
+    std::string attack() const override { return "bounces"; }
+};
+
+class Dragon : public Enemy {
+public:
+    std::string attack() const override { return "breathes fire"; }
+};
+```
+
+## Polymorphism: one command, many styles
+
+```cpp
+#include <memory>
+#include <vector>
+
+std::vector<std::unique_ptr<Enemy>> wave;
+wave.push_back(std::make_unique<Slime>());
+wave.push_back(std::make_unique<Dragon>());
+
+for (const auto& e : wave) {
+    std::cout << e->attack() << "\n";
+}
+```
+
+<Output>
+bounces
+breathes fire
+</Output>
+
+<Chat>
+<Say who="kamu">The loop only knows `Enemy`. How does it call the Dragon version?</Say>
+<Say who="bit">Because `attack` is marked **virtual**. While the program runs, C++ checks the real object and calls its own version.</Say>
+</Chat>
+
+<Compare>
+<Side title="Without virtual" tone="coral" good={false}>
+
+Through an `Enemy` pointer, the `Enemy` version is always called: both just "attack".
+
+</Side>
+<Side title="virtual + override" tone="teal" good>
+
+The real object's version is called. `override` also makes the compiler complain if you mistype the name or parameters.
+
+</Side>
+</Compare>
+
+<Callout type="important">
+A base class with virtual methods should have a **virtual destructor** (`virtual ~Enemy() = default;`) so derived objects are cleaned up correctly.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `class B : public A` makes B inherit A's contents.
+- `virtual` in the base + `override` in the derived class = replaceable behavior.
+- Polymorphism: one list of `Enemy`, each object acts as its real type.
+- Give base classes a virtual destructor.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="cpp-warisan-01" />
+<Exercise id="cpp-warisan-02" />

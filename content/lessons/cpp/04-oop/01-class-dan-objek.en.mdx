@@ -1,0 +1,90 @@
+---
+title: Classes and Objects
+description: Bundle data and behavior in a class, create objects with a constructor, and protect data with private.
+track: cpp
+module: Object-Oriented Programming
+order: 1
+duration: 8
+level: menengah
+exercises: [cpp-class-01, cpp-class-02]
+tags: [class, object, constructor, private, public, encapsulation]
+updatedAt: 2026-12-06
+---
+
+## The mold and what comes out of it
+
+<Compare>
+<Side title="Class" tone="sky">
+
+**The mold**: "Every Hero has a name and HP, and can take a hit."
+
+</Side>
+<Side title="Object" tone="teal">
+
+**What comes out**: Bit with 100 HP, Rani with 80 HP.
+
+</Side>
+</Compare>
+
+```cpp
+#include <iostream>
+#include <string>
+
+class Hero {
+public:
+    Hero(std::string name, int hp) : name(name), hp(hp) {}
+
+    void takeHit(int damage) {
+        hp = std::max(0, hp - damage);
+    }
+
+    int getHp() const { return hp; }
+    std::string getName() const { return name; }
+
+private:
+    std::string name;
+    int hp;
+};
+
+int main() {
+    Hero bit("Bit", 100);
+    bit.takeHit(30);
+    std::cout << bit.getName() << " HP " << bit.getHp() << "\n";
+}
+```
+
+<Output>
+Bit HP 70
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="Constructor">Hero(name, hp) fills the starting data</FlowStep>
+<FlowStep icon="code" title="Method">takeHit changes hp</FlowStep>
+<FlowStep icon="search" title="Getter">getHp reads hp</FlowStep>
+</Flow>
+
+## Why is hp private?
+
+<Scene action="think" say="If anyone could write hp = -999...">
+With `private`, code outside the class can't write `bit.hp = -999;`. The only way in is `takeHit`, which already keeps HP from dropping below 0. This is called **encapsulation**.
+</Scene>
+
+<Callout type="tip">
+`const` after a method (`getHp() const`) promises the method won't change the object. Make it a habit for every getter.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- A `class` is the mold; an object is what it makes.
+- The constructor has the class's name and fills the starting data.
+- `private` hides data, `public` exposes the methods others may use.
+- A `const` method doesn't change the object.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="cpp-class-01" />
+<Exercise id="cpp-class-02" />
