@@ -14,6 +14,7 @@ import { NavIcon } from "./NavIcon";
 const ICON_COLOR: Record<string, string> = {
   house: "text-teal-700",
   path: "text-sky-700",
+  flag: "text-coral-700",
   pencil: "text-sun-700",
   code: "text-coral-700",
   book: "text-sky-700",

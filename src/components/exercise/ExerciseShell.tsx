@@ -8,6 +8,7 @@ import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
+import { useTypewriter } from "@/components/ui/useTypewriter";
 import { useProgress } from "@/lib/progress/store";
 import type { Exercise } from "@/lib/exercise";
 import { trackMeta } from "@/lib/tracks";
@@ -183,21 +184,10 @@ function Bang() {
   );
 }
 
-const TYPE_MS = 18;
-
 /** What the character says (hint or why it's right), typed out like an RPG dialog box. */
 function Bubble({ text, title, icon: Icon, tone, action }: { text: string; title: string; icon: Icon; tone: "sun" | "teal"; action: BuddyAction }) {
   const reduce = useReducedMotion();
-  const [n, setN] = useState(reduce ? text.length : 0);
-  useEffect(() => {
-    if (reduce || n >= text.length) return;
-    const t = setTimeout(() => setN((x) => x + 1), n === 0 ? 450 : TYPE_MS);
-    return () => clearTimeout(t);
-  }, [n, text.length, reduce]);
-  // Keep backtick pairs closed while typing so half-typed code still renders as code.
-  let typed = text.slice(0, n);
-  if ((typed.match(/`/g)?.length ?? 0) % 2) typed = typed.endsWith("`") ? typed.slice(0, -1) : typed + "`";
-  const done = n >= text.length;
+  const { typed, done } = useTypewriter(text);
 
   return (
     <div className="flex items-end gap-3">

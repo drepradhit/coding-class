@@ -19,6 +19,8 @@ const progressSchema = z.object({
   avatar: avatarSchema.catch(DEFAULT_AVATAR),
   // "<track>/<module>" -> when the area boss was beaten. .catch: older saves have none.
   bosses: z.record(z.string(), z.string()).catch({}),
+  // Roadmap slug -> chosen branch id.
+  roadmaps: z.record(z.string(), z.string()).catch({}),
 });
 export type Progress = z.infer<typeof progressSchema>;
 
@@ -33,6 +35,7 @@ export const emptyProgress = (): Progress => ({
   displayName: "",
   avatar: DEFAULT_AVATAR,
   bosses: {},
+  roadmaps: {},
 });
 
 /** Anything unreadable in localStorage becomes empty progress instead of crashing the app. */
@@ -47,6 +50,7 @@ type Actions = {
   recordExercise: (id: string, passed: boolean, baseXp: number, nowIso?: string) => number;
   /** Returns XP gained: XP.boss the first time, 0 after. */
   defeatBoss: (key: string, nowIso?: string) => number;
+  chooseRoadmap: (slug: string, branch: string | null) => void;
   visitLesson: (lessonId: string) => void;
   toggleBookmark: (lessonId: string) => void;
   setDisplayName: (name: string) => void;
@@ -121,6 +125,13 @@ export const useProgress = create<Progress & Actions>()(
           set({ bosses: { ...get().bosses, [key]: nowIso }, ...activity(nowIso, XP.boss, ["boss-pertama"]) });
           return XP.boss;
         },
+        chooseRoadmap: (slug, branch) =>
+          set((s) => {
+            const roadmaps = { ...s.roadmaps };
+            if (branch) roadmaps[slug] = branch;
+            else delete roadmaps[slug];
+            return { roadmaps };
+          }),
         visitLesson: (lessonId) => set({ lastVisited: { lessonId, at: new Date().toISOString() } }),
         toggleBookmark: (lessonId) =>
           set((s) => ({ bookmarks: s.bookmarks.includes(lessonId) ? s.bookmarks.filter((b) => b !== lessonId) : [...s.bookmarks, lessonId] })),

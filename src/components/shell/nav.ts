@@ -1,4 +1,4 @@
-export type NavIconName = "house" | "path" | "pencil" | "code" | "book" | "certificate" | "gear" | "user";
+export type NavIconName = "house" | "path" | "flag" | "pencil" | "code" | "book" | "certificate" | "gear" | "user";
 
 import type { Messages } from "@/lib/i18n/messages";
 
@@ -7,6 +7,7 @@ export type NavItem = { href: string; label: keyof Messages["nav"]; icon: NavIco
 export const SIDEBAR_NAV: NavItem[] = [
   { href: "/dashboard", label: "home", icon: "house" },
   { href: "/belajar", label: "learn", icon: "path" },
+  { href: "/roadmap", label: "roadmap", icon: "flag" },
   { href: "/karakter", label: "character", icon: "user" },
   { href: "/latihan", label: "exercises", icon: "pencil", badgeKey: "exercises" },
   { href: "/playground", label: "playground", icon: "code" },

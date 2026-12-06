@@ -1,10 +1,11 @@
-import { CastleTurret, GameController, GearSix, MapTrifold, Scroll, Sword, Trophy, UserCircle } from "@phosphor-icons/react";
+import { CastleTurret, FlagBanner, GameController, GearSix, MapTrifold, Scroll, Sword, Trophy, UserCircle } from "@phosphor-icons/react";
 import type { NavIconName } from "./nav";
 
 const ICONS = {
   // Game-world stand-ins: home base, world map, quests, arcade, scrolls, trophies.
   house: CastleTurret,
   path: MapTrifold,
+  flag: FlagBanner,
   pencil: Sword,
   code: GameController,
   book: Scroll,
