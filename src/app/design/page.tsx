@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DotsThreeVertical, Plus } from "@phosphor-icons/react/dist/ssr";
-import { Mascot } from "@/components/illustrations/Mascot";
+import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Badge } from "@/components/ui/Badge";
 import { Button, type ButtonVariant } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -138,10 +138,12 @@ export default function DesignPage() {
         <Panel title="Jendela" meta="meta di kanan">
           <p className="text-small text-secondary">Wadah khas: jendela menu game dengan title bar berwarna.</p>
         </Panel>
-        <div className="flex gap-4">
-          {(["idle", "think", "happy"] as const).map((m) => (
+        <div className="flex flex-wrap gap-4">
+          {(["idle", "wave", "happy", "sad", "think", "victory", "ready", "walk", "carry"] satisfies BuddyAction[]).map((m) => (
             <figure key={m} className="flex flex-col items-center gap-2">
-              <Mascot mood={m} className="pixel size-24 bg-page" />
+              <span className="pixel flex size-24 items-end justify-center bg-page">
+                <Buddy action={m} interactive className="h-20" />
+              </span>
               <figcaption className="font-mono text-tiny text-muted">{m}</figcaption>
             </figure>
           ))}

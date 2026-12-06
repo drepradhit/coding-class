@@ -4,12 +4,11 @@ import { notFound } from "next/navigation";
 import { LessonSidebar } from "@/components/lesson/LessonSidebar";
 import { MDXContent } from "@/components/lesson/MDXContent";
 import { PrevNext } from "@/components/lesson/PrevNext";
-import { Toc } from "@/components/lesson/Toc";
-import { CompleteLessonButton, LessonVisit, TrackProgress } from "@/components/progress/LessonProgress";
-import { allLessons, getLesson, getTrack, lessonId, lessonNeighbors, lessonUrl, trackLessons, trackModules } from "@/lib/content";
+import { LevelHud } from "@/components/lesson/LevelHud";
+import { LessonVisit } from "@/components/progress/LessonProgress";
+import { allLessons, allTracks, getLesson, getTrack, lessonId, lessonNeighbors, lessonUrl, trackLessons, trackModules } from "@/lib/content";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/lib/site";
-import { trackMeta } from "@/lib/tracks";
 
 export function generateStaticParams() {
   return allLessons().map((l) => ({ track: l.trackSlug, lesson: l.slug.split("/") }));
@@ -40,11 +39,20 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
   const ref = (l: typeof prev) => (l ? { href: lessonUrl(l), title: l.title } : null);
   const id = lessonId(lesson);
   const trackIds = trackLessons(track).map(lessonId);
+  const code = `${allTracks().findIndex((x) => x.slug === track) + 1}-${trackIds.indexOf(id) + 1}`;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[230px_minmax(0,1fr)_200px]">
+    <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
       <LessonSidebar trackTitle={t.title} modules={trackModules(track)} current={lesson.slug} />
-      <article className="min-w-0 max-w-[720px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
+      <article className="min-w-0 max-w-[760px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
+        <LevelHud
+          id={id}
+          code={code}
+          mapHref={`/belajar/${track}`}
+          checkpoints={lesson.toc.map(({ title, url }) => ({ title, url }))}
+          trackLessonIds={trackIds}
+          next={ref(next)}
+        >
         <nav aria-label="Breadcrumb" className="mb-3 text-small text-muted">
           <Link href="/belajar" className="rounded-control hover:text-primary">Belajar</Link>
           {" / "}
@@ -53,8 +61,8 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
           <span>{lesson.module}</span>
         </nav>
         <h1 className="text-h1">{lesson.title}</h1>
-        <p className="mt-2 mb-8 text-small text-muted">
-          {lesson.duration} menit · Level {lesson.level}
+        <p className="mt-2 mb-8 font-pixel text-body-lg text-secondary">
+          {lesson.duration} menit · {lesson.level}
         </p>
         <JsonLd
           data={{
@@ -84,15 +92,9 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
         />
         <LessonVisit id={id} />
         <MDXContent code={lesson.body} />
-        <CompleteLessonButton id={id} trackLessonIds={trackIds} />
+        </LevelHud>
         <PrevNext prev={ref(prev)} next={ref(next)} />
       </article>
-      <aside className="hidden xl:block">
-        <div className="sticky top-8 flex flex-col gap-8">
-          <Toc items={lesson.toc} />
-          <TrackProgress lessonIds={trackIds} title={t.title} color={trackMeta(track).accent} />
-        </div>
-      </aside>
     </div>
   );
 }

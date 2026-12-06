@@ -17,8 +17,8 @@ export default function BelajarPage() {
   return (
     <div className="flex flex-col gap-10">
       <header className="flex max-w-[60ch] flex-col gap-2">
-        <h1 className="text-h1">Jalur Belajar</h1>
-        <p className="text-secondary">Mulai dari mana saja, tapi kalau kamu baru pertama kali ngoding, ikuti urutannya dari kiri.</p>
+        <h1 className="text-h1">Pilih Dunia</h1>
+        <p className="text-secondary">Tiap jalur belajar adalah satu dunia berisi level-level pendek. Baru pertama kali ngoding? Mulai dari Dunia 1.</p>
       </header>
       <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         {tracks.map((t, i) => {
@@ -26,6 +26,7 @@ export default function BelajarPage() {
           return (
             <Reveal key={t.slug} index={i} className="grid">
               <TrackCard
+                world={i + 1}
                 slug={t.slug}
                 title={t.title}
                 description={t.description}
@@ -38,7 +39,7 @@ export default function BelajarPage() {
       </div>
       <section aria-labelledby="segera" className="flex flex-col gap-4">
         <h2 id="segera" className="text-h3">
-          Segera hadir
+          Dunia berikutnya
         </h2>
         <ul className="flex flex-wrap gap-2">
           {upcoming.map(([slug, t]) => (

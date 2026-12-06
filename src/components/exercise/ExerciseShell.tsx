@@ -4,7 +4,7 @@ import { CheckCircle, Lightbulb } from "@phosphor-icons/react";
 import { useAnimate, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useState, type ReactNode, type RefObject } from "react";
-import { Mascot, type MascotMood } from "@/components/illustrations/Mascot";
+import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
 import { useProgress } from "@/lib/progress/store";
@@ -20,13 +20,13 @@ const TYPE_LABEL = {
 /** Records the attempt and plays the feedback: confetti + XP toast, or a shake. */
 export function useExerciseFeedback(id: string, xp: number) {
   const [scope, animate] = useAnimate<HTMLElement>();
-  const [mood, setMood] = useState<MascotMood>("idle");
+  const [mood, setMood] = useState<BuddyAction>("idle");
   const reduce = useReducedMotion();
   const { show } = useToast();
   const report = useCallback(
     (ok: boolean) => {
       const gained = useProgress.getState().recordExercise(id, ok, xp);
-      setMood(ok ? "happy" : "think");
+      setMood(ok ? "happy" : "sad");
       if (ok) {
         void confetti();
         show(
@@ -51,7 +51,7 @@ type ShellProps = {
   hint: string;
   showHint: boolean;
   scope: RefObject<HTMLElement | null>;
-  mood: MascotMood;
+  mood: BuddyAction;
   linkTitle?: boolean;
   children: ReactNode;
 };
@@ -82,12 +82,14 @@ export function ExerciseShell({
       style={{ backgroundColor: `var(--${meta.tone}-50)` }}
     >
       {/* The buddy sits in its own column of the card and reacts to your answer. */}
-      <div className="pixel hidden self-start bg-page sm:row-span-4 sm:block">
-        <Mascot mood={mood} className="aspect-square w-full" />
+      <div className="pixel hidden aspect-square items-end justify-center self-start bg-page pb-1 sm:row-span-4 sm:flex">
+        <Buddy action={mood} interactive className="h-[82%]" />
       </div>
       <header className="flex flex-wrap items-center gap-2">
         <Pill tone="white">Quest · {TYPE_LABEL[type]}</Pill>
-        <Mascot mood={mood} className="pixel ml-auto size-14 bg-page sm:hidden" />
+        <span className="pixel ml-auto flex size-14 items-end justify-center bg-page sm:hidden">
+          <Buddy action={mood} className="h-12" />
+        </span>
         {passed && (
           <Pill
             tone="white"

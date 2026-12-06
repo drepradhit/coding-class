@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
+import { avatarSchema, DEFAULT_AVATAR, type Avatar } from "@/lib/avatar";
 import { nextStreak } from "./streak";
 import { XP, exerciseXp } from "./xp";
 
@@ -13,6 +15,8 @@ const progressSchema = z.object({
   streak: z.object({ current: z.number(), best: z.number(), lastActiveDate: z.string() }),
   badges: z.array(z.string()),
   displayName: z.string(),
+  // .catch: saves from before avatars existed (or a broken avatar) keep their progress and get Bit.
+  avatar: avatarSchema.catch(DEFAULT_AVATAR),
 });
 export type Progress = z.infer<typeof progressSchema>;
 
@@ -25,6 +29,7 @@ export const emptyProgress = (): Progress => ({
   streak: { current: 0, best: 0, lastActiveDate: "" },
   badges: [],
   displayName: "",
+  avatar: DEFAULT_AVATAR,
 });
 
 /** Anything unreadable in localStorage becomes empty progress instead of crashing the app. */
@@ -40,6 +45,7 @@ type Actions = {
   visitLesson: (lessonId: string) => void;
   toggleBookmark: (lessonId: string) => void;
   setDisplayName: (name: string) => void;
+  setAvatar: (avatar: Avatar) => void;
   reset: () => void;
 };
 
@@ -109,6 +115,7 @@ export const useProgress = create<Progress & Actions>()(
         toggleBookmark: (lessonId) =>
           set((s) => ({ bookmarks: s.bookmarks.includes(lessonId) ? s.bookmarks.filter((b) => b !== lessonId) : [...s.bookmarks, lessonId] })),
         setDisplayName: (displayName) => set({ displayName: displayName.slice(0, 40) }),
+        setAvatar: (avatar) => set({ avatar }),
         reset: () => set(emptyProgress()),
       };
     },
@@ -122,3 +129,12 @@ export const useProgress = create<Progress & Actions>()(
     },
   ),
 );
+
+/** False until saved progress is loaded, so pages can avoid flashing the "new player" state. */
+export function useHydrated() {
+  return useSyncExternalStore(
+    (cb) => useProgress.persist.onFinishHydration(cb),
+    () => useProgress.persist.hasHydrated(),
+    () => false,
+  );
+}

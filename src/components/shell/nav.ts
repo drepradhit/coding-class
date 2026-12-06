@@ -5,6 +5,7 @@ export type NavItem = { href: string; label: string; icon: NavIconName; badgeKey
 export const SIDEBAR_NAV: NavItem[] = [
   { href: "/dashboard", label: "Beranda", icon: "house" },
   { href: "/belajar", label: "Jalur Belajar", icon: "path" },
+  { href: "/karakter", label: "Karakter", icon: "user" },
   { href: "/latihan", label: "Latihan", icon: "pencil", badgeKey: "exercises" },
   { href: "/playground", label: "Playground", icon: "code" },
   { href: "/referensi", label: "Referensi", icon: "book" },

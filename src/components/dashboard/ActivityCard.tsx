@@ -17,10 +17,10 @@ export function ActivityCard() {
   const total = days.reduce((s, d) => s + d.count, 0);
 
   return (
-    <Panel as="figure" title="Log petualangan" tone="coral" bodyClassName="flex flex-col gap-4">
-      <figcaption className="text-small text-secondary tabular-nums">
+    <Panel as="section" title={<h2 id="log">Log petualangan</h2>} aria-labelledby="log" tone="coral" bodyClassName="flex flex-col gap-4">
+      <p className="text-small text-secondary tabular-nums">
         {total ? `${total} kegiatan belajar dalam 7 hari` : "Belum ada kegiatan dalam 7 hari"}
-      </figcaption>
+      </p>
       {/* A pixel bar per day; the count is written on top so height is not the only signal. */}
       <ol className="grid h-32 grid-cols-7 items-end gap-2">
         {(days.length ? days : Array.from({ length: 7 }, (_, i) => ({ date: String(i), label: "", count: 0 }))).map((d) => (

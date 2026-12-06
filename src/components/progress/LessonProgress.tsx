@@ -2,49 +2,17 @@
 
 import { CheckCircle } from "@phosphor-icons/react";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/Button";
-import { ProgressRing } from "@/components/ui/ProgressRing";
-import { useToast } from "@/components/ui/Toast";
-import { useProgress } from "@/lib/progress/store";
+import { Buddy } from "@/components/illustrations/Buddy";
+import { useHydrated, useProgress } from "@/lib/progress/store";
 
 /** Remembers the last opened lesson for "Lanjutkan Belajar". */
 export function LessonVisit({ id }: { id: string }) {
-  useEffect(() => useProgress.getState().visitLesson(id), [id]);
+  const hydrated = useHydrated();
+  // Writing before saved progress loads would persist an empty store over it.
+  useEffect(() => {
+    if (hydrated) useProgress.getState().visitLesson(id);
+  }, [id, hydrated]);
   return null;
-}
-
-export function CompleteLessonButton({
-  id,
-  trackLessonIds,
-}: {
-  id: string;
-  trackLessonIds: string[];
-}) {
-  const done = useProgress((s) => !!s.completedLessons[id]);
-  const { show } = useToast();
-  if (done)
-    return (
-      <p className="mt-12 flex items-center gap-2 rounded-control bg-success-bg px-5 py-3 text-small font-semibold text-success">
-        <CheckCircle weight="fill" size={18} aria-hidden="true" />
-        Materi ini sudah kamu selesaikan
-      </p>
-    );
-  return (
-    <div className="mt-12 flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface-muted p-5">
-      <p className="text-small text-secondary">Sudah paham isi materi ini?</p>
-      <Button
-        onClick={() => {
-          const xp = useProgress.getState().completeLesson(id, trackLessonIds);
-          show(
-            `Materi selesai +${xp} XP`,
-            <CheckCircle weight="fill" aria-hidden="true" />,
-          );
-        }}
-      >
-        Tandai selesai
-      </Button>
-    </div>
-  );
 }
 
 export function DoneMark({ id }: { id: string }) {
@@ -70,33 +38,21 @@ export function useTrackPercent(lessonIds: string[]) {
     : 0;
 }
 
-export function TrackProgress({
-  lessonIds,
-  title,
-  color,
-}: {
-  lessonIds: string[];
-  title: string;
-  color: string;
-}) {
+/** Pixel progress bar for a track, with the percentage in words. */
+export function TrackBar({ lessonIds, title }: { lessonIds: string[]; title: string }) {
   const pct = useTrackPercent(lessonIds);
   return (
-    <div className="flex items-center gap-3">
-      <ProgressRing
-        key={pct}
-        value={pct}
-        label={`Progres ${title}`}
-        color={color}
-      />
-      <div className="text-small">
-        <p className="font-bold">{pct}% selesai</p>
-        <p className="text-muted">{title}</p>
-      </div>
+    <div className="flex items-center gap-2 font-pixel text-small">
+      <span className="pixel h-3 flex-1 bg-surface-sunken" role="img" aria-label={`Progres ${title}: ${pct}%`}>
+        <span className="block h-full bg-teal-400" style={{ width: `${pct}%` }} />
+      </span>
+      <span className="w-9 text-right tabular-nums">{pct}%</span>
     </div>
   );
 }
 
-export function TrackRing({ lessonIds, title, color }: { lessonIds: string[]; title: string; color: string }) {
+/** Course header buddy: ready to start, idle mid-way, celebrating when the course is done. */
+export function TrackBuddy({ lessonIds }: { lessonIds: string[] }) {
   const pct = useTrackPercent(lessonIds);
-  return <ProgressRing key={pct} value={pct} label={`Progres ${title}: ${pct}%`} color={color} className="absolute top-6 right-6" />;
+  return <Buddy action={pct === 100 ? "victory" : pct === 0 ? "ready" : "idle"} interactive className="h-24 shrink-0 self-end" />;
 }

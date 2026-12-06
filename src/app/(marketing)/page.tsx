@@ -70,7 +70,7 @@ export default function LandingPage() {
                 <p className="pixel relative mb-4 bg-surface px-4 py-3 font-mono text-small whitespace-nowrap text-ink after:absolute after:-bottom-[9px] after:left-1/2 after:size-3 after:-translate-x-1/2 after:bg-ink">
                   console.log(<span className="text-teal-700">&quot;Halo!&quot;</span>)
                 </p>
-                <Sprite mood="happy" className="h-48 w-auto md:h-56" />
+                <Sprite pose="happy" className="h-48 w-auto md:h-56" />
               </div>
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function LandingPage() {
                 <span aria-hidden="true">▶</span> Mulai sekarang
               </Link>
             </div>
-            <Sprite mood="idle" className="hidden h-44 w-auto md:block" />
+            <Sprite className="hidden h-44 w-auto md:block" />
           </div>
           <div aria-hidden="true" className="h-10 border-t-[3px] border-ink bg-dirt" />
         </section>
