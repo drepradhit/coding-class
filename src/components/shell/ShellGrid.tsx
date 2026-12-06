@@ -8,7 +8,7 @@ import { isRailRoute } from "./nav";
 export function ShellGrid({ children }: { children: ReactNode }) {
   const rail = isRailRoute(usePathname());
   return (
-    <div data-rail={rail || undefined} className={cn("min-h-dvh md:grid md:grid-cols-[72px_minmax(0,1fr)]", !rail && "lg:grid-cols-[240px_minmax(0,1fr)]")}>
+    <div data-rail={rail || undefined} className={cn("min-h-dvh md:grid md:grid-cols-[80px_minmax(0,1fr)]", !rail && "lg:grid-cols-[256px_minmax(0,1fr)]")}>
       {children}
     </div>
   );

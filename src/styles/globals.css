@@ -3,62 +3,66 @@
 
 /* Tokens from docs/DESIGN.md (v2) §3. Components use the Tailwind utilities below, never raw hex. */
 :root {
-  /* v3 "IDE" theme (docs/DESIGN.md). Dark only. The tone scales are inverted for dark:
-     -50 is a dark tint for backgrounds, -700/-800 are bright inks for text and filled buttons. */
-  color-scheme: dark;
-  --page: #0b0d12;
-  --surface: #101319;
-  --surface-muted: #171b23;
-  --surface-sunken: #1e232d;
-  --border: #262c37;
-  --border-strong: #343b48;
+  /* v4 "Pixel RPG" theme (docs/DESIGN.md). Light only. -50 = light tint, -400/-500 = bright fill, -700/-800 = ink for text. */
+  --page: #cfe8ff;
+  --surface: #fffbf0;
+  --surface-muted: #f6efdc;
+  --surface-sunken: #ebe2c8;
+  --border: #dcd2b4;
+  --border-strong: #b9ae8c;
+  --ink: #1f2040;
+  --dirt: #b07a45;
 
-  --text-primary: #e6e8ee;
-  --text-secondary: #b0b7c5;
-  --text-muted: #8b94a6;
-  --text-on-dark: #e6e8ee;
-  --text-on-accent: #08130e;
-  --navy: #07080c;
-  --navy-hover: #1a1f29;
+  --text-primary: #1f2040;
+  --text-secondary: #45475f;
+  --text-muted: #5f6178;
+  --text-on-dark: #ffffff;
+  --text-on-accent: #ffffff;
+  --navy: #1f2040;
+  --navy-hover: #33355c;
 
-  --teal-50: #0f2a20;
-  --teal-300: #2f7a5c;
-  --teal-400: #45c98a;
-  --teal-500: #5bdb9c;
-  --teal-700: #7ce8b0;
-  --teal-800: #a3f0c9;
-  --coral-50: #2e1712;
-  --coral-400: #ff8f70;
-  --coral-500: #ff7b59;
-  --coral-700: #ff9478;
-  --coral-800: #ffb29e;
-  --sun-50: #2b2210;
-  --sun-400: #f5c451;
-  --sun-700: #f7cd66;
-  --sky-50: #0f1f33;
-  --sky-500: #5da7f5;
-  --sky-700: #7db9ff;
-  --sky-800: #a6cfff;
+  --teal-50: #e3f6df;
+  --teal-300: #9bd88f;
+  --teal-400: #5fbf4f;
+  --teal-500: #43a63a;
+  --teal-700: #23702a;
+  --teal-800: #1b5a22;
+  --coral-50: #fde7e4;
+  --coral-400: #f47c6b;
+  --coral-500: #e85a4a;
+  --coral-700: #b8322a;
+  --coral-800: #94261f;
+  --sun-50: #fff4cf;
+  --sun-400: #ffc93c;
+  --sun-700: #7a4f00;
+  --sky-50: #e3f0ff;
+  --sky-500: #3d8bfd;
+  --sky-700: #1f5fc4;
+  --sky-800: #184c9e;
 
-  --success: #a3f0c9;
-  --success-bg: #0f2a20;
-  --error: #ff8a80;
-  --error-bg: #321514;
-  --warning: #f7cd66;
-  --warning-bg: #2b2210;
-  --info: #a6cfff;
-  --info-bg: #0f1f33;
+  --success: #1b5a22;
+  --success-bg: #e3f6df;
+  --error: #94261f;
+  --error-bg: #fde7e4;
+  --warning: #7a4f00;
+  --warning-bg: #fff4cf;
+  --info: #184c9e;
+  --info-bg: #e3f0ff;
 
-  --code-bg: #0b0d12;
-  --code-tag: #ff9478;
+  --code-bg: #1f2040;
+  --code-tag: #ff9c8a;
 
-  --ring-focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--teal-500);
+  --ring-focus: 0 0 0 3px var(--surface), 0 0 0 6px var(--sky-500);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Pixel outline: four hard shadows leave the corners open, like a sprite box. */
+  --px: 3px;
+  --pixel-outline: 0 calc(var(--px) * -1) 0 0 var(--ink), 0 var(--px) 0 0 var(--ink), calc(var(--px) * -1) 0 0 0 var(--ink), var(--px) 0 0 0 var(--ink);
 }
 
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-pixel: var(--font-jersey), ui-monospace, monospace;
 
   --color-page: var(--page);
   --color-surface: var(--surface);
@@ -71,6 +75,8 @@
   --color-on-dark: var(--text-on-dark);
   --color-on-accent: var(--text-on-accent);
   --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-dirt: var(--dirt);
   --color-navy: var(--navy);
   --color-navy-hover: var(--navy-hover);
 
@@ -107,29 +113,29 @@
 }
 
 @theme {
-  --radius-control: 6px;
-  --radius-card: 8px;
-  --radius-panel: 10px;
-  --radius-banner: 12px;
-  --radius-pill: 9999px;
+  /* Pixel world: no rounded corners. The open corners of the pixel outline do that job. */
+  --radius-control: 0px;
+  --radius-card: 0px;
+  --radius-panel: 0px;
+  --radius-banner: 0px;
+  --radius-pill: 0px;
 
-  /* Shadows don't read on dark: "raised" is a brighter hairline instead. */
-  --shadow-sm: 0 0 0 1px var(--border-strong);
-  --shadow-menu: 0 0 0 1px var(--border-strong), 0 20px 48px -16px rgb(0 0 0 / 0.7);
+  --shadow-sm: var(--pixel-outline);
+  --shadow-menu: var(--pixel-outline), 6px 6px 0 3px rgb(31 32 64 / 0.25);
 
-  --text-display: 3.5rem;
-  --text-display--line-height: 1.05;
+  --text-display: 4rem;
+  --text-display--line-height: 1;
   --text-display--font-weight: 700;
-  --text-display--letter-spacing: -0.045em;
-  --text-h1: 1.875rem;
-  --text-h1--line-height: 1.2;
+  --text-display--letter-spacing: 0;
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 1.1;
   --text-h1--font-weight: 700;
-  --text-h1--letter-spacing: -0.035em;
-  --text-h2: 1.25rem;
-  --text-h2--line-height: 1.3;
+  --text-h1--letter-spacing: 0;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.2;
   --text-h2--font-weight: 700;
-  --text-h2--letter-spacing: -0.025em;
-  --text-h3: 1.0625rem;
+  --text-h2--letter-spacing: 0;
+  --text-h3: 1.1875rem;
   --text-h3--line-height: 1.35;
   --text-h3--font-weight: 600;
   --text-title: 1rem;
@@ -152,8 +158,8 @@
 
 @media (max-width: 767px) {
   :root {
-    --text-display: 2.375rem;
-    --text-h1: 1.5rem;
+    --text-display: 2.75rem;
+    --text-h1: 1.875rem;
   }
 }
 
@@ -167,29 +173,28 @@
     line-height: 1.6;
   }
 
-  /* Headings are set in the code font: the IDE voice. Reading text stays in Jakarta Sans. */
-  :where(h1, h2, h3, .text-display, .text-h1, .text-h2, .text-h3) {
-    font-family: var(--font-mono);
-  }
-
-  /* Page titles in the app read like a markdown heading. The alt text "" keeps the # silent for screen readers. */
-  #konten h1::before {
-    content: "# " / "";
-    color: var(--text-muted);
+  /* Headings speak in the pixel font, the game's voice. Reading text stays in Jakarta Sans. */
+  :where(h1, h2, h3, .text-display, .text-h1, .text-h2, .text-h3, .text-title, .font-pixel) {
+    font-family: var(--font-pixel);
+    /* Jersey 10 has one weight and a small x-height: no faux bold, and scale it to match the sans. */
+    font-synthesis: none;
+    font-size-adjust: 0.6;
+    font-weight: 400;
   }
 
   ::selection {
-    background: var(--teal-300);
-    color: var(--text-primary);
+    background: var(--sun-400);
+    color: var(--ink);
   }
 
   :where(a[href], summary, label[for], select) {
     cursor: pointer;
   }
 
+  /* Outline, not box-shadow: box-shadow already draws the pixel borders. */
   :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-    outline: none;
-    box-shadow: var(--ring-focus);
+    outline: 3px solid var(--sky-500);
+    outline-offset: 5px;
   }
 }
 
@@ -215,7 +220,26 @@
   }
 }
 
-/* Terminal cursor. Step timing, so it reads as a cursor, not a pulse; off under reduced motion. */
+/* Pixel box and pressable pixel button. Need ~3px of room around them (gaps already give it). */
+@utility pixel {
+  box-shadow: var(--pixel-outline);
+}
+
+@utility pixel-btn {
+  box-shadow: var(--pixel-outline), inset 0 -4px 0 0 rgb(31 32 64 / 0.22), inset 0 3px 0 0 rgb(255 255 255 / 0.35);
+  &:active:not(:disabled) {
+    box-shadow: var(--pixel-outline), inset 0 3px 0 0 rgb(31 32 64 / 0.22);
+    transform: translateY(2px);
+  }
+}
+
+/* Crisp pixel art at any scale. */
+@utility pixelated {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+/* RPG menu cursor / text cursor. Step timing, so it reads as a cursor, not a pulse; off under reduced motion. */
 @keyframes blink {
   50% {
     opacity: 0;
@@ -286,9 +310,9 @@
     text-underline-offset: 4px;
   }
   & :where(p, li, td, th, h2, h3) > code {
-    border-radius: 4px;
+    border-radius: 0;
     background: var(--surface-sunken);
-    color: var(--teal-800);
+    color: var(--coral-800);
     padding: 0.1em 0.4em;
     font-family: var(--font-mono);
     font-size: 0.88em;

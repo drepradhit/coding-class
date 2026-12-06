@@ -10,15 +10,14 @@ type CardProps = {
   children: ReactNode;
 };
 
-/** Flat card with a hairline; hover brightens the surface (DESIGN.md v3). */
+/** Pixel-outlined card; a tone fills it with its -50 tint. Hover lifts it a step (DESIGN.md v4). */
 export function Card({ tone = "surface", hover, as: Tag = "div", className, children }: CardProps) {
   return (
     <Tag
-      // A tone shows as a top line in its ink, like an editor's active tab, not as a filled card.
-      style={tone === "surface" ? undefined : { boxShadow: `inset 0 2px 0 var(--${tone}-700)` }}
+      style={tone === "surface" ? undefined : { backgroundColor: `var(--${tone}-50)` }}
       className={cn(
-        "relative rounded-card border border-border bg-surface p-5",
-        hover && "transition-[background-color,border-color] duration-150 hover:border-border-strong hover:bg-surface-muted",
+        "pixel relative bg-surface p-5",
+        hover && "transition-transform duration-150 hover:-translate-y-1",
         className,
       )}
     >

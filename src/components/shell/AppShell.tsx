@@ -2,13 +2,12 @@ import type { ReactNode } from "react";
 import { BottomTabBar } from "./BottomTabBar";
 import { ShellGrid } from "./ShellGrid";
 import { Sidebar } from "./Sidebar";
-import { StatusBar } from "./StatusBar";
 import { TopBar } from "./TopBar";
 
 export function AppShell({ exerciseIds, children }: { exerciseIds: string[]; children: ReactNode }) {
   return (
     <>
-      <a href="#konten" className="fixed top-3 left-3 z-50 -translate-y-20 rounded-control bg-teal-700 px-4 py-2 text-small font-semibold text-on-accent focus:translate-y-0">
+      <a href="#konten" className="fixed top-3 left-3 z-50 -translate-y-20 rounded-control bg-navy px-4 py-2 font-pixel text-small font-semibold text-on-dark focus:translate-y-0">
         Lewati ke konten
       </a>
       <ShellGrid>
@@ -21,7 +20,6 @@ export function AppShell({ exerciseIds, children }: { exerciseIds: string[]; chi
         </div>
       </ShellGrid>
       <BottomTabBar />
-      <StatusBar />
     </>
   );
 }

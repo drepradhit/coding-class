@@ -11,7 +11,7 @@ function Placeholder() {
     <div className={`flex flex-col gap-3 ${HEIGHT}`} aria-busy="true">
       <div className="h-8" />
       <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-2">
-        <pre className="overflow-hidden rounded-card border border-border bg-code-bg px-5 pt-14 font-mono text-[14px] leading-[1.65] whitespace-pre-wrap text-on-dark/80">
+        <pre className="overflow-hidden rounded-card pixel bg-code-bg px-5 pt-14 font-mono text-[14px] leading-[1.65] whitespace-pre-wrap text-on-dark/80">
           {STARTER.html}
         </pre>
         <div className="hidden rounded-card border border-border md:block" />

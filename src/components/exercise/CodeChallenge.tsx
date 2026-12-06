@@ -46,7 +46,7 @@ export function CodeChallenge({
   return (
     <ExerciseShell {...e} scope={scope} mood={mood} showHint={failed} linkTitle={linkTitle}>
       <div className="flex flex-col gap-3">
-        <div className="h-64 overflow-hidden rounded-card border border-border bg-code-bg">
+        <div className="h-64 overflow-hidden rounded-card pixel bg-code-bg">
           <CodeEditor
             lang={e.runner === "js" ? "js" : "html"}
             label={`Editor untuk ${e.title}`}

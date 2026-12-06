@@ -16,10 +16,10 @@ export function XPBar({ value, max, label, className }: XPBarProps) {
       aria-valuenow={Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cn("h-1.5 w-full overflow-hidden rounded-pill bg-surface-sunken", className)}
+      className={cn("pixel h-3 w-full overflow-hidden bg-surface-sunken", className)}
     >
       <motion.div
-        className="h-full origin-left rounded-pill bg-teal-500"
+        className="h-full origin-left bg-teal-400 shadow-[inset_0_-3px_0_rgb(31_32_64/0.2)]"
         initial={{ scaleX: reduce ? pct / 100 : 0 }}
         whileInView={{ scaleX: pct / 100 }}
         viewport={{ once: true }}
