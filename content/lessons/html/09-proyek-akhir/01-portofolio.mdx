@@ -1,0 +1,364 @@
+---
+title: "Proyek Akhir: Halaman Portofolio"
+description: Merakit halaman portofolio pribadi dari nol dengan semua yang sudah kamu pelajari, lalu memeriksanya seperti developer sungguhan.
+track: html
+module: Proyek Akhir
+order: 1
+duration: 30
+level: menengah
+exercises: [html-porto-01, html-porto-02, html-porto-03]
+tags: [proyek, portofolio, semantic, form, seo]
+updatedAt: 2026-12-07
+---
+
+## Bos terakhir jalur HTML
+
+<Chat>
+<Say who="kamu">Aku sudah sampai akhir jalur HTML. Terus aku bisa bikin apa?</Say>
+<Say who="bit">Sesuatu yang benar-benar kamu pakai: **halaman portofolio**. Halaman tentang dirimu, karyamu, dan cara menghubungimu. Kita rakit bareng, memakai hampir semua yang sudah kamu pelajari.</Say>
+</Chat>
+
+<Scene action="ready" say="Siapkan dirimu. Satu halaman, banyak senjata!">
+
+Proyek ini memakai materi dari setiap modul: struktur dokumen, teks, link, gambar, list, tabel, elemen semantic, form, head, dan aksesibilitas. Kalau ada yang lupa, buka lagi materinya. Itu bukan curang, itu cara developer bekerja.
+
+</Scene>
+
+## Langkah 1: Rencanakan isinya
+
+Sebelum menulis kode, tentukan dulu apa saja yang ingin ditampilkan. Portofolio yang baik menjawab tiga pertanyaan pengunjung: **siapa kamu**, **apa yang bisa kamu buat**, dan **bagaimana menghubungimu**.
+
+```text
+┌────────────────────────────────────┐
+│ header: nama + nav                 │
+├────────────────────────────────────┤
+│ main                               │
+│   section#tentang   foto + cerita  │
+│   section#keahlian  list           │
+│   section#proyek    article × 2    │
+│   section#kontak    form           │
+├────────────────────────────────────┤
+│ footer: © + link sosial            │
+└────────────────────────────────────┘
+```
+
+<Flow>
+<FlowStep icon="user" title="Tentang">Siapa kamu, dalam 2 sampai 3 kalimat</FlowStep>
+<FlowStep icon="code" title="Keahlian">Apa yang sedang dan sudah kamu kuasai</FlowStep>
+<FlowStep icon="bag" title="Proyek">Bukti karya, walau masih kecil</FlowStep>
+<FlowStep icon="globe" title="Kontak">Cara orang menghubungimu</FlowStep>
+</Flow>
+
+## Langkah 2: Ruang mesin dan kerangka
+
+Mulai dari dokumen lengkap dengan `<head>` yang rapi, lalu kerangka semantic yang masih kosong:
+
+<TryIt>
+```html
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rani Putri | Web Developer Pemula</title>
+    <meta name="description" content="Portofolio Rani, pelajar yang sedang belajar membuat website.">
+  </head>
+  <body>
+    <header>Header</header>
+    <main>
+      <section id="tentang">Tentang</section>
+      <section id="keahlian">Keahlian</section>
+      <section id="proyek">Proyek</section>
+      <section id="kontak">Kontak</section>
+    </main>
+    <footer>Footer</footer>
+  </body>
+</html>
+```
+</TryIt>
+
+<DomTree html={`<body><header></header><main><section id="tentang"></section><section id="keahlian"></section><section id="proyek"></section><section id="kontak"></section></main><footer></footer></body>`} />
+
+Klik setiap kotak di pohon untuk melihat siapa induk dan saudaranya. Semua `<section>` bersaudara di dalam `<main>`.
+
+## Langkah 3: Header dengan navigasi lompat
+
+Link di menu menunjuk ke `id` setiap bagian. Satu klik, halaman langsung melompat ke sana.
+
+<TryIt>
+```html
+<a href="#isi">Langsung ke isi</a>
+<header>
+  <h1>Rani Putri</h1>
+  <p>Pelajar yang sedang belajar membuat website</p>
+  <nav aria-label="Menu utama">
+    <ul>
+      <li><a href="#tentang">Tentang</a></li>
+      <li><a href="#keahlian">Keahlian</a></li>
+      <li><a href="#proyek">Proyek</a></li>
+      <li><a href="#kontak">Kontak</a></li>
+    </ul>
+  </nav>
+</header>
+```
+</TryIt>
+
+<Callout type="tip">
+Hanya ada **satu** `<h1>` di seluruh halaman: namamu. Judul setiap bagian memakai `<h2>`, dan judul di dalamnya memakai `<h3>`. Pembaca layar dan Google memakai urutan ini sebagai daftar isi.
+</Callout>
+
+## Langkah 4: Tentang dan keahlian
+
+<TryIt>
+```html
+<section id="tentang">
+  <h2>Tentang Aku</h2>
+  <img src="https://picsum.photos/id/64/240/240" alt="Foto Rani tersenyum di depan rak buku" width="160" height="160">
+  <p>Halo! Aku Rani, pelajar kelas 11 di Bandung. Aku suka <strong>memasak</strong> dan sedang belajar membuat website untuk menulis resep.</p>
+</section>
+
+<section id="keahlian">
+  <h2>Keahlian</h2>
+  <ul>
+    <li>HTML: struktur, form, aksesibilitas</li>
+    <li>CSS: sedang dipelajari</li>
+    <li>Desain: Canva dan menggambar sketsa</li>
+  </ul>
+</section>
+```
+</TryIt>
+
+Perhatikan `width` dan `height` pada gambar. Browser bisa menyiapkan tempatnya sebelum gambar selesai dimuat, sehingga halaman tidak melompat-lompat.
+
+## Langkah 5: Proyek sebagai kartu
+
+Setiap proyek berdiri sendiri, jadi cocok memakai `<article>`. Gambar dan keterangannya dibungkus `<figure>`.
+
+<TryIt>
+```html
+<section id="proyek">
+  <h2>Proyek</h2>
+
+  <article>
+    <h3>Halaman Resep Pisang Goreng</h3>
+    <figure>
+      <img src="https://picsum.photos/id/292/320/180" alt="Tangkapan layar halaman resep" width="320" height="180" loading="lazy">
+      <figcaption>Proyek pertamaku di Coding Class.</figcaption>
+    </figure>
+    <p>Halaman resep dengan bahan, langkah, dan tips, memakai elemen semantic.</p>
+    <a href="#">Lihat proyek</a>
+  </article>
+
+  <article>
+    <h3>Form Pendaftaran Lomba Masak</h3>
+    <p>Form dengan validasi bawaan HTML: wajib diisi, email, dan nomor HP.</p>
+    <a href="#">Lihat proyek</a>
+  </article>
+</section>
+```
+</TryIt>
+
+<Compare>
+<Side title="Link yang kurang jelas" tone="coral" good={false}>
+
+- "Klik di sini"
+- "Selengkapnya"
+
+Pengguna pembaca layar sering membuka daftar semua link. Puluhan "klik di sini" tidak berarti apa-apa.
+
+</Side>
+<Side title="Link yang jelas" tone="teal" good>
+
+- "Lihat proyek Halaman Resep"
+- "Unduh CV (PDF)"
+
+Teks link sudah menjelaskan ke mana ia pergi.
+
+</Side>
+</Compare>
+
+## Langkah 6: Form kontak
+
+<TryIt>
+```html
+<section id="kontak">
+  <h2>Hubungi Aku</h2>
+  <form method="post">
+    <label for="nama">Nama</label>
+    <input id="nama" name="nama" required autocomplete="name">
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email">
+
+    <label for="pesan">Pesan</label>
+    <textarea id="pesan" name="pesan" rows="4" required></textarea>
+
+    <button>Kirim pesan</button>
+  </form>
+</section>
+```
+</TryIt>
+
+Coba tekan **Kirim pesan** tanpa mengisi apa pun, lalu dengan email yang salah. Validasi bawaan HTML bekerja tanpa JavaScript.
+
+Form ini sengaja belum punya `action`, jadi isinya tidak dikirim ke mana pun. Tujuan pengirimannya akan kamu isi setelah belajar backend di jalur Node.js atau Laravel.
+
+## Langkah 7: Footer
+
+```html
+<footer>
+  <p>&copy; 2026 Rani Putri</p>
+  <p>
+    <a href="https://github.com/">GitHub</a> ·
+    <a href="mailto:rani@contoh.id">Email</a>
+  </p>
+</footer>
+```
+
+## Langkah 8: Satukan semuanya
+
+Ini halaman utuhnya dengan sedikit CSS supaya enak dilihat. Kamu akan belajar CSS dengan serius di jalur berikutnya. Untuk sekarang, fokus pada HTML-nya, lalu **ganti semua isinya dengan dirimu sendiri**.
+
+<TryIt>
+```html
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rani Putri | Web Developer Pemula</title>
+    <meta name="description" content="Portofolio Rani, pelajar yang sedang belajar membuat website.">
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; line-height: 1.6; color: #222; }
+      header { border-bottom: 3px solid #222; padding-bottom: 8px; }
+      nav ul { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; }
+      section { padding: 16px 0; border-bottom: 1px dashed #999; }
+      article { border: 2px solid #222; padding: 12px; margin: 12px 0; }
+      img { max-width: 100%; height: auto; }
+      label { display: block; margin-top: 8px; }
+      input, textarea { width: 100%; padding: 6px; font: inherit; box-sizing: border-box; }
+      button { margin-top: 12px; padding: 8px 16px; font: inherit; }
+      .skip { position: absolute; left: -9999px; }
+      .skip:focus { left: 8px; top: 8px; background: gold; padding: 8px; }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#isi">Langsung ke isi</a>
+    <header>
+      <h1>Rani Putri</h1>
+      <p>Pelajar yang sedang belajar membuat website</p>
+      <nav aria-label="Menu utama">
+        <ul>
+          <li><a href="#tentang">Tentang</a></li>
+          <li><a href="#keahlian">Keahlian</a></li>
+          <li><a href="#proyek">Proyek</a></li>
+          <li><a href="#kontak">Kontak</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="isi">
+      <section id="tentang">
+        <h2>Tentang Aku</h2>
+        <img src="https://picsum.photos/id/64/240/240" alt="Foto Rani tersenyum di depan rak buku" width="160" height="160">
+        <p>Halo! Aku Rani, pelajar kelas 11 di Bandung. Aku suka <strong>memasak</strong> dan sedang belajar membuat website untuk menulis resep.</p>
+      </section>
+
+      <section id="keahlian">
+        <h2>Keahlian</h2>
+        <ul>
+          <li>HTML: struktur, form, aksesibilitas</li>
+          <li>CSS: sedang dipelajari</li>
+          <li>Desain: Canva dan menggambar sketsa</li>
+        </ul>
+      </section>
+
+      <section id="proyek">
+        <h2>Proyek</h2>
+        <article>
+          <h3>Halaman Resep Pisang Goreng</h3>
+          <figure>
+            <img src="https://picsum.photos/id/292/320/180" alt="Tangkapan layar halaman resep" width="320" height="180" loading="lazy">
+            <figcaption>Proyek pertamaku di Coding Class.</figcaption>
+          </figure>
+          <p>Halaman resep dengan bahan, langkah, dan tips.</p>
+          <a href="#">Lihat proyek Halaman Resep</a>
+        </article>
+        <article>
+          <h3>Form Pendaftaran Lomba Masak</h3>
+          <p>Form dengan validasi bawaan HTML.</p>
+          <a href="#">Lihat proyek Form Pendaftaran</a>
+        </article>
+      </section>
+
+      <section id="kontak">
+        <h2>Hubungi Aku</h2>
+        <form method="post">
+          <label for="nama">Nama</label>
+          <input id="nama" name="nama" required autocomplete="name">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required autocomplete="email">
+          <label for="pesan">Pesan</label>
+          <textarea id="pesan" name="pesan" rows="4" required></textarea>
+          <button>Kirim pesan</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 Rani Putri</p>
+    </footer>
+  </body>
+</html>
+```
+</TryIt>
+
+Coba ubah lebar jendela hasil dengan tombol perangkat (HP, tablet, laptop). Halamannya tetap terbaca di layar kecil karena ada `viewport` dan `max-width: 100%` pada gambar.
+
+## Langkah 9: Periksa seperti developer
+
+Sebelum dibagikan, periksa halamanmu dengan daftar ini:
+
+<Steps>
+
+1. **Struktur**: ada `<!DOCTYPE html>`, `lang`, `charset`, `viewport`, dan `<title>` yang jelas.
+2. **Judul**: satu `<h1>`, lalu `<h2>` dan `<h3>` berurutan tanpa melompat.
+3. **Gambar**: setiap `<img>` punya `alt` yang tepat, serta `width` dan `height`.
+4. **Link**: teksnya menjelaskan tujuan. Link menu benar-benar melompat ke bagiannya.
+5. **Form**: setiap kolom punya `<label>`, `name`, dan `type` yang tepat.
+6. **Keyboard**: semua bisa dipakai hanya dengan `Tab` dan `Enter`.
+7. **Validator**: tempel kodemu di `validator.w3.org` (tab *Validate by Direct Input*). Ia gratis dan menunjukkan tag yang salah tutup atau atribut yang keliru.
+
+</Steps>
+
+<Callout type="info">
+Mau halamanmu bisa dibuka teman lewat internet? Ada layanan hosting gratis untuk halaman HTML statis, misalnya **GitHub Pages**, **Netlify**, atau **Cloudflare Pages**. Cara memakainya akan dibahas di jalur Git.
+</Callout>
+
+## Tantangan tambahan
+
+Sudah selesai? Naikkan levelmu:
+
+- Tambahkan bagian **jadwal belajar** dalam bentuk tabel dengan `<caption>` dan `<th scope>`.
+- Tambahkan **FAQ** tentang dirimu memakai `<details>` dan `<summary>`.
+- Tambahkan **meta Open Graph** supaya link-nya tampil cantik saat dibagikan ke WhatsApp.
+- Tambahkan **logo** sederhana memakai `<svg>`.
+
+## Ringkasan
+
+<Recap>
+
+- Rencanakan isi dulu: siapa kamu, apa karyamu, dan cara menghubungimu.
+- Mulai dari `<head>` yang lengkap dan kerangka semantic yang kosong, lalu isi sedikit demi sedikit.
+- Navigasi lompat memakai `href="#id"` yang menunjuk ke `id` setiap `<section>`.
+- Proyek memakai `<article>`, gambar dengan keterangan memakai `<figure>` dan `<figcaption>`.
+- Periksa struktur, judul, gambar, link, form, keyboard, lalu validasi di validator.w3.org.
+- Selamat! Kamu sudah menyelesaikan jalur HTML. Berikutnya: CSS, untuk membuat halamanmu cantik.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-porto-01" />
+<Exercise id="html-porto-02" />
+<Exercise id="html-porto-03" />

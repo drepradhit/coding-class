@@ -1651,6 +1651,78 @@ const pack = [
     explain: "`draggable=\"true\"` makes an element draggable. A backup button keeps the feature usable by keyboard.",
     tests: ["2 cards have draggable=\"true\"", "Both cards stay inside #tugas", "A backup button exists"],
   }),
+
+  quiz("html-porto-01", 1, {
+    title: "Menu yang melompat",
+    prompt: "Bagian proyek di portofoliomu ditulis `<section id=\"proyek\">`. Link menu mana yang membuat halaman melompat ke sana?",
+    hint: "Tanda pagar menunjuk ke sebuah id di halaman yang sama.",
+    options: [
+      ["`<a href=\"proyek\">`", "Tanpa `#`, browser mencari file bernama proyek."],
+      ["`<a href=\"#proyek\">`", "Betul. `#` diikuti id membuat halaman melompat ke elemen itu."],
+      ["`<a id=\"#proyek\">`", "`id` tidak membuat link. Tujuan link ada di `href`."],
+      ["`<a href=\".proyek\">`", "Titik dipakai untuk class di CSS, bukan untuk alamat link."],
+    ],
+  }, {
+    title: "A jumping menu",
+    prompt: "The projects section of your portfolio is `<section id=\"proyek\">`. Which menu link makes the page jump there?",
+    hint: "A hash sign points at an id on the same page.",
+    options: [
+      ["`<a href=\"proyek\">`", "Without `#`, the browser looks for a file named proyek."],
+      ["`<a href=\"#proyek\">`", "Right. `#` followed by an id makes the page jump to that element."],
+      ["`<a id=\"#proyek\">`", "`id` doesn't make a link. A link's target goes in `href`."],
+      ["`<a href=\".proyek\">`", "A dot is for classes in CSS, not link addresses."],
+    ],
+  }),
+  arrange("html-porto-02", [
+    "<body>",
+    "  <header>",
+    "    <h1>Rani Putri</h1>",
+    "  </header>",
+    "  <main>",
+    "    <section id=\"proyek\">",
+    "      <h2>Proyek</h2>",
+    "      <article>",
+    "        <h3>Halaman Resep</h3>",
+    "      </article>",
+    "    </section>",
+    "  </main>",
+    "  <footer>&copy; 2026 Rani</footer>",
+    "</body>",
+  ], {
+    title: "Susun kerangka portofolio",
+    prompt: "Urutkan kerangka halaman portofolio: header dengan nama, main berisi bagian proyek, lalu footer.",
+    hint: "Ikuti urutan judul: h1 di header, h2 untuk bagian, h3 di dalam article.",
+    explain: "Header di atas, isi utama di `<main>`, dan footer di bawah. Judul turun berurutan dari `<h1>` ke `<h3>`.",
+  }, {
+    title: "Arrange the portfolio skeleton",
+    prompt: "Put the portfolio skeleton in order: a header with the name, main holding the projects section, then the footer.",
+    hint: "Follow the heading order: h1 in the header, h2 for the section, h3 inside the article.",
+    explain: "Header on top, main content in `<main>`, footer at the bottom. Headings step down in order from `<h1>` to `<h3>`.",
+  }),
+  challenge("html-porto-03", "html", {
+    starter: "<header>\n  <h1>Nama Kamu</h1>\n  <!-- nav dengan link ke #tentang dan #kontak -->\n</header>\n<main>\n  <!-- section#tentang berisi h2 dan img dengan alt -->\n  <!-- section#kontak berisi form: label + input type=\"email\" -->\n</main>\n",
+    solution: "<header>\n  <h1>Nama Kamu</h1>\n  <nav>\n    <a href=\"#tentang\">Tentang</a>\n    <a href=\"#kontak\">Kontak</a>\n  </nav>\n</header>\n<main>\n  <section id=\"tentang\">\n    <h2>Tentang Aku</h2>\n    <img src=\"https://picsum.photos/id/64/160/160\" alt=\"Foto diriku\">\n  </section>\n  <section id=\"kontak\">\n    <h2>Kontak</h2>\n    <form>\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\">\n    </form>\n  </section>\n</main>\n",
+    checks: [
+      { dom: { selector: "nav a[href=\"#tentang\"]", exists: true } },
+      { dom: { selector: "nav a[href=\"#kontak\"]", exists: true } },
+      { dom: { selector: "main section#tentang h2", exists: true } },
+      { dom: { selector: "section#tentang img[alt]:not([alt=\"\"])", exists: true } },
+      { dom: { selector: "section#kontak form label[for=\"email\"]", exists: true } },
+      { dom: { selector: "section#kontak input#email[type=\"email\"]", exists: true } },
+    ],
+  }, {
+    title: "Portofolio mini",
+    prompt: "Lengkapi halaman: `<nav>` dengan link ke `#tentang` dan `#kontak`, `<section id=\"tentang\">` berisi `<h2>` dan `<img>` dengan `alt`, serta `<section id=\"kontak\">` berisi form dengan `<label for=\"email\">` dan `<input id=\"email\" type=\"email\">`.",
+    hint: "Link lompat memakai `href=\"#id\"`. Label terhubung ke input lewat `for` yang sama dengan `id` input.",
+    explain: "Navigasi lompat, judul berurutan, gambar dengan alt, dan form berlabel adalah inti halaman portofolio yang rapi.",
+    tests: ["Nav punya link ke #tentang", "Nav punya link ke #kontak", "Bagian tentang punya h2", "Gambar di bagian tentang punya alt", "Form kontak punya label untuk email", "Ada input email dengan id=\"email\""],
+  }, {
+    title: "Mini portfolio",
+    prompt: "Complete the page: a `<nav>` with links to `#tentang` and `#kontak`, a `<section id=\"tentang\">` holding an `<h2>` and an `<img>` with `alt`, and a `<section id=\"kontak\">` holding a form with `<label for=\"email\">` and `<input id=\"email\" type=\"email\">`.",
+    hint: "Jump links use `href=\"#id\"`. A label connects to its input through a `for` matching the input's `id`.",
+    explain: "Jump navigation, ordered headings, images with alt, and labeled forms are the core of a tidy portfolio page.",
+    tests: ["Nav links to #tentang", "Nav links to #kontak", "The about section has an h2", "The about image has alt", "The contact form has a label for email", "An email input with id=\"email\""],
+  }),
 ];
 
 export default pack;
