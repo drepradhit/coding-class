@@ -4,6 +4,7 @@ import { ArrowCounterClockwise } from "@phosphor-icons/react";
 import { useCallback, useState } from "react";
 import { CodeEditor } from "@/components/code/CodeEditor";
 import { ConsolePanel } from "@/components/code/ConsolePanel";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import type { Exercise } from "@/lib/exercise";
 import { gradeDom, gradeJs, type TestResult } from "@/lib/grade";
@@ -21,6 +22,7 @@ export function CodeChallenge({
   exercise: ChallengeExercise;
   linkTitle?: boolean;
 }) {
+  const m = useMessages();
   const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
   const [code, setCode] = useState(e.starter);
   const [results, setResults] = useState<TestResult[] | null>(null);
@@ -32,16 +34,16 @@ export function CodeChallenge({
     setRunning(true);
     let r: TestResult[];
     if (e.runner === "js") {
-      const graded = await gradeJs(code, e.tests);
+      const graded = await gradeJs(code, e.tests, undefined, m.grade, m.run);
       r = graded.results;
       setLogs(graded.logs);
     } else {
-      r = await gradeDom(code, e.tests);
+      r = await gradeDom(code, e.tests, m.grade);
     }
     setResults(r);
     setRunning(false);
     report(r.every((t) => t.passed));
-  }, [code, e, report]);
+  }, [code, e, report, m]);
 
   return (
     <ExerciseShell {...e} scope={scope} mood={mood} showHint={failed} linkTitle={linkTitle}>
@@ -49,7 +51,7 @@ export function CodeChallenge({
         <div className="h-64 overflow-hidden rounded-card pixel bg-code-bg">
           <CodeEditor
             lang={e.runner === "js" ? "js" : "html"}
-            label={`Editor untuk ${e.title}`}
+            label={m.exercise.editorFor(e.title)}
             value={code}
             onChange={(v) => {
               setCode(v);
@@ -60,7 +62,7 @@ export function CodeChallenge({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => void check()} disabled={running}>
-            {running ? "Mengecek…" : "Cek Jawaban"}
+            {running ? m.exercise.checking : m.exercise.check}
           </Button>
           <Button
             variant="soft"
@@ -71,7 +73,7 @@ export function CodeChallenge({
             }}
           >
             <ArrowCounterClockwise weight="bold" size={16} aria-hidden="true" />
-            Reset kode
+            {m.exercise.resetCode}
           </Button>
         </div>
         {results && <TestResults results={results} />}

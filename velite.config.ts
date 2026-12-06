@@ -12,35 +12,58 @@ const keepSource: ShikiTransformer = {
   },
 };
 
+// "foo.en" is the English version of "foo"; files without a suffix are Indonesian (the source).
+const splitLocale = (name: string) =>
+  name.endsWith(".en")
+    ? { name: name.slice(0, -3), locale: "en" as const }
+    : { name, locale: "id" as const };
+
 // "lessons/html/01-pengenalan/02-struktur-dokumen" -> ordering numbers are kept for sorting, dropped from URLs.
 function lessonPath(path: string) {
-  const [, track, moduleDir, file] = path.split("/");
+  const [, track, moduleDir, rawFile] = path.split("/");
+  const { name: file, locale } = splitLocale(rawFile!);
   const strip = (s: string) => s.replace(/^\d+-/, "");
   return {
     trackSlug: track!,
     moduleSlug: strip(moduleDir!),
     moduleOrder: Number.parseInt(moduleDir!, 10),
-    slug: `${strip(moduleDir!)}/${strip(file!)}`,
+    slug: `${strip(moduleDir!)}/${strip(file)}`,
+    locale,
   };
 }
 
 const tracks = defineCollection({
   name: "Track",
   pattern: "tracks/*.mdx",
-  schema: s.object({
-    slug: s.slug("tracks"),
-    title: s.string(),
-    description: s.string(),
-    color: s.enum(["blue", "cream", "pink", "purple", "mint", "peach", "cyan"]),
-    accent: s.string().regex(/^#[0-9A-Fa-f]{6}$/),
-    icon: s.string(),
-    level: s.enum(["pemula", "menengah", "lanjut"]),
-    order: s.number(),
-    phase: s.number().int().min(1).max(3),
-    runner: s.enum(["html", "js", "python", "sql", "react", "php", "static"]),
-    prerequisites: s.array(s.string()).default([]),
-    body: s.mdx(),
-  }),
+  schema: s
+    .object({
+      // Not s.slug(): the English file of a track shares its slug.
+      slug: s.string(),
+      path: s.path(),
+      title: s.string(),
+      description: s.string(),
+      color: s.enum([
+        "blue",
+        "cream",
+        "pink",
+        "purple",
+        "mint",
+        "peach",
+        "cyan",
+      ]),
+      accent: s.string().regex(/^#[0-9A-Fa-f]{6}$/),
+      icon: s.string(),
+      level: s.enum(["pemula", "menengah", "lanjut"]),
+      order: s.number(),
+      phase: s.number().int().min(1).max(3),
+      runner: s.enum(["html", "js", "python", "sql", "react", "php", "static"]),
+      prerequisites: s.array(s.string()).default([]),
+      body: s.mdx(),
+    })
+    .transform(({ path, ...data }) => ({
+      ...data,
+      locale: splitLocale(path).locale,
+    })),
 });
 
 const lessons = defineCollection({
@@ -74,7 +97,13 @@ const lessons = defineCollection({
 
 export default defineConfig({
   root: "content",
-  output: { data: ".velite", assets: "public/static", base: "/static/", name: "[name]-[hash:6].[ext]", clean: true },
+  output: {
+    data: ".velite",
+    assets: "public/static",
+    base: "/static/",
+    name: "[name]-[hash:6].[ext]",
+    clean: true,
+  },
   collections: { tracks, lessons },
   mdx: {
     rehypePlugins: [

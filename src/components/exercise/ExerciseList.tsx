@@ -3,6 +3,7 @@
 import { CheckCircle } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -19,19 +20,17 @@ export type ExerciseSummary = {
   xp: number;
 };
 
-const TYPES = {
-  quiz: "Kuis",
-  "fill-blank": "Isi bagian kosong",
-  "code-challenge": "Tantangan kode",
-} as const;
-const STATUS = { belum: "Belum lulus", lulus: "Sudah lulus" } as const;
+const TYPES = ["quiz", "fill-blank", "code-challenge"] as const;
+type Status = "belum" | "lulus";
 
 function Chips<T extends string>({
+  all,
   label,
   options,
   value,
   onChange,
 }: {
+  all: string;
   label: string;
   options: [T, string][];
   value: T | null;
@@ -41,22 +40,20 @@ function Chips<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="flex flex-wrap items-center gap-1.5"
+      className="flex flex-wrap items-center gap-3"
     >
-      <span className="mr-1 text-small font-semibold text-secondary">
+      <span className="mr-1 font-pixel text-body-lg text-secondary">
         {label}
       </span>
-      {[[null, "Semua"] as const, ...options].map(([v, text]) => (
+      {[[null, all] as const, ...options].map(([v, text]) => (
         <button
           key={text}
           type="button"
           aria-pressed={value === v}
           onClick={() => onChange(v)}
           className={cn(
-            "h-9 cursor-pointer rounded-control px-4 text-small font-semibold transition-transform active:scale-[0.97]",
-            value === v
-              ? "bg-teal-700 text-on-accent"
-              : "bg-surface-muted text-primary hover:bg-surface-sunken",
+            "pixel-btn h-9 cursor-pointer px-3 font-pixel text-body-lg text-ink",
+            value === v ? "bg-sun-400" : "bg-surface hover:bg-surface-muted",
           )}
         >
           {text}
@@ -69,6 +66,8 @@ function Chips<T extends string>({
 const noop = () => () => {};
 
 export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
+  const m = useMessages();
+  const t = m.exercise;
   // Query string read without useSearchParams, so the list stays in the static HTML (no Suspense bailout).
   const search = useSyncExternalStore(noop, () => location.search, () => "");
   const params = new URLSearchParams(search);
@@ -79,10 +78,10 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
   const tracks = [...new Set(items.map((e) => e.track))];
   // `undefined` = not touched yet, so the URL decides.
   const [trackPick, setTrack] = useState<string | null | undefined>(undefined);
-  const [typePick, setType] = useState<keyof typeof TYPES | null | undefined>(undefined);
+  const [typePick, setType] = useState<(typeof TYPES)[number] | null | undefined>(undefined);
   const track = trackPick === undefined ? pick("track", tracks) : trackPick;
-  const type = typePick === undefined ? pick("tipe", Object.keys(TYPES) as (keyof typeof TYPES)[]) : typePick;
-  const [status, setStatus] = useState<keyof typeof STATUS | null>(null);
+  const type = typePick === undefined ? pick("tipe", TYPES) : typePick;
+  const [status, setStatus] = useState<Status | null>(null);
   const results = useProgress((s) => s.exercises);
 
   const shown = items.filter((e) => {
@@ -98,31 +97,34 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Chips
-          label="Jalur"
+          all={t.all}
+          label={t.track}
           options={tracks.map((t) => [t, trackMeta(t).title])}
           value={track}
           onChange={setTrack}
         />
         <Chips
-          label="Tipe"
-          options={Object.entries(TYPES) as [keyof typeof TYPES, string][]}
+          all={t.all}
+          label={t.type}
+          options={TYPES.map((k) => [k, t.types[k]])}
           value={type}
           onChange={setType}
         />
         <Chips
-          label="Status"
-          options={Object.entries(STATUS) as [keyof typeof STATUS, string][]}
+          all={t.all}
+          label={t.status}
+          options={[["belum", t.notPassed], ["lulus", t.passed]]}
           value={status}
           onChange={setStatus}
         />
       </div>
       <p role="status" className="text-small text-secondary">
-        {shown.length} latihan
+        {t.count(shown.length)}
       </p>
       {shown.length === 0 ? (
         <div className="rounded-card bg-surface-muted p-10 text-center">
-          <p className="text-title">Tidak ada latihan yang cocok</p>
-          <p className="text-small text-secondary">Coba ubah filternya.</p>
+          <p className="text-title">{t.noneTitle}</p>
+          <p className="text-small text-secondary">{t.noneBody}</p>
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
@@ -138,7 +140,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
                   className="flex flex-col gap-3"
                 >
                   <div className="flex flex-wrap gap-1.5">
-                    <Pill tone="white">{TYPES[e.type]}</Pill>
+                    <Pill tone="white">{t.types[e.type]}</Pill>
                     <Pill tone="white">{meta.title}</Pill>
                     {passed && (
                       <Pill
@@ -151,7 +153,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
                           />
                         }
                       >
-                        Lulus
+                        {t.passedShort}
                       </Pill>
                     )}
                   </div>
@@ -168,7 +170,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
                   </p>
                   <p className="mt-auto flex items-center gap-1.5 font-pixel text-body-lg">
                     <PixelIcon name="coin" size={16} />
-                    Hadiah {e.xp} XP
+                    {t.reward(e.xp)}
                   </p>
                 </Card>
               </li>

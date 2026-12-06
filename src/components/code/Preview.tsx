@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import type { LogEntry } from "@/lib/runners/types";
 
 type PreviewProps = { srcdoc: string; runKey: number; onLog: (l: LogEntry) => void };
@@ -9,6 +10,7 @@ type PreviewProps = { srcdoc: string; runKey: number; onLog: (l: LogEntry) => vo
 export const PREVIEW_SANDBOX = "allow-scripts allow-modals allow-forms allow-popups";
 
 export function Preview({ srcdoc, runKey, onLog }: PreviewProps) {
+  const m = useMessages();
   const ref = useRef<HTMLIFrameElement>(null);
   const logRef = useRef(onLog);
   useEffect(() => {
@@ -26,7 +28,7 @@ export function Preview({ srcdoc, runKey, onLog }: PreviewProps) {
     <iframe
       key={runKey}
       ref={ref}
-      title="Hasil kode"
+      title={m.code.preview}
       sandbox={PREVIEW_SANDBOX}
       srcDoc={srcdoc}
       className="size-full rounded-card bg-surface"

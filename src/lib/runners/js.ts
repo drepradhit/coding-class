@@ -1,3 +1,5 @@
+import { id } from "../i18n/id";
+import { fill } from "../i18n/locale";
 import { FORMAT_SOURCE } from "./format";
 import { MAX_LOGS, type CallResult, type LogEntry, type RunResult } from "./types";
 
@@ -8,13 +10,13 @@ export type WorkerLike = {
 };
 
 const WORKER_SOURCE = `${FORMAT_SOURCE}
-var __sent = 0, __live = new Set(), __mainDone = false, __doneSent = false;
+var __trunc = "", __sent = 0, __live = new Set(), __mainDone = false, __doneSent = false;
 var __st = setTimeout, __ct = clearTimeout, __si = setInterval, __ci = clearInterval;
 function __send(m) { postMessage(m); }
 function __log(level, args) {
   if (__sent > ${MAX_LOGS}) return;
   __sent++;
-  __send({ type: "log", level: level, text: __sent > ${MAX_LOGS} ? "… output dipotong setelah ${MAX_LOGS} baris" : Array.prototype.map.call(args, function (a) { return __ccFormat(a); }).join(" ") });
+  __send({ type: "log", level: level, text: __sent > ${MAX_LOGS} ? __trunc : Array.prototype.map.call(args, function (a) { return __ccFormat(a); }).join(" ") });
 }
 function __error(e) { __log("error", [e && e.name ? e.name + ": " + e.message : "Error: " + __ccFormat(e)]); }
 function __finish() {
@@ -37,6 +39,7 @@ self.clearInterval = function (id) { __live.delete(id); __ci(id); __finish(); };
 if (self.addEventListener) self.addEventListener("unhandledrejection", function (e) { __error(e.reason); });
 self.onmessage = async function (e) {
   var code = e.data.code, calls = e.data.calls || [];
+  __trunc = e.data.truncated;
   var probe = calls.map(function (c) {
     return "(function () { try { return { ok: true, value: (" + c + ") }; } catch (e) { return { ok: false, error: e && e.name ? e.name + ': ' + e.message : String(e) }; } })()";
   });
@@ -58,10 +61,10 @@ function defaultCreateWorker(source: string): WorkerLike {
   return worker;
 }
 
-type RunJsOptions = { timeoutMs?: number; calls?: string[]; createWorker?: (source: string) => WorkerLike };
+type RunJsOptions = { timeoutMs?: number; calls?: string[]; createWorker?: (source: string) => WorkerLike; text?: typeof id.run };
 
 /** Runs user JS in a fresh Web Worker; terminates it after `timeoutMs` so infinite loops can't freeze the tab. */
-export function runJs(code: string, { timeoutMs = 3000, calls, createWorker = defaultCreateWorker }: RunJsOptions = {}) {
+export function runJs(code: string, { timeoutMs = 3000, calls, createWorker = defaultCreateWorker, text = id.run }: RunJsOptions = {}) {
   return new Promise<RunResult>((resolve) => {
     const logs: LogEntry[] = [];
     let values: CallResult[] | undefined;
@@ -72,7 +75,7 @@ export function runJs(code: string, { timeoutMs = 3000, calls, createWorker = de
       if (timedOut)
         logs.push({
           level: "error",
-          text: `Kode dihentikan karena berjalan lebih dari ${timeoutMs / 1000} detik. Cek apakah ada loop yang tidak pernah berhenti.`,
+          text: fill(text.timeout, timeoutMs / 1000),
         });
       resolve({ logs, timedOut, values });
     };
@@ -83,6 +86,6 @@ export function runJs(code: string, { timeoutMs = 3000, calls, createWorker = de
       else if (m.type === "values") values = m.values;
       else if (m.type === "done") finish(false);
     };
-    worker.postMessage({ code, calls });
+    worker.postMessage({ code, calls, truncated: fill(text.truncated, MAX_LOGS) });
   });
 }

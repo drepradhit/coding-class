@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { Locale } from "./i18n/locale";
 import css from "../../content/reference/css.json";
 import html from "../../content/reference/html.json";
 import javascript from "../../content/reference/javascript.json";
@@ -11,13 +12,15 @@ const entry = z.object({
   syntax: z.string(),
   example: z.string(),
   runner: z.enum(["html", "js"]),
+  // English text; missing fields fall back to Indonesian.
+  en: z.object({ category: z.string(), summary: z.string() }).optional(),
 });
 export type RefEntry = z.infer<typeof entry>;
 
 export const REF_LANGS = {
-  html: { title: "HTML", track: "html", blurb: "Tag HTML yang paling sering dipakai, dari struktur dokumen sampai form." },
-  css: { title: "CSS", track: "css", blurb: "Properti CSS untuk teks, warna, box model, flexbox, grid, dan animasi." },
-  javascript: { title: "JavaScript", track: "javascript", blurb: "Method dan fitur JavaScript untuk string, array, object, async, dan DOM." },
+  html: { title: "HTML", track: "html" },
+  css: { title: "CSS", track: "css" },
+  javascript: { title: "JavaScript", track: "javascript" },
 } as const;
 export type RefLang = keyof typeof REF_LANGS;
 
@@ -29,11 +32,12 @@ const DATA: Record<RefLang, RefEntry[]> = {
 };
 
 export const isRefLang = (l: string): l is RefLang => l in REF_LANGS;
-export const refEntries = (lang: RefLang) => DATA[lang];
-export const refEntry = (lang: RefLang, slug: string) => DATA[lang].find((e) => e.slug === slug);
+const localize = (e: RefEntry, locale: Locale): RefEntry => (locale === "en" && e.en ? { ...e, ...e.en } : e);
+export const refEntries = (lang: RefLang, locale: Locale = "id") => DATA[lang].map((e) => localize(e, locale));
+export const refEntry = (lang: RefLang, slug: string, locale: Locale = "id") => refEntries(lang, locale).find((e) => e.slug === slug);
 
-export function refByCategory(lang: RefLang) {
+export function refByCategory(lang: RefLang, locale: Locale = "id") {
   const groups = new Map<string, RefEntry[]>();
-  for (const e of DATA[lang]) groups.set(e.category, [...(groups.get(e.category) ?? []), e]);
+  for (const e of refEntries(lang, locale)) groups.set(e.category, [...(groups.get(e.category) ?? []), e]);
   return [...groups];
 }

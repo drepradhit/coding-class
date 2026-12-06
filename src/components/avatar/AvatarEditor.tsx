@@ -2,41 +2,25 @@
 
 import { ArrowCounterClockwise, Shuffle } from "@phosphor-icons/react";
 import { useState } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Sprite } from "@/components/illustrations/Sprite";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Panel } from "@/components/ui/Panel";
 import { PixelIcon } from "@/components/ui/PixelIcon";
-import { COLORS, DEFAULT_AVATAR, HAIR_COLORS, OPTIONS, randomAvatar, SKINS, type Avatar } from "@/lib/avatar";
+import { COLORS, DEFAULT_AVATAR, HAIR_COLORS, randomAvatar, SKINS, type Avatar } from "@/lib/avatar";
 import { useProgress } from "@/lib/progress/store";
 import { cn } from "@/lib/utils";
 
-const MOVES: { action: BuddyAction; label: string }[] = [
-  { action: "wave", label: "Lambai" },
-  { action: "ready", label: "Mulai" },
-  { action: "happy", label: "Benar" },
-  { action: "sad", label: "Salah" },
-  { action: "victory", label: "Menang" },
-  { action: "carry", label: "Jalan" },
-];
-
-const COLOR_LABEL: Record<keyof typeof COLORS, string> = {
-  hijau: "Hijau",
-  merah: "Merah",
-  kuning: "Kuning",
-  biru: "Biru",
-  ungu: "Ungu",
-  pink: "Pink",
-  cokelat: "Cokelat",
-  hitam: "Hitam",
-  putih: "Putih",
-};
+const MOVES: BuddyAction[] = ["wave", "ready", "happy", "sad", "victory", "carry"];
 
 const SHORT_HAIR = new Set<Avatar["hair"]>(["pendek", "jabrik"]);
 
 /** Character creator. Every change saves right away (with the rest of your progress, in this browser). */
 export function AvatarEditor() {
+  const m = useMessages();
+  const t = m.avatar;
   const avatar = useProgress((s) => s.avatar);
   const setAvatar = useProgress((s) => s.setAvatar);
   const name = useProgress((s) => s.displayName);
@@ -57,41 +41,41 @@ export function AvatarEditor() {
           </div>
           <div aria-hidden="true" className="h-8 border-t-[3px] border-ink bg-dirt shadow-[inset_0_8px_0_var(--teal-400)]" />
         </div>
-        <div role="group" aria-label="Coba gerakan" className="flex flex-wrap gap-2">
-          {MOVES.map((m) => (
+        <div role="group" aria-label={t.tryMoves} className="flex flex-wrap gap-2">
+          {MOVES.map((a) => (
             <button
-              key={m.action}
+              key={a}
               type="button"
-              aria-pressed={move === m.action}
+              aria-pressed={move === a}
               onClick={() => {
-                setMove(m.action);
+                setMove(a);
                 setTake((t) => t + 1);
               }}
               className={cn(
                 "pixel-btn h-9 cursor-pointer px-3 font-pixel text-body-lg",
-                move === m.action ? "bg-ink text-on-dark" : "bg-surface text-ink hover:bg-surface-muted",
+                move === a ? "bg-ink text-on-dark" : "bg-surface text-ink hover:bg-surface-muted",
               )}
             >
-              {m.label}
+              {t.moves[a as keyof typeof t.moves]}
             </button>
           ))}
         </div>
         <label className="flex flex-col gap-1.5">
-          <span className="font-pixel text-body-lg">Nama karakter</span>
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Pelajar" maxLength={40} autoComplete="nickname" />
+          <span className="font-pixel text-body-lg">{t.name}</span>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={m.home.defaultName} maxLength={40} autoComplete="nickname" />
         </label>
         <div className="flex flex-wrap gap-3">
           <Button variant="accent" onClick={() => setAvatar(randomAvatar())}>
-            <Shuffle weight="bold" aria-hidden="true" /> Acak
+            <Shuffle weight="bold" aria-hidden="true" /> {t.random}
           </Button>
           <Button variant="secondary" onClick={() => setAvatar(DEFAULT_AVATAR)}>
-            <ArrowCounterClockwise weight="bold" aria-hidden="true" /> Kembali ke Bit
+            <ArrowCounterClockwise weight="bold" aria-hidden="true" /> {t.reset}
           </Button>
         </div>
       </div>
 
       <div className="flex flex-col gap-6">
-        <Part id="tipe" title="Tipe">
+        <Part id="tipe" title={t.parts.gender}>
           <Choices
             avatar={avatar}
             part="gender"
@@ -105,33 +89,33 @@ export function AvatarEditor() {
             }
           />
         </Part>
-        <Part id="kulit" title="Warna kulit">
-          <Swatches label="Warna kulit" quiet value={avatar.skin} options={Object.entries(SKINS).map(([k, v]) => [k, v[0], OPTIONS.skin[k as keyof typeof SKINS]])} onPick={(v) => set("skin", v as Avatar["skin"])} />
+        <Part id="kulit" title={t.parts.skin}>
+          <Swatches label={t.parts.skin} quiet value={avatar.skin} options={Object.entries(SKINS).map(([k, v]) => [k, v[0], t.options.skin[k as keyof typeof SKINS]])} onPick={(v) => set("skin", v as Avatar["skin"])} />
         </Part>
-        <Part id="rambut" title="Rambut">
+        <Part id="rambut" title={t.parts.hair}>
           <Choices avatar={{ ...avatar, hat: "none" }} part="hair" onPick={(v) => set("hair", v)} />
           <Swatches
-            label="Warna rambut"
+            label={t.hairColor}
             value={avatar.hairColor}
-            options={Object.entries(HAIR_COLORS).map(([k, v]) => [k, v, OPTIONS.hairColor[k as keyof typeof HAIR_COLORS]])}
+            options={Object.entries(HAIR_COLORS).map(([k, v]) => [k, v, t.options.hairColor[k as keyof typeof HAIR_COLORS]])}
             onPick={(v) => set("hairColor", v as Avatar["hairColor"])}
           />
         </Part>
-        <Part id="topi" title="Topi">
+        <Part id="topi" title={t.parts.hat}>
           <Choices avatar={avatar} part="hat" onPick={(v) => set("hat", v)} />
-          {avatar.hat !== "none" && avatar.hat !== "crown" && <ColorRow label="Warna topi" value={avatar.hatColor} onPick={(v) => set("hatColor", v)} />}
+          {avatar.hat !== "none" && avatar.hat !== "crown" && <ColorRow label={t.hatColor} value={avatar.hatColor} onPick={(v) => set("hatColor", v)} />}
         </Part>
-        <Part id="baju" title="Baju">
+        <Part id="baju" title={t.parts.shirt}>
           <Choices avatar={avatar} part="shirt" onPick={(v) => set("shirt", v)} />
-          <ColorRow label="Warna baju" value={avatar.shirtColor} onPick={(v) => set("shirtColor", v)} />
+          <ColorRow label={t.shirtColor} value={avatar.shirtColor} onPick={(v) => set("shirtColor", v)} />
         </Part>
-        <Part id="celana" title="Celana">
+        <Part id="celana" title={t.parts.pants}>
           <Choices avatar={avatar} part="pants" onPick={(v) => set("pants", v)} />
-          <ColorRow label="Warna celana" value={avatar.pantsColor} onPick={(v) => set("pantsColor", v)} />
+          <ColorRow label={t.pantsColor} value={avatar.pantsColor} onPick={(v) => set("pantsColor", v)} />
         </Part>
-        <Part id="sepatu" title="Sepatu">
+        <Part id="sepatu" title={t.parts.shoes}>
           <Choices avatar={avatar} part="shoes" onPick={(v) => set("shoes", v)} />
-          <ColorRow label="Warna sepatu" value={avatar.shoesColor} onPick={(v) => set("shoesColor", v)} />
+          <ColorRow label={t.shoesColor} value={avatar.shoesColor} onPick={(v) => set("shoesColor", v)} />
         </Part>
       </div>
     </div>
@@ -147,13 +131,13 @@ function Part({ id, title, children }: { id: string; title: string; children: Re
 }
 
 type ChoicePart = "gender" | "hair" | "hat" | "shirt" | "pants" | "shoes";
-const PART_LABEL: Record<ChoicePart, string> = { gender: "tipe", hair: "gaya rambut", hat: "topi", shirt: "baju", pants: "celana", shoes: "sepatu" };
 
 /** Style picker: each choice previews your own character wearing it. */
 function Choices<P extends ChoicePart>({ avatar, part, onPick }: { avatar: Avatar; part: P; onPick: (v: Avatar[P]) => void }) {
-  const labels = OPTIONS[part] as Record<Avatar[P], string>;
+  const t = useMessages().avatar;
+  const labels = t.options[part] as Record<Avatar[P], string>;
   return (
-    <div role="group" aria-label={`Pilih ${PART_LABEL[part]}`} className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-3">
+    <div role="group" aria-label={t.pick[part]} className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-3">
       {(Object.keys(labels) as Avatar[P][]).map((v) => {
         const on = avatar[part] === v;
         return (
@@ -177,7 +161,8 @@ function Choices<P extends ChoicePart>({ avatar, part, onPick }: { avatar: Avata
 }
 
 function ColorRow<V extends keyof typeof COLORS>({ label, value, onPick }: { label: string; value: V; onPick: (v: V) => void }) {
-  return <Swatches label={label} value={value} options={Object.entries(COLORS).map(([k, v]) => [k, v[0], COLOR_LABEL[k as V]])} onPick={(v) => onPick(v as V)} />;
+  const names = useMessages().avatar.colors;
+  return <Swatches label={label} value={value} options={Object.entries(COLORS).map(([k, v]) => [k, v[0], names[k as V]])} onPick={(v) => onPick(v as V)} />;
 }
 
 function Swatches({

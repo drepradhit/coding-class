@@ -3,6 +3,7 @@
 import { ArrowLeft, CheckCircle, Star, Sword } from "@phosphor-icons/react";
 import Link from "next/link";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
@@ -21,14 +22,15 @@ type LevelHudProps = {
   children: ReactNode;
 };
 
-// The exercises section is the level's boss fight.
-const isBoss = (c: Checkpoint) => c.title.trim().toLowerCase() === "latihan";
+// The exercises section is the level's boss fight (heading "Latihan" / "Exercises").
+const isBoss = (c: Checkpoint) => ["latihan", "exercises"].includes(c.title.trim().toLowerCase());
 
 /** Wraps a lesson as a game level: checkpoints on top that light up as you read, the finish action pinned below. */
 export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next, children }: LevelHudProps) {
   const [active, setActive] = useState(-1);
   const done = useProgress((s) => !!s.completedLessons[id]);
   const { show } = useToast();
+  const m = useMessages();
   // Ready pose when the level starts, a victory dance right after finishing it.
   const [mood, setMood] = useState<BuddyAction>("ready");
   useEffect(() => {
@@ -58,17 +60,17 @@ export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next,
       <div className="sticky top-16 z-20 -mx-5 mb-8 flex flex-col gap-3 border-b-[3px] border-ink bg-surface px-5 py-3 lg:-mx-8 lg:px-8">
         <div className="flex items-center gap-3">
           <Link href={mapHref} className="flex items-center gap-1.5 font-pixel text-body-lg text-secondary hover:text-ink">
-            <ArrowLeft weight="bold" size={16} aria-hidden="true" /> Peta
+            <ArrowLeft weight="bold" size={16} aria-hidden="true" /> {m.lesson.map}
           </Link>
-          <span className="pixel bg-sun-400 px-2 font-pixel text-body-lg text-ink">Level {code}</span>
+          <span className="pixel bg-sun-400 px-2 font-pixel text-body-lg text-ink">{m.lesson.code(code)}</span>
           {done && (
             <span className="flex items-center gap-1 font-pixel text-body-lg text-teal-700">
-              <Star weight="fill" size={16} aria-hidden="true" /> Selesai
+              <Star weight="fill" size={16} aria-hidden="true" /> {m.lesson.done}
             </span>
           )}
         </div>
         {checkpoints.length > 0 && (
-          <nav aria-label="Checkpoint materi">
+          <nav aria-label={m.lesson.checkpoints}>
             <ol className="flex items-center">
               {checkpoints.map((c, i) => {
                 const state = i < active ? "done" : i === active ? "here" : "todo";
@@ -87,7 +89,7 @@ export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next,
                         )}
                       >
                         {isBoss(c) ? <Sword weight="fill" size={16} aria-hidden="true" /> : state === "done" ? <Star weight="fill" size={14} aria-hidden="true" /> : i + 1}
-                        <span className="sr-only">{isBoss(c) ? "Boss: " : `Checkpoint ${i + 1}: `}{c.title}</span>
+                        <span className="sr-only">{isBoss(c) ? m.lesson.boss : m.lesson.checkpoint(i + 1)}{c.title}</span>
                       </a>
                     </li>
                   </Fragment>
@@ -101,21 +103,21 @@ export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next,
       {children}
 
       <div className="pixel sticky bottom-20 z-20 mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 bg-surface px-4 py-3 md:bottom-6">
-        <Buddy action={mood} say={mood === "ready" ? "Ayo!" : undefined} interactive className="-my-1 h-11 shrink-0" />
+        <Buddy action={mood} say={mood === "ready" ? m.lesson.go : undefined} interactive className="-my-1 h-11 shrink-0" />
         <p className="min-w-0 flex-1 font-pixel text-body-lg" aria-live="polite">
           <span className="text-secondary">
-            Checkpoint {reached}/{checkpoints.length}
+            {m.lesson.progress(reached, checkpoints.length)}
           </span>
-          {current && <span className="ml-2 hidden truncate sm:inline">{isBoss(current) ? "Boss: kerjakan latihannya!" : current.title}</span>}
+          {current && <span className="ml-2 hidden truncate sm:inline">{isBoss(current) ? m.lesson.bossHint : current.title}</span>}
         </p>
         {done ? (
           <>
             <span className="flex items-center gap-1.5 font-pixel text-body-lg text-teal-700">
-              <CheckCircle weight="fill" size={18} aria-hidden="true" /> Level selesai
+              <CheckCircle weight="fill" size={18} aria-hidden="true" /> {m.lesson.levelDone}
             </span>
             {next && (
               <Link href={next.href} className={buttonClasses("primary")}>
-                <span aria-hidden="true">▶</span> Level berikutnya
+                <span aria-hidden="true">▶</span> {m.lesson.nextLevel}
               </Link>
             )}
           </>
@@ -124,10 +126,10 @@ export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next,
             onClick={() => {
               const xp = useProgress.getState().completeLesson(id, trackLessonIds);
               setMood("victory");
-              show(`Level selesai! +${xp} XP`, <CheckCircle weight="fill" aria-hidden="true" />);
+              show(m.lesson.finished(xp), <CheckCircle weight="fill" aria-hidden="true" />);
             }}
           >
-            <span aria-hidden="true">★</span> Selesaikan level
+            <span aria-hidden="true">★</span> {m.lesson.finish}
           </Button>
         )}
       </div>

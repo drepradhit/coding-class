@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { PlaygroundLoader } from "@/components/playground/PlaygroundLoader";
+import { getMessages } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Playground",
-  description: "Tulis HTML, CSS, dan JavaScript lalu lihat hasilnya langsung di browser. Kode tersimpan otomatis dan bisa dibagikan lewat link.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: "Playground", description: (await getMessages()).playground.description };
+}
 
-export default function PlaygroundPage() {
+export default async function PlaygroundPage() {
   return (
     <div className="flex flex-col gap-4">
-      <header>
-        <h1 className="text-h2">Playground</h1>
-        <p className="text-small text-secondary">Kode tersimpan otomatis di browser ini. Tekan Bagikan untuk membuat link.</p>
+      <header className="flex flex-col gap-1">
+        <h1 className="text-h1">Playground</h1>
+        <p className="text-secondary">{(await getMessages()).playground.intro}</p>
       </header>
       <PlaygroundLoader />
     </div>

@@ -7,13 +7,13 @@ export type ButtonSize = "sm" | "md" | "lg";
 const variants: Record<ButtonVariant, string> = {
   primary: "pixel-btn bg-teal-400 text-ink hover:bg-teal-300",
   secondary: "pixel-btn bg-surface text-ink hover:bg-surface-muted",
-  soft: "bg-surface-muted text-primary hover:bg-surface-sunken",
+  soft: "pixel-btn bg-surface-muted text-ink hover:bg-surface-sunken",
   accent: "pixel-btn bg-sun-400 text-ink hover:bg-sun-50",
   ghost: "text-secondary hover:bg-surface-muted hover:text-primary",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 px-3.5 text-small",
+  sm: "h-9 px-3.5 text-body",
   md: "h-11 px-5 text-body",
   lg: "h-13 px-7 text-body-lg",
 };

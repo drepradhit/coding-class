@@ -4,12 +4,14 @@ import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 
 type Ref = { href: string; title: string } | null;
 
 export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
   const router = useRouter();
+  const m = useMessages();
 
   // ← → move between lessons (PRD F-48), but never while typing or inside an editor.
   useEffect(() => {
@@ -24,13 +26,13 @@ export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [prev, next, router]);
 
-  const card = "group flex min-h-20 flex-1 flex-col justify-center gap-0.5 rounded-card bg-surface-muted px-6 py-4 transition-colors duration-150 hover:bg-surface-sunken";
+  const card = "group flex min-h-20 flex-1 flex-col justify-center gap-0.5 pixel bg-surface-muted px-6 py-4 transition-colors duration-150 hover:bg-surface-sunken";
   return (
-    <nav aria-label="Materi sebelumnya dan berikutnya" className="mt-12 flex flex-col gap-3 sm:flex-row">
+    <nav aria-label={m.lesson.prevNext} className="mt-12 flex flex-col gap-3 sm:flex-row">
       {prev ? (
         <Link href={prev.href} className={card}>
           <span className="flex items-center gap-1.5 text-tiny text-secondary">
-            <ArrowLeft weight="bold" size={14} aria-hidden="true" /> Sebelumnya
+            <ArrowLeft weight="bold" size={14} aria-hidden="true" /> {m.lesson.prev}
           </span>
           <span className="text-title">{prev.title}</span>
         </Link>
@@ -40,7 +42,7 @@ export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
       {next && (
         <Link href={next.href} className={cn(card, "items-end bg-teal-700 text-right text-on-accent hover:bg-teal-800")}>
           <span className="flex items-center gap-1.5 text-tiny text-on-accent">
-            Berikutnya <ArrowRight weight="bold" size={14} aria-hidden="true" />
+            {m.lesson.next} <ArrowRight weight="bold" size={14} aria-hidden="true" />
           </span>
           <span className="text-title">{next.title}</span>
         </Link>

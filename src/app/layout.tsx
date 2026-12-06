@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Jersey_10, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { ProgressHydrator } from "@/components/progress/ProgressHydrator";
+import { getLocale, getMessages } from "@/lib/i18n/server";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { ToastProvider } from "@/components/ui/Toast";
 import { SITE_URL } from "@/lib/site";
@@ -28,20 +30,26 @@ const jersey = Jersey_10({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  openGraph: { siteName: "Coding Class", locale: "id_ID", type: "website" },
-  title: { default: "Coding Class", template: "%s · Coding Class" },
-  description: "Belajar ngoding gratis dalam bahasa Indonesia, langsung praktik di browser.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    metadataBase: new URL(SITE_URL),
+    openGraph: { siteName: "Coding Class", locale: locale === "en" ? "en_US" : "id_ID", type: "website" },
+    title: { default: "Coding Class", template: "%s · Coding Class" },
+    description: (await getMessages()).site.tagline,
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
   return (
-    <html lang="id" className={`${jakarta.variable} ${jetbrains.variable} ${jersey.variable} antialiased`}>
+    <html lang={locale} className={`${jakarta.variable} ${jetbrains.variable} ${jersey.variable} antialiased`}>
       <body>
-        <ToastProvider>{children}</ToastProvider>
-        <ProgressHydrator />
-        <CommandPalette />
+        <I18nProvider locale={locale}>
+          <ToastProvider>{children}</ToastProvider>
+          <ProgressHydrator />
+          <CommandPalette />
+        </I18nProvider>
       </body>
     </html>
   );

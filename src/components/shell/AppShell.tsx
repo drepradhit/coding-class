@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
+import { getMessages } from "@/lib/i18n/server";
 import { BottomTabBar } from "./BottomTabBar";
 import { ShellGrid } from "./ShellGrid";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
-export function AppShell({ exerciseIds, children }: { exerciseIds: string[]; children: ReactNode }) {
+export async function AppShell({ exerciseIds, children }: { exerciseIds: string[]; children: ReactNode }) {
+  const m = await getMessages();
   return (
     <>
       <a href="#konten" className="fixed top-3 left-3 z-50 -translate-y-20 rounded-control bg-navy px-4 py-2 font-pixel text-small font-semibold text-on-dark focus:translate-y-0">
-        Lewati ke konten
+        {m.nav.skip}
       </a>
       <ShellGrid>
         <Sidebar exerciseIds={exerciseIds} />

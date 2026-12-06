@@ -4,6 +4,7 @@ import { CheckCircle, Lightbulb } from "@phosphor-icons/react";
 import { useAnimate, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useState, type ReactNode, type RefObject } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
@@ -11,18 +12,13 @@ import { useProgress } from "@/lib/progress/store";
 import { trackMeta } from "@/lib/tracks";
 import { confetti, SHAKE } from "./feedback";
 
-const TYPE_LABEL = {
-  quiz: "Kuis",
-  "fill-blank": "Isi bagian kosong",
-  "code-challenge": "Tantangan kode",
-};
-
 /** Records the attempt and plays the feedback: confetti + XP toast, or a shake. */
 export function useExerciseFeedback(id: string, xp: number) {
   const [scope, animate] = useAnimate<HTMLElement>();
   const [mood, setMood] = useState<BuddyAction>("idle");
   const reduce = useReducedMotion();
   const { show } = useToast();
+  const m = useMessages();
   const report = useCallback(
     (ok: boolean) => {
       const gained = useProgress.getState().recordExercise(id, ok, xp);
@@ -30,14 +26,14 @@ export function useExerciseFeedback(id: string, xp: number) {
       if (ok) {
         void confetti();
         show(
-          gained > 0 ? `Benar! +${gained} XP` : "Benar!",
+          gained > 0 ? m.exercise.correctXp(gained) : m.exercise.correct,
           <CheckCircle weight="fill" aria-hidden="true" />,
         );
       } else if (!reduce && scope.current) {
         void animate(scope.current, SHAKE, { duration: 0.4 });
       }
     },
-    [id, xp, show, reduce, animate, scope],
+    [id, xp, show, reduce, animate, scope, m],
   );
   return { scope, report, mood };
 }
@@ -45,7 +41,7 @@ export function useExerciseFeedback(id: string, xp: number) {
 type ShellProps = {
   id: string;
   track: string;
-  type: keyof typeof TYPE_LABEL;
+  type: "quiz" | "fill-blank" | "code-challenge";
   title: string;
   prompt: string;
   hint: string;
@@ -69,6 +65,7 @@ export function ExerciseShell({
   linkTitle,
   children,
 }: ShellProps) {
+  const m = useMessages();
   const meta = trackMeta(track);
   const passed = useProgress((s) => s.exercises[id]?.status === "passed");
   // Inside lessons (linkTitle) exercises sit under "## Latihan"; on their own page directly under the h1.
@@ -86,7 +83,7 @@ export function ExerciseShell({
         <Buddy action={mood} interactive className="h-[82%]" />
       </div>
       <header className="flex flex-wrap items-center gap-2">
-        <Pill tone="white">Quest · {TYPE_LABEL[type]}</Pill>
+        <Pill tone="white">{m.exercise.quest} · {m.exercise.types[type]}</Pill>
         <span className="pixel ml-auto flex size-14 items-end justify-center bg-page sm:hidden">
           <Buddy action={mood} className="h-12" />
         </span>
@@ -101,7 +98,7 @@ export function ExerciseShell({
               />
             }
           >
-            Sudah lulus
+            {m.exercise.passed}
           </Pill>
         )}
       </header>
@@ -134,7 +131,7 @@ export function ExerciseShell({
             className="mt-0.5 shrink-0"
           />
           <span>
-            <strong>Petunjuk: </strong>
+            <strong>{m.exercise.hint}</strong>
             {hint}
           </span>
         </p>

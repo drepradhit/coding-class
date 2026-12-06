@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Tooltip } from "radix-ui";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { useProgress } from "@/lib/progress/store";
 import { cn } from "@/lib/utils";
 import { isActive, isRailRoute, SIDEBAR_NAV } from "./nav";
@@ -21,6 +22,7 @@ const ICON_COLOR: Record<string, string> = {
 };
 
 export function NavLinks({ exerciseIds }: { exerciseIds: string[] }) {
+  const m = useMessages();
   const pathname = usePathname();
   const rail = isRailRoute(pathname);
   const done = useProgress((s) => s.exercises);
@@ -61,18 +63,18 @@ export function NavLinks({ exerciseIds }: { exerciseIds: string[] }) {
                     <span className={cn("relative", ICON_COLOR[item.icon])}>
                       <NavIcon name={item.icon} size={22} />
                     </span>
-                    <span className="relative rail:sr-only">{item.label}</span>
+                    <span className="relative rail:sr-only">{m.nav[item.label]}</span>
                     {count > 0 && (
                       <span className="relative ml-auto pixel bg-coral-500 px-1.5 text-tiny tabular-nums text-ink rail:absolute rail:top-0.5 rail:right-1 rail:ml-0">
                         {count > 99 ? "99+" : count}
-                        <span className="sr-only"> latihan belum lulus</span>
+                        <span className="sr-only"> {m.nav.pendingExercises}</span>
                       </span>
                     )}
                   </Link>
                 </Tooltip.Trigger>
                 <Tooltip.Portal>
                   <Tooltip.Content side="right" sideOffset={10} className={cn("z-50 bg-navy px-3 py-1.5 font-pixel text-small text-on-dark shadow-menu", !rail && "lg:hidden")}>
-                    {item.label}
+                    {m.nav[item.label]}
                   </Tooltip.Content>
                 </Tooltip.Portal>
               </Tooltip.Root>

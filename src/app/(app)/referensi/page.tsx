@@ -3,19 +3,22 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { TechIcon } from "@/components/shell/TechIcon";
 import { REF_LANGS, refEntries, type RefLang } from "@/lib/reference";
+import { getLocale, getMessages } from "@/lib/i18n/server";
 import { trackMeta } from "@/lib/tracks";
 
-export const metadata: Metadata = {
-  title: "Referensi",
-  description: "Referensi singkat HTML, CSS, dan JavaScript dalam bahasa Indonesia, lengkap dengan contoh yang bisa dicoba.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = (await getMessages()).ref;
+  return { title: t.title, description: t.description };
+}
 
-export default function ReferensiIndex() {
+export default async function ReferensiIndex() {
+  const locale = await getLocale();
+  const t = (await getMessages()).ref;
   return (
     <div className="flex flex-col gap-8">
       <header className="flex max-w-[60ch] flex-col gap-2">
-        <h1 className="text-h1">Referensi</h1>
-        <p className="text-secondary">Lupa sintaks? Cari di sini. Setiap entri punya contoh yang bisa langsung kamu jalankan.</p>
+        <h1 className="text-h1">{t.title}</h1>
+        <p className="text-secondary">{t.intro}</p>
       </header>
       <ul className="grid gap-4 md:grid-cols-3">
         {(Object.keys(REF_LANGS) as RefLang[]).map((lang) => {
@@ -27,11 +30,11 @@ export default function ReferensiIndex() {
                 <TechIcon icon={meta.icon} size={36} color={meta.accent} />
                 <h2 className="text-h3">
                   <Link href={`/referensi/${lang}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:shadow-none focus-visible:after:shadow-[var(--ring-focus)]">
-                    Referensi {l.title}
+                    {t.of(l.title)}
                   </Link>
                 </h2>
-                <p className="text-small text-secondary">{l.blurb}</p>
-                <p className="mt-auto text-small font-semibold">{refEntries(lang).length} entri</p>
+                <p className="text-small text-secondary">{t.blurb[lang]}</p>
+                <p className="mt-auto text-small font-semibold">{t.entries(refEntries(lang, locale).length)}</p>
               </Card>
             </li>
           );

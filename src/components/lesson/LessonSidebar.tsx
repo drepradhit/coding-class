@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DoneMark } from "@/components/progress/LessonProgress";
 import { lessonId, lessonUrl, type Lesson } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { getMessages } from "@/lib/i18n/server";
 
 type Module = { slug: string; title: string; lessons: Lesson[] };
 
@@ -49,19 +50,20 @@ function ModuleList({ modules, current }: { modules: Module[]; current: string }
   );
 }
 
-export function LessonSidebar({ trackTitle, modules, current }: { trackTitle: string; modules: Module[]; current: string }) {
+export async function LessonSidebar({ trackTitle, modules, current }: { trackTitle: string; modules: Module[]; current: string }) {
+  const m = await getMessages();
   return (
     <>
       <details className="rounded-card bg-surface-muted p-2 lg:hidden">
         <summary className="flex h-10 cursor-pointer list-none items-center justify-between rounded-control px-3 text-small font-bold [&::-webkit-details-marker]:hidden">
-          Daftar materi {trackTitle}
+          {m.lesson.list(trackTitle)}
           <CaretDown weight="bold" size={14} aria-hidden="true" />
         </summary>
         <div className="mt-2">
           <ModuleList modules={modules} current={current} />
         </div>
       </details>
-      <nav aria-label={`Daftar materi ${trackTitle}`} className="sticky top-8 hidden max-h-[calc(100dvh-4rem)] self-start overflow-y-auto pr-1 lg:block">
+      <nav aria-label={m.lesson.list(trackTitle)} className="sticky top-8 hidden max-h-[calc(100dvh-4rem)] self-start overflow-y-auto pr-1 lg:block">
         <p className="mb-3 px-3 text-title">{trackTitle}</p>
         <ModuleList modules={modules} current={current} />
       </nav>

@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { ExerciseList } from "@/components/exercise/ExerciseList";
 import { allExercises } from "@/lib/exercises";
+import { getLocale, getMessages } from "@/lib/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Latihan",
-  description: "Kuis, isi bagian kosong, dan tantangan kode HTML, CSS, JavaScript dengan pengecekan otomatis.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const m = await getMessages();
+  return { title: m.exercise.title, description: m.exercise.intro };
+}
 
-export default function LatihanPage() {
-  const items = allExercises().map(({ id, track, type, title, prompt, xp }) => ({ id, track, type, title, prompt, xp }));
+export default async function LatihanPage() {
+  const m = await getMessages();
+  const items = allExercises(await getLocale()).map(({ id, track, type, title, prompt, xp }) => ({ id, track, type, title, prompt, xp }));
   return (
     <div className="flex flex-col gap-6">
       <header className="flex max-w-[60ch] flex-col gap-2">
-        <h1 className="text-h1">Latihan</h1>
-        <p className="text-secondary">Jawabanmu langsung dicek di browser. Benar di percobaan pertama dapat XP penuh.</p>
+        <h1 className="text-h1">{m.exercise.title}</h1>
+        <p className="text-secondary">{m.exercise.intro}</p>
       </header>
       <ExerciseList items={items} />
     </div>

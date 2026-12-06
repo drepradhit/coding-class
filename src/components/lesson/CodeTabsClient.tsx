@@ -1,12 +1,14 @@
 "use client";
 
 import { Tabs } from "radix-ui";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import type { ReactNode } from "react";
 
 export function CodeTabsClient({ labels, blocks }: { labels: string[]; blocks: ReactNode[] }) {
+  const m = useMessages();
   return (
     <Tabs.Root defaultValue="0" className="my-6">
-      <Tabs.List aria-label="Pilih bahasa" className="flex gap-1">
+      <Tabs.List aria-label={m.code.pickLang} className="flex gap-1">
         {labels.map((l, i) => (
           <Tabs.Trigger
             key={i}

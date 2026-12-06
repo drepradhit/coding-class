@@ -9,6 +9,7 @@ import { LessonVisit } from "@/components/progress/LessonProgress";
 import { allLessons, allTracks, getLesson, getTrack, lessonId, lessonNeighbors, lessonUrl, trackLessons, trackModules } from "@/lib/content";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/lib/site";
+import { getLocale, getMessages } from "@/lib/i18n/server";
 
 export function generateStaticParams() {
   return allLessons().map((l) => ({ track: l.trackSlug, lesson: l.slug.split("/") }));
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 
 async function load(params: PageProps<"/belajar/[track]/[...lesson]">["params"]) {
   const { track, lesson } = await params;
-  return { track, lesson: getLesson(track, lesson.join("/")) };
+  return { track, lesson: getLesson(track, lesson.join("/"), await getLocale()) };
 }
 
 export async function generateMetadata({ params }: PageProps<"/belajar/[track]/[...lesson]">): Promise<Metadata> {
@@ -33,17 +34,19 @@ export async function generateMetadata({ params }: PageProps<"/belajar/[track]/[
 
 export default async function LessonPage({ params }: PageProps<"/belajar/[track]/[...lesson]">) {
   const { track, lesson } = await load(params);
-  const t = getTrack(track);
+  const locale = await getLocale();
+  const m = await getMessages();
+  const t = getTrack(track, locale);
   if (!lesson || !t) notFound();
-  const { prev, next } = lessonNeighbors(track, lesson.slug);
+  const { prev, next } = lessonNeighbors(track, lesson.slug, locale);
   const ref = (l: typeof prev) => (l ? { href: lessonUrl(l), title: l.title } : null);
   const id = lessonId(lesson);
-  const trackIds = trackLessons(track).map(lessonId);
+  const trackIds = trackLessons(track, locale).map(lessonId);
   const code = `${allTracks().findIndex((x) => x.slug === track) + 1}-${trackIds.indexOf(id) + 1}`;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
-      <LessonSidebar trackTitle={t.title} modules={trackModules(track)} current={lesson.slug} />
+      <LessonSidebar trackTitle={t.title} modules={trackModules(track, locale)} current={lesson.slug} />
       <article className="min-w-0 max-w-[760px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
         <LevelHud
           id={id}
@@ -53,8 +56,8 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
           trackLessonIds={trackIds}
           next={ref(next)}
         >
-        <nav aria-label="Breadcrumb" className="mb-3 text-small text-muted">
-          <Link href="/belajar" className="rounded-control hover:text-primary">Belajar</Link>
+        <nav aria-label={m.lesson.breadcrumb} className="mb-3 text-small text-muted">
+          <Link href="/belajar" className="rounded-control hover:text-primary">{m.lesson.learn}</Link>
           {" / "}
           <Link href={`/belajar/${track}`} className="rounded-control hover:text-primary">{t.title}</Link>
           {" / "}
@@ -62,8 +65,11 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
         </nav>
         <h1 className="text-h1">{lesson.title}</h1>
         <p className="mt-2 mb-8 font-pixel text-body-lg text-secondary">
-          {lesson.duration} menit · {lesson.level}
+          {m.lesson.minutes(lesson.duration)} · {m.lesson.level[lesson.level]}
         </p>
+        {lesson.locale !== locale && (
+          <p className="pixel mb-8 bg-sun-50 px-4 py-3 text-small">{m.lesson.translationMissing}</p>
+        )}
         <JsonLd
           data={{
             "@context": "https://schema.org",
@@ -72,7 +78,7 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
                 "@type": "LearningResource",
                 name: lesson.title,
                 description: lesson.description,
-                inLanguage: "id",
+                inLanguage: lesson.locale,
                 educationalLevel: lesson.level,
                 timeRequired: `PT${lesson.duration}M`,
                 dateModified: lesson.updatedAt,
@@ -82,7 +88,7 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
               {
                 "@type": "BreadcrumbList",
                 itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Belajar", item: `${SITE_URL}/belajar` },
+                  { "@type": "ListItem", position: 1, name: m.lesson.learn, item: `${SITE_URL}/belajar` },
                   { "@type": "ListItem", position: 2, name: t.title, item: `${SITE_URL}/belajar/${track}` },
                   { "@type": "ListItem", position: 3, name: lesson.title, item: `${SITE_URL}${lessonUrl(lesson)}` },
                 ],

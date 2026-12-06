@@ -5,6 +5,7 @@ import { animate, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { useHydrated, useProgress } from "@/lib/progress/store";
@@ -54,6 +55,7 @@ function Path({ dir, walked }: { dir: "right" | "left" | "down"; walked: boolean
  * Bit stands on "here": the last visited unfinished level of this world, else its first unfinished one.
  */
 export function AdventureMap({ world, levels }: { world: number; levels: MapLevel[] }) {
+  const m = useMessages();
   const completed = useProgress((s) => s.completedLessons);
   const last = useProgress((s) => s.lastVisited?.lessonId);
   const lastHere = levels.find((l) => l.id === last && !completed[l.id]);
@@ -93,7 +95,7 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
                   if (goal) router.push(l.href);
                   else setGoal({ i, href: l.href });
                 }}
-                aria-label={`Level ${world}-${i + 1}: ${l.title}${done ? ", selesai" : isHere ? ", kamu di sini" : ""}`}
+                aria-label={m.map.level(world, i + 1, l.title) + (done ? m.map.done : isHere ? m.map.here : "")}
                 className={cn(
                   "pixel-btn grid size-14 shrink-0 place-items-center font-pixel text-h3 text-ink transition-transform duration-100 hover:-translate-y-0.5",
                   done ? "bg-sun-400" : isHere ? "bg-teal-400" : "bg-surface",
@@ -103,7 +105,7 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
               </Link>
               {newArea && (
                 <span aria-hidden="true" className="bg-ink px-1.5 font-pixel text-tiny text-on-dark">
-                  Area {new Set(levels.slice(0, i + 1).map((x) => x.module)).size}
+                  {m.map.area(new Set(levels.slice(0, i + 1).map((x) => x.module)).size)}
                 </span>
               )}
               <span aria-hidden="true" className={cn("line-clamp-2 bg-page px-1 text-tiny leading-tight sm:text-small", isHere ? "font-semibold text-ink" : "text-secondary")}>
@@ -120,7 +122,7 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
             className={cn("pixel grid size-14 place-items-center text-ink", finished ? "bg-sun-400" : "bg-surface-sunken")}>
             <CastleTurret weight="fill" size={28} aria-hidden="true" />
           </span>
-          <span className="bg-page px-1 font-pixel text-small">{finished ? "Dunia selesai!" : "Finish"}</span>
+          <span className="bg-page px-1 font-pixel text-small">{finished ? m.map.worldDone : m.map.finish}</span>
         </li>
       </ol>
       <Walker
@@ -185,6 +187,7 @@ function Walker({
   box: RefObject<HTMLDivElement | null>;
   nodes: RefObject<(HTMLElement | null)[]>;
 }) {
+  const m = useMessages();
   const hydrated = useHydrated();
   const reduce = useReducedMotion();
   const me = useRef<HTMLDivElement>(null);
@@ -229,7 +232,7 @@ function Walker({
     const arrive = () => {
       const a: BuddyAction = at === end ? "victory" : fresh ? "ready" : "idle";
       setAction(a);
-      setSay(fresh && at === 0 ? "Ayo mulai!" : undefined);
+      setSay(fresh && at === 0 ? m.map.start : undefined);
       if (a !== "victory") timers.push(setTimeout(() => (setAction("idle"), setSay(undefined)), 1800));
     };
     const run = !reduce && from >= 0 && from < at ? walk(from, at) : walk(at, at);
@@ -255,7 +258,7 @@ function Walker({
     const go = () => {
       remember(goal.i);
       setAction("ready");
-      setSay("Ayo!");
+      setSay(m.map.go);
       t = setTimeout(() => onArrive(goal.href), ARRIVE_MS);
     };
     if (run) void run.then(go);
