@@ -1,5 +1,6 @@
 import type { Exercise } from "./exercise";
 import { shuffleLines } from "./parsons";
+import { startsFromStarter } from "./slots";
 
 const DECOYS = 2;
 const MAX_LINES = 6;
@@ -15,7 +16,7 @@ export function missingLines(starter: string, solution: string): string[] {
 
 function answersOf(e: Exercise): string[] {
   if (e.type === "fill-blank") return e.answers.map((a) => a[0]!);
-  if (e.type === "code-challenge") return missingLines(e.starter, e.solution);
+  if (e.type === "code-challenge") return startsFromStarter(e.starter, e.solution) ? missingLines(e.starter, e.solution) : [];
   return [];
 }
 

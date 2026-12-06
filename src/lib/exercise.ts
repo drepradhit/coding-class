@@ -70,6 +70,8 @@ const challenge = {
   type: z.literal("code-challenge"),
   starter: z.string(),
   solution: z.string(),
+  /** Empty answer slots in the starter (1-based lines), filled in by getExercise. */
+  slots: z.array(z.number().int()).optional(),
   xp: z.number().int().default(30),
 };
 const jsChallenge = z.object({ ...challenge, runner: z.literal("js"), tests: z.array(jsTest).min(3) });

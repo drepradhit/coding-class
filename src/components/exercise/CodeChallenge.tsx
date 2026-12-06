@@ -10,6 +10,7 @@ import type { Exercise } from "@/lib/exercise";
 import { gradeDom, gradeJs, type TestResult } from "@/lib/grade";
 import type { LogEntry } from "@/lib/runners/types";
 import type { EditorView } from "@codemirror/view";
+import { fillSlot } from "@/components/code/slots";
 import { AnswerBank } from "./AnswerBank";
 import { ExerciseShell, useExerciseFeedback } from "./ExerciseShell";
 import { TestResults } from "./TestResults";
@@ -35,9 +36,11 @@ export function CodeChallenge({
   const failed = results?.some((r) => !r.passed) ?? false;
   const view = useRef<EditorView | null>(null);
   // A clicked chip goes in at the cursor, on its own line when the cursor line already has code.
+  const [gen, setGen] = useState(0);
   const insert = (chip: string) => {
     const v = view.current;
     if (!v) return setCode((c) => `${c}\n${chip}`);
+    if (fillSlot(v, chip)) return;
     const line = v.state.doc.lineAt(v.state.selection.main.head);
     const indent = /^\s*/.exec(line.text)![0];
     v.dispatch(v.state.replaceSelection(line.text.trim() ? `\n${indent}${chip}` : chip));
@@ -64,6 +67,9 @@ export function CodeChallenge({
       <div className="flex flex-col gap-3">
         <div className="h-64 overflow-hidden rounded-card pixel bg-code-bg">
           <CodeEditor
+            key={gen}
+            slots={e.slots}
+            slotLabel={m.exercise.slotHint}
             lang={e.runner === "js" ? "js" : "html"}
             label={m.exercise.editorFor(e.title)}
             value={code}
@@ -84,6 +90,7 @@ export function CodeChallenge({
             variant="soft"
             onClick={() => {
               setCode(e.starter);
+              setGen((g) => g + 1); // remount so the answer slots come back
               setResults(null);
               setLogs([]);
             }}

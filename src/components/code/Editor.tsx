@@ -12,6 +12,7 @@ import { tags as t } from "@lezer/highlight";
 import CodeMirror from "@uiw/react-codemirror";
 import { useMemo } from "react";
 import type { FileKind } from "@/lib/runners/types";
+import { slots as slotBoxes } from "./slots";
 
 const LANGS = { html: () => html(), css: () => css(), js: () => javascript(), py: () => python(), sql: () => sql() };
 
@@ -42,9 +43,9 @@ const theme = EditorView.theme(
 );
 
 /** `onRun` must be stable (useCallback): it is baked into the keymap extension. */
-type EditorProps = { value: string; lang: FileKind; label: string; onChange: (v: string) => void; onRun: () => void; onView?: (view: EditorView) => void };
+type EditorProps = { value: string; lang: FileKind; label: string; onChange: (v: string) => void; onRun: () => void; onView?: (view: EditorView) => void; slots?: number[]; slotLabel?: string };
 
-export default function Editor({ value, lang, label, onChange, onRun, onView }: EditorProps) {
+export default function Editor({ value, lang, label, onChange, onRun, onView, slots, slotLabel = "" }: EditorProps) {
   const extensions = useMemo(
     () => [
       LANGS[lang](),
@@ -53,8 +54,9 @@ export default function Editor({ value, lang, label, onChange, onRun, onView }: 
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ "aria-label": label }),
       Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => (onRun(), true) }])),
+      ...(slots?.length ? [slotBoxes(slots, slotLabel)] : []),
     ],
-    [lang, label, onRun],
+    [lang, label, onRun, slots, slotLabel],
   );
   return (
     <CodeMirror
