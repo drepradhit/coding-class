@@ -4,7 +4,7 @@ import type { Tone } from "@/lib/tokens";
 /** Two things side by side with a VS badge between them. Markdown lists inside each side get ✓/✗ marks via `good`. */
 export function Compare({ children }: { children: ReactNode }) {
   return (
-    <div className="relative my-8 grid gap-4 md:grid-cols-2">
+    <div className="relative my-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
       {children}
       <span aria-hidden="true" className="pixel absolute top-1/2 left-1/2 hidden -translate-1/2 bg-ink px-2 font-pixel text-body-lg text-on-dark md:block">
         VS

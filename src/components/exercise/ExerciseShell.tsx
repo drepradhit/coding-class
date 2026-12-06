@@ -117,7 +117,7 @@ export function ExerciseShell({
     <section
       ref={scope}
       aria-labelledby={`ex-${id}`}
-      className="pixel my-8 grid gap-x-6 gap-y-4 p-5 sm:grid-cols-[104px_minmax(0,1fr)] sm:p-6"
+      className="pixel my-8 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 p-5 sm:grid-cols-[104px_minmax(0,1fr)] sm:p-6"
       style={{ backgroundColor: `var(--${look.tone}-50)` }}
     >
       {/* The character stands in its own column (no frame); when it has something to say it slides down beside the bubble. */}
