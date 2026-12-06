@@ -1,0 +1,107 @@
+---
+title: Exception
+description: Tangkap error dengan try, catch, dan finally, lempar error sendiri, dan bersihkan sumber daya dengan using.
+track: csharp
+module: C# Lanjut
+order: 1
+duration: 7
+level: menengah
+exercises: [csharp-exception-01, csharp-exception-02]
+tags: [exception, try, catch, finally, throw, using]
+updatedAt: 2026-12-06
+---
+
+## Tangkap sebelum program jatuh
+
+```csharp
+try
+{
+    int[] slots = new int[3];
+    slots[5] = 1;
+}
+catch (IndexOutOfRangeException)
+{
+    Console.WriteLine("Slot itu tidak ada");
+}
+catch (Exception e)
+{
+    Console.WriteLine($"Error lain: {e.Message}");
+}
+finally
+{
+    Console.WriteLine("Pemeriksaan selesai");
+}
+```
+
+<Output>
+Slot itu tidak ada
+Pemeriksaan selesai
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="try">Coba</FlowStep>
+<FlowStep icon="bug" title="catch (spesifik)">Ditangkap yang paling cocok dulu</FlowStep>
+<FlowStep icon="bug" title="catch (Exception)">Jaring terakhir</FlowStep>
+<FlowStep icon="check" title="finally">Selalu jalan</FlowStep>
+</Flow>
+
+<Callout type="tip">
+Tulis `catch` yang paling spesifik lebih dulu. `Exception` menangkap semua jenis, jadi taruh paling bawah.
+</Callout>
+
+## Lempar error sendiri
+
+```csharp
+static void Withdraw(decimal balance, decimal amount)
+{
+    if (amount <= 0)
+        throw new ArgumentException("Jumlah harus lebih dari 0");
+    if (amount > balance)
+        throw new InvalidOperationException("Saldo tidak cukup");
+    Console.WriteLine("Berhasil");
+}
+
+try { Withdraw(10000m, 50000m); }
+catch (InvalidOperationException e) { Console.WriteLine(e.Message); }
+```
+
+<Output>
+Saldo tidak cukup
+</Output>
+
+## using: tutup otomatis
+
+```csharp
+using var writer = new StreamWriter("catatan.txt");
+writer.WriteLine("Hari ini belajar C#");
+// writer ditutup otomatis saat keluar dari blok, walau terjadi error
+```
+
+<Compare>
+<Side title="Tanpa using" tone="coral" good={false}>
+
+Harus ingat memanggil `Dispose()` atau `Close()`, termasuk saat error.
+
+</Side>
+<Side title="using var" tone="teal" good>
+
+Ditutup otomatis di akhir blok, apa pun yang terjadi.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `try` / `catch` / `finally` menangkap error; catch spesifik dulu.
+- `throw new ...Exception("pesan")` melempar error sendiri.
+- `e.Message` berisi pesan error.
+- `using` menutup file dan sumber daya lain secara otomatis.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="csharp-exception-01" />
+<Exercise id="csharp-exception-02" />

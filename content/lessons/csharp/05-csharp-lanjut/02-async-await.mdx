@@ -1,0 +1,93 @@
+---
+title: async dan await
+description: Jalankan pekerjaan yang lama seperti unduhan tanpa membekukan program memakai Task, async, dan await.
+track: csharp
+module: C# Lanjut
+order: 2
+duration: 8
+level: lanjut
+exercises: [csharp-async-01, csharp-async-02]
+tags: [async, await, Task, Task.WhenAll]
+updatedAt: 2026-12-06
+---
+
+## Menunggu tanpa membeku
+
+<Scene action="think" say="Nunggu air mendidih sambil bengong...">
+Bayangkan memasak mi: sambil menunggu air mendidih, kamu bisa memotong sayur. Program juga begitu. Saat menunggu jaringan atau file, program sebaiknya tetap bisa mengerjakan hal lain.
+</Scene>
+
+```csharp
+static async Task<string> DownloadAsync(string name)
+{
+    await Task.Delay(1000);   // pura-pura mengunduh selama 1 detik
+    return $"{name} selesai";
+}
+
+Console.WriteLine("Mulai");
+string result = await DownloadAsync("peta.png");
+Console.WriteLine(result);
+```
+
+<Output>
+Mulai
+peta.png selesai
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="async">Method ini boleh menunggu</FlowStep>
+<FlowStep icon="search" title="await">Tunggu di sini tanpa memblokir</FlowStep>
+<FlowStep icon="bag" title="Task<T>">Janji hasil bertipe T nanti</FlowStep>
+</Flow>
+
+## Banyak tugas sekaligus
+
+```csharp
+var start = DateTime.Now;
+
+Task<string> a = DownloadAsync("peta.png");
+Task<string> b = DownloadAsync("musik.mp3");
+Task<string> c = DownloadAsync("data.json");
+
+string[] all = await Task.WhenAll(a, b, c);
+Console.WriteLine(string.Join(", ", all));
+Console.WriteLine($"{(DateTime.Now - start).TotalSeconds:0} detik");
+```
+
+<Output>
+peta.png selesai, musik.mp3 selesai, data.json selesai
+1 detik
+</Output>
+
+<Compare>
+<Side title="await satu per satu" tone="coral">
+
+Tiga unduhan berurutan: sekitar 3 detik.
+
+</Side>
+<Side title="Task.WhenAll" tone="teal" good>
+
+Tiga unduhan berjalan bersamaan: sekitar 1 detik.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Hindari `.Result` atau `.Wait()` pada Task. Keduanya memblokir program dan bisa membuatnya macet. Pakai `await`.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `async Task<T>` menandai method yang bisa menunggu dan menghasilkan T.
+- `await` menunggu Task selesai tanpa membekukan program.
+- `Task.WhenAll` menjalankan beberapa Task bersamaan.
+- Nama method async biasanya diakhiri `Async`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="csharp-async-01" />
+<Exercise id="csharp-async-02" />

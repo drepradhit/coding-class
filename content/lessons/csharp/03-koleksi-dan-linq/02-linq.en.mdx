@@ -1,0 +1,97 @@
+---
+title: LINQ
+description: Filter, sort, transform, and summarize collections in one chain with LINQ.
+track: csharp
+module: Collections and LINQ
+order: 2
+duration: 8
+level: menengah
+exercises: [csharp-linq-01, csharp-linq-02]
+tags: [LINQ, Where, Select, OrderBy, Sum, lambda]
+updatedAt: 2026-12-06
+---
+
+## Asking your data questions
+
+<Chat>
+<Say who="kamu">I have a list of scores. I want the passing ones, sorted, then their average.</Say>
+<Say who="bit">With **LINQ**, that's one short chain. It's like writing a question to your data.</Say>
+</Chat>
+
+```csharp
+using System.Linq;
+
+var scores = new List<int> { 55, 90, 72, 48, 81 };
+
+var passed = scores
+    .Where(s => s >= 70)
+    .OrderByDescending(s => s)
+    .ToList();
+
+Console.WriteLine(string.Join(", ", passed));
+Console.WriteLine(passed.Average());
+Console.WriteLine(scores.Count(s => s < 70));
+```
+
+<Output>
+90, 81, 72
+81
+2
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="Where">Filter</FlowStep>
+<FlowStep icon="list" title="OrderBy">Sort</FlowStep>
+<FlowStep icon="fix" title="Select">Reshape</FlowStep>
+<FlowStep icon="bag" title="ToList / Sum / Average">Get the result</FlowStep>
+</Flow>
+
+## Select: change every item
+
+```csharp
+var names = new[] { "rani", "bimo" };
+var upper = names.Select(n => n.ToUpper());
+Console.WriteLine(string.Join(" ", upper));
+
+var shop = new[] { ("coffee", 15000), ("bread", 8000) };
+int total = shop.Sum(x => x.Item2);
+Console.WriteLine(total);
+```
+
+<Output>
+RANI BIMO
+23000
+</Output>
+
+<Compare>
+<Side title="Manual loop" tone="sky">
+
+Make an empty list, `foreach`, `if`, `Add`, then sort it yourself.
+
+</Side>
+<Side title="LINQ" tone="teal" good>
+
+Write **what** you want: `Where`, `OrderBy`, `ToList`.
+
+</Side>
+</Compare>
+
+<Callout type="info">
+`s => s >= 70` is a **lambda**: a small function that takes `s` and returns true/false.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `Where` filters, `Select` transforms, `OrderBy`/`OrderByDescending` sort.
+- `Count`, `Sum`, `Average`, `Max`, `Min` summarize.
+- `ToList()` gathers the result into a List.
+- LINQ doesn't change the original collection.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="csharp-linq-01" />
+<Exercise id="csharp-linq-02" />

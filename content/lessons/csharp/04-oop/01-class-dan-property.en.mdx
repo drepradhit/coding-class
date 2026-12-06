@@ -1,0 +1,108 @@
+---
+title: Classes and Properties
+description: Build a class with a constructor, get/set properties, and validation, then meet records for simple data.
+track: csharp
+module: Object-Oriented Programming
+order: 1
+duration: 8
+level: menengah
+exercises: [csharp-class-01, csharp-class-02]
+tags: [class, object, constructor, property, get, set, record]
+updatedAt: 2026-12-06
+---
+
+## Classes and objects
+
+```csharp
+class Pet
+{
+    public string Name { get; }
+    private int _hunger;
+
+    public int Hunger
+    {
+        get => _hunger;
+        set => _hunger = Math.Clamp(value, 0, 100);
+    }
+
+    public Pet(string name)
+    {
+        Name = name;
+        Hunger = 50;
+    }
+
+    public void Feed() => Hunger -= 30;
+}
+
+var pet = new Pet("Moci");
+pet.Feed();
+pet.Feed();
+Console.WriteLine($"{pet.Name} hunger {pet.Hunger}");
+pet.Hunger = 500;
+Console.WriteLine(pet.Hunger);
+```
+
+<Output>
+Moci hunger 0
+100
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="Constructor">new Pet("Moci")</FlowStep>
+<FlowStep icon="search" title="get">Reads the value</FlowStep>
+<FlowStep icon="fix" title="set">Changes it, optionally with rules</FlowStep>
+</Flow>
+
+## Properties, not public fields
+
+<Compare>
+<Side title="public int Hunger;" tone="coral" good={false}>
+
+A public field: anyone can set 500 or -9 with no checks.
+
+</Side>
+<Side title="public int Hunger { get; set; }" tone="teal" good>
+
+A property: looks like a variable from outside, but you can add rules to `set` at any time.
+
+</Side>
+</Compare>
+
+<Chat>
+<Say who="kamu">`Name` only has `get`?</Say>
+<Say who="bit">That means it can only be set in the constructor and never changes afterwards. A pet's name doesn't keep changing.</Say>
+</Chat>
+
+## record: a class for data
+
+For data that just gets passed around, `record` writes the constructor, properties, and value comparison for you:
+
+```csharp
+record Item(string Name, int Price);
+
+var a = new Item("Potion", 50);
+var b = new Item("Potion", 50);
+Console.WriteLine(a == b);
+Console.WriteLine(a);
+```
+
+<Output>
+True
+Item { Name = Potion, Price = 50 }
+</Output>
+
+## Summary
+
+<Recap>
+
+- A class holds a constructor, properties, and methods; objects are made with `new`.
+- `{ get; set; }` properties are safer than public fields and can carry rules.
+- A `get`-only property can only be set in the constructor.
+- `record` suits simple data and compares contents with `==`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="csharp-class-01" />
+<Exercise id="csharp-class-02" />

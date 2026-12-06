@@ -1,0 +1,116 @@
+---
+title: Pewarisan, Interface, dan Enum
+description: Turunkan class dengan virtual dan override, buat kontrak dengan interface, dan beri nama pada pilihan dengan enum.
+track: csharp
+module: Pemrograman Berorientasi Objek
+order: 2
+duration: 9
+level: menengah
+exercises: [csharp-warisan-01, csharp-warisan-02]
+tags: [inheritance, virtual, override, abstract, interface, enum, polymorphism]
+updatedAt: 2026-12-06
+---
+
+## Pewarisan dengan virtual dan override
+
+```csharp
+abstract class Shape
+{
+    public abstract double Area();
+    public virtual string Describe() => $"Bangun dengan luas {Area():0.##}";
+}
+
+class Rect : Shape
+{
+    public double W { get; init; }
+    public double H { get; init; }
+    public override double Area() => W * H;
+}
+
+class Circle : Shape
+{
+    public double R { get; init; }
+    public override double Area() => Math.PI * R * R;
+    public override string Describe() => "Lingkaran, " + base.Describe();
+}
+
+Shape[] shapes = { new Rect { W = 3, H = 4 }, new Circle { R = 1 } };
+foreach (var s in shapes)
+    Console.WriteLine(s.Describe());
+```
+
+<Output>
+Bangun dengan luas 12
+Lingkaran, Bangun dengan luas 3.14
+</Output>
+
+<Flow>
+<FlowStep icon="puzzle" title="abstract">Wajib diisi turunan</FlowStep>
+<FlowStep icon="fix" title="virtual">Boleh diganti turunan</FlowStep>
+<FlowStep icon="code" title="override">Versi milik turunan</FlowStep>
+<FlowStep icon="home" title="base.">Panggil versi induk</FlowStep>
+</Flow>
+
+## interface: kontrak kemampuan
+
+```csharp
+interface IDamageable
+{
+    int Hp { get; }
+    void TakeHit(int amount);
+}
+
+class Crate : IDamageable
+{
+    public int Hp { get; private set; } = 30;
+    public void TakeHit(int amount) => Hp = Math.Max(0, Hp - amount);
+}
+```
+
+<Compare>
+<Side title="Class induk" tone="sky">
+
+Hanya **satu**. Membawa data dan perilaku bersama.
+
+</Side>
+<Side title="Interface" tone="teal">
+
+Boleh **banyak**: `class Player : Character, IDamageable, ISaveable`. Nama interface diawali `I`.
+
+</Side>
+</Compare>
+
+## enum: pilihan bernama
+
+```csharp
+enum Weather { Sunny, Rainy, Stormy }
+
+Weather today = Weather.Rainy;
+string advice = today switch
+{
+    Weather.Sunny => "Bawa topi",
+    Weather.Rainy => "Bawa payung",
+    _ => "Di rumah saja",
+};
+Console.WriteLine(advice);
+```
+
+<Output>
+Bawa payung
+</Output>
+
+## Ringkasan
+
+<Recap>
+
+- `class B : A` mewarisi A. `virtual` boleh diganti, `abstract` wajib diganti, keduanya dengan `override`.
+- `base.Method()` memanggil versi induk.
+- Interface (`IName`) adalah kontrak; satu class bisa memenuhi banyak interface.
+- `enum` memberi nama pada sekumpulan pilihan tetap.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="csharp-warisan-01" />
+<Exercise id="csharp-warisan-02" />
