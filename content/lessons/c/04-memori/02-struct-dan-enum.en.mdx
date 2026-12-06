@@ -1,0 +1,117 @@
+---
+title: Structs and Enums
+description: Group related data with a struct, and name a fixed set of choices with an enum.
+track: c
+module: Memory and Data Structures
+order: 2
+duration: 7
+level: menengah
+exercises: [c-struct-01, c-struct-02]
+tags: [struct, enum, typedef]
+updatedAt: 2026-12-06
+---
+
+## Structs: one bundle of data
+
+<Chat>
+<Say who="kamu">A student has a name, an age and a score. Three separate variables?</Say>
+<Say who="bit">Bundle them into one **struct**. Like a class without methods.</Say>
+</Chat>
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+struct Student {
+    char name[30];
+    int age;
+    float score;
+};
+
+int main(void) {
+    struct Student s1;
+    strcpy(s1.name, "Dina");
+    s1.age = 17;
+    s1.score = 88.5f;
+
+    struct Student s2 = {"Eko", 16, 79.0f};
+
+    printf("%s, age %d, score %.1f\n", s1.name, s1.age, s1.score);
+    printf("%s, age %d, score %.1f\n", s2.name, s2.age, s2.score);
+    return 0;
+}
+```
+
+<Output>
+Dina, age 17, score 88.5
+Eko, age 16, score 79.0
+</Output>
+
+## typedef and the -> arrow
+
+<Compare>
+<Side title="Through a variable" tone="sky" good>
+
+`s.age` uses a dot.
+
+</Side>
+<Side title="Through a pointer" tone="sun" good>
+
+`p->age` uses an arrow, same as `(*p).age`.
+
+</Side>
+</Compare>
+
+```c
+typedef struct {
+    int x, y;
+} Point;
+
+void move_right(Point *p) {
+    p->x += 1;
+}
+
+Point hero = {0, 0};
+move_right(&hero);
+printf("(%d, %d)\n", hero.x, hero.y);
+```
+
+<Output>
+(1, 0)
+</Output>
+
+`typedef` gives a short name, so you write `Point` instead of `struct Point`.
+
+## Enums: named choices
+
+<Scene action="ready" say="Directions: NORTH, EAST, SOUTH, WEST.">
+An enum names a set of fixed numbers so the code is easier to read.
+</Scene>
+
+```c
+enum Level { EASY, MEDIUM, HARD };   // 0, 1, 2
+
+enum Level current = MEDIUM;
+if (current == MEDIUM) {
+    printf("Medium level (%d)\n", current);
+}
+```
+
+<Output>
+Medium level (1)
+</Output>
+
+## Summary
+
+<Recap>
+
+- `struct` groups several values into one type; access with `.`, or `->` through a pointer.
+- `typedef` gives a type a short name.
+- `enum` names a set of fixed numbers, starting at 0.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="c-struct-01" />
+<Exercise id="c-struct-02" />

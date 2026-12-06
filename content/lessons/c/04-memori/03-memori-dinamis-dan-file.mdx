@@ -1,0 +1,107 @@
+---
+title: Memori Dinamis dan File
+description: Minta memori saat program berjalan dengan malloc, kembalikan dengan free, dan baca tulis file.
+track: c
+module: Memori dan Struktur Data
+order: 3
+duration: 9
+level: menengah
+exercises: [c-memori-01, c-memori-02]
+tags: [malloc, free, memory leak, fopen, file]
+updatedAt: 2026-12-06
+---
+
+## Ukuran belum tahu saat menulis kode
+
+<Chat>
+<Say who="kamu">Jumlah siswa baru diketahui saat program jalan. Array-nya ukuran berapa?</Say>
+<Say who="bit">Minta memori ke sistem saat itu juga dengan `malloc`, lalu kembalikan dengan `free` kalau sudah selesai.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="bag" title="malloc">Pinjam memori</FlowStep>
+<FlowStep icon="search" title="cek NULL">Pinjamannya berhasil?</FlowStep>
+<FlowStep icon="code" title="pakai">Seperti array biasa</FlowStep>
+<FlowStep icon="check" title="free">Kembalikan</FlowStep>
+</Flow>
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 4;
+    int *scores = malloc(n * sizeof(int));
+    if (scores == NULL) {
+        printf("Memori tidak cukup\n");
+        return 1;
+    }
+
+    for (int i = 0; i < n; i++) {
+        scores[i] = (i + 1) * 10;
+    }
+    printf("%d %d\n", scores[0], scores[n - 1]);
+
+    free(scores);
+    scores = NULL;
+    return 0;
+}
+```
+
+<Output>
+10 40
+</Output>
+
+<Compare>
+<Side title="Lupa free" tone="coral" good={false}>
+
+**Memory leak**: memori terus dipinjam. Program yang lama berjalan makin boros.
+
+</Side>
+<Side title="free lalu NULL" tone="teal" good>
+
+Memori kembali, dan pointer tidak lagi menunjuk ke tempat yang sudah dikembalikan.
+
+</Side>
+</Compare>
+
+## Menulis dan membaca file
+
+```c
+FILE *f = fopen("notes.txt", "w");
+if (f == NULL) return 1;
+fprintf(f, "Hari %d: belajar C\n", 1);
+fclose(f);
+
+char line[100];
+f = fopen("notes.txt", "r");
+while (fgets(line, sizeof line, f) != NULL) {
+    printf("%s", line);
+}
+fclose(f);
+```
+
+<Output>
+Hari 1: belajar C
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="fopen">Buka: "r" baca, "w" tulis ulang, "a" tambah</FlowStep>
+<FlowStep icon="code" title="fprintf / fgets">Tulis atau baca</FlowStep>
+<FlowStep icon="check" title="fclose">Tutup</FlowStep>
+</Flow>
+
+## Ringkasan
+
+<Recap>
+
+- `malloc(n * sizeof(tipe))` meminjam memori; cek hasilnya tidak `NULL`.
+- Setiap `malloc` harus diakhiri `free`; lupa = memory leak.
+- File: `fopen` → `fprintf`/`fgets` → `fclose`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="c-memori-01" />
+<Exercise id="c-memori-02" />
