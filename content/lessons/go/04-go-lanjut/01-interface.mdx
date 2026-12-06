@@ -1,0 +1,98 @@
+---
+title: Interface
+description: Tulis kode yang bekerja untuk banyak tipe lewat interface yang dipenuhi secara otomatis.
+track: go
+module: Go Lanjut
+order: 1
+duration: 7
+level: menengah
+exercises: [go-interface-01, go-interface-02]
+tags: [interface, polymorphism, Stringer, implicit]
+updatedAt: 2026-12-06
+---
+
+## Interface = daftar kemampuan
+
+```go
+type Shape interface {
+    Area() float64
+}
+
+type Rect struct{ W, H float64 }
+type Circle struct{ R float64 }
+
+func (r Rect) Area() float64   { return r.W * r.H }
+func (c Circle) Area() float64 { return 3.14 * c.R * c.R }
+
+func total(shapes []Shape) float64 {
+    sum := 0.0
+    for _, s := range shapes {
+        sum += s.Area()
+    }
+    return sum
+}
+
+func main() {
+    fmt.Println(total([]Shape{Rect{2, 3}, Circle{1}}))
+}
+```
+
+<Output>
+9.14
+</Output>
+
+<Chat>
+<Say who="kamu">Di mana tulisan `implements Shape`-nya?</Say>
+<Say who="bit">Tidak ada! Di Go, tipe apa pun yang punya method `Area() float64` **otomatis** memenuhi `Shape`. Kalau bisa berjalan seperti bebek dan bersuara seperti bebek...</Say>
+</Chat>
+
+<Compare>
+<Side title="Java / C#" tone="sky">
+
+Class harus menulis `implements` secara eksplisit.
+
+</Side>
+<Side title="Go" tone="teal">
+
+Cukup punya method yang cocok. Interface dipenuhi diam-diam.
+
+</Side>
+</Compare>
+
+## Interface kecil itu kuat
+
+Interface bawaan Go biasanya hanya berisi satu method. Contohnya `fmt.Stringer`:
+
+```go
+type Stringer interface {
+    String() string
+}
+
+func (r Rect) String() string {
+    return fmt.Sprintf("Persegi %vx%v", r.W, r.H)
+}
+
+fmt.Println(Rect{2, 3})
+```
+
+<Output>
+Persegi 2x3
+</Output>
+
+Karena `Rect` sekarang punya `String()`, `fmt.Println` otomatis memakainya.
+
+## Ringkasan
+
+<Recap>
+
+- `type Nama interface { Method() Tipe }` mendaftar kemampuan.
+- Tipe memenuhi interface secara otomatis kalau punya semua method-nya.
+- Fungsi yang menerima interface bekerja untuk semua tipe yang memenuhinya.
+- Buat interface kecil: satu atau dua method.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="go-interface-01" />
+<Exercise id="go-interface-02" />

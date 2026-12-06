@@ -1,0 +1,115 @@
+---
+title: Fungsi dan Error
+description: Tulis fungsi yang mengembalikan beberapa nilai, dan tangani kegagalan dengan pola nilai error khas Go.
+track: go
+module: Alur dan Fungsi
+order: 2
+duration: 8
+level: pemula
+exercises: [go-fungsi-01, go-fungsi-02]
+tags: [func, multiple return, error, nil, defer]
+updatedAt: 2026-12-06
+---
+
+## Fungsi
+
+```go
+func add(a int, b int) int {
+    return a + b
+}
+
+func divmod(a, b int) (int, int) {
+    return a / b, a % b
+}
+
+func main() {
+    fmt.Println(add(2, 3))
+    q, r := divmod(17, 5)
+    fmt.Println(q, r)
+}
+```
+
+<Output>
+5
+3 2
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="func nama">Kata kunci func</FlowStep>
+<FlowStep icon="list" title="(a, b int)">Tipe ditulis setelah nama</FlowStep>
+<FlowStep icon="bag" title="(int, int)">Boleh mengembalikan lebih dari satu nilai</FlowStep>
+</Flow>
+
+## Error adalah nilai biasa
+
+Go tidak memakai try/catch. Fungsi yang bisa gagal mengembalikan `error` sebagai nilai terakhir:
+
+```go
+import (
+    "errors"
+    "fmt"
+    "strconv"
+)
+
+func withdraw(balance, amount int) (int, error) {
+    if amount > balance {
+        return balance, errors.New("saldo tidak cukup")
+    }
+    return balance - amount, nil
+}
+
+func main() {
+    left, err := withdraw(50000, 80000)
+    if err != nil {
+        fmt.Println("Gagal:", err)
+    } else {
+        fmt.Println("Sisa:", left)
+    }
+
+    n, err := strconv.Atoi("12a")
+    fmt.Println(n, err)
+}
+```
+
+<Output>
+Gagal: saldo tidak cukup
+0 strconv.Atoi: parsing "12a": invalid syntax
+</Output>
+
+<Scene action="think" say="if err != nil ... lagi?">
+Pola `if err != nil` akan sering kamu tulis. Memang panjang, tapi setiap kemungkinan gagal jadi terlihat jelas di kode, tidak tersembunyi.
+</Scene>
+
+## defer: kerjakan nanti, saat fungsi selesai
+
+```go
+func visit() {
+    fmt.Println("Buka pintu")
+    defer fmt.Println("Tutup pintu")
+    fmt.Println("Lihat-lihat")
+}
+```
+
+<Output>
+Buka pintu
+Lihat-lihat
+Tutup pintu
+</Output>
+
+`defer` sering dipakai untuk menutup file: `defer f.Close()` tepat setelah file dibuka.
+
+## Ringkasan
+
+<Recap>
+
+- `func nama(a, b int) int` dengan tipe setelah nama.
+- Fungsi bisa mengembalikan beberapa nilai.
+- Kegagalan dikembalikan sebagai `error`; `nil` berarti tidak ada error.
+- `defer` menunda perintah sampai fungsi selesai.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="go-fungsi-01" />
+<Exercise id="go-fungsi-02" />
