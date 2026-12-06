@@ -3,6 +3,7 @@
 import { CastleTurret, Star } from "@phosphor-icons/react";
 import { animate, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -62,6 +63,9 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
   // Node elements in path order; the castle is the last one.
   const nodes = useRef<(HTMLElement | null)[]>([]);
   const at = finished ? levels.length : Math.max(0, levels.findIndex((l) => l.id === here));
+  const router = useRouter();
+  const reduce = useReducedMotion();
+  const [goal, setGoal] = useState<Goal | null>(null);
 
   return (
     <div ref={box} className="pixel relative isolate overflow-hidden bg-page">
@@ -81,6 +85,14 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
                   nodes.current[i] = el;
                 }}
                 href={l.href}
+                onClick={(e) => {
+                  // New tab, modifier clicks and reduced motion keep the normal link behavior.
+                  if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                  e.preventDefault();
+                  // A second click while walking skips the walk.
+                  if (goal) router.push(l.href);
+                  else setGoal({ i, href: l.href });
+                }}
                 aria-label={`Level ${world}-${i + 1}: ${l.title}${done ? ", selesai" : isHere ? ", kamu di sini" : ""}`}
                 className={cn(
                   "pixel-btn grid size-14 shrink-0 place-items-center font-pixel text-h3 text-ink transition-transform duration-100 hover:-translate-y-0.5",
@@ -111,39 +123,98 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
           <span className="bg-page px-1 font-pixel text-small">{finished ? "Dunia selesai!" : "Finish"}</span>
         </li>
       </ol>
-      <Walker world={world} at={at} end={levels.length} fresh={!levels.some((l) => completed[l.id])} box={box} nodes={nodes} />
+      <Walker
+        world={world}
+        at={at}
+        end={levels.length}
+        fresh={!levels.some((l) => completed[l.id])}
+        goal={goal}
+        onArrive={(href) => router.push(href)}
+        box={box}
+        nodes={nodes}
+      />
       <div aria-hidden="true" className="h-8 border-t-[3px] border-ink bg-dirt shadow-[inset_0_8px_0_var(--teal-400)]" />
     </div>
   );
 }
 
-// Walking more than this many nodes at once gets tedious; longer trips start closer.
-const MAX_STEPS = 4;
-const STEP_S = 0.55;
+// Seconds per node. Long trips speed up so no walk takes longer than MAX_TRIP_S.
+const STEP_S = 0.9;
+const MAX_TRIP_S = 3.6;
+// Pause on the node ("Ayo!") before the level opens.
+const ARRIVE_MS = 500;
+
+/** Node indices walked from `from` to `to`, both ends included, in either direction. */
+export function walkPath(from: number, to: number) {
+  const dir = to >= from ? 1 : -1;
+  return Array.from({ length: Math.abs(to - from) + 1 }, (_, k) => from + dir * k);
+}
+
+export const tripSeconds = (steps: number) => Math.min(steps * STEP_S, MAX_TRIP_S);
+
+type Goal = { i: number; href: string };
+
+/** Where the character stands on node i: its top-left corner, so the node number stays visible. */
+function spot(box: HTMLElement, node: HTMLElement) {
+  const n = node.getBoundingClientRect();
+  const b = box.getBoundingClientRect();
+  return { x: n.left - b.left + n.width / 2 - 37, y: n.top - b.top - 36 };
+}
 
 /**
  * Your character on the map. It remembers where it stood last time (per world) and walks the path
- * to the current level carrying a laptop, then cheers. Reduced motion: it just stands there.
+ * to the current level carrying a laptop. Picking a level makes it walk there first, then the level opens.
+ * Reduced motion: it just stands there and links open right away.
  */
-function Walker({ world, at, end, fresh, box, nodes }: { world: number; at: number; end: number; fresh: boolean; box: RefObject<HTMLDivElement | null>; nodes: RefObject<(HTMLElement | null)[]> }) {
+function Walker({
+  world,
+  at,
+  end,
+  fresh,
+  goal,
+  onArrive,
+  box,
+  nodes,
+}: {
+  world: number;
+  at: number;
+  end: number;
+  fresh: boolean;
+  goal: Goal | null;
+  onArrive: (href: string) => void;
+  box: RefObject<HTMLDivElement | null>;
+  nodes: RefObject<(HTMLElement | null)[]>;
+}) {
   const hydrated = useHydrated();
   const reduce = useReducedMotion();
   const me = useRef<HTMLDivElement>(null);
   const start = useRef<number | null>(null);
+  // Node the character stands on (or is walking to).
+  const cur = useRef(at);
   const [action, setAction] = useState<BuddyAction>("idle");
   const [say, setSay] = useState<string>();
   const [placed, setPlaced] = useState(false);
+  const key = `cc-map-pos-${world}`;
+  const remember = (i: number) => {
+    try {
+      localStorage.setItem(key, String(i));
+    } catch {}
+  };
 
+  /** Animates along the path; resolves when the character arrives. */
+  const walk = (from: number, to: number) => {
+    const pts = walkPath(from, to).map((i) => spot(box.current!, nodes.current[i]!));
+    void animate(me.current!, pts[0]!, { duration: 0 });
+    cur.current = to;
+    if (pts.length < 2) return null;
+    setAction("carry");
+    setSay(undefined);
+    return animate(me.current!, { x: pts.map((p) => p.x), y: pts.map((p) => p.y) }, { duration: tripSeconds(pts.length - 1), ease: "linear" });
+  };
+
+  // Arrival on the map: walk from where you stood last time to the current level.
   useEffect(() => {
     if (!hydrated || !me.current || !box.current) return;
-    const el = me.current;
-    const spot = (i: number) => {
-      const n = nodes.current[i]!.getBoundingClientRect();
-      const b = box.current!.getBoundingClientRect();
-      // Stand on the node's top-left corner so the node number stays visible.
-      return { x: n.left - b.left + n.width / 2 - 37, y: n.top - b.top - 36 };
-    };
-    const key = `cc-map-pos-${world}`;
     // Read once per mount, so a re-run of this effect (dev Strict Mode, a dep change) still knows the old spot.
     if (start.current === null) {
       try {
@@ -152,39 +223,49 @@ function Walker({ world, at, end, fresh, box, nodes }: { world: number; at: numb
         start.current = NaN;
       }
     }
-    try {
-      localStorage.setItem(key, String(at));
-    } catch {}
+    remember(at);
     const from = start.current;
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const cheer = (a: BuddyAction, text?: string) => {
+    const arrive = () => {
+      const a: BuddyAction = at === end ? "victory" : fresh ? "ready" : "idle";
       setAction(a);
-      setSay(text);
+      setSay(fresh && at === 0 ? "Ayo mulai!" : undefined);
       if (a !== "victory") timers.push(setTimeout(() => (setAction("idle"), setSay(undefined)), 1800));
     };
-    const arrive = () => cheer(at === end ? "victory" : fresh ? "ready" : "idle", fresh && at === 0 ? "Ayo mulai!" : undefined);
-
-    let run: ReturnType<typeof animate> | undefined;
-    if (reduce || !(from >= 0 && from < at)) {
-      const p = spot(at);
-      void animate(el, p, { duration: 0 });
-      arrive();
-    } else {
-      const path = Array.from({ length: at - Math.max(from, at - MAX_STEPS) + 1 }, (_, k) => spot(Math.max(from, at - MAX_STEPS) + k));
-      void animate(el, path[0]!, { duration: 0 });
-      setAction("carry");
-      run = animate(el, { x: path.map((p) => p.x), y: path.map((p) => p.y) }, { duration: STEP_S * (path.length - 1), ease: "linear" });
-      void run.then(arrive);
-    }
+    const run = !reduce && from >= 0 && from < at ? walk(from, at) : walk(at, at);
+    if (run) void run.then(arrive);
+    else arrive();
     setPlaced(true);
-    const onResize = () => void animate(el, spot(at), { duration: 0 });
+    const onResize = () => void animate(me.current!, spot(box.current!, nodes.current[cur.current]!), { duration: 0 });
     window.addEventListener("resize", onResize);
     return () => {
       run?.stop();
       timers.forEach(clearTimeout);
       window.removeEventListener("resize", onResize);
     };
-  }, [hydrated, reduce, world, at, end, fresh, box, nodes]);
+    // walk/remember only read refs; re-running on their identity would restart the walk every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated, reduce, at, end, fresh]);
+
+  // A level was picked: walk there, say "Ayo!", then open it.
+  useEffect(() => {
+    if (!goal || !me.current || !box.current) return;
+    const run = walk(cur.current, goal.i);
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const go = () => {
+      remember(goal.i);
+      setAction("ready");
+      setSay("Ayo!");
+      t = setTimeout(() => onArrive(goal.href), ARRIVE_MS);
+    };
+    if (run) void run.then(go);
+    else go();
+    return () => {
+      run?.stop();
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [goal]);
 
   return (
     // Plain div: moved imperatively by animate(), so React re-renders must not own its transform.

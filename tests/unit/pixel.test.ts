@@ -64,3 +64,14 @@ describe("snakeSlot", () => {
     ]);
   });
 });
+
+describe("walkPath", () => {
+  it("walks node by node in either direction and caps long trips", async () => {
+    const { walkPath, tripSeconds } = await import("@/components/map/AdventureMap");
+    expect(walkPath(1, 4)).toEqual([1, 2, 3, 4]);
+    expect(walkPath(5, 3)).toEqual([5, 4, 3]);
+    expect(walkPath(2, 2)).toEqual([2]);
+    expect(tripSeconds(2)).toBeCloseTo(1.8);
+    expect(tripSeconds(15)).toBe(3.6);
+  });
+});
