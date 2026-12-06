@@ -1,0 +1,117 @@
+---
+title: Fungsi
+description: Buat fungsi dengan tipe parameter dan return, nilai default, argumen bernama, strict_types, dan arrow function.
+track: php
+module: Fungsi dan Array
+order: 1
+duration: 9
+level: pemula
+exercises: [php-fungsi-01, php-fungsi-02]
+tags: [function, return, type hint, strict_types, arrow function, named arguments]
+updatedAt: 2026-12-06
+---
+
+## Tulis sekali, pakai berkali-kali
+
+```php
+<?php
+declare(strict_types=1);
+
+function rupiah(int $amount): string
+{
+    return "Rp" . number_format($amount, 0, ',', '.');
+}
+
+echo rupiah(18000), "\n";
+echo rupiah(1250000);
+```
+
+<Output>
+Rp18.000
+Rp1.250.000
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="int $amount">Tipe parameter</FlowStep>
+<FlowStep icon="cpu" title="Badan fungsi">Mengolah data</FlowStep>
+<FlowStep icon="check" title=": string">Tipe hasil yang dijanjikan</FlowStep>
+</Flow>
+
+<Callout type="tip">
+`declare(strict_types=1);` di baris pertama membuat PHP menolak tipe yang salah (misalnya string "5" untuk parameter `int`). Kesalahan jadi ketahuan lebih awal.
+</Callout>
+
+## Nilai default dan argumen bernama
+
+```php
+function order(string $item, int $qty = 1, bool $takeaway = false): string
+{
+    $mode = $takeaway ? "bungkus" : "makan di sini";
+    return "$qty $item ($mode)";
+}
+
+echo order("Kopi"), "\n";
+echo order("Teh", 2), "\n";
+echo order("Roti", takeaway: true);
+```
+
+<Output>
+1 Kopi (makan di sini)
+2 Teh (makan di sini)
+1 Roti (bungkus)
+</Output>
+
+Argumen bernama (`takeaway: true`) membuatmu bisa melewati parameter di tengah tanpa menulis ulang nilai default-nya.
+
+## Tipe yang lebih luwes
+
+```php
+function findUser(int $id): ?array      // array atau null
+{
+    return $id === 1 ? ["name" => "Rani"] : null;
+}
+
+function show(int|float $n): string     // int atau float
+{
+    return "Nilai: $n";
+}
+```
+
+## Fungsi sebagai nilai
+
+```php
+$prices = [18000, 12000, 25000];
+
+$withTax = array_map(fn ($p) => $p * 1.11, $prices);
+print_r($withTax);
+
+$discount = 0.1;
+$cut = fn ($p) => $p * (1 - $discount);   // arrow function ikut "melihat" $discount
+echo $cut(20000);
+```
+
+<Output>
+Array
+(
+    [0] => 19980
+    [1] => 13320
+    [2] => 27750
+)
+18000
+</Output>
+
+## Ringkasan
+
+<Recap>
+
+- `function nama(tipe $param): tipeHasil` dan `return` untuk mengirim hasil.
+- Parameter boleh punya default; argumen bernama melewati yang tidak perlu.
+- `?tipe` berarti boleh null; `int|float` berarti salah satunya.
+- `fn ($x) => ...` adalah fungsi singkat yang bisa memakai variabel di luarnya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="php-fungsi-01" />
+<Exercise id="php-fungsi-02" />

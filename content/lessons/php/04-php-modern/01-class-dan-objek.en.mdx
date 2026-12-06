@@ -1,0 +1,155 @@
+---
+title: Classes and Objects
+description: Build classes with constructor promotion, control visibility, and use readonly, static, inheritance, interfaces, and enums.
+track: php
+module: Modern PHP
+order: 1
+duration: 11
+level: pemula
+exercises: [php-oop-01, php-oop-02]
+tags: [class, object, constructor, visibility, readonly, extends, interface, enum]
+updatedAt: 2026-12-06
+---
+
+## A mold for objects
+
+<Scene action="carry" say="One mold, many products.">
+A class is a mold. From the `Product` class you can make many product objects with different contents.
+</Scene>
+
+```php
+<?php
+class Product
+{
+    public function __construct(
+        public string $name,
+        private int $price,
+        public int $stock = 0,
+    ) {}
+
+    public function priceLabel(): string
+    {
+        return "Rp" . number_format($this->price, 0, ',', '.');
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->stock > 0;
+    }
+}
+
+$coffee = new Product("Coffee", 18000, 5);
+echo $coffee->name, " ", $coffee->priceLabel(), "\n";
+echo $coffee->isAvailable() ? "in stock" : "sold out";
+```
+
+<Output>
+Coffee Rp18.000
+in stock
+</Output>
+
+`public string $name` inside the constructor creates the `name` property directly. This is called **constructor promotion**.
+
+## Who may touch what
+
+<Flow>
+<FlowStep icon="globe" title="public">Reachable from anywhere</FlowStep>
+<FlowStep icon="home" title="protected">This class and its children</FlowStep>
+<FlowStep icon="user" title="private">Only inside this class</FlowStep>
+</Flow>
+
+```php
+echo $coffee->price;   // Error: Cannot access private property
+```
+
+A `private` property makes others go through methods like `priceLabel()`, so your rules always apply.
+
+## readonly and static
+
+```php
+class Order
+{
+    private static int $count = 0;
+
+    public function __construct(public readonly string $code)
+    {
+        self::$count++;
+    }
+
+    public static function total(): int
+    {
+        return self::$count;
+    }
+}
+
+$a = new Order("A-001");
+$b = new Order("A-002");
+echo Order::total();     // 2
+// $a->code = "X";       // Error: readonly can only be set once
+```
+
+## Inheritance and interfaces
+
+```php
+interface Payable
+{
+    public function pay(int $amount): string;
+}
+
+abstract class Payment implements Payable
+{
+    public function __construct(protected string $owner) {}
+}
+
+class Ewallet extends Payment
+{
+    public function pay(int $amount): string
+    {
+        return "{$this->owner} paid Rp$amount by e-wallet";
+    }
+}
+
+echo (new Ewallet("Rani"))->pay(25000);
+```
+
+<Output>
+Rani paid Rp25000 by e-wallet
+</Output>
+
+## Enums for fixed choices
+
+```php
+enum Status: string
+{
+    case Pending = 'pending';
+    case Paid    = 'paid';
+    case Shipped = 'shipped';
+
+    public function label(): string
+    {
+        return match ($this) {
+            Status::Pending => 'Awaiting payment',
+            Status::Paid    => 'Paid',
+            Status::Shipped => 'Shipped',
+        };
+    }
+}
+
+echo Status::from('paid')->label();   // Paid
+```
+
+## Summary
+
+<Recap>
+
+- `new ClassName(...)` makes an object; `->` reaches properties and methods.
+- Constructor promotion: visibility on constructor parameters = properties.
+- `public`, `protected`, `private` control access; `readonly` is set only once.
+- `static` belongs to the class (`::`), `extends` inherits, `interface` is a contract, `enum` holds fixed choices.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="php-oop-01" />
+<Exercise id="php-oop-02" />

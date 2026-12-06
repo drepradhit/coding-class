@@ -1,0 +1,117 @@
+---
+title: Functions
+description: Write functions with parameter and return types, default values, named arguments, strict_types, and arrow functions.
+track: php
+module: Functions and Arrays
+order: 1
+duration: 9
+level: pemula
+exercises: [php-fungsi-01, php-fungsi-02]
+tags: [function, return, type hint, strict_types, arrow function, named arguments]
+updatedAt: 2026-12-06
+---
+
+## Write once, use many times
+
+```php
+<?php
+declare(strict_types=1);
+
+function rupiah(int $amount): string
+{
+    return "Rp" . number_format($amount, 0, ',', '.');
+}
+
+echo rupiah(18000), "\n";
+echo rupiah(1250000);
+```
+
+<Output>
+Rp18.000
+Rp1.250.000
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="int $amount">Parameter type</FlowStep>
+<FlowStep icon="cpu" title="Function body">Works on the data</FlowStep>
+<FlowStep icon="check" title=": string">The promised return type</FlowStep>
+</Flow>
+
+<Callout type="tip">
+`declare(strict_types=1);` on the first line makes PHP reject wrong types (like the string "5" for an `int` parameter). Mistakes show up earlier.
+</Callout>
+
+## Default values and named arguments
+
+```php
+function order(string $item, int $qty = 1, bool $takeaway = false): string
+{
+    $mode = $takeaway ? "takeaway" : "dine in";
+    return "$qty $item ($mode)";
+}
+
+echo order("Coffee"), "\n";
+echo order("Tea", 2), "\n";
+echo order("Bread", takeaway: true);
+```
+
+<Output>
+1 Coffee (dine in)
+2 Tea (dine in)
+1 Bread (takeaway)
+</Output>
+
+Named arguments (`takeaway: true`) let you skip middle parameters without retyping their defaults.
+
+## More flexible types
+
+```php
+function findUser(int $id): ?array      // an array or null
+{
+    return $id === 1 ? ["name" => "Rani"] : null;
+}
+
+function show(int|float $n): string     // an int or a float
+{
+    return "Value: $n";
+}
+```
+
+## Functions as values
+
+```php
+$prices = [18000, 12000, 25000];
+
+$withTax = array_map(fn ($p) => $p * 1.11, $prices);
+print_r($withTax);
+
+$discount = 0.1;
+$cut = fn ($p) => $p * (1 - $discount);   // the arrow function "sees" $discount
+echo $cut(20000);
+```
+
+<Output>
+Array
+(
+    [0] => 19980
+    [1] => 13320
+    [2] => 27750
+)
+18000
+</Output>
+
+## Summary
+
+<Recap>
+
+- `function name(type $param): returnType` and `return` to send a result.
+- Parameters can have defaults; named arguments skip the ones you don't need.
+- `?type` means it may be null; `int|float` means either one.
+- `fn ($x) => ...` is a short function that can use outside variables.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="php-fungsi-01" />
+<Exercise id="php-fungsi-02" />

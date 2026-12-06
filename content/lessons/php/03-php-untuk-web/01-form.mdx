@@ -1,0 +1,112 @@
+---
+title: Menerima Form
+description: Baca data dari $_GET dan $_POST, validasi input, tampilkan pesan error, dan cegah XSS dengan htmlspecialchars.
+track: php
+module: PHP untuk Web
+order: 1
+duration: 10
+level: pemula
+exercises: [php-form-01, php-form-02]
+tags: [form, $_GET, $_POST, validasi, htmlspecialchars, xss]
+updatedAt: 2026-12-06
+---
+
+## Dari form ke PHP
+
+<Compare>
+<Side title="GET" tone="sky">
+
+Data menempel di URL: `cari.php?q=kopi`. Cocok untuk pencarian dan filter. Dibaca dengan `$_GET['q']`.
+
+</Side>
+<Side title="POST" tone="coral">
+
+Data dikirim di badan permintaan, tidak terlihat di URL. Cocok untuk login dan pendaftaran. Dibaca dengan `$_POST['email']`.
+
+</Side>
+</Compare>
+
+## Form pendaftaran lengkap
+
+```php
+<?php
+$errors = [];
+$name = '';
+$email = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name  = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+
+    if ($name === '') {
+        $errors['name'] = 'Nama wajib diisi';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Format email tidak valid';
+    }
+
+    if (!$errors) {
+        // simpan ke database di sini, lalu pindah halaman
+        header('Location: terima-kasih.php');
+        exit;
+    }
+}
+?>
+<form method="POST">
+  <label>Nama <input name="name" value="<?= htmlspecialchars($name) ?>"></label>
+  <?php if (isset($errors['name'])): ?>
+    <p class="error"><?= $errors['name'] ?></p>
+  <?php endif; ?>
+
+  <label>Email <input name="email" value="<?= htmlspecialchars($email) ?>"></label>
+  <?php if (isset($errors['email'])): ?>
+    <p class="error"><?= $errors['email'] ?></p>
+  <?php endif; ?>
+
+  <button>Daftar</button>
+</form>
+```
+
+<Flow>
+<FlowStep icon="search" title="Cek method">Hanya proses saat POST</FlowStep>
+<FlowStep icon="list" title="Ambil + rapikan">`?? ''` lalu `trim`</FlowStep>
+<FlowStep icon="bug" title="Validasi">Kumpulkan error per field</FlowStep>
+<FlowStep icon="walk" title="Redirect">Kalau aman, pindah halaman</FlowStep>
+</Flow>
+
+## Jangan pernah percaya input
+
+<Callout type="warning">
+Apa pun dari `$_GET`, `$_POST`, dan cookie bisa diisi sembarangan oleh siapa saja. Selalu validasi sebelum dipakai, dan selalu `htmlspecialchars()` sebelum dicetak ke HTML.
+</Callout>
+
+```php
+$comment = '<script>alert("hack")</script>';
+echo htmlspecialchars($comment);
+```
+
+```text
+&lt;script&gt;alert(&quot;hack&quot;)&lt;/script&gt;
+```
+
+Browser menampilkan teks itu apa adanya, jadi skripnya tidak pernah jalan. Serangan ini disebut **XSS**.
+
+## Kenapa redirect setelah POST?
+
+Kalau halaman hasil POST di-refresh, browser mengirim ulang form (pesanan dobel!). Dengan `header('Location: ...')` lalu `exit`, pengguna berpindah ke halaman GET biasa yang aman di-refresh.
+
+## Ringkasan
+
+<Recap>
+
+- `$_GET` untuk data di URL, `$_POST` untuk data form tersembunyi.
+- Pakai `?? ''` dan `trim()` saat membaca input.
+- Validasi dengan `filter_var` dan aturanmu sendiri; kumpulkan error per field.
+- `htmlspecialchars()` sebelum mencetak; redirect + `exit` setelah POST berhasil.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="php-form-01" />
+<Exercise id="php-form-02" />

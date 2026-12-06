@@ -1,0 +1,155 @@
+---
+title: Class dan Objek
+description: Buat class dengan constructor promotion, atur visibility, pakai readonly, static, pewarisan, interface, dan enum.
+track: php
+module: PHP Modern
+order: 1
+duration: 11
+level: pemula
+exercises: [php-oop-01, php-oop-02]
+tags: [class, object, constructor, visibility, readonly, extends, interface, enum]
+updatedAt: 2026-12-06
+---
+
+## Cetakan untuk objek
+
+<Scene action="carry" say="Satu cetakan, banyak produk.">
+Class adalah cetakan. Dari class `Product`, kamu bisa membuat banyak objek produk dengan isi berbeda.
+</Scene>
+
+```php
+<?php
+class Product
+{
+    public function __construct(
+        public string $name,
+        private int $price,
+        public int $stock = 0,
+    ) {}
+
+    public function priceLabel(): string
+    {
+        return "Rp" . number_format($this->price, 0, ',', '.');
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->stock > 0;
+    }
+}
+
+$coffee = new Product("Kopi", 18000, 5);
+echo $coffee->name, " ", $coffee->priceLabel(), "\n";
+echo $coffee->isAvailable() ? "tersedia" : "habis";
+```
+
+<Output>
+Kopi Rp18.000
+tersedia
+</Output>
+
+`public string $name` di dalam constructor langsung membuat properti `name`. Ini disebut **constructor promotion**.
+
+## Siapa boleh menyentuh apa
+
+<Flow>
+<FlowStep icon="globe" title="public">Bisa diakses dari mana saja</FlowStep>
+<FlowStep icon="home" title="protected">Class ini dan turunannya</FlowStep>
+<FlowStep icon="user" title="private">Hanya di dalam class ini</FlowStep>
+</Flow>
+
+```php
+echo $coffee->price;   // Error: Cannot access private property
+```
+
+Properti `private` memaksa orang lain lewat method seperti `priceLabel()`, jadi aturanmu selalu dipakai.
+
+## readonly dan static
+
+```php
+class Order
+{
+    private static int $count = 0;
+
+    public function __construct(public readonly string $code)
+    {
+        self::$count++;
+    }
+
+    public static function total(): int
+    {
+        return self::$count;
+    }
+}
+
+$a = new Order("A-001");
+$b = new Order("A-002");
+echo Order::total();     // 2
+// $a->code = "X";       // Error: readonly hanya bisa diisi sekali
+```
+
+## Pewarisan dan interface
+
+```php
+interface Payable
+{
+    public function pay(int $amount): string;
+}
+
+abstract class Payment implements Payable
+{
+    public function __construct(protected string $owner) {}
+}
+
+class Ewallet extends Payment
+{
+    public function pay(int $amount): string
+    {
+        return "{$this->owner} bayar Rp$amount pakai e-wallet";
+    }
+}
+
+echo (new Ewallet("Rani"))->pay(25000);
+```
+
+<Output>
+Rani bayar Rp25000 pakai e-wallet
+</Output>
+
+## Enum untuk pilihan tetap
+
+```php
+enum Status: string
+{
+    case Pending = 'pending';
+    case Paid    = 'paid';
+    case Shipped = 'shipped';
+
+    public function label(): string
+    {
+        return match ($this) {
+            Status::Pending => 'Menunggu bayar',
+            Status::Paid    => 'Sudah dibayar',
+            Status::Shipped => 'Dikirim',
+        };
+    }
+}
+
+echo Status::from('paid')->label();   // Sudah dibayar
+```
+
+## Ringkasan
+
+<Recap>
+
+- `new NamaClass(...)` membuat objek; `->` memanggil properti dan method.
+- Constructor promotion: visibility di parameter constructor = properti.
+- `public`, `protected`, `private` mengatur akses; `readonly` hanya diisi sekali.
+- `static` milik class (`::`), `extends` mewarisi, `interface` adalah kontrak, `enum` untuk pilihan tetap.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="php-oop-01" />
+<Exercise id="php-oop-02" />

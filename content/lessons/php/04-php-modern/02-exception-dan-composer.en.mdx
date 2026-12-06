@@ -1,0 +1,134 @@
+---
+title: Exceptions, Namespaces, and Composer
+description: Throw and catch exceptions, organize code with namespaces, and install libraries with Composer and autoload.
+track: php
+module: Modern PHP
+order: 2
+duration: 10
+level: pemula
+exercises: [php-error-01, php-error-02]
+tags: [exception, try catch, namespace, composer, autoload, psr-4]
+updatedAt: 2026-12-06
+---
+
+## When something goes wrong
+
+```php
+<?php
+function divide(int $a, int $b): float
+{
+    if ($b === 0) {
+        throw new InvalidArgumentException("Cannot divide by zero");
+    }
+    return $a / $b;
+}
+
+try {
+    echo divide(10, 4), "\n";
+    echo divide(5, 0), "\n";
+    echo "this line is skipped";
+} catch (InvalidArgumentException $e) {
+    echo "Failed: " . $e->getMessage() . "\n";
+} finally {
+    echo "Done calculating";
+}
+```
+
+<Output>
+2.5
+Failed: Cannot divide by zero
+Done calculating
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="try">Attempt it</FlowStep>
+<FlowStep icon="bug" title="throw">Trouble, jump out</FlowStep>
+<FlowStep icon="fix" title="catch">Handle it by type</FlowStep>
+<FlowStep icon="check" title="finally">Always runs</FlowStep>
+</Flow>
+
+## Your own exceptions
+
+```php
+class OutOfStockException extends Exception {}
+
+function buy(array $product): void
+{
+    if ($product['stock'] < 1) {
+        throw new OutOfStockException("{$product['name']} is sold out");
+    }
+}
+```
+
+With your own class, `catch (OutOfStockException $e)` catches only stock problems and lets other errors through.
+
+## Namespaces: addresses for classes
+
+Two libraries might both have a `User` class. Namespaces tell them apart, much like folders.
+
+```php
+<?php
+// src/Models/User.php
+namespace App\Models;
+
+class User
+{
+    public function __construct(public string $name) {}
+}
+```
+
+```php
+<?php
+// index.php
+use App\Models\User;
+
+$user = new User("Rani");
+```
+
+## Composer: PHP's package manager
+
+```bash
+composer init                      # create composer.json
+composer require nesbot/carbon     # install a date library
+```
+
+```json
+{
+  "require": {
+    "nesbot/carbon": "^3.8"
+  },
+  "autoload": {
+    "psr-4": { "App\\": "src/" }
+  }
+}
+```
+
+```php
+<?php
+require __DIR__ . '/vendor/autoload.php';
+
+use Carbon\Carbon;
+use App\Models\User;
+
+echo Carbon::now()->addDays(3)->format('d M Y');
+```
+
+<Callout type="info">
+The PSR-4 rule above means the class `App\Models\User` is looked up in `src/Models/User.php`. After changing the `autoload` section, run `composer dump-autoload`. Don't commit the `vendor` folder; `composer.json` and `composer.lock` are enough.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `throw new ...Exception("message")` raises an error; `try / catch / finally` handles it.
+- Extend `Exception` to make your own error types.
+- `namespace` and `use` organize class names like folders.
+- `composer require` installs libraries; `require 'vendor/autoload.php'` loads them all.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="php-error-01" />
+<Exercise id="php-error-02" />

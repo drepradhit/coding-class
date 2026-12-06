@@ -1,0 +1,119 @@
+---
+title: Arrays
+description: Indexed and associative arrays, nested arrays, adding and removing items, and the array functions you'll use most.
+track: php
+module: Functions and Arrays
+order: 2
+duration: 10
+level: pemula
+exercises: [php-array-01, php-array-02]
+tags: [array, associative, array_map, array_filter, explode, implode, sort]
+updatedAt: 2026-12-06
+---
+
+## One type, two styles
+
+<Compare>
+<Side title="Indexed" tone="sky">
+
+```php
+$fruits = ["apple", "mango", "orange"];
+echo $fruits[1];   // mango
+```
+
+Keys are 0, 1, 2, ... automatically.
+
+</Side>
+<Side title="Associative" tone="teal">
+
+```php
+$user = ["name" => "Rani", "city" => "Medan"];
+echo $user["city"];   // Medan
+```
+
+You choose the keys yourself.
+
+</Side>
+</Compare>
+
+In PHP both are the same type: `array`. The only difference is whether keys are numbers or text.
+
+## Adding, changing, removing
+
+```php
+$cart = ["coffee", "tea"];
+$cart[] = "bread";             // add to the end
+array_unshift($cart, "water"); // add to the start
+$cart[1] = "latte";            // change
+unset($cart[2]);               // remove tea
+
+echo count($cart), "\n";
+echo in_array("bread", $cart) ? "has bread" : "no bread";
+```
+
+<Output>
+3
+has bread
+</Output>
+
+## Arrays inside arrays
+
+```php
+$products = [
+    ["name" => "Coffee", "price" => 18000, "stock" => 5],
+    ["name" => "Tea",    "price" => 12000, "stock" => 0],
+    ["name" => "Bread",  "price" => 15000, "stock" => 8],
+];
+
+foreach ($products as $p) {
+    $label = $p["stock"] > 0 ? "in stock" : "sold out";
+    echo "{$p['name']}: $label\n";
+}
+```
+
+<Output>
+Coffee: in stock
+Tea: sold out
+Bread: in stock
+</Output>
+
+The curly braces in `"{$p['name']}"` help PHP read an array key inside a string.
+
+## Go-to array functions
+
+```php
+$names     = array_column($products, "name");                   // ["Coffee", "Tea", "Bread"]
+$available = array_filter($products, fn ($p) => $p["stock"] > 0);
+$prices    = array_map(fn ($p) => $p["price"], $products);
+$sum       = array_sum($prices);                                // 45000
+
+sort($prices);                  // sort the values
+echo implode(", ", $prices);    // 12000, 15000, 18000
+```
+
+<Callout type="warning">
+The argument orders differ: `array_map(function, array)` but `array_filter(array, function)`. People mix them up often, so check the docs when unsure.
+</Callout>
+
+## Text ↔ array
+
+```php
+$tags = explode(",", "php,web,backend");   // ["php", "web", "backend"]
+echo implode(" #", $tags);                  // php #web #backend
+```
+
+## Summary
+
+<Recap>
+
+- Indexed arrays use number keys; associative arrays use text keys.
+- `$arr[] = x` adds, `unset` removes, `count` counts.
+- `array_map`, `array_filter`, `array_column`, `array_sum`, `sort` process arrays.
+- `explode` splits text; `implode` joins it.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="php-array-01" />
+<Exercise id="php-array-02" />
