@@ -117,7 +117,7 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
         </div>
         {checkpoints.length > 0 && (
           <nav aria-label={m.lesson.checkpoints}>
-            <ol className="-m-1 flex items-center overflow-x-auto p-1">
+            <ol className="relative -m-1 flex items-center overflow-x-auto p-1">
               {checkpoints.map((c, i) => {
                 const state = i < active ? "done" : i === active ? "here" : "todo";
                 return (
