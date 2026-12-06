@@ -1,6 +1,6 @@
 "use client";
 
-const VARS = ["--accent-pink", "--accent-purple", "--accent-blue", "--accent-yellow", "--accent-green"];
+const VARS = ["--coral-500", "--teal-500", "--sky-500", "--sun-400", "--teal-500"];
 
 /** Confetti in the pastel accents (DESIGN.md §6). Lazy-loaded, skipped for reduced motion. */
 export async function confetti() {

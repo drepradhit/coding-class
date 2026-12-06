@@ -21,7 +21,7 @@ export function CodeChallenge({
   exercise: ChallengeExercise;
   linkTitle?: boolean;
 }) {
-  const { scope, report } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
   const [code, setCode] = useState(e.starter);
   const [results, setResults] = useState<TestResult[] | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([]);
@@ -44,9 +44,9 @@ export function CodeChallenge({
   }, [code, e, report]);
 
   return (
-    <ExerciseShell {...e} scope={scope} showHint={failed} linkTitle={linkTitle}>
+    <ExerciseShell {...e} scope={scope} mood={mood} showHint={failed} linkTitle={linkTitle}>
       <div className="flex flex-col gap-3">
-        <div className="h-64 overflow-hidden rounded-media bg-code">
+        <div className="h-64 overflow-hidden rounded-card bg-code">
           <CodeEditor
             lang={e.runner === "js" ? "js" : "html"}
             label={`Editor untuk ${e.title}`}

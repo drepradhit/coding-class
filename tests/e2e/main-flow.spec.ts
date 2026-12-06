@@ -6,7 +6,7 @@ test("landing → HTML track → TryIt → exercise → progress on dashboard", 
   page.on("pageerror", (e) => problems.push(e.message));
 
   await page.goto("/");
-  await page.getByRole("link", { name: "Mulai Belajar Gratis" }).click();
+  await page.getByRole("link", { name: "Lihat jalur belajar" }).click();
   await expect(page).toHaveURL(/\/belajar$/);
   await page.locator('a[href="/belajar/html/pengenalan/apa-itu-html"]', { hasText: "Mulai" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Apa Itu HTML?" })).toBeVisible();
@@ -21,7 +21,7 @@ test("landing → HTML track → TryIt → exercise → progress on dashboard", 
   await expect(page.getByRole("status").filter({ hasText: "+20 XP" })).toBeVisible();
 
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { level: 1, name: "Lanjutkan Belajar" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Beranda" })).toBeVisible();
   await page.goto("/pengaturan");
   await expect(page.getByText("20", { exact: true })).toBeVisible();
   expect(problems).toEqual([]);

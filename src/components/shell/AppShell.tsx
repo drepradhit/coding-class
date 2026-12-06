@@ -1,34 +1,24 @@
 import type { ReactNode } from "react";
 import { BottomTabBar } from "./BottomTabBar";
-import { FloatingBubbles } from "./FloatingBubbles";
-import { MobileTopBar } from "./MobileTopBar";
 import { ShellGrid } from "./ShellGrid";
 import { Sidebar } from "./Sidebar";
+import { TopBar } from "./TopBar";
 
-type AppShellProps = { exerciseIds: string[]; children: ReactNode };
-
-export function AppShell({ exerciseIds, children }: AppShellProps) {
+export function AppShell({ exerciseIds, children }: { exerciseIds: string[]; children: ReactNode }) {
   return (
     <>
-      <a
-        href="#konten"
-        className="fixed top-3 left-3 z-50 -translate-y-20 rounded-pill bg-ink px-4 py-2 text-small font-semibold text-on-dark focus:translate-y-0"
-      >
+      <a href="#konten" className="fixed top-3 left-3 z-50 -translate-y-20 rounded-control bg-navy px-4 py-2 text-small font-semibold text-on-dark focus:translate-y-0">
         Lewati ke konten
       </a>
-      <div className="md:px-5 md:py-10 xl:px-14">
-        {/* No overflow-hidden: floating bubbles and the playground bar must cross the shell edge. */}
-        <div className="relative mx-auto min-h-dvh max-w-[1360px] bg-surface md:min-h-0 md:rounded-shell md:shadow-shell">
-          <FloatingBubbles />
-          <MobileTopBar />
-          <ShellGrid>
-            <Sidebar exerciseIds={exerciseIds} />
-            <main id="konten" className="min-w-0">
-              {children}
-            </main>
-          </ShellGrid>
+      <ShellGrid>
+        <Sidebar exerciseIds={exerciseIds} />
+        <div className="flex min-w-0 flex-col">
+          <TopBar />
+          <main id="konten" className="min-w-0 flex-1 px-5 pt-2 pb-28 md:pb-12 lg:px-8">
+            {children}
+          </main>
         </div>
-      </div>
+      </ShellGrid>
       <BottomTabBar />
     </>
   );

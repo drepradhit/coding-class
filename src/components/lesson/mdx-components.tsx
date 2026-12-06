@@ -18,7 +18,7 @@ export const mdxComponents = {
       <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
     ),
   table: (props: ComponentProps<"table">) => (
-    <div className="my-6 overflow-x-auto rounded-media bg-surface-muted p-1">
+    <div className="my-6 overflow-x-auto rounded-card bg-surface-muted p-1">
       <table {...props} />
     </div>
   ),

@@ -38,7 +38,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reduce ? 0 : -12 }}
               transition={{ duration: reduce ? 0.15 : 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="flex h-11 items-center gap-2 rounded-pill bg-ink px-5 text-small font-semibold text-on-dark shadow-float [&_svg]:size-4"
+              className="flex h-11 items-center gap-2 rounded-control bg-navy px-5 text-small font-semibold text-on-dark shadow-menu [&_svg]:size-4"
             >
               {t.icon}
               {t.message}

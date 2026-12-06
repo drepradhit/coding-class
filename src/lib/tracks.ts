@@ -13,32 +13,32 @@ import {
   siTypescript,
   type SimpleIcon,
 } from "simple-icons";
-import type { Pastel } from "@/lib/tokens";
+import type { Tone } from "@/lib/tokens";
 
 export type TrackMeta = {
   title: string;
-  pastel: Pastel;
-  /** CSS color from globals.css, e.g. "var(--track-html)" */
+  tone: Tone;
+  /** CSS ink color for icons and progress, always the tone's -700 */
   accent: string;
   icon: SimpleIcon | null;
 };
 
-// Pastel + accent pairs from DESIGN.md §3.2.
+// One tone per track (DESIGN.md v2 §3).
 export const TRACKS = {
-  "mulai-ngoding": { title: "Mulai Ngoding", pastel: "pastel-mint", accent: "var(--track-mulai)", icon: null },
-  html: { title: "HTML", pastel: "pastel-peach", accent: "var(--track-html)", icon: siHtml5 },
-  css: { title: "CSS", pastel: "pastel-blue", accent: "var(--track-css)", icon: siCss },
-  javascript: { title: "JavaScript", pastel: "pastel-cream", accent: "var(--track-javascript)", icon: siJavascript },
-  typescript: { title: "TypeScript", pastel: "pastel-blue", accent: "var(--track-typescript)", icon: siTypescript },
-  dsa: { title: "Struktur Data & Algoritma", pastel: "pastel-purple", accent: "var(--track-dsa)", icon: null },
-  python: { title: "Python", pastel: "pastel-cream", accent: "var(--track-python)", icon: siPython },
-  sql: { title: "SQL & Database", pastel: "pastel-mint", accent: "var(--track-sql)", icon: siSqlite },
-  react: { title: "React", pastel: "pastel-cyan", accent: "var(--track-react)", icon: siReact },
-  node: { title: "Node.js", pastel: "pastel-mint", accent: "var(--track-node)", icon: siNodedotjs },
-  php: { title: "PHP & Laravel", pastel: "pastel-pink", accent: "var(--track-php)", icon: siPhp },
-  rust: { title: "Rust", pastel: "pastel-peach", accent: "var(--track-rust)", icon: siRust },
-  go: { title: "Go", pastel: "pastel-cyan", accent: "var(--track-go)", icon: siGo },
-  git: { title: "Git & GitHub", pastel: "pastel-peach", accent: "var(--track-git)", icon: siGit },
+  "mulai-ngoding": { title: "Mulai Ngoding", tone: "teal", accent: "var(--teal-700)", icon: null },
+  html: { title: "HTML", tone: "coral", accent: "var(--coral-700)", icon: siHtml5 },
+  css: { title: "CSS", tone: "sky", accent: "var(--sky-700)", icon: siCss },
+  javascript: { title: "JavaScript", tone: "sun", accent: "var(--sun-700)", icon: siJavascript },
+  typescript: { title: "TypeScript", tone: "sky", accent: "var(--sky-700)", icon: siTypescript },
+  dsa: { title: "Struktur Data & Algoritma", tone: "teal", accent: "var(--teal-700)", icon: null },
+  python: { title: "Python", tone: "sun", accent: "var(--sun-700)", icon: siPython },
+  sql: { title: "SQL & Database", tone: "teal", accent: "var(--teal-700)", icon: siSqlite },
+  react: { title: "React", tone: "sky", accent: "var(--sky-700)", icon: siReact },
+  node: { title: "Node.js", tone: "teal", accent: "var(--teal-700)", icon: siNodedotjs },
+  php: { title: "PHP & Laravel", tone: "coral", accent: "var(--coral-700)", icon: siPhp },
+  rust: { title: "Rust", tone: "coral", accent: "var(--coral-700)", icon: siRust },
+  go: { title: "Go", tone: "sky", accent: "var(--sky-700)", icon: siGo },
+  git: { title: "Git & GitHub", tone: "coral", accent: "var(--coral-700)", icon: siGit },
 } satisfies Record<string, TrackMeta>;
 
 export type TrackSlug = keyof typeof TRACKS;

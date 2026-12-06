@@ -11,7 +11,7 @@ export function SearchButton({ variant = "pill", className }: { variant?: "pill"
         type="button"
         onClick={openSearch}
         aria-label="Cari (Ctrl+K)"
-        className={cn("grid size-10 cursor-pointer place-items-center rounded-pill border border-border bg-surface hover:bg-surface-muted", className)}
+        className={cn("grid size-10 cursor-pointer place-items-center rounded-control border border-border bg-surface hover:bg-surface-muted", className)}
       >
         <MagnifyingGlass weight="bold" size={18} aria-hidden="true" />
       </button>
@@ -22,7 +22,7 @@ export function SearchButton({ variant = "pill", className }: { variant?: "pill"
       onClick={openSearch}
       aria-keyshortcuts="Control+K Meta+K"
       className={cn(
-        "flex h-11 w-full cursor-pointer items-center gap-3 rounded-pill bg-surface-muted px-4 text-body text-secondary hover:bg-surface-sunken rail:justify-center rail:px-0",
+        "flex h-11 w-full cursor-pointer items-center gap-3 rounded-card bg-surface-muted px-4 text-body text-secondary hover:bg-surface-sunken rail:justify-center rail:px-0",
         className,
       )}
     >

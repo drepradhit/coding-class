@@ -52,9 +52,9 @@ function Chips<T extends string>({
           aria-pressed={value === v}
           onClick={() => onChange(v)}
           className={cn(
-            "h-9 cursor-pointer rounded-pill px-4 text-small font-semibold transition-transform active:scale-[0.97]",
+            "h-9 cursor-pointer rounded-control px-4 text-small font-semibold transition-transform active:scale-[0.97]",
             value === v
-              ? "bg-ink text-on-dark"
+              ? "bg-teal-700 text-on-dark"
               : "bg-surface-muted text-primary hover:bg-surface-sunken",
           )}
         >
@@ -132,7 +132,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
               <li key={e.id} className="grid">
                 <Card
                   as="article"
-                  tone={meta.pastel}
+                  tone={meta.tone}
                   hover
                   className="flex flex-col gap-3"
                 >

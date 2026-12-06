@@ -7,7 +7,7 @@ export function TestResults({ results }: { results: TestResult[] }) {
   return (
     <div
       role="status"
-      className="flex flex-col gap-2 rounded-media bg-surface p-4"
+      className="flex flex-col gap-2 rounded-card bg-surface p-4"
     >
       <p className="text-small font-bold">
         {passed} dari {results.length} test lulus

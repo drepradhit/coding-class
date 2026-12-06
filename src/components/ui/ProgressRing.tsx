@@ -8,7 +8,7 @@ type ProgressRingProps = {
   label: string;
   size?: number;
   stroke?: number;
-  /** CSS color, normally a track token such as "var(--track-html)" */
+  /** CSS color, normally a track token such as "var(--coral-700)" */
   color?: string;
   className?: string;
 };
@@ -18,7 +18,7 @@ export function ProgressRing({
   label,
   size = 48,
   stroke = 5,
-  color = "var(--ink)",
+  color = "var(--teal-700)",
   className,
 }: ProgressRingProps) {
   const reduce = useReducedMotion();

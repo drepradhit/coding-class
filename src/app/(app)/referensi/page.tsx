@@ -23,7 +23,7 @@ export default function ReferensiIndex() {
           const meta = trackMeta(l.track);
           return (
             <li key={lang} className="grid">
-              <Card as="article" tone={meta.pastel} hover className="flex flex-col gap-3">
+              <Card as="article" tone={meta.tone} hover className="flex flex-col gap-3">
                 <TechIcon icon={meta.icon} size={36} color={meta.accent} />
                 <h2 className="text-h3">
                   <Link href={`/referensi/${lang}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:shadow-none focus-visible:after:shadow-[var(--ring-focus)]">

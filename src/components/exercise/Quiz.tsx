@@ -16,13 +16,13 @@ export function Quiz({
   exercise: QuizExercise;
   linkTitle?: boolean;
 }) {
-  const { scope, report } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState<number | null>(null);
   const wrong = checked !== null && !e.options[checked]!.correct;
 
   return (
-    <ExerciseShell {...e} scope={scope} showHint={wrong} linkTitle={linkTitle}>
+    <ExerciseShell {...e} scope={scope} mood={mood} showHint={wrong} linkTitle={linkTitle}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(ev) => {
@@ -41,8 +41,8 @@ export function Quiz({
               <label
                 key={i}
                 className={cn(
-                  "flex min-h-[52px] cursor-pointer items-center gap-3 rounded-media border-2 border-transparent bg-surface px-4 py-3 text-body has-focus-visible:shadow-[var(--ring-focus)]",
-                  picked === i && !state && "border-ink",
+                  "flex min-h-[52px] cursor-pointer items-center gap-3 rounded-card border-2 border-transparent bg-surface px-4 py-3 text-body has-focus-visible:shadow-[var(--ring-focus)]",
+                  picked === i && !state && "border-teal-700",
                   state === "benar" && "bg-success-bg",
                   state === "salah" && "bg-error-bg",
                 )}

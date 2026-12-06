@@ -1,16 +1,2 @@
-export type Pastel =
-  | "pastel-blue"
-  | "pastel-cream"
-  | "pastel-pink"
-  | "pastel-purple"
-  | "pastel-mint"
-  | "pastel-peach"
-  | "pastel-cyan";
-export type Accent =
-  | "accent-pink"
-  | "accent-purple"
-  | "accent-blue"
-  | "accent-yellow"
-  | "accent-green"
-  | "accent-orange";
-export type Tone = Pastel | Accent;
+/** The four hues of the palette (docs/DESIGN.md §3). Each has a -50 tint and a -700 ink. */
+export type Tone = "teal" | "coral" | "sun" | "sky";

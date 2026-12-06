@@ -3,7 +3,8 @@
 import { CheckCircle, Lightbulb } from "@phosphor-icons/react";
 import { useAnimate, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { useCallback, type ReactNode, type RefObject } from "react";
+import { useCallback, useState, type ReactNode, type RefObject } from "react";
+import { Mascot, type MascotMood } from "@/components/illustrations/Mascot";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
 import { useProgress } from "@/lib/progress/store";
@@ -19,11 +20,13 @@ const TYPE_LABEL = {
 /** Records the attempt and plays the feedback: confetti + XP toast, or a shake. */
 export function useExerciseFeedback(id: string, xp: number) {
   const [scope, animate] = useAnimate<HTMLElement>();
+  const [mood, setMood] = useState<MascotMood>("idle");
   const reduce = useReducedMotion();
   const { show } = useToast();
   const report = useCallback(
     (ok: boolean) => {
       const gained = useProgress.getState().recordExercise(id, ok, xp);
+      setMood(ok ? "happy" : "think");
       if (ok) {
         void confetti();
         show(
@@ -36,7 +39,7 @@ export function useExerciseFeedback(id: string, xp: number) {
     },
     [id, xp, show, reduce, animate, scope],
   );
-  return { scope, report };
+  return { scope, report, mood };
 }
 
 type ShellProps = {
@@ -48,6 +51,7 @@ type ShellProps = {
   hint: string;
   showHint: boolean;
   scope: RefObject<HTMLElement | null>;
+  mood: MascotMood;
   linkTitle?: boolean;
   children: ReactNode;
 };
@@ -61,6 +65,7 @@ export function ExerciseShell({
   hint,
   showHint,
   scope,
+  mood,
   linkTitle,
   children,
 }: ShellProps) {
@@ -73,11 +78,16 @@ export function ExerciseShell({
     <section
       ref={scope}
       aria-labelledby={`ex-${id}`}
-      className="my-6 flex flex-col gap-4 rounded-card p-6"
-      style={{ backgroundColor: `var(--${meta.pastel})` }}
+      className="my-6 grid gap-x-5 gap-y-4 rounded-panel p-5 sm:grid-cols-[88px_minmax(0,1fr)] sm:p-6"
+      style={{ backgroundColor: `var(--${meta.tone}-50)` }}
     >
+      {/* The buddy sits in its own column of the card and reacts to your answer. */}
+      <div className="hidden self-start overflow-hidden rounded-card bg-surface sm:row-span-4 sm:block">
+        <Mascot mood={mood} className="block w-full" />
+      </div>
       <header className="flex flex-wrap items-center gap-2">
         <Pill tone="white">{TYPE_LABEL[type]}</Pill>
+        <Mascot mood={mood} className="ml-auto size-12 rounded-control bg-surface sm:hidden" />
         {passed && (
           <Pill
             tone="white"
@@ -112,7 +122,7 @@ export function ExerciseShell({
       {showHint && (
         <p
           role="status"
-          className="flex gap-2 rounded-media bg-surface p-4 text-small"
+          className="flex gap-2 rounded-card bg-surface p-4 text-small"
         >
           <Lightbulb
             weight="fill"

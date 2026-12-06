@@ -1,14 +1,13 @@
 import { cn } from "@/lib/utils";
 
-/** Text mark placeholder: no final logo has been supplied yet. */
-export function Logo({ size = 52, className }: { size?: number; className?: string }) {
+/** Mark + wordmark. The mark is the product's own glyph, no gradient or sparkle. */
+export function Logo({ withText = true, className }: { withText?: boolean; className?: string }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn("inline-grid shrink-0 place-items-center rounded-[30%] bg-pastel-purple font-mono font-semibold text-ink", className)}
-      style={{ width: size, height: size, fontSize: size * 0.34 }}
-    >
-      {"</>"}
+    <span className={cn("inline-flex items-center gap-2.5", className)}>
+      <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-teal-700 font-mono text-[13px] font-semibold text-on-dark">
+        {"</>"}
+      </span>
+      {withText && <span className="text-title whitespace-nowrap">Coding Class</span>}
     </span>
   );
 }

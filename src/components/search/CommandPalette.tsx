@@ -104,10 +104,10 @@ export function CommandPalette() {
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40" />
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/40" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-[10vh] left-1/2 z-50 flex max-h-[75vh] w-[min(94vw,640px)] -translate-x-1/2 animate-pop-in flex-col overflow-hidden rounded-card bg-surface shadow-shell"
+          className="fixed top-[10vh] left-1/2 z-50 flex max-h-[75vh] w-[min(94vw,640px)] -translate-x-1/2 animate-pop-in flex-col overflow-hidden rounded-card bg-surface shadow-menu"
         >
           <Dialog.Title className="sr-only">Cari materi, referensi, dan latihan</Dialog.Title>
           <div className="flex items-center gap-3 border-b border-border px-5">
@@ -159,7 +159,7 @@ export function CommandPalette() {
                             aria-selected={i === active}
                             onMouseEnter={() => setActive(i)}
                             onClick={() => go(r)}
-                            className={cn("flex cursor-pointer items-center gap-3 rounded-media px-3 py-2.5", i === active && "bg-surface-muted")}
+                            className={cn("flex cursor-pointer items-center gap-3 rounded-card px-3 py-2.5", i === active && "bg-surface-muted")}
                           >
                             <Icon weight="fill" size={18} aria-hidden="true" className="shrink-0" />
                             <span className="min-w-0 flex-1">
@@ -167,7 +167,7 @@ export function CommandPalette() {
                               <span className="block truncate text-small text-secondary">{r.excerpt}</span>
                             </span>
                             {i === active && (
-                              <span className="grid h-6 place-items-center rounded-pill bg-surface px-2" aria-hidden="true">
+                              <span className="grid h-6 place-items-center rounded-md border border-border bg-surface px-2" aria-hidden="true">
                                 <KeyReturn weight="bold" size={14} />
                               </span>
                             )}

@@ -45,7 +45,7 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
           provider: { "@type": "Organization", name: "Coding Class", url: SITE_URL },
         }}
       />
-      <header className="flex flex-col gap-5 rounded-card p-8 md:flex-row md:items-center" style={{ backgroundColor: `var(--${meta.pastel})` }}>
+      <header className="flex flex-col gap-5 rounded-card p-8 md:flex-row md:items-center" style={{ backgroundColor: `var(--${meta.tone}-50)` }}>
         <span className="grid size-20 shrink-0 place-items-center rounded-card bg-surface">
           <TechIcon icon={meta.icon} size={44} color={meta.accent} />
         </span>
@@ -65,7 +65,7 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
           <li key={m.slug}>
             <details open={i === 0 || undefined} className="group rounded-card bg-surface-muted">
               <summary className="flex cursor-pointer list-none items-center gap-4 rounded-card p-5 [&::-webkit-details-marker]:hidden">
-                <span className="grid size-10 shrink-0 place-items-center rounded-pill bg-surface text-small font-bold">{i + 1}</span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-control bg-surface text-small font-bold">{i + 1}</span>
                 <span className="flex-1">
                   <span className="block text-title">{m.title}</span>
                   <span className="text-small text-secondary">{m.lessons.length} materi</span>
@@ -75,7 +75,7 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
               <ul className="flex flex-col gap-2 px-5 pb-5">
                 {m.lessons.map((l) => (
                   <li key={l.slug}>
-                    <Link href={lessonUrl(l)} className="flex items-center justify-between gap-3 rounded-media bg-surface px-5 py-4 hover:shadow-card-hover">
+                    <Link href={lessonUrl(l)} className="flex items-center justify-between gap-3 rounded-card bg-surface px-5 py-4 hover:shadow-sm">
                       <span>
                         <span className="block font-semibold">{l.title}</span>
                         <span className="text-small text-secondary">{l.description}</span>
