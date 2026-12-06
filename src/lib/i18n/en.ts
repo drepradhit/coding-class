@@ -147,6 +147,7 @@ export const en: Messages = {
     resize: "Resize panels",
     runHint: "Press Run to see the result.",
     preview: "Code result",
+    previewUrl: "my-page.html",
     console: "Console",
     noOutput: "No output yet. Run the code first.",
     error: "Error: ",

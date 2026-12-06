@@ -31,7 +31,7 @@ export function Preview({ srcdoc, runKey, onLog }: PreviewProps) {
       title={m.code.preview}
       sandbox={PREVIEW_SANDBOX}
       srcDoc={srcdoc}
-      className="size-full rounded-card bg-surface"
+      className="block size-full bg-surface"
     />
   );
 }

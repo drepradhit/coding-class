@@ -151,6 +151,7 @@ export const id = {
     resize: "Ubah lebar panel",
     runHint: "Tekan Jalankan untuk melihat hasilnya.",
     preview: "Hasil kode",
+    previewUrl: "halamanku.html",
     console: "Console",
     noOutput: "Belum ada output. Jalankan kodenya dulu.",
     error: "Error: ",

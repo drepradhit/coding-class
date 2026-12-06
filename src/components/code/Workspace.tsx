@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { CodeEditor } from "./CodeEditor";
 import { ConsolePanel } from "./ConsolePanel";
 import { useMessages } from "@/components/i18n/I18nProvider";
+import { Buddy } from "@/components/illustrations/Buddy";
 import { Preview } from "./Preview";
 import { SqlOutput } from "./SqlOutput";
 
@@ -128,14 +129,27 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
       <SqlOutput result={sqlResult} loading={running} className="h-full" />
     ) : (
       <div className="flex h-full min-h-0 flex-col gap-2">
-        <div className="pixel min-h-0 flex-1 bg-surface">
-          {srcdoc ? (
-            <Preview srcdoc={srcdoc} runKey={runKey} onLog={addLog} />
-          ) : (
-            <div className="grid size-full place-items-center p-6 text-center text-small text-secondary">
-              {m.code.runHint}
-            </div>
-          )}
+        {/* A pixel browser window, so the result reads as "your web page" and not a blank box. */}
+        <div className="pixel flex min-h-0 flex-1 flex-col overflow-hidden bg-surface">
+          <div aria-hidden="true" className="flex shrink-0 items-center gap-1.5 border-b-[3px] border-ink bg-sky-50 px-3 py-2">
+            {["bg-coral-500", "bg-sun-400", "bg-teal-500"].map((c) => (
+              <span key={c} className={cn("size-3 border-2 border-ink", c)} />
+            ))}
+            <span className="ml-2 flex min-w-0 flex-1 items-center gap-2 border-2 border-ink bg-surface px-2 py-0.5 font-pixel text-small text-secondary">
+              <span className="truncate">{m.code.previewUrl}</span>
+              {srcdoc && <span className="ml-auto shrink-0 bg-teal-500 px-1.5 text-tiny text-ink">LIVE</span>}
+            </span>
+          </div>
+          <div className="min-h-0 flex-1">
+            {srcdoc ? (
+              <Preview srcdoc={srcdoc} runKey={runKey} onLog={addLog} />
+            ) : (
+              <div className="flex size-full flex-col items-center justify-center gap-3 bg-page p-6 text-center text-small text-secondary">
+                <Buddy action="ready" className="h-16" />
+                <p className="pixel max-w-[32ch] bg-surface px-3 py-2">{m.code.runHint}</p>
+              </div>
+            )}
+          </div>
         </div>
         {logs.length > 0 && <ConsolePanel logs={logs} className="max-h-40" />}
       </div>
