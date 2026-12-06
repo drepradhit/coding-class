@@ -1,0 +1,94 @@
+---
+title: Ownership
+description: Pahami aturan ownership, cara Rust mengelola memori tanpa garbage collector, dan bedanya move dan clone.
+track: rust
+module: Ownership
+order: 1
+duration: 8
+level: menengah
+exercises: [rust-ownership-01, rust-ownership-02]
+tags: [ownership, move, clone, String, drop, Copy]
+updatedAt: 2026-12-06
+---
+
+## Tiga aturan
+
+<Flow>
+<FlowStep icon="user" title="Satu pemilik">Setiap nilai punya tepat satu pemilik</FlowStep>
+<FlowStep icon="walk" title="Bisa pindah">Kepemilikan bisa dipindah (move)</FlowStep>
+<FlowStep icon="check" title="Pemilik pergi">Nilai dibuang otomatis (drop)</FlowStep>
+</Flow>
+
+Dengan tiga aturan ini Rust tahu kapan tepatnya memori dibebaskan, tanpa garbage collector dan tanpa `free` manual.
+
+## Move: pindah tangan
+
+```rust
+let a = String::from("pedang");
+let b = a;              // kepemilikan pindah ke b
+println!("{b}");
+// println!("{a}");     // error: value borrowed here after move
+```
+
+<Output>
+pedang
+</Output>
+
+<Scene action="sad" say="Pedangnya udah kukasih ke b...">
+Setelah `let b = a;`, pedang itu milik `b`. `a` tidak lagi memegang apa-apa, jadi Rust melarang memakainya. Ini mencegah dua variabel membebaskan memori yang sama.
+</Scene>
+
+## Clone: buat salinan
+
+```rust
+let a = String::from("perisai");
+let b = a.clone();
+println!("{a} dan {b}");
+```
+
+<Output>
+perisai dan perisai
+</Output>
+
+<Compare>
+<Side title="String, Vec (heap)" tone="coral">
+
+`let b = a;` **memindahkan**. Pakai `.clone()` kalau butuh dua.
+
+</Side>
+<Side title="i32, f64, bool, char" tone="teal">
+
+Tipe kecil bersifat **Copy**: `let b = a;` otomatis menyalin, a tetap bisa dipakai.
+
+</Side>
+</Compare>
+
+## Fungsi juga ikut aturan
+
+```rust
+fn show(text: String) {
+    println!("{text}");
+}   // text di-drop di sini
+
+let item = String::from("peta");
+show(item);
+// show(item);  // error: item sudah dipindahkan ke show
+```
+
+Untuk meminjamkan tanpa memindahkan, ada **borrowing** di materi berikutnya.
+
+## Ringkasan
+
+<Recap>
+
+- Setiap nilai punya satu pemilik; saat pemilik keluar dari scope, nilainya di-drop.
+- `let b = a;` memindahkan String/Vec; a tidak bisa dipakai lagi.
+- `.clone()` membuat salinan penuh.
+- Tipe kecil seperti `i32` disalin otomatis (Copy).
+
+</Recap>
+
+## Latihan
+
+<Exercise id="rust-ownership-01" />
+<Exercise id="rust-ownership-02" />

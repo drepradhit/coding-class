@@ -1,0 +1,115 @@
+---
+title: Vec and HashMap
+description: Store lists with Vec, key-value pairs with HashMap, and process both with iterators.
+track: rust
+module: Collections and Errors
+order: 1
+duration: 8
+level: menengah
+exercises: [rust-koleksi-01, rust-koleksi-02]
+tags: [Vec, HashMap, iter, map, filter, collect, closure]
+updatedAt: 2026-12-06
+---
+
+## Vec
+
+```rust
+let mut scores = vec![70, 85];
+scores.push(92);
+println!("{:?} length {}", scores, scores.len());
+
+for s in &scores {
+    print!("{s} ");
+}
+println!();
+
+if let Some(first) = scores.get(0) {
+    println!("first {first}");
+}
+```
+
+<Output>
+[70, 85, 92] length 3
+70 85 92 
+first 70
+</Output>
+
+<Compare>
+<Side title="scores[10]" tone="coral" good={false}>
+
+An out-of-range index makes the program **panic** and stop.
+
+</Side>
+<Side title="scores.get(10)" tone="teal" good>
+
+Returns an `Option`: `None` when it's missing.
+
+</Side>
+</Compare>
+
+## Iterators and closures
+
+```rust
+let prices = vec![12000, 3000, 45000, 8000];
+
+let cheap: Vec<i32> = prices.iter()
+    .filter(|p| **p < 10000)
+    .cloned()
+    .collect();
+
+let total: i32 = prices.iter().map(|p| p * 2).sum();
+
+println!("{:?} {}", cheap, total);
+```
+
+<Output>
+[3000, 8000] 136000
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="iter()">Walk the items</FlowStep>
+<FlowStep icon="search" title="filter">Keep some</FlowStep>
+<FlowStep icon="fix" title="map">Transform</FlowStep>
+<FlowStep icon="bag" title="collect / sum">Gather</FlowStep>
+</Flow>
+
+`|p| p * 2` is a **closure**: a small nameless function, like a lambda in other languages.
+
+## HashMap
+
+```rust
+use std::collections::HashMap;
+
+let mut stock: HashMap<&str, i32> = HashMap::new();
+stock.insert("coffee", 10);
+*stock.entry("coffee").or_insert(0) += 5;
+*stock.entry("tea").or_insert(0) += 3;
+
+println!("{:?}", stock.get("coffee"));
+println!("{}", stock.get("milk").unwrap_or(&0));
+```
+
+<Output>
+Some(15)
+0
+</Output>
+
+<Callout type="tip">
+`entry(k).or_insert(0)` means "take this key, or create it with 0 if it's missing". Great for counting.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `vec![...]`, `push`, `len`, and the safe `get`.
+- `iter()` + `filter` / `map` + `collect` / `sum`.
+- `|x| ...` is a closure.
+- `HashMap`: `insert`, `get` (an Option), and `entry(k).or_insert(v)`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="rust-koleksi-01" />
+<Exercise id="rust-koleksi-02" />

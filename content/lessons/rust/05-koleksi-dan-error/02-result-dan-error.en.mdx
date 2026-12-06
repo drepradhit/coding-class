@@ -1,0 +1,108 @@
+---
+title: Result and Error Handling
+description: Return success or failure with Result, pass errors up with the question mark, and know when unwrap is fine.
+track: rust
+module: Collections and Errors
+order: 2
+duration: 8
+level: lanjut
+exercises: [rust-result-01, rust-result-02]
+tags: [Result, Ok, Err, "?", unwrap, expect, panic]
+updatedAt: 2026-12-06
+---
+
+## Result: success or failure
+
+<Compare>
+<Side title="Ok(value)" tone="teal">
+
+It worked, here's the result.
+
+</Side>
+<Side title="Err(error)" tone="coral">
+
+It failed, here's why.
+
+</Side>
+</Compare>
+
+```rust
+fn withdraw(balance: u32, amount: u32) -> Result<u32, String> {
+    if amount > balance {
+        Err(format!("short by {}", amount - balance))
+    } else {
+        Ok(balance - amount)
+    }
+}
+
+match withdraw(50000, 80000) {
+    Ok(left) => println!("Left {left}"),
+    Err(e) => println!("Failed: {e}"),
+}
+```
+
+<Output>
+Failed: short by 30000
+</Output>
+
+## The question mark: pass the error on
+
+```rust
+use std::num::ParseIntError;
+
+fn total_price(qty: &str, price: &str) -> Result<i32, ParseIntError> {
+    let q: i32 = qty.parse()?;
+    let p: i32 = price.parse()?;
+    Ok(q * p)
+}
+
+println!("{:?}", total_price("3", "5000"));
+println!("{:?}", total_price("three", "5000"));
+```
+
+<Output>
+Ok(15000)
+Err(ParseIntError \{ kind: InvalidDigit \})
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="qty.parse()?">Worked? Take the value</FlowStep>
+<FlowStep icon="walk" title="Failed?">Leave the function right away with the Err</FlowStep>
+</Flow>
+
+## unwrap and expect
+
+<Compare>
+<Side title=".unwrap() / .expect()" tone="coral">
+
+Take what's inside `Ok`/`Some`, or **panic** and stop the program. Fine for small examples and tests.
+
+</Side>
+<Side title="match, if let, ?" tone="teal" good>
+
+Handle failure properly. Use these in real programs.
+
+</Side>
+</Compare>
+
+```rust
+let port: u16 = "8080".parse().expect("port must be a number");
+```
+
+`expect` is like `unwrap`, but your message is shown when it panics, which makes it easier to track down.
+
+## Summary
+
+<Recap>
+
+- `Result<T, E>` = `Ok(T)` or `Err(E)`.
+- `?` takes the `Ok` value, or returns the `Err` from the function right away.
+- `unwrap`/`expect` panic on failure; use them sparingly.
+- Rust makes you think about failure as you write the code.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="rust-result-01" />
+<Exercise id="rust-result-02" />

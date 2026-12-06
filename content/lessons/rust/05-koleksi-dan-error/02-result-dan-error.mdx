@@ -1,0 +1,108 @@
+---
+title: Result dan Penanganan Error
+description: Kembalikan keberhasilan atau kegagalan dengan Result, teruskan error dengan tanda tanya, dan tahu kapan unwrap boleh dipakai.
+track: rust
+module: Koleksi dan Error
+order: 2
+duration: 8
+level: lanjut
+exercises: [rust-result-01, rust-result-02]
+tags: [Result, Ok, Err, "?", unwrap, expect, panic]
+updatedAt: 2026-12-06
+---
+
+## Result: berhasil atau gagal
+
+<Compare>
+<Side title="Ok(nilai)" tone="teal">
+
+Berhasil, ini hasilnya.
+
+</Side>
+<Side title="Err(error)" tone="coral">
+
+Gagal, ini alasannya.
+
+</Side>
+</Compare>
+
+```rust
+fn withdraw(balance: u32, amount: u32) -> Result<u32, String> {
+    if amount > balance {
+        Err(format!("saldo kurang {}", amount - balance))
+    } else {
+        Ok(balance - amount)
+    }
+}
+
+match withdraw(50000, 80000) {
+    Ok(left) => println!("Sisa {left}"),
+    Err(e) => println!("Gagal: {e}"),
+}
+```
+
+<Output>
+Gagal: saldo kurang 30000
+</Output>
+
+## Tanda tanya: teruskan error
+
+```rust
+use std::num::ParseIntError;
+
+fn total_price(qty: &str, price: &str) -> Result<i32, ParseIntError> {
+    let q: i32 = qty.parse()?;
+    let p: i32 = price.parse()?;
+    Ok(q * p)
+}
+
+println!("{:?}", total_price("3", "5000"));
+println!("{:?}", total_price("tiga", "5000"));
+```
+
+<Output>
+Ok(15000)
+Err(ParseIntError \{ kind: InvalidDigit \})
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="qty.parse()?">Berhasil? Ambil isinya</FlowStep>
+<FlowStep icon="walk" title="Gagal?">Langsung keluar dari fungsi membawa Err</FlowStep>
+</Flow>
+
+## unwrap dan expect
+
+<Compare>
+<Side title=".unwrap() / .expect()" tone="coral">
+
+Ambil isi `Ok`/`Some`, atau **panik** dan hentikan program. Cocok untuk contoh kecil dan tes.
+
+</Side>
+<Side title="match, if let, ?" tone="teal" good>
+
+Tangani kegagalan dengan benar. Pakai ini di program sungguhan.
+
+</Side>
+</Compare>
+
+```rust
+let port: u16 = "8080".parse().expect("port harus angka");
+```
+
+`expect` sama dengan `unwrap`, tapi pesanmu ikut tampil saat panik, jadi lebih mudah dilacak.
+
+## Ringkasan
+
+<Recap>
+
+- `Result<T, E>` = `Ok(T)` atau `Err(E)`.
+- `?` mengambil isi `Ok`, atau langsung mengembalikan `Err` dari fungsi.
+- `unwrap`/`expect` panik saat gagal; pakai seperlunya.
+- Rust memaksa kamu memikirkan kegagalan sejak menulis kode.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="rust-result-01" />
+<Exercise id="rust-result-02" />

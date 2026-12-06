@@ -1,0 +1,112 @@
+---
+title: Enums, Option, and match
+description: Make types with several possibilities using enums, handle maybe-empty values with Option, and check them all with match.
+track: rust
+module: Structs and Enums
+order: 2
+duration: 8
+level: menengah
+exercises: [rust-enum-01, rust-enum-02]
+tags: [enum, match, Option, Some, None, if let]
+updatedAt: 2026-12-06
+---
+
+## Enums can carry data
+
+```rust
+enum Action {
+    Move { x: i32, y: i32 },
+    Say(String),
+    Quit,
+}
+
+fn run(a: Action) {
+    match a {
+        Action::Move { x, y } => println!("Walk to {x},{y}"),
+        Action::Say(text) => println!("Say: {text}"),
+        Action::Quit => println!("Quit"),
+    }
+}
+
+run(Action::Move { x: 2, y: 5 });
+run(Action::Say(String::from("hello")));
+```
+
+<Output>
+Walk to 2,5
+Say: hello
+</Output>
+
+<Callout type="important">
+`match` must handle **every** possibility. Add a new variant to the enum and forget to handle it, and the compiler tells you right away.
+</Callout>
+
+## Option: Rust has no null
+
+<Compare>
+<Side title="Some(value)" tone="teal">
+
+There's something inside.
+
+</Side>
+<Side title="None" tone="sky">
+
+There's nothing inside. You're **forced** to handle this case.
+
+</Side>
+</Compare>
+
+```rust
+fn find_item(bag: &[&str], name: &str) -> Option<usize> {
+    bag.iter().position(|item| *item == name)
+}
+
+let bag = ["bread", "key"];
+
+match find_item(&bag, "key") {
+    Some(i) => println!("Key in slot {i}"),
+    None => println!("Not found"),
+}
+
+if let Some(i) = find_item(&bag, "map") {
+    println!("Map in slot {i}");
+} else {
+    println!("No map yet");
+}
+```
+
+<Output>
+Key in slot 1
+No map yet
+</Output>
+
+<Scene action="happy" say="No more surprise nulls!">
+In many languages, forgetting a null check crashes the program. In Rust, `Option` puts the "empty" case in the type, so you can't forget it.
+</Scene>
+
+## match works on numbers too
+
+```rust
+let n = 7;
+let label = match n {
+    0 => "zero",
+    1..=5 => "a few",
+    _ => "lots",
+};
+```
+
+## Summary
+
+<Recap>
+
+- `enum` lists possibilities; each variant can carry data.
+- `match` must handle every case; `_` covers the rest.
+- `Option<T>` = `Some(T)` or `None`, Rust's replacement for null.
+- `if let Some(x) = ...` handles just one case.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="rust-enum-01" />
+<Exercise id="rust-enum-02" />

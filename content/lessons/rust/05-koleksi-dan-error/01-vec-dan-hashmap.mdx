@@ -1,0 +1,115 @@
+---
+title: Vec dan HashMap
+description: Simpan daftar dengan Vec, pasangan kunci-nilai dengan HashMap, dan olah keduanya dengan iterator.
+track: rust
+module: Koleksi dan Error
+order: 1
+duration: 8
+level: menengah
+exercises: [rust-koleksi-01, rust-koleksi-02]
+tags: [Vec, HashMap, iter, map, filter, collect, closure]
+updatedAt: 2026-12-06
+---
+
+## Vec
+
+```rust
+let mut scores = vec![70, 85];
+scores.push(92);
+println!("{:?} panjang {}", scores, scores.len());
+
+for s in &scores {
+    print!("{s} ");
+}
+println!();
+
+if let Some(first) = scores.get(0) {
+    println!("pertama {first}");
+}
+```
+
+<Output>
+[70, 85, 92] panjang 3
+70 85 92 
+pertama 70
+</Output>
+
+<Compare>
+<Side title="scores[10]" tone="coral" good={false}>
+
+Indeks di luar batas membuat program **panik** dan berhenti.
+
+</Side>
+<Side title="scores.get(10)" tone="teal" good>
+
+Mengembalikan `Option`: `None` kalau tidak ada.
+
+</Side>
+</Compare>
+
+## Iterator dan closure
+
+```rust
+let prices = vec![12000, 3000, 45000, 8000];
+
+let cheap: Vec<i32> = prices.iter()
+    .filter(|p| **p < 10000)
+    .cloned()
+    .collect();
+
+let total: i32 = prices.iter().map(|p| p * 2).sum();
+
+println!("{:?} {}", cheap, total);
+```
+
+<Output>
+[3000, 8000] 136000
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="iter()">Telusuri isi</FlowStep>
+<FlowStep icon="search" title="filter">Saring</FlowStep>
+<FlowStep icon="fix" title="map">Ubah</FlowStep>
+<FlowStep icon="bag" title="collect / sum">Kumpulkan</FlowStep>
+</Flow>
+
+`|p| p * 2` adalah **closure**: fungsi kecil tanpa nama, mirip lambda di bahasa lain.
+
+## HashMap
+
+```rust
+use std::collections::HashMap;
+
+let mut stock: HashMap<&str, i32> = HashMap::new();
+stock.insert("kopi", 10);
+*stock.entry("kopi").or_insert(0) += 5;
+*stock.entry("teh").or_insert(0) += 3;
+
+println!("{:?}", stock.get("kopi"));
+println!("{}", stock.get("susu").unwrap_or(&0));
+```
+
+<Output>
+Some(15)
+0
+</Output>
+
+<Callout type="tip">
+`entry(k).or_insert(0)` artinya "ambil kunci ini, atau buat dengan nilai 0 kalau belum ada". Cocok untuk menghitung.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `vec![...]`, `push`, `len`, dan `get` yang aman.
+- `iter()` + `filter` / `map` + `collect` / `sum`.
+- `|x| ...` adalah closure.
+- `HashMap`: `insert`, `get` (Option), dan `entry(k).or_insert(v)`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="rust-koleksi-01" />
+<Exercise id="rust-koleksi-02" />

@@ -1,0 +1,112 @@
+---
+title: Enum, Option, dan match
+description: Buat tipe dengan beberapa kemungkinan memakai enum, tangani nilai yang mungkin kosong dengan Option, dan periksa semuanya dengan match.
+track: rust
+module: Struct dan Enum
+order: 2
+duration: 8
+level: menengah
+exercises: [rust-enum-01, rust-enum-02]
+tags: [enum, match, Option, Some, None, if let]
+updatedAt: 2026-12-06
+---
+
+## Enum bisa membawa data
+
+```rust
+enum Action {
+    Move { x: i32, y: i32 },
+    Say(String),
+    Quit,
+}
+
+fn run(a: Action) {
+    match a {
+        Action::Move { x, y } => println!("Jalan ke {x},{y}"),
+        Action::Say(text) => println!("Bilang: {text}"),
+        Action::Quit => println!("Keluar"),
+    }
+}
+
+run(Action::Move { x: 2, y: 5 });
+run(Action::Say(String::from("halo")));
+```
+
+<Output>
+Jalan ke 2,5
+Bilang: halo
+</Output>
+
+<Callout type="important">
+`match` harus menangani **semua** kemungkinan. Kalau kamu menambah varian baru ke enum dan lupa menanganinya, compiler langsung memberitahumu.
+</Callout>
+
+## Option: Rust tidak punya null
+
+<Compare>
+<Side title="Some(nilai)" tone="teal">
+
+Ada isinya.
+
+</Side>
+<Side title="None" tone="sky">
+
+Tidak ada isinya. Kamu **dipaksa** menangani kasus ini.
+
+</Side>
+</Compare>
+
+```rust
+fn find_item(bag: &[&str], name: &str) -> Option<usize> {
+    bag.iter().position(|item| *item == name)
+}
+
+let bag = ["roti", "kunci"];
+
+match find_item(&bag, "kunci") {
+    Some(i) => println!("Kunci di slot {i}"),
+    None => println!("Tidak ketemu"),
+}
+
+if let Some(i) = find_item(&bag, "peta") {
+    println!("Peta di slot {i}");
+} else {
+    println!("Belum punya peta");
+}
+```
+
+<Output>
+Kunci di slot 1
+Belum punya peta
+</Output>
+
+<Scene action="happy" say="Nggak ada lagi null kejutan!">
+Di banyak bahasa, lupa mengecek null membuat program crash. Di Rust, `Option` membuat kasus "kosong" terlihat di tipe, jadi tidak bisa terlupa.
+</Scene>
+
+## match juga untuk angka
+
+```rust
+let n = 7;
+let label = match n {
+    0 => "nol",
+    1..=5 => "sedikit",
+    _ => "banyak",
+};
+```
+
+## Ringkasan
+
+<Recap>
+
+- `enum` mendaftar kemungkinan; tiap varian bisa membawa data.
+- `match` wajib menangani semua kasus; `_` untuk sisanya.
+- `Option<T>` = `Some(T)` atau `None`, pengganti null.
+- `if let Some(x) = ...` untuk menangani satu kasus saja.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="rust-enum-01" />
+<Exercise id="rust-enum-02" />

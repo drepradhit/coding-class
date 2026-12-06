@@ -1,0 +1,103 @@
+---
+title: Borrowing dan Referensi
+description: Pinjamkan nilai dengan & tanpa memindahkan kepemilikan, ubah lewat &mut, dan pahami aturan peminjaman.
+track: rust
+module: Ownership
+order: 2
+duration: 8
+level: menengah
+exercises: [rust-borrow-01, rust-borrow-02]
+tags: [borrowing, reference, "&", "&mut", "&str", slice]
+updatedAt: 2026-12-06
+---
+
+## Pinjam, jangan ambil
+
+```rust
+fn count_letters(text: &String) -> usize {
+    text.len()
+}
+
+let name = String::from("Rani");
+let n = count_letters(&name);
+println!("{name} punya {n} huruf");
+```
+
+<Output>
+Rani punya 4 huruf
+</Output>
+
+`&name` meminjamkan nama ke fungsi. Kepemilikan tetap di `name`, jadi masih bisa dipakai setelahnya.
+
+## Pinjaman yang bisa mengubah
+
+```rust
+fn add_star(text: &mut String) {
+    text.push_str(" ★");
+}
+
+let mut title = String::from("Juara");
+add_star(&mut title);
+println!("{title}");
+```
+
+<Output>
+Juara ★
+</Output>
+
+## Aturan peminjaman
+
+<Compare>
+<Side title="Banyak &" tone="teal" good>
+
+Boleh banyak peminjam **baca** sekaligus.
+
+</Side>
+<Side title="Satu &mut" tone="sun" good>
+
+Atau tepat **satu** peminjam yang boleh **mengubah**, dan saat itu tidak ada peminjam lain.
+
+</Side>
+</Compare>
+
+<Chat>
+<Say who="kamu">Kenapa ribet begitu?</Say>
+<Say who="bit">Bayangkan satu orang menulis di buku sementara orang lain sedang membacanya. Aturan ini mencegah **data race** sejak compile, bahkan di program yang berjalan paralel.</Say>
+</Chat>
+
+## &str: potongan teks
+
+```rust
+fn first_word(s: &str) -> &str {
+    s.split(' ').next().unwrap_or("")
+}
+
+let line = String::from("halo dunia");
+println!("{}", first_word(&line));
+println!("{}", first_word("selamat pagi"));
+```
+
+<Output>
+halo
+selamat
+</Output>
+
+<Callout type="tip">
+Untuk parameter teks yang hanya dibaca, pakai `&str`. Fungsi itu bisa menerima `&String` maupun teks literal.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `&x` meminjam untuk dibaca, `&mut x` meminjam untuk diubah.
+- Peminjaman tidak memindahkan kepemilikan.
+- Boleh banyak `&` atau satu `&mut`, tidak keduanya sekaligus.
+- `&str` adalah potongan teks; cocok untuk parameter.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="rust-borrow-01" />
+<Exercise id="rust-borrow-02" />

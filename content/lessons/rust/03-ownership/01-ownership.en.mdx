@@ -1,0 +1,94 @@
+---
+title: Ownership
+description: Learn the ownership rules, how Rust manages memory without a garbage collector, and the difference between move and clone.
+track: rust
+module: Ownership
+order: 1
+duration: 8
+level: menengah
+exercises: [rust-ownership-01, rust-ownership-02]
+tags: [ownership, move, clone, String, drop, Copy]
+updatedAt: 2026-12-06
+---
+
+## Three rules
+
+<Flow>
+<FlowStep icon="user" title="One owner">Every value has exactly one owner</FlowStep>
+<FlowStep icon="walk" title="Can move">Ownership can be handed over (move)</FlowStep>
+<FlowStep icon="check" title="Owner leaves">The value is thrown away automatically (drop)</FlowStep>
+</Flow>
+
+With these three rules Rust knows exactly when to free memory, with no garbage collector and no manual `free`.
+
+## Move: changing hands
+
+```rust
+let a = String::from("sword");
+let b = a;              // ownership moves to b
+println!("{b}");
+// println!("{a}");     // error: value borrowed here after move
+```
+
+<Output>
+sword
+</Output>
+
+<Scene action="sad" say="I already gave the sword to b...">
+After `let b = a;`, the sword belongs to `b`. `a` no longer holds anything, so Rust forbids using it. This stops two variables from freeing the same memory.
+</Scene>
+
+## Clone: make a copy
+
+```rust
+let a = String::from("shield");
+let b = a.clone();
+println!("{a} and {b}");
+```
+
+<Output>
+shield and shield
+</Output>
+
+<Compare>
+<Side title="String, Vec (heap)" tone="coral">
+
+`let b = a;` **moves**. Use `.clone()` when you need two.
+
+</Side>
+<Side title="i32, f64, bool, char" tone="teal">
+
+Small types are **Copy**: `let b = a;` copies automatically and a is still usable.
+
+</Side>
+</Compare>
+
+## Functions follow the rules too
+
+```rust
+fn show(text: String) {
+    println!("{text}");
+}   // text is dropped here
+
+let item = String::from("map");
+show(item);
+// show(item);  // error: item was moved into show
+```
+
+To lend a value without moving it, there's **borrowing** in the next lesson.
+
+## Summary
+
+<Recap>
+
+- Every value has one owner; when the owner goes out of scope, the value is dropped.
+- `let b = a;` moves a String/Vec; a can't be used afterwards.
+- `.clone()` makes a full copy.
+- Small types like `i32` are copied automatically (Copy).
+
+</Recap>
+
+## Exercises
+
+<Exercise id="rust-ownership-01" />
+<Exercise id="rust-ownership-02" />
