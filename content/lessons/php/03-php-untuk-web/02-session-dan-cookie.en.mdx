@@ -1,0 +1,115 @@
+---
+title: Sessions and Cookies
+description: Remember visitors across pages with sessions and cookies, build a simple login, and store passwords safely.
+track: php
+module: PHP for the Web
+order: 2
+duration: 10
+level: pemula
+exercises: [php-session-01, php-session-02]
+tags: [session, cookie, login, password_hash, password_verify, logout]
+updatedAt: 2026-12-06
+---
+
+## The web is forgetful
+
+<Chat>
+<Say who="kamu">Why doesn't the next page know who I am after I log in?</Say>
+<Say who="bit">Every HTTP request stands alone, like a cashier who forgets your face each visit. Sessions and cookies hand you a "member card".</Say>
+</Chat>
+
+<Compare>
+<Side title="Session" tone="teal" good>
+
+Data lives **on the server**. The browser holds only a random ID. Good for login state and carts.
+
+</Side>
+<Side title="Cookie" tone="sky">
+
+Data lives **in the browser** and the user can change it. Good for light preferences like a theme.
+
+</Side>
+</Compare>
+
+## A simple login
+
+```php
+<?php
+// login.php
+session_start();
+
+$users = [
+    'rani' => password_hash('secret123', PASSWORD_DEFAULT),   // usually loaded from a database
+];
+
+$username = $_POST['username'] ?? '';
+$password = $_POST['password'] ?? '';
+
+if (isset($users[$username]) && password_verify($password, $users[$username])) {
+    session_regenerate_id(true);
+    $_SESSION['user'] = $username;
+    header('Location: dashboard.php');
+    exit;
+}
+$error = 'Wrong username or password';
+```
+
+```php
+<?php
+// dashboard.php
+session_start();
+if (!isset($_SESSION['user'])) {
+    header('Location: login.php');
+    exit;
+}
+?>
+<h1>Hi, <?= htmlspecialchars($_SESSION['user']) ?>!</h1>
+<a href="logout.php">Log out</a>
+```
+
+```php
+<?php
+// logout.php
+session_start();
+$_SESSION = [];
+session_destroy();
+header('Location: login.php');
+```
+
+<Callout type="important">
+Never store passwords as plain text or with `md5`. Use `password_hash()` on sign-up and `password_verify()` on login. Both are safe by default.
+</Callout>
+
+## Cookies for preferences
+
+```php
+// keep the theme for 30 days
+setcookie('theme', 'dark', time() + 60 * 60 * 24 * 30, '/');
+
+// read it on the next request
+$theme = $_COOKIE['theme'] ?? 'light';
+```
+
+<Flow>
+<FlowStep icon="cpu" title="setcookie">The server asks the browser to store it</FlowStep>
+<FlowStep icon="desktop" title="Browser">Sends the cookie with every request</FlowStep>
+<FlowStep icon="check" title="$_COOKIE">Available on the next request</FlowStep>
+</Flow>
+
+`session_start()` and `setcookie()` send headers, so both must run **before** any HTML or `echo`.
+
+## Summary
+
+<Recap>
+
+- `session_start()` then `$_SESSION['key']` for data kept safely on the server.
+- Cookies (`setcookie`, `$_COOKIE`) live in the browser and users can change them.
+- Passwords: `password_hash` to store, `password_verify` to check.
+- Log out: empty `$_SESSION` and call `session_destroy()`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="php-session-01" />
+<Exercise id="php-session-02" />

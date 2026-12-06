@@ -1,0 +1,119 @@
+---
+title: Array
+description: Array berindeks dan asosiatif, array bersarang, menambah dan menghapus isi, serta fungsi array yang paling sering dipakai.
+track: php
+module: Fungsi dan Array
+order: 2
+duration: 10
+level: pemula
+exercises: [php-array-01, php-array-02]
+tags: [array, asosiatif, array_map, array_filter, explode, implode, sort]
+updatedAt: 2026-12-06
+---
+
+## Satu tipe, dua gaya
+
+<Compare>
+<Side title="Berindeks" tone="sky">
+
+```php
+$fruits = ["apel", "mangga", "jeruk"];
+echo $fruits[1];   // mangga
+```
+
+Kunci otomatis 0, 1, 2, ...
+
+</Side>
+<Side title="Asosiatif" tone="teal">
+
+```php
+$user = ["name" => "Rani", "city" => "Medan"];
+echo $user["city"];   // Medan
+```
+
+Kunci kamu tentukan sendiri.
+
+</Side>
+</Compare>
+
+Di PHP keduanya tipe yang sama: `array`. Bedanya hanya kuncinya angka atau teks.
+
+## Menambah, mengubah, menghapus
+
+```php
+$cart = ["kopi", "teh"];
+$cart[] = "roti";              // tambah di akhir
+array_unshift($cart, "air");   // tambah di awal
+$cart[1] = "kopi susu";        // ubah
+unset($cart[2]);               // hapus teh
+
+echo count($cart), "\n";
+echo in_array("roti", $cart) ? "ada roti" : "tidak ada";
+```
+
+<Output>
+3
+ada roti
+</Output>
+
+## Array di dalam array
+
+```php
+$products = [
+    ["name" => "Kopi", "price" => 18000, "stock" => 5],
+    ["name" => "Teh",  "price" => 12000, "stock" => 0],
+    ["name" => "Roti", "price" => 15000, "stock" => 8],
+];
+
+foreach ($products as $p) {
+    $label = $p["stock"] > 0 ? "tersedia" : "habis";
+    echo "{$p['name']}: $label\n";
+}
+```
+
+<Output>
+Kopi: tersedia
+Teh: habis
+Roti: tersedia
+</Output>
+
+Kurung kurawal di `"{$p['name']}"` membantu PHP membaca kunci array di dalam string.
+
+## Fungsi array andalan
+
+```php
+$names     = array_column($products, "name");                   // ["Kopi", "Teh", "Roti"]
+$available = array_filter($products, fn ($p) => $p["stock"] > 0);
+$prices    = array_map(fn ($p) => $p["price"], $products);
+$sum       = array_sum($prices);                                // 45000
+
+sort($prices);                  // urutkan nilainya
+echo implode(", ", $prices);    // 12000, 15000, 18000
+```
+
+<Callout type="warning">
+Urutan argumennya berbeda: `array_map(fungsi, array)` tetapi `array_filter(array, fungsi)`. Banyak yang tertukar, jadi cek dokumentasi kalau ragu.
+</Callout>
+
+## Teks ↔ array
+
+```php
+$tags = explode(",", "php,web,backend");   // ["php", "web", "backend"]
+echo implode(" #", $tags);                  // php #web #backend
+```
+
+## Ringkasan
+
+<Recap>
+
+- Array berindeks memakai kunci angka, asosiatif memakai kunci teks.
+- `$arr[] = x` menambah, `unset` menghapus, `count` menghitung.
+- `array_map`, `array_filter`, `array_column`, `array_sum`, `sort` mengolah isi array.
+- `explode` memecah teks, `implode` menyatukannya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="php-array-01" />
+<Exercise id="php-array-02" />

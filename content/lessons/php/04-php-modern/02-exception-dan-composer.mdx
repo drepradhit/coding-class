@@ -1,0 +1,134 @@
+---
+title: Exception, Namespace, dan Composer
+description: Lempar dan tangkap exception, rapikan kode dengan namespace, dan pasang library dengan Composer dan autoload.
+track: php
+module: PHP Modern
+order: 2
+duration: 10
+level: pemula
+exercises: [php-error-01, php-error-02]
+tags: [exception, try catch, namespace, composer, autoload, psr-4]
+updatedAt: 2026-12-06
+---
+
+## Kalau ada yang salah
+
+```php
+<?php
+function divide(int $a, int $b): float
+{
+    if ($b === 0) {
+        throw new InvalidArgumentException("Tidak bisa membagi dengan nol");
+    }
+    return $a / $b;
+}
+
+try {
+    echo divide(10, 4), "\n";
+    echo divide(5, 0), "\n";
+    echo "baris ini dilewati";
+} catch (InvalidArgumentException $e) {
+    echo "Gagal: " . $e->getMessage() . "\n";
+} finally {
+    echo "Selesai menghitung";
+}
+```
+
+<Output>
+2.5
+Gagal: Tidak bisa membagi dengan nol
+Selesai menghitung
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="try">Coba jalankan</FlowStep>
+<FlowStep icon="bug" title="throw">Ada masalah, lompat keluar</FlowStep>
+<FlowStep icon="fix" title="catch">Tangani sesuai jenisnya</FlowStep>
+<FlowStep icon="check" title="finally">Selalu dijalankan</FlowStep>
+</Flow>
+
+## Exception buatan sendiri
+
+```php
+class OutOfStockException extends Exception {}
+
+function buy(array $product): void
+{
+    if ($product['stock'] < 1) {
+        throw new OutOfStockException("{$product['name']} habis");
+    }
+}
+```
+
+Dengan class sendiri, `catch (OutOfStockException $e)` hanya menangkap masalah stok dan membiarkan error lain lewat.
+
+## Namespace: alamat untuk class
+
+Dua library bisa sama-sama punya class `User`. Namespace membedakannya, mirip folder.
+
+```php
+<?php
+// src/Models/User.php
+namespace App\Models;
+
+class User
+{
+    public function __construct(public string $name) {}
+}
+```
+
+```php
+<?php
+// index.php
+use App\Models\User;
+
+$user = new User("Rani");
+```
+
+## Composer: pengelola paket PHP
+
+```bash
+composer init                      # buat composer.json
+composer require nesbot/carbon     # pasang library tanggal
+```
+
+```json
+{
+  "require": {
+    "nesbot/carbon": "^3.8"
+  },
+  "autoload": {
+    "psr-4": { "App\\": "src/" }
+  }
+}
+```
+
+```php
+<?php
+require __DIR__ . '/vendor/autoload.php';
+
+use Carbon\Carbon;
+use App\Models\User;
+
+echo Carbon::now()->addDays(3)->format('d M Y');
+```
+
+<Callout type="info">
+Aturan PSR-4 di atas berarti class `App\Models\User` dicari di `src/Models/User.php`. Setelah mengubah bagian `autoload`, jalankan `composer dump-autoload`. Folder `vendor` tidak perlu di-commit; cukup `composer.json` dan `composer.lock`.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `throw new ...Exception("pesan")` melempar error; `try / catch / finally` menanganinya.
+- Turunkan dari `Exception` untuk membuat jenis error sendiri.
+- `namespace` dan `use` mengatur nama class seperti folder.
+- `composer require` memasang library; `require 'vendor/autoload.php'` memuat semuanya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="php-error-01" />
+<Exercise id="php-error-02" />

@@ -1,0 +1,115 @@
+---
+title: Session dan Cookie
+description: Ingat pengunjung di antara halaman dengan session dan cookie, buat login sederhana, dan simpan password dengan aman.
+track: php
+module: PHP untuk Web
+order: 2
+duration: 10
+level: pemula
+exercises: [php-session-01, php-session-02]
+tags: [session, cookie, login, password_hash, password_verify, logout]
+updatedAt: 2026-12-06
+---
+
+## Web itu pelupa
+
+<Chat>
+<Say who="kamu">Kenapa setelah login, halaman berikutnya tidak tahu aku siapa?</Say>
+<Say who="bit">Setiap permintaan HTTP berdiri sendiri, seperti kasir yang lupa wajahmu setiap kali kamu datang. Session dan cookie adalah cara memberi "kartu member".</Say>
+</Chat>
+
+<Compare>
+<Side title="Session" tone="teal" good>
+
+Data disimpan **di server**. Browser hanya memegang ID acak. Cocok untuk status login dan keranjang.
+
+</Side>
+<Side title="Cookie" tone="sky">
+
+Data disimpan **di browser** dan bisa diubah pengguna. Cocok untuk preferensi ringan seperti tema.
+
+</Side>
+</Compare>
+
+## Login sederhana
+
+```php
+<?php
+// login.php
+session_start();
+
+$users = [
+    'rani' => password_hash('rahasia123', PASSWORD_DEFAULT),   // biasanya diambil dari database
+];
+
+$username = $_POST['username'] ?? '';
+$password = $_POST['password'] ?? '';
+
+if (isset($users[$username]) && password_verify($password, $users[$username])) {
+    session_regenerate_id(true);
+    $_SESSION['user'] = $username;
+    header('Location: dashboard.php');
+    exit;
+}
+$error = 'Username atau password salah';
+```
+
+```php
+<?php
+// dashboard.php
+session_start();
+if (!isset($_SESSION['user'])) {
+    header('Location: login.php');
+    exit;
+}
+?>
+<h1>Halo, <?= htmlspecialchars($_SESSION['user']) ?>!</h1>
+<a href="logout.php">Keluar</a>
+```
+
+```php
+<?php
+// logout.php
+session_start();
+$_SESSION = [];
+session_destroy();
+header('Location: login.php');
+```
+
+<Callout type="important">
+Jangan pernah menyimpan password apa adanya atau dengan `md5`. Pakai `password_hash()` saat mendaftar dan `password_verify()` saat login. Keduanya sudah aman secara bawaan.
+</Callout>
+
+## Cookie untuk preferensi
+
+```php
+// simpan tema selama 30 hari
+setcookie('theme', 'dark', time() + 60 * 60 * 24 * 30, '/');
+
+// baca di permintaan berikutnya
+$theme = $_COOKIE['theme'] ?? 'light';
+```
+
+<Flow>
+<FlowStep icon="cpu" title="setcookie">Server meminta browser menyimpan</FlowStep>
+<FlowStep icon="desktop" title="Browser">Mengirim cookie di setiap permintaan</FlowStep>
+<FlowStep icon="check" title="$_COOKIE">Tersedia di permintaan berikutnya</FlowStep>
+</Flow>
+
+`session_start()` dan `setcookie()` mengirim header, jadi keduanya harus dipanggil **sebelum** ada HTML atau `echo` apa pun.
+
+## Ringkasan
+
+<Recap>
+
+- `session_start()` lalu `$_SESSION['kunci']` untuk data yang aman di server.
+- Cookie (`setcookie`, `$_COOKIE`) disimpan di browser dan bisa diubah pengguna.
+- Password: `password_hash` saat simpan, `password_verify` saat cek.
+- Logout: kosongkan `$_SESSION` dan `session_destroy()`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="php-session-01" />
+<Exercise id="php-session-02" />

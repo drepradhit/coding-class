@@ -1,0 +1,112 @@
+---
+title: Handling Forms
+description: Read data from $_GET and $_POST, validate input, show error messages, and prevent XSS with htmlspecialchars.
+track: php
+module: PHP for the Web
+order: 1
+duration: 10
+level: pemula
+exercises: [php-form-01, php-form-02]
+tags: [form, $_GET, $_POST, validation, htmlspecialchars, xss]
+updatedAt: 2026-12-06
+---
+
+## From a form to PHP
+
+<Compare>
+<Side title="GET" tone="sky">
+
+Data rides in the URL: `search.php?q=coffee`. Good for searches and filters. Read it with `$_GET['q']`.
+
+</Side>
+<Side title="POST" tone="coral">
+
+Data travels in the request body, hidden from the URL. Good for login and sign-up. Read it with `$_POST['email']`.
+
+</Side>
+</Compare>
+
+## A complete sign-up form
+
+```php
+<?php
+$errors = [];
+$name = '';
+$email = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name  = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+
+    if ($name === '') {
+        $errors['name'] = 'Name is required';
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Invalid email format';
+    }
+
+    if (!$errors) {
+        // save to the database here, then move on
+        header('Location: thank-you.php');
+        exit;
+    }
+}
+?>
+<form method="POST">
+  <label>Name <input name="name" value="<?= htmlspecialchars($name) ?>"></label>
+  <?php if (isset($errors['name'])): ?>
+    <p class="error"><?= $errors['name'] ?></p>
+  <?php endif; ?>
+
+  <label>Email <input name="email" value="<?= htmlspecialchars($email) ?>"></label>
+  <?php if (isset($errors['email'])): ?>
+    <p class="error"><?= $errors['email'] ?></p>
+  <?php endif; ?>
+
+  <button>Sign up</button>
+</form>
+```
+
+<Flow>
+<FlowStep icon="search" title="Check the method">Only process on POST</FlowStep>
+<FlowStep icon="list" title="Read + tidy">`?? ''` then `trim`</FlowStep>
+<FlowStep icon="bug" title="Validate">Collect errors per field</FlowStep>
+<FlowStep icon="walk" title="Redirect">If all good, move on</FlowStep>
+</Flow>
+
+## Never trust input
+
+<Callout type="warning">
+Anything from `$_GET`, `$_POST`, and cookies can be filled with anything by anyone. Always validate before using it, and always `htmlspecialchars()` before printing it into HTML.
+</Callout>
+
+```php
+$comment = '<script>alert("hack")</script>';
+echo htmlspecialchars($comment);
+```
+
+```text
+&lt;script&gt;alert(&quot;hack&quot;)&lt;/script&gt;
+```
+
+The browser shows that text as is, so the script never runs. This attack is called **XSS**.
+
+## Why redirect after POST?
+
+If someone refreshes a page that came from a POST, the browser resubmits the form (a double order!). With `header('Location: ...')` then `exit`, the user lands on a normal GET page that's safe to refresh.
+
+## Summary
+
+<Recap>
+
+- `$_GET` for data in the URL, `$_POST` for hidden form data.
+- Use `?? ''` and `trim()` when reading input.
+- Validate with `filter_var` and your own rules; collect errors per field.
+- `htmlspecialchars()` before printing; redirect + `exit` after a successful POST.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="php-form-01" />
+<Exercise id="php-form-02" />

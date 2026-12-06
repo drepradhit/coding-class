@@ -1,0 +1,127 @@
+---
+title: Database dengan PDO
+description: Hubungkan PHP ke MySQL atau SQLite dengan PDO, jalankan query aman dengan prepared statement, dan tangani error.
+track: php
+module: PHP untuk Web
+order: 3
+duration: 11
+level: pemula
+exercises: [php-pdo-01, php-pdo-02, php-pdo-03]
+tags: [pdo, mysql, sqlite, prepared statement, sql injection, crud]
+updatedAt: 2026-12-06
+---
+
+## Satu pintu ke banyak database
+
+PDO adalah cara bawaan PHP untuk berbicara dengan database. Kodenya hampir sama untuk MySQL, PostgreSQL, maupun SQLite.
+
+```php
+<?php
+// db.php
+$pdo = new PDO(
+    'mysql:host=localhost;dbname=toko;charset=utf8mb4',
+    'root',
+    '',
+    [PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+);
+// untuk SQLite cukup: new PDO('sqlite:' . __DIR__ . '/toko.db');
+```
+
+Simpan koneksi di satu file, lalu pakai `require 'db.php';` di halaman lain.
+
+## Membaca data
+
+```php
+require 'db.php';
+
+$stmt = $pdo->prepare('SELECT name, price FROM products WHERE price <= ? ORDER BY price');
+$stmt->execute([20000]);
+
+foreach ($stmt->fetchAll() as $p) {
+    echo "{$p['name']}: Rp{$p['price']}\n";
+}
+```
+
+<Output>
+Teh: Rp12000
+Roti: Rp15000
+Kopi: Rp18000
+</Output>
+
+- `fetch()`: satu baris berikutnya (atau `false` kalau habis)
+- `fetchAll()`: semua baris dalam array
+- `fetchColumn()`: satu nilai, misalnya hasil `COUNT(*)`
+
+## SQL injection: musuh nomor satu
+
+<Compare>
+<Side title="Berbahaya" tone="coral" good={false}>
+
+```php
+$id = $_GET['id'];
+$pdo->query("SELECT * FROM users WHERE id = $id");
+```
+
+Kalau `id` diisi `1 OR 1=1`, semua user bocor.
+
+</Side>
+<Side title="Aman" tone="teal" good>
+
+```php
+$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');
+$stmt->execute([$_GET['id']]);
+```
+
+Data dikirim terpisah dari SQL, jadi tidak pernah dibaca sebagai perintah.
+
+</Side>
+</Compare>
+
+## Menulis data
+
+```php
+// tambah
+$stmt = $pdo->prepare('INSERT INTO products (name, price) VALUES (:name, :price)');
+$stmt->execute(['name' => 'Es Coklat', 'price' => 20000]);
+echo "ID baru: " . $pdo->lastInsertId();
+
+// ubah
+$pdo->prepare('UPDATE products SET price = ? WHERE id = ?')->execute([19000, 3]);
+
+// hapus
+$pdo->prepare('DELETE FROM products WHERE id = ?')->execute([7]);
+```
+
+Placeholder bisa berupa `?` (urutan) atau `:nama` (bernama). Pilih satu gaya per query.
+
+## Menangani error
+
+```php
+try {
+    $pdo = new PDO('mysql:host=localhost;dbname=toko', 'root', 'salah');
+} catch (PDOException $e) {
+    error_log($e->getMessage());          // catat detailnya untuk developer
+    exit('Database sedang bermasalah.');   // pesan ramah untuk pengunjung
+}
+```
+
+<Callout type="warning">
+Jangan tampilkan `$e->getMessage()` ke pengunjung. Pesannya bisa berisi nama database, user, atau struktur tabel.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `new PDO(dsn, user, password)` membuka koneksi.
+- Selalu `prepare` + `execute` dengan placeholder untuk data dari luar.
+- `fetch`, `fetchAll`, `fetchColumn` mengambil hasil; `lastInsertId` memberi ID baru.
+- Tangkap `PDOException`, catat detailnya, tampilkan pesan umum.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="php-pdo-01" />
+<Exercise id="php-pdo-02" />
+<Exercise id="php-pdo-03" />
