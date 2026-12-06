@@ -1,0 +1,212 @@
+---
+title: Menggabung Sel Tabel
+description: Membuat satu sel melebar ke beberapa kolom atau memanjang ke beberapa baris dengan colspan dan rowspan, plus gaya tabel dasar.
+track: html
+module: List dan Tabel
+order: 3
+duration: 14
+level: menengah
+exercises: [html-span-01, html-span-02, html-span-03]
+tags: [colspan, rowspan, tabel, jadwal]
+updatedAt: 2026-12-07
+---
+
+## Sel yang melebar
+
+<Chat>
+<Say who="kamu">Di jadwalku, jam istirahat berlaku untuk semua hari. Masa aku tulis "Istirahat" lima kali?</Say>
+<Say who="bit">Tidak perlu. Gabungkan saja lima sel itu jadi satu sel lebar. Seperti di Excel saat kamu menekan "Merge cells".</Say>
+</Chat>
+
+Ada dua atribut untuk menggabung sel, dan keduanya ditulis di `<td>` atau `<th>`:
+
+<Compare>
+<Side title="colspan = melebar ke samping" tone="teal">
+
+`colspan="3"` artinya sel ini **selebar 3 kolom**.
+
+```text
+┌─────────────────┐
+│   satu sel      │
+├─────┬─────┬─────┤
+│  a  │  b  │  c  │
+└─────┴─────┴─────┘
+```
+
+</Side>
+<Side title="rowspan = memanjang ke bawah" tone="sky">
+
+`rowspan="2"` artinya sel ini **setinggi 2 baris**.
+
+```text
+┌─────┬─────┐
+│     │  a  │
+│ sel ├─────┤
+│     │  b  │
+└─────┴─────┘
+```
+
+</Side>
+</Compare>
+
+## `colspan`: melebar ke samping
+
+<TryIt>
+```html
+<table border="1">
+  <tr>
+    <th>Jam</th>
+    <th>Senin</th>
+    <th>Selasa</th>
+    <th>Rabu</th>
+  </tr>
+  <tr>
+    <td>07.00</td>
+    <td>Matematika</td>
+    <td>IPA</td>
+    <td>Bahasa Inggris</td>
+  </tr>
+  <tr>
+    <td>09.00</td>
+    <td colspan="3">Istirahat</td>
+  </tr>
+  <tr>
+    <td>09.30</td>
+    <td>Seni Budaya</td>
+    <td>IPS</td>
+    <td>Olahraga</td>
+  </tr>
+</table>
+```
+</TryIt>
+
+Perhatikan baris "Istirahat": hanya ada **dua** `<td>`, karena sel kedua memakan jatah tiga kolom. Totalnya tetap empat kolom.
+
+## `rowspan`: memanjang ke bawah
+
+<TryIt>
+```html
+<table border="1">
+  <tr>
+    <th>Kelas</th>
+    <th>Nama</th>
+    <th>Nilai</th>
+  </tr>
+  <tr>
+    <td rowspan="2">7A</td>
+    <td>Rani</td>
+    <td>90</td>
+  </tr>
+  <tr>
+    <td>Budi</td>
+    <td>85</td>
+  </tr>
+  <tr>
+    <td>7B</td>
+    <td>Sari</td>
+    <td>88</td>
+  </tr>
+</table>
+```
+</TryIt>
+
+Di baris "Budi", tidak ada sel kelas. Kenapa? Karena sel "7A" dari baris sebelumnya sudah turun mengisi tempat itu.
+
+## Cara tidak bingung: hitung jatah kolom
+
+Ini teknik yang dipakai developer saat tabelnya rumit:
+
+<Steps>
+
+1. Tentukan jumlah kolom tabelmu. Misalnya 4.
+2. Untuk setiap baris, jumlahkan sel-selnya. Sel biasa bernilai 1, sel `colspan="3"` bernilai 3.
+3. Jangan lupa: sel `rowspan` dari baris **di atasnya** juga memakan jatah 1 di baris ini.
+4. Total setiap baris harus sama dengan jumlah kolom. Kalau lebih, tabelnya menjorok keluar. Kalau kurang, ada lubang.
+
+</Steps>
+
+<Scene action="think" say="Baris Budi: 1 (jatah 7A dari atas) + Budi + 85 = 3. Pas!">
+
+Coba hitung tabel nilai di atas. Semua baris berjumlah 3, sama dengan jumlah kolom. Kalau di baris Budi kamu tidak sengaja menambah `<td>7A</td>`, barisnya jadi 4 dan satu sel akan menjorok keluar.
+
+</Scene>
+
+## Contoh lengkap: jadwal piket
+
+Di contoh ini `colspan` dan `rowspan` dipakai bersamaan:
+
+<TryIt>
+```html
+<table border="1">
+  <caption>Jadwal Piket Kelas 7A</caption>
+  <thead>
+    <tr>
+      <th rowspan="2">Hari</th>
+      <th colspan="2">Petugas</th>
+    </tr>
+    <tr>
+      <th>Pagi</th>
+      <th>Siang</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Senin</th>
+      <td>Rani</td>
+      <td>Budi</td>
+    </tr>
+    <tr>
+      <th scope="row">Selasa</th>
+      <td colspan="2">Seluruh kelas (kerja bakti)</td>
+    </tr>
+  </tbody>
+</table>
+```
+</TryIt>
+
+## Sedikit gaya agar tabel enak dibaca
+
+Kamu akan belajar CSS sungguhan di course berikutnya. Tapi ini sedikit bocoran: lima baris CSS sudah cukup membuat tabel jauh lebih rapi dibanding `border="1"`.
+
+<TryIt>
+```html
+<style>
+  table { border-collapse: collapse; }
+  th, td { border: 2px solid #333; padding: 8px 12px; }
+  thead { background: #ffd23f; }
+  tbody tr:nth-child(even) { background: #f1f1f1; }
+</style>
+
+<table>
+  <thead>
+    <tr><th>Menu</th><th>Harga</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Bakso</td><td>Rp15.000</td></tr>
+    <tr><td>Mie ayam</td><td>Rp13.000</td></tr>
+    <tr><td>Es jeruk</td><td>Rp6.000</td></tr>
+  </tbody>
+</table>
+```
+</TryIt>
+
+- `border-collapse: collapse` menyatukan garis ganda menjadi satu garis.
+- `padding` memberi ruang di dalam sel.
+- `nth-child(even)` mewarnai baris genap, supaya mata mudah mengikuti baris yang panjang.
+
+## Ringkasan
+
+<Recap>
+
+- `colspan="n"` membuat sel selebar n kolom, `rowspan="n"` membuat sel setinggi n baris.
+- Sel yang dipakai oleh `colspan` atau `rowspan` tidak ditulis lagi.
+- Hitung jatah: total sel setiap baris, termasuk sel `rowspan` dari atas, harus sama dengan jumlah kolom.
+- CSS `border-collapse`, `padding`, dan warna baris selang-seling membuat tabel mudah dibaca.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-span-01" />
+<Exercise id="html-span-02" />
+<Exercise id="html-span-03" />
