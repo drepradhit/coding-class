@@ -20,6 +20,7 @@ const ICON_COLOR: Record<string, string> = {
   book: "text-sky-700",
   certificate: "text-sun-700",
   gear: "text-muted",
+  hero: "text-teal-700",
 };
 
 export function NavLinks({ exerciseIds }: { exerciseIds: string[] }) {
