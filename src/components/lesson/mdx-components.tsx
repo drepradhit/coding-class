@@ -4,6 +4,11 @@ import { CodeBlock } from "@/components/code/CodeBlock";
 import { TryIt } from "@/components/code/TryIt";
 import { Exercise } from "@/components/exercise/Exercise";
 import { Callout } from "./Callout";
+import { Chat, Say } from "./Chat";
+import { Compare, Side } from "./Compare";
+import { Flow, FlowStep } from "./Flow";
+import { Recap } from "./Recap";
+import { Scene } from "./Scene";
 import { CodeTabs } from "./CodeTabs";
 import { KeyTerm } from "./KeyTerm";
 import { Output } from "./Output";
@@ -18,7 +23,7 @@ export const mdxComponents = {
       <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
     ),
   table: (props: ComponentProps<"table">) => (
-    <div className="my-6 overflow-x-auto rounded-card bg-surface-muted p-1">
+    <div className="pixel my-6 overflow-x-auto bg-surface-muted p-1">
       <table {...props} />
     </div>
   ),
@@ -29,4 +34,12 @@ export const mdxComponents = {
   KeyTerm,
   Output,
   Steps,
+  Chat,
+  Say,
+  Flow,
+  FlowStep,
+  Compare,
+  Side,
+  Scene,
+  Recap,
 };

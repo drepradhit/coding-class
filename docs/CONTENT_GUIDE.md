@@ -88,6 +88,22 @@ Aturan:
 | `<Exercise id="..." />` | Menyisipkan latihan dari `content/exercises` |
 | `<Visualizer type="..." data={[...]} />` | Visualisasi DSA (Fase 2) |
 | `<Steps>` | Langkah bernomor (setup, instalasi) |
+| `<Chat>` + `<Say who="bit|kamu|komputer">` | Percakapan pendek yang menjelaskan ide. Bit = mentor, kamu = karakter pembaca, komputer = pesan error/output. 2–4 baris |
+| `<Flow>` + `<FlowStep icon="..." title="...">` | Proses atau urutan sebagai kartu berpanah. 3–4 langkah. Ikon: lihat `FLOW_ICONS` di `src/components/lesson/Flow.tsx` |
+| `<Compare>` + `<Side title tone good>` | Dua hal berdampingan (VS). `good` = daftar ✓, `good={false}` = daftar ✗ |
+| `<Scene action="..." say="...">` | Momen bergambar: karakter memperagakan sesuatu. Isi (caption) wajib menjelaskan maknanya |
+| `<Recap>` | Bungkus daftar di bagian Ringkasan, tampil sebagai kartu quest log |
+
+### Aturan visual (v4)
+
+Materi harus terasa seperti main game, bukan membaca buku.
+
+- **Setiap bagian `##` punya minimal satu visual** (Chat, Flow, Compare, Scene, TryIt, atau Steps).
+- **Paling banyak 2 paragraf pendek berturut-turut** sebelum ada visual atau kode.
+- Satu paragraf maksimal 2–3 kalimat. Target total teks bacaan ±300 kata per materi.
+- Penjelasan konsep baru dimulai dari Chat atau Scene (analogi), baru istilah teknisnya.
+- Gambar hanya dekorasi. Semua informasi tetap ada sebagai teks (isi Chat, judul FlowStep, caption Scene).
+- Contoh acuan: `content/lessons/mulai-ngoding/01-kenalan-dunia-coding/01-apa-itu-programming.mdx`.
 
 Contoh `<TryIt>` dengan beberapa file:
 ```mdx

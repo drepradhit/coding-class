@@ -11,10 +11,10 @@ const TYPES = {
 export function Callout({ type = "info", children }: { type?: keyof typeof TYPES; children: ReactNode }) {
   const t = TYPES[type] ?? TYPES.info;
   return (
-    <aside className={`my-6 flex gap-3 rounded-card p-5 ${t.bg}`}>
+    <aside className={`pixel my-6 flex gap-3 p-5 ${t.bg}`}>
       <t.Icon weight="fill" size={22} color={t.color} aria-hidden="true" className="mt-0.5 shrink-0" />
       <div className="min-w-0 text-body [&>p]:m-0 [&>p+p]:mt-2">
-        <p className="mb-1! text-small font-bold">{t.label}</p>
+        <p className="mb-1! font-pixel text-body-lg">{t.label}</p>
         {children}
       </div>
     </aside>
