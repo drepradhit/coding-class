@@ -21,4 +21,10 @@ export default defineExercise({
   solution:
     "function jumlah(arr) {\n  return arr.reduce((total, n) => total + n, 0);\n}",
   hint: "Mulai dari total 0, lalu tambahkan setiap angka. Bisa pakai for...of atau reduce.",
+  en: {
+    title: "Shopping total",
+    prompt: "Complete the function jumlah(arr) so it returns the total of every number in the array. Example: jumlah([5000, 12000]) gives 17000.",
+    hint: "Start from a total of 0, then add each number. You can use for...of or reduce.",
+    tests: ["jumlah([5000, 12000]) = 17000", "jumlah([1, 2, 3]) = 6", "empty array = 0"],
+  },
 });

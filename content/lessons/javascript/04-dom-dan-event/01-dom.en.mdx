@@ -1,0 +1,117 @@
+---
+title: Changing the Page with the DOM
+description: Find elements with querySelector, change text, classes, and style, then create new elements from JavaScript.
+track: javascript
+module: DOM and Events
+order: 1
+duration: 10
+level: menengah
+exercises: [javascript-dom-01, javascript-dom-02]
+tags: [dom, querySelector, textContent, classList, createElement]
+updatedAt: 2026-12-06
+---
+
+## A page is a tree of objects
+
+<Chat>
+<Say who="kamu">How does JavaScript change the text on a page?</Say>
+<Say who="bit">The browser turns your HTML into a tree of objects called the **DOM**. JavaScript finds a branch, then changes it.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="search" title="Find">`document.querySelector(".title")`</FlowStep>
+<FlowStep icon="fix" title="Change">`.textContent`, `.classList`, `.style`</FlowStep>
+<FlowStep icon="desktop" title="See">The page updates at once</FlowStep>
+</Flow>
+
+## Finding and changing
+
+<TryIt>
+```html
+<h1 class="title">Hello!</h1>
+<p id="info">Old text</p>
+
+<script>
+  const title = document.querySelector(".title");
+  title.textContent = "Hello, Rani!";
+
+  const info = document.querySelector("#info");
+  info.textContent = "JavaScript replaced this text";
+  info.style.color = "teal";
+</script>
+```
+</TryIt>
+
+`querySelector` uses the same selectors as CSS: `.class`, `#id`, or a tag name. To get **every** match, use `querySelectorAll`.
+
+## Classes beat inline style
+
+<TryIt>
+```html
+<style>
+  .active { background: gold; font-weight: bold; }
+</style>
+<button>Save</button>
+
+<script>
+  const btn = document.querySelector("button");
+  btn.classList.add("active");    // add
+  // btn.classList.remove("active");
+  // btn.classList.toggle("active"); // on/off in turn
+  console.log(btn.classList.contains("active"));
+</script>
+```
+</TryIt>
+
+<Callout type="tip">
+Keep the look in CSS and let JavaScript only add or remove classes. The code stays easier to maintain.
+</Callout>
+
+## Creating new elements
+
+<TryIt>
+```html
+<ul id="menu"></ul>
+
+<script>
+  const items = ["Coffee", "Tea", "Bread"];
+  const menu = document.querySelector("#menu");
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    menu.append(li);
+  }
+</script>
+```
+</TryIt>
+
+## textContent or innerHTML?
+
+<Compare>
+<Side title="textContent" tone="teal" good>
+
+Always plain text. Safe for showing what users typed.
+
+</Side>
+<Side title="innerHTML" tone="coral" good={false}>
+
+Read as HTML. If it holds user input, harmful tags can run.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- The DOM is your HTML as objects JavaScript can change.
+- `querySelector` / `querySelectorAll` find elements.
+- `textContent` for text, `classList` for classes, `style` for small tweaks.
+- `createElement` + `append` make new elements.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-dom-01" />
+<Exercise id="javascript-dom-02" />
