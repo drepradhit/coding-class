@@ -1,0 +1,165 @@
+---
+title: Inside the Head
+description: Everything that lives in the head, charset, viewport, title, CSS links and scripts, and the right order for them.
+track: html
+module: Head and SEO
+order: 1
+duration: 14
+level: pemula
+exercises: [html-head-01, html-head-02, html-head-03]
+tags: [head, meta, charset, viewport, title, link, script, defer]
+updatedAt: 2026-12-07
+---
+
+## The page's engine room
+
+<Chat>
+<Say who="kamu">Nothing in `<head>` is visible. Does it even matter?</Say>
+<Say who="bit">Hugely! If `<body>` is the cabin passengers see, `<head>` is the **engine room**. Invisible, but it decides whether your page displays correctly, fits on phones and can be found on Google.</Say>
+</Chat>
+
+Here's a complete `<head>` for an ordinary page. Don't panic; we'll take it apart piece by piece:
+
+```html
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crispy Fried Bananas | Rani's Kitchen</title>
+  <meta name="description" content="A crispy fried banana recipe ready in 20 minutes.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+```
+
+<DomTree html={`<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Crispy Fried Bananas | Rani's Kitchen</title><meta name="description" content="A crispy fried banana recipe..."><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>`} />
+
+## 1. `<meta charset="UTF-8">`
+
+Computers store letters as numbers. A *charset* is the **dictionary** used to turn those numbers back into letters. UTF-8 is a dictionary holding almost every script in the world, including Javanese, Arabic and emoji.
+
+<Compare>
+<Side title="No charset" tone="coral" good={false}>
+
+```text
+CafÃ© ðŸ˜€ â€" $5.00
+```
+
+The browser guesses the wrong dictionary and the letters get scrambled.
+
+</Side>
+<Side title="With UTF-8" tone="teal" good>
+
+```text
+Café 😀 — $5.00
+```
+
+Every character shows correctly.
+
+</Side>
+</Compare>
+
+Put this line **first** in `<head>`, because the browser needs the dictionary before reading any text, including `<title>`.
+
+## 2. `<meta name="viewport">`
+
+Phones used to pretend their screens were 980 pixels wide so old websites would fit. Everything looked tiny and users had to pinch to zoom.
+
+<Scene action="think" say="Without a viewport, I pretend to be a shrunken laptop screen.">
+
+The line `width=device-width, initial-scale=1` tells the phone: "Use your real screen width, and don't zoom in or out." Without it, the responsive designs you build with CSS won't work on phones.
+
+</Scene>
+
+<Callout type="warning">
+Don't add `user-scalable=no` or `maximum-scale=1`. They stop users from zooming text, and many people with low vision really need that.
+</Callout>
+
+## 3. `<title>`
+
+The page title appears in three important places:
+
+<Flow>
+<FlowStep icon="desktop" title="Browser tabs">Helps people find your tab among dozens</FlowStep>
+<FlowStep icon="search" title="Google results">The big blue text people click</FlowStep>
+<FlowStep icon="bag" title="Bookmarks and history">The default name when a page is saved</FlowStep>
+</Flow>
+
+Tips for a good title:
+
+- Unique for every page. Don't title every page "Home".
+- Most important information first: `Crispy Fried Bananas | Rani's Kitchen`, not `Rani's Kitchen | Recipes | Snacks | Crispy Fried Bananas`.
+- About 50 to 60 characters, so Google doesn't cut it off.
+
+## 4. Linking CSS: `<link rel="stylesheet">`
+
+```html
+<link rel="stylesheet" href="style.css">
+```
+
+This attaches a separate CSS file to the page. One CSS file can serve every page of your site, so changing a color in one place changes it everywhere. You'll write this line a lot in the CSS course.
+
+## 5. Linking JavaScript: `<script>`
+
+```html
+<script src="app.js" defer></script>
+```
+
+Browsers read HTML top to bottom. When they hit an ordinary `<script>`, they **stop** reading HTML, download and run the script, then carry on. The page feels slow.
+
+<Compare>
+<Side title="Without defer" tone="coral">
+
+1. Reading HTML...
+2. Hits the script, **stops**.
+3. Downloads and runs the script.
+4. Only then keeps reading HTML.
+
+Visitors stare at a blank screen longer.
+
+</Side>
+<Side title="With defer" tone="teal">
+
+1. Reads HTML while downloading the script in the background.
+2. HTML is read and shown.
+3. The script runs.
+
+The page appears faster.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+For your own JavaScript files, write `<script src="..." defer>` inside `<head>`. It's the safest, fastest modern approach.
+</Callout>
+
+## The recommended order
+
+<Steps>
+
+1. `<meta charset>` always first.
+2. `<meta name="viewport">`.
+3. `<title>`.
+4. `<meta name="description">` and other meta (covered in the next lesson).
+5. `<link>` for icons and CSS.
+6. `<script defer>`.
+
+</Steps>
+
+## Summary
+
+<Recap>
+
+- `<head>` is the page's engine room: invisible, but it decides a lot.
+- `<meta charset="UTF-8">` goes first, so every character shows correctly.
+- `<meta name="viewport">` is required for pages to fit phone screens.
+- `<title>` is unique per page, with the most important information first.
+- `<link rel="stylesheet">` attaches CSS, and `<script src defer>` attaches JavaScript without slowing the page down.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-head-01" />
+<Exercise id="html-head-02" />
+<Exercise id="html-head-03" />

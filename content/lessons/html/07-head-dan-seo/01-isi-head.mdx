@@ -1,0 +1,165 @@
+---
+title: Isi Head
+description: Semua yang tinggal di dalam head, yaitu charset, viewport, title, link ke CSS, dan script, serta urutan yang benar.
+track: html
+module: Head dan SEO
+order: 1
+duration: 14
+level: pemula
+exercises: [html-head-01, html-head-02, html-head-03]
+tags: [head, meta, charset, viewport, title, link, script, defer]
+updatedAt: 2026-12-07
+---
+
+## Ruang mesin halaman
+
+<Chat>
+<Say who="kamu">`<head>` itu isinya tidak kelihatan. Penting nggak sih?</Say>
+<Say who="bit">Penting banget! Kalau `<body>` adalah kabin pesawat yang dilihat penumpang, `<head>` adalah **ruang mesinnya**. Tidak terlihat, tapi menentukan apakah halamanmu tampil benar, terbaca di HP, dan bisa ditemukan di Google.</Say>
+</Chat>
+
+Ini `<head>` yang lengkap untuk halaman biasa. Jangan panik, kita bedah satu per satu:
+
+```html
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pisang Goreng Kriuk | Dapur Rani</title>
+  <meta name="description" content="Resep pisang goreng renyah yang siap dalam 20 menit.">
+  <link rel="icon" href="ikon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+```
+
+<DomTree html={`<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pisang Goreng Kriuk | Dapur Rani</title><meta name="description" content="Resep pisang goreng renyah..."><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>`} />
+
+## 1. `<meta charset="UTF-8">`
+
+Komputer menyimpan huruf sebagai angka. *Charset* adalah **kamus** yang dipakai untuk menerjemahkan angka itu kembali menjadi huruf. UTF-8 adalah kamus yang memuat hampir semua huruf di dunia, termasuk aksara Jawa, huruf Arab, dan emoji.
+
+<Compare>
+<Side title="Tanpa charset" tone="coral" good={false}>
+
+```text
+CafÃ© ðŸ˜€ â€" Rp5.000
+```
+
+Browser salah menebak kamus, hurufnya jadi kacau.
+
+</Side>
+<Side title="Dengan UTF-8" tone="teal" good>
+
+```text
+Café 😀 — Rp5.000
+```
+
+Semua huruf tampil benar.
+
+</Side>
+</Compare>
+
+Taruh baris ini **paling atas** di `<head>`, karena browser perlu tahu kamusnya sebelum membaca teks apa pun, termasuk `<title>`.
+
+## 2. `<meta name="viewport">`
+
+Dulu, HP berpura-pura punya layar selebar 980 piksel supaya website lama tetap muat. Akibatnya semua jadi kecil dan pengguna harus mencubit layar untuk memperbesar.
+
+<Scene action="think" say="Tanpa viewport, aku pura-pura jadi layar laptop yang dikecilkan.">
+
+Baris `width=device-width, initial-scale=1` berkata ke HP: "Pakai lebar layarmu yang sebenarnya, dan jangan diperbesar atau diperkecil." Tanpa baris ini, desain responsif yang kamu buat dengan CSS tidak akan bekerja di HP.
+
+</Scene>
+
+<Callout type="warning">
+Jangan menambahkan `user-scalable=no` atau `maximum-scale=1`. Itu mencegah pengguna memperbesar tulisan, padahal banyak orang dengan penglihatan kurang sangat membutuhkannya.
+</Callout>
+
+## 3. `<title>`
+
+Judul halaman muncul di tiga tempat penting:
+
+<Flow>
+<FlowStep icon="desktop" title="Tab browser">Membantu menemukan tab di antara puluhan tab lain</FlowStep>
+<FlowStep icon="search" title="Hasil Google">Tulisan biru besar yang diklik orang</FlowStep>
+<FlowStep icon="bag" title="Bookmark dan riwayat">Nama default saat halaman disimpan</FlowStep>
+</Flow>
+
+Tips menulis title yang baik:
+
+- Unik untuk setiap halaman. Jangan semua halaman berjudul "Beranda".
+- Informasi terpenting di depan: `Pisang Goreng Kriuk | Dapur Rani`, bukan `Dapur Rani | Resep | Camilan | Pisang Goreng Kriuk`.
+- Sekitar 50 sampai 60 karakter, supaya tidak terpotong di Google.
+
+## 4. Menghubungkan CSS: `<link rel="stylesheet">`
+
+```html
+<link rel="stylesheet" href="style.css">
+```
+
+Ini cara memasang file CSS terpisah ke halaman. Satu file CSS bisa dipakai oleh semua halaman website-mu, jadi mengubah warna di satu tempat langsung berlaku di mana-mana. Kamu akan sering menulis baris ini di course CSS.
+
+## 5. Menghubungkan JavaScript: `<script>`
+
+```html
+<script src="app.js" defer></script>
+```
+
+Browser membaca HTML dari atas ke bawah. Kalau ia bertemu `<script>` biasa, ia **berhenti** membaca HTML, mengunduh dan menjalankan script, baru melanjutkan. Halaman jadi terasa lambat.
+
+<Compare>
+<Side title="Tanpa defer" tone="coral">
+
+1. Membaca HTML...
+2. Bertemu script, **berhenti**.
+3. Mengunduh dan menjalankan script.
+4. Baru lanjut membaca HTML.
+
+Pengunjung menatap layar kosong lebih lama.
+
+</Side>
+<Side title="Dengan defer" tone="teal">
+
+1. Membaca HTML sambil mengunduh script di latar belakang.
+2. HTML selesai dibaca dan ditampilkan.
+3. Script dijalankan.
+
+Halaman tampil lebih cepat.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Untuk file JavaScript milikmu sendiri, tulis `<script src="..." defer>` di dalam `<head>`. Ini cara modern yang paling aman dan cepat.
+</Callout>
+
+## Urutan yang disarankan
+
+<Steps>
+
+1. `<meta charset>` selalu pertama.
+2. `<meta name="viewport">`.
+3. `<title>`.
+4. `<meta name="description">` dan meta lain (dibahas di materi berikutnya).
+5. `<link>` untuk ikon dan CSS.
+6. `<script defer>`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- `<head>` adalah ruang mesin halaman: tidak tampil, tapi sangat menentukan.
+- `<meta charset="UTF-8">` paling atas, supaya semua huruf tampil benar.
+- `<meta name="viewport">` wajib supaya halaman pas di layar HP.
+- `<title>` unik untuk setiap halaman, informasi terpenting di depan.
+- `<link rel="stylesheet">` memasang file CSS, `<script src defer>` memasang JavaScript tanpa memperlambat tampilan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-head-01" />
+<Exercise id="html-head-02" />
+<Exercise id="html-head-03" />
