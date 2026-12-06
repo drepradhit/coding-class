@@ -1,0 +1,96 @@
+---
+title: Membuat Tabel
+description: Rancang tabel sendiri dengan CREATE TABLE, tipe data, dan constraint.
+track: sql
+module: Mengubah Data
+order: 2
+duration: 7
+level: menengah
+exercises: [sql-tabel-01, sql-tabel-02]
+tags: [create table, primary key, constraint, alter, drop]
+updatedAt: 2026-12-06
+---
+
+## Rancang wadahnya dulu
+
+<Scene action="carry" say="Tabel baru: daftar staf.">
+Sebelum menyimpan data, tabelnya harus dibuat: nama kolom, tipe datanya, dan aturan yang harus dipatuhi.
+</Scene>
+
+<TryIt>
+```sql
+CREATE TABLE staff (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE,
+  salary INTEGER CHECK (salary > 0),
+  active INTEGER DEFAULT 1
+);
+
+INSERT INTO staff (name, email, salary) VALUES ('Lina', 'lina@warung.id', 3500000);
+SELECT * FROM staff;
+```
+</TryIt>
+
+## Constraint = aturan main
+
+<Flow>
+<FlowStep icon="check" title="PRIMARY KEY">Penanda unik tiap baris</FlowStep>
+<FlowStep icon="fix" title="NOT NULL">Wajib diisi</FlowStep>
+<FlowStep icon="search" title="UNIQUE">Tidak boleh kembar</FlowStep>
+<FlowStep icon="idea" title="CHECK / DEFAULT">Syarat dan nilai bawaan</FlowStep>
+</Flow>
+
+<TryIt>
+```sql
+CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+INSERT INTO staff (name) VALUES (NULL);
+```
+</TryIt>
+
+<Chat>
+<Say who="komputer">`NOT NULL constraint failed: staff.name`</Say>
+<Say who="bit">Bagus! Database menolak data yang melanggar aturan, jadi datamu tetap rapi.</Say>
+</Chat>
+
+## Foreign key: penunjuk ke tabel lain
+
+Kolom `customer_id` di `orders` menunjuk ke `customers(id)`. Ini disebut **foreign key**, dan inilah yang dipakai `JOIN`.
+
+## Mengubah dan menghapus tabel
+
+<Compare>
+<Side title="ALTER TABLE" tone="sky" good>
+
+Tambah kolom ke tabel yang sudah ada.
+
+</Side>
+<Side title="DROP TABLE" tone="coral" good={false}>
+
+Hapus tabel beserta seluruh datanya. Tidak bisa dibatalkan.
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+ALTER TABLE customers ADD COLUMN phone TEXT;
+UPDATE customers SET phone = '0812-000' WHERE id = 1;
+SELECT name, phone FROM customers LIMIT 2;
+```
+</TryIt>
+
+## Ringkasan
+
+<Recap>
+
+- `CREATE TABLE` menentukan kolom, tipe data (`INTEGER`, `TEXT`, `REAL`), dan constraint.
+- Constraint: `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`, `DEFAULT`, `REFERENCES` (foreign key).
+- `ALTER TABLE` mengubah tabel; `DROP TABLE` menghapusnya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-tabel-01" />
+<Exercise id="sql-tabel-02" />

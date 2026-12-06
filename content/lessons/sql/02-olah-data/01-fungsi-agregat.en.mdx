@@ -1,0 +1,83 @@
+---
+title: COUNT, SUM, AVG, MIN, MAX
+description: Boil many rows down to one number, then name the result column with AS.
+track: sql
+module: Working with Data
+order: 1
+duration: 6
+level: pemula
+exercises: [sql-agregat-01, sql-agregat-02]
+tags: [count, sum, avg, min, max, alias]
+updatedAt: 2026-12-06
+---
+
+## Many rows, one answer
+
+<Scene action="think" say="How many orders are there?">
+Aggregate functions work on a group of rows and return **one** value: a count, a total, an average, the smallest or the biggest.
+</Scene>
+
+<Flow>
+<FlowStep icon="list" title="COUNT">How many rows</FlowStep>
+<FlowStep icon="money" title="SUM">Total</FlowStep>
+<FlowStep icon="cpu" title="AVG">Average</FlowStep>
+<FlowStep icon="search" title="MIN / MAX">Smallest / biggest</FlowStep>
+</Flow>
+
+<TryIt>
+```sql
+SELECT COUNT(*) FROM orders;
+SELECT SUM(stock), AVG(price), MIN(price), MAX(price) FROM products;
+```
+</TryIt>
+
+## Name it with AS
+
+<Compare>
+<Side title="No alias" tone="coral" good={false}>
+
+The column is called `AVG(price)`. Not easy to read.
+
+</Side>
+<Side title="With AS" tone="teal" good>
+
+`AVG(price) AS avg_price`
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+SELECT
+  COUNT(*) AS total_products,
+  ROUND(AVG(price)) AS avg_price
+FROM products
+WHERE category = 'Minuman';
+```
+</TryIt>
+
+<Chat>
+<Say who="kamu">Is `COUNT(city)` the same as `COUNT(*)`?</Say>
+<Say who="bit">Almost. `COUNT(*)` counts every row; `COUNT(city)` skips rows where city is `NULL`.</Say>
+</Chat>
+
+<TryIt>
+```sql
+SELECT COUNT(*) AS all_rows, COUNT(city) AS with_city FROM customers;
+```
+</TryIt>
+
+## Summary
+
+<Recap>
+
+- `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` summarize many rows.
+- `AS` names a result column (an alias).
+- `COUNT(*)` counts every row; `COUNT(column)` skips NULLs.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="sql-agregat-01" />
+<Exercise id="sql-agregat-02" />

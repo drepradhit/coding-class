@@ -1,0 +1,96 @@
+---
+title: Creating Tables
+description: Design your own tables with CREATE TABLE, data types and constraints.
+track: sql
+module: Changing Data
+order: 2
+duration: 7
+level: menengah
+exercises: [sql-tabel-01, sql-tabel-02]
+tags: [create table, primary key, constraints, alter, drop]
+updatedAt: 2026-12-06
+---
+
+## Design the container first
+
+<Scene action="carry" say="New table: the staff list.">
+Before storing data, the table must exist: column names, their data types, and the rules they must follow.
+</Scene>
+
+<TryIt>
+```sql
+CREATE TABLE staff (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE,
+  salary INTEGER CHECK (salary > 0),
+  active INTEGER DEFAULT 1
+);
+
+INSERT INTO staff (name, email, salary) VALUES ('Lina', 'lina@warung.id', 3500000);
+SELECT * FROM staff;
+```
+</TryIt>
+
+## Constraints are the house rules
+
+<Flow>
+<FlowStep icon="check" title="PRIMARY KEY">Unique tag for each row</FlowStep>
+<FlowStep icon="fix" title="NOT NULL">Must be filled</FlowStep>
+<FlowStep icon="search" title="UNIQUE">No duplicates</FlowStep>
+<FlowStep icon="idea" title="CHECK / DEFAULT">Conditions and defaults</FlowStep>
+</Flow>
+
+<TryIt>
+```sql
+CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+INSERT INTO staff (name) VALUES (NULL);
+```
+</TryIt>
+
+<Chat>
+<Say who="komputer">`NOT NULL constraint failed: staff.name`</Say>
+<Say who="bit">Good! The database refuses data that breaks the rules, so your data stays clean.</Say>
+</Chat>
+
+## Foreign keys: pointers to other tables
+
+The `customer_id` column in `orders` points to `customers(id)`. That's a **foreign key**, and it's what `JOIN` uses.
+
+## Changing and removing tables
+
+<Compare>
+<Side title="ALTER TABLE" tone="sky" good>
+
+Add a column to an existing table.
+
+</Side>
+<Side title="DROP TABLE" tone="coral" good={false}>
+
+Delete the table and all its data. No undo.
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+ALTER TABLE customers ADD COLUMN phone TEXT;
+UPDATE customers SET phone = '0812-000' WHERE id = 1;
+SELECT name, phone FROM customers LIMIT 2;
+```
+</TryIt>
+
+## Summary
+
+<Recap>
+
+- `CREATE TABLE` sets columns, data types (`INTEGER`, `TEXT`, `REAL`) and constraints.
+- Constraints: `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`, `DEFAULT`, `REFERENCES` (foreign key).
+- `ALTER TABLE` changes a table; `DROP TABLE` deletes it.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="sql-tabel-01" />
+<Exercise id="sql-tabel-02" />

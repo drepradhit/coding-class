@@ -1,0 +1,89 @@
+---
+title: JOIN
+description: Gabungkan data dari beberapa tabel lewat kolom yang saling terhubung.
+track: sql
+module: Mengolah Data
+order: 3
+duration: 8
+level: menengah
+exercises: [sql-join-01, sql-join-02]
+tags: [join, inner join, left join, relasi]
+updatedAt: 2026-12-06
+---
+
+## Tabel yang saling menunjuk
+
+<Chat>
+<Say who="kamu">Di tabel orders cuma ada `customer_id` dan `product_id`. Namanya mana?</Say>
+<Say who="bit">Namanya ada di tabel lain. Angka id itu "penunjuk". `JOIN` menyambungkan penunjuk ke barisnya.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="shop" title="orders">customer_id = 1</FlowStep>
+<FlowStep icon="puzzle" title="ON">cocokkan dengan customers.id</FlowStep>
+<FlowStep icon="user" title="customers">id 1 = Budi</FlowStep>
+</Flow>
+
+## INNER JOIN
+
+<TryIt>
+```sql
+SELECT orders.id, customers.name, orders.quantity
+FROM orders
+JOIN customers ON orders.customer_id = customers.id;
+```
+</TryIt>
+
+Nama tabel bisa disingkat dengan alias supaya lebih pendek:
+
+<TryIt>
+```sql
+SELECT c.name, p.name AS product, o.quantity, p.price * o.quantity AS total
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN products p ON o.product_id = p.id
+ORDER BY total DESC;
+```
+</TryIt>
+
+## LEFT JOIN: jangan ada yang ketinggalan
+
+<Compare>
+<Side title="INNER JOIN" tone="sky" good>
+
+Hanya baris yang punya pasangan di kedua tabel.
+
+</Side>
+<Side title="LEFT JOIN" tone="sun" good>
+
+Semua baris tabel kiri. Yang tidak punya pasangan diisi `NULL`.
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+SELECT c.name, COUNT(o.id) AS orders_count
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id
+ORDER BY orders_count;
+```
+</TryIt>
+
+Maya punya satu pesanan, sedangkan Tono belum pernah memesan. Dengan `LEFT JOIN`, Tono tetap muncul dengan 0.
+
+## Ringkasan
+
+<Recap>
+
+- `JOIN tabel ON a.kolom = b.kolom` menyambungkan baris yang saling cocok.
+- Alias (`orders o`) membuat query lebih pendek.
+- `INNER JOIN` hanya yang punya pasangan; `LEFT JOIN` menyimpan semua baris tabel kiri.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-join-01" />
+<Exercise id="sql-join-02" />

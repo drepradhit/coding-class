@@ -1,0 +1,91 @@
+---
+title: CASE dan Subquery
+description: Beri label dengan CASE dan pakai hasil satu query di dalam query lain.
+track: sql
+module: Mengubah Data
+order: 3
+duration: 8
+level: menengah
+exercises: [sql-lanjut-01, sql-lanjut-02]
+tags: [case, subquery, in, exists]
+updatedAt: 2026-12-06
+---
+
+## CASE: if-else di SQL
+
+<Chat>
+<Say who="kamu">Aku mau kolom "murah" atau "mahal" berdasarkan harga.</Say>
+<Say who="bit">Pakai `CASE`. Mirip `if`: cek kondisi dari atas, pakai yang pertama cocok.</Say>
+</Chat>
+
+<TryIt>
+```sql
+SELECT name, price,
+  CASE
+    WHEN price < 10000 THEN 'murah'
+    WHEN price < 25000 THEN 'sedang'
+    ELSE 'mahal'
+  END AS label
+FROM products
+ORDER BY price;
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="search" title="WHEN … THEN">Kondisi dan hasilnya</FlowStep>
+<FlowStep icon="check" title="ELSE">Kalau tidak ada yang cocok</FlowStep>
+<FlowStep icon="list" title="END AS">Tutup dan beri nama</FlowStep>
+</Flow>
+
+## Subquery: query di dalam query
+
+<Scene action="think" say="Harga rata-rata dulu, baru bandingkan.">
+Kadang syarat butuh angka yang harus dihitung dulu. Taruh query itu di dalam kurung, dan hasilnya dipakai oleh query luar.
+</Scene>
+
+<TryIt>
+```sql
+SELECT name, price
+FROM products
+WHERE price > (SELECT AVG(price) FROM products);
+```
+</TryIt>
+
+Subquery juga bisa menghasilkan daftar, dipasangkan dengan `IN`:
+
+<TryIt>
+```sql
+SELECT name FROM customers
+WHERE id IN (
+  SELECT customer_id FROM orders WHERE product_id = 1
+);
+```
+</TryIt>
+
+<Compare>
+<Side title="Subquery" tone="sky" good>
+
+Mudah dibaca kalau pertanyaannya bertahap: "siapa yang beli produk 1?"
+
+</Side>
+<Side title="JOIN" tone="sun" good>
+
+Lebih cocok kalau kamu butuh kolom dari kedua tabel sekaligus.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `CASE WHEN … THEN … ELSE … END` membuat nilai berdasarkan kondisi.
+- Subquery adalah query dalam kurung yang hasilnya dipakai query luar.
+- Subquery satu nilai dipakai dengan `>`/`=`; subquery daftar dipakai dengan `IN`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-lanjut-01" />
+<Exercise id="sql-lanjut-02" />

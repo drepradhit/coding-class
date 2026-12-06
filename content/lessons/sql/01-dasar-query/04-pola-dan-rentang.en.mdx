@@ -1,0 +1,83 @@
+---
+title: LIKE, IN, BETWEEN, NULL
+description: Search text by pattern, match a list of values, take a range, and handle empty data.
+track: sql
+module: Query Basics
+order: 4
+duration: 7
+level: pemula
+exercises: [sql-pola-01, sql-pola-02]
+tags: [like, in, between, "null", wildcard]
+updatedAt: 2026-12-06
+---
+
+## LIKE: search by pattern
+
+<Flow>
+<FlowStep icon="search" title="%">Zero or more of any character</FlowStep>
+<FlowStep icon="puzzle" title="_">Exactly one character</FlowStep>
+</Flow>
+
+<TryIt>
+```sql
+SELECT name FROM products WHERE name LIKE '%Goreng';  -- ends with Goreng
+SELECT name FROM customers WHERE name LIKE '_i%';     -- second letter is i
+```
+</TryIt>
+
+## IN and BETWEEN: shorter
+
+<Compare>
+<Side title="Long" tone="coral" good={false}>
+
+`city = 'Bandung' OR city = 'Jakarta' OR city = 'Medan'`
+
+</Side>
+<Side title="Short" tone="teal" good>
+
+`city IN ('Bandung', 'Jakarta', 'Medan')`
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+SELECT name, city FROM customers
+WHERE city IN ('Bandung', 'Medan');
+
+SELECT name, price FROM products
+WHERE price BETWEEN 10000 AND 20000;  -- both ends included
+```
+</TryIt>
+
+## NULL: the data is empty
+
+<Chat>
+<Say who="kamu">Tono has no city. Why doesn't `city = NULL` find him?</Say>
+<Say who="bit">`NULL` means "unknown", so it can't be compared with `=`. Use `IS NULL`.</Say>
+</Chat>
+
+<TryIt>
+```sql
+SELECT name FROM customers WHERE city IS NULL;
+SELECT name FROM customers WHERE city IS NOT NULL;
+SELECT name, COALESCE(city, 'not set') AS city FROM customers;
+```
+</TryIt>
+
+`COALESCE` replaces `NULL` with a fallback value.
+
+## Summary
+
+<Recap>
+
+- `LIKE` with `%` (many characters) and `_` (one character).
+- `IN (...)` for a list of values; `BETWEEN a AND b` for a range (ends included).
+- Check for empty data with `IS NULL` / `IS NOT NULL`, never `=`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="sql-pola-01" />
+<Exercise id="sql-pola-02" />

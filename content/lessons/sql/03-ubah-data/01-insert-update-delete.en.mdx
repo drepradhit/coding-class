@@ -1,0 +1,81 @@
+---
+title: INSERT, UPDATE, DELETE
+description: Add, change and delete rows, and why WHERE matters so much here.
+track: sql
+module: Changing Data
+order: 1
+duration: 7
+level: pemula
+exercises: [sql-ubah-01, sql-ubah-02]
+tags: [insert, update, delete, crud]
+updatedAt: 2026-12-06
+---
+
+## Four basic actions
+
+<Flow>
+<FlowStep icon="bag" title="INSERT">Add rows</FlowStep>
+<FlowStep icon="search" title="SELECT">Read</FlowStep>
+<FlowStep icon="fix" title="UPDATE">Change</FlowStep>
+<FlowStep icon="bug" title="DELETE">Remove</FlowStep>
+</Flow>
+
+These four are often called **CRUD**: Create, Read, Update, Delete.
+
+## INSERT: a new menu item
+
+<TryIt>
+```sql
+INSERT INTO products (name, category, price, stock)
+VALUES ('Es Teh', 'Minuman', 6000, 50);
+
+SELECT * FROM products WHERE name = 'Es Teh';
+```
+</TryIt>
+
+You don't fill in `id`; the database numbers it automatically.
+
+## UPDATE: change a price
+
+<TryIt>
+```sql
+UPDATE products SET price = 20000, stock = 35 WHERE name = 'Kopi Susu';
+SELECT name, price, stock FROM products WHERE name = 'Kopi Susu';
+```
+</TryIt>
+
+## DELETE: remove sold-out items
+
+<TryIt>
+```sql
+DELETE FROM products WHERE stock = 0;
+SELECT name, stock FROM products;
+```
+</TryIt>
+
+## WHERE is your seatbelt
+
+<Scene action="sad" say="Every price became 0...">
+`UPDATE products SET price = 0;` without `WHERE` changes **every** row. On a real database that can be a disaster.
+</Scene>
+
+<Callout type="important">
+Before running `UPDATE` or `DELETE`, run a `SELECT` with the same `WHERE` to see which rows will be hit.
+</Callout>
+
+Here the sample database is rebuilt every time you press Run, so mistakes aren't permanent.
+
+## Summary
+
+<Recap>
+
+- `INSERT INTO table (columns) VALUES (values);` adds a row.
+- `UPDATE table SET column = value WHERE ...;` changes rows.
+- `DELETE FROM table WHERE ...;` removes rows. Always check the `WHERE`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="sql-ubah-01" />
+<Exercise id="sql-ubah-02" />
