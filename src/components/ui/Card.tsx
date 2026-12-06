@@ -10,15 +10,15 @@ type CardProps = {
   children: ReactNode;
 };
 
-/** Resting cards are flat with a hairline; the shadow appears only on hover (DESIGN.md v2 §3). */
+/** Flat card with a hairline; hover brightens the surface (DESIGN.md v3). */
 export function Card({ tone = "surface", hover, as: Tag = "div", className, children }: CardProps) {
   return (
     <Tag
-      style={tone === "surface" ? undefined : { backgroundColor: `var(--${tone}-50)` }}
+      // A tone shows as a top line in its ink, like an editor's active tab, not as a filled card.
+      style={tone === "surface" ? undefined : { boxShadow: `inset 0 2px 0 var(--${tone}-700)` }}
       className={cn(
-        "relative rounded-card p-5",
-        tone === "surface" && "border border-border bg-surface",
-        hover && "transition-[box-shadow,border-color] duration-150 hover:border-transparent hover:shadow-sm",
+        "relative rounded-card border border-border bg-surface p-5",
+        hover && "transition-[background-color,border-color] duration-150 hover:border-border-strong hover:bg-surface-muted",
         className,
       )}
     >

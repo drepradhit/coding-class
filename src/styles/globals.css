@@ -3,56 +3,57 @@
 
 /* Tokens from docs/DESIGN.md (v2) §3. Components use the Tailwind utilities below, never raw hex. */
 :root {
-  --page: #f6f7f9;
-  --surface: #ffffff;
-  --surface-muted: #f3f4f7;
-  --surface-sunken: #e9ecf1;
-  --border: #e6e8ee;
+  /* v3 "IDE" theme (docs/DESIGN.md). Dark only. The tone scales are inverted for dark:
+     -50 is a dark tint for backgrounds, -700/-800 are bright inks for text and filled buttons. */
+  color-scheme: dark;
+  --page: #0b0d12;
+  --surface: #101319;
+  --surface-muted: #171b23;
+  --surface-sunken: #1e232d;
+  --border: #262c37;
+  --border-strong: #343b48;
 
-  --text-primary: #1d2440;
-  --text-secondary: #4b5470;
-  --text-muted: #646c88;
-  --text-on-dark: #ffffff;
-  --navy: #1d2440;
-  --navy-hover: #2b3558;
+  --text-primary: #e6e8ee;
+  --text-secondary: #b0b7c5;
+  --text-muted: #8b94a6;
+  --text-on-dark: #e6e8ee;
+  --text-on-accent: #08130e;
+  --navy: #07080c;
+  --navy-hover: #1a1f29;
 
-  --teal-50: #e6f4f1;
-  --teal-300: #a7d8ce;
-  --teal-400: #74bfb0;
-  --teal-500: #4fa897;
-  --teal-700: #2a7d6d;
-  --teal-800: #226658;
-  --coral-50: #fdece7;
-  --coral-400: #f48a72;
-  --coral-500: #ee6a4f;
-  --coral-700: #c4452d;
-  --coral-800: #a83a25;
-  --sun-50: #fef5dd;
-  --sun-400: #f5be45;
-  --sun-700: #8a6100;
-  --sky-50: #e7eefa;
-  --sky-500: #5b8bdb;
-  --sky-700: #3a6fc4;
-  --sky-800: #2f5ca6;
-  --skin: #a86b4c;
-  --skin-shade: #8d5539;
-  --hair: #2b2230;
+  --teal-50: #0f2a20;
+  --teal-300: #2f7a5c;
+  --teal-400: #45c98a;
+  --teal-500: #5bdb9c;
+  --teal-700: #7ce8b0;
+  --teal-800: #a3f0c9;
+  --coral-50: #2e1712;
+  --coral-400: #ff8f70;
+  --coral-500: #ff7b59;
+  --coral-700: #ff9478;
+  --coral-800: #ffb29e;
+  --sun-50: #2b2210;
+  --sun-400: #f5c451;
+  --sun-700: #f7cd66;
+  --sky-50: #0f1f33;
+  --sky-500: #5da7f5;
+  --sky-700: #7db9ff;
+  --sky-800: #a6cfff;
 
-  --success: #226658;
-  --success-bg: #e6f4f1;
-  --error: #a83a25;
-  --error-bg: #fdece7;
-  --warning: #8a6100;
-  --warning-bg: #fef5dd;
-  --info: #2f5ca6;
-  --info-bg: #e7eefa;
+  --success: #a3f0c9;
+  --success-bg: #0f2a20;
+  --error: #ff8a80;
+  --error-bg: #321514;
+  --warning: #f7cd66;
+  --warning-bg: #2b2210;
+  --info: #a6cfff;
+  --info-bg: #0f1f33;
 
-  --code-bg: #1b2033;
-  --code-tag: #f4a28c;
+  --code-bg: #0b0d12;
+  --code-tag: #ff9478;
 
-  --ring-focus: 0 0 0 2px #ffffff, 0 0 0 4px var(--teal-700);
+  --ring-focus: 0 0 0 2px var(--surface), 0 0 0 4px var(--teal-500);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
 }
 
 @theme inline {
@@ -68,6 +69,8 @@
   --color-secondary: var(--text-secondary);
   --color-muted: var(--text-muted);
   --color-on-dark: var(--text-on-dark);
+  --color-on-accent: var(--text-on-accent);
+  --color-border-strong: var(--border-strong);
   --color-navy: var(--navy);
   --color-navy-hover: var(--navy-hover);
 
@@ -98,34 +101,35 @@
   --color-warning-bg: var(--warning-bg);
   --color-info: var(--info);
   --color-info-bg: var(--info-bg);
-  --color-code: var(--code-bg);
+  --color-code-bg: var(--code-bg);
   --color-code-tag: var(--code-tag);
 
 }
 
 @theme {
-  --radius-control: 10px;
-  --radius-card: 16px;
-  --radius-panel: 20px;
-  --radius-banner: 24px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-panel: 10px;
+  --radius-banner: 12px;
   --radius-pill: 9999px;
 
-  --shadow-sm: 0 1px 2px rgba(29, 36, 64, 0.05), 0 4px 12px rgba(29, 36, 64, 0.06);
-  --shadow-menu: 0 12px 32px -8px rgba(29, 36, 64, 0.18);
+  /* Shadows don't read on dark: "raised" is a brighter hairline instead. */
+  --shadow-sm: 0 0 0 1px var(--border-strong);
+  --shadow-menu: 0 0 0 1px var(--border-strong), 0 20px 48px -16px rgb(0 0 0 / 0.7);
 
-  --text-display: 3.25rem;
-  --text-display--line-height: 1.1;
-  --text-display--font-weight: 600;
-  --text-display--letter-spacing: -0.02em;
-  --text-h1: 2rem;
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--font-weight: 700;
+  --text-display--letter-spacing: -0.045em;
+  --text-h1: 1.875rem;
   --text-h1--line-height: 1.2;
-  --text-h1--font-weight: 600;
-  --text-h1--letter-spacing: -0.015em;
-  --text-h2: 1.375rem;
+  --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: -0.035em;
+  --text-h2: 1.25rem;
   --text-h2--line-height: 1.3;
-  --text-h2--font-weight: 600;
-  --text-h2--letter-spacing: -0.01em;
-  --text-h3: 1.125rem;
+  --text-h2--font-weight: 700;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h3: 1.0625rem;
   --text-h3--line-height: 1.35;
   --text-h3--font-weight: 600;
   --text-title: 1rem;
@@ -148,8 +152,8 @@
 
 @media (max-width: 767px) {
   :root {
-    --text-display: 2.25rem;
-    --text-h1: 1.625rem;
+    --text-display: 2.375rem;
+    --text-h1: 1.5rem;
   }
 }
 
@@ -161,6 +165,22 @@
     font-family: var(--font-sans);
     font-size: var(--text-body);
     line-height: 1.6;
+  }
+
+  /* Headings are set in the code font: the IDE voice. Reading text stays in Jakarta Sans. */
+  :where(h1, h2, h3, .text-display, .text-h1, .text-h2, .text-h3) {
+    font-family: var(--font-mono);
+  }
+
+  /* Page titles in the app read like a markdown heading. The alt text "" keeps the # silent for screen readers. */
+  #konten h1::before {
+    content: "# " / "";
+    color: var(--text-muted);
+  }
+
+  ::selection {
+    background: var(--teal-300);
+    color: var(--text-primary);
   }
 
   :where(a[href], summary, label[for], select) {
@@ -195,6 +215,17 @@
   }
 }
 
+/* Terminal cursor. Step timing, so it reads as a cursor, not a pulse; off under reduced motion. */
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@utility animate-blink {
+  animation: blink 1.1s steps(1) infinite;
+}
+
 @utility animate-pop-in {
   animation: pop-in 180ms var(--ease-out-soft);
 }
@@ -222,7 +253,7 @@
     margin-top: 2.2em;
     font-size: var(--text-h2);
     line-height: 1.25;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.02em;
     scroll-margin-top: 24px;
   }
@@ -255,8 +286,9 @@
     text-underline-offset: 4px;
   }
   & :where(p, li, td, th, h2, h3) > code {
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--surface-sunken);
+    color: var(--teal-800);
     padding: 0.1em 0.4em;
     font-family: var(--font-mono);
     font-size: 0.88em;
@@ -278,10 +310,10 @@
     background: var(--surface);
   }
   & tbody tr td:first-child {
-    border-radius: 12px 0 0 12px;
+    border-radius: 6px 0 0 6px;
   }
   & tbody tr td:last-child {
-    border-radius: 0 12px 12px 0;
+    border-radius: 0 6px 6px 0;
   }
 }
 

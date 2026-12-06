@@ -4,22 +4,11 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { CountUp } from "@/components/ui/CountUp";
+import { Panel } from "@/components/ui/Panel";
 import { activityByDay } from "@/lib/progress/activity";
 import { useProgress } from "@/lib/progress/store";
 
 const noop = () => () => {};
-const W = 280;
-const H = 96;
-
-/** Smooth line through the points (horizontal-tangent cubic segments). */
-function smooth(points: [number, number][]) {
-  return points.reduce((d, [x, y], i) => {
-    if (i === 0) return `M${x},${y}`;
-    const [px, py] = points[i - 1]!;
-    const mx = (px + x) / 2;
-    return `${d} C${mx},${py} ${mx},${y} ${x},${y}`;
-  }, "");
-}
 
 export function ActivityCard() {
   const completed = useProgress((s) => s.completedLessons);
@@ -28,46 +17,46 @@ export function ActivityCard() {
   const now = useSyncExternalStore(noop, () => new Date().toISOString().slice(0, 13), () => "");
   const days = now ? activityByDay({ completedLessons: completed, exercises }, `${now}:00:00Z`) : [];
   const max = Math.max(1, ...days.map((d) => d.count));
-  const pts = days.map((d, i): [number, number] => [(i / 6) * W, H - 8 - (d.count / max) * (H - 24)]);
   const total = days.reduce((s, d) => s + d.count, 0);
   const passed = Object.values(exercises).filter((e) => e.status === "passed").length;
   const lessonsDone = Object.keys(completed).length;
 
   return (
     <div className="flex flex-col gap-3">
-      <figure className="flex flex-col gap-3 rounded-panel bg-teal-400 p-5">
-        <figcaption>
-          <p className="text-title text-navy">Aktivitas 7 hari terakhir</p>
-          <p className="text-small text-navy tabular-nums">{total ? `${total} kegiatan belajar minggu ini` : "Belum ada kegiatan minggu ini"}</p>
+      <Panel as="figure" file="aktivitas.log" bodyClassName="flex flex-col gap-4">
+        <figcaption className="font-mono text-small text-secondary tabular-nums">
+          {total ? `${total} kegiatan belajar dalam 7 hari` : "Belum ada kegiatan dalam 7 hari"}
         </figcaption>
-        <svg viewBox={`0 -4 ${W} ${H + 8}`} preserveAspectRatio="none" className="h-24 w-full overflow-visible" role="img" aria-label={days.map((d) => `${d.label} ${d.count}`).join(", ") || "Memuat"}>
-          {[0.33, 0.66].map((f) => (
-            <line key={f} x1="0" x2={W} y1={H * f} y2={H * f} stroke="var(--navy)" strokeOpacity="0.12" strokeDasharray="3 5" vectorEffect="non-scaling-stroke" />
-          ))}
-          {pts.length > 0 && (
-            <>
-              <path d={`${smooth(pts)} L${W},${H} L0,${H} Z`} fill="var(--surface)" fillOpacity="0.35" />
-              <path d={smooth(pts)} fill="none" stroke="var(--navy)" strokeWidth="2.5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            </>
-          )}
-        </svg>
-        <ol className="grid grid-cols-7 text-center text-tiny text-navy" aria-hidden="true">
-          {days.map((d) => (
-            <li key={d.date}>{d.label}</li>
+        {/* One cell per day, brighter = more activity; the count is written in the cell so color is not the only signal. */}
+        <ol className="grid grid-cols-7 gap-1.5">
+          {(days.length ? days : Array.from({ length: 7 }, (_, i) => ({ date: String(i), label: "", count: 0 }))).map((d) => (
+            <li key={d.date} className="flex flex-col items-center gap-1.5">
+              <span
+                className="grid aspect-square w-full place-items-center rounded-[4px] font-mono text-tiny tabular-nums"
+                style={{
+                  backgroundColor: d.count ? `color-mix(in oklab, var(--teal-500) ${25 + (d.count / max) * 75}%, var(--surface-sunken))` : "var(--surface-sunken)",
+                  color: d.count / max > 0.5 ? "var(--text-on-accent)" : "var(--text-secondary)",
+                }}
+              >
+                {d.count || ""}
+                <span className="sr-only">{d.count ? " kegiatan" : "tidak ada kegiatan"}</span>
+              </span>
+              <span className="font-mono text-tiny text-muted">{d.label}</span>
+            </li>
           ))}
         </ol>
-      </figure>
+      </Panel>
       <div className="grid grid-cols-2 gap-3">
         {[
-          { href: "/latihan", value: passed, label: "Latihan lulus", bg: "bg-sun-400" },
-          { href: "/belajar", value: lessonsDone, label: "Materi selesai", bg: "bg-coral-500" },
+          { href: "/latihan", value: passed, label: "latihan lulus", color: "text-sun-700" },
+          { href: "/belajar", value: lessonsDone, label: "materi selesai", color: "text-coral-700" },
         ].map((c) => (
-          <Link key={c.href} href={c.href} className={`group relative flex flex-col gap-1 rounded-panel p-5 text-navy ${c.bg}`}>
-            <span className="text-h1 tabular-nums">
+          <Link key={c.href} href={c.href} className="group relative flex flex-col gap-1 rounded-panel border border-border bg-surface p-4 transition-colors hover:border-border-strong hover:bg-surface-muted">
+            <span className={`font-mono text-h1 tabular-nums ${c.color}`}>
               <CountUp value={c.value} />
             </span>
-            <span className="text-small">{c.label}</span>
-            <ArrowUpRight weight="bold" size={18} aria-hidden="true" className="absolute top-5 right-5 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            <span className="font-mono text-tiny text-secondary">{c.label}</span>
+            <ArrowUpRight weight="bold" size={16} aria-hidden="true" className="absolute top-4 right-4 text-muted transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         ))}
       </div>

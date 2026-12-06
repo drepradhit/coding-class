@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DotsThreeVertical, Plus } from "@phosphor-icons/react/dist/ssr";
-import { CoderScene } from "@/components/illustrations/CoderScene";
 import { Mascot } from "@/components/illustrations/Mascot";
-import { ReaderScene } from "@/components/illustrations/ReaderScene";
 import { Badge } from "@/components/ui/Badge";
 import { Button, type ButtonVariant } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { IconButton } from "@/components/ui/IconButton";
 import { Input } from "@/components/ui/Input";
+import { Panel } from "@/components/ui/Panel";
 import { Pill } from "@/components/ui/Pill";
 import { ProgressRing } from "@/components/ui/ProgressRing";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -124,7 +123,7 @@ export default function DesignPage() {
           {(["teal", "coral", "sun", "sky"] as const).map((t) => (
             <Card key={t} tone={t}>
               <p className="text-title">Nada {t}</p>
-              <p className="text-small text-secondary">Latar -50, teks navy.</p>
+              <p className="text-small text-secondary">Latar -50 (tint gelap), aksen -700.</p>
             </Card>
           ))}
         </div>
@@ -135,19 +134,14 @@ export default function DesignPage() {
         </div>
       </Section>
 
-      <Section title="Ilustrasi">
-        <div className="grid gap-4 md:grid-cols-[2fr_1fr]">
-          <div className="relative h-64 overflow-hidden rounded-banner bg-teal-400">
-            <CoderScene className="absolute right-0 bottom-0 h-[92%] w-auto" />
-          </div>
-          <div className="flex items-end justify-center rounded-panel bg-coral-50 pt-4">
-            <ReaderScene className="h-40 w-auto" />
-          </div>
-        </div>
+      <Section title="Panel & maskot">
+        <Panel file="contoh.ts" meta="meta di kanan">
+          <p className="text-small text-secondary">Wadah khas: panel editor dengan nama file di tab header.</p>
+        </Panel>
         <div className="flex gap-4">
           {(["idle", "think", "happy"] as const).map((m) => (
             <figure key={m} className="flex flex-col items-center gap-2">
-              <Mascot mood={m} className="size-24 rounded-card bg-teal-50" />
+              <Mascot mood={m} className="size-24 rounded-card border border-border bg-page text-[17px]" />
               <figcaption className="font-mono text-tiny text-muted">{m}</figcaption>
             </figure>
           ))}

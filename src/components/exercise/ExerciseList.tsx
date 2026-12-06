@@ -54,7 +54,7 @@ function Chips<T extends string>({
           className={cn(
             "h-9 cursor-pointer rounded-control px-4 text-small font-semibold transition-transform active:scale-[0.97]",
             value === v
-              ? "bg-teal-700 text-on-dark"
+              ? "bg-teal-700 text-on-accent"
               : "bg-surface-muted text-primary hover:bg-surface-sunken",
           )}
         >

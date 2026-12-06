@@ -77,7 +77,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   const addLog = useCallback((l: LogEntry) => setLogs((prev) => (prev.length > 500 ? prev : [...prev, l])), []);
 
   const editor = (
-    <div className="flex min-h-0 flex-col overflow-hidden rounded-card bg-code">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-code-bg">
       {kinds.length > 1 && (
         <div role="tablist" aria-label="File" className="flex gap-1 px-3 pt-3">
           {kinds.map((k) => (
@@ -89,7 +89,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               onClick={() => setActive(k)}
               className={cn(
                 "h-7 cursor-pointer rounded-control px-3 text-tiny",
-                active === k ? "bg-surface text-navy" : "text-on-dark/80 hover:bg-white/10",
+                active === k ? "bg-surface-sunken text-primary" : "text-on-dark/80 hover:bg-white/10",
               )}
             >
               {LABEL[k]}
@@ -155,7 +155,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               type="button"
               aria-selected={mobileView === v}
               onClick={() => setMobileView(v)}
-              className={cn("h-8 cursor-pointer rounded-control px-4 text-small font-semibold", mobileView === v ? "bg-teal-700 text-on-dark" : "text-secondary")}
+              className={cn("h-8 cursor-pointer rounded-control px-4 text-small font-semibold", mobileView === v ? "bg-teal-700 text-on-accent" : "text-secondary")}
             >
               {v === "editor" ? "Editor" : "Hasil"}
             </button>

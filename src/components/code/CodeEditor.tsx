@@ -13,7 +13,7 @@ const Editor = dynamic(() => import("./Editor"), { ssr: false });
 export function CodeEditor(props: ComponentProps<typeof EditorType>) {
   return (
     <div className="relative h-full min-h-0">
-      <pre aria-hidden="true" className="absolute inset-0 overflow-hidden bg-code py-4 pr-4 pl-11 font-mono text-[14px] leading-[1.65] whitespace-pre-wrap text-on-dark/80">
+      <pre aria-hidden="true" className="absolute inset-0 overflow-hidden bg-code-bg py-4 pr-4 pl-11 font-mono text-[14px] leading-[1.65] whitespace-pre-wrap text-on-dark/80">
         {props.value}
       </pre>
       <div className="relative h-full">
