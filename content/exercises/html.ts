@@ -411,6 +411,314 @@ const pack = [
       ["`&lt;p&gt;`", "Right. `&lt;` shows as `<` and `&gt;` shows as `>`."],
     ],
   }),
+  // 03 Link dan Media
+  quiz("html-link-01", 2, {
+    title: "Link ke bagian halaman",
+    prompt: "Kamu punya link `<a href=\"#kontak\">Hubungi kami</a>`. Ke mana halaman meluncur saat link diklik?",
+    hint: "Tanda `#` artinya \"cari elemen dengan id ini\".",
+    options: [
+      ["Ke file bernama kontak.html", "Itu kalau `href=\"kontak.html\"`. Tanda `#` menunjuk ke dalam halaman yang sama."],
+      ["Ke paling atas halaman", "Itu `href=\"#\"` saja, tanpa nama."],
+      ["Ke elemen yang punya `id=\"kontak\"`", "Betul. Browser mencari elemen dengan id itu lalu menggulir ke sana."],
+      ["Ke elemen yang punya `class=\"kontak\"`", "Link `#` mencari `id`, bukan `class`."],
+    ],
+  }, {
+    title: "Linking to part of a page",
+    prompt: "You have the link `<a href=\"#contact\">Contact us</a>`. Where does the page scroll when it's clicked?",
+    hint: "`#` means \"find the element with this id\".",
+    options: [
+      ["To a file named contact.html", "That would be `href=\"contact.html\"`. `#` points inside the same page."],
+      ["To the very top of the page", "That's a bare `href=\"#\"` with no name."],
+      ["To the element with `id=\"contact\"`", "Right. The browser finds the element with that id and scrolls to it."],
+      ["To the element with `class=\"contact\"`", "`#` links look for an `id`, not a `class`."],
+    ],
+  }),
+  blank("html-link-02", "<a [[0]]=\"mailto:halo@tokokue.id\">Kirim email</a>\n<a href=\"[[1]]+6281200000000\">Telepon kami</a>\n<a href=\"https://www.openstreetmap.org\" target=\"[[2]]\">Buka peta</a>", [["href"], ["tel:"], ["_blank"]], {
+    title: "Email, telepon, dan tab baru",
+    prompt: "Lengkapi atribut tujuan link email, awalan untuk nomor telepon, dan nilai untuk membuka tab baru.",
+    hint: "Atribut tujuan link selalu sama. Awalan telepon tiga huruf plus titik dua. Tab baru diawali garis bawah.",
+    explain: "`href` menyimpan tujuan, `tel:` membuka aplikasi telepon, dan `target=\"_blank\"` membuka tab baru.",
+  }, {
+    title: "Email, phone and new tabs",
+    prompt: "Fill in the email link's destination attribute, the prefix for a phone number, and the value that opens a new tab.",
+    hint: "A link's destination attribute is always the same. The phone prefix is three letters plus a colon. New tab starts with an underscore.",
+    explain: "`href` holds the destination, `tel:` opens the phone app, and `target=\"_blank\"` opens a new tab.",
+  }),
+  challenge("html-link-03", "html", {
+    starter: "<nav>\n  <!-- link ke bagian kontak -->\n</nav>\n\n<h1>Toko Kue Mama</h1>\n<p>Kue basah dan kering.</p>\n\n<!-- bagian kontak: h2 dengan id, lalu link email -->\n",
+    solution: "<nav>\n  <a href=\"#kontak\">Kontak</a>\n</nav>\n\n<h1>Toko Kue Mama</h1>\n<p>Kue basah dan kering.</p>\n\n<h2 id=\"kontak\">Kontak</h2>\n<a href=\"mailto:halo@tokokue.id\">halo@tokokue.id</a>\n",
+    checks: [{ dom: { selector: "nav a[href=\"#kontak\"]", exists: true } }, { dom: { selector: "h2#kontak", exists: true } }, { dom: { selector: "a[href^=\"mailto:\"]", exists: true } }],
+  }, {
+    title: "Navigasi ke bagian kontak",
+    prompt: "Di dalam `<nav>`, buat link ke `#kontak`. Lalu di bawah, buat `<h2>` dengan `id=\"kontak\"`, dan sebuah link email memakai `mailto:`.",
+    hint: "Link memakai `href=\"#kontak\"`, dan heading tujuannya memakai `id=\"kontak\"` (tanpa `#`).",
+    explain: "`#kontak` di link mencocokkan `id=\"kontak\"` di heading. `mailto:` membuka aplikasi email.",
+    tests: ["Ada link ke #kontak di dalam <nav>", "Ada <h2 id=\"kontak\">", "Ada link mailto:"],
+  }, {
+    title: "Navigate to the contact section",
+    prompt: "Inside `<nav>`, make a link to `#kontak`. Then below, add an `<h2>` with `id=\"kontak\"`, and an email link using `mailto:`.",
+    hint: "The link uses `href=\"#kontak\"`, and its target heading uses `id=\"kontak\"` (no `#`).",
+    explain: "`#kontak` in the link matches `id=\"kontak\"` on the heading. `mailto:` opens the email app.",
+    tests: ["A link to #kontak inside <nav>", "An <h2 id=\"kontak\">", "A mailto: link"],
+  }),
+
+  quiz("html-path-01", 1, {
+    title: "Pulang ke beranda",
+    prompt: "Kamu menulis kode di `menu/kue-basah.html`. File `index.html` ada satu folder di atasnya. Path mana yang benar?",
+    hint: "Kamu harus keluar dulu dari folder `menu/`.",
+    options: [
+      ["`index.html`", "Ini mencari `menu/index.html`, yang tidak ada."],
+      ["`../index.html`", "Betul. `../` naik satu folder, keluar dari `menu/`, lalu menemukan `index.html`."],
+      ["`menu/index.html`", "Ini mencari `menu/menu/index.html`."],
+      ["`C:/toko-kue/index.html`", "Alamat komputermu tidak ada di komputer pengunjung."],
+    ],
+  }, {
+    title: "Back to the home page",
+    prompt: "You're writing code in `menu/cakes.html`. The `index.html` file is one folder up. Which path is right?",
+    hint: "You have to step out of the `menu/` folder first.",
+    options: [
+      ["`index.html`", "That looks for `menu/index.html`, which doesn't exist."],
+      ["`../index.html`", "Right. `../` goes up one folder, out of `menu/`, and finds `index.html`."],
+      ["`menu/index.html`", "That looks for `menu/menu/index.html`."],
+      ["`C:/cake-shop/index.html`", "Your computer's paths don't exist on visitors' computers."],
+    ],
+  }),
+  blank("html-path-02", "<!-- di index.html -->\n<img src=\"[[0]]/logo.png\" alt=\"Logo Toko Kue Mama\">\n\n<!-- di menu/kue-kering.html -->\n<a href=\"[[1]]index.html\">Beranda</a>", [["gambar"], ["../"]], {
+    title: "Petunjuk arah",
+    prompt: "Pakai peta folder di materi. Dari `index.html`, masuk ke folder gambar. Dari `menu/kue-kering.html`, naik satu folder ke beranda.",
+    hint: "Masuk folder: tulis nama foldernya. Naik folder: dua titik dan garis miring.",
+    explain: "`gambar/logo.png` masuk ke folder `gambar`. `../index.html` naik dari `menu/` ke folder paling atas.",
+  }, {
+    title: "Giving directions",
+    prompt: "Use the folder map from the lesson. From `index.html`, go into the `gambar` (images) folder. From `menu/kue-kering.html`, go up one folder to the home page.",
+    hint: "Into a folder: write its name. Up a folder: two dots and a slash.",
+    explain: "`gambar/logo.png` enters the `gambar` folder. `../index.html` climbs from `menu/` to the top folder.",
+  }),
+  quiz("html-path-03", 3, {
+    title: "Nama file yang aman",
+    prompt: "Nama file mana yang paling aman dipakai di website?",
+    hint: "Ingat tiga aturan anti-tersesat: huruf kecil, tanpa spasi, garis miring biasa.",
+    options: [
+      ["`Kue Lapis.JPG`", "Ada spasi dan huruf besar. Di server, `Kue Lapis.JPG` dan `kue lapis.jpg` dianggap berbeda."],
+      ["`kue lapis.jpg`", "Spasi di nama file berubah jadi `%20` di alamat dan sering bikin salah ketik."],
+      ["`KUE_LAPIS.jpg`", "Huruf besar rawan salah ketik di path."],
+      ["`kue-lapis.jpg`", "Betul. Huruf kecil semua dan spasi diganti tanda strip."],
+    ],
+  }, {
+    title: "A safe file name",
+    prompt: "Which file name is safest to use on a website?",
+    hint: "Remember the three rules: lowercase, no spaces, forward slashes.",
+    options: [
+      ["`Layer Cake.JPG`", "Spaces and capitals. On a server, `Layer Cake.JPG` and `layer cake.jpg` are different files."],
+      ["`layer cake.jpg`", "Spaces turn into `%20` in addresses and cause typos."],
+      ["`LAYER_CAKE.jpg`", "Capitals are easy to mistype in paths."],
+      ["`layer-cake.jpg`", "Right. All lowercase, with dashes instead of spaces."],
+    ],
+  }),
+
+  quiz("html-gambar-01", 2, {
+    title: "alt yang paling baik",
+    prompt: "Foto di halaman resep menampilkan sepiring nasi goreng dengan telur ceplok dan kerupuk. `alt` mana yang paling baik?",
+    hint: "Bayangkan kamu menceritakan fotonya lewat telepon.",
+    options: [
+      ["`alt=\"gambar\"`", "Semua orang tahu itu gambar. Isinya apa?"],
+      ["`alt=\"IMG_2041.jpg\"`", "Nama file tidak menjelaskan apa pun."],
+      ["`alt=\"Nasi goreng dengan telur ceplok dan kerupuk\"`", "Betul. Singkat, spesifik, dan menggambarkan isi foto."],
+      ["`alt=\"\"`", "Kosong hanya untuk gambar hiasan. Foto ini justru isi utama resep."],
+    ],
+  }, {
+    title: "The best alt",
+    prompt: "A photo on a recipe page shows a plate of fried rice with a fried egg and crackers. Which `alt` is best?",
+    hint: "Imagine describing the photo over the phone.",
+    options: [
+      ["`alt=\"image\"`", "Everyone knows it's an image. What's in it?"],
+      ["`alt=\"IMG_2041.jpg\"`", "A file name explains nothing."],
+      ["`alt=\"Fried rice with a fried egg and crackers\"`", "Right. Short, specific, and describes the photo."],
+      ["`alt=\"\"`", "Empty is only for decorative images. This photo is the recipe's main content."],
+    ],
+  }),
+  blank("html-gambar-02", "<figure>\n  <img src=\"pantai.jpg\" alt=\"Pantai berpasir putih\" width=\"360\" height=\"220\" loading=\"[[2]]\">\n  <[[0]]>Liburan keluarga, 2025.</[[1]]>\n</figure>", [["figcaption"], ["figcaption"], ["lazy"]], {
+    title: "Foto berketerangan",
+    prompt: "Tambahkan elemen keterangan di dalam `<figure>`, lalu buat gambarnya dimuat belakangan.",
+    hint: "Nama elemen keterangan adalah gabungan kata figure dan caption. Muat belakangan = malas dalam bahasa Inggris.",
+    explain: "`<figcaption>` memberi keterangan untuk semua pembaca, dan `loading=\"lazy\"` menunda pemuatan gambar sampai dibutuhkan.",
+  }, {
+    title: "A captioned photo",
+    prompt: "Add the caption element inside `<figure>`, then make the image load later.",
+    hint: "The caption element name joins the words figure and caption. Loading later is being lazy.",
+    explain: "`<figcaption>` adds a caption for every reader, and `loading=\"lazy\"` delays loading the image until it's needed.",
+  }),
+  challenge("html-gambar-03", "html", {
+    starter: "<!-- Buat <figure> berisi gambar dan keterangannya -->\n",
+    solution: "<figure>\n  <img src=\"https://picsum.photos/seed/kue/300/200\" alt=\"Kue lapis warna-warni di atas piring\" width=\"300\" height=\"200\">\n  <figcaption>Kue lapis buatan Mama.</figcaption>\n</figure>\n",
+    checks: [{ dom: { selector: "figure img", exists: true } }, { dom: { selector: "img[alt]:not([alt=\"\"])", exists: true } }, { dom: { selector: "img[width][height]", exists: true } }, { dom: { selector: "figure figcaption", exists: true } }],
+  }, {
+    title: "Kartu foto",
+    prompt: "Buat `<figure>` berisi `<img>` (boleh pakai `https://picsum.photos/seed/kue/300/200`) dengan `alt` yang deskriptif, `width`, dan `height`, lalu tambahkan `<figcaption>`.",
+    hint: "Urutannya: buka `figure`, `img` dengan empat atribut, `figcaption`, tutup `figure`.",
+    explain: "Gambar lengkap punya `src`, `alt` yang jelas, dan ukuran. `<figure>` mengikat gambar dengan keterangannya.",
+    tests: ["Ada <img> di dalam <figure>", "alt tidak kosong", "Ada width dan height", "Ada <figcaption> di dalam <figure>"],
+  }, {
+    title: "Photo card",
+    prompt: "Build a `<figure>` with an `<img>` (you can use `https://picsum.photos/seed/kue/300/200`) that has a descriptive `alt`, `width` and `height`, then add a `<figcaption>`.",
+    hint: "In order: open `figure`, the `img` with four attributes, the `figcaption`, close `figure`.",
+    explain: "A complete image has `src`, a clear `alt`, and a size. `<figure>` ties the image to its caption.",
+    tests: ["An <img> inside <figure>", "alt isn't empty", "width and height are set", "A <figcaption> inside <figure>"],
+  }),
+
+  quiz("html-responsif-01", 0, {
+    title: "Arti 800w",
+    prompt: "Di `srcset=\"foto-800.jpg 800w\"`, apa arti `800w`?",
+    hint: "Huruf w singkatan dari width.",
+    options: [
+      ["Lebar asli file gambar itu 800 piksel", "Betul. Dengan informasi ini browser bisa memilih file yang paling pas tanpa mengunduh semuanya."],
+      ["Gambar harus tampil selebar 800 piksel", "Lebar tampil diatur `sizes` dan CSS, bukan `w`."],
+      ["Gambar hanya untuk layar di atas 800 piksel", "Itu urusan `media` di `<source>`."],
+      ["Ukuran file 800 KB", "`w` adalah lebar dalam piksel, bukan ukuran file."],
+    ],
+  }, {
+    title: "What 800w means",
+    prompt: "In `srcset=\"photo-800.jpg 800w\"`, what does `800w` mean?",
+    hint: "The w stands for width.",
+    options: [
+      ["The image file is really 800 pixels wide", "Right. With this the browser can pick the best file without downloading them all."],
+      ["The image must display 800 pixels wide", "Display width comes from `sizes` and CSS, not `w`."],
+      ["The image is only for screens over 800 pixels", "That's what `media` on `<source>` does."],
+      ["The file size is 800 KB", "`w` is width in pixels, not file size."],
+    ],
+  }),
+  blank("html-responsif-02", "<picture>\n  <[[0]] media=\"(max-width: 500px)\" srcset=\"pasar-kecil.jpg\">\n  <[[1]] src=\"pasar-lebar.jpg\" alt=\"Suasana pasar pagi\" width=\"900\" height=\"300\">\n</picture>", [["source"], ["img"]], {
+    title: "Isi picture",
+    prompt: "Lengkapi pilihan gambar untuk layar kecil dan gambar cadangan di dalam `<picture>`.",
+    hint: "Pilihan memakai elemen yang namanya berarti sumber. Cadangan di paling bawah adalah elemen gambar biasa.",
+    explain: "`<source>` berisi pilihan beserta syaratnya. `<img>` wajib ada di paling bawah sebagai cadangan dan tempat `alt`.",
+  }, {
+    title: "Inside picture",
+    prompt: "Complete the small-screen option and the fallback image inside `<picture>`.",
+    hint: "Options use the element whose name means source. The fallback at the bottom is a regular image element.",
+    explain: "`<source>` holds an option and its condition. `<img>` must be last as the fallback and the place for `alt`.",
+  }),
+  quiz("html-responsif-03", 1, {
+    title: "Source mana yang dipakai?",
+    prompt: "Urutan di `<picture>`: `<source media=\"(max-width: 900px)\" srcset=\"sedang.jpg\">`, lalu `<source media=\"(max-width: 500px)\" srcset=\"kecil.jpg\">`, lalu `<img src=\"besar.jpg\">`. Layar HP lebarnya 400 px. Gambar mana yang tampil?",
+    hint: "Browser membaca dari atas dan berhenti di yang pertama cocok.",
+    options: [
+      ["`kecil.jpg`", "Memang paling pas, tapi browser sudah berhenti di source pertama yang cocok."],
+      ["`sedang.jpg`", "Betul. 400 px juga memenuhi `max-width: 900px`, dan source itu ada di atas. Urutkan dari yang paling kecil supaya benar."],
+      ["`besar.jpg`", "`<img>` hanya dipakai kalau tidak ada source yang cocok."],
+      ["Ketiganya diunduh", "Browser hanya mengunduh satu."],
+    ],
+  }, {
+    title: "Which source wins?",
+    prompt: "Order inside `<picture>`: `<source media=\"(max-width: 900px)\" srcset=\"medium.jpg\">`, then `<source media=\"(max-width: 500px)\" srcset=\"small.jpg\">`, then `<img src=\"large.jpg\">`. A phone screen is 400 px wide. Which image shows?",
+    hint: "The browser reads from the top and stops at the first match.",
+    options: [
+      ["`small.jpg`", "It fits best, but the browser already stopped at the first matching source."],
+      ["`medium.jpg`", "Right. 400 px also matches `max-width: 900px`, and that source comes first. Order them smallest first to fix it."],
+      ["`large.jpg`", "`<img>` is only used when no source matches."],
+      ["All three download", "The browser downloads just one."],
+    ],
+  }),
+
+  quiz("html-video-01", 3, {
+    title: "Autoplay yang tidak jalan",
+    prompt: "Kamu menulis `<video src=\"promo.mp4\" autoplay>` tapi video tidak langsung diputar. Kenapa?",
+    hint: "Browser tidak suka halaman yang tiba-tiba bersuara.",
+    options: [
+      ["Format mp4 tidak didukung", "mp4 didukung hampir semua browser."],
+      ["autoplay harus diberi nilai true", "autoplay adalah atribut boolean, cukup ditulis namanya."],
+      ["Lupa atribut controls", "controls hanya menampilkan tombol, tidak memengaruhi autoplay."],
+      ["Video bersuara diblokir, perlu ditambah muted", "Betul. Browser hanya mengizinkan autoplay untuk video tanpa suara."],
+    ],
+  }, {
+    title: "Autoplay that won't play",
+    prompt: "You wrote `<video src=\"promo.mp4\" autoplay>` but the video doesn't start. Why?",
+    hint: "Browsers dislike pages that suddenly make noise.",
+    options: [
+      ["mp4 isn't supported", "Nearly every browser supports mp4."],
+      ["autoplay needs the value true", "autoplay is a boolean attribute; its name is enough."],
+      ["The controls attribute is missing", "controls only shows buttons; it doesn't affect autoplay."],
+      ["Videos with sound are blocked; add muted", "Right. Browsers only allow autoplay for silent videos."],
+    ],
+  }),
+  blank("html-video-02", "<video [[0]] width=\"400\">\n  <[[1]] src=\"rendang.webm\" type=\"video/webm\">\n  <source src=\"rendang.mp4\" type=\"video/mp4\">\n  <track src=\"rendang.vtt\" kind=\"[[2]]\" srclang=\"id\" label=\"Indonesia\">\n</video>", [["controls"], ["source"], ["subtitles"]], {
+    title: "Pemutar video lengkap",
+    prompt: "Tampilkan tombol kontrol, tambahkan format cadangan pertama, dan jadikan track sebagai teks terjemahan.",
+    hint: "Tombol = kontrol. Format cadangan memakai elemen yang sama dengan baris di bawahnya. Teks terjemahan dalam bahasa Inggris.",
+    explain: "`controls` memunculkan tombol, setiap `<source>` adalah satu format, dan `kind=\"subtitles\"` menandai track sebagai teks terjemahan.",
+  }, {
+    title: "A complete video player",
+    prompt: "Show the control buttons, add the first fallback format, and make the track a set of subtitles.",
+    hint: "Buttons = controls. A format uses the same element as the line below it. Translated captions are subtitles.",
+    explain: "`controls` shows the buttons, each `<source>` is one format, and `kind=\"subtitles\"` marks the track as subtitles.",
+  }),
+  challenge("html-video-03", "html", {
+    starter: "<!-- Buat video dengan tombol dan dua format, lalu audio dengan tombol -->\n",
+    solution: "<video controls width=\"400\">\n  <source src=\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm\" type=\"video/webm\">\n  <source src=\"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4\" type=\"video/mp4\">\n</video>\n<audio controls src=\"https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3\"></audio>\n",
+    checks: [{ dom: { selector: "video[controls]", exists: true } }, { dom: { selector: "video source", count: 2 } }, { dom: { selector: "audio[controls]", exists: true } }],
+  }, {
+    title: "Pojok media",
+    prompt: "Buat `<video>` dengan tombol kontrol dan dua `<source>` (webm dan mp4), lalu `<audio>` dengan tombol kontrol. Alamat file bisa disalin dari contoh di materi.",
+    hint: "`controls` di kedua elemen. Kedua `<source>` ada di dalam `<video>`.",
+    explain: "Dua `<source>` memberi browser pilihan format, dan `controls` membuat pengunjung bisa memutar dan menjeda.",
+    tests: ["<video> punya controls", "Ada dua <source> di dalam <video>", "<audio> punya controls"],
+  }, {
+    title: "Media corner",
+    prompt: "Make a `<video>` with controls and two `<source>`s (webm and mp4), then an `<audio>` with controls. You can copy file addresses from the lesson examples.",
+    hint: "`controls` on both elements. Both `<source>`s go inside `<video>`.",
+    explain: "Two `<source>`s give the browser a choice of formats, and `controls` lets visitors play and pause.",
+    tests: ["<video> has controls", "Two <source>s inside <video>", "<audio> has controls"],
+  }),
+
+  quiz("html-iframe-01", 0, {
+    title: "Iframe yang kosong",
+    prompt: "Kamu memasang `<iframe src=\"https://www.google.com\">`, tapi isinya kosong atau menolak tampil. Kenapa?",
+    hint: "Ingat soal keamanan dan halaman palsu.",
+    options: [
+      ["Website itu melarang dirinya ditampilkan di iframe", "Betul. Banyak website memasang larangan ini supaya tidak bisa dibungkus halaman penipu."],
+      ["Iframe hanya bisa menampilkan file di folder sendiri", "Iframe bisa menampilkan website lain, asal website itu mengizinkan."],
+      ["Lupa atribut title", "title penting untuk aksesibilitas, tapi tidak membuat iframe kosong."],
+      ["Ukuran iframe terlalu kecil", "Sekecil apa pun, isinya tetap tampil kalau diizinkan."],
+    ],
+  }, {
+    title: "An empty iframe",
+    prompt: "You add `<iframe src=\"https://www.google.com\">`, but it stays blank or refuses to load. Why?",
+    hint: "Think about security and fake pages.",
+    options: [
+      ["That site forbids being shown in an iframe", "Right. Many sites set this rule so scam pages can't wrap them."],
+      ["Iframes can only show files from your own folder", "Iframes can show other sites, as long as those sites allow it."],
+      ["The title attribute is missing", "title matters for accessibility, but doesn't blank the iframe."],
+      ["The iframe is too small", "However small, the content shows if it's allowed."],
+    ],
+  }),
+  blank("html-iframe-02", "<iframe src=\"https://www.openstreetmap.org/export/embed.html\" [[0]]=\"Peta lokasi toko\" loading=\"[[1]]\"></iframe>\n\n<!-- di dalam <head> -->\n<link [[2]]=\"icon\" href=\"ikon.svg\">", [["title"], ["lazy"], ["rel"]], {
+    title: "Peta dan ikon tab",
+    prompt: "Beri deskripsi pada iframe, tunda pemuatannya, lalu lengkapi atribut yang menandai file sebagai ikon tab.",
+    hint: "Deskripsi untuk pembaca layar memakai atribut yang sama dengan tooltip. Atribut di `<link>` menjelaskan hubungan (relationship).",
+    explain: "`title` menjelaskan isi iframe, `loading=\"lazy\"` menunda pemuatan, dan `rel=\"icon\"` menjadikan file sebagai favicon.",
+  }, {
+    title: "Map and tab icon",
+    prompt: "Describe the iframe, delay its loading, then complete the attribute that marks the file as the tab icon.",
+    hint: "The screen-reader description uses the same attribute as tooltips. The `<link>` attribute states the relationship.",
+    explain: "`title` describes the iframe, `loading=\"lazy\"` delays loading, and `rel=\"icon\"` makes the file the favicon.",
+  }),
+  challenge("html-iframe-03", "html", {
+    starter: "<h2>Lokasi Toko</h2>\n<!-- Pasang peta OpenStreetMap di sini -->\n",
+    solution: "<h2>Lokasi Toko</h2>\n<iframe src=\"https://www.openstreetmap.org/export/embed.html?bbox=110.36%2C-7.81%2C110.38%2C-7.79&layer=mapnik\" title=\"Peta lokasi toko\" width=\"400\" height=\"260\" loading=\"lazy\"></iframe>\n",
+    checks: [{ dom: { selector: "iframe", exists: true } }, { dom: { selector: "iframe[title]:not([title=\"\"])", exists: true } }, { dom: { selector: "iframe[width][height]", exists: true } }, { dom: { selector: "iframe", attr: { loading: "lazy" } } }],
+  }, {
+    title: "Pasang peta toko",
+    prompt: "Pasang `<iframe>` peta OpenStreetMap (salin alamatnya dari contoh di materi) dengan `title` yang menjelaskan isinya, `width`, `height`, dan `loading=\"lazy\"`.",
+    hint: "Empat atribut selain `src`: title, width, height, loading.",
+    explain: "Iframe yang baik selalu punya deskripsi, ukuran, dan dimuat belakangan kalau tidak langsung terlihat.",
+    tests: ["Ada <iframe>", "title tidak kosong", "Ada width dan height", "loading=\"lazy\""],
+  }, {
+    title: "Embed the shop map",
+    prompt: "Add an OpenStreetMap `<iframe>` (copy the address from the lesson example) with a `title` describing it, `width`, `height` and `loading=\"lazy\"`.",
+    hint: "Four attributes besides `src`: title, width, height, loading.",
+    explain: "A good iframe always has a description, a size, and loads lazily when it isn't visible right away.",
+    tests: ["There is an <iframe>", "title isn't empty", "width and height are set", "loading=\"lazy\""],
+  }),
 ];
 
 export default pack;

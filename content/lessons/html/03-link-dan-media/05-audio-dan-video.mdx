@@ -1,0 +1,166 @@
+---
+title: Audio dan Video
+description: Memutar suara dan video langsung di halaman, lengkap dengan tombol kontrol, beberapa format cadangan, dan teks terjemahan.
+track: html
+module: Link dan Media
+order: 5
+duration: 12
+level: pemula
+exercises: [html-video-01, html-video-02, html-video-03]
+tags: [audio, video, controls, source, track]
+updatedAt: 2026-12-07
+---
+
+## Dulu butuh plugin, sekarang cukup satu tag
+
+<Chat>
+<Say who="kamu">Bikin pemutar video itu susah, kan? Ada tombol play, volume, layar penuh...</Say>
+<Say who="bit">Dulu iya, sampai butuh plugin tambahan. Sekarang browser sudah punya pemutar bawaan. Kamu cukup menulis `<video>` dan satu atribut, semua tombolnya muncul sendiri.</Say>
+</Chat>
+
+## Video
+
+<TryIt>
+```html
+<video
+  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  controls
+  width="400"
+>
+  Browser kamu belum mendukung video.
+</video>
+```
+</TryIt>
+
+- `src`: alamat file video.
+- `controls`: menampilkan tombol play, jeda, volume, dan layar penuh. Tanpa atribut ini, video muncul tanpa tombol sama sekali.
+- Teks di antara tag hanya tampil di browser yang terlalu tua untuk memutar video.
+
+### Atribut tambahan
+
+```text
+controls     tampilkan tombol kontrol
+autoplay     langsung diputar (browser hanya mengizinkan kalau muted)
+muted        tanpa suara
+loop         ulang terus dari awal
+poster       gambar sampul sebelum video diputar
+preload      none / metadata / auto: seberapa banyak dimuat di awal
+playsinline  di iPhone, putar di halaman, bukan langsung layar penuh
+```
+
+Semua kecuali `poster` dan `preload` adalah **atribut boolean**: cukup tulis namanya.
+
+<TryIt>
+```html
+<video
+  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  autoplay
+  muted
+  loop
+  playsinline
+  width="300"
+></video>
+<p>Video latar seperti ini sering dipakai di halaman depan website.</p>
+```
+</TryIt>
+
+<Callout type="warning">
+Browser **memblokir** video yang langsung bersuara saat halaman dibuka, karena itu mengganggu. Kalau mau `autoplay`, wajib ditemani `muted`.
+</Callout>
+
+## Beberapa format dengan `<source>`
+
+Tidak semua browser mendukung format yang sama. Kamu bisa menyiapkan beberapa format, dan browser memakai **yang pertama** yang bisa ia putar:
+
+<TryIt>
+```html
+<video controls width="400" poster="https://picsum.photos/seed/bunga/400/225">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+  Browser kamu belum mendukung video.
+</video>
+```
+</TryIt>
+
+<DomTree html={`<video controls><source src="bunga.webm" type="video/webm"><source src="bunga.mp4" type="video/mp4">Browser kamu belum mendukung video.</video>`} />
+
+Polanya sama dengan `<picture>` di materi sebelumnya: daftar pilihan dari atas ke bawah, dan yang pertama cocok yang dipakai. Atribut `type` membantu browser memutuskan tanpa harus mengunduh file dulu.
+
+## Teks terjemahan dengan `<track>`
+
+Teman tuli, orang yang menonton di kereta tanpa earphone, atau penonton dari negara lain butuh teks terjemahan. Tambahkan `<track>` yang menunjuk ke file teks berformat **WebVTT** (`.vtt`):
+
+```html
+<video controls width="400">
+  <source src="resep-rendang.mp4" type="video/mp4">
+  <track src="resep-rendang-id.vtt" kind="subtitles" srclang="id" label="Indonesia" default>
+  <track src="resep-rendang-en.vtt" kind="subtitles" srclang="en" label="English">
+</video>
+```
+
+Isi file `.vtt` sederhana sekali, berupa waktu dan teks:
+
+```text
+WEBVTT
+
+00:00:01.000 --> 00:00:04.000
+Pertama, haluskan bawang merah dan cabai.
+
+00:00:04.500 --> 00:00:08.000
+Tumis bumbu sampai harum.
+```
+
+## Audio
+
+Audio bekerja persis seperti video, hanya tanpa gambar:
+
+<TryIt>
+```html
+<p>Dengarkan suara dinosaurus:</p>
+<audio controls src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3">
+  Browser kamu belum mendukung audio.
+</audio>
+```
+</TryIt>
+
+Atribut `controls`, `autoplay`, `muted`, `loop`, dan `<source>` berlaku juga di sini.
+
+## Video dari YouTube?
+
+Video yang diunggah ke YouTube tidak bisa dipasang dengan `<video>`, karena YouTube tidak memberikan file video-nya langsung. Untuk YouTube, kamu memakai `<iframe>`, yang dibahas di materi berikutnya.
+
+<Compare>
+<Side title="Pakai <video>" tone="teal">
+
+- File video milikmu sendiri (`.mp4`, `.webm`).
+- Kontrol penuh, tanpa iklan.
+- File besar membebani hosting-mu.
+
+</Side>
+<Side title="Pakai <iframe> YouTube" tone="sky">
+
+- Video yang sudah ada di YouTube.
+- Hemat hosting, YouTube yang menanggung.
+- Tampilan dan iklan mengikuti YouTube.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `<video>` dan `<audio>` memutar media langsung di halaman.
+- `controls` menampilkan tombol bawaan browser. Tanpanya, tidak ada tombol.
+- `autoplay` hanya diizinkan bersama `muted`.
+- Beberapa `<source>` dengan `type` memberi format cadangan. Yang pertama bisa diputar yang dipakai.
+- `<track>` menambahkan teks terjemahan dari file `.vtt`.
+- Video YouTube dipasang dengan `<iframe>`, bukan `<video>`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-video-01" />
+<Exercise id="html-video-02" />
+<Exercise id="html-video-03" />

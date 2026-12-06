@@ -1,0 +1,166 @@
+---
+title: Audio and Video
+description: Play sound and video right on the page, with controls, fallback formats and subtitles.
+track: html
+module: Links and Media
+order: 5
+duration: 12
+level: pemula
+exercises: [html-video-01, html-video-02, html-video-03]
+tags: [audio, video, controls, source, track]
+updatedAt: 2026-12-07
+---
+
+## Plugins once, one tag now
+
+<Chat>
+<Say who="kamu">Making a video player must be hard. Play button, volume, full screen...</Say>
+<Say who="bit">It used to be, you even needed extra plugins. Now browsers have a built-in player. You write `<video>` and one attribute, and all the buttons appear on their own.</Say>
+</Chat>
+
+## Video
+
+<TryIt>
+```html
+<video
+  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  controls
+  width="400"
+>
+  Your browser doesn't support video yet.
+</video>
+```
+</TryIt>
+
+- `src`: the video file's address.
+- `controls`: shows play, pause, volume and full-screen buttons. Without it, the video has no buttons at all.
+- The text between the tags only shows in browsers too old to play video.
+
+### More attributes
+
+```text
+controls     show the control buttons
+autoplay     start playing right away (only allowed when muted)
+muted        no sound
+loop         start over at the end, forever
+poster       a cover image shown before playing
+preload      none / metadata / auto: how much loads up front
+playsinline  on iPhone, play in the page instead of full screen
+```
+
+All but `poster` and `preload` are **boolean attributes**: the name alone is enough.
+
+<TryIt>
+```html
+<video
+  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  autoplay
+  muted
+  loop
+  playsinline
+  width="300"
+></video>
+<p>Background videos like this are common on website home pages.</p>
+```
+</TryIt>
+
+<Callout type="warning">
+Browsers **block** videos that start playing with sound when the page opens, because that's annoying. If you want `autoplay`, you must add `muted`.
+</Callout>
+
+## Several formats with `<source>`
+
+Not every browser supports the same formats. You can offer several, and the browser uses **the first** one it can play:
+
+<TryIt>
+```html
+<video controls width="400" poster="https://picsum.photos/seed/bunga/400/225">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+  Your browser doesn't support video yet.
+</video>
+```
+</TryIt>
+
+<DomTree html={`<video controls><source src="flower.webm" type="video/webm"><source src="flower.mp4" type="video/mp4">Your browser doesn't support video yet.</video>`} />
+
+It's the same pattern as `<picture>` in the last lesson: a list of options from top to bottom, and the first match wins. The `type` attribute lets the browser decide without downloading the file first.
+
+## Subtitles with `<track>`
+
+Deaf friends, people watching on a train without earphones, and viewers from other countries need subtitles. Add a `<track>` pointing to a **WebVTT** text file (`.vtt`):
+
+```html
+<video controls width="400">
+  <source src="rendang-recipe.mp4" type="video/mp4">
+  <track src="rendang-en.vtt" kind="subtitles" srclang="en" label="English" default>
+  <track src="rendang-id.vtt" kind="subtitles" srclang="id" label="Indonesia">
+</video>
+```
+
+A `.vtt` file is very simple: times and text.
+
+```text
+WEBVTT
+
+00:00:01.000 --> 00:00:04.000
+First, grind the shallots and chilies.
+
+00:00:04.500 --> 00:00:08.000
+Fry the paste until it smells fragrant.
+```
+
+## Audio
+
+Audio works exactly like video, just without a picture:
+
+<TryIt>
+```html
+<p>Hear a dinosaur roar:</p>
+<audio controls src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3">
+  Your browser doesn't support audio yet.
+</audio>
+```
+</TryIt>
+
+`controls`, `autoplay`, `muted`, `loop` and `<source>` all work here too.
+
+## What about YouTube?
+
+Videos uploaded to YouTube can't go in `<video>`, because YouTube doesn't hand out the video file directly. For YouTube you use `<iframe>`, covered in the next lesson.
+
+<Compare>
+<Side title="Use <video>" tone="teal">
+
+- Your own video files (`.mp4`, `.webm`).
+- Full control, no ads.
+- Big files weigh on your hosting.
+
+</Side>
+<Side title="Use a YouTube <iframe>" tone="sky">
+
+- Videos already on YouTube.
+- Saves hosting; YouTube carries the load.
+- Look and ads follow YouTube.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `<video>` and `<audio>` play media right on the page.
+- `controls` shows the browser's built-in buttons. Without it there are none.
+- `autoplay` is only allowed together with `muted`.
+- Several `<source>`s with `type` provide fallback formats. The first playable one wins.
+- `<track>` adds subtitles from a `.vtt` file.
+- YouTube videos go in an `<iframe>`, not `<video>`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-video-01" />
+<Exercise id="html-video-02" />
+<Exercise id="html-video-03" />
