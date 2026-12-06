@@ -1,0 +1,103 @@
+---
+title: Class
+description: Buat class dengan constructor singkat, named constructor, getter, dan pewarisan, seperti yang dipakai di Flutter.
+track: dart
+module: Class dan Async
+order: 1
+duration: 8
+level: menengah
+exercises: [dart-class-01, dart-class-02]
+tags: [class, constructor, this, named constructor, getter, extends, override]
+updatedAt: 2026-12-06
+---
+
+## Constructor singkat
+
+```dart
+class Hero {
+  final String name;
+  int hp;
+
+  Hero(this.name, {this.hp = 100});
+
+  Hero.boss(this.name) : hp = 500;
+
+  bool get isAlive => hp > 0;
+
+  void takeHit(int dmg) {
+    hp = (hp - dmg).clamp(0, 999);
+  }
+
+  @override
+  String toString() => '$name (HP $hp)';
+}
+
+void main() {
+  var bit = Hero('Bit');
+  var naga = Hero.boss('Naga');
+  bit.takeHit(130);
+  print(bit);
+  print(naga);
+  print(bit.isAlive);
+}
+```
+
+<Output>
+Bit (HP 0)
+Naga (HP 500)
+false
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="Hero(this.name)">Isi field langsung dari parameter</FlowStep>
+<FlowStep icon="home" title="Hero.boss(...)">Named constructor: cara lain membuat objek</FlowStep>
+<FlowStep icon="search" title="get isAlive">Getter: dihitung saat dibaca</FlowStep>
+</Flow>
+
+<Callout type="info">
+Dart tidak butuh `new`. Cukup `Hero('Bit')`. Field berawalan garis bawah (`_secret`) bersifat privat untuk file itu.
+</Callout>
+
+## Pewarisan
+
+```dart
+class Animal {
+  final String name;
+  Animal(this.name);
+  String sound() => '...';
+  String intro() => '$name bilang ${sound()}';
+}
+
+class Cat extends Animal {
+  Cat(super.name);
+  @override
+  String sound() => 'meong';
+}
+
+print(Cat('Oyen').intro());
+```
+
+<Output>
+Oyen bilang meong
+</Output>
+
+<Chat>
+<Say who="kamu">Ini mirip widget Flutter!</Say>
+<Say who="bit">Betul. `class MyApp extends StatelessWidget` dengan `@override Widget build(...)` memakai pola yang persis sama.</Say>
+</Chat>
+
+## Ringkasan
+
+<Recap>
+
+- `Nama(this.field)` mengisi field langsung dari parameter.
+- Named constructor `Nama.lain(...)` memberi cara lain membuat objek.
+- `get` membuat property yang dihitung.
+- `extends`, `super`, dan `@override` untuk pewarisan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dart-class-01" />
+<Exercise id="dart-class-02" />

@@ -1,0 +1,103 @@
+---
+title: Classes
+description: Build classes with shorthand constructors, named constructors, getters, and inheritance, the way Flutter does.
+track: dart
+module: Classes and Async
+order: 1
+duration: 8
+level: menengah
+exercises: [dart-class-01, dart-class-02]
+tags: [class, constructor, this, named constructor, getter, extends, override]
+updatedAt: 2026-12-06
+---
+
+## Shorthand constructors
+
+```dart
+class Hero {
+  final String name;
+  int hp;
+
+  Hero(this.name, {this.hp = 100});
+
+  Hero.boss(this.name) : hp = 500;
+
+  bool get isAlive => hp > 0;
+
+  void takeHit(int dmg) {
+    hp = (hp - dmg).clamp(0, 999);
+  }
+
+  @override
+  String toString() => '$name (HP $hp)';
+}
+
+void main() {
+  var bit = Hero('Bit');
+  var dragon = Hero.boss('Dragon');
+  bit.takeHit(130);
+  print(bit);
+  print(dragon);
+  print(bit.isAlive);
+}
+```
+
+<Output>
+Bit (HP 0)
+Dragon (HP 500)
+false
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="Hero(this.name)">Fill fields straight from parameters</FlowStep>
+<FlowStep icon="home" title="Hero.boss(...)">Named constructor: another way to build</FlowStep>
+<FlowStep icon="search" title="get isAlive">Getter: worked out when read</FlowStep>
+</Flow>
+
+<Callout type="info">
+Dart doesn't need `new`. Just `Hero('Bit')`. Fields starting with an underscore (`_secret`) are private to that file.
+</Callout>
+
+## Inheritance
+
+```dart
+class Animal {
+  final String name;
+  Animal(this.name);
+  String sound() => '...';
+  String intro() => '$name says ${sound()}';
+}
+
+class Cat extends Animal {
+  Cat(super.name);
+  @override
+  String sound() => 'meow';
+}
+
+print(Cat('Ginger').intro());
+```
+
+<Output>
+Ginger says meow
+</Output>
+
+<Chat>
+<Say who="kamu">This looks like a Flutter widget!</Say>
+<Say who="bit">Exactly. `class MyApp extends StatelessWidget` with `@override Widget build(...)` uses the very same pattern.</Say>
+</Chat>
+
+## Summary
+
+<Recap>
+
+- `Name(this.field)` fills a field straight from a parameter.
+- A named constructor `Name.other(...)` gives another way to build objects.
+- `get` makes a computed property.
+- `extends`, `super`, and `@override` for inheritance.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dart-class-01" />
+<Exercise id="dart-class-02" />

@@ -1,0 +1,110 @@
+---
+title: Future, async, dan await
+description: Tunggu pekerjaan yang lama seperti mengambil data dari internet dengan Future, async, dan await, lalu tangani error-nya.
+track: dart
+module: Class dan Async
+order: 2
+duration: 8
+level: lanjut
+exercises: [dart-async-01, dart-async-02]
+tags: [Future, async, await, try, catch, Future.wait]
+updatedAt: 2026-12-06
+---
+
+## Future: janji hasil nanti
+
+<Scene action="think" say="Pesanan masih dibuat...">
+Saat memesan makanan online, kamu dapat nomor pesanan dulu, makanannya menyusul. `Future` adalah nomor pesanan itu: janji bahwa hasilnya akan datang nanti.
+</Scene>
+
+```dart
+Future<String> fetchUser() async {
+  await Future.delayed(Duration(seconds: 1));
+  return 'Rani';
+}
+
+void main() async {
+  print('Memuat...');
+  var name = await fetchUser();
+  print('Halo, $name');
+}
+```
+
+<Output>
+Memuat...
+Halo, Rani
+</Output>
+
+<Flow>
+<FlowStep icon="bag" title="Future<T>">Janji hasil bertipe T</FlowStep>
+<FlowStep icon="code" title="async">Fungsi ini boleh menunggu</FlowStep>
+<FlowStep icon="search" title="await">Tunggu di sini tanpa membekukan aplikasi</FlowStep>
+</Flow>
+
+## Error di kode async
+
+```dart
+Future<int> loadScore() async {
+  await Future.delayed(Duration(milliseconds: 300));
+  throw Exception('server sibuk');
+}
+
+void main() async {
+  try {
+    var s = await loadScore();
+    print(s);
+  } catch (e) {
+    print('Gagal: $e');
+  } finally {
+    print('Selesai');
+  }
+}
+```
+
+<Output>
+Gagal: Exception: server sibuk
+Selesai
+</Output>
+
+## Banyak Future sekaligus
+
+```dart
+var results = await Future.wait([
+  fetchUser(),
+  fetchUser(),
+]);
+print(results);
+```
+
+<Compare>
+<Side title="await satu per satu" tone="coral">
+
+Dua tugas 1 detik = sekitar 2 detik.
+
+</Side>
+<Side title="Future.wait" tone="teal" good>
+
+Dua tugas berjalan bersamaan = sekitar 1 detik.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Di Flutter, `FutureBuilder` menampilkan tampilan "memuat", "berhasil", atau "gagal" berdasarkan keadaan sebuah Future.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `Future<T>` adalah janji hasil bertipe T.
+- Fungsi `async` boleh memakai `await` untuk menunggu Future.
+- Tangani error async dengan `try` / `catch` / `finally`.
+- `Future.wait` menjalankan beberapa Future bersamaan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dart-async-01" />
+<Exercise id="dart-async-02" />
