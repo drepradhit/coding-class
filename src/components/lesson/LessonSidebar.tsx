@@ -14,7 +14,7 @@ function ModuleList({ modules, current }: { modules: Module[]; current: string }
         return (
           <li key={m.slug}>
             <details open={open || undefined} className="group">
-              <summary className="flex h-10 list-none items-center justify-between gap-2 rounded-pill px-3 text-small font-bold hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
+              <summary className="flex h-10 list-none items-center justify-between gap-2 rounded-control px-3 text-small font-bold hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
                 <span>
                   <span className="mr-1.5 text-secondary">{String(mi + 1).padStart(2, "0")}</span>
                   {m.title}
@@ -30,8 +30,8 @@ function ModuleList({ modules, current }: { modules: Module[]; current: string }
                         href={lessonUrl(l)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-h-10 items-center justify-between gap-2 rounded-pill px-4 py-2 text-small leading-snug",
-                          active ? "bg-ink font-semibold text-on-dark" : "text-secondary hover:bg-surface-muted hover:text-primary",
+                          "flex min-h-10 items-center justify-between gap-2 rounded-control px-4 py-2 text-small leading-snug",
+                          active ? "bg-teal-50 font-semibold text-teal-800" : "text-secondary hover:bg-surface-muted hover:text-primary",
                         )}
                       >
                         {l.title}
@@ -53,7 +53,7 @@ export function LessonSidebar({ trackTitle, modules, current }: { trackTitle: st
   return (
     <>
       <details className="rounded-card bg-surface-muted p-2 lg:hidden">
-        <summary className="flex h-10 cursor-pointer list-none items-center justify-between rounded-pill px-3 text-small font-bold [&::-webkit-details-marker]:hidden">
+        <summary className="flex h-10 cursor-pointer list-none items-center justify-between rounded-control px-3 text-small font-bold [&::-webkit-details-marker]:hidden">
           Daftar materi {trackTitle}
           <CaretDown weight="bold" size={14} aria-hidden="true" />
         </summary>

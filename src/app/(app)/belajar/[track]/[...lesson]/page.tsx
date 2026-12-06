@@ -46,9 +46,9 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
       <LessonSidebar trackTitle={t.title} modules={trackModules(track)} current={lesson.slug} />
       <article className="min-w-0 max-w-[720px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
         <nav aria-label="Breadcrumb" className="mb-3 text-small text-muted">
-          <Link href="/belajar" className="rounded-pill hover:text-primary">Belajar</Link>
+          <Link href="/belajar" className="rounded-control hover:text-primary">Belajar</Link>
           {" / "}
-          <Link href={`/belajar/${track}`} className="rounded-pill hover:text-primary">{t.title}</Link>
+          <Link href={`/belajar/${track}`} className="rounded-control hover:text-primary">{t.title}</Link>
           {" / "}
           <span>{lesson.module}</span>
         </nav>

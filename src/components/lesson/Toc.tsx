@@ -36,12 +36,12 @@ export function Toc({ items }: { items: TocItem[] }) {
           <li key={i.url} className={cn("flex items-start gap-2", items.every((t) => t.url !== i.url) && "pl-3")}>
             <span
               aria-hidden="true"
-              className={cn("mt-2 size-1.5 shrink-0 rounded-pill transition-opacity", active === i.url ? "bg-ink" : "opacity-0")}
+              className={cn("mt-2 size-1.5 shrink-0 rounded-pill transition-opacity", active === i.url ? "bg-teal-700" : "opacity-0")}
             />
             <a
               href={i.url}
               aria-current={active === i.url ? "location" : undefined}
-              className={cn("rounded-pill leading-snug", active === i.url ? "font-semibold text-primary" : "text-muted hover:text-primary")}
+              className={cn("rounded-control leading-snug", active === i.url ? "font-semibold text-primary" : "text-muted hover:text-primary")}
             >
               {i.title}
             </a>

@@ -15,25 +15,25 @@ const LANGS = { html: () => html(), css: () => css(), js: () => javascript() };
 
 // Same palette as the Shiki theme in src/lib/shiki-theme.ts.
 const highlight = HighlightStyle.define([
-  { tag: t.comment, color: "#9A9AAB", fontStyle: "italic" },
-  { tag: [t.keyword, t.controlKeyword, t.modifier], color: "#F48FB6" },
-  { tag: [t.string, t.attributeValue], color: "#8EE0B5" },
-  { tag: [t.number, t.bool, t.null], color: "#F7C948" },
+  { tag: t.comment, color: "#9AA1BB", fontStyle: "italic" },
+  { tag: [t.keyword, t.controlKeyword, t.modifier], color: "#F4A28C" },
+  { tag: [t.string, t.attributeValue], color: "#8FD3C5" },
+  { tag: [t.number, t.bool, t.null], color: "#F5BE45" },
   { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "#9DBDF5" },
-  { tag: [t.tagName, t.propertyName], color: "#FFB38A" },
-  { tag: [t.attributeName, t.typeName, t.className], color: "#C9B3F8" },
-  { tag: [t.punctuation, t.angleBracket, t.operator, t.bracket], color: "#B4B4C0" },
+  { tag: [t.tagName, t.propertyName], color: "#F4A28C" },
+  { tag: [t.attributeName, t.typeName, t.className], color: "#C3B5F2" },
+  { tag: [t.punctuation, t.angleBracket, t.operator, t.bracket], color: "#B8BED3" },
 ]);
 
 const theme = EditorView.theme(
   {
-    "&": { backgroundColor: "#17171C", color: "#E8E6F0", height: "100%", fontSize: "14px" },
-    ".cm-content": { fontFamily: "var(--font-mono)", padding: "16px 0", caretColor: "#F4F4F6" },
-    ".cm-gutters": { backgroundColor: "#17171C", color: "#71717A", border: "none" },
+    "&": { backgroundColor: "#1B2033", color: "#E8E9F0", height: "100%", fontSize: "14px" },
+    ".cm-content": { fontFamily: "var(--font-mono)", padding: "16px 0", caretColor: "#E8E9F0" },
+    ".cm-gutters": { backgroundColor: "#1B2033", color: "#8A92AD", border: "none" },
     ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#ffffff0a" },
     "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "#ffffff26 !important" },
     "&.cm-focused": { outline: "none" },
-    ".cm-cursor": { borderLeftColor: "#F4F4F6" },
+    ".cm-cursor": { borderLeftColor: "#E8E9F0" },
     ".cm-scroller": { lineHeight: "1.65" },
   },
   { dark: true },

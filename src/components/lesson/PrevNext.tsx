@@ -24,7 +24,7 @@ export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [prev, next, router]);
 
-  const card = "group flex min-h-20 flex-1 flex-col justify-center gap-0.5 rounded-pill bg-surface-muted px-7 py-4 transition-transform duration-200 hover:-translate-y-0.5";
+  const card = "group flex min-h-20 flex-1 flex-col justify-center gap-0.5 rounded-card bg-surface-muted px-6 py-4 transition-colors duration-150 hover:bg-surface-sunken";
   return (
     <nav aria-label="Materi sebelumnya dan berikutnya" className="mt-12 flex flex-col gap-3 sm:flex-row">
       {prev ? (
@@ -38,8 +38,8 @@ export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
         <span className="hidden flex-1 sm:block" />
       )}
       {next && (
-        <Link href={next.href} className={cn(card, "items-end bg-ink text-right text-on-dark")}>
-          <span className="flex items-center gap-1.5 text-tiny text-on-dark/80">
+        <Link href={next.href} className={cn(card, "items-end bg-teal-700 text-right text-on-dark hover:bg-teal-800")}>
+          <span className="flex items-center gap-1.5 text-tiny text-on-dark">
             Berikutnya <ArrowRight weight="bold" size={14} aria-hidden="true" />
           </span>
           <span className="text-title">{next.title}</span>

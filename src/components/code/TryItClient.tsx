@@ -25,7 +25,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-pill bg-surface px-3 text-tiny text-ink transition-transform active:scale-[0.97]"
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-surface px-3 text-tiny text-navy transition-transform active:scale-[0.97]"
           >
             <Play weight="fill" size={12} aria-hidden="true" />
             Coba Sendiri
@@ -48,8 +48,8 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
       <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} extra={fullButton} />
       <Dialog.Root open={full} onOpenChange={setFull}>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40" />
-          <Dialog.Content className="fixed inset-2 z-50 flex animate-pop-in flex-col gap-3 rounded-card bg-surface p-4 shadow-shell md:inset-6 md:p-6">
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/40" />
+          <Dialog.Content className="fixed inset-2 z-50 flex animate-pop-in flex-col gap-3 rounded-card bg-surface p-4 shadow-menu md:inset-6 md:p-6">
             <div className="flex items-center justify-between">
               <Dialog.Title className="text-h3">Coba Sendiri</Dialog.Title>
               <Dialog.Close asChild>

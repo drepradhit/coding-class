@@ -42,7 +42,7 @@ export function SettingsPanel() {
         <ul className="grid gap-3 sm:grid-cols-3">
           {stats.map(({ label, value, Icon }) => (
             <li key={label}>
-              <Card tone="pastel-cream" className="flex items-center gap-3">
+              <Card tone="sun" className="flex items-center gap-3">
                 <Icon
                   weight="fill"
                   size={28}
@@ -75,7 +75,7 @@ export function SettingsPanel() {
             {s.badges.map((b) => (
               <li
                 key={b}
-                className="flex h-10 items-center gap-2 rounded-pill bg-pastel-purple px-4 text-small font-semibold"
+                className="flex h-10 items-center gap-2 rounded-pill bg-teal-50 px-4 text-small font-semibold"
               >
                 <Medal weight="fill" size={18} aria-hidden="true" />
                 {BADGES[b] ?? b}
@@ -132,8 +132,8 @@ export function SettingsPanel() {
             </Button>
           </AlertDialog.Trigger>
           <AlertDialog.Portal>
-            <AlertDialog.Overlay className="fixed inset-0 z-50 bg-ink/40" />
-            <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card bg-surface p-6 shadow-shell">
+            <AlertDialog.Overlay className="fixed inset-0 z-50 bg-navy/40" />
+            <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 flex w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-card bg-surface p-6 shadow-menu">
               <AlertDialog.Title className="text-h3">
                 Hapus semua progres?
               </AlertDialog.Title>

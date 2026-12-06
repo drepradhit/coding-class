@@ -29,7 +29,7 @@ export function Preview({ srcdoc, runKey, onLog }: PreviewProps) {
       title="Hasil kode"
       sandbox={PREVIEW_SANDBOX}
       srcDoc={srcdoc}
-      className="size-full rounded-media bg-surface"
+      className="size-full rounded-card bg-surface"
     />
   );
 }

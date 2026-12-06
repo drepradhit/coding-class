@@ -5,7 +5,7 @@ const LEVEL = { log: "", info: "text-info", warn: "bg-warning-bg text-warning", 
 
 export function ConsolePanel({ logs, className }: { logs: LogEntry[]; className?: string }) {
   return (
-    <div className={cn("flex min-h-0 flex-col rounded-media bg-surface-muted", className)}>
+    <div className={cn("flex min-h-0 flex-col rounded-card bg-surface-muted", className)}>
       <p className="px-4 pt-3 pb-1 text-tiny text-secondary">Console</p>
       <ol role="log" aria-live="polite" className="min-h-0 flex-1 overflow-y-auto px-2 pb-2 font-mono text-[13px] leading-relaxed">
         {logs.length === 0 ? (

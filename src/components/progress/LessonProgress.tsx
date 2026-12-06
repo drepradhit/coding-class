@@ -24,7 +24,7 @@ export function CompleteLessonButton({
   const { show } = useToast();
   if (done)
     return (
-      <p className="mt-12 flex items-center gap-2 rounded-pill bg-success-bg px-5 py-3 text-small font-semibold text-success">
+      <p className="mt-12 flex items-center gap-2 rounded-control bg-success-bg px-5 py-3 text-small font-semibold text-success">
         <CheckCircle weight="fill" size={18} aria-hidden="true" />
         Materi ini sudah kamu selesaikan
       </p>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/shell/Logo";
 
 const LINKS = [
   { href: "/belajar", label: "Jalur Belajar" },
@@ -9,13 +10,16 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer className="flex flex-col items-start justify-between gap-4 border-t border-border pt-8 text-small text-secondary sm:flex-row sm:items-center">
-      <p>Coding Class · Belajar ngoding gratis dalam bahasa Indonesia.</p>
+    <footer className="flex flex-col gap-6 border-t border-border py-10 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2">
+        <Logo />
+        <p className="text-small text-muted">Belajar ngoding gratis dalam bahasa Indonesia.</p>
+      </div>
       <nav aria-label="Footer">
-        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 text-small">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="rounded-pill hover:text-primary">
+              <Link href={l.href} className="rounded-control text-secondary hover:text-primary">
                 {l.label}
               </Link>
             </li>

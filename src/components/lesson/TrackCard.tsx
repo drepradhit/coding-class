@@ -13,7 +13,7 @@ export function TrackCard({ slug, title, description, lessonIds, firstHref }: Tr
   const meta = trackMeta(slug);
   const lessonCount = lessonIds.length;
   return (
-    <Card as="article" tone={meta.pastel} hover className="flex flex-col gap-4">
+    <Card as="article" tone={meta.tone} hover className="flex flex-col gap-4">
       {lessonCount > 0 && <TrackRing lessonIds={lessonIds} title={title} color={meta.accent} />}
       <span className="grid size-16 place-items-center rounded-card bg-surface">
         <TechIcon icon={meta.icon} size={34} color={meta.accent} />

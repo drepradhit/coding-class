@@ -77,7 +77,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   const addLog = useCallback((l: LogEntry) => setLogs((prev) => (prev.length > 500 ? prev : [...prev, l])), []);
 
   const editor = (
-    <div className="flex min-h-0 flex-col overflow-hidden rounded-media bg-code">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-card bg-code">
       {kinds.length > 1 && (
         <div role="tablist" aria-label="File" className="flex gap-1 px-3 pt-3">
           {kinds.map((k) => (
@@ -88,8 +88,8 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               aria-selected={active === k}
               onClick={() => setActive(k)}
               className={cn(
-                "h-7 cursor-pointer rounded-pill px-3 text-tiny",
-                active === k ? "bg-surface text-ink" : "text-on-dark/80 hover:bg-white/10",
+                "h-7 cursor-pointer rounded-control px-3 text-tiny",
+                active === k ? "bg-surface text-navy" : "text-on-dark/80 hover:bg-white/10",
               )}
             >
               {LABEL[k]}
@@ -115,7 +115,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
       <ConsolePanel logs={logs} className="h-full" />
     ) : (
       <div className="flex h-full min-h-0 flex-col gap-2">
-        <div className="min-h-0 flex-1 rounded-media border border-border">
+        <div className="min-h-0 flex-1 rounded-card border border-border">
           {srcdoc ? (
             <Preview srcdoc={srcdoc} runKey={runKey} onLog={addLog} />
           ) : (
@@ -147,7 +147,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   return (
     <div className={cn("flex min-h-0 flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="Tampilan" className={cn("flex gap-1 rounded-pill bg-surface-muted p-1", wide && "hidden")}>
+        <div role="tablist" aria-label="Tampilan" className={cn("flex gap-1 rounded-control bg-surface-muted p-1", wide && "hidden")}>
           {(["editor", "hasil"] as const).map((v) => (
             <button
               key={v}
@@ -155,7 +155,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               type="button"
               aria-selected={mobileView === v}
               onClick={() => setMobileView(v)}
-              className={cn("h-8 cursor-pointer rounded-pill px-4 text-small font-semibold", mobileView === v ? "bg-ink text-on-dark" : "text-secondary")}
+              className={cn("h-8 cursor-pointer rounded-control px-4 text-small font-semibold", mobileView === v ? "bg-teal-700 text-on-dark" : "text-secondary")}
             >
               {v === "editor" ? "Editor" : "Hasil"}
             </button>

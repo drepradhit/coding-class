@@ -21,7 +21,7 @@ export default async function LatihanDetail({ params }: PageProps<"/latihan/[id]
   const lesson = allLessons().find((l) => l.exercises.includes(e.id));
   return (
     <div className="mx-auto flex max-w-[760px] flex-col gap-4" data-pagefind-body data-pagefind-filter="tipe:Latihan">
-      <Link href="/latihan" className="flex w-fit items-center gap-1.5 rounded-pill text-small font-semibold text-secondary hover:text-primary">
+      <Link href="/latihan" className="flex w-fit items-center gap-1.5 rounded-control text-small font-semibold text-secondary hover:text-primary">
         <ArrowLeft weight="bold" size={14} aria-hidden="true" />
         Semua latihan
       </Link>

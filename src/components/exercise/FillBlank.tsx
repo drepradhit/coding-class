@@ -16,14 +16,14 @@ export function FillBlank({
   exercise: FillBlankExercise;
   linkTitle?: boolean;
 }) {
-  const { scope, report } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
   const segments = parseBlanks(e.code);
   const [values, setValues] = useState<string[]>(() => e.answers.map(() => ""));
   const [result, setResult] = useState<boolean[] | null>(null);
   const wrong = result?.some((r) => !r) ?? false;
 
   return (
-    <ExerciseShell {...e} scope={scope} showHint={wrong} linkTitle={linkTitle}>
+    <ExerciseShell {...e} scope={scope} mood={mood} showHint={wrong} linkTitle={linkTitle}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(ev) => {
@@ -33,7 +33,7 @@ export function FillBlank({
           report(r.every(Boolean));
         }}
       >
-        <pre className="overflow-x-auto rounded-media bg-code p-5 font-mono leading-loose text-code text-on-dark">
+        <pre className="overflow-x-auto rounded-card bg-code p-5 font-mono leading-loose text-code text-on-dark">
           <code>
             {segments.map((s, i) =>
               "text" in s ? (
@@ -57,7 +57,7 @@ export function FillBlank({
                     width: `${Math.max(...e.answers[s.blank]!.map((a) => a.length), 3) + 2}ch`,
                   }}
                   className={cn(
-                    "mx-0.5 h-7 rounded-pill bg-surface px-2 text-center font-mono text-[14px] text-ink focus-visible:shadow-[0_0_0_2px_var(--accent-pink)]",
+                    "mx-0.5 h-7 rounded-pill bg-surface px-2 text-center font-mono text-[14px] text-navy focus-visible:shadow-[0_0_0_2px_var(--coral-500)]",
                     result &&
                       (result[s.blank] ? "bg-success-bg" : "bg-error-bg"),
                   )}

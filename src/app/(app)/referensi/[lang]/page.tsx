@@ -19,7 +19,7 @@ export default async function RefLangPage({ params }: PageProps<"/referensi/[lan
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <Link href="/referensi" className="w-fit rounded-pill text-small text-muted hover:text-primary">
+        <Link href="/referensi" className="w-fit rounded-control text-small text-muted hover:text-primary">
           Referensi
         </Link>
         <h1 className="text-h1">Referensi {REF_LANGS[lang].title}</h1>
@@ -42,14 +42,14 @@ export default async function RefLangPage({ params }: PageProps<"/referensi/[lan
               {entries.map((e) => (
                 <tr key={e.slug} className="group">
                   <td className="w-1 rounded-l-xl py-2.5 pr-4 pl-3 align-top group-hover:bg-surface-muted">
-                    <code className="inline-block rounded-input bg-surface-sunken px-3 py-1 font-mono text-small break-all sm:rounded-pill sm:break-normal sm:whitespace-nowrap">{e.name}</code>
+                    <code className="inline-block rounded-control bg-surface-sunken px-3 py-1 font-mono text-small break-all sm:rounded-control sm:break-normal sm:whitespace-nowrap">{e.name}</code>
                   </td>
                   <td className="py-2.5 pr-4 align-top text-secondary group-hover:bg-surface-muted">{e.summary}</td>
                   <td className="w-1 rounded-r-xl py-2.5 pr-3 text-right align-top group-hover:bg-surface-muted">
                     <Link
                       href={`/referensi/${lang}/${e.slug}`}
                       aria-label={`Contoh ${e.name}`}
-                      className="rounded-pill text-small font-semibold whitespace-nowrap underline underline-offset-4"
+                      className="rounded-control text-small font-semibold whitespace-nowrap underline underline-offset-4"
                     >
                       Contoh
                     </Link>

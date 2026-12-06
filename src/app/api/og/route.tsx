@@ -11,6 +11,6 @@ export function GET(req: Request) {
     kicker: `${getTrack(l.trackSlug)?.title ?? l.trackSlug} · ${l.module}`,
     title: l.title,
     subtitle: l.description,
-    pastel: trackMeta(l.trackSlug).pastel,
+    tone: trackMeta(l.trackSlug).tone,
   });
 }
