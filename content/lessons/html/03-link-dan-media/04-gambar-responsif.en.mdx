@@ -1,0 +1,139 @@
+---
+title: Responsive Images
+description: Send small images to phones and big ones to laptops with srcset, sizes and picture.
+track: html
+module: Links and Media
+order: 4
+duration: 12
+level: menengah
+exercises: [html-responsif-01, html-responsif-02, html-responsif-03]
+tags: [srcset, sizes, picture, source, responsive]
+updatedAt: 2026-12-07
+---
+
+## One image for every screen?
+
+<Chat>
+<Say who="kamu">I used a 3000-pixel photo so it's sharp on laptops. That's fine, right?</Say>
+<Say who="bit">On laptops, sure. But on a phone with a 400-pixel screen, the visitor still downloads all 3000 pixels. Their data plan pays for detail they can't even see.</Say>
+</Chat>
+
+Think about ordering pizza. You don't order the family size when you're eating alone. **Responsive images** work the same way: you prepare a few sizes, and the browser picks the right one for the visitor's screen.
+
+<Flow>
+<FlowStep icon="hp" title="Small phone">Gets the 400 px photo, about 40 KB</FlowStep>
+<FlowStep icon="desktop" title="Tablet">Gets the 800 px photo, about 120 KB</FlowStep>
+<FlowStep icon="desktop" title="Big laptop">Gets the 1600 px photo, about 350 KB</FlowStep>
+</Flow>
+
+## `srcset`: a list of sizes
+
+The `srcset` attribute lists files with their real widths. The `w` after a number means *width* (the file's actual width in pixels).
+
+<TryIt>
+```html
+<img
+  src="https://picsum.photos/seed/sawah/800/450"
+  srcset="https://picsum.photos/seed/sawah/400/225 400w,
+          https://picsum.photos/seed/sawah/800/450 800w,
+          https://picsum.photos/seed/sawah/1600/900 1600w"
+  sizes="(max-width: 600px) 100vw, 600px"
+  alt="Green terraced rice fields on a hillside"
+  width="800"
+  height="450"
+  style="max-width: 100%; height: auto"
+>
+```
+</TryIt>
+
+Read it like this:
+
+<Steps>
+
+1. `srcset`: "I have three files: 400, 800 and 1600 pixels wide."
+2. `sizes`: "If the screen is at most 600 px, this image is as wide as the screen (`100vw`). Otherwise it's shown at 600 px."
+3. The browser does the math and downloads **one** file that fits best. Sharp phone screens are taken into account too.
+4. `src` is still there as a fallback for very old browsers.
+
+</Steps>
+
+<Callout type="info">
+`vw` means *viewport width*: `100vw` is 100% of the screen width. You'll meet this unit again in CSS.
+</Callout>
+
+### A simpler version for sharp screens
+
+If your image always shows at the same size, like a 200 px logo, use the `x` descriptor (screen density):
+
+```html
+<img src="logo.png" srcset="logo.png 1x, logo@2x.png 2x" alt="Mom's Cake Shop" width="200" height="60">
+```
+
+Regular screens take `logo.png`; sharp screens like iPhones take `logo@2x.png`, which is twice as big.
+
+## `<picture>`: different images for different conditions
+
+`srcset` picks a **size** of the same image. Sometimes you need a **different** image, like a wide photo on laptops but a crop focused on a face for phones. That's what `<picture>` is for:
+
+<TryIt>
+```html
+<picture>
+  <source media="(max-width: 500px)" srcset="https://picsum.photos/seed/wajah/300/300">
+  <source media="(max-width: 900px)" srcset="https://picsum.photos/seed/sedang/600/300">
+  <img src="https://picsum.photos/seed/lebar/900/300" alt="A busy morning market" width="900" height="300" style="max-width: 100%; height: auto">
+</picture>
+```
+</TryIt>
+
+Click the screen-size buttons in the result window (phone, tablet, laptop) and watch the image switch.
+
+<DomTree html={`<picture><source media="(max-width: 500px)" srcset="small.jpg"><source media="(max-width: 900px)" srcset="medium.jpg"><img src="wide.jpg" alt="A busy morning market"></picture>`} />
+
+Rules for `<picture>`:
+
+- The browser reads `<source>`s from top to bottom and uses **the first match**.
+- `<img>` must come last. It's the fallback and the place for `alt`, `width` and `height`.
+- `<source>` can also pick a format: `type="image/avif"` or `type="image/webp"` for browsers that support modern formats.
+
+```html
+<picture>
+  <source srcset="cake.avif" type="image/avif">
+  <source srcset="cake.webp" type="image/webp">
+  <img src="cake.jpg" alt="Rich layered spice cake" width="600" height="400">
+</picture>
+```
+
+<Compare>
+<Side title="srcset + sizes" tone="teal">
+
+- Same image, different sizes.
+- The browser chooses.
+- Used most often.
+
+</Side>
+<Side title="picture + source" tone="sky">
+
+- Different images or formats.
+- You set the rules.
+- For different crops or modern formats.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- Responsive images send the right size, so phones don't download giant files.
+- `srcset` lists files with their real width (`400w`) or screen density (`2x`).
+- `sizes` tells the browser how wide the image will display.
+- `<picture>` with several `<source>`s picks different images or formats. The first match wins.
+- `<img>` is still required, with `alt`, `width` and `height`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-responsif-01" />
+<Exercise id="html-responsif-02" />
+<Exercise id="html-responsif-03" />

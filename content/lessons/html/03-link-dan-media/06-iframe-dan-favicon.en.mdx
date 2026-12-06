@@ -1,0 +1,138 @@
+---
+title: Iframes and Favicons
+description: Embed maps, YouTube videos and other pages in your page, then give your browser tab a small icon.
+track: html
+module: Links and Media
+order: 6
+duration: 12
+level: pemula
+exercises: [html-iframe-01, html-iframe-02, html-iframe-03]
+tags: [iframe, embed, youtube, map, favicon]
+updatedAt: 2026-12-07
+---
+
+## A window onto another page
+
+<Chat>
+<Say who="kamu">I want a map of the shop's location on my site. Do I have to draw a map myself?</Say>
+<Say who="bit">No need. Use an `<iframe>`, a **small window** in your page that shows another page. Maps, YouTube videos, even sign-up forms can go in it.</Say>
+</Chat>
+
+`iframe` is short for *inline frame*. Picture mounting a small TV on your page's wall. What plays on it is another page with its own address.
+
+<TryIt>
+```html
+<h2>Shop Location</h2>
+<iframe
+  src="https://www.openstreetmap.org/export/embed.html?bbox=110.36%2C-7.81%2C110.38%2C-7.79&layer=mapnik"
+  title="Map of Mom's Cake Shop in Yogyakarta"
+  width="400"
+  height="260"
+  loading="lazy"
+></iframe>
+```
+</TryIt>
+
+## Key attributes
+
+<Steps>
+
+1. **`src`**: the address of the page to show.
+2. **`title`**: a description of what's inside. Required for accessibility, because screen readers announce it before entering the iframe.
+3. **`width`** and **`height`**: the window's size.
+4. **`loading="lazy"`**: iframes are usually heavy, so load them later when they're far down the page.
+
+</Steps>
+
+## Embedding a YouTube video
+
+You don't need to write YouTube code from scratch:
+
+<Steps>
+
+1. Open the video on YouTube, click **Share**, then choose **Embed**.
+2. Copy the `<iframe>` code it shows.
+3. Paste it into your HTML. Remember to set a `title` that describes the video.
+
+</Steps>
+
+The code looks roughly like this:
+
+```html
+<iframe
+  width="560"
+  height="315"
+  src="https://www.youtube-nocookie.com/embed/VIDEO_ID"
+  title="Video tutorial: making rendang"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowfullscreen
+></iframe>
+```
+
+<Callout type="tip">
+The `youtube-nocookie.com` address is a version of YouTube that sets no tracking cookies until the video plays. Kinder to your visitors' privacy.
+</Callout>
+
+## Not every site agrees to be shown
+
+Try changing the map example's `src` to `https://www.google.com`. The window stays blank or shows a refusal. Why?
+
+<Scene action="sad" say="Sorry, this site won't appear inside other people's windows.">
+
+Many sites, especially banks, social networks and search engines, **forbid** being shown inside an iframe. It stops scammers from building fake pages that wrap the real one to trick users. That's why services like YouTube and maps offer special `embed` addresses.
+
+</Scene>
+
+### Locking down an iframe with `sandbox`
+
+If you show a page you don't fully trust, add the `sandbox` attribute. The iframe's content is caged: it can't run JavaScript, open new windows or submit forms, unless you allow each one.
+
+```html
+<iframe src="https://example.com" title="Example page" sandbox></iframe>
+<iframe src="https://example.com" title="Example page" sandbox="allow-scripts"></iframe>
+```
+
+Fun fact: the **Try It** boxes on Coding Class also use an iframe with `sandbox`, so the code you run stays safe.
+
+## Favicons: the small icon on the tab
+
+Look at your browser tab right now. There's a small icon next to the page title. That's the **favicon** (*favorite icon*). It helps visitors find your site's tab among dozens of others.
+
+Favicons go in `<head>` with a `<link>` element:
+
+```html
+<head>
+  <meta charset="UTF-8">
+  <title>Mom's Cake Shop</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-apple.png">
+</head>
+```
+
+- `rel="icon"` tells the browser this file is the tab icon.
+- An `.svg` file stays sharp at any size, great for modern browsers.
+- `apple-touch-icon` (180 × 180 pixels) is used when visitors save your site to an iPhone home screen.
+
+<Callout type="info">
+Without `<link rel="icon">`, browsers still try to fetch `favicon.ico` from your site's top folder. If it's missing, a small 404 shows in DevTools. Harmless, but tidier to provide one.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `<iframe>` shows another page inside yours, like a small TV on the wall.
+- Always set `title`, `width` and `height`, and use `loading="lazy"` for iframes further down.
+- YouTube videos and maps are embedded with the service's `embed` code.
+- Many sites forbid being shown in an iframe, for security.
+- `sandbox` cages iframe content you don't fully trust.
+- Favicons go in `<head>` as `<link rel="icon" href="...">`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-iframe-01" />
+<Exercise id="html-iframe-02" />
+<Exercise id="html-iframe-03" />

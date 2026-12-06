@@ -1,0 +1,139 @@
+---
+title: Gambar Responsif
+description: Mengirim gambar kecil ke HP dan gambar besar ke laptop dengan srcset, sizes, dan picture.
+track: html
+module: Link dan Media
+order: 4
+duration: 12
+level: menengah
+exercises: [html-responsif-01, html-responsif-02, html-responsif-03]
+tags: [srcset, sizes, picture, source, responsif]
+updatedAt: 2026-12-07
+---
+
+## Satu gambar untuk semua layar?
+
+<Chat>
+<Say who="kamu">Aku pasang foto 3000 piksel biar tajam di laptop. Aman, kan?</Say>
+<Say who="bit">Di laptop aman. Tapi di HP yang layarnya cuma 400 piksel, pengunjung tetap harus mengunduh 3000 piksel. Kuotanya habis untuk detail yang tidak terlihat.</Say>
+</Chat>
+
+Bayangkan memesan pizza. Kamu tidak memesan ukuran jumbo kalau makan sendirian. **Gambar responsif** bekerja seperti itu: kamu menyiapkan beberapa ukuran, lalu browser memilih ukuran yang pas untuk layar pengunjung.
+
+<Flow>
+<FlowStep icon="hp" title="HP kecil">Dapat foto 400 px, sekitar 40 KB</FlowStep>
+<FlowStep icon="desktop" title="Tablet">Dapat foto 800 px, sekitar 120 KB</FlowStep>
+<FlowStep icon="desktop" title="Laptop besar">Dapat foto 1600 px, sekitar 350 KB</FlowStep>
+</Flow>
+
+## `srcset`: daftar pilihan ukuran
+
+Atribut `srcset` berisi daftar file beserta lebar aslinya. Huruf `w` setelah angka artinya *width* (lebar asli file dalam piksel).
+
+<TryIt>
+```html
+<img
+  src="https://picsum.photos/seed/sawah/800/450"
+  srcset="https://picsum.photos/seed/sawah/400/225 400w,
+          https://picsum.photos/seed/sawah/800/450 800w,
+          https://picsum.photos/seed/sawah/1600/900 1600w"
+  sizes="(max-width: 600px) 100vw, 600px"
+  alt="Sawah hijau bertingkat di lereng bukit"
+  width="800"
+  height="450"
+  style="max-width: 100%; height: auto"
+>
+```
+</TryIt>
+
+Bacanya begini:
+
+<Steps>
+
+1. `srcset`: "Aku punya tiga file: lebar 400, 800, dan 1600 piksel."
+2. `sizes`: "Kalau layarnya maksimal 600 px, gambar ini selebar layar (`100vw`). Kalau lebih lebar, gambarnya tampil 600 px."
+3. Browser menghitung sendiri, lalu mengunduh **satu** file yang paling pas. Layar HP yang tajam pun ikut diperhitungkan.
+4. `src` tetap ditulis sebagai cadangan untuk browser yang sangat tua.
+
+</Steps>
+
+<Callout type="info">
+`vw` artinya *viewport width*: `100vw` adalah 100% lebar layar. Kamu akan bertemu unit ini lagi di CSS.
+</Callout>
+
+### Versi lebih sederhana untuk layar tajam
+
+Kalau gambarmu selalu tampil di ukuran yang sama, misalnya logo 200 px, pakai penanda `x` (kepadatan layar):
+
+```html
+<img src="logo.png" srcset="logo.png 1x, logo@2x.png 2x" alt="Toko Kue Mama" width="200" height="60">
+```
+
+Layar biasa mengambil `logo.png`, layar tajam seperti iPhone mengambil `logo@2x.png` yang dua kali lebih besar.
+
+## `<picture>`: gambar berbeda untuk kondisi berbeda
+
+`srcset` memilih **ukuran** dari gambar yang sama. Kadang kamu butuh gambar yang **berbeda**, misalnya foto lebar untuk laptop tapi versi yang dipotong fokus ke wajah untuk HP. Itulah gunanya `<picture>`:
+
+<TryIt>
+```html
+<picture>
+  <source media="(max-width: 500px)" srcset="https://picsum.photos/seed/wajah/300/300">
+  <source media="(max-width: 900px)" srcset="https://picsum.photos/seed/sedang/600/300">
+  <img src="https://picsum.photos/seed/lebar/900/300" alt="Suasana pasar pagi" width="900" height="300" style="max-width: 100%; height: auto">
+</picture>
+```
+</TryIt>
+
+Klik tombol ukuran layar di jendela hasil (HP, tablet, laptop), lalu perhatikan gambarnya berganti.
+
+<DomTree html={`<picture><source media="(max-width: 500px)" srcset="kecil.jpg"><source media="(max-width: 900px)" srcset="sedang.jpg"><img src="lebar.jpg" alt="Suasana pasar pagi"></picture>`} />
+
+Aturan `<picture>`:
+
+- Browser membaca `<source>` dari atas ke bawah, lalu memakai **yang pertama cocok**.
+- `<img>` wajib ada di paling bawah. Ia cadangan sekaligus tempat menulis `alt`, `width`, dan `height`.
+- `<source>` juga bisa memilih format: `type="image/avif"` atau `type="image/webp"` untuk browser yang mendukung format modern.
+
+```html
+<picture>
+  <source srcset="kue.avif" type="image/avif">
+  <source srcset="kue.webp" type="image/webp">
+  <img src="kue.jpg" alt="Kue lapis legit" width="600" height="400">
+</picture>
+```
+
+<Compare>
+<Side title="srcset + sizes" tone="teal">
+
+- Gambar sama, ukuran berbeda.
+- Browser yang memilih.
+- Paling sering dipakai.
+
+</Side>
+<Side title="picture + source" tone="sky">
+
+- Gambar atau format berbeda.
+- Kamu yang menentukan aturannya.
+- Untuk potongan berbeda atau format modern.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Gambar responsif mengirim ukuran yang pas, supaya HP tidak mengunduh file raksasa.
+- `srcset` berisi daftar file dengan lebar aslinya (`400w`) atau kepadatan layar (`2x`).
+- `sizes` memberi tahu browser seberapa lebar gambar akan tampil.
+- `<picture>` dengan beberapa `<source>` memilih gambar atau format yang berbeda. Yang pertama cocok yang dipakai.
+- `<img>` tetap wajib ada, lengkap dengan `alt`, `width`, dan `height`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-responsif-01" />
+<Exercise id="html-responsif-02" />
+<Exercise id="html-responsif-03" />

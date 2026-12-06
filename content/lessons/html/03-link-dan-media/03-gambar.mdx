@@ -1,0 +1,149 @@
+---
+title: Gambar
+description: Menampilkan gambar dengan img, menulis alt yang baik, memilih format file, dan memberi keterangan dengan figure.
+track: html
+module: Link dan Media
+order: 3
+duration: 14
+level: pemula
+exercises: [html-gambar-01, html-gambar-02, html-gambar-03]
+tags: [img, alt, figure, figcaption, lazy]
+updatedAt: 2026-12-07
+---
+
+## Halaman tanpa gambar itu sepi
+
+<Chat>
+<Say who="kamu">Aku mau pasang foto kucingku di web.</Say>
+<Say who="bit">Gampang, pakai `<img>`. Tapi ada satu atribut yang sering dilupakan pemula, padahal sangat penting: `alt`. Kita bahas sampai tuntas.</Say>
+</Chat>
+
+<TagAnatomy code='<img src="kucing.jpg" alt="Kucing oranye tidur di atas sofa" width="400" height="300">' />
+
+`<img>` adalah *void element*: tidak punya isi dan tidak punya tag penutup. Semua informasinya ada di atribut.
+
+<TryIt>
+```html
+<img
+  src="https://picsum.photos/seed/kucing/400/300"
+  alt="Pemandangan acak dari layanan foto contoh"
+  width="400"
+  height="300"
+>
+```
+</TryIt>
+
+## Empat atribut wajib diingat
+
+<Steps>
+
+1. **`src`** (*source*): alamat file gambar. Bisa path relatif seperti `gambar/kucing.jpg` atau URL lengkap.
+2. **`alt`** (*alternative text*): deskripsi gambar dalam kata-kata.
+3. **`width`**: lebar gambar dalam piksel, ditulis angka saja tanpa `px`.
+4. **`height`**: tinggi gambar dalam piksel.
+
+</Steps>
+
+### Kenapa `width` dan `height` penting?
+
+Gambar dimuat lebih lambat daripada teks. Tanpa ukuran, browser tidak tahu harus menyisakan ruang berapa besar. Begitu gambar selesai dimuat, teks di bawahnya tiba-tiba **melompat** turun. Pernah mau menekan tombol, lalu tombolnya bergeser karena gambar baru muncul? Itulah yang dicegah oleh `width` dan `height`.
+
+## Menulis `alt` yang baik
+
+`alt` dibaca keras-keras oleh pembaca layar untuk pengguna tunanetra, tampil saat gambar gagal dimuat, dan dipakai Google untuk memahami gambarmu.
+
+<Scene action="think" say="Kalau aku tidak bisa melihat gambarnya, apa yang perlu kuketahui?">
+
+Bayangkan kamu sedang menceritakan gambar itu lewat telepon kepada teman. Apa yang akan kamu katakan? Itulah isi `alt` yang baik.
+
+</Scene>
+
+<Compare>
+<Side title="Kurang baik" tone="coral" good={false}>
+
+- `alt="gambar"` (semua orang tahu itu gambar)
+- `alt="IMG_2041.jpg"`
+- `alt="foto kucing lucu imut gemas kucing oranye kucing sofa"` (menjejalkan kata kunci)
+- Tidak ada `alt` sama sekali.
+
+</Side>
+<Side title="Baik" tone="teal" good>
+
+- `alt="Kucing oranye tidur meringkuk di atas sofa abu-abu"`
+- Singkat, spesifik, dan menjelaskan isi.
+- Tidak perlu diawali "Gambar dari..." atau "Foto...".
+
+</Side>
+</Compare>
+
+Ada satu pengecualian. Kalau gambar **hanya hiasan** (misalnya garis ornamen), tulis `alt=""` yang kosong. Pembaca layar akan melewatinya. Kosong itu berbeda dengan tidak ada: `alt=""` berarti "sengaja dilewati", sedangkan tanpa `alt` pembaca layar mungkin membacakan nama file.
+
+Coba lihat apa yang terjadi saat gambar gagal dimuat:
+
+<TryIt>
+```html
+<img src="gambar/tidak-ada.jpg" alt="Nasi goreng dengan telur mata sapi dan kerupuk" width="300" height="200">
+```
+</TryIt>
+
+## Memilih format file
+
+```text
+JPG / JPEG  foto dan gambar dengan banyak warna      ukuran kecil
+PNG         gambar dengan latar transparan, tangkapan layar
+SVG         logo dan ikon, tetap tajam di ukuran berapa pun
+WebP / AVIF format modern, lebih kecil dari JPG dan PNG
+GIF         animasi sederhana (sebaiknya ganti video pendek)
+```
+
+<Callout type="tip">
+Foto dari kamera HP bisa berukuran 5 MB. Sebelum dipasang di web, kecilkan dulu dengan aplikasi kompres gambar gratis, idealnya di bawah 200 KB. Pengunjung dengan kuota terbatas akan berterima kasih.
+</Callout>
+
+## Gambar dengan keterangan: `<figure>`
+
+Kalau gambar butuh keterangan, seperti foto di koran, bungkus dengan `<figure>` dan tulis keterangannya di `<figcaption>`:
+
+<TryIt>
+```html
+<figure>
+  <img src="https://picsum.photos/seed/pantai/360/220" alt="Pantai berpasir putih dengan ombak tenang" width="360" height="220">
+  <figcaption>Pantai favorit kami saat liburan keluarga, 2025.</figcaption>
+</figure>
+```
+</TryIt>
+
+<DomTree html={`<figure><img src="pantai.jpg" alt="Pantai berpasir putih"><figcaption>Pantai favorit kami, 2025.</figcaption></figure>`} />
+
+`alt` dan `figcaption` punya tugas berbeda: `alt` **menggantikan** gambar untuk yang tidak bisa melihatnya, `figcaption` **menambahkan** informasi untuk semua orang.
+
+## Memuat gambar belakangan: `loading="lazy"`
+
+Halaman panjang dengan banyak gambar bisa lambat. Tambahkan `loading="lazy"` pada gambar yang ada jauh di bawah. Browser baru memuatnya saat pengunjung menggulir mendekati gambar itu.
+
+```html
+<img src="galeri-12.jpg" alt="Kue nastar di toples kaca" width="300" height="300" loading="lazy">
+```
+
+<Callout type="warning">
+Jangan pasang `loading="lazy"` di gambar paling atas yang langsung terlihat, seperti banner. Gambar itu justru harus dimuat secepat mungkin.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `<img>` adalah void element dengan atribut `src`, `alt`, `width`, dan `height`.
+- `alt` menjelaskan isi gambar dengan singkat dan spesifik. Gambar hiasan memakai `alt=""`.
+- `width` dan `height` mencegah halaman melompat saat gambar dimuat.
+- Pakai JPG untuk foto, PNG untuk transparansi, SVG untuk logo, dan WebP untuk ukuran kecil.
+- `<figure>` dan `<figcaption>` untuk gambar berketerangan.
+- `loading="lazy"` untuk gambar yang jauh di bawah halaman.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-gambar-01" />
+<Exercise id="html-gambar-02" />
+<Exercise id="html-gambar-03" />
