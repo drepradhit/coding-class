@@ -1,0 +1,116 @@
+---
+title: Inheritance, Interfaces, and Enums
+description: Derive classes with virtual and override, define contracts with interfaces, and name choices with enums.
+track: csharp
+module: Object-Oriented Programming
+order: 2
+duration: 9
+level: menengah
+exercises: [csharp-warisan-01, csharp-warisan-02]
+tags: [inheritance, virtual, override, abstract, interface, enum, polymorphism]
+updatedAt: 2026-12-06
+---
+
+## Inheritance with virtual and override
+
+```csharp
+abstract class Shape
+{
+    public abstract double Area();
+    public virtual string Describe() => $"A shape with area {Area():0.##}";
+}
+
+class Rect : Shape
+{
+    public double W { get; init; }
+    public double H { get; init; }
+    public override double Area() => W * H;
+}
+
+class Circle : Shape
+{
+    public double R { get; init; }
+    public override double Area() => Math.PI * R * R;
+    public override string Describe() => "Circle, " + base.Describe();
+}
+
+Shape[] shapes = { new Rect { W = 3, H = 4 }, new Circle { R = 1 } };
+foreach (var s in shapes)
+    Console.WriteLine(s.Describe());
+```
+
+<Output>
+A shape with area 12
+Circle, A shape with area 3.14
+</Output>
+
+<Flow>
+<FlowStep icon="puzzle" title="abstract">Children must fill it in</FlowStep>
+<FlowStep icon="fix" title="virtual">Children may replace it</FlowStep>
+<FlowStep icon="code" title="override">The child's version</FlowStep>
+<FlowStep icon="home" title="base.">Call the parent's version</FlowStep>
+</Flow>
+
+## interface: a contract of abilities
+
+```csharp
+interface IDamageable
+{
+    int Hp { get; }
+    void TakeHit(int amount);
+}
+
+class Crate : IDamageable
+{
+    public int Hp { get; private set; } = 30;
+    public void TakeHit(int amount) => Hp = Math.Max(0, Hp - amount);
+}
+```
+
+<Compare>
+<Side title="Parent class" tone="sky">
+
+Only **one**. Brings shared data and behavior.
+
+</Side>
+<Side title="Interface" tone="teal">
+
+As **many** as you like: `class Player : Character, IDamageable, ISaveable`. Interface names start with `I`.
+
+</Side>
+</Compare>
+
+## enum: named choices
+
+```csharp
+enum Weather { Sunny, Rainy, Stormy }
+
+Weather today = Weather.Rainy;
+string advice = today switch
+{
+    Weather.Sunny => "Bring a hat",
+    Weather.Rainy => "Bring an umbrella",
+    _ => "Stay home",
+};
+Console.WriteLine(advice);
+```
+
+<Output>
+Bring an umbrella
+</Output>
+
+## Summary
+
+<Recap>
+
+- `class B : A` inherits from A. `virtual` may be replaced, `abstract` must be, both with `override`.
+- `base.Method()` calls the parent's version.
+- An interface (`IName`) is a contract; one class can fulfil many.
+- `enum` names a fixed set of choices.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="csharp-warisan-01" />
+<Exercise id="csharp-warisan-02" />

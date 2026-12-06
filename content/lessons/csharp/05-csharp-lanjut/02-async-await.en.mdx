@@ -1,0 +1,93 @@
+---
+title: async and await
+description: Run slow work like downloads without freezing the program using Task, async, and await.
+track: csharp
+module: Advanced C#
+order: 2
+duration: 8
+level: lanjut
+exercises: [csharp-async-01, csharp-async-02]
+tags: [async, await, Task, Task.WhenAll]
+updatedAt: 2026-12-06
+---
+
+## Waiting without freezing
+
+<Scene action="think" say="Staring at the pot until it boils...">
+Picture cooking noodles: while the water heats up, you can chop vegetables. Programs should work the same way. While waiting on the network or a file, they should still be able to do other things.
+</Scene>
+
+```csharp
+static async Task<string> DownloadAsync(string name)
+{
+    await Task.Delay(1000);   // pretend to download for 1 second
+    return $"{name} done";
+}
+
+Console.WriteLine("Start");
+string result = await DownloadAsync("map.png");
+Console.WriteLine(result);
+```
+
+<Output>
+Start
+map.png done
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="async">This method may wait</FlowStep>
+<FlowStep icon="search" title="await">Wait here without blocking</FlowStep>
+<FlowStep icon="bag" title="Task<T>">A promise of a T later</FlowStep>
+</Flow>
+
+## Many tasks at once
+
+```csharp
+var start = DateTime.Now;
+
+Task<string> a = DownloadAsync("map.png");
+Task<string> b = DownloadAsync("music.mp3");
+Task<string> c = DownloadAsync("data.json");
+
+string[] all = await Task.WhenAll(a, b, c);
+Console.WriteLine(string.Join(", ", all));
+Console.WriteLine($"{(DateTime.Now - start).TotalSeconds:0} seconds");
+```
+
+<Output>
+map.png done, music.mp3 done, data.json done
+1 seconds
+</Output>
+
+<Compare>
+<Side title="await one by one" tone="coral">
+
+Three downloads in a row: about 3 seconds.
+
+</Side>
+<Side title="Task.WhenAll" tone="teal" good>
+
+Three downloads at the same time: about 1 second.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Avoid `.Result` or `.Wait()` on a Task. Both block the program and can make it hang. Use `await`.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `async Task<T>` marks a method that can wait and produces a T.
+- `await` waits for a Task without freezing the program.
+- `Task.WhenAll` runs several Tasks at once.
+- Async method names usually end in `Async`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="csharp-async-01" />
+<Exercise id="csharp-async-02" />

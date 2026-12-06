@@ -1,0 +1,97 @@
+---
+title: LINQ
+description: Saring, urutkan, ubah, dan rangkum koleksi dalam satu rantai dengan LINQ.
+track: csharp
+module: Koleksi dan LINQ
+order: 2
+duration: 8
+level: menengah
+exercises: [csharp-linq-01, csharp-linq-02]
+tags: [LINQ, Where, Select, OrderBy, Sum, lambda]
+updatedAt: 2026-12-06
+---
+
+## Bertanya pada data
+
+<Chat>
+<Say who="kamu">Aku punya daftar nilai. Mau ambil yang lulus, urutkan, lalu hitung rata-ratanya.</Say>
+<Say who="bit">Dengan **LINQ**, itu satu rantai pendek. Mirip menulis pertanyaan ke data.</Say>
+</Chat>
+
+```csharp
+using System.Linq;
+
+var scores = new List<int> { 55, 90, 72, 48, 81 };
+
+var passed = scores
+    .Where(s => s >= 70)
+    .OrderByDescending(s => s)
+    .ToList();
+
+Console.WriteLine(string.Join(", ", passed));
+Console.WriteLine(passed.Average());
+Console.WriteLine(scores.Count(s => s < 70));
+```
+
+<Output>
+90, 81, 72
+81
+2
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="Where">Saring</FlowStep>
+<FlowStep icon="list" title="OrderBy">Urutkan</FlowStep>
+<FlowStep icon="fix" title="Select">Ubah bentuk</FlowStep>
+<FlowStep icon="bag" title="ToList / Sum / Average">Ambil hasil</FlowStep>
+</Flow>
+
+## Select: ubah setiap isi
+
+```csharp
+var names = new[] { "rani", "bimo" };
+var upper = names.Select(n => n.ToUpper());
+Console.WriteLine(string.Join(" ", upper));
+
+var shop = new[] { ("kopi", 15000), ("roti", 8000) };
+int total = shop.Sum(x => x.Item2);
+Console.WriteLine(total);
+```
+
+<Output>
+RANI BIMO
+23000
+</Output>
+
+<Compare>
+<Side title="Loop manual" tone="sky">
+
+Buat list kosong, `foreach`, `if`, `Add`, lalu urutkan sendiri.
+
+</Side>
+<Side title="LINQ" tone="teal" good>
+
+Tulis **apa** yang kamu mau: `Where`, `OrderBy`, `ToList`.
+
+</Side>
+</Compare>
+
+<Callout type="info">
+`s => s >= 70` adalah **lambda**: fungsi kecil yang menerima `s` dan menghasilkan true/false.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `Where` menyaring, `Select` mengubah, `OrderBy`/`OrderByDescending` mengurutkan.
+- `Count`, `Sum`, `Average`, `Max`, `Min` merangkum.
+- `ToList()` mengumpulkan hasil menjadi List.
+- LINQ tidak mengubah koleksi aslinya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="csharp-linq-01" />
+<Exercise id="csharp-linq-02" />

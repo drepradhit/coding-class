@@ -1,0 +1,108 @@
+---
+title: Class dan Property
+description: Buat class dengan constructor, property get/set, dan validasi, lalu kenali record untuk data sederhana.
+track: csharp
+module: Pemrograman Berorientasi Objek
+order: 1
+duration: 8
+level: menengah
+exercises: [csharp-class-01, csharp-class-02]
+tags: [class, object, constructor, property, get, set, record]
+updatedAt: 2026-12-06
+---
+
+## Class dan objek
+
+```csharp
+class Pet
+{
+    public string Name { get; }
+    private int _hunger;
+
+    public int Hunger
+    {
+        get => _hunger;
+        set => _hunger = Math.Clamp(value, 0, 100);
+    }
+
+    public Pet(string name)
+    {
+        Name = name;
+        Hunger = 50;
+    }
+
+    public void Feed() => Hunger -= 30;
+}
+
+var pet = new Pet("Moci");
+pet.Feed();
+pet.Feed();
+Console.WriteLine($"{pet.Name} lapar {pet.Hunger}");
+pet.Hunger = 500;
+Console.WriteLine(pet.Hunger);
+```
+
+<Output>
+Moci lapar 0
+100
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="Constructor">new Pet("Moci")</FlowStep>
+<FlowStep icon="search" title="get">Membaca nilai</FlowStep>
+<FlowStep icon="fix" title="set">Mengubah nilai, bisa dengan aturan</FlowStep>
+</Flow>
+
+## Property, bukan field publik
+
+<Compare>
+<Side title="public int Hunger;" tone="coral" good={false}>
+
+Field publik: siapa pun bisa mengisi 500 atau -9 tanpa dicek.
+
+</Side>
+<Side title="public int Hunger { get; set; }" tone="teal" good>
+
+Property: dari luar terlihat seperti variabel, tapi kamu bisa menambahkan aturan di `set` kapan saja.
+
+</Side>
+</Compare>
+
+<Chat>
+<Say who="kamu">`Name` cuma punya `get`?</Say>
+<Say who="bit">Artinya hanya bisa diisi di constructor, setelah itu tidak bisa diubah. Nama hewan tidak berganti-ganti.</Say>
+</Chat>
+
+## record: class untuk data
+
+Untuk data yang hanya dibawa ke sana-sini, `record` menulis constructor, property, dan perbandingan isi secara otomatis:
+
+```csharp
+record Item(string Name, int Price);
+
+var a = new Item("Ramuan", 50);
+var b = new Item("Ramuan", 50);
+Console.WriteLine(a == b);
+Console.WriteLine(a);
+```
+
+<Output>
+True
+Item { Name = Ramuan, Price = 50 }
+</Output>
+
+## Ringkasan
+
+<Recap>
+
+- Class berisi constructor, property, dan method; objek dibuat dengan `new`.
+- Property `{ get; set; }` lebih aman dari field publik dan bisa diberi aturan.
+- Property dengan `get` saja hanya bisa diisi di constructor.
+- `record` cocok untuk data sederhana dan membandingkan isi dengan `==`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="csharp-class-01" />
+<Exercise id="csharp-class-02" />

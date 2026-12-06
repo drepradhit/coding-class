@@ -1,0 +1,107 @@
+---
+title: Exceptions
+description: Catch errors with try, catch, and finally, throw your own, and clean up resources with using.
+track: csharp
+module: Advanced C#
+order: 1
+duration: 7
+level: menengah
+exercises: [csharp-exception-01, csharp-exception-02]
+tags: [exception, try, catch, finally, throw, using]
+updatedAt: 2026-12-06
+---
+
+## Catch it before the program falls over
+
+```csharp
+try
+{
+    int[] slots = new int[3];
+    slots[5] = 1;
+}
+catch (IndexOutOfRangeException)
+{
+    Console.WriteLine("That slot doesn't exist");
+}
+catch (Exception e)
+{
+    Console.WriteLine($"Some other error: {e.Message}");
+}
+finally
+{
+    Console.WriteLine("Check finished");
+}
+```
+
+<Output>
+That slot doesn't exist
+Check finished
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="try">Try it</FlowStep>
+<FlowStep icon="bug" title="catch (specific)">The best match catches first</FlowStep>
+<FlowStep icon="bug" title="catch (Exception)">The last safety net</FlowStep>
+<FlowStep icon="check" title="finally">Always runs</FlowStep>
+</Flow>
+
+<Callout type="tip">
+Put the most specific `catch` first. `Exception` catches everything, so it goes last.
+</Callout>
+
+## Throwing your own errors
+
+```csharp
+static void Withdraw(decimal balance, decimal amount)
+{
+    if (amount <= 0)
+        throw new ArgumentException("Amount must be more than 0");
+    if (amount > balance)
+        throw new InvalidOperationException("Not enough balance");
+    Console.WriteLine("Done");
+}
+
+try { Withdraw(10000m, 50000m); }
+catch (InvalidOperationException e) { Console.WriteLine(e.Message); }
+```
+
+<Output>
+Not enough balance
+</Output>
+
+## using: closes itself
+
+```csharp
+using var writer = new StreamWriter("notes.txt");
+writer.WriteLine("Learned C# today");
+// writer is closed automatically when the block ends, even on an error
+```
+
+<Compare>
+<Side title="Without using" tone="coral" good={false}>
+
+You must remember to call `Dispose()` or `Close()`, including when errors happen.
+
+</Side>
+<Side title="using var" tone="teal" good>
+
+Closed automatically at the end of the block, whatever happens.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `try` / `catch` / `finally` catch errors; specific catches first.
+- `throw new ...Exception("message")` throws your own error.
+- `e.Message` holds the error message.
+- `using` closes files and other resources automatically.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="csharp-exception-01" />
+<Exercise id="csharp-exception-02" />
