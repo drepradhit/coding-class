@@ -198,6 +198,7 @@ export const id = {
     lead: "Mau jadi apa? Pilih kariermu, dan karaktermu akan menuntunmu course demi course.",
     open: "Mulai perjalanan",
     stops: (n: number) => `${n} course`,
+    role: "Kelas",
     chosen: (b: string) => `Jalurmu: ${b}`,
     guide: "Pemandu",
     stop: (i: number, n: number, course: string) => `Pos ${i} dari ${n}: ${course}`,
