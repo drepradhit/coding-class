@@ -1,5 +1,5 @@
 // XP rules from TECH_SPEC §5.2.
-export const XP = { lesson: 10, retry: 10, streak7: 50 } as const;
+export const XP = { lesson: 10, retry: 10, streak7: 50, boss: 50 } as const;
 
 export const levelFromXp = (xp: number) => Math.floor(Math.sqrt(Math.max(0, xp) / 50)) + 1;
 const xpForLevel = (level: number) => 50 * (level - 1) ** 2;

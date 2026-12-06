@@ -11,7 +11,8 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { useHydrated, useProgress } from "@/lib/progress/store";
 import { cn } from "@/lib/utils";
 
-export type MapLevel = { id: string; title: string; href: string; module: string };
+/** `boss`: the area boss node; its id is the boss key. */
+export type MapLevel = { id: string; title: string; href: string; module: string; boss?: boolean };
 
 const COLS = 4;
 // Cell height is fixed so the vertical path between rows is a known length.
@@ -56,11 +57,13 @@ function Path({ dir, walked }: { dir: "right" | "left" | "down"; walked: boolean
  */
 export function AdventureMap({ world, levels }: { world: number; levels: MapLevel[] }) {
   const m = useMessages();
-  const completed = useProgress((s) => s.completedLessons);
+  const lessonsDone = useProgress((s) => s.completedLessons);
+  const bosses = useProgress((s) => s.bosses);
+  const isDone = (l: MapLevel) => !!(l.boss ? bosses[l.id] : lessonsDone[l.id]);
   const last = useProgress((s) => s.lastVisited?.lessonId);
-  const lastHere = levels.find((l) => l.id === last && !completed[l.id]);
-  const here = (lastHere ?? levels.find((l) => !completed[l.id]))?.id;
-  const finished = levels.every((l) => completed[l.id]);
+  const lastHere = levels.find((l) => l.id === last && !isDone(l));
+  const here = (lastHere ?? levels.find((l) => !isDone(l)))?.id;
+  const finished = levels.every(isDone);
   const box = useRef<HTMLDivElement>(null);
   // Node elements in path order; the castle is the last one.
   const nodes = useRef<(HTMLElement | null)[]>([]);
@@ -75,7 +78,9 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
       <PixelIcon name="cloud" size={48} className="absolute top-[45%] left-[3%] -z-20 opacity-80" />
       <ol className="grid grid-cols-4 px-2 pt-10 pb-6 sm:px-6" style={{ rowGap: ROW_GAP }}>
         {levels.map((l, i) => {
-          const done = !!completed[l.id];
+          const done = isDone(l);
+          // Bosses don't take a level number, so numbers match the lesson pages.
+          const no = levels.slice(0, i + 1).filter((x) => !x.boss).length;
           const isHere = l.id === here;
           const newArea = i === 0 || levels[i - 1]!.module !== l.module;
           const { row, col } = snakeSlot(i);
@@ -95,13 +100,13 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
                   if (goal) router.push(l.href);
                   else setGoal({ i, href: l.href });
                 }}
-                aria-label={m.map.level(world, i + 1, l.title) + (done ? m.map.done : isHere ? m.map.here : "")}
+                aria-label={(l.boss ? l.title : m.map.level(world, no, l.title)) + (done ? m.map.done : isHere ? m.map.here : "")}
                 className={cn(
                   "pixel-btn grid size-14 shrink-0 place-items-center font-pixel text-h3 text-ink transition-transform duration-100 hover:-translate-y-0.5",
-                  done ? "bg-sun-400" : isHere ? "bg-teal-400" : "bg-surface",
+                  done ? "bg-sun-400" : isHere ? "bg-teal-400" : l.boss ? "bg-coral-400" : "bg-surface",
                 )}
               >
-                {done ? <Star weight="fill" size={24} aria-hidden="true" /> : isHere ? <span className="animate-blink">▶</span> : i + 1}
+                {done ? <Star weight="fill" size={24} aria-hidden="true" /> : isHere ? <span className="animate-blink">▶</span> : l.boss ? <PixelIcon name="bug" size={34} /> : no}
               </Link>
               {newArea && (
                 <span aria-hidden="true" className="bg-ink px-1.5 font-pixel text-tiny text-on-dark">
@@ -129,7 +134,7 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
         world={world}
         at={at}
         end={levels.length}
-        fresh={!levels.some((l) => completed[l.id])}
+        fresh={!levels.some(isDone)}
         goal={goal}
         onArrive={(href) => router.push(href)}
         box={box}

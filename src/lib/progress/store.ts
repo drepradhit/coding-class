@@ -17,6 +17,8 @@ const progressSchema = z.object({
   displayName: z.string(),
   // .catch: saves from before avatars existed (or a broken avatar) keep their progress and get Bit.
   avatar: avatarSchema.catch(DEFAULT_AVATAR),
+  // "<track>/<module>" -> when the area boss was beaten. .catch: older saves have none.
+  bosses: z.record(z.string(), z.string()).catch({}),
 });
 export type Progress = z.infer<typeof progressSchema>;
 
@@ -30,6 +32,7 @@ export const emptyProgress = (): Progress => ({
   badges: [],
   displayName: "",
   avatar: DEFAULT_AVATAR,
+  bosses: {},
 });
 
 /** Anything unreadable in localStorage becomes empty progress instead of crashing the app. */
@@ -42,6 +45,8 @@ type Actions = {
   /** Returns XP gained. `trackLessonIds` lets it award the "lulus-<track>" badge. */
   completeLesson: (lessonId: string, trackLessonIds: string[], nowIso?: string) => number;
   recordExercise: (id: string, passed: boolean, baseXp: number, nowIso?: string) => number;
+  /** Returns XP gained: XP.boss the first time, 0 after. */
+  defeatBoss: (key: string, nowIso?: string) => number;
   visitLesson: (lessonId: string) => void;
   toggleBookmark: (lessonId: string) => void;
   setDisplayName: (name: string) => void;
@@ -110,6 +115,11 @@ export const useProgress = create<Progress & Actions>()(
           const exercises = { ...get().exercises, [id]: { status: alreadyPassed || passed ? "passed" : "failed", attempts, at: nowIso } as const };
           set(passed ? { exercises, ...activity(nowIso, gained, ["latihan-pertama"]) } : { exercises });
           return gained;
+        },
+        defeatBoss(key, nowIso = new Date().toISOString()) {
+          if (get().bosses[key]) return 0;
+          set({ bosses: { ...get().bosses, [key]: nowIso }, ...activity(nowIso, XP.boss, ["boss-pertama"]) });
+          return XP.boss;
         },
         visitLesson: (lessonId) => set({ lastVisited: { lessonId, at: new Date().toISOString() } }),
         toggleBookmark: (lessonId) =>
