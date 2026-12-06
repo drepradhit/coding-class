@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { isActive, isRailRoute, SIDEBAR_NAV } from "./nav";
 import { NavIcon } from "./NavIcon";
 
-// Explorer file-type colors, like an editor's icon theme.
+// Each menu item keeps its own color, like items in an inventory.
 const ICON_COLOR: Record<string, string> = {
   house: "text-teal-700",
   path: "text-sky-700",
@@ -27,7 +27,7 @@ export function NavLinks({ exerciseIds }: { exerciseIds: string[] }) {
   const pending = exerciseIds.filter((id) => done[id]?.status !== "passed").length;
   return (
     <Tooltip.Provider delayDuration={200}>
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-1.5">
         {SIDEBAR_NAV.map((item) => {
           const active = isActive(pathname, item.href);
           const count = item.badgeKey === "exercises" ? pending : 0;
@@ -39,27 +39,31 @@ export function NavLinks({ exerciseIds }: { exerciseIds: string[] }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex h-9 items-center gap-2.5 rounded-control px-3 font-mono text-small transition-colors duration-150 rail:h-11 rail:justify-center rail:px-0",
-                      active ? "text-primary" : "text-secondary hover:bg-surface-muted hover:text-primary",
+                      "group relative flex h-11 items-center gap-3 pr-3 pl-7 font-pixel text-body-lg font-semibold transition-colors duration-100 rail:justify-center rail:px-0",
+                      active ? "text-ink" : "text-secondary hover:text-ink",
                     )}
                   >
                     {active && (
                       // The active card slides between items so you can see where you moved.
                       <motion.span
                         layoutId="nav-active"
-                        className="absolute inset-0 rounded-control border-l-2 border-teal-500 bg-surface-sunken"
+                        className="pixel absolute inset-0 bg-surface"
                         transition={{ type: "spring", stiffness: 500, damping: 40 }}
                       />
                     )}
+                    {/* RPG menu cursor: steady on the active item, appears on hover elsewhere. */}
+                    <span
+                      aria-hidden="true"
+                      className={cn("absolute left-2 text-small text-ink rail:hidden", active ? "animate-blink" : "opacity-0 group-hover:opacity-100")}
+                    >
+                      ▶
+                    </span>
                     <span className={cn("relative", ICON_COLOR[item.icon])}>
-                      <NavIcon name={item.icon} size={18} />
+                      <NavIcon name={item.icon} size={22} />
                     </span>
-                    <span className="relative rail:sr-only">
-                      {item.file ?? item.label}
-                      <span aria-hidden="true" className="text-muted">{item.ext}</span>
-                    </span>
+                    <span className="relative rail:sr-only">{item.label}</span>
                     {count > 0 && (
-                      <span className="relative ml-auto rounded-control bg-coral-50 px-1.5 py-0.5 text-tiny tabular-nums text-coral-800 rail:absolute rail:-top-1 rail:-right-1 rail:ml-0">
+                      <span className="relative ml-auto pixel bg-coral-500 px-1.5 text-tiny tabular-nums text-ink rail:absolute rail:-top-1 rail:-right-1 rail:ml-0">
                         {count > 99 ? "99+" : count}
                         <span className="sr-only"> latihan belum lulus</span>
                       </span>
@@ -67,7 +71,7 @@ export function NavLinks({ exerciseIds }: { exerciseIds: string[] }) {
                   </Link>
                 </Tooltip.Trigger>
                 <Tooltip.Portal>
-                  <Tooltip.Content side="right" sideOffset={10} className={cn("z-50 rounded-control bg-navy px-3 py-1.5 font-mono text-tiny text-on-dark shadow-menu", !rail && "lg:hidden")}>
+                  <Tooltip.Content side="right" sideOffset={10} className={cn("z-50 bg-navy px-3 py-1.5 font-pixel text-small text-on-dark shadow-menu", !rail && "lg:hidden")}>
                     {item.label}
                   </Tooltip.Content>
                 </Tooltip.Portal>

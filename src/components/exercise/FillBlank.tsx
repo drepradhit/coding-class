@@ -33,7 +33,7 @@ export function FillBlank({
           report(r.every(Boolean));
         }}
       >
-        <pre className="overflow-x-auto rounded-card border border-border bg-code-bg p-5 font-mono leading-loose text-code text-on-dark">
+        <pre className="overflow-x-auto rounded-card pixel bg-code-bg p-5 font-mono leading-loose text-code text-on-dark">
           <code>
             {segments.map((s, i) =>
               "text" in s ? (

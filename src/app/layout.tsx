@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Jersey_10, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ProgressHydrator } from "@/components/progress/ProgressHydrator";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -20,6 +20,14 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
+// Headings, buttons and the HUD: the game voice. Single weight; picked over Pixelify Sans, whose "C" reads as "O".
+const jersey = Jersey_10({
+  variable: "--font-jersey",
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   openGraph: { siteName: "Coding Class", locale: "id_ID", type: "website" },
@@ -29,7 +37,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={`${jakarta.variable} ${jetbrains.variable} antialiased`}>
+    <html lang="id" className={`${jakarta.variable} ${jetbrains.variable} ${jersey.variable} antialiased`}>
       <body>
         <ToastProvider>{children}</ToastProvider>
         <ProgressHydrator />

@@ -8,7 +8,7 @@ export function IconButton({ className, type = "button", ...props }: IconButtonP
     <button
       type={type}
       className={cn(
-        "inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-control border border-border bg-surface text-secondary transition-[background-color,color,transform] duration-150 hover:bg-surface-muted hover:text-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none",
+        "pixel-btn inline-flex size-10 shrink-0 cursor-pointer items-center justify-center bg-surface text-ink transition-[background-color,transform] duration-100 hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none",
         className,
       )}
       {...props}

@@ -1,22 +1,14 @@
-import {
-  BookOpenText,
-  Certificate,
-  Code,
-  GearSix,
-  House,
-  PencilSimpleLine,
-  Path,
-  UserCircle,
-} from "@phosphor-icons/react";
+import { CastleTurret, GameController, GearSix, MapTrifold, Scroll, Sword, Trophy, UserCircle } from "@phosphor-icons/react";
 import type { NavIconName } from "./nav";
 
 const ICONS = {
-  house: House,
-  path: Path,
-  pencil: PencilSimpleLine,
-  code: Code,
-  book: BookOpenText,
-  certificate: Certificate,
+  // Game-world stand-ins: home base, world map, quests, arcade, scrolls, trophies.
+  house: CastleTurret,
+  path: MapTrifold,
+  pencil: Sword,
+  code: GameController,
+  book: Scroll,
+  certificate: Trophy,
   gear: GearSix,
   user: UserCircle,
 };

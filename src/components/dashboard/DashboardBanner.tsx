@@ -1,20 +1,23 @@
 "use client";
 
-import { ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
+import { Sprite } from "@/components/illustrations/Sprite";
+import { useDisplayName } from "@/components/progress/ProfileSummary";
 import { buttonClasses } from "@/components/ui/Button";
 import { CountUp } from "@/components/ui/CountUp";
 import { Panel } from "@/components/ui/Panel";
+import { PixelIcon } from "@/components/ui/PixelIcon";
 import type { LessonSummary } from "@/lib/content";
 import { useProgress } from "@/lib/progress/store";
-import { levelFromXp } from "@/lib/progress/xp";
+import { levelFromXp, levelProgress, XP } from "@/lib/progress/xp";
 import { forYou } from "@/lib/recommend";
 import { timeAgo } from "@/lib/time";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
-/** The dashboard's main moment: a terminal session that tells you what to run next, beside your real progress as JSON. */
+/** The dashboard's main moment: the buddy hands you the next quest, beside your real character stats. */
 export function DashboardBanner({ lessons }: { lessons: LessonSummary[] }) {
+  const name = useDisplayName();
   const completed = useProgress((s) => s.completedLessons);
   const last = useProgress((s) => s.lastVisited);
   const xp = useProgress((s) => s.xp);
@@ -22,56 +25,77 @@ export function DashboardBanner({ lessons }: { lessons: LessonSummary[] }) {
   const next = forYou(lessons, completed, last?.lessonId ?? null, 1)[0];
   const resumed = !!next && last?.lessonId === next.id;
   const doneCount = Object.keys(completed).length;
-
-  const json: [string, React.ReactNode][] = [
-    ["level", <CountUp key="l" value={levelFromXp(xp)} />],
-    ["xp", <CountUp key="x" value={xp} />],
-    ["streak_hari", <CountUp key="s" value={streak} />],
-    ["materi_selesai", <CountUp key="m" value={doneCount} />],
-    ["total_materi", lessons.length],
-  ];
+  const level = levelFromXp(xp);
+  const pct = Math.round(levelProgress(xp) * 100);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <Panel as="section" file="sesi.sh" aria-labelledby="lanjut" bodyClassName="flex flex-col gap-6 p-6 sm:p-8">
-        <p className="font-mono text-small text-muted">
-          <span className="text-teal-700">~/coding-class</span> <span className="text-secondary">$</span>{" "}
-          {!next ? "selesai --semua" : resumed ? `lanjut  # dibuka ${timeAgo(last!.at)}` : doneCount ? "materi --berikutnya" : "mulai --dari-sini"}
-        </p>
-        <div className="flex flex-col gap-3">
-          <h2 id="lanjut" className="text-display text-[clamp(1.875rem,4vw,2.75rem)]">
-            {next?.title ?? "Kamu sudah menyelesaikan semua materi yang ada"}
-            <span aria-hidden="true" className="ml-1 inline-block h-[0.8em] w-[0.5em] translate-y-[0.08em] animate-blink bg-teal-700" />
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <section aria-labelledby="lanjut" className="pixel grid gap-6 bg-surface p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-8">
+        <div className="flex flex-col items-center gap-2 self-start">
+          <span className="pixel grid size-28 place-items-end justify-center bg-page pt-2">
+            <Sprite mood={next ? "idle" : "happy"} className="h-24 w-auto" />
+          </span>
+          <span className="font-pixel text-small font-bold">Bit</span>
+        </div>
+        <div className="flex flex-col gap-4">
+          <p className="font-pixel text-body-lg text-secondary">
+            {!next
+              ? `Mantap, ${name}! Semua quest sudah selesai.`
+              : resumed
+                ? `Hai, ${name}! Kamu terakhir main ${timeAgo(last!.at)}. Lanjut?`
+                : doneCount
+                  ? `Kerja bagus, ${name}! Quest berikutnya sudah siap.`
+                  : `Hai, ${name}! Ini quest pertamamu.`}
+          </p>
+          <h2 id="lanjut" className="text-h1">
+            {next?.title ?? "Tunggu dunia baru dibuka, ya"}
           </h2>
           {next && (
-            <p className="font-mono text-small text-secondary">
-              <span className="text-muted">{"// "}</span>
-              {trackMeta(next.track).title} · {next.module} · {next.duration} menit
-            </p>
+            <>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-secondary">
+                <span>
+                  {trackMeta(next.track).title} · {next.module} · {next.duration} menit
+                </span>
+                <span className="inline-flex items-center gap-1 font-pixel font-bold text-sun-700">
+                  <PixelIcon name="coin" size={14} />+{XP.lesson} XP
+                </span>
+              </p>
+              <Link href={next.href} className={cn(buttonClasses("primary", "lg"), "w-fit")}>
+                <span aria-hidden="true">▶</span> {resumed ? "Lanjutkan materi" : "Mulai materi"}
+              </Link>
+            </>
           )}
         </div>
-        {next && (
-          <Link href={next.href} className={cn(buttonClasses("primary", "lg"), "w-fit")}>
-            {resumed ? "Lanjutkan materi" : "Mulai materi"}
-            <ArrowRight weight="bold" size={18} aria-hidden="true" />
-          </Link>
-        )}
-      </Panel>
+      </section>
 
-      <Panel file="progres.json" tone="sun" aria-label="Progres kamu" bodyClassName="font-mono text-body leading-8 p-6">
-        <p className="text-muted">{"{"}</p>
-        <dl className="pl-5">
-          {json.map(([k, v], i) => (
-            <div key={k} className="flex flex-wrap gap-x-2">
-              <dt className="text-sky-700">&quot;{k}&quot;:</dt>
-              <dd className="text-sun-700 tabular-nums">
-                {v}
-                {i < json.length - 1 && <span className="text-muted">,</span>}
+      <Panel title="Status karakter" tone="sky" aria-label="Status karakter" bodyClassName="flex flex-col gap-5">
+        <div className="flex items-end justify-between gap-3">
+          <span className="font-pixel">
+            <span className="block text-small text-secondary">Level</span>
+            <span className="text-display leading-none tabular-nums">
+              <CountUp value={level} />
+            </span>
+          </span>
+          <span className="text-right font-pixel text-small text-secondary tabular-nums">{pct}% ke level {level + 1}</span>
+        </div>
+        <div className="pixel h-4 bg-surface-sunken" aria-hidden="true">
+          <span className="block h-full bg-teal-400 shadow-[inset_0_-4px_0_rgb(31_32_64/0.2)]" style={{ width: `${pct}%` }} />
+        </div>
+        <dl className="grid grid-cols-3 gap-3 font-pixel">
+          {[
+            { label: "XP", value: xp, icon: <PixelIcon name="coin" size={16} /> },
+            { label: "hari streak", value: streak, icon: <PixelIcon name="heart" size={16} /> },
+            { label: `/${lessons.length} materi`, value: doneCount, icon: null },
+          ].map((s) => (
+            <div key={s.label} className="flex flex-col gap-0.5">
+              <dd className="flex items-center gap-1.5 text-h2 tabular-nums">
+                {s.icon}
+                <CountUp value={s.value} />
               </dd>
+              <dt className="order-last text-tiny text-secondary">{s.label}</dt>
             </div>
           ))}
         </dl>
-        <p className="text-muted">{"}"}</p>
       </Panel>
     </div>
   );

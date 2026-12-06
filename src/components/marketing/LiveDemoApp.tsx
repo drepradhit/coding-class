@@ -13,7 +13,7 @@ const START: Files = {
 export default function LiveDemoApp() {
   const [files, setFiles] = useState(START);
   return (
-    <div className="rounded-panel border border-border bg-page p-3">
+    <div className="pixel bg-page p-3">
       <Workspace files={files} onFilesChange={setFiles} initial={START} runner="html" />
     </div>
   );

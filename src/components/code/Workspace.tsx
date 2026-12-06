@@ -77,7 +77,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   const addLog = useCallback((l: LogEntry) => setLogs((prev) => (prev.length > 500 ? prev : [...prev, l])), []);
 
   const editor = (
-    <div className="flex min-h-0 flex-col overflow-hidden rounded-card border border-border bg-code-bg">
+    <div className="flex min-h-0 flex-col overflow-hidden rounded-card pixel bg-code-bg">
       {kinds.length > 1 && (
         <div role="tablist" aria-label="File" className="flex gap-1 px-3 pt-3">
           {kinds.map((k) => (

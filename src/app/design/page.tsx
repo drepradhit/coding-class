@@ -123,7 +123,7 @@ export default function DesignPage() {
           {(["teal", "coral", "sun", "sky"] as const).map((t) => (
             <Card key={t} tone={t}>
               <p className="text-title">Nada {t}</p>
-              <p className="text-small text-secondary">Latar -50 (tint gelap), aksen -700.</p>
+              <p className="text-small text-secondary">Latar -50, garis pixel tinta.</p>
             </Card>
           ))}
         </div>
@@ -135,13 +135,13 @@ export default function DesignPage() {
       </Section>
 
       <Section title="Panel & maskot">
-        <Panel file="contoh.ts" meta="meta di kanan">
-          <p className="text-small text-secondary">Wadah khas: panel editor dengan nama file di tab header.</p>
+        <Panel title="Jendela" meta="meta di kanan">
+          <p className="text-small text-secondary">Wadah khas: jendela menu game dengan title bar berwarna.</p>
         </Panel>
         <div className="flex gap-4">
           {(["idle", "think", "happy"] as const).map((m) => (
             <figure key={m} className="flex flex-col items-center gap-2">
-              <Mascot mood={m} className="size-24 rounded-card border border-border bg-page text-[17px]" />
+              <Mascot mood={m} className="pixel size-24 bg-page" />
               <figcaption className="font-mono text-tiny text-muted">{m}</figcaption>
             </figure>
           ))}

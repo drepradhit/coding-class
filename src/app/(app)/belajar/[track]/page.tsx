@@ -45,8 +45,8 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
           provider: { "@type": "Organization", name: "Coding Class", url: SITE_URL },
         }}
       />
-      <header className="flex flex-col gap-5 rounded-panel border border-border p-8 md:flex-row md:items-center" style={{ backgroundColor: `var(--${meta.tone}-50)` }}>
-        <span className="grid size-20 shrink-0 place-items-center rounded-card border border-border bg-page">
+      <header className="pixel flex flex-col gap-5 p-8 md:flex-row md:items-center" style={{ backgroundColor: `var(--${meta.tone}-50)` }}>
+        <span className="pixel grid size-20 shrink-0 place-items-center bg-surface">
           <TechIcon icon={meta.icon} size={44} color={meta.accent} />
         </span>
         <div className="flex flex-1 flex-col gap-2">
@@ -60,28 +60,28 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
         </Link>
       </header>
 
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-5">
         {modules.map((m, i) => (
           <li key={m.slug}>
-            <details open={i === 0 || undefined} className="group overflow-hidden rounded-panel border border-border bg-surface">
+            <details open={i === 0 || undefined} className="group pixel bg-surface">
               <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 transition-colors hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
-                <CaretRight weight="bold" size={14} aria-hidden="true" className="text-muted transition-transform group-open:rotate-90" />
-                <span className="font-mono text-small text-muted tabular-nums">{String(i + 1).padStart(2, "0")}</span>
-                <span className="flex-1 font-mono text-title font-bold">{m.title}</span>
-                <span className="font-mono text-tiny text-muted">{m.lessons.length} materi</span>
+                <CaretRight weight="bold" size={14} aria-hidden="true" className="text-ink transition-transform group-open:rotate-90" />
+                <span className="pixel bg-sun-400 px-2 font-pixel text-small font-bold text-ink tabular-nums">Area {i + 1}</span>
+                <span className="flex-1 font-pixel text-title font-bold">{m.title}</span>
+                <span className="font-pixel text-small text-secondary">{m.lessons.length} level</span>
               </summary>
-              <ul className="divide-y divide-border border-t border-border">
+              <ul className="divide-y divide-border border-t-[3px] border-ink">
                 {m.lessons.map((l, j) => (
                   <li key={l.slug}>
                     <Link href={lessonUrl(l)} className="group/l flex items-center gap-4 py-3.5 pr-5 pl-12 transition-colors hover:bg-surface-muted">
-                      <span aria-hidden="true" className="font-mono text-tiny text-muted tabular-nums">
+                      <span aria-hidden="true" className="w-8 font-pixel text-small text-secondary tabular-nums">
                         {i + 1}.{j + 1}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold group-hover/l:text-teal-700">{l.title}</span>
+                        <span className="block font-semibold group-hover/l:underline">{l.title}</span>
                         <span className="text-small text-secondary">{l.description}</span>
                       </span>
-                      <span className="shrink-0 font-mono text-tiny text-muted">{l.duration} menit</span>
+                      <span className="shrink-0 font-pixel text-small text-secondary">{l.duration} menit</span>
                     </Link>
                   </li>
                 ))}

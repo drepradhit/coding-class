@@ -13,7 +13,7 @@ export function Avatar({ name, size = 36, className }: AvatarProps) {
   return (
     <span
       aria-hidden="true"
-      className={cn("inline-grid shrink-0 place-items-center rounded-pill bg-sun-400 font-semibold text-navy", className)}
+      className={cn("pixel inline-grid shrink-0 place-items-center bg-sun-400 font-pixel font-bold text-ink", className)}
       style={{ width: size, height: size, fontSize: size * 0.38 }}
     >
       {initials || "?"}

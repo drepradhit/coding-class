@@ -1,19 +1,19 @@
 import type { ThemeRegistration } from "shiki";
 
-// Code theme (DESIGN.md v3): bg --code-bg, accents are the tone inks.
-// Every foreground clears 4.5:1 on #0B0D12.
+// Code theme (DESIGN.md v4): the "console" screen, ink background.
+// Every foreground clears 6.5:1 on #1F2040.
 export const codeTheme: ThemeRegistration = {
   name: "coding-class-dark",
   type: "dark",
-  colors: { "editor.background": "#0B0D12", "editor.foreground": "#E6E8EE" },
+  colors: { "editor.background": "#1F2040", "editor.foreground": "#F3F1E8" },
   tokenColors: [
-    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#8B94A6", fontStyle: "italic" } },
-    { scope: ["keyword", "storage", "keyword.operator.new", "keyword.control"], settings: { foreground: "#FF9478" } },
-    { scope: ["string", "string.quoted", "attribute-value"], settings: { foreground: "#7CE8B0" } },
-    { scope: ["constant.numeric", "constant.language", "support.constant"], settings: { foreground: "#F7CD66" } },
-    { scope: ["entity.name.function", "support.function", "meta.function-call"], settings: { foreground: "#7DB9FF" } },
-    { scope: ["entity.name.tag", "support.type.property-name", "meta.property-name"], settings: { foreground: "#FF9478" } },
-    { scope: ["entity.other.attribute-name", "variable.parameter", "entity.name.type"], settings: { foreground: "#D2B8FF" } },
-    { scope: ["punctuation", "meta.brace", "keyword.operator"], settings: { foreground: "#B0B7C5" } },
+    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: "#A3A6C2", fontStyle: "italic" } },
+    { scope: ["keyword", "storage", "keyword.operator.new", "keyword.control"], settings: { foreground: "#FF9C8A" } },
+    { scope: ["string", "string.quoted", "attribute-value"], settings: { foreground: "#9BE38E" } },
+    { scope: ["constant.numeric", "constant.language", "support.constant"], settings: { foreground: "#FFD866" } },
+    { scope: ["entity.name.function", "support.function", "meta.function-call"], settings: { foreground: "#8CC2FF" } },
+    { scope: ["entity.name.tag", "support.type.property-name", "meta.property-name"], settings: { foreground: "#FF9C8A" } },
+    { scope: ["entity.other.attribute-name", "variable.parameter", "entity.name.type"], settings: { foreground: "#D7B8FF" } },
+    { scope: ["punctuation", "meta.brace", "keyword.operator"], settings: { foreground: "#C9CBE0" } },
   ],
 };
