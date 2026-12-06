@@ -1,0 +1,83 @@
+---
+title: LIKE, IN, BETWEEN, NULL
+description: Cari teks dengan pola, cocokkan daftar nilai, ambil rentang, dan tangani data kosong.
+track: sql
+module: Dasar Query
+order: 4
+duration: 7
+level: pemula
+exercises: [sql-pola-01, sql-pola-02]
+tags: [like, in, between, "null", wildcard]
+updatedAt: 2026-12-06
+---
+
+## LIKE: cari dengan pola
+
+<Flow>
+<FlowStep icon="search" title="%">Nol atau lebih huruf apa saja</FlowStep>
+<FlowStep icon="puzzle" title="_">Tepat satu huruf apa saja</FlowStep>
+</Flow>
+
+<TryIt>
+```sql
+SELECT name FROM products WHERE name LIKE '%Goreng';  -- ends with Goreng
+SELECT name FROM customers WHERE name LIKE '_i%';     -- second letter is i
+```
+</TryIt>
+
+## IN dan BETWEEN: lebih ringkas
+
+<Compare>
+<Side title="Panjang" tone="coral" good={false}>
+
+`city = 'Bandung' OR city = 'Jakarta' OR city = 'Medan'`
+
+</Side>
+<Side title="Ringkas" tone="teal" good>
+
+`city IN ('Bandung', 'Jakarta', 'Medan')`
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+SELECT name, city FROM customers
+WHERE city IN ('Bandung', 'Medan');
+
+SELECT name, price FROM products
+WHERE price BETWEEN 10000 AND 20000;  -- both ends included
+```
+</TryIt>
+
+## NULL: datanya kosong
+
+<Chat>
+<Say who="kamu">Tono kotanya kosong. Aku cari `city = NULL` kok nggak ketemu?</Say>
+<Say who="bit">`NULL` artinya "tidak diketahui", jadi tidak bisa dibandingkan dengan `=`. Pakai `IS NULL`.</Say>
+</Chat>
+
+<TryIt>
+```sql
+SELECT name FROM customers WHERE city IS NULL;
+SELECT name FROM customers WHERE city IS NOT NULL;
+SELECT name, COALESCE(city, 'belum diisi') AS city FROM customers;
+```
+</TryIt>
+
+`COALESCE` mengganti `NULL` dengan nilai cadangan.
+
+## Ringkasan
+
+<Recap>
+
+- `LIKE` dengan `%` (banyak huruf) dan `_` (satu huruf).
+- `IN (...)` untuk daftar nilai; `BETWEEN a AND b` untuk rentang (ujungnya ikut).
+- Cek data kosong dengan `IS NULL` / `IS NOT NULL`, bukan `=`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-pola-01" />
+<Exercise id="sql-pola-02" />

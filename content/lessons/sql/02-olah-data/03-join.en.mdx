@@ -1,0 +1,89 @@
+---
+title: JOIN
+description: Combine data from several tables through the columns that link them.
+track: sql
+module: Working with Data
+order: 3
+duration: 8
+level: menengah
+exercises: [sql-join-01, sql-join-02]
+tags: [join, inner join, left join, relations]
+updatedAt: 2026-12-06
+---
+
+## Tables that point at each other
+
+<Chat>
+<Say who="kamu">The orders table only has `customer_id` and `product_id`. Where are the names?</Say>
+<Say who="bit">In other tables. Those ids are "pointers". `JOIN` follows each pointer to its row.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="shop" title="orders">customer_id = 1</FlowStep>
+<FlowStep icon="puzzle" title="ON">match customers.id</FlowStep>
+<FlowStep icon="user" title="customers">id 1 = Budi</FlowStep>
+</Flow>
+
+## INNER JOIN
+
+<TryIt>
+```sql
+SELECT orders.id, customers.name, orders.quantity
+FROM orders
+JOIN customers ON orders.customer_id = customers.id;
+```
+</TryIt>
+
+Table names can get a short alias:
+
+<TryIt>
+```sql
+SELECT c.name, p.name AS product, o.quantity, p.price * o.quantity AS total
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+JOIN products p ON o.product_id = p.id
+ORDER BY total DESC;
+```
+</TryIt>
+
+## LEFT JOIN: leave no one behind
+
+<Compare>
+<Side title="INNER JOIN" tone="sky" good>
+
+Only rows with a match in both tables.
+
+</Side>
+<Side title="LEFT JOIN" tone="sun" good>
+
+Every row of the left table. Missing matches become `NULL`.
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+SELECT c.name, COUNT(o.id) AS orders_count
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id
+ORDER BY orders_count;
+```
+</TryIt>
+
+Maya has one order, while Tono has never ordered. With `LEFT JOIN`, Tono still shows up with 0.
+
+## Summary
+
+<Recap>
+
+- `JOIN table ON a.column = b.column` connects matching rows.
+- Aliases (`orders o`) keep queries short.
+- `INNER JOIN` keeps only matches; `LEFT JOIN` keeps every row of the left table.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="sql-join-01" />
+<Exercise id="sql-join-02" />

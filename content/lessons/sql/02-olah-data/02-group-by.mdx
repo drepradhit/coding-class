@@ -1,0 +1,86 @@
+---
+title: GROUP BY dan HAVING
+description: Hitung ringkasan per kelompok, lalu saring kelompoknya dengan HAVING.
+track: sql
+module: Mengolah Data
+order: 2
+duration: 7
+level: menengah
+exercises: [sql-group-01, sql-group-02]
+tags: [group by, having, agregat]
+updatedAt: 2026-12-06
+---
+
+## Ringkasan per kelompok
+
+<Chat>
+<Say who="kamu">Aku mau tahu jumlah produk per kategori.</Say>
+<Say who="bit">`GROUP BY category` memasukkan baris ke "ember" per kategori, lalu `COUNT` dihitung di setiap ember.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="database" title="Semua baris">10 produk</FlowStep>
+<FlowStep icon="puzzle" title="GROUP BY">Ember: Minuman, Makanan, Camilan</FlowStep>
+<FlowStep icon="list" title="COUNT per ember">4, 3, 3</FlowStep>
+</Flow>
+
+<TryIt>
+```sql
+SELECT category, COUNT(*) AS items, AVG(price) AS avg_price
+FROM products
+GROUP BY category;
+```
+</TryIt>
+
+<TryIt>
+```sql
+SELECT customer_id, SUM(quantity) AS total_items
+FROM orders
+GROUP BY customer_id
+ORDER BY total_items DESC;
+```
+</TryIt>
+
+## WHERE atau HAVING?
+
+<Compare>
+<Side title="WHERE" tone="sky" good>
+
+Menyaring **baris** sebelum dikelompokkan.
+
+</Side>
+<Side title="HAVING" tone="sun" good>
+
+Menyaring **kelompok** setelah dihitung. Boleh memakai `COUNT`, `SUM`, dan lainnya.
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+SELECT customer_id, COUNT(*) AS orders_count
+FROM orders
+WHERE quantity >= 1
+GROUP BY customer_id
+HAVING COUNT(*) >= 3;
+```
+</TryIt>
+
+<Callout type="tip">
+Kolom di `SELECT` sebaiknya hanya kolom yang ada di `GROUP BY` atau hasil fungsi agregat.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `GROUP BY kolom` mengelompokkan baris, lalu agregat dihitung per kelompok.
+- `WHERE` menyaring baris sebelum dikelompokkan; `HAVING` menyaring kelompok sesudahnya.
+- Urutan: `SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-group-01" />
+<Exercise id="sql-group-02" />

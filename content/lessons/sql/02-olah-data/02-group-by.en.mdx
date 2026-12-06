@@ -1,0 +1,86 @@
+---
+title: GROUP BY and HAVING
+description: Calculate summaries per group, then filter the groups with HAVING.
+track: sql
+module: Working with Data
+order: 2
+duration: 7
+level: menengah
+exercises: [sql-group-01, sql-group-02]
+tags: [group by, having, aggregate]
+updatedAt: 2026-12-06
+---
+
+## A summary per group
+
+<Chat>
+<Say who="kamu">I want the number of products in each category.</Say>
+<Say who="bit">`GROUP BY category` drops rows into one "bucket" per category, then `COUNT` runs for each bucket.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="database" title="All rows">10 products</FlowStep>
+<FlowStep icon="puzzle" title="GROUP BY">Buckets: Minuman, Makanan, Camilan</FlowStep>
+<FlowStep icon="list" title="COUNT per bucket">4, 3, 3</FlowStep>
+</Flow>
+
+<TryIt>
+```sql
+SELECT category, COUNT(*) AS items, AVG(price) AS avg_price
+FROM products
+GROUP BY category;
+```
+</TryIt>
+
+<TryIt>
+```sql
+SELECT customer_id, SUM(quantity) AS total_items
+FROM orders
+GROUP BY customer_id
+ORDER BY total_items DESC;
+```
+</TryIt>
+
+## WHERE or HAVING?
+
+<Compare>
+<Side title="WHERE" tone="sky" good>
+
+Filters **rows** before grouping.
+
+</Side>
+<Side title="HAVING" tone="sun" good>
+
+Filters **groups** after they're counted. It can use `COUNT`, `SUM` and friends.
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+SELECT customer_id, COUNT(*) AS orders_count
+FROM orders
+WHERE quantity >= 1
+GROUP BY customer_id
+HAVING COUNT(*) >= 3;
+```
+</TryIt>
+
+<Callout type="tip">
+Columns in `SELECT` should be ones listed in `GROUP BY` or results of aggregate functions.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `GROUP BY column` groups rows; aggregates are then calculated per group.
+- `WHERE` filters rows before grouping; `HAVING` filters groups afterwards.
+- Order: `SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="sql-group-01" />
+<Exercise id="sql-group-02" />

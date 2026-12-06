@@ -1,0 +1,83 @@
+---
+title: COUNT, SUM, AVG, MIN, MAX
+description: Ringkas banyak baris jadi satu angka, lalu beri nama kolom hasilnya dengan AS.
+track: sql
+module: Mengolah Data
+order: 1
+duration: 6
+level: pemula
+exercises: [sql-agregat-01, sql-agregat-02]
+tags: [count, sum, avg, min, max, alias]
+updatedAt: 2026-12-06
+---
+
+## Banyak baris, satu jawaban
+
+<Scene action="think" say="Total pesanan ada berapa ya?">
+Fungsi agregat mengolah sekumpulan baris dan mengembalikan **satu** nilai: jumlah, total, rata-rata, terkecil, atau terbesar.
+</Scene>
+
+<Flow>
+<FlowStep icon="list" title="COUNT">Berapa baris</FlowStep>
+<FlowStep icon="money" title="SUM">Total</FlowStep>
+<FlowStep icon="cpu" title="AVG">Rata-rata</FlowStep>
+<FlowStep icon="search" title="MIN / MAX">Terkecil / terbesar</FlowStep>
+</Flow>
+
+<TryIt>
+```sql
+SELECT COUNT(*) FROM orders;
+SELECT SUM(stock), AVG(price), MIN(price), MAX(price) FROM products;
+```
+</TryIt>
+
+## Beri nama dengan AS
+
+<Compare>
+<Side title="Tanpa alias" tone="coral" good={false}>
+
+Kolomnya bernama `AVG(price)`. Kurang enak dibaca.
+
+</Side>
+<Side title="Dengan AS" tone="teal" good>
+
+`AVG(price) AS avg_price`
+
+</Side>
+</Compare>
+
+<TryIt>
+```sql
+SELECT
+  COUNT(*) AS total_products,
+  ROUND(AVG(price)) AS avg_price
+FROM products
+WHERE category = 'Minuman';
+```
+</TryIt>
+
+<Chat>
+<Say who="kamu">`COUNT(city)` sama dengan `COUNT(*)`?</Say>
+<Say who="bit">Hampir. `COUNT(*)` menghitung semua baris, `COUNT(city)` melewati baris yang city-nya `NULL`.</Say>
+</Chat>
+
+<TryIt>
+```sql
+SELECT COUNT(*) AS all_rows, COUNT(city) AS with_city FROM customers;
+```
+</TryIt>
+
+## Ringkasan
+
+<Recap>
+
+- `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` meringkas banyak baris.
+- `AS` memberi nama kolom hasil (alias).
+- `COUNT(*)` menghitung semua baris; `COUNT(kolom)` melewati NULL.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-agregat-01" />
+<Exercise id="sql-agregat-02" />
