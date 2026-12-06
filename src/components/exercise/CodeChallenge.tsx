@@ -46,6 +46,20 @@ export function CodeChallenge({
     v.dispatch(v.state.replaceSelection(line.text.trim() ? `\n${indent}${chip}` : chip));
     v.focus();
   };
+  // Clicking a placed chip again takes it out, leaving its line (and slot) empty.
+  const remove = (chip: string) => {
+    const v = view.current;
+    if (!v) return setCode((c) => c.replace(chip, ""));
+    const doc = v.state.doc;
+    for (let n = 1; n <= doc.lines; n++) {
+      const line = doc.line(n);
+      const at = line.text.indexOf(chip);
+      if (at < 0) continue;
+      const rest = line.text.slice(0, at) + line.text.slice(at + chip.length);
+      v.dispatch({ changes: { from: line.from, to: line.to, insert: rest.trim() ? rest : /^\s*/.exec(line.text)![0] } });
+      return;
+    }
+  };
 
   const check = useCallback(async () => {
     setRunning(true);
@@ -81,7 +95,14 @@ export function CodeChallenge({
             onView={(v) => (view.current = v)}
           />
         </div>
-        {e.bank && <AnswerBank chips={e.bank} used={(c) => code.includes(c)} help={m.exercise.bankHelpCode} onPick={insert} />}
+        {e.bank && (
+          <AnswerBank
+            chips={e.bank}
+            used={(c, nth) => code.split(c).length - 1 > nth}
+            help={m.exercise.bankHelpCode}
+            onPick={(c, placed) => (placed ? remove(c) : insert(c))}
+          />
+        )}
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => void check()} disabled={running}>
             {running ? m.exercise.checking : m.exercise.check}

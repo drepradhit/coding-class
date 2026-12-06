@@ -1,19 +1,24 @@
 "use client";
 
-import { ArrowLeft, CheckCircle, Star, Sword } from "@phosphor-icons/react";
+import { ArrowLeft, CheckCircle, FlagBanner, Star, Sword } from "@phosphor-icons/react";
 import Link from "next/link";
-import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { useMessages } from "@/components/i18n/I18nProvider";
+import { useRouter } from "next/navigation";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
-import { useProgress } from "@/lib/progress/store";
+import { useHydrated, useProgress, type Progress } from "@/lib/progress/store";
+import { nextOnRoad, t } from "@/lib/roadmaps";
 import { cn } from "@/lib/utils";
 
 type Checkpoint = { title: string; url: string };
 
 type LevelHudProps = {
   id: string;
+  track: string;
+  /** The level's exercises; answering all of them right finishes the level. */
+  exercises: string[];
   code: string;
   mapHref: string;
   checkpoints: Checkpoint[];
@@ -26,11 +31,21 @@ type LevelHudProps = {
 const isBoss = (c: Checkpoint) => ["latihan", "exercises"].includes(c.title.trim().toLowerCase());
 
 /** Wraps a lesson as a game level: checkpoints on top that light up as you read, the finish action pinned below. */
-export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next, children }: LevelHudProps) {
+export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, trackLessonIds, next, children }: LevelHudProps) {
   const [active, setActive] = useState(-1);
   const done = useProgress((s) => !!s.completedLessons[id]);
   const { show } = useToast();
   const m = useMessages();
+  const router = useRouter();
+  const locale = useLocale();
+  const hydrated = useHydrated();
+  const trackDone = useProgress((s) => trackLessonIds.every((l) => s.completedLessons[l]));
+  const started = useProgress((s) => s.roadmaps);
+  const road = useMemo(() => nextOnRoad(started, track), [started, track]);
+  const roadHref = road && trackDone ? `/roadmap/${road.slug}?dari=${track}` : null;
+  // Where the countdown goes: the roadmap once the whole course is done, otherwise the next level.
+  const target = roadHref ?? next?.href;
+  const [countdown, setCountdown] = useState<number | null>(null);
   // Ready pose when the level starts, a victory dance right after finishing it.
   const [mood, setMood] = useState<BuddyAction>("ready");
   useEffect(() => {
@@ -51,6 +66,37 @@ export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next,
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, [checkpoints]);
+
+  function finish() {
+    const xp = useProgress.getState().completeLesson(id, trackLessonIds);
+    setMood("victory");
+    show(m.lesson.finished(xp), <CheckCircle weight="fill" aria-hidden="true" />);
+  }
+
+  // The last right answer finishes the level by itself, then a short countdown moves on.
+  useEffect(() => {
+    if (!hydrated || exercises.length === 0) return;
+    const passed = (s: Progress) => exercises.every((e) => s.exercises[e]?.status === "passed");
+    const now = useProgress.getState();
+    // Passed on an earlier visit: just mark the level, without moving you away.
+    if (passed(now)) {
+      if (!now.completedLessons[id]) now.completeLesson(id, trackLessonIds);
+      return;
+    }
+    return useProgress.subscribe((s) => {
+      if (!passed(s) || s.completedLessons[id]) return;
+      finish();
+      setCountdown(5);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- finish only reads stable values
+  }, [hydrated, id, exercises, trackLessonIds]);
+
+  useEffect(() => {
+    if (countdown === null || !target) return;
+    if (countdown === 0) return router.push(target);
+    const tick = setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => clearTimeout(tick);
+  }, [countdown, target, router]);
 
   const reached = Math.max(0, active + 1);
   const current = checkpoints[active];
@@ -115,20 +161,29 @@ export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next,
             <span className="flex items-center gap-1.5 font-pixel text-body-lg text-teal-700">
               <CheckCircle weight="fill" size={18} aria-hidden="true" /> {m.lesson.levelDone}
             </span>
+            {countdown !== null && target && (
+              <>
+                <span role="status" className="font-pixel text-body-lg text-secondary">
+                  {m.lesson.autoNext(countdown)}
+                </span>
+                <Button variant="secondary" onClick={() => setCountdown(null)}>
+                  {m.lesson.stay}
+                </Button>
+              </>
+            )}
             {next && (
-              <Link href={next.href} className={buttonClasses("primary")}>
+              <Link href={next.href} className={buttonClasses(roadHref ? "secondary" : "primary")}>
                 <span aria-hidden="true">▶</span> {m.lesson.nextLevel}
+              </Link>
+            )}
+            {road && roadHref && (
+              <Link href={roadHref} className={buttonClasses("primary")}>
+                <FlagBanner weight="fill" aria-hidden="true" /> {m.lesson.roadmapNext(t(road.title, locale))}
               </Link>
             )}
           </>
         ) : (
-          <Button
-            onClick={() => {
-              const xp = useProgress.getState().completeLesson(id, trackLessonIds);
-              setMood("victory");
-              show(m.lesson.finished(xp), <CheckCircle weight="fill" aria-hidden="true" />);
-            }}
-          >
+          <Button onClick={finish}>
             <span aria-hidden="true">★</span> {m.lesson.finish}
           </Button>
         )}

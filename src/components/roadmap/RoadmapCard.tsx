@@ -78,74 +78,75 @@ export function RoadmapCard({
           )}
         </div>
         {/* The road: icons on a wavy dashed path, your character at the start. */}
-        <div className="relative flex items-center gap-3">
-          <div
-            aria-hidden="true"
-            className="relative flex h-24 min-w-0 flex-1 items-center gap-0 pl-12"
-          >
-            <motion.span
-              className="absolute bottom-3 left-0 origin-bottom"
-              animate={
-                reduce ? undefined : hover ? { x: [0, 18, 0] } : look.idle
-              }
-              transition={
-                hover ? { duration: 1.2, repeat: Infinity } : look.idleT
-              }
-            >
-              <Buddy action={hover ? "walk" : look.pose} className="h-14" />
-            </motion.span>
-            <AnimatePresence>
-              {hover && (
-                <motion.span
-                  key="say"
-                  initial={reduce ? false : { opacity: 0, y: 6, scale: 0.8 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  className="pixel absolute -top-3 left-0 z-10 origin-bottom-left bg-surface px-2 py-0.5 font-pixel text-small whitespace-nowrap"
-                >
-                  {look.say[locale]}
-                </motion.span>
-              )}
-            </AnimatePresence>
-            {shown.map((t, i) => {
-              const meta = trackMeta(t, locale);
-              return (
-                <span
-                  key={t}
-                  className="flex items-center"
-                  style={{ transform: `translateY(${i % 2 ? 12 : -12}px)` }}
-                >
-                  {i > 0 && (
-                    <span className="w-3 border-t-[3px] border-dashed border-ink sm:w-5" />
-                  )}
+        <div className="relative flex items-end gap-3">
+          <div aria-hidden="true" className="flex min-w-0 flex-1 flex-col">
+            <div className="relative h-7">
+              <AnimatePresence>
+                {hover && (
                   <motion.span
-                    className="grid size-10 place-items-center bg-surface pixel"
-                    animate={hover && !reduce ? { y: [0, -6, 0] } : { y: 0 }}
-                    transition={{
-                      duration: 0.5,
-                      delay: i * 0.08,
-                      repeat: hover ? Infinity : 0,
-                      repeatDelay: 0.6,
-                    }}
+                    key="say"
+                    initial={reduce ? false : { opacity: 0, y: 6, scale: 0.8 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    className="absolute bottom-0 left-0 max-w-full origin-bottom-left truncate bg-surface px-2 py-0.5 font-pixel text-small pixel"
                   >
-                    {meta.icon ? (
-                      <TechIcon
-                        icon={meta.icon}
-                        size={20}
-                        color={meta.accent}
-                      />
-                    ) : (
-                      <span className="font-pixel text-small">&gt;_</span>
-                    )}
+                    {look.say[locale]}
                   </motion.span>
+                )}
+              </AnimatePresence>
+            </div>
+            <div className="relative flex h-24 min-w-0 items-center gap-0 pl-12">
+              <motion.span
+                className="absolute bottom-3 left-0 origin-bottom"
+                animate={
+                  reduce ? undefined : hover ? { x: [0, 18, 0] } : look.idle
+                }
+                transition={
+                  hover ? { duration: 1.2, repeat: Infinity } : look.idleT
+                }
+              >
+                <Buddy action={hover ? "walk" : look.pose} className="h-14" />
+              </motion.span>
+              {shown.map((t, i) => {
+                const meta = trackMeta(t, locale);
+                return (
+                  <span
+                    key={t}
+                    className="flex items-center"
+                    style={{ transform: `translateY(${i % 2 ? 12 : -12}px)` }}
+                  >
+                    {i > 0 && (
+                      <span className="w-3 border-t-[3px] border-dashed border-ink sm:w-5" />
+                    )}
+                    <motion.span
+                      className="grid size-10 place-items-center bg-surface pixel"
+                      animate={hover && !reduce ? { y: [0, -6, 0] } : { y: 0 }}
+                      transition={{
+                        duration: 0.5,
+                        delay: i * 0.08,
+                        repeat: hover ? Infinity : 0,
+                        repeatDelay: 0.6,
+                      }}
+                    >
+                      {meta.icon ? (
+                        <TechIcon
+                          icon={meta.icon}
+                          size={20}
+                          color={meta.accent}
+                        />
+                      ) : (
+                        <span className="font-pixel text-small">&gt;_</span>
+                      )}
+                    </motion.span>
+                  </span>
+                );
+              })}
+              {tracks.length > shown.length && (
+                <span className="ml-2 font-pixel text-body-lg">
+                  +{tracks.length - shown.length}
                 </span>
-              );
-            })}
-            {tracks.length > shown.length && (
-              <span className="ml-2 font-pixel text-body-lg">
-                +{tracks.length - shown.length}
-              </span>
-            )}
+              )}
+            </div>
           </div>
           <div className="hidden shrink-0 sm:block">
             <RoadmapScene slug={slug} hover={hover} />

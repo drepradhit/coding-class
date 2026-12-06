@@ -95,7 +95,14 @@ export function FillBlank({
             )}
           </code>
         </pre>
-        {e.bank && <AnswerBank chips={e.bank} used={(c) => values.includes(c)} help={m.exercise.bankHelp} onPick={pick} />}
+        {e.bank && (
+          <AnswerBank
+            chips={e.bank}
+            used={(c, nth) => values.filter((v) => v === c).length > nth}
+            help={m.exercise.bankHelp}
+            onPick={(c, placed) => (placed ? place(values.lastIndexOf(c), "") : pick(c))}
+          />
+        )}
         {result && (
           <p role="status" className="text-small font-semibold">
             {wrong

@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Trophy } from "@phosphor-icons/react";
 import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { confetti } from "@/components/exercise/feedback";
 import { Rich } from "@/components/exercise/Rich";
@@ -18,7 +19,7 @@ import { useHydrated, useProgress } from "@/lib/progress/store";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
-export type StopView = { track: string; title: string; say: string; href: string; lessonIds: string[]; branch: boolean };
+export type StopView = { track: string; title: string; say: string; href: string; lessonIds: string[]; lessonHrefs: string[]; branch: boolean };
 export type BranchView = { id: string; title: string; blurb: string; tracks: string[] };
 type Props = { slug: string; title: string; question?: string; branches: BranchView[]; routes: Record<string, StopView[]>; optional: StopView[] };
 
@@ -48,7 +49,14 @@ export function RoadmapJourney(p: Props) {
         </motion.div>
       ) : (
         <motion.div key={`road-${branch?.id ?? "main"}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-          <Journey title={p.title} stops={p.routes[branch?.id ?? "main"]!} optional={p.optional} branch={branch} onChange={hasFork ? () => setPicking(true) : undefined} />
+          <Journey
+            title={p.title}
+            stops={p.routes[branch?.id ?? "main"]!}
+            optional={p.optional}
+            branch={branch}
+            onChange={hasFork ? () => setPicking(true) : undefined}
+            onStart={() => !chosen && choose(p.slug, branch?.id ?? "main")}
+          />
         </motion.div>
       )}
     </AnimatePresence>
@@ -162,13 +170,20 @@ const COLS_PATH = "repeating-linear-gradient(var(--dir), var(--ink) 0 6px, trans
 const BURST = ["star", "coin", "note"] as const;
 const POSES: BuddyAction[] = ["wave", "think", "ready", "happy"];
 
-function Journey({ title, stops, optional, branch, onChange }: { title: string; stops: StopView[]; optional: StopView[]; branch?: BranchView; onChange?: () => void }) {
+function Journey({ title, stops, optional, branch, onChange, onStart }: { title: string; stops: StopView[]; optional: StopView[]; branch?: BranchView; onChange?: () => void; onStart: () => void }) {
   const m = useMessages().roadmap;
   const reduce = useReducedMotion();
   const completed = useProgress((s) => s.completedLessons);
   const done = (s: StopView) => s.lessonIds.length > 0 && s.lessonIds.every((id) => completed[id]);
   const firstOpen = stops.findIndex((s) => !done(s));
-  const [at, setAt] = useState(firstOpen < 0 ? stops.length - 1 : firstOpen);
+  // Coming from a course you just finished (?dari=<track>): start on it, then walk to the next stop by yourself.
+  const dari = useSearchParams().get("dari");
+  const [from] = useState(() => {
+    const i = stops.findIndex((s) => s.track === dari);
+    return i >= 0 && i < stops.length - 1 ? i : -1;
+  });
+  const [at, setAt] = useState(from >= 0 ? from : firstOpen < 0 ? stops.length - 1 : firstOpen);
+  const [cleared, setCleared] = useState<string | null>(null);
   const [arrivals, setArrivals] = useState(0);
   const [action, setAction] = useState<BuddyAction>("wave");
   const [placed, setPlaced] = useState(false);
@@ -193,7 +208,19 @@ function Journey({ title, stops, optional, branch, onChange }: { title: string; 
     setPlaced(true);
     const onResize = () => me.current && void animate(me.current, spot(cur.current), { duration: 0 });
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    let auto: ReturnType<typeof setTimeout> | undefined;
+    if (from >= 0) {
+      history.replaceState(null, "", window.location.pathname);
+      auto = setTimeout(() => {
+        setCleared(stops[from]!.title);
+        void go(from + 1);
+      }, 900);
+    }
+    return () => {
+      window.removeEventListener("resize", onResize);
+      clearTimeout(auto);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on arrival
   }, []);
 
   async function go(to: number) {
@@ -226,7 +253,13 @@ function Journey({ title, stops, optional, branch, onChange }: { title: string; 
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const say = at === last ? `${stop.say} ${m.finishLine} ${title}!` : stop.say;
+  const base = at === last ? `${stop.say} ${m.finishLine} ${title}!` : stop.say;
+  const say = cleared && at === from + 1 ? `${m.cleared(cleared)} ${base}` : base;
+  // The primary button starts the course, or picks up at the first level you haven't finished.
+  const openAt = stop.lessonIds.findIndex((id) => !completed[id]);
+  const started = stop.lessonIds.some((id) => completed[id]);
+  const startHref = openAt >= 0 ? (stop.lessonHrefs[openAt] ?? stop.href) : stop.href;
+  const startLabel = openAt < 0 && started ? m.openCourse : started ? m.resumeCourse(stop.title) : m.startCourse(stop.title);
 
   return (
     <div className="flex flex-col gap-4">
@@ -297,8 +330,8 @@ function Journey({ title, stops, optional, branch, onChange }: { title: string; 
           <button type="button" onClick={() => void go(at - 1)} disabled={at === 0} className={buttonClasses("secondary")}>
             <ArrowLeft weight="bold" aria-hidden="true" /> {m.prev}
           </button>
-          <Link href={stop.href} className={buttonClasses("primary")}>
-            {m.openCourse}
+          <Link href={startHref} onClick={onStart} className={buttonClasses("primary")}>
+            <span aria-hidden="true">▶</span> {startLabel}
           </Link>
           <button type="button" onClick={() => void go(at + 1)} disabled={at === last} className={buttonClasses("secondary")}>
             {m.next} <ArrowRight weight="bold" aria-hidden="true" />

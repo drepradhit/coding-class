@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local agent skills, not app code.
+    ".claude/**",
     // Generated: content build output and the Pagefind search bundle.
     ".velite/**",
     "public/pagefind/**",
