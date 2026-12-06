@@ -1,0 +1,99 @@
+---
+title: Cascade, Specificity, dan Variabel CSS
+description: Pahami aturan mana yang menang saat bertabrakan, dan simpan warna serta ukuran di variabel CSS supaya mudah diganti.
+track: css
+module: Polesan
+order: 2
+duration: 8
+level: menengah
+exercises: [css-variabel-01, css-variabel-02]
+tags: [cascade, specificity, inheritance, custom properties, var, important]
+updatedAt: 2026-12-06
+---
+
+## Kalau dua aturan bertabrakan
+
+<Chat>
+<Say who="kamu">Aku menulis `p { color: blue }` tapi paragrafnya tetap merah. Kenapa?</Say>
+<Say who="bit">Ada aturan lain yang **lebih spesifik** atau ditulis **lebih belakang**. Itulah arti "cascading".</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="code" title='style="..."'>Inline: paling kuat</FlowStep>
+<FlowStep icon="search" title="#id">Lalu id</FlowStep>
+<FlowStep icon="user" title=".class, :hover">Lalu class dan pseudo-class</FlowStep>
+<FlowStep icon="list" title="p, h1">Lalu nama tag</FlowStep>
+</Flow>
+
+<TryIt>
+```html
+<style>
+  p { color: blue; }
+  .note { color: green; }
+  #warning { color: crimson; }
+  p { color: purple; }
+</style>
+
+<p>Aku ungu: dua aturan tag, yang belakang menang.</p>
+<p class="note">Aku hijau: class lebih kuat dari tag.</p>
+<p class="note" id="warning">Aku merah: id lebih kuat dari class.</p>
+```
+</TryIt>
+
+<Callout type="warning">
+`!important` mengalahkan hampir semuanya, tapi membuat CSS sulit diatur. Pakai hanya kalau benar-benar terpaksa.
+</Callout>
+
+## Pewarisan
+
+Sebagian properti seperti `color`, `font-family`, dan `line-height` **diwariskan** ke anak-anaknya. Atur font sekali di `body`, semua teks ikut. Properti seperti `border` dan `margin` tidak diwariskan.
+
+## Variabel CSS
+
+```css
+:root {
+  --brand: #2a9d8f;
+  --ink: #264653;
+  --space: 16px;
+}
+
+.button {
+  background: var(--brand);
+  color: white;
+  padding: var(--space);
+}
+
+.card {
+  border: 3px solid var(--ink);
+  margin-bottom: var(--space);
+}
+```
+
+<Compare>
+<Side title="Tanpa variabel" tone="coral" good={false}>
+
+Warna merek ditulis di 40 tempat. Ganti merek = cari dan ganti 40 kali.
+
+</Side>
+<Side title="Dengan variabel" tone="teal" good>
+
+Ganti satu baris di `:root`, seluruh situs ikut berubah. Bisa juga untuk mode gelap.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Saat bertabrakan: inline > id > class > tag; kalau sama kuat, yang ditulis belakangan menang.
+- Sebagian properti diwariskan ke anak, seperti `color` dan `font-family`.
+- Variabel CSS: tulis `--nama: nilai` di `:root`, pakai dengan `var(--nama)`.
+- Hindari `!important`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-variabel-01" />
+<Exercise id="css-variabel-02" />

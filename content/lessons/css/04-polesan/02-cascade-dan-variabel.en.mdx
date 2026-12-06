@@ -1,0 +1,99 @@
+---
+title: The Cascade, Specificity, and CSS Variables
+description: Learn which rule wins when rules clash, and keep colors and sizes in CSS variables so they're easy to change.
+track: css
+module: Polish
+order: 2
+duration: 8
+level: menengah
+exercises: [css-variabel-01, css-variabel-02]
+tags: [cascade, specificity, inheritance, custom properties, var, important]
+updatedAt: 2026-12-06
+---
+
+## When two rules clash
+
+<Chat>
+<Say who="kamu">I wrote `p { color: blue }` but the paragraph is still red. Why?</Say>
+<Say who="bit">Another rule is **more specific** or written **later**. That's what "cascading" means.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="code" title='style="..."'>Inline: strongest</FlowStep>
+<FlowStep icon="search" title="#id">Then ids</FlowStep>
+<FlowStep icon="user" title=".class, :hover">Then classes and pseudo-classes</FlowStep>
+<FlowStep icon="list" title="p, h1">Then tag names</FlowStep>
+</Flow>
+
+<TryIt>
+```html
+<style>
+  p { color: blue; }
+  .note { color: green; }
+  #warning { color: crimson; }
+  p { color: purple; }
+</style>
+
+<p>I'm purple: two tag rules, the later one wins.</p>
+<p class="note">I'm green: a class beats a tag.</p>
+<p class="note" id="warning">I'm red: an id beats a class.</p>
+```
+</TryIt>
+
+<Callout type="warning">
+`!important` beats almost everything, but it makes CSS hard to manage. Use it only as a last resort.
+</Callout>
+
+## Inheritance
+
+Some properties, like `color`, `font-family`, and `line-height`, are **inherited** by children. Set the font once on `body` and all text follows. Properties like `border` and `margin` aren't inherited.
+
+## CSS variables
+
+```css
+:root {
+  --brand: #2a9d8f;
+  --ink: #264653;
+  --space: 16px;
+}
+
+.button {
+  background: var(--brand);
+  color: white;
+  padding: var(--space);
+}
+
+.card {
+  border: 3px solid var(--ink);
+  margin-bottom: var(--space);
+}
+```
+
+<Compare>
+<Side title="Without variables" tone="coral" good={false}>
+
+The brand color is written in 40 places. Rebrand = find and replace 40 times.
+
+</Side>
+<Side title="With variables" tone="teal" good>
+
+Change one line in `:root` and the whole site follows. Works for dark mode too.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- When rules clash: inline > id > class > tag; with equal strength, the later one wins.
+- Some properties are inherited by children, like `color` and `font-family`.
+- CSS variables: write `--name: value` in `:root`, use them with `var(--name)`.
+- Avoid `!important`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="css-variabel-01" />
+<Exercise id="css-variabel-02" />
