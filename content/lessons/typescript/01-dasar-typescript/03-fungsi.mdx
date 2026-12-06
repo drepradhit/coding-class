@@ -1,0 +1,99 @@
+---
+title: Fungsi Bertipe
+description: Tipe parameter dan hasil, parameter opsional dan default, void, tipe fungsi, dan callback.
+track: typescript
+module: Dasar TypeScript
+order: 3
+duration: 9
+level: pemula
+exercises: [typescript-fungsi-01, typescript-fungsi-02]
+tags: [function, parameter, return type, optional, void, callback]
+updatedAt: 2026-12-07
+---
+
+## Parameter wajib bertipe
+
+```ts
+function rupiah(amount: number): string {
+  return "Rp" + amount.toLocaleString("id-ID");
+}
+
+rupiah(18000);    // "Rp18.000"
+rupiah("18000");
+```
+
+<Output>
+Argument of type 'string' is not assignable to parameter of type 'number'.
+</Output>
+
+Parameter fungsi adalah tempat paling penting untuk menulis tipe, karena TypeScript tidak bisa menebak apa yang akan dikirim pemanggil.
+
+## Opsional dan default
+
+```ts
+function greet(name: string, title?: string): string {
+  return title ? `Halo, ${title} ${name}` : `Halo, ${name}`;
+}
+
+function order(item: string, qty = 1): string {   // qty ditebak number
+  return `${qty}x ${item}`;
+}
+
+greet("Rani");          // "Halo, Rani"
+greet("Dimas", "Pak");  // "Halo, Pak Dimas"
+order("Kopi");          // "1x Kopi"
+```
+
+<Flow>
+<FlowStep icon="check" title="title?: string">Boleh dilewati, bertipe string | undefined</FlowStep>
+<FlowStep icon="list" title="qty = 1">Boleh dilewati, punya nilai awal</FlowStep>
+</Flow>
+
+## void: tidak mengembalikan apa-apa
+
+```ts
+function logVisit(page: string): void {
+  console.log(`Mengunjungi ${page}`);
+}
+```
+
+## Tipe fungsi dan callback
+
+```ts
+type PriceRule = (price: number) => number;
+
+const discount10: PriceRule = (p) => p * 0.9;
+const plusTax: PriceRule = (p) => p * 1.11;
+
+function applyAll(price: number, rules: PriceRule[]): number {
+  return rules.reduce((current, rule) => rule(current), price);
+}
+
+console.log(applyAll(20000, [discount10, plusTax]));
+```
+
+<Output>
+19980
+</Output>
+
+Karena `discount10` diberi tipe `PriceRule`, parameter `p` otomatis bertipe number tanpa ditulis lagi.
+
+<Callout type="tip">
+Tipe hasil (`: string`, `: number`) sebenarnya bisa ditebak, tapi menuliskannya di fungsi penting membuat kesalahan di dalam fungsi ketahuan di tempatnya, bukan di pemanggil.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `function f(a: tipe): tipeHasil` dan arrow function `(a: tipe): tipeHasil => ...`.
+- `param?: tipe` opsional; `param = nilai` punya default.
+- `void` untuk fungsi tanpa nilai kembali.
+- `type Nama = (x: number) => number` mendeskripsikan bentuk fungsi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-fungsi-01" />
+<Exercise id="typescript-fungsi-02" />
