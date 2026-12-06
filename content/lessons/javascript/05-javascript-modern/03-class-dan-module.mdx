@@ -1,0 +1,123 @@
+---
+title: Class dan Module
+description: Buat cetakan object dengan class dan extends, lalu pecah kode ke beberapa file dengan import dan export.
+track: javascript
+module: JavaScript Modern
+order: 3
+duration: 10
+level: menengah
+exercises: [javascript-class-01, javascript-class-02]
+tags: [class, constructor, extends, module, import, export]
+updatedAt: 2026-12-06
+---
+
+## Cetakan object
+
+<Scene action="carry" say="Satu cetakan, banyak kue.">
+Class adalah cetakan. Dari satu class kamu bisa membuat banyak object dengan bentuk sama tapi isi berbeda.
+</Scene>
+
+<TryIt>
+```js
+class Pet {
+  constructor(name, sound) {
+    this.name = name;
+    this.sound = sound;
+    this.hunger = 3;
+  }
+  speak() {
+    return `${this.name} bilang ${this.sound}!`;
+  }
+  eat() {
+    this.hunger = Math.max(0, this.hunger - 1);
+    return this;
+  }
+}
+
+const cat = new Pet("Oyen", "meong");
+const dog = new Pet("Bruno", "guk");
+console.log(cat.speak(), dog.speak());
+console.log(cat.eat().eat().hunger, dog.hunger);
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="puzzle" title="class Pet">Cetakannya</FlowStep>
+<FlowStep icon="home" title="constructor">Dijalankan saat `new`</FlowStep>
+<FlowStep icon="user" title="new Pet(...)">Object baru</FlowStep>
+</Flow>
+
+## Mewarisi dengan extends
+
+<TryIt>
+```js
+class Pet {
+  constructor(name) {
+    this.name = name;
+  }
+  intro() {
+    return `Aku ${this.name}`;
+  }
+}
+
+class Parrot extends Pet {
+  constructor(name, word) {
+    super(name); // panggil constructor induk
+    this.word = word;
+  }
+  intro() {
+    return `${super.intro()}, dan aku bisa bilang "${this.word}"`;
+  }
+}
+
+console.log(new Parrot("Kiko", "halo").intro());
+```
+</TryIt>
+
+## Module: satu file, satu tugas
+
+Proyek besar dipecah ke banyak file. Setiap file **mengekspor** yang boleh dipakai file lain, dan file lain **mengimpornya**.
+
+<Compare>
+<Side title="price.js" tone="sky">
+
+```js
+export function rupiah(n) {
+  return "Rp" + n.toLocaleString("id-ID");
+}
+export default function tax(n) {
+  return n * 0.11;
+}
+```
+
+</Side>
+<Side title="app.js" tone="teal">
+
+```js
+import tax, { rupiah } from "./price.js";
+
+console.log(rupiah(18000));
+console.log(rupiah(tax(18000)));
+```
+
+</Side>
+</Compare>
+
+<Callout type="info">
+Export bernama diimpor dengan kurung kurawal dan namanya harus sama. Export default diimpor tanpa kurung kurawal dan boleh diberi nama apa saja. Di HTML, file yang memakai `import` dipanggil dengan `<script type="module">`.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `class` + `constructor` membuat cetakan; `new` membuat object.
+- `extends` mewarisi class lain; `super` memanggil milik induk.
+- `export` / `import` membagi kode ke beberapa file.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-class-01" />
+<Exercise id="javascript-class-02" />

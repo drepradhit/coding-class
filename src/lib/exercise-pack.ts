@@ -2,7 +2,8 @@ import { defineExercise, type DomCheck } from "./exercise";
 
 // Compact authoring for course packs: each exercise written once per language, side by side.
 type Opt = [text: string, explain: string];
-type Text = { title: string; prompt: string; hint: string };
+/** `explain`: shown after a right answer (quizzes use the right option's explain instead). */
+type Text = { title: string; prompt: string; hint: string; explain?: string };
 
 /** Quiz with four options; `correct` is the index of the right one (same in both languages). */
 export function quiz(id: string, correct: number, idText: Text & { options: Opt[] }, en: Text & { options: Opt[] }) {
@@ -50,6 +51,7 @@ export function challenge(
     title: idText.title,
     prompt: idText.prompt,
     hint: idText.hint,
+    explain: idText.explain,
     en,
   } as Parameters<typeof defineExercise>[0]);
 }

@@ -1,0 +1,109 @@
+---
+title: map, filter, dan reduce
+description: Olah array tanpa loop manual dengan map, filter, find, reduce, dan sort.
+track: javascript
+module: Array dan Object
+order: 3
+duration: 10
+level: menengah
+exercises: [javascript-hof-01, javascript-hof-02]
+tags: [map, filter, reduce, find, sort, array method]
+updatedAt: 2026-12-06
+---
+
+## Tiga mesin pengolah array
+
+<Flow>
+<FlowStep icon="fix" title="map">Ubah setiap isi → array sama panjang</FlowStep>
+<FlowStep icon="search" title="filter">Saring → array lebih pendek</FlowStep>
+<FlowStep icon="money" title="reduce">Ringkas → satu nilai</FlowStep>
+</Flow>
+
+Ketiganya menerima **fungsi** yang dijalankan untuk setiap isi array, dan tidak mengubah array aslinya.
+
+## map: ubah semuanya
+
+<TryIt>
+```js
+const prices = [10000, 25000, 8000];
+const withTax = prices.map((p) => p * 1.11);
+console.log(withTax);
+console.log(prices); // tetap
+```
+</TryIt>
+
+## filter: saring yang cocok
+
+<TryIt>
+```js
+const products = [
+  { name: "kopi", price: 18000 },
+  { name: "teh", price: 8000 },
+  { name: "roti", price: 15000 },
+];
+const cheap = products.filter((p) => p.price <= 15000);
+console.log(cheap);
+console.log(products.find((p) => p.name === "teh")); // isi pertama yang cocok
+```
+</TryIt>
+
+## reduce: ringkas jadi satu
+
+<TryIt>
+```js
+const cart = [18000, 8000, 15000];
+const total = cart.reduce((sum, price) => sum + price, 0);
+console.log(total);
+```
+</TryIt>
+
+<Scene action="think" say="sum mulai dari 0, lalu ditambah satu per satu.">
+`reduce` membawa satu nilai (di sini `sum`) dari putaran ke putaran. Angka `0` di akhir adalah nilai awalnya.
+</Scene>
+
+## Dirangkai berurutan
+
+<TryIt>
+```js
+const orders = [
+  { item: "kopi", qty: 2, price: 18000 },
+  { item: "teh", qty: 1, price: 8000 },
+  { item: "roti", qty: 3, price: 15000 },
+];
+const bigTotal = orders
+  .filter((o) => o.qty >= 2)
+  .map((o) => o.qty * o.price)
+  .reduce((a, b) => a + b, 0);
+console.log(bigTotal);
+```
+</TryIt>
+
+## sort: hati-hati dengan angka
+
+<TryIt>
+```js
+const nums = [10, 9, 100, 25];
+console.log([...nums].sort());               // urut sebagai teks!
+console.log([...nums].sort((a, b) => a - b)); // urut angka kecil ke besar
+```
+</TryIt>
+
+<Callout type="warning">
+`sort()` tanpa fungsi mengurutkan sebagai teks, jadi 100 muncul sebelum 25. Untuk angka selalu beri `(a, b) => a - b`. `sort` juga mengubah array aslinya, makanya contoh di atas menyalin dulu dengan `[...nums]`.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `map` mengubah setiap isi, `filter` menyaring, `find` mengambil satu.
+- `reduce((acc, x) => ..., awal)` meringkas jadi satu nilai.
+- Method bisa dirangkai: `.filter().map().reduce()`.
+- `sort((a, b) => a - b)` untuk angka.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-hof-01" />
+<Exercise id="javascript-hof-02" />

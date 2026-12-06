@@ -1,0 +1,103 @@
+---
+title: Errors and JSON
+description: Catch errors with try, catch, and finally, throw your own, then convert data to and from JSON.
+track: javascript
+module: Modern JavaScript
+order: 2
+duration: 9
+level: menengah
+exercises: [javascript-json-01, javascript-json-02]
+tags: [error, try catch, throw, json, localstorage]
+updatedAt: 2026-12-06
+---
+
+## When something goes wrong
+
+<TryIt>
+```js
+try {
+  const user = null;
+  console.log(user.name); // error: null has no properties
+} catch (err) {
+  console.log("Caught:", err.name, "-", err.message);
+} finally {
+  console.log("This part always runs");
+}
+console.log("The program keeps going");
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="code" title="try">Attempt it</FlowStep>
+<FlowStep icon="bug" title="catch">If it fails, handle it</FlowStep>
+<FlowStep icon="check" title="finally">Whatever happens, clean up</FlowStep>
+</Flow>
+
+## Throwing your own errors
+
+<TryIt>
+```js
+function withdraw(balance, amount) {
+  if (amount > balance) {
+    throw new Error("Not enough balance");
+  }
+  return balance - amount;
+}
+
+try {
+  console.log(withdraw(50000, 20000));
+  console.log(withdraw(50000, 90000));
+} catch (err) {
+  console.log("Failed:", err.message);
+}
+```
+</TryIt>
+
+## JSON: the data exchange format
+
+<Chat>
+<Say who="kamu">What is JSON? I see it in APIs all the time.</Say>
+<Say who="bit">Text shaped much like a JavaScript object. Servers and browsers send each other data in this format.</Say>
+</Chat>
+
+<TryIt>
+```js
+const user = { name: "Rani", age: 17, hobbies: ["music", "coding"] };
+
+const text = JSON.stringify(user);       // object → text
+console.log(text, typeof text);
+
+const back = JSON.parse(text);           // text → object
+console.log(back.hobbies[1]);
+
+console.log(JSON.stringify(user, null, 2)); // pretty version
+```
+</TryIt>
+
+<Callout type="warning">
+`JSON.parse` throws if the text is broken. Text from outside (APIs, users, localStorage) should always be parsed inside `try...catch`.
+</Callout>
+
+## Saving in the browser
+
+```js
+localStorage.setItem("settings", JSON.stringify({ theme: "light" }));
+const saved = JSON.parse(localStorage.getItem("settings") ?? "{}");
+```
+
+`localStorage` only stores text, so objects become JSON first. Your Coding Class progress is saved exactly this way.
+
+## Summary
+
+<Recap>
+
+- `try / catch / finally` catches errors so the program doesn't stop.
+- `throw new Error("message")` makes your own error.
+- `JSON.stringify` turns an object into text, `JSON.parse` does the reverse.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-json-01" />
+<Exercise id="javascript-json-02" />

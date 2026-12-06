@@ -1,0 +1,103 @@
+---
+title: Error dan JSON
+description: Tangkap error dengan try, catch, dan finally, buat error sendiri, lalu ubah data dari dan ke JSON.
+track: javascript
+module: JavaScript Modern
+order: 2
+duration: 9
+level: menengah
+exercises: [javascript-json-01, javascript-json-02]
+tags: [error, try catch, throw, json, localstorage]
+updatedAt: 2026-12-06
+---
+
+## Saat sesuatu salah
+
+<TryIt>
+```js
+try {
+  const user = null;
+  console.log(user.name); // error: null tidak punya properti
+} catch (err) {
+  console.log("Tertangkap:", err.name, "-", err.message);
+} finally {
+  console.log("Bagian ini selalu jalan");
+}
+console.log("Program tetap lanjut");
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="code" title="try">Coba jalankan</FlowStep>
+<FlowStep icon="bug" title="catch">Kalau gagal, tangani</FlowStep>
+<FlowStep icon="check" title="finally">Apa pun hasilnya, beres-beres</FlowStep>
+</Flow>
+
+## Melempar error sendiri
+
+<TryIt>
+```js
+function withdraw(balance, amount) {
+  if (amount > balance) {
+    throw new Error("Saldo tidak cukup");
+  }
+  return balance - amount;
+}
+
+try {
+  console.log(withdraw(50000, 20000));
+  console.log(withdraw(50000, 90000));
+} catch (err) {
+  console.log("Gagal:", err.message);
+}
+```
+</TryIt>
+
+## JSON: format tukar data
+
+<Chat>
+<Say who="kamu">JSON itu apa sih? Sering lihat di API.</Say>
+<Say who="bit">Teks yang bentuknya mirip object JavaScript. Server dan browser saling kirim data dalam format ini.</Say>
+</Chat>
+
+<TryIt>
+```js
+const user = { name: "Rani", age: 17, hobbies: ["musik", "coding"] };
+
+const text = JSON.stringify(user);       // object → teks
+console.log(text, typeof text);
+
+const back = JSON.parse(text);           // teks → object
+console.log(back.hobbies[1]);
+
+console.log(JSON.stringify(user, null, 2)); // versi rapi
+```
+</TryIt>
+
+<Callout type="warning">
+`JSON.parse` akan melempar error kalau teksnya rusak. Teks dari luar (API, pengguna, localStorage) sebaiknya selalu di-parse di dalam `try...catch`.
+</Callout>
+
+## Menyimpan di browser
+
+```js
+localStorage.setItem("settings", JSON.stringify({ theme: "terang" }));
+const saved = JSON.parse(localStorage.getItem("settings") ?? "{}");
+```
+
+`localStorage` hanya menyimpan teks, jadi object perlu diubah ke JSON dulu. Progres belajarmu di Coding Class juga disimpan dengan cara ini.
+
+## Ringkasan
+
+<Recap>
+
+- `try / catch / finally` menangkap error supaya program tidak berhenti.
+- `throw new Error("pesan")` membuat error sendiri.
+- `JSON.stringify` mengubah object jadi teks, `JSON.parse` sebaliknya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-json-01" />
+<Exercise id="javascript-json-02" />
