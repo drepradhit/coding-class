@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle, Lightbulb } from "@phosphor-icons/react";
+import { CheckCircle, Lightbulb, type Icon } from "@phosphor-icons/react";
 import { motion, useAnimate, useReducedMotion, type TargetAndTransition } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -59,6 +59,8 @@ type ShellProps = {
   title: string;
   prompt: string;
   hint: string;
+  /** Why the answer is right; falls back to the hint. */
+  explain?: string;
   showHint: boolean;
   scope: RefObject<HTMLElement | null>;
   mood: BuddyAction | null;
@@ -91,6 +93,7 @@ export function ExerciseShell({
   title,
   prompt,
   hint,
+  explain,
   showHint,
   scope,
   mood,
@@ -104,7 +107,9 @@ export function ExerciseShell({
   const passed = useProgress((s) => s.exercises[id]?.status === "passed");
   // Inside lessons (linkTitle) exercises sit under "## Latihan"; on their own page directly under the h1.
   const Heading = linkTitle ? "h3" : "h2";
-  const action = mood === "happy" || (showHint && mood) ? mood : look.pose;
+  const solved = mood === "happy";
+  const talking = showHint || solved;
+  const action = solved || (showHint && mood) ? mood! : look.pose;
   const enter = reduce ? {} : { initial: look.from, whileInView: { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }, viewport: { once: true }, transition: SPRING };
 
   return (
@@ -114,38 +119,26 @@ export function ExerciseShell({
       className="pixel my-8 grid gap-x-6 gap-y-4 p-5 sm:grid-cols-[104px_minmax(0,1fr)] sm:p-6"
       style={{ backgroundColor: `var(--${look.tone}-50)` }}
     >
-      {/* The buddy has its own column; on a wrong answer it slides down beside the hint. */}
+      {/* The character stands in its own column (no frame); when it has something to say it slides down beside the bubble. */}
       <motion.div
-        layout={!reduce}
+        layout={reduce ? undefined : true}
         transition={SPRING}
-        className={cn(
-          "pixel relative hidden aspect-square items-end justify-center bg-page pb-1 sm:row-span-4 sm:flex",
-          showHint ? "self-end" : "self-start",
-        )}
+        className={cn("relative hidden h-28 items-end justify-center sm:row-span-4 sm:flex", talking ? "self-end" : "self-start")}
       >
-        <motion.span key={`hop-${misses}`} className="flex h-[82%] justify-center" animate={!reduce && showHint ? { y: [0, -22, 0] } : undefined} transition={{ duration: 0.45, ease: "easeOut" }}>
+        <motion.span key={`hop-${misses}-${solved}`} className="flex h-full justify-center" animate={!reduce && talking ? { y: [0, -22, 0] } : undefined} transition={{ duration: 0.45, ease: "easeOut" }}>
           <motion.span className="flex h-full justify-center" {...enter}>
             <Buddy action={action} interactive className="h-full" />
           </motion.span>
         </motion.span>
-        {showHint && <Bang key={`bang-${misses}`} />}
+        {showHint && !solved && <Bang key={`bang-${misses}`} />}
       </motion.div>
       <header className="flex flex-wrap items-center gap-2">
         <Pill tone="white">{m.exercise.quest} · {m.exercise.types[type]}</Pill>
-        <motion.span className={cn("pixel ml-auto flex size-14 items-end justify-center bg-page sm:hidden", showHint && "invisible")} {...enter}>
-          <Buddy action={action} className="h-12" />
+        <motion.span className={cn("ml-auto flex h-14 items-end sm:hidden", talking && "invisible")} {...enter}>
+          <Buddy action={action} className="h-14" />
         </motion.span>
         {passed && (
-          <Pill
-            tone="white"
-            icon={
-              <CheckCircle
-                weight="fill"
-                color="var(--success)"
-                aria-hidden="true"
-              />
-            }
-          >
+          <Pill tone="white" icon={<CheckCircle weight="fill" color="var(--success)" aria-hidden="true" />}>
             {m.exercise.passed}
           </Pill>
         )}
@@ -153,20 +146,23 @@ export function ExerciseShell({
       <div className="flex flex-col gap-1">
         <Heading id={`ex-${id}`} className="text-title">
           {linkTitle ? (
-            <Link
-              href={`/latihan/${id}`}
-              className="rounded-pill hover:underline"
-            >
+            <Link href={`/latihan/${id}`} className="rounded-pill hover:underline">
               {title}
             </Link>
           ) : (
             title
           )}
         </Heading>
-        <p className="text-body"><Rich text={prompt} /></p>
+        <p className="text-body">
+          <Rich text={prompt} />
+        </p>
       </div>
       {children}
-      {showHint && <HintBubble key={misses} hint={hint} label={m.exercise.hint} action={action} />}
+      {solved ? (
+        <Bubble key="why" text={explain ?? hint} title={m.exercise.why} icon={CheckCircle} tone="teal" action={action} />
+      ) : (
+        showHint && <Bubble key={`hint-${misses}`} text={hint} title={m.exercise.hintTitle} icon={Lightbulb} tone="sun" action={action} />
+      )}
     </section>
   );
 }
@@ -177,7 +173,7 @@ function Bang() {
   return (
     <motion.span
       aria-hidden="true"
-      className="pixel absolute -top-4 -right-3 grid size-8 place-items-center bg-sun-400 font-pixel text-h3 text-ink"
+      className="pixel absolute -top-4 right-0 grid size-8 place-items-center bg-sun-400 font-pixel text-h3 text-ink"
       initial={reduce ? false : { scale: 0, y: 10, rotate: -30 }}
       animate={{ scale: [0, 1.35, 1], y: 0, rotate: 0 }}
       transition={{ duration: 0.4, delay: 0.25 }}
@@ -187,29 +183,29 @@ function Bang() {
   );
 }
 
-const TYPE_MS = 22;
+const TYPE_MS = 18;
 
-/** The hint as a speech bubble from the character, typed out like an RPG dialog box. */
-function HintBubble({ hint, label, action }: { hint: string; label: string; action: BuddyAction }) {
+/** What the character says (hint or why it's right), typed out like an RPG dialog box. */
+function Bubble({ text, title, icon: Icon, tone, action }: { text: string; title: string; icon: Icon; tone: "sun" | "teal"; action: BuddyAction }) {
   const reduce = useReducedMotion();
-  const [n, setN] = useState(reduce ? hint.length : 0);
+  const [n, setN] = useState(reduce ? text.length : 0);
   useEffect(() => {
-    if (reduce || n >= hint.length) return;
+    if (reduce || n >= text.length) return;
     const t = setTimeout(() => setN((x) => x + 1), n === 0 ? 450 : TYPE_MS);
     return () => clearTimeout(t);
-  }, [n, hint.length, reduce]);
+  }, [n, text.length, reduce]);
   // Keep backtick pairs closed while typing so half-typed code still renders as code.
-  let typed = hint.slice(0, n);
+  let typed = text.slice(0, n);
   if ((typed.match(/`/g)?.length ?? 0) % 2) typed = typed.endsWith("`") ? typed.slice(0, -1) : typed + "`";
-  const done = n >= hint.length;
+  const done = n >= text.length;
 
   return (
     <div className="flex items-end gap-3">
-      <span className="pixel flex size-14 shrink-0 items-end justify-center bg-page sm:hidden">
-        <Buddy action={action} className="h-12" />
+      <span className="flex h-16 shrink-0 items-end sm:hidden">
+        <Buddy action={action} className="h-16" />
       </span>
       <motion.div
-        className="pixel relative flex flex-1 gap-2 bg-surface p-4 text-small"
+        className="pixel relative flex-1 bg-surface"
         style={{ transformOrigin: "left bottom" }}
         initial={reduce ? false : { opacity: 0, scale: 0.5, x: -20 }}
         animate={{ opacity: 1, scale: 1, x: 0 }}
@@ -217,10 +213,12 @@ function HintBubble({ hint, label, action }: { hint: string; label: string; acti
       >
         {/* Tail toward the character. */}
         <span aria-hidden="true" className="absolute bottom-4 -left-[13px] border-y-[8px] border-r-[10px] border-y-transparent border-r-ink" />
-        <Lightbulb weight="fill" size={18} color="var(--warning)" aria-hidden="true" className="mt-0.5 shrink-0" />
-        <p role="status" className="min-w-0">
-          <strong>{label}</strong>
-          <span className="sr-only">{hint.replaceAll("`", "")}</span>
+        <p className="flex items-center gap-2 border-b-[3px] border-ink px-4 py-2 font-pixel text-body-lg text-ink" style={{ backgroundColor: `var(--${tone}-${tone === "sun" ? "400" : "300"})` }}>
+          <Icon weight="fill" size={20} aria-hidden="true" />
+          {title}
+        </p>
+        <p role="status" className="min-h-12 px-4 py-3 text-body">
+          <span className="sr-only">{text.replaceAll("`", "")}</span>
           <span aria-hidden="true">
             <Rich text={typed} />
             {!done && <span className="ml-0.5 inline-block animate-blink">▌</span>}

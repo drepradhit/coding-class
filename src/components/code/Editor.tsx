@@ -42,9 +42,9 @@ const theme = EditorView.theme(
 );
 
 /** `onRun` must be stable (useCallback): it is baked into the keymap extension. */
-type EditorProps = { value: string; lang: FileKind; label: string; onChange: (v: string) => void; onRun: () => void };
+type EditorProps = { value: string; lang: FileKind; label: string; onChange: (v: string) => void; onRun: () => void; onView?: (view: EditorView) => void };
 
-export default function Editor({ value, lang, label, onChange, onRun }: EditorProps) {
+export default function Editor({ value, lang, label, onChange, onRun, onView }: EditorProps) {
   const extensions = useMemo(
     () => [
       LANGS[lang](),
@@ -60,6 +60,7 @@ export default function Editor({ value, lang, label, onChange, onRun }: EditorPr
     <CodeMirror
       value={value}
       onChange={onChange}
+      onCreateEditor={onView}
       extensions={extensions}
       theme="none"
       height="100%"

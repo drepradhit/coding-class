@@ -7,6 +7,7 @@ const translation = z
     title: z.string().min(1),
     prompt: z.string().min(1),
     hint: z.string().min(1),
+    explain: z.string().min(1).optional(),
     options: z.array(z.object({ text: z.string(), explain: z.string() })).length(4).optional(),
     tests: z.array(z.string()).optional(),
   })
@@ -19,6 +20,10 @@ const base = {
   title: z.string().min(1),
   prompt: z.string().min(1),
   hint: z.string().min(1),
+  /** Shown after a correct answer: why it is right. Quizzes use the right option's explain instead. */
+  explain: z.string().min(1).optional(),
+  /** Draggable answer chips, filled in by getExercise (see answer-bank.ts). */
+  bank: z.array(z.string()).optional(),
 };
 
 const quiz = z.object({

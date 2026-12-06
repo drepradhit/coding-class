@@ -9,7 +9,7 @@ test("finish a lesson and an exercise, then see XP and the next lesson on the da
   const quiz = page.getByRole("region", { name: "Tugas HTML" });
   await quiz.getByText("Mengatur warna dan tata letak").click();
   await quiz.getByRole("button", { name: "Cek Jawaban" }).click();
-  await expect(quiz.getByText("Petunjuk:")).toBeVisible();
+  await expect(quiz.getByText("Petunjuk", { exact: true })).toBeVisible();
   // Then the right one: +10 XP (retry).
   await quiz.getByText("Menyusun struktur dan makna isi halaman").click();
   await quiz.getByRole("button", { name: "Cek Jawaban" }).click();

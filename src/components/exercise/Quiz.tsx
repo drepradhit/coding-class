@@ -27,7 +27,7 @@ export function Quiz({
   const wrong = checked !== null && !e.options[checked]!.correct;
 
   return (
-    <ExerciseShell {...e} scope={scope} mood={mood} misses={misses} showHint={wrong} linkTitle={linkTitle}>
+    <ExerciseShell {...e} explain={e.options.find((o) => o.correct)!.explain} scope={scope} mood={mood} misses={misses} showHint={wrong} linkTitle={linkTitle}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(ev) => {
