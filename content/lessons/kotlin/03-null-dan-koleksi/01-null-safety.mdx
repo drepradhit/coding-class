@@ -1,0 +1,94 @@
+---
+title: Null Safety
+description: Cegah error null sejak menulis kode dengan tipe nullable, safe call, elvis operator, dan let.
+track: kotlin
+module: Null dan Koleksi
+order: 1
+duration: 7
+level: menengah
+exercises: [kotlin-null-01, kotlin-null-02]
+tags: ["null", nullable, "?.", "?:", "!!", let]
+updatedAt: 2026-12-06
+---
+
+## Kesalahan semiliar dolar
+
+<Scene action="sad" say="NullPointerException lagi...">
+Di banyak bahasa, memanggil method pada nilai `null` membuat aplikasi crash. Penemu `null` sendiri menyebutnya "kesalahan semiliar dolar". Kotlin memaksa kamu menangani `null` sebelum program jalan.
+</Scene>
+
+## Tipe boleh-null ditandai ?
+
+<Compare>
+<Side title="String" tone="teal">
+
+Tidak pernah null. `name = null` ditolak compiler.
+
+</Side>
+<Side title="String?" tone="sun">
+
+Boleh null. Kotlin tidak mengizinkan `nickname.length` sebelum kamu mengecek null.
+
+</Side>
+</Compare>
+
+```kotlin
+val name: String = "Rani"
+val nickname: String? = null
+
+println(name.length)
+println(nickname?.length)
+println(nickname?.length ?: 0)
+println(nickname ?: "tanpa julukan")
+```
+
+<Output>
+4
+null
+0
+tanpa julukan
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="?.">Safe call: kalau null, hasilnya null</FlowStep>
+<FlowStep icon="check" title="?:">Elvis: kalau null, pakai nilai cadangan</FlowStep>
+<FlowStep icon="bug" title="!!">Paksa: kalau null, crash</FlowStep>
+</Flow>
+
+<Callout type="warning">
+`!!` artinya "aku yakin ini tidak null". Kalau ternyata null, program crash. Hindari kecuali kamu benar-benar yakin.
+</Callout>
+
+## let: jalankan kalau ada isinya
+
+```kotlin
+val email: String? = "rani@contoh.id"
+email?.let {
+    println("Kirim ke $it")
+}
+
+if (email != null) {
+    println(email.uppercase())   // di sini Kotlin tahu email bukan null
+}
+```
+
+<Output>
+Kirim ke rani@contoh.id
+RANI@CONTOH.ID
+</Output>
+
+## Ringkasan
+
+<Recap>
+
+- `Tipe?` boleh null; tanpa `?` tidak boleh.
+- `a?.b` aman: menghasilkan null kalau a null.
+- `a ?: cadangan` memberi nilai pengganti.
+- `x?.let { ... }` dan `if (x != null)` menjalankan kode hanya kalau ada isinya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="kotlin-null-01" />
+<Exercise id="kotlin-null-02" />

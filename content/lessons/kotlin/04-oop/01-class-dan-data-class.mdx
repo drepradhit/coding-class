@@ -1,0 +1,97 @@
+---
+title: Class dan Data Class
+description: Buat class dengan primary constructor, property, dan validasi, lalu kenali data class untuk menyimpan data.
+track: kotlin
+module: Pemrograman Berorientasi Objek
+order: 1
+duration: 8
+level: menengah
+exercises: [kotlin-class-01, kotlin-class-02]
+tags: [class, constructor, property, init, private set, data class, copy]
+updatedAt: 2026-12-06
+---
+
+## Class ringkas
+
+```kotlin
+class Account(val owner: String, balance: Int = 0) {
+    var balance = balance
+        private set
+
+    init {
+        require(balance >= 0) { "Saldo awal tidak boleh negatif" }
+    }
+
+    fun deposit(amount: Int) {
+        if (amount > 0) balance += amount
+    }
+}
+
+val acc = Account("Rani", 50_000)
+acc.deposit(20_000)
+println("${acc.owner}: ${acc.balance}")
+// acc.balance = 999   // error: setter is private
+```
+
+<Output>
+Rani: 70000
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="(val owner ...)">Primary constructor + property sekaligus</FlowStep>
+<FlowStep icon="check" title="init">Dijalankan saat objek dibuat</FlowStep>
+<FlowStep icon="fix" title="private set">Dibaca dari luar, diubah dari dalam saja</FlowStep>
+</Flow>
+
+<Callout type="info">
+Kotlin tidak memakai `new`. Cukup tulis `Account("Rani")`.
+</Callout>
+
+## data class
+
+```kotlin
+data class Item(val name: String, val price: Int)
+
+val a = Item("Ramuan", 50)
+val b = Item("Ramuan", 50)
+val c = a.copy(price = 40)
+
+println(a)
+println(a == b)
+println(c)
+```
+
+<Output>
+Item(name=Ramuan, price=50)
+true
+Item(name=Ramuan, price=40)
+</Output>
+
+<Compare>
+<Side title="class biasa" tone="sky">
+
+`println` menampilkan alamat aneh; `==` membandingkan objek.
+
+</Side>
+<Side title="data class" tone="teal" good>
+
+Otomatis punya `toString`, `==` berdasarkan isi, dan `copy()`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `class Nama(val a: Tipe)` membuat constructor dan property sekaligus.
+- `init` berjalan saat objek dibuat; `require` memeriksa syarat.
+- `private set` membuat property hanya bisa diubah dari dalam class.
+- `data class` untuk data: `toString`, `==` berdasarkan isi, dan `copy`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="kotlin-class-01" />
+<Exercise id="kotlin-class-02" />
