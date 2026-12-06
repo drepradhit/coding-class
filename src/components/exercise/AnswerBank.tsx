@@ -37,6 +37,7 @@ export function AnswerBank({
           return (
             <motion.li
               key={`${c}#${nth}`}
+              className="max-w-full"
               initial={reduce ? false : { opacity: 0, y: 12, scale: 0.8 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true }}
@@ -60,7 +61,7 @@ export function AnswerBank({
                   placed ? m.exercise.chipRemove(c) : m.exercise.chipUse(c)
                 }
                 className={cn(
-                  "pixel-btn cursor-grab bg-surface px-3 py-1.5 font-mono text-[14px] text-ink transition-transform hover:-translate-y-0.5 active:cursor-grabbing",
+                  "pixel-btn max-w-full cursor-grab bg-surface px-3 py-1.5 text-left font-mono text-[14px] break-all text-ink transition-transform hover:-translate-y-0.5 active:cursor-grabbing",
                   placed && "bg-surface-sunken text-secondary",
                 )}
               >

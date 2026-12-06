@@ -47,7 +47,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
 
   return (
     <div className="my-6 rounded-card bg-surface-muted p-3">
-      <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} extra={fullButton} />
+      <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} extra={fullButton} devices={runner === "html"} />
       <Dialog.Root open={full} onOpenChange={setFull}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/40" />
@@ -61,7 +61,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
               </Dialog.Close>
             </div>
             <Dialog.Description className="sr-only">{m.code.fullscreenDesc}</Dialog.Description>
-            <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} layout="page" className="flex-1" />
+            <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} layout="page" devices={runner === "html"} className="flex-1" />
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
