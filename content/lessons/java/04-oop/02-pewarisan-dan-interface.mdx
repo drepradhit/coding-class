@@ -1,0 +1,122 @@
+---
+title: Pewarisan, Interface, dan Polimorfisme
+description: Turunkan class dengan extends, timpa method dengan @Override, dan buat kontrak dengan interface.
+track: java
+module: Pemrograman Berorientasi Objek
+order: 2
+duration: 9
+level: menengah
+exercises: [java-warisan-01, java-warisan-02]
+tags: [extends, super, Override, interface, implements, abstract, polymorphism]
+updatedAt: 2026-12-06
+---
+
+## extends: mewarisi dari induk
+
+```java
+class Animal {
+    protected String name;
+
+    Animal(String name) { this.name = name; }
+
+    String sound() { return "..."; }
+
+    String introduce() { return name + " bilang " + sound(); }
+}
+
+class Cat extends Animal {
+    Cat(String name) { super(name); }
+
+    @Override
+    String sound() { return "meong"; }
+}
+
+class Duck extends Animal {
+    Duck(String name) { super(name); }
+
+    @Override
+    String sound() { return "kwek"; }
+}
+```
+
+<Flow>
+<FlowStep icon="user" title="Animal">name, sound(), introduce()</FlowStep>
+<FlowStep icon="home" title="Cat extends Animal">super(name) memanggil constructor induk</FlowStep>
+<FlowStep icon="fix" title="@Override">sound() diganti versinya sendiri</FlowStep>
+</Flow>
+
+## Polimorfisme
+
+```java
+Animal[] zoo = { new Cat("Oyen"), new Duck("Donal") };
+for (Animal a : zoo) {
+    System.out.println(a.introduce());
+}
+```
+
+<Output>
+Oyen bilang meong
+Donal bilang kwek
+</Output>
+
+<Scene action="happy" say="Satu panggilan, tiap hewan punya suaranya!">
+Variabel bertipe `Animal`, tapi Java memanggil `sound()` milik objek aslinya. Ini **polimorfisme**: kode yang sama bekerja untuk banyak jenis objek.
+</Scene>
+
+## interface: kontrak kemampuan
+
+```java
+interface Payable {
+    int price();
+}
+
+class Ticket implements Payable {
+    public int price() { return 25000; }
+}
+
+class Snack implements Payable {
+    public int price() { return 8000; }
+}
+
+Payable[] cart = { new Ticket(), new Snack() };
+int total = 0;
+for (Payable p : cart) total += p.price();
+System.out.println(total);
+```
+
+<Output>
+33000
+</Output>
+
+<Compare>
+<Side title="extends (class)" tone="sky">
+
+"**adalah** sejenis". Hanya boleh satu induk.
+
+</Side>
+<Side title="implements (interface)" tone="teal">
+
+"**bisa** melakukan". Satu class boleh memenuhi banyak interface.
+
+</Side>
+</Compare>
+
+<Callout type="info">
+Class `abstract` adalah jalan tengah: boleh punya field dan method lengkap, tapi juga method tanpa isi yang wajib diisi turunannya. Class abstract tidak bisa dibuat objeknya dengan `new`.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `class B extends A` mewarisi A; `super(...)` memanggil constructor induk.
+- `@Override` menandai method yang mengganti versi induk.
+- Polimorfisme: variabel tipe induk, perilaku sesuai objek aslinya.
+- `interface` adalah kontrak; class memenuhinya dengan `implements`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="java-warisan-01" />
+<Exercise id="java-warisan-02" />

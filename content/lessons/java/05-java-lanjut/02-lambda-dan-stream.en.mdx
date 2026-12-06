@@ -1,0 +1,102 @@
+---
+title: Lambdas and Streams
+description: Write short functions with lambdas, then filter, transform, and summarize collections with the Stream API.
+track: java
+module: Advanced Java
+order: 2
+duration: 8
+level: lanjut
+exercises: [java-stream-01, java-stream-02]
+tags: [lambda, stream, filter, map, collect, method reference]
+updatedAt: 2026-12-06
+---
+
+## Lambda: a short function
+
+```java
+import java.util.*;
+
+List<String> names = new ArrayList<>(List.of("Rani", "Bo", "Citra"));
+names.sort((a, b) -> a.length() - b.length());
+System.out.println(names);
+
+names.forEach(n -> System.out.println("Hi " + n));
+```
+
+<Output>
+[Bo, Rani, Citra]
+Hi Bo
+Hi Rani
+Hi Citra
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="(a, b)">Parameters</FlowStep>
+<FlowStep icon="walk" title="->">"becomes"</FlowStep>
+<FlowStep icon="code" title="a.length() - b.length()">The result</FlowStep>
+</Flow>
+
+## Streams: a data conveyor belt
+
+<Flow>
+<FlowStep icon="list" title="stream()">Put data on the belt</FlowStep>
+<FlowStep icon="search" title="filter">Keep what passes</FlowStep>
+<FlowStep icon="fix" title="map">Change its shape</FlowStep>
+<FlowStep icon="bag" title="collect / sum">Gather the result</FlowStep>
+</Flow>
+
+```java
+import java.util.*;
+import java.util.stream.*;
+
+List<Integer> prices = List.of(12000, 3000, 45000, 8000);
+
+List<Integer> cheap = prices.stream()
+    .filter(p -> p < 10000)
+    .collect(Collectors.toList());
+
+int totalWithTax = prices.stream()
+    .mapToInt(p -> p * 11 / 10)
+    .sum();
+
+System.out.println(cheap);
+System.out.println(totalWithTax);
+```
+
+<Output>
+[3000, 8000]
+74800
+</Output>
+
+<Compare>
+<Side title="Plain loop" tone="sky">
+
+You write **how**: make an empty list, loop, check, add.
+
+</Side>
+<Side title="Stream" tone="teal">
+
+You write **what** you want: keep the cheap ones, collect them.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+A lambda that just calls one method can be shortened to a **method reference**: `n -> System.out.println(n)` is the same as `System.out::println`.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Lambda: `(parameters) -> result`.
+- Stream: `stream()` → `filter` / `map` → `collect` or `sum`.
+- A stream doesn't change the original collection.
+- `Class::method` is lambda shorthand.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="java-stream-01" />
+<Exercise id="java-stream-02" />

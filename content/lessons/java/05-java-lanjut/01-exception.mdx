@@ -1,0 +1,97 @@
+---
+title: Menangani Error dengan Exception
+description: Tangkap error dengan try dan catch supaya program tidak berhenti mendadak, dan lempar error sendiri dengan throw.
+track: java
+module: Java Lanjut
+order: 1
+duration: 7
+level: menengah
+exercises: [java-exception-01, java-exception-02]
+tags: [exception, try, catch, finally, throw]
+updatedAt: 2026-12-06
+---
+
+## Saat sesuatu salah
+
+<Chat>
+<Say who="kamu">Pengguna ngetik "abc" padahal aku minta angka.</Say>
+<Say who="komputer">`Exception in thread "main" java.lang.NumberFormatException: For input string: "abc"`</Say>
+<Say who="bit">Program langsung berhenti. Kita bisa **menangkap** error itu dan menanganinya dengan sopan.</Say>
+</Chat>
+
+```java
+String input = "abc";
+try {
+    int n = Integer.parseInt(input);
+    System.out.println("Angkamu " + n);
+} catch (NumberFormatException e) {
+    System.out.println("Itu bukan angka, coba lagi.");
+} finally {
+    System.out.println("Selesai memeriksa.");
+}
+```
+
+<Output>
+Itu bukan angka, coba lagi.
+Selesai memeriksa.
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="try">Coba jalankan</FlowStep>
+<FlowStep icon="bug" title="catch">Kalau error jenis ini, lakukan ini</FlowStep>
+<FlowStep icon="check" title="finally">Selalu jalan, error atau tidak</FlowStep>
+</Flow>
+
+## Melempar error sendiri
+
+```java
+static void setAge(int age) {
+    if (age < 0) {
+        throw new IllegalArgumentException("Umur tidak boleh negatif");
+    }
+    System.out.println("Umur disimpan: " + age);
+}
+
+try {
+    setAge(-3);
+} catch (IllegalArgumentException e) {
+    System.out.println("Gagal: " + e.getMessage());
+}
+```
+
+<Output>
+Gagal: Umur tidak boleh negatif
+</Output>
+
+<Compare>
+<Side title="Unchecked" tone="sky">
+
+Turunan `RuntimeException`, misalnya `NullPointerException`. Tidak wajib ditangkap, biasanya tanda bug.
+
+</Side>
+<Side title="Checked" tone="sun">
+
+Misalnya `IOException` saat membaca file. Compiler **mewajibkan** kamu menangkapnya atau menulis `throws`.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Jangan menulis `catch (Exception e) { }` yang kosong. Error jadi tersembunyi dan bug sulit dicari.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `try` berisi kode yang mungkin gagal, `catch` menangani jenis error tertentu.
+- `finally` selalu dijalankan.
+- `throw new ...Exception("pesan")` melempar error sendiri.
+- Checked exception wajib ditangani; unchecked biasanya tanda bug.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="java-exception-01" />
+<Exercise id="java-exception-02" />

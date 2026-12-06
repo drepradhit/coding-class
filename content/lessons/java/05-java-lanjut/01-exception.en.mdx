@@ -1,0 +1,97 @@
+---
+title: Handling Errors with Exceptions
+description: Catch errors with try and catch so the program doesn't stop suddenly, and throw your own with throw.
+track: java
+module: Advanced Java
+order: 1
+duration: 7
+level: menengah
+exercises: [java-exception-01, java-exception-02]
+tags: [exception, try, catch, finally, throw]
+updatedAt: 2026-12-06
+---
+
+## When something goes wrong
+
+<Chat>
+<Say who="kamu">The user typed "abc" when I asked for a number.</Say>
+<Say who="komputer">`Exception in thread "main" java.lang.NumberFormatException: For input string: "abc"`</Say>
+<Say who="bit">The program stops on the spot. We can **catch** that error and handle it politely.</Say>
+</Chat>
+
+```java
+String input = "abc";
+try {
+    int n = Integer.parseInt(input);
+    System.out.println("Your number is " + n);
+} catch (NumberFormatException e) {
+    System.out.println("That's not a number, try again.");
+} finally {
+    System.out.println("Done checking.");
+}
+```
+
+<Output>
+That's not a number, try again.
+Done checking.
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="try">Try to run it</FlowStep>
+<FlowStep icon="bug" title="catch">If this kind of error, do this</FlowStep>
+<FlowStep icon="check" title="finally">Always runs, error or not</FlowStep>
+</Flow>
+
+## Throwing your own error
+
+```java
+static void setAge(int age) {
+    if (age < 0) {
+        throw new IllegalArgumentException("Age can't be negative");
+    }
+    System.out.println("Age saved: " + age);
+}
+
+try {
+    setAge(-3);
+} catch (IllegalArgumentException e) {
+    System.out.println("Failed: " + e.getMessage());
+}
+```
+
+<Output>
+Failed: Age can't be negative
+</Output>
+
+<Compare>
+<Side title="Unchecked" tone="sky">
+
+Subclasses of `RuntimeException`, such as `NullPointerException`. Catching them is optional; they usually signal a bug.
+
+</Side>
+<Side title="Checked" tone="sun">
+
+Such as `IOException` when reading a file. The compiler **requires** you to catch it or declare `throws`.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Don't write an empty `catch (Exception e) { }`. The error gets hidden and bugs become hard to find.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `try` holds code that may fail, `catch` handles a specific kind of error.
+- `finally` always runs.
+- `throw new ...Exception("message")` throws your own error.
+- Checked exceptions must be handled; unchecked ones usually mean a bug.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="java-exception-01" />
+<Exercise id="java-exception-02" />
