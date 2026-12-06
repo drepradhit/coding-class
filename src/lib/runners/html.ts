@@ -30,8 +30,9 @@ const BRIDGE = `${FORMAT_SOURCE}
 const escapeTag = (code: string, tag: string) => code.replace(new RegExp(`</(${tag})`, "gi"), "<\\/$1");
 
 /** Combines HTML, CSS and JS into one srcdoc. CSS + bridge go in <head>, user JS runs after the body. */
-export function buildSrcdoc({ html = "", css = "", js = "" }: Files) {
-  const head = `<style>${escapeTag(css, "style")}</style><script>${BRIDGE}</script>`;
+/** `bridge: false` leaves out the console relay, for a clean file to download. */
+export function buildSrcdoc({ html = "", css = "", js = "" }: Files, { bridge = true } = {}) {
+  const head = `<style>${escapeTag(css, "style")}</style>${bridge ? `<script>${BRIDGE}</script>` : ""}`;
   const tail = js.trim() ? `<script>${escapeTag(js, "script")}\n</script>` : "";
   if (/<html[\s>]/i.test(html)) {
     let doc = /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${head}</head>`) : html.replace(/<html[^>]*>/i, (m) => `${m}<head>${head}</head>`);
