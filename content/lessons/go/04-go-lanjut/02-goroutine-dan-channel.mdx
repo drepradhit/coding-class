@@ -1,0 +1,118 @@
+---
+title: Goroutine dan Channel
+description: Jalankan banyak tugas bersamaan dengan goroutine, kirim hasilnya lewat channel, dan tunggu semuanya dengan WaitGroup.
+track: go
+module: Go Lanjut
+order: 2
+duration: 9
+level: lanjut
+exercises: [go-goroutine-01, go-goroutine-02]
+tags: [goroutine, go, channel, WaitGroup, concurrency]
+updatedAt: 2026-12-06
+---
+
+## goroutine: cukup tambah kata go
+
+```go
+func cook(dish string) {
+    time.Sleep(time.Second)
+    fmt.Println(dish, "siap")
+}
+
+func main() {
+    go cook("nasi")
+    go cook("ayam")
+    go cook("sambal")
+    time.Sleep(1500 * time.Millisecond)
+    fmt.Println("Makan!")
+}
+```
+
+<Output>
+sambal siap
+nasi siap
+ayam siap
+Makan!
+</Output>
+
+<Scene action="happy" say="Tiga kompor nyala bareng!">
+Tiga masakan dimasak bersamaan, jadi selesai dalam sekitar 1 detik, bukan 3. Urutan "siap"-nya bisa berbeda setiap dijalankan.
+</Scene>
+
+<Callout type="warning">
+`time.Sleep` di `main` hanya untuk contoh. Kalau `main` selesai, semua goroutine ikut berhenti. Cara yang benar ada di bawah.
+</Callout>
+
+## channel: pipa antar goroutine
+
+```go
+func square(n int, out chan int) {
+    out <- n * n          // kirim ke channel
+}
+
+func main() {
+    results := make(chan int)
+    for _, n := range []int{2, 3, 4} {
+        go square(n, results)
+    }
+    sum := 0
+    for i := 0; i < 3; i++ {
+        sum += <-results  // terima dari channel (menunggu kalau belum ada)
+    }
+    fmt.Println(sum)
+}
+```
+
+<Output>
+29
+</Output>
+
+<Flow>
+<FlowStep icon="cpu" title="go square(...)">Tiga pekerja jalan bersamaan</FlowStep>
+<FlowStep icon="walk" title="out <- n*n">Kirim hasil ke pipa</FlowStep>
+<FlowStep icon="bag" title="<-results">main menerima satu per satu</FlowStep>
+</Flow>
+
+## WaitGroup: tunggu sampai semua selesai
+
+```go
+var wg sync.WaitGroup
+for _, f := range []string{"a.txt", "b.txt"} {
+    wg.Add(1)
+    go func(name string) {
+        defer wg.Done()
+        fmt.Println("memproses", name)
+    }(f)
+}
+wg.Wait()
+fmt.Println("semua beres")
+```
+
+<Compare>
+<Side title="channel" tone="teal">
+
+Saat kamu butuh **hasil** dari goroutine.
+
+</Side>
+<Side title="WaitGroup" tone="sky">
+
+Saat kamu hanya perlu **menunggu** semuanya selesai.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `go f()` menjalankan f sebagai goroutine yang berjalan bersamaan.
+- `ch := make(chan T)`; kirim `ch <- v`, terima `v := <-ch`.
+- Menerima dari channel menunggu sampai ada data.
+- `sync.WaitGroup`: `Add`, `Done`, `Wait` untuk menunggu semua goroutine.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="go-goroutine-01" />
+<Exercise id="go-goroutine-02" />

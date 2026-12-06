@@ -1,0 +1,118 @@
+---
+title: Goroutines and Channels
+description: Run many tasks at once with goroutines, send results through channels, and wait for all of them with a WaitGroup.
+track: go
+module: Advanced Go
+order: 2
+duration: 9
+level: lanjut
+exercises: [go-goroutine-01, go-goroutine-02]
+tags: [goroutine, go, channel, WaitGroup, concurrency]
+updatedAt: 2026-12-06
+---
+
+## goroutine: just add the word go
+
+```go
+func cook(dish string) {
+    time.Sleep(time.Second)
+    fmt.Println(dish, "ready")
+}
+
+func main() {
+    go cook("rice")
+    go cook("chicken")
+    go cook("sambal")
+    time.Sleep(1500 * time.Millisecond)
+    fmt.Println("Let's eat!")
+}
+```
+
+<Output>
+sambal ready
+rice ready
+chicken ready
+Let's eat!
+</Output>
+
+<Scene action="happy" say="Three stoves going at once!">
+The three dishes cook at the same time, so it's done in about 1 second, not 3. The "ready" order can change from run to run.
+</Scene>
+
+<Callout type="warning">
+The `time.Sleep` in `main` is only for the example. When `main` ends, every goroutine stops too. The proper way is below.
+</Callout>
+
+## channel: a pipe between goroutines
+
+```go
+func square(n int, out chan int) {
+    out <- n * n          // send into the channel
+}
+
+func main() {
+    results := make(chan int)
+    for _, n := range []int{2, 3, 4} {
+        go square(n, results)
+    }
+    sum := 0
+    for i := 0; i < 3; i++ {
+        sum += <-results  // receive (waits if nothing is there yet)
+    }
+    fmt.Println(sum)
+}
+```
+
+<Output>
+29
+</Output>
+
+<Flow>
+<FlowStep icon="cpu" title="go square(...)">Three workers run at once</FlowStep>
+<FlowStep icon="walk" title="out <- n*n">Send results into the pipe</FlowStep>
+<FlowStep icon="bag" title="<-results">main receives them one by one</FlowStep>
+</Flow>
+
+## WaitGroup: wait until everyone's done
+
+```go
+var wg sync.WaitGroup
+for _, f := range []string{"a.txt", "b.txt"} {
+    wg.Add(1)
+    go func(name string) {
+        defer wg.Done()
+        fmt.Println("processing", name)
+    }(f)
+}
+wg.Wait()
+fmt.Println("all done")
+```
+
+<Compare>
+<Side title="channel" tone="teal">
+
+When you need **results** from goroutines.
+
+</Side>
+<Side title="WaitGroup" tone="sky">
+
+When you only need to **wait** for them all to finish.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `go f()` runs f as a goroutine, alongside everything else.
+- `ch := make(chan T)`; send `ch <- v`, receive `v := <-ch`.
+- Receiving from a channel waits until there's data.
+- `sync.WaitGroup`: `Add`, `Done`, `Wait` to wait for every goroutine.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="go-goroutine-01" />
+<Exercise id="go-goroutine-02" />

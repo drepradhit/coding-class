@@ -1,0 +1,95 @@
+---
+title: Struct dan Method
+description: Kelompokkan data dengan struct, tempelkan method padanya, dan pahami kapan memakai pointer receiver.
+track: go
+module: Data
+order: 2
+duration: 8
+level: menengah
+exercises: [go-struct-01, go-struct-02]
+tags: [struct, method, receiver, pointer]
+updatedAt: 2026-12-06
+---
+
+## Struct: satu paket data
+
+```go
+type Hero struct {
+    Name  string
+    HP    int
+    Items []string
+}
+
+bit := Hero{Name: "Bit", HP: 100}
+bit.Items = append(bit.Items, "obor")
+fmt.Println(bit.Name, bit.HP, bit.Items)
+fmt.Printf("%+v\n", bit)
+```
+
+<Output>
+Bit 100 [obor]
+{Name:Bit HP:100 Items:[obor]}
+</Output>
+
+<Callout type="info">
+Go tidak punya class. Struct + method sudah cukup untuk kebanyakan kebutuhan.
+</Callout>
+
+## Method: fungsi yang menempel pada tipe
+
+```go
+func (h Hero) Status() string {
+    return fmt.Sprintf("%s (HP %d)", h.Name, h.HP)
+}
+
+func (h *Hero) Heal(amount int) {
+    h.HP += amount
+}
+
+bit.Heal(20)
+fmt.Println(bit.Status())
+```
+
+<Output>
+Bit (HP 120)
+</Output>
+
+<Compare>
+<Side title="(h Hero)" tone="sky">
+
+**Value receiver**: method menerima salinan. Cocok untuk membaca.
+
+</Side>
+<Side title="(h *Hero)" tone="teal">
+
+**Pointer receiver**: method memegang aslinya. Wajib kalau method mengubah data.
+
+</Side>
+</Compare>
+
+<Scene action="sad" say="HP-ku nggak nambah...">
+Kalau `Heal` ditulis dengan `(h Hero)`, yang disembuhkan hanya salinannya. Setelah method selesai, salinan itu hilang dan HP Bit tetap 100.
+</Scene>
+
+## Huruf besar = bisa dipakai dari luar
+
+<Flow>
+<FlowStep icon="globe" title="Name, Heal">Huruf besar: diekspor ke package lain</FlowStep>
+<FlowStep icon="home" title="secret, helper">Huruf kecil: hanya di package ini</FlowStep>
+</Flow>
+
+## Ringkasan
+
+<Recap>
+
+- `type Nama struct { ... }` mengelompokkan data.
+- Method: `func (r Tipe) Nama()`; receiver ditulis sebelum nama.
+- Pakai pointer receiver `(r *Tipe)` kalau method mengubah data.
+- Nama berawalan huruf besar bisa dipakai dari package lain.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="go-struct-01" />
+<Exercise id="go-struct-02" />

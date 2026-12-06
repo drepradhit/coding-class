@@ -1,0 +1,95 @@
+---
+title: Structs and Methods
+description: Group data with structs, attach methods to them, and know when to use a pointer receiver.
+track: go
+module: Data
+order: 2
+duration: 8
+level: menengah
+exercises: [go-struct-01, go-struct-02]
+tags: [struct, method, receiver, pointer]
+updatedAt: 2026-12-06
+---
+
+## Struct: one bundle of data
+
+```go
+type Hero struct {
+    Name  string
+    HP    int
+    Items []string
+}
+
+bit := Hero{Name: "Bit", HP: 100}
+bit.Items = append(bit.Items, "torch")
+fmt.Println(bit.Name, bit.HP, bit.Items)
+fmt.Printf("%+v\n", bit)
+```
+
+<Output>
+Bit 100 [torch]
+{Name:Bit HP:100 Items:[torch]}
+</Output>
+
+<Callout type="info">
+Go has no classes. Structs plus methods cover most needs.
+</Callout>
+
+## Methods: functions attached to a type
+
+```go
+func (h Hero) Status() string {
+    return fmt.Sprintf("%s (HP %d)", h.Name, h.HP)
+}
+
+func (h *Hero) Heal(amount int) {
+    h.HP += amount
+}
+
+bit.Heal(20)
+fmt.Println(bit.Status())
+```
+
+<Output>
+Bit (HP 120)
+</Output>
+
+<Compare>
+<Side title="(h Hero)" tone="sky">
+
+**Value receiver**: the method gets a copy. Good for reading.
+
+</Side>
+<Side title="(h *Hero)" tone="teal">
+
+**Pointer receiver**: the method holds the original. Required when the method changes data.
+
+</Side>
+</Compare>
+
+<Scene action="sad" say="My HP didn't go up...">
+If `Heal` were written with `(h Hero)`, only the copy would be healed. When the method ends, the copy is gone and Bit's HP is still 100.
+</Scene>
+
+## Capital letter = usable from outside
+
+<Flow>
+<FlowStep icon="globe" title="Name, Heal">Capitalized: exported to other packages</FlowStep>
+<FlowStep icon="home" title="secret, helper">Lowercase: this package only</FlowStep>
+</Flow>
+
+## Summary
+
+<Recap>
+
+- `type Name struct { ... }` groups data.
+- Method: `func (r Type) Name()`; the receiver comes before the name.
+- Use a pointer receiver `(r *Type)` when the method changes data.
+- Names starting with a capital letter can be used from other packages.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="go-struct-01" />
+<Exercise id="go-struct-02" />

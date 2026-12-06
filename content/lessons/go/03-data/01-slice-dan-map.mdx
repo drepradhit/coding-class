@@ -1,0 +1,101 @@
+---
+title: Slice dan Map
+description: Simpan daftar yang bisa tumbuh dengan slice, dan pasangan kunci-nilai dengan map.
+track: go
+module: Data
+order: 1
+duration: 8
+level: pemula
+exercises: [go-slice-01, go-slice-02]
+tags: [array, slice, append, len, map, delete]
+updatedAt: 2026-12-06
+---
+
+## Array dan slice
+
+<Compare>
+<Side title="Array: [3]int" tone="sky">
+
+Ukuran bagian dari tipenya dan tidak bisa berubah. Jarang dipakai langsung.
+
+</Side>
+<Side title="Slice: []int" tone="teal" good>
+
+Jendela ke sebuah array yang bisa tumbuh. Inilah yang dipakai sehari-hari.
+
+</Side>
+</Compare>
+
+```go
+scores := []int{70, 85}
+scores = append(scores, 90, 60)
+
+fmt.Println(scores, len(scores))
+fmt.Println(scores[1:3])
+
+top := scores[:2]
+fmt.Println(top)
+```
+
+<Output>
+[70 85 90 60] 4
+[85 90]
+[70 85]
+</Output>
+
+<Flow>
+<FlowStep icon="bag" title="append">Kembalikan slice baru yang lebih panjang</FlowStep>
+<FlowStep icon="list" title="len">Jumlah isi</FlowStep>
+<FlowStep icon="search" title="xs[a:b]">Potong dari a sampai sebelum b</FlowStep>
+</Flow>
+
+<Callout type="warning">
+`append` **mengembalikan** slice hasil. Selalu simpan lagi: `xs = append(xs, x)`. Menulis `append(xs, x)` saja tidak mengubah apa-apa.
+</Callout>
+
+## Map
+
+```go
+stock := map[string]int{
+    "kopi": 12,
+    "teh":  5,
+}
+stock["susu"] = 8
+stock["teh"] -= 2
+delete(stock, "kopi")
+
+fmt.Println(stock["teh"], len(stock))
+
+qty, ok := stock["roti"]
+fmt.Println(qty, ok)
+```
+
+<Output>
+3 2
+0 false
+</Output>
+
+<Chat>
+<Say who="kamu">Kunci yang tidak ada malah dapat 0?</Say>
+<Say who="bit">Iya, zero value dari tipenya. Kalau kamu perlu tahu kuncinya benar-benar ada, ambil nilai kedua: `qty, ok := stock["roti"]`. `ok` bernilai `false` kalau tidak ada.</Say>
+</Chat>
+
+<Callout type="info">
+Urutan `for k, v := range peta` di Go sengaja diacak. Jangan bergantung pada urutannya.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Slice `[]T` adalah daftar yang bisa tumbuh; tambah dengan `xs = append(xs, x)`.
+- `len(xs)` menghitung isi, `xs[a:b]` memotong.
+- `map[K]V` menyimpan kunci-nilai; hapus dengan `delete`.
+- `v, ok := m[k]` mengecek apakah kunci ada.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="go-slice-01" />
+<Exercise id="go-slice-02" />

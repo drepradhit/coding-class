@@ -1,0 +1,115 @@
+---
+title: Functions and Errors
+description: Write functions that return several values, and handle failure with Go's error-value pattern.
+track: go
+module: Flow and Functions
+order: 2
+duration: 8
+level: pemula
+exercises: [go-fungsi-01, go-fungsi-02]
+tags: [func, multiple return, error, nil, defer]
+updatedAt: 2026-12-06
+---
+
+## Functions
+
+```go
+func add(a int, b int) int {
+    return a + b
+}
+
+func divmod(a, b int) (int, int) {
+    return a / b, a % b
+}
+
+func main() {
+    fmt.Println(add(2, 3))
+    q, r := divmod(17, 5)
+    fmt.Println(q, r)
+}
+```
+
+<Output>
+5
+3 2
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="func name">The func keyword</FlowStep>
+<FlowStep icon="list" title="(a, b int)">Types come after names</FlowStep>
+<FlowStep icon="bag" title="(int, int)">May return more than one value</FlowStep>
+</Flow>
+
+## Errors are ordinary values
+
+Go doesn't use try/catch. A function that can fail returns an `error` as its last value:
+
+```go
+import (
+    "errors"
+    "fmt"
+    "strconv"
+)
+
+func withdraw(balance, amount int) (int, error) {
+    if amount > balance {
+        return balance, errors.New("not enough balance")
+    }
+    return balance - amount, nil
+}
+
+func main() {
+    left, err := withdraw(50000, 80000)
+    if err != nil {
+        fmt.Println("Failed:", err)
+    } else {
+        fmt.Println("Left:", left)
+    }
+
+    n, err := strconv.Atoi("12a")
+    fmt.Println(n, err)
+}
+```
+
+<Output>
+Failed: not enough balance
+0 strconv.Atoi: parsing "12a": invalid syntax
+</Output>
+
+<Scene action="think" say="if err != nil ... again?">
+You'll write `if err != nil` a lot. It's wordy, but every way things can fail is plain to see in the code, not hidden.
+</Scene>
+
+## defer: do it later, when the function ends
+
+```go
+func visit() {
+    fmt.Println("Open the door")
+    defer fmt.Println("Close the door")
+    fmt.Println("Look around")
+}
+```
+
+<Output>
+Open the door
+Look around
+Close the door
+</Output>
+
+`defer` is often used to close files: `defer f.Close()` right after opening one.
+
+## Summary
+
+<Recap>
+
+- `func name(a, b int) int`, with types after names.
+- Functions can return several values.
+- Failure comes back as an `error`; `nil` means no error.
+- `defer` postpones a statement until the function finishes.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="go-fungsi-01" />
+<Exercise id="go-fungsi-02" />

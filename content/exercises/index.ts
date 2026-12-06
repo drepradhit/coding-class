@@ -1,5 +1,6 @@
 // Registry of every exercise. content:check fails if a file in this folder is missing here.
 import type { Exercise } from "@/lib/exercise";
+import goPack from "./go";
 import csharpPack from "./csharp";
 import javaPack from "./java";
 import cppPack from "./cpp";
@@ -114,4 +115,5 @@ export const exercises: Exercise[] = [
   ...cppPack,
   ...javaPack,
   ...csharpPack,
+  ...goPack,
 ];

@@ -1,0 +1,101 @@
+---
+title: Slices and Maps
+description: Store growable lists with slices and key-value pairs with maps.
+track: go
+module: Data
+order: 1
+duration: 8
+level: pemula
+exercises: [go-slice-01, go-slice-02]
+tags: [array, slice, append, len, map, delete]
+updatedAt: 2026-12-06
+---
+
+## Arrays and slices
+
+<Compare>
+<Side title="Array: [3]int" tone="sky">
+
+The size is part of the type and can't change. Rarely used directly.
+
+</Side>
+<Side title="Slice: []int" tone="teal" good>
+
+A window onto an array that can grow. This is what you use every day.
+
+</Side>
+</Compare>
+
+```go
+scores := []int{70, 85}
+scores = append(scores, 90, 60)
+
+fmt.Println(scores, len(scores))
+fmt.Println(scores[1:3])
+
+top := scores[:2]
+fmt.Println(top)
+```
+
+<Output>
+[70 85 90 60] 4
+[85 90]
+[70 85]
+</Output>
+
+<Flow>
+<FlowStep icon="bag" title="append">Returns a new, longer slice</FlowStep>
+<FlowStep icon="list" title="len">Number of items</FlowStep>
+<FlowStep icon="search" title="xs[a:b]">Cut from a up to just before b</FlowStep>
+</Flow>
+
+<Callout type="warning">
+`append` **returns** the resulting slice. Always store it: `xs = append(xs, x)`. Writing just `append(xs, x)` changes nothing.
+</Callout>
+
+## Maps
+
+```go
+stock := map[string]int{
+    "coffee": 12,
+    "tea":    5,
+}
+stock["milk"] = 8
+stock["tea"] -= 2
+delete(stock, "coffee")
+
+fmt.Println(stock["tea"], len(stock))
+
+qty, ok := stock["bread"]
+fmt.Println(qty, ok)
+```
+
+<Output>
+3 2
+0 false
+</Output>
+
+<Chat>
+<Say who="kamu">A missing key just gives 0?</Say>
+<Say who="bit">Yes, the type's zero value. If you need to know the key really exists, take the second value: `qty, ok := stock["bread"]`. `ok` is `false` when it's missing.</Say>
+</Chat>
+
+<Callout type="info">
+Go deliberately shuffles the order of `for k, v := range someMap`. Don't rely on it.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- A slice `[]T` is a list that grows; add with `xs = append(xs, x)`.
+- `len(xs)` counts items, `xs[a:b]` cuts a piece.
+- `map[K]V` stores key-value pairs; remove with `delete`.
+- `v, ok := m[k]` checks whether a key exists.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="go-slice-01" />
+<Exercise id="go-slice-02" />
