@@ -80,6 +80,11 @@ export const en: Messages = {
     levels: (n) => `${n} levels`,
     start: "Start",
     building: "Being written",
+    hello: "Which world today?",
+    roadmapCta: "Not sure? Follow a Career Roadmap",
+    random: "Pick at random",
+    rolling: "Rolling…",
+    worlds: (n: number) => `${n} worlds`,
     categories: {
       basics: "Basics",
       web: "Web",
