@@ -1,0 +1,212 @@
+---
+title: Merging Table Cells
+description: Make a cell span several columns or rows with colspan and rowspan, plus some basic table styling.
+track: html
+module: Lists and Tables
+order: 3
+duration: 14
+level: menengah
+exercises: [html-span-01, html-span-02, html-span-03]
+tags: [colspan, rowspan, table, schedule]
+updatedAt: 2026-12-07
+---
+
+## A cell that stretches
+
+<Chat>
+<Say who="kamu">In my schedule, break time is the same every day. Do I really write "Break" five times?</Say>
+<Say who="bit">No need. Merge those five cells into one wide cell, like pressing "Merge cells" in a spreadsheet.</Say>
+</Chat>
+
+Two attributes merge cells, and both go on a `<td>` or `<th>`:
+
+<Compare>
+<Side title="colspan = stretch sideways" tone="teal">
+
+`colspan="3"` means this cell is **3 columns wide**.
+
+```text
+┌─────────────────┐
+│    one cell     │
+├─────┬─────┬─────┤
+│  a  │  b  │  c  │
+└─────┴─────┴─────┘
+```
+
+</Side>
+<Side title="rowspan = stretch down" tone="sky">
+
+`rowspan="2"` means this cell is **2 rows tall**.
+
+```text
+┌─────┬─────┐
+│     │  a  │
+│cell ├─────┤
+│     │  b  │
+└─────┴─────┘
+```
+
+</Side>
+</Compare>
+
+## `colspan`: stretching sideways
+
+<TryIt>
+```html
+<table border="1">
+  <tr>
+    <th>Time</th>
+    <th>Monday</th>
+    <th>Tuesday</th>
+    <th>Wednesday</th>
+  </tr>
+  <tr>
+    <td>07.00</td>
+    <td>Math</td>
+    <td>Science</td>
+    <td>English</td>
+  </tr>
+  <tr>
+    <td>09.00</td>
+    <td colspan="3">Break</td>
+  </tr>
+  <tr>
+    <td>09.30</td>
+    <td>Art</td>
+    <td>Social Studies</td>
+    <td>Sports</td>
+  </tr>
+</table>
+```
+</TryIt>
+
+Look at the "Break" row: only **two** `<td>`s, because the second cell takes three columns. The total is still four columns.
+
+## `rowspan`: stretching down
+
+<TryIt>
+```html
+<table border="1">
+  <tr>
+    <th>Class</th>
+    <th>Name</th>
+    <th>Score</th>
+  </tr>
+  <tr>
+    <td rowspan="2">7A</td>
+    <td>Rani</td>
+    <td>90</td>
+  </tr>
+  <tr>
+    <td>Budi</td>
+    <td>85</td>
+  </tr>
+  <tr>
+    <td>7B</td>
+    <td>Sari</td>
+    <td>88</td>
+  </tr>
+</table>
+```
+</TryIt>
+
+Budi's row has no class cell. Why? Because the "7A" cell from the row above already reaches down into that spot.
+
+## The trick that prevents confusion: count the columns
+
+Developers use this technique when tables get complicated:
+
+<Steps>
+
+1. Decide how many columns your table has. Say 4.
+2. For each row, add up its cells. A normal cell counts 1, a `colspan="3"` cell counts 3.
+3. Don't forget: a `rowspan` cell from a row **above** also takes 1 in this row.
+4. Every row must total the number of columns. More, and the table sticks out. Fewer, and there's a hole.
+
+</Steps>
+
+<Scene action="think" say="Budi's row: 1 (7A from above) + Budi + 85 = 3. Perfect!">
+
+Count the score table above. Every row adds up to 3, the number of columns. If you accidentally added a `<td>7A</td>` in Budi's row, it would total 4 and one cell would stick out.
+
+</Scene>
+
+## A full example: a duty roster
+
+This example uses `colspan` and `rowspan` together:
+
+<TryIt>
+```html
+<table border="1">
+  <caption>Class 7A Cleaning Roster</caption>
+  <thead>
+    <tr>
+      <th rowspan="2">Day</th>
+      <th colspan="2">On duty</th>
+    </tr>
+    <tr>
+      <th>Morning</th>
+      <th>Afternoon</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Monday</th>
+      <td>Rani</td>
+      <td>Budi</td>
+    </tr>
+    <tr>
+      <th scope="row">Tuesday</th>
+      <td colspan="2">Whole class (clean-up day)</td>
+    </tr>
+  </tbody>
+</table>
+```
+</TryIt>
+
+## A little style for readable tables
+
+You'll learn real CSS in the next course. But here's a preview: five lines of CSS make a table far neater than `border="1"`.
+
+<TryIt>
+```html
+<style>
+  table { border-collapse: collapse; }
+  th, td { border: 2px solid #333; padding: 8px 12px; }
+  thead { background: #ffd23f; }
+  tbody tr:nth-child(even) { background: #f1f1f1; }
+</style>
+
+<table>
+  <thead>
+    <tr><th>Menu</th><th>Price</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Meatball soup</td><td>$1.50</td></tr>
+    <tr><td>Chicken noodles</td><td>$1.30</td></tr>
+    <tr><td>Orange juice</td><td>$0.60</td></tr>
+  </tbody>
+</table>
+```
+</TryIt>
+
+- `border-collapse: collapse` merges double lines into one.
+- `padding` adds room inside each cell.
+- `nth-child(even)` colors every other row, so eyes can follow long rows.
+
+## Summary
+
+<Recap>
+
+- `colspan="n"` makes a cell n columns wide, `rowspan="n"` makes it n rows tall.
+- Spots covered by `colspan` or `rowspan` aren't written again.
+- Count columns: each row's cells, including `rowspan` cells from above, must equal the column count.
+- CSS `border-collapse`, `padding` and striped rows make tables easy to read.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-span-01" />
+<Exercise id="html-span-02" />
+<Exercise id="html-span-03" />

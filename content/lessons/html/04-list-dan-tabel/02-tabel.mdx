@@ -1,0 +1,201 @@
+---
+title: Tabel
+description: Menyusun data dalam baris dan kolom, membuat judul kolom, keterangan tabel, dan membaginya menjadi kepala, badan, dan kaki.
+track: html
+module: List dan Tabel
+order: 2
+duration: 14
+level: pemula
+exercises: [html-tabel-01, html-tabel-02, html-tabel-03]
+tags: [table, tr, td, th, thead, tbody, tfoot, caption]
+updatedAt: 2026-12-07
+---
+
+## Data yang rapi dalam kotak-kotak
+
+<Chat>
+<Say who="kamu">Aku mau menampilkan jadwal pelajaran. Pakai list bisa?</Say>
+<Say who="bit">Jadwal punya **dua arah**: hari ke samping, jam ke bawah. Data seperti itu paling pas ditampilkan dengan **tabel**, seperti tabel di Excel atau di buku rapor.</Say>
+</Chat>
+
+Tabel dibangun dari empat elemen dasar. Bayangkan sedang membuat rak telur:
+
+<Flow>
+<FlowStep icon="list" title="table">Rak telurnya, pembungkus seluruh tabel</FlowStep>
+<FlowStep icon="walk" title="tr">Satu baris (*table row*)</FlowStep>
+<FlowStep icon="check" title="th">Sel judul (*table header*)</FlowStep>
+<FlowStep icon="puzzle" title="td">Sel isi (*table data*)</FlowStep>
+</Flow>
+
+## Tabel pertamamu
+
+Tabel di HTML ditulis **baris demi baris**. Setiap `<tr>` adalah satu baris, dan di dalamnya ada sel-sel dari kiri ke kanan.
+
+<TryIt>
+```html
+<table border="1">
+  <tr>
+    <th>Menu</th>
+    <th>Harga</th>
+  </tr>
+  <tr>
+    <td>Nasi goreng</td>
+    <td>Rp18.000</td>
+  </tr>
+  <tr>
+    <td>Es teh</td>
+    <td>Rp5.000</td>
+  </tr>
+</table>
+```
+</TryIt>
+
+<Callout type="info">
+`border="1"` hanya dipakai di contoh ini supaya garis tabel terlihat. Di proyek sungguhan, garis dan warna tabel diatur dengan CSS.
+</Callout>
+
+Lihat pohonnya. Tabel adalah keluarga besar: `table` punya anak `tr`, dan setiap `tr` punya anak `th` atau `td`.
+
+<DomTree html={`<table><tr><th>Menu</th><th>Harga</th></tr><tr><td>Nasi goreng</td><td>Rp18.000</td></tr><tr><td>Es teh</td><td>Rp5.000</td></tr></table>`} />
+
+### `th` atau `td`?
+
+- `<th>` untuk **judul** kolom atau baris. Browser menebalkan dan menengahkannya. Pembaca layar membacakan judul ini sebelum setiap isi sel, misalnya "Harga: Rp18.000".
+- `<td>` untuk **isi** data biasa.
+
+## Judul tabel: `<caption>`
+
+`<caption>` adalah judul untuk seluruh tabel. Tulis tepat setelah `<table>` dibuka.
+
+<TryIt>
+```html
+<table border="1">
+  <caption>Daftar Harga Warung Bu Siti</caption>
+  <tr>
+    <th>Menu</th>
+    <th>Harga</th>
+  </tr>
+  <tr>
+    <td>Soto ayam</td>
+    <td>Rp15.000</td>
+  </tr>
+</table>
+```
+</TryIt>
+
+## Kepala, badan, dan kaki tabel
+
+Tabel yang lebih besar sebaiknya dibagi menjadi tiga bagian, seperti surat yang punya kop, isi, dan tanda tangan:
+
+<Steps>
+
+1. **`<thead>`**: kepala tabel, berisi baris judul kolom.
+2. **`<tbody>`**: badan tabel, berisi baris-baris data.
+3. **`<tfoot>`**: kaki tabel, berisi ringkasan seperti total.
+
+</Steps>
+
+<TryIt>
+```html
+<table border="1">
+  <caption>Belanja bulan ini</caption>
+  <thead>
+    <tr>
+      <th>Barang</th>
+      <th>Jumlah</th>
+      <th>Harga</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Beras</td>
+      <td>10 kg</td>
+      <td>Rp140.000</td>
+    </tr>
+    <tr>
+      <td>Minyak goreng</td>
+      <td>2 liter</td>
+      <td>Rp36.000</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th>Total</th>
+      <td></td>
+      <td>Rp176.000</td>
+    </tr>
+  </tfoot>
+</table>
+```
+</TryIt>
+
+Manfaatnya:
+
+- Saat tabel panjang dicetak di beberapa halaman kertas, browser bisa mengulang `<thead>` di setiap halaman.
+- CSS jadi mudah memberi gaya berbeda untuk kepala, badan, dan kaki.
+- Pembaca layar lebih mudah memahami struktur tabel.
+
+## Judul baris dengan `scope`
+
+`<th>` tidak harus di baris paling atas. Kadang judulnya ada di kolom paling kiri. Atribut `scope` menjelaskan judul itu milik siapa:
+
+<TryIt>
+```html
+<table border="1">
+  <tr>
+    <th scope="col">Hari</th>
+    <th scope="col">Pelajaran</th>
+  </tr>
+  <tr>
+    <th scope="row">Senin</th>
+    <td>Matematika</td>
+  </tr>
+  <tr>
+    <th scope="row">Selasa</th>
+    <td>Bahasa Indonesia</td>
+  </tr>
+</table>
+```
+</TryIt>
+
+- `scope="col"`: judul untuk satu **kolom** di bawahnya.
+- `scope="row"`: judul untuk satu **baris** di sebelahnya.
+
+## Kapan tidak memakai tabel?
+
+<Compare>
+<Side title="Pakai tabel untuk" tone="teal" good>
+
+- Jadwal, daftar harga, nilai rapor.
+- Data yang dibaca ke samping **dan** ke bawah.
+- Perbandingan fitur.
+
+</Side>
+<Side title="Jangan pakai tabel untuk" tone="coral" good={false}>
+
+- Mengatur tata letak halaman (kolom kiri, kanan). Itu tugas CSS Flexbox dan Grid.
+- Daftar satu arah. Pakai list.
+
+</Side>
+</Compare>
+
+Dulu, sekitar tahun 2000-an, banyak website memakai tabel untuk tata letak. Sekarang cara itu dianggap salah, karena menyulitkan pembaca layar dan tampilan HP.
+
+## Ringkasan
+
+<Recap>
+
+- `<table>` membungkus tabel, `<tr>` satu baris, `<th>` sel judul, `<td>` sel isi.
+- Tabel ditulis baris demi baris, dari kiri ke kanan.
+- `<caption>` memberi judul seluruh tabel, ditulis tepat setelah `<table>`.
+- `<thead>`, `<tbody>`, dan `<tfoot>` membagi tabel jadi kepala, badan, dan kaki.
+- `scope="col"` atau `scope="row"` menjelaskan arah sebuah `<th>`.
+- Tabel untuk data, bukan untuk tata letak halaman.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-tabel-01" />
+<Exercise id="html-tabel-02" />
+<Exercise id="html-tabel-03" />

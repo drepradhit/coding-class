@@ -719,6 +719,167 @@ const pack = [
     explain: "A good iframe always has a description, a size, and loads lazily when it isn't visible right away.",
     tests: ["There is an <iframe>", "title isn't empty", "width and height are set", "loading=\"lazy\""],
   }),
+
+  // 04 List dan Tabel
+  quiz("html-list-01", 1, {
+    title: "ul atau ol?",
+    prompt: "Kamu menulis langkah-langkah memasang ban sepeda. Elemen daftar apa yang paling tepat?",
+    hint: "Tanyakan: kalau urutannya ditukar, apakah hasilnya berubah?",
+    options: [
+      ["`<ul>`", "`<ul>` untuk daftar yang urutannya tidak penting, seperti daftar belanja."],
+      ["`<ol>`", "Betul. Langkah-langkah harus dikerjakan berurutan, jadi pakai daftar bernomor."],
+      ["`<dl>`", "`<dl>` untuk pasangan istilah dan penjelasan."],
+      ["`<table>`", "Tabel untuk data dua arah, bukan langkah berurutan."],
+    ],
+  }, {
+    title: "ul or ol?",
+    prompt: "You're writing the steps to fix a bike tire. Which list element fits best?",
+    hint: "Ask: if the order changed, would the result change?",
+    options: [
+      ["`<ul>`", "`<ul>` is for lists where order doesn't matter, like shopping lists."],
+      ["`<ol>`", "Right. Steps must happen in order, so use a numbered list."],
+      ["`<dl>`", "`<dl>` is for term and description pairs."],
+      ["`<table>`", "Tables are for two-way data, not ordered steps."],
+    ],
+  }),
+  blank("html-list-02", "<[[0]] start=\"3\">\n  <li>Tiriskan mie</li>\n</ol>\n\n<ul>\n  <li>Makanan\n    <[[1]]>\n      <li>Nasi goreng</li>\n    </ul>\n  </[[2]]>\n</ul>", [["ol"], ["ul"], ["li"]], {
+    title: "Nomor dan daftar bersarang",
+    prompt: "Lengkapi daftar bernomor yang mulai dari 3, lalu daftar bersarang yang benar.",
+    hint: "Lihat tag penutup di bawahnya untuk tahu daftar apa yang dibuka. Daftar bersarang ada di dalam butir yang mana?",
+    explain: "`start` hanya ada di `<ol>`. Daftar bersarang ditaruh di dalam `<li>`, lalu `<li>` itu ditutup setelahnya.",
+  }, {
+    title: "Numbers and nested lists",
+    prompt: "Complete the numbered list starting at 3, then the correctly nested list.",
+    hint: "Check the closing tags below to see which list is opened. Which item does the nested list live in?",
+    explain: "`start` only exists on `<ol>`. A nested list goes inside an `<li>`, which closes after it.",
+  }),
+  challenge("html-list-03", "html", {
+    starter: "<nav>\n  <!-- ul berisi 3 link -->\n</nav>\n\n<!-- dl berisi 2 istilah -->\n",
+    solution: "<nav>\n  <ul>\n    <li><a href=\"index.html\">Beranda</a></li>\n    <li><a href=\"menu.html\">Menu</a></li>\n    <li><a href=\"kontak.html\">Kontak</a></li>\n  </ul>\n</nav>\n\n<dl>\n  <dt>HTML</dt>\n  <dd>Struktur halaman.</dd>\n  <dt>CSS</dt>\n  <dd>Tampilan halaman.</dd>\n</dl>\n",
+    checks: [{ dom: { selector: "nav ul > li > a", count: 3 } }, { dom: { selector: "dl dt", count: 2 } }, { dom: { selector: "dl dd", count: 2 } }],
+  }, {
+    title: "Menu dan kamus mini",
+    prompt: "Di dalam `<nav>`, buat `<ul>` berisi tiga `<li>`, masing-masing berisi satu link. Lalu buat `<dl>` dengan dua istilah (`<dt>`) dan penjelasannya (`<dd>`).",
+    hint: "Polanya `<li><a href=\"...\">...</a></li>`. Di `<dl>`, setiap `<dt>` diikuti `<dd>`.",
+    explain: "Menu navigasi adalah daftar link, dan `<dl>` cocok untuk pasangan istilah dan penjelasan.",
+    tests: ["Ada 3 link di dalam <li> di <nav>", "Ada 2 <dt>", "Ada 2 <dd>"],
+  }, {
+    title: "Menu and mini glossary",
+    prompt: "Inside `<nav>`, make a `<ul>` with three `<li>`s, each holding one link. Then make a `<dl>` with two terms (`<dt>`) and their descriptions (`<dd>`).",
+    hint: "The pattern is `<li><a href=\"...\">...</a></li>`. In `<dl>`, each `<dt>` is followed by a `<dd>`.",
+    explain: "A navigation menu is a list of links, and `<dl>` suits term and description pairs.",
+    tests: ["3 links inside <li>s in <nav>", "2 <dt>s", "2 <dd>s"],
+  }),
+
+  quiz("html-tabel-01", 2, {
+    title: "Sel judul",
+    prompt: "Di tabel harga, sel bertuliskan \"Menu\" dan \"Harga\" di baris paling atas sebaiknya memakai elemen apa?",
+    hint: "Satu elemen sel untuk data, satu lagi untuk judul (header).",
+    options: [
+      ["`<td>`", "`<td>` untuk isi data. Judul kolom butuh elemen yang memberi makna \"judul\"."],
+      ["`<tr>`", "`<tr>` adalah baris, bukan sel."],
+      ["`<th>`", "Betul. `<th>` menandai judul, dan pembaca layar membacakannya bersama setiap isi sel di kolom itu."],
+      ["`<caption>`", "`<caption>` adalah judul seluruh tabel, bukan judul kolom."],
+    ],
+  }, {
+    title: "Header cells",
+    prompt: "In a price table, which element should the \"Menu\" and \"Price\" cells in the top row use?",
+    hint: "One cell element is for data, another for headers.",
+    options: [
+      ["`<td>`", "`<td>` is for data. Column titles need an element that means \"header\"."],
+      ["`<tr>`", "`<tr>` is a row, not a cell."],
+      ["`<th>`", "Right. `<th>` marks a header, and screen readers read it with every cell in that column."],
+      ["`<caption>`", "`<caption>` is the title of the whole table, not a column."],
+    ],
+  }),
+  arrange("html-tabel-02", [
+    "<table>",
+    "  <caption>Daftar Harga</caption>",
+    "  <thead>",
+    "    <tr><th>Menu</th><th>Harga</th></tr>",
+    "  </thead>",
+    "  <tbody>",
+    "    <tr><td>Bakso</td><td>Rp15.000</td></tr>",
+    "  </tbody>",
+    "</table>",
+  ], {
+    title: "Susun tabelnya",
+    prompt: "Urutkan baris-baris ini menjadi tabel yang benar: judul tabel, kepala, lalu badan.",
+    hint: "`<caption>` tepat setelah `<table>` dibuka. Kepala (`thead`) sebelum badan (`tbody`).",
+    explain: "Urutannya: buka `table`, `caption`, `thead` berisi baris judul, `tbody` berisi data, tutup `table`.",
+  }, {
+    title: "Build the table",
+    prompt: "Put these lines in order to make a correct table: table title, head, then body.",
+    hint: "`<caption>` comes right after `<table>` opens. The head (`thead`) comes before the body (`tbody`).",
+    explain: "The order: open `table`, `caption`, `thead` with the header row, `tbody` with the data, close `table`.",
+  }),
+  challenge("html-tabel-03", "html", {
+    starter: "<!-- Tabel jadwal: caption, thead (2 judul), tbody (2 baris) -->\n",
+    solution: "<table>\n  <caption>Jadwal Les</caption>\n  <thead>\n    <tr><th>Hari</th><th>Les</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>Senin</td><td>Renang</td></tr>\n    <tr><td>Kamis</td><td>Piano</td></tr>\n  </tbody>\n</table>\n",
+    checks: [{ dom: { selector: "table > caption", exists: true } }, { dom: { selector: "thead th", count: 2 } }, { dom: { selector: "tbody tr", count: 2 } }],
+  }, {
+    title: "Jadwal les",
+    prompt: "Buat tabel dengan `<caption>`, `<thead>` berisi satu baris dengan dua `<th>` (misalnya Hari dan Les), dan `<tbody>` berisi dua baris data.",
+    hint: "Setiap baris dibungkus `<tr>`. Judul kolom memakai `<th>`, data memakai `<td>`.",
+    explain: "Tabel yang lengkap punya judul, kepala dengan sel `th`, dan badan dengan baris data.",
+    tests: ["Ada <caption> di dalam <table>", "Ada 2 <th> di <thead>", "Ada 2 baris di <tbody>"],
+  }, {
+    title: "Lesson schedule",
+    prompt: "Make a table with a `<caption>`, a `<thead>` holding one row of two `<th>`s (say Day and Lesson), and a `<tbody>` with two data rows.",
+    hint: "Every row is wrapped in `<tr>`. Column titles use `<th>`, data uses `<td>`.",
+    explain: "A complete table has a title, a head with `th` cells, and a body of data rows.",
+    tests: ["A <caption> inside <table>", "2 <th>s in <thead>", "2 rows in <tbody>"],
+  }),
+
+  quiz("html-span-01", 1, {
+    title: "Berapa td di baris itu?",
+    prompt: "Tabelmu punya 4 kolom. Baris \"Istirahat\" berisi satu sel jam, lalu satu sel `colspan=\"3\"`. Berapa `<td>` yang ditulis di baris itu?",
+    hint: "Sel dengan colspan 3 memakan jatah tiga kolom.",
+    options: [
+      ["1", "Masih ada sel jam di kolom pertama."],
+      ["2", "Betul. 1 (jam) + 3 (colspan) = 4 kolom, tapi yang ditulis hanya dua `<td>`."],
+      ["3", "Itu jumlah kolom yang dimakan sel gabungan, bukan jumlah `<td>`."],
+      ["4", "Kalau ditulis empat, barisnya jadi selebar 6 kolom dan menjorok keluar."],
+    ],
+  }, {
+    title: "How many tds in that row?",
+    prompt: "Your table has 4 columns. The \"Break\" row has one time cell, then one cell with `colspan=\"3\"`. How many `<td>`s are written in that row?",
+    hint: "A colspan-3 cell uses up three columns.",
+    options: [
+      ["1", "There's still the time cell in the first column."],
+      ["2", "Right. 1 (time) + 3 (colspan) = 4 columns, but only two `<td>`s are written."],
+      ["3", "That's how many columns the merged cell covers, not the number of `<td>`s."],
+      ["4", "Writing four makes the row 6 columns wide, sticking out."],
+    ],
+  }),
+  blank("html-span-02", "<tr>\n  <td>09.00</td>\n  <td [[0]]=\"3\">Istirahat</td>\n</tr>\n<tr>\n  <td [[1]]=\"2\">7A</td>\n  <td>Rani</td>\n</tr>\n<tr>\n  <td>Budi</td>\n</tr>", [["colspan"], ["rowspan"]], {
+    title: "Melebar dan memanjang",
+    prompt: "Buat sel \"Istirahat\" selebar 3 kolom, dan sel \"7A\" setinggi 2 baris.",
+    hint: "col = kolom (ke samping), row = baris (ke bawah). Keduanya diakhiri span.",
+    explain: "`colspan` melebarkan sel ke samping, `rowspan` memanjangkan sel ke bawah. Karena itu baris Budi tidak perlu sel kelas lagi.",
+  }, {
+    title: "Wider and taller",
+    prompt: "Make the \"Istirahat\" (break) cell 3 columns wide, and the \"7A\" cell 2 rows tall.",
+    hint: "col = column (sideways), row = row (downward). Both end in span.",
+    explain: "`colspan` widens a cell sideways, `rowspan` stretches it down. That's why Budi's row needs no class cell.",
+  }),
+  challenge("html-span-03", "html", {
+    starter: "<table border=\"1\">\n  <tr>\n    <th>Jam</th>\n    <th>Senin</th>\n    <th>Selasa</th>\n  </tr>\n  <!-- baris 07.00: Upacara untuk kedua hari (satu sel lebar) -->\n  <!-- baris 08.00 dan 09.00: sel Matematika setinggi 2 baris di kolom Senin -->\n</table>\n",
+    solution: "<table border=\"1\">\n  <tr>\n    <th>Jam</th>\n    <th>Senin</th>\n    <th>Selasa</th>\n  </tr>\n  <tr>\n    <td>07.00</td>\n    <td colspan=\"2\">Upacara</td>\n  </tr>\n  <tr>\n    <td>08.00</td>\n    <td rowspan=\"2\">Matematika</td>\n    <td>IPA</td>\n  </tr>\n  <tr>\n    <td>09.00</td>\n    <td>IPS</td>\n  </tr>\n</table>\n",
+    checks: [{ dom: { selector: "td[colspan=\"2\"]", text: "Upacara" } }, { dom: { selector: "td[rowspan=\"2\"]", text: "Matematika" } }, { dom: { selector: "tr", count: 4 } }],
+  }, {
+    title: "Jadwal dengan sel gabungan",
+    prompt: "Tambahkan tiga baris: jam 07.00 dengan satu sel \"Upacara\" selebar 2 kolom; jam 08.00 dengan sel \"Matematika\" setinggi 2 baris lalu \"IPA\"; jam 09.00 dengan \"IPS\" saja.",
+    hint: "Di baris 09.00, kolom Senin sudah diisi sel Matematika dari atas, jadi cukup dua `<td>`: jam dan IPS.",
+    explain: "`colspan=\"2\"` mengisi dua kolom hari, dan `rowspan=\"2\"` membuat Matematika turun ke baris berikutnya.",
+    tests: ["Ada sel Upacara dengan colspan=\"2\"", "Ada sel Matematika dengan rowspan=\"2\"", "Tabel punya 4 baris"],
+  }, {
+    title: "A schedule with merged cells",
+    prompt: "Add three rows: 07.00 with one \"Upacara\" (assembly) cell 2 columns wide; 08.00 with a \"Matematika\" cell 2 rows tall then \"IPA\"; 09.00 with just \"IPS\". Keep the Indonesian subject names.",
+    hint: "In the 09.00 row, Monday is already filled by the Matematika cell from above, so two `<td>`s are enough: the time and IPS.",
+    explain: "`colspan=\"2\"` fills both day columns, and `rowspan=\"2\"` stretches Matematika into the next row.",
+    tests: ["An Upacara cell with colspan=\"2\"", "A Matematika cell with rowspan=\"2\"", "The table has 4 rows"],
+  }),
 ];
 
 export default pack;

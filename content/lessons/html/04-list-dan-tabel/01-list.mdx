@@ -1,0 +1,224 @@
+---
+title: List
+description: Daftar berpoin, daftar bernomor, daftar istilah, dan daftar di dalam daftar.
+track: html
+module: List dan Tabel
+order: 1
+duration: 12
+level: pemula
+exercises: [html-list-01, html-list-02, html-list-03]
+tags: [ul, ol, li, dl, "nested list"]
+updatedAt: 2026-12-07
+---
+
+## Hidup penuh daftar
+
+<Chat>
+<Say who="kamu">Daftar belanja, langkah resep, menu navigasi... semuanya daftar, ya?</Say>
+<Say who="bit">Betul! Bahkan menu di bagian atas hampir semua website sebenarnya adalah daftar link. Makanya list adalah salah satu elemen yang paling sering dipakai.</Say>
+</Chat>
+
+HTML punya tiga jenis daftar. Pertanyaan kuncinya: **apakah urutannya penting?**
+
+<Compare>
+<Side title="Urutan tidak penting → ul" tone="teal">
+
+Daftar belanja: beli telur dulu atau beras dulu, hasilnya sama.
+
+</Side>
+<Side title="Urutan penting → ol" tone="sky">
+
+Langkah memasak: menggoreng sebelum menyalakan kompor jelas tidak bisa.
+
+</Side>
+</Compare>
+
+## Daftar berpoin: `<ul>`
+
+`ul` artinya *unordered list*. Setiap butir dibungkus `<li>` (*list item*).
+
+<TryIt>
+```html
+<h3>Belanja ke pasar</h3>
+<ul>
+  <li>Beras 5 kg</li>
+  <li>Telur 1 kg</li>
+  <li>Bawang merah</li>
+  <li>Cabai rawit</li>
+</ul>
+```
+</TryIt>
+
+<DomTree html={`<ul><li>Beras 5 kg</li><li>Telur 1 kg</li><li>Bawang merah</li></ul>`} />
+
+Perhatikan pohonnya: `<ul>` adalah induk, dan setiap `<li>` adalah anaknya. Aturan penting: **anak langsung `<ul>` hanya boleh `<li>`**. Teks atau elemen lain harus ada di dalam `<li>`.
+
+## Daftar bernomor: `<ol>`
+
+`ol` artinya *ordered list*. Browser menomori butirnya otomatis, jadi kalau kamu menyisipkan langkah baru di tengah, nomornya ikut bergeser sendiri.
+
+<TryIt>
+```html
+<h3>Cara memasak mie instan</h3>
+<ol>
+  <li>Didihkan 400 ml air.</li>
+  <li>Masukkan mie, masak 3 menit.</li>
+  <li>Tuang bumbu ke mangkuk.</li>
+  <li>Tiriskan mie, lalu aduk dengan bumbu.</li>
+</ol>
+```
+</TryIt>
+
+### Atur penomoran
+
+`<ol>` punya beberapa atribut berguna:
+
+<TryIt>
+```html
+<p>Huruf besar:</p>
+<ol type="A">
+  <li>Pilihan pertama</li>
+  <li>Pilihan kedua</li>
+</ol>
+
+<p>Mulai dari 5:</p>
+<ol start="5">
+  <li>Langkah lima</li>
+  <li>Langkah enam</li>
+</ol>
+
+<p>Hitung mundur:</p>
+<ol reversed>
+  <li>Tiga</li>
+  <li>Dua</li>
+  <li>Satu</li>
+</ol>
+```
+</TryIt>
+
+```text
+type="1"   1, 2, 3     (bawaan)
+type="A"   A, B, C
+type="a"   a, b, c
+type="I"   I, II, III
+type="i"   i, ii, iii
+start="5"  mulai menghitung dari 5
+reversed   menghitung mundur
+```
+
+## Daftar di dalam daftar
+
+Butir daftar bisa berisi daftar lagi. Caranya, taruh `<ul>` atau `<ol>` baru **di dalam `<li>`**, sebelum `</li>` ditutup.
+
+<TryIt>
+```html
+<ul>
+  <li>Makanan
+    <ul>
+      <li>Nasi goreng</li>
+      <li>Mie ayam</li>
+    </ul>
+  </li>
+  <li>Minuman
+    <ul>
+      <li>Es teh</li>
+      <li>Jus alpukat</li>
+    </ul>
+  </li>
+</ul>
+```
+</TryIt>
+
+Klik `<li>` "Makanan" di pohon ini. Lihat: `<ul>` kecil adalah **anak** dari `<li>`, bukan saudaranya.
+
+<DomTree html={`<ul><li>Makanan<ul><li>Nasi goreng</li><li>Mie ayam</li></ul></li><li>Minuman<ul><li>Es teh</li></ul></li></ul>`} />
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```html
+<ul>
+  <li>Makanan</li>
+  <ul>
+    <li>Nasi goreng</li>
+  </ul>
+</ul>
+```
+
+`<ul>` kecil jadi anak langsung `<ul>` besar. Tidak valid.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```html
+<ul>
+  <li>Makanan
+    <ul>
+      <li>Nasi goreng</li>
+    </ul>
+  </li>
+</ul>
+```
+
+`<ul>` kecil ada di dalam `<li>`.
+
+</Side>
+</Compare>
+
+## Daftar istilah: `<dl>`
+
+Untuk pasangan **istilah dan penjelasan**, seperti kamus mini atau FAQ, pakai *description list*:
+
+- `<dl>`: pembungkus daftar.
+- `<dt>`: istilahnya (*description term*).
+- `<dd>`: penjelasannya (*description details*).
+
+<TryIt>
+```html
+<dl>
+  <dt>HTML</dt>
+  <dd>Bahasa untuk menyusun struktur halaman web.</dd>
+
+  <dt>CSS</dt>
+  <dd>Bahasa untuk mengatur tampilan halaman web.</dd>
+
+  <dt>Browser</dt>
+  <dd>Aplikasi untuk membuka halaman web, seperti Chrome dan Firefox.</dd>
+</dl>
+```
+</TryIt>
+
+## List untuk menu navigasi
+
+Ini rahasia kecil: menu navigasi di bagian atas website biasanya adalah `<ul>` berisi link. CSS lalu mengubahnya menjadi deretan mendatar tanpa titik.
+
+```html
+<nav>
+  <ul>
+    <li><a href="index.html">Beranda</a></li>
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="kontak.html">Kontak</a></li>
+  </ul>
+</nav>
+```
+
+Kenapa pakai list? Karena pembaca layar akan mengumumkan "daftar, 3 item", sehingga pengguna tahu ada berapa pilihan menu.
+
+## Ringkasan
+
+<Recap>
+
+- `<ul>` untuk daftar yang urutannya tidak penting, `<ol>` untuk yang urutannya penting.
+- Setiap butir dibungkus `<li>`, dan anak langsung `<ul>` atau `<ol>` hanya boleh `<li>`.
+- `<ol>` punya atribut `type`, `start`, dan `reversed`.
+- Daftar bersarang diletakkan di dalam `<li>`, sebelum `</li>`.
+- `<dl>`, `<dt>`, dan `<dd>` untuk pasangan istilah dan penjelasan.
+- Menu navigasi biasanya berupa `<ul>` berisi link.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-list-01" />
+<Exercise id="html-list-02" />
+<Exercise id="html-list-03" />
