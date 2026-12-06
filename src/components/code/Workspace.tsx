@@ -5,12 +5,15 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Re
 import { Button } from "@/components/ui/Button";
 import { buildSrcdoc } from "@/lib/runners/html";
 import { runJs } from "@/lib/runners/js";
-import type { FileKind, Files, LogEntry } from "@/lib/runners/types";
+import { runPython } from "@/lib/runners/python";
+import { runSql, type SqlResult } from "@/lib/runners/sql";
+import type { FileKind, Files, LogEntry, RunnerId } from "@/lib/runners/types";
 import { cn } from "@/lib/utils";
 import { CodeEditor } from "./CodeEditor";
 import { ConsolePanel } from "./ConsolePanel";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Preview } from "./Preview";
+import { SqlOutput } from "./SqlOutput";
 
 
 const WIDE = "(min-width: 768px)";
@@ -20,14 +23,14 @@ function subscribeWide(cb: () => void) {
   return () => mq.removeEventListener("change", cb);
 }
 
-const LABEL: Record<FileKind, string> = { html: "HTML", css: "CSS", js: "JS" };
+const LABEL: Record<FileKind, string> = { html: "HTML", css: "CSS", js: "JS", py: "Python", sql: "SQL" };
 
 export type WorkspaceProps = {
   files: Files;
   onFilesChange: (f: Files) => void;
   initial: Files;
-  /** "js" runs in a Web Worker with console only; "html" renders HTML+CSS+JS in a sandboxed iframe. */
-  runner: "html" | "js";
+  /** "html" renders HTML+CSS+JS in a sandboxed iframe; js, python and sql run in Web Workers. */
+  runner: RunnerId;
   layout?: "inline" | "page";
   runOnMount?: boolean;
   extra?: ReactNode;
@@ -36,12 +39,13 @@ export type WorkspaceProps = {
 
 export function Workspace({ files, onFilesChange, initial, runner, layout = "inline", runOnMount = true, extra, className }: WorkspaceProps) {
   const m = useMessages();
-  const kinds = (["html", "css", "js"] as const).filter((k) => files[k] !== undefined);
+  const kinds = (["html", "css", "js", "py", "sql"] as const).filter((k) => files[k] !== undefined);
   const [active, setActive] = useState<FileKind>(kinds[0] ?? "html");
   const [srcdoc, setSrcdoc] = useState("");
   const [runKey, setRunKey] = useState(0);
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [running, setRunning] = useState(false);
+  const [sqlResult, setSqlResult] = useState<SqlResult | null>(null);
   const [mobileView, setMobileView] = useState<"editor" | "hasil">("editor");
   const [split, setSplit] = useState(0.5);
   const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => true);
@@ -53,10 +57,15 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   const run = useCallback(async (next?: Files) => {
     const f = next ?? filesRef.current;
     setLogs([]);
-    if (runner === "js") {
+    if (runner === "js" || runner === "python") {
       setRunning(true);
-      const r = await runJs(f.js ?? "", { text: m.run });
+      if (runner === "python") setLogs([{ level: "info", text: m.run.loadingPython }]);
+      const r = runner === "js" ? await runJs(f.js ?? "", { text: m.run }) : await runPython(f.py ?? "", { text: m.run });
       setLogs(r.logs);
+      setRunning(false);
+    } else if (runner === "sql") {
+      setRunning(true);
+      setSqlResult(await runSql(f.sql ?? "", { text: m.run }));
       setRunning(false);
     } else {
       setSrcdoc(buildSrcdoc(f));
@@ -113,8 +122,10 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   );
 
   const output =
-    runner === "js" ? (
+    runner === "js" || runner === "python" ? (
       <ConsolePanel logs={logs} className="h-full" />
+    ) : runner === "sql" ? (
+      <SqlOutput result={sqlResult} loading={running} className="h-full" />
     ) : (
       <div className="flex h-full min-h-0 flex-col gap-2">
         <div className="pixel min-h-0 flex-1 bg-surface">

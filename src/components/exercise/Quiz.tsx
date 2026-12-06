@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import type { Exercise } from "@/lib/exercise";
 import { cn } from "@/lib/utils";
 import { ExerciseShell, useExerciseFeedback } from "./ExerciseShell";
+import { Rich } from "./Rich";
 
 type QuizExercise = Extract<Exercise, { type: "quiz" }>;
 
@@ -35,7 +36,7 @@ export function Quiz({
         }}
       >
         <fieldset className="flex flex-col gap-2">
-          <legend className="sr-only">{e.prompt}</legend>
+          <legend className="sr-only">{e.prompt.replaceAll("`", "")}</legend>
           {e.options.map((o, i) => {
             const state =
               checked === i ? (o.correct ? "benar" : "salah") : null;
@@ -68,10 +69,10 @@ export function Quiz({
                   {String.fromCharCode(65 + i)}
                 </span>
                 <span className="flex-1">
-                  {o.text}
+                  <Rich text={o.text} />
                   {state && (
                     <span className="mt-1 block text-small text-secondary">
-                      {o.explain}
+                      <Rich text={o.explain} />
                     </span>
                   )}
                 </span>

@@ -1,5 +1,6 @@
 // Registry of every exercise. content:check fails if a file in this folder is missing here.
 import type { Exercise } from "@/lib/exercise";
+import python from "./python";
 import mnProgramming01 from "./mulai-ngoding/mulai-ngoding-programming-01";
 import mnProgramming02 from "./mulai-ngoding/mulai-ngoding-programming-02";
 import mnBahasa01 from "./mulai-ngoding/mulai-ngoding-bahasa-01";
@@ -102,4 +103,5 @@ export const exercises: Exercise[] = [
   htmlAtribut02,
   htmlAtribut03,
   jsJumlah01,
+  ...python,
 ];

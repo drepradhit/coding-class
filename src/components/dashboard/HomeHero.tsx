@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useMessages } from "@/components/i18n/I18nProvider";
+import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy } from "@/components/illustrations/Buddy";
 import { TrackBar } from "@/components/progress/LessonProgress";
 import { useDisplayName } from "@/components/progress/ProfileSummary";
@@ -16,7 +16,7 @@ import { resumePoint } from "@/lib/recommend";
 import { trackMeta } from "@/lib/tracks";
 
 type Level = Pick<LessonSummary, "id" | "track" | "moduleSlug" | "title" | "href">;
-type Course = { slug: string; title: string };
+type Course = { slug: string; title: string; world: number };
 
 /** Home: your character says hi, shows where you left off, and one button to continue. */
 export function HomeHero({ tracks, lessons }: { tracks: Course[]; lessons: Level[] }) {
@@ -77,8 +77,9 @@ export function HomeHero({ tracks, lessons }: { tracks: Course[]; lessons: Level
 
 function Resume({ tracks, lessons, level, kind }: { tracks: Course[]; lessons: Level[]; level: Level; kind: "resume" | "next" | "done" }) {
   const m = useMessages();
-  const meta = trackMeta(level.track);
-  const world = tracks.findIndex((t) => t.slug === level.track);
+  const locale = useLocale();
+  const meta = trackMeta(level.track, locale);
+  const track = tracks.find((t) => t.slug === level.track);
   const course = lessons.filter((l) => l.track === level.track);
   const n = course.indexOf(level) + 1;
   const area = [...new Set(course.slice(0, n).map((l) => l.moduleSlug))].length;
@@ -90,14 +91,14 @@ function Resume({ tracks, lessons, level, kind }: { tracks: Course[]; lessons: L
           {meta.icon ? <TechIcon icon={meta.icon} size={30} color={meta.accent} /> : <span className="font-pixel text-h3">&gt;_</span>}
         </span>
         <div className="min-w-0">
-          <p className="font-pixel text-h3">{tracks[world]?.title ?? meta.title}</p>
+          <p className="font-pixel text-h3">{track?.title ?? meta.title}</p>
           <p className="font-pixel text-body-lg text-secondary">
-            {m.home.levelArea(world + 1, n, area)}
+            {m.home.levelArea(track?.world ?? 1, n, area)}
           </p>
         </div>
       </div>
       <p className="text-h2">{level.title}</p>
-      <TrackBar lessonIds={course.map((l) => l.id)} title={tracks[world]?.title ?? meta.title} />
+      <TrackBar lessonIds={course.map((l) => l.id)} title={track?.title ?? meta.title} />
       <div className="flex flex-wrap gap-3">
         {kind === "done" ? (
           <Link href="/belajar" className={buttonClasses("primary", "lg")}>

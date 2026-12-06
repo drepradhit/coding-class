@@ -42,22 +42,9 @@ const tracks = defineCollection({
       path: s.path(),
       title: s.string(),
       description: s.string(),
-      color: s.enum([
-        "blue",
-        "cream",
-        "pink",
-        "purple",
-        "mint",
-        "peach",
-        "cyan",
-      ]),
-      accent: s.string().regex(/^#[0-9A-Fa-f]{6}$/),
-      icon: s.string(),
       level: s.enum(["pemula", "menengah", "lanjut"]),
-      order: s.number(),
-      phase: s.number().int().min(1).max(3),
+      // Display order comes from TRACKS in src/lib/tracks.ts.
       runner: s.enum(["html", "js", "python", "sql", "react", "php", "static"]),
-      prerequisites: s.array(s.string()).default([]),
       body: s.mdx(),
     })
     .transform(({ path, ...data }) => ({

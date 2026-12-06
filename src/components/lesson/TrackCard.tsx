@@ -1,4 +1,4 @@
-import { LockSimple } from "@phosphor-icons/react/dist/ssr";
+import { PencilSimple } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { TrackBar } from "@/components/progress/LessonProgress";
 import { buttonClasses } from "@/components/ui/Button";
@@ -24,11 +24,11 @@ export async function TrackCard({ world, slug, title, description, lessonIds, fi
         <span className="bg-ink px-2 font-pixel text-body-lg text-on-dark">{m.learn.world(world)}</span>
       </div>
       <div className="flex flex-col gap-1">
-        <h2 className="text-h2">
+        <h3 className="text-h2">
           <Link href={`/belajar/${slug}`} className="after:absolute after:inset-0">
             {title}
           </Link>
-        </h2>
+        </h3>
         <p className="text-small text-secondary">{description}</p>
       </div>
       <div className="mt-auto flex flex-col gap-3">
@@ -46,7 +46,7 @@ export async function TrackCard({ world, slug, title, description, lessonIds, fi
           </>
         ) : (
           <span className="flex items-center gap-1.5 font-pixel text-body-lg text-secondary">
-            <LockSimple weight="fill" size={16} aria-hidden="true" /> {m.learn.building}
+            <PencilSimple weight="fill" size={16} aria-hidden="true" /> {m.learn.building}
           </span>
         )}
       </div>
