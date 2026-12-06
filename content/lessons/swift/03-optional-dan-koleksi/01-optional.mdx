@@ -1,0 +1,114 @@
+---
+title: Optional
+description: Tangani nilai yang mungkin tidak ada dengan optional, if let, guard let, dan operator ??.
+track: swift
+module: Optional dan Koleksi
+order: 1
+duration: 7
+level: menengah
+exercises: [swift-optional-01, swift-optional-02]
+tags: [optional, nil, if let, guard let, "??", optional chaining]
+updatedAt: 2026-12-06
+---
+
+## Kotak yang mungkin kosong
+
+<Compare>
+<Side title="String" tone="teal">
+
+Pasti ada isinya.
+
+</Side>
+<Side title="String?" tone="sun">
+
+**Optional**: bisa berisi teks, bisa juga `nil` (kosong). Harus dibuka dulu sebelum dipakai.
+
+</Side>
+</Compare>
+
+```swift
+var nickname: String? = nil
+let age = Int("tujuh belas")   // Int?, hasilnya nil
+
+print(nickname ?? "tanpa julukan")
+print(age ?? 0)
+```
+
+<Output>
+tanpa julukan
+0
+</Output>
+
+## Membuka dengan aman
+
+```swift
+let input = "25"
+
+if let n = Int(input) {
+    print("Tahun depan \(n + 1)")
+} else {
+    print("Bukan angka")
+}
+
+func welcome(_ name: String?) {
+    guard let name else {
+        print("Nama kosong")
+        return
+    }
+    print("Selamat datang, \(name)")
+}
+
+welcome(nil)
+welcome("Citra")
+```
+
+<Output>
+Tahun depan 26
+Nama kosong
+Selamat datang, Citra
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="if let">Kalau ada isinya, pakai di dalam blok</FlowStep>
+<FlowStep icon="fix" title="guard let">Kalau kosong, keluar lebih awal</FlowStep>
+<FlowStep icon="check" title="??">Kalau kosong, pakai cadangan</FlowStep>
+<FlowStep icon="bug" title="!">Paksa buka; crash kalau nil</FlowStep>
+</Flow>
+
+## Optional chaining
+
+```swift
+struct Pet { var name: String }
+struct Owner { var pet: Pet? }
+
+let rani = Owner(pet: Pet(name: "Moci"))
+let bimo = Owner(pet: nil)
+
+print(rani.pet?.name ?? "-")
+print(bimo.pet?.name ?? "-")
+```
+
+<Output>
+Moci
+-
+</Output>
+
+<Callout type="warning">
+Tanda `!` (force unwrap) membuat aplikasi crash kalau isinya `nil`. Pakai `if let`, `guard let`, atau `??` sebagai kebiasaan.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `Tipe?` adalah optional: berisi nilai atau `nil`.
+- `if let` dan `guard let` membuka optional dengan aman.
+- `a ?? b` memakai b kalau a kosong.
+- `a?.b` berhenti dengan nil kalau a kosong.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="swift-optional-01" />
+<Exercise id="swift-optional-02" />

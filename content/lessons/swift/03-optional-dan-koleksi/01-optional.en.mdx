@@ -1,0 +1,114 @@
+---
+title: Optionals
+description: Handle values that might be missing with optionals, if let, guard let, and the ?? operator.
+track: swift
+module: Optionals and Collections
+order: 1
+duration: 7
+level: menengah
+exercises: [swift-optional-01, swift-optional-02]
+tags: [optional, nil, if let, guard let, "??", optional chaining]
+updatedAt: 2026-12-06
+---
+
+## A box that might be empty
+
+<Compare>
+<Side title="String" tone="teal">
+
+There's definitely something inside.
+
+</Side>
+<Side title="String?" tone="sun">
+
+An **optional**: it can hold text, or `nil` (nothing). It must be opened before use.
+
+</Side>
+</Compare>
+
+```swift
+var nickname: String? = nil
+let age = Int("seventeen")   // Int?, the result is nil
+
+print(nickname ?? "no nickname")
+print(age ?? 0)
+```
+
+<Output>
+no nickname
+0
+</Output>
+
+## Opening safely
+
+```swift
+let input = "25"
+
+if let n = Int(input) {
+    print("Next year \(n + 1)")
+} else {
+    print("Not a number")
+}
+
+func welcome(_ name: String?) {
+    guard let name else {
+        print("Name is empty")
+        return
+    }
+    print("Welcome, \(name)")
+}
+
+welcome(nil)
+welcome("Citra")
+```
+
+<Output>
+Next year 26
+Name is empty
+Welcome, Citra
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="if let">If there's a value, use it inside the block</FlowStep>
+<FlowStep icon="fix" title="guard let">If it's empty, leave early</FlowStep>
+<FlowStep icon="check" title="??">If it's empty, use a fallback</FlowStep>
+<FlowStep icon="bug" title="!">Force-open; crashes on nil</FlowStep>
+</Flow>
+
+## Optional chaining
+
+```swift
+struct Pet { var name: String }
+struct Owner { var pet: Pet? }
+
+let rani = Owner(pet: Pet(name: "Moci"))
+let bimo = Owner(pet: nil)
+
+print(rani.pet?.name ?? "-")
+print(bimo.pet?.name ?? "-")
+```
+
+<Output>
+Moci
+-
+</Output>
+
+<Callout type="warning">
+The `!` (force unwrap) crashes the app when the value is `nil`. Make `if let`, `guard let`, or `??` your habit.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `Type?` is an optional: a value or `nil`.
+- `if let` and `guard let` open optionals safely.
+- `a ?? b` uses b when a is empty.
+- `a?.b` stops with nil when a is empty.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="swift-optional-01" />
+<Exercise id="swift-optional-02" />

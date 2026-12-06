@@ -1,5 +1,6 @@
 // Registry of every exercise. content:check fails if a file in this folder is missing here.
 import type { Exercise } from "@/lib/exercise";
+import swiftPack from "./swift";
 import kotlinPack from "./kotlin";
 import rustPack from "./rust";
 import goPack from "./go";
@@ -120,4 +121,5 @@ export const exercises: Exercise[] = [
   ...goPack,
   ...rustPack,
   ...kotlinPack,
+  ...swiftPack,
 ];

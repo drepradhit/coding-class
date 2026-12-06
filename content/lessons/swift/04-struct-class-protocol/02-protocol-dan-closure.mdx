@@ -1,0 +1,107 @@
+---
+title: Protocol, Extension, dan Closure
+description: Buat kontrak kemampuan dengan protocol, tambahkan fitur ke tipe yang sudah ada dengan extension, dan kirim fungsi sebagai nilai dengan closure.
+track: swift
+module: Struct, Class, dan Protocol
+order: 2
+duration: 8
+level: lanjut
+exercises: [swift-protocol-01, swift-protocol-02]
+tags: [protocol, extension, closure, trailing closure]
+updatedAt: 2026-12-06
+---
+
+## protocol: kontrak kemampuan
+
+```swift
+protocol Describable {
+    var summary: String { get }
+}
+
+struct Book: Describable {
+    let title: String
+    var summary: String { "Buku: \(title)" }
+}
+
+struct Movie: Describable {
+    let title: String
+    let minutes: Int
+    var summary: String { "Film: \(title) (\(minutes) menit)" }
+}
+
+let shelf: [Describable] = [Book(title: "Laskar Pelangi"), Movie(title: "Gundala", minutes: 123)]
+for item in shelf { print(item.summary) }
+```
+
+<Output>
+Buku: Laskar Pelangi
+Film: Gundala (123 menit)
+</Output>
+
+<Chat>
+<Say who="kamu">Mirip interface di Java?</Say>
+<Say who="bit">Iya. Bedanya, di Swift protocol bisa dipakai oleh struct, class, maupun enum.</Say>
+</Chat>
+
+## extension: tambah fitur ke tipe yang sudah ada
+
+```swift
+extension Int {
+    var isEven: Bool { self % 2 == 0 }
+    func times(_ action: () -> Void) {
+        for _ in 0..<self { action() }
+    }
+}
+
+print(10.isEven)
+3.times { print("Halo") }
+```
+
+<Output>
+true
+Halo
+Halo
+Halo
+</Output>
+
+## closure: fungsi sebagai nilai
+
+```swift
+let double = { (x: Int) -> Int in x * 2 }
+print(double(21))
+
+let names = ["citra", "Bimo", "ani"]
+let sorted = names.sorted { $0.lowercased() < $1.lowercased() }
+print(sorted)
+```
+
+<Output>
+42
+["ani", "Bimo", "citra"]
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="(x: Int) -> Int">Parameter dan hasil</FlowStep>
+<FlowStep icon="code" title="in">Pemisah ke badan</FlowStep>
+<FlowStep icon="fix" title="$0, $1">Nama singkat parameter</FlowStep>
+</Flow>
+
+<Callout type="tip">
+Kalau closure adalah argumen terakhir, tulis di luar kurung: `names.sorted { ... }`. Ini disebut **trailing closure** dan sangat umum di SwiftUI.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `protocol` mendaftar kemampuan; struct, class, dan enum bisa memenuhinya.
+- `extension` menambah property dan method ke tipe yang sudah ada.
+- Closure: `{ (param) -> Hasil in ... }`, atau singkat dengan `$0`.
+- Trailing closure ditulis di luar kurung.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="swift-protocol-01" />
+<Exercise id="swift-protocol-02" />
