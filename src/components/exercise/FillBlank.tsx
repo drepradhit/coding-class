@@ -13,12 +13,14 @@ type FillBlankExercise = Extract<Exercise, { type: "fill-blank" }>;
 export function FillBlank({
   exercise: e,
   linkTitle,
+  onResult,
 }: {
   exercise: FillBlankExercise;
   linkTitle?: boolean;
+  onResult?: (ok: boolean) => void;
 }) {
   const m = useMessages();
-  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp, onResult);
   const segments = parseBlanks(e.code);
   const [values, setValues] = useState<string[]>(() => e.answers.map(() => ""));
   const [result, setResult] = useState<boolean[] | null>(null);

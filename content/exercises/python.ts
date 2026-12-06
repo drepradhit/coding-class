@@ -1,4 +1,4 @@
-import { blank, quiz } from "@/lib/exercise-pack";
+import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
 // Python course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
@@ -394,6 +394,22 @@ const pack = [
       ["`Hero()`", "That makes a brand-new Hero instead of setting up this object."],
       ["`super().__init__(name)`", "Right. `super()` points to the parent class."],
     ],
+  }),
+  arrange("python-loop-03", [
+    "total = 0",
+    "for price in [5000, 12000, 8000]:",
+    "    if price > 10000:",
+    "        continue",
+    "    total += price",
+    "print(total)",
+  ], {
+    title: "Total yang murah saja",
+    prompt: "Susun program yang menjumlahkan harga di bawah 10000, lalu mencetak totalnya (13000).",
+    hint: "Siapkan total dulu, lalu loop. continue melewati harga mahal sebelum ditambahkan. print ada di luar loop.",
+  }, {
+    title: "Only the cheap ones",
+    prompt: "Arrange a program that adds up the prices under 10000, then prints the total (13000).",
+    hint: "Set up the total first, then the loop. continue skips expensive prices before they're added. print sits outside the loop.",
   }),
 ];
 export default pack;

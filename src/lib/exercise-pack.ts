@@ -23,6 +23,11 @@ export function blank(id: string, code: string, answers: string[][], idText: Tex
   return defineExercise({ id, track: id.split("-")[0]!, type: "fill-blank", code, answers, ...idText, en });
 }
 
+/** Arrange the code: `lines` in the solved order; learners get them shuffled. */
+export function arrange(id: string, lines: string[], idText: Text, en: Text) {
+  return defineExercise({ id, track: id.split("-")[0]!, type: "parsons", lines, ...idText, en });
+}
+
 type Check = { call: string; expect: unknown } | { dom: DomCheck };
 
 /** Code challenge graded in the browser. `checks[i]` is named by `idText.tests[i]` and `en.tests[i]`. */

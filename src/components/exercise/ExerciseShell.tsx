@@ -9,13 +9,14 @@ import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
 import { useProgress } from "@/lib/progress/store";
+import type { Exercise } from "@/lib/exercise";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 import { confetti, SHAKE } from "./feedback";
 import { Rich } from "./Rich";
 
 /** Records the attempt and plays the feedback: confetti + XP toast, or a shake and then the hint. */
-export function useExerciseFeedback(id: string, xp: number) {
+export function useExerciseFeedback(id: string, xp: number, onResult?: (ok: boolean) => void) {
   const [scope, animate] = useAnimate<HTMLElement>();
   // null = the question's own resting pose.
   const [mood, setMood] = useState<BuddyAction | null>(null);
@@ -30,6 +31,7 @@ export function useExerciseFeedback(id: string, xp: number) {
     (ok: boolean) => {
       const gained = useProgress.getState().recordExercise(id, ok, xp);
       clearTimeout(timer.current);
+      onResult?.(ok);
       if (ok) {
         setMood("happy");
         void confetti();
@@ -45,7 +47,7 @@ export function useExerciseFeedback(id: string, xp: number) {
       timer.current = setTimeout(() => setMood("ready"), 650);
       if (!reduce && scope.current) void animate(scope.current, SHAKE, { duration: 0.4 });
     },
-    [id, xp, show, reduce, animate, scope, m],
+    [id, xp, onResult, show, reduce, animate, scope, m],
   );
   return { scope, report, mood, misses };
 }
@@ -53,7 +55,7 @@ export function useExerciseFeedback(id: string, xp: number) {
 type ShellProps = {
   id: string;
   track: string;
-  type: "quiz" | "fill-blank" | "code-challenge";
+  type: Exercise["type"];
   title: string;
   prompt: string;
   hint: string;

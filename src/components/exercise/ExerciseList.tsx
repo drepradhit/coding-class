@@ -7,6 +7,7 @@ import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
 import { PixelIcon } from "@/components/ui/PixelIcon";
+import type { Exercise } from "@/lib/exercise";
 import { useProgress } from "@/lib/progress/store";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
@@ -14,13 +15,13 @@ import { cn } from "@/lib/utils";
 export type ExerciseSummary = {
   id: string;
   track: string;
-  type: "quiz" | "fill-blank" | "code-challenge";
+  type: Exercise["type"];
   title: string;
   prompt: string;
   xp: number;
 };
 
-const TYPES = ["quiz", "fill-blank", "code-challenge"] as const;
+const TYPES = ["quiz", "fill-blank", "parsons", "code-challenge"] as const;
 type Status = "belum" | "lulus";
 
 function Chips<T extends string>({
