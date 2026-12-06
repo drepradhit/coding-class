@@ -1,0 +1,163 @@
+---
+title: Pengantar HTML API
+description: Kemampuan tambahan dari browser, seperti menyimpan data, mengetahui lokasi, dan seret-lalu-lepas, sebagai jembatan menuju JavaScript.
+track: html
+module: HTML Lanjutan
+order: 5
+duration: 12
+level: menengah
+exercises: [html-api-01, html-api-02, html-api-03]
+tags: [api, localstorage, geolocation, "drag and drop", draggable]
+updatedAt: 2026-12-07
+---
+
+## Browser punya banyak kemampuan tersembunyi
+
+<Chat>
+<Say who="kamu">Website bisa tahu lokasiku, mengingat tema gelap pilihanku, bahkan mengakses kamera. Itu fitur HTML?</Say>
+<Say who="bit">Itu **Web API**: kemampuan yang disediakan browser dan dipanggil lewat JavaScript. HTML menyediakan panggungnya, JavaScript yang memanggilnya. Materi ini adalah jembatan kecil sebelum kamu belajar JavaScript.</Say>
+</Chat>
+
+**API** (*Application Programming Interface*) itu seperti **menu di restoran**. Kamu tidak perlu tahu cara dapur memasak. Cukup pesan dari menu, dan hidangannya datang. Browser punya "menu" berisi ratusan kemampuan siap pakai.
+
+<Flow>
+<FlowStep icon="database" title="Web Storage">Menyimpan data kecil di browser</FlowStep>
+<FlowStep icon="globe" title="Geolocation">Mengetahui lokasi pengguna, dengan izin</FlowStep>
+<FlowStep icon="puzzle" title="Drag and Drop">Menyeret dan melepas elemen</FlowStep>
+<FlowStep icon="hp" title="Dan lainnya">Kamera, notifikasi, getar, clipboard</FlowStep>
+</Flow>
+
+## Web Storage: browser yang bisa mengingat
+
+`localStorage` adalah laci kecil di browser pengguna. Isinya tetap ada walaupun browser ditutup.
+
+```js
+// Menyimpan: nama laci dan isinya, selalu berupa teks
+localStorage.setItem("tema", "gelap");
+
+// Mengambil
+const tema = localStorage.getItem("tema"); // "gelap"
+
+// Menghapus
+localStorage.removeItem("tema");
+```
+
+Coding Class sendiri memakai cara ini untuk menyimpan progres belajarmu: level yang sudah selesai, XP, dan streak. Coba buka DevTools, tab **Application**, lalu **Local Storage**.
+
+<Compare>
+<Side title="localStorage" tone="teal">
+
+- Tetap tersimpan sampai dihapus.
+- Contoh: tema pilihan, progres, draf tulisan.
+
+</Side>
+<Side title="sessionStorage" tone="sky">
+
+- Hilang saat tab ditutup.
+- Contoh: isian form sementara di satu tab.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Jangan simpan password atau data rahasia di Web Storage. Siapa pun yang memakai komputer itu, atau script jahat di halamanmu, bisa membacanya.
+</Callout>
+
+<Callout type="info">
+Contoh di atas tidak memakai tombol Coba Sendiri. Kotak Coba Sendiri dikurung dengan `sandbox` demi keamanan, dan salah satu yang dikunci justru akses penyimpanan. Coba kodenya di Console DevTools browsermu.
+</Callout>
+
+## Geolocation: di mana pengguna berada?
+
+```js
+navigator.geolocation.getCurrentPosition(
+  (posisi) => {
+    console.log("Lintang:", posisi.coords.latitude);
+    console.log("Bujur:", posisi.coords.longitude);
+  },
+  () => console.log("Pengguna menolak memberi lokasi"),
+);
+```
+
+<Scene action="think" say="Boleh aku tahu lokasimu? Kamu yang memutuskan.">
+
+Browser **selalu meminta izin** dulu sebelum memberikan lokasi. Pengguna bisa menolak, dan kodemu harus siap menghadapi penolakan itu. Geolocation juga hanya bekerja di halaman `https://`.
+
+</Scene>
+
+Contoh pemakaian: mencari toko terdekat, mengisi alamat otomatis, atau menampilkan cuaca setempat.
+
+## Drag and Drop: seret lalu lepas
+
+Atribut HTML `draggable="true"` membuat elemen bisa diseret. JavaScript lalu menentukan apa yang terjadi saat elemen dilepas.
+
+<TryIt>
+```html
+<style>
+  .kotak { display: flex; gap: 12px; }
+  .zona { flex: 1; min-height: 120px; border: 3px dashed #888; padding: 8px; }
+  .zona.siap { background: #fff3b0; }
+  .kartu { padding: 8px; margin: 4px 0; background: gold; border: 2px solid #333; cursor: grab; }
+</style>
+
+<div class="kotak">
+  <div class="zona" id="belum"><strong>Belum</strong>
+    <p class="kartu" draggable="true" id="t1">Belajar HTML</p>
+    <p class="kartu" draggable="true" id="t2">Belajar CSS</p>
+  </div>
+  <div class="zona" id="selesai"><strong>Selesai</strong></div>
+</div>
+
+<script>
+  document.querySelectorAll(".kartu").forEach((kartu) => {
+    kartu.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", kartu.id));
+  });
+
+  document.querySelectorAll(".zona").forEach((zona) => {
+    zona.addEventListener("dragover", (e) => { e.preventDefault(); zona.classList.add("siap"); });
+    zona.addEventListener("dragleave", () => zona.classList.remove("siap"));
+    zona.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zona.classList.remove("siap");
+      zona.append(document.getElementById(e.dataTransfer.getData("text/plain")));
+    });
+  });
+</script>
+```
+</TryIt>
+
+Seret kartu "Belajar HTML" ke kolom Selesai. Papan tugas seperti ini dipakai di banyak aplikasi kerja tim.
+
+<Callout type="important">
+Drag and drop sulit dipakai dengan keyboard dan di sebagian HP. Selalu sediakan cara lain untuk hasil yang sama, misalnya tombol "Pindahkan ke Selesai". Latihan susun kode di Coding Class juga menyediakan tombol panah untuk alasan ini.
+</Callout>
+
+## Pola yang selalu sama
+
+Hampir semua Web API dipakai dengan pola yang mirip. Kamu akan melihatnya terus saat belajar JavaScript:
+
+<Steps>
+
+1. **Ambil** sesuatu: elemen, atau objek seperti `navigator.geolocation`.
+2. **Panggil** kemampuannya: `getCurrentPosition()`, `setItem()`.
+3. **Tanggapi** hasilnya: lewat fungsi yang dijalankan saat data siap atau saat sesuatu terjadi.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Web API adalah kemampuan bawaan browser yang dipanggil lewat JavaScript, seperti memesan dari menu restoran.
+- `localStorage` menyimpan data kecil secara permanen, `sessionStorage` hanya selama tab terbuka. Jangan simpan data rahasia.
+- Geolocation selalu meminta izin pengguna dan hanya bekerja di `https://`.
+- `draggable="true"` membuat elemen bisa diseret, JavaScript menangani saat dilepas. Sediakan juga cara tanpa seret.
+- Polanya: ambil, panggil, tanggapi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-api-01" />
+<Exercise id="html-api-02" />
+<Exercise id="html-api-03" />
