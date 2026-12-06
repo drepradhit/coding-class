@@ -1,0 +1,99 @@
+---
+title: Arrays and Strings
+description: Keep many values of one type in an array, and meet strings as arrays of characters.
+track: c
+module: Arrays and Functions
+order: 1
+duration: 8
+level: pemula
+exercises: [c-array-01, c-array-02]
+tags: [array, string, strlen, strcpy, sizeof]
+updatedAt: 2026-12-06
+---
+
+## A row of numbered boxes
+
+<Scene action="carry" say="Five lockers, numbered 0 to 4.">
+An array is a row of same-type boxes sitting next to each other in memory. Its size is fixed when it's created.
+</Scene>
+
+```c
+int scores[5] = {80, 75, 90, 60, 85};
+int total = 0;
+
+for (int i = 0; i < 5; i++) {
+    total += scores[i];
+}
+printf("First: %d\n", scores[0]);
+printf("Average: %.1f\n", total / 5.0);
+```
+
+<Output>
+First: 80
+Average: 78.0
+</Output>
+
+<Callout type="warning">
+C doesn't check array bounds. `scores[5]` or `scores[10]` still compile, but read random memory. This is one of the most dangerous sources of bugs.
+</Callout>
+
+## Array length
+
+```c
+int len = sizeof(scores) / sizeof(scores[0]);
+printf("%d\n", len);
+```
+
+<Output>
+5
+</Output>
+
+## A string = char array + '\0'
+
+<Flow>
+<FlowStep icon="list" title="'H' 'i' '!'">The characters</FlowStep>
+<FlowStep icon="check" title="'\0'">End-of-string marker</FlowStep>
+</Flow>
+
+<Chat>
+<Say who="kamu">Is `char word[] = "Hi!";` 3 long?</Say>
+<Say who="bit">4. There's a hidden `\0` at the end that says "the string stops here".</Say>
+</Chat>
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char first[20] = "Budi";
+    char full[40];
+
+    strcpy(full, first);        // copy
+    strcat(full, " Santoso");   // append
+    printf("%s (%zu letters)\n", full, strlen(full));
+    printf("%d\n", strcmp("abc", "abc"));  // 0 means equal
+    return 0;
+}
+```
+
+<Output>
+Budi Santoso (12 letters)
+0
+</Output>
+
+Strings can't be compared with `==`; use `strcmp`, which returns 0 when they match.
+
+## Summary
+
+<Recap>
+
+- `type name[size] = {...};`, indexes 0 to size − 1, no bounds checking.
+- Array length: `sizeof(arr) / sizeof(arr[0])`.
+- A string is a `char` array ending in `'\0'`; use `string.h`: `strlen`, `strcpy`, `strcat`, `strcmp`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="c-array-01" />
+<Exercise id="c-array-02" />

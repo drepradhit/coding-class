@@ -1,0 +1,105 @@
+---
+title: Pointers
+description: Understand memory addresses, pointers, and how a function can change its caller's variables.
+track: c
+module: Memory and Data Structures
+order: 1
+duration: 9
+level: menengah
+exercises: [c-pointer-01, c-pointer-02]
+tags: [pointers, address, dereference, memory]
+updatedAt: 2026-12-06
+---
+
+## Every variable has an address
+
+<Scene action="carry" say="House number 0x7ffd... holds 25.">
+Memory is like a street of numbered houses. A variable lives in one of them. A **pointer** is a variable that holds the house number (address) of another variable.
+</Scene>
+
+<Flow>
+<FlowStep icon="home" title="int age = 25">What's inside: 25</FlowStep>
+<FlowStep icon="search" title="&age">Its house number</FlowStep>
+<FlowStep icon="puzzle" title="int *p = &age">p stores the house number</FlowStep>
+<FlowStep icon="check" title="*p">Open the house: 25</FlowStep>
+</Flow>
+
+```c
+int age = 25;
+int *p = &age;     // p points to age
+
+printf("%d\n", age);
+printf("%p\n", (void *)p);   // an address, differs every run
+printf("%d\n", *p);          // read through the pointer
+
+*p = 26;                     // change age through p
+printf("%d\n", age);
+```
+
+<Output>
+25
+0x7ffd5e8c3a4c
+25
+26
+</Output>
+
+<Compare>
+<Side title="&" tone="sky" good>
+
+"Address of". `&age` = where age lives.
+
+</Side>
+<Side title="*" tone="sun" good>
+
+In a declaration: "pointer to". In use: "what's at that address".
+
+</Side>
+</Compare>
+
+## Why pointers?
+
+<Chat>
+<Say who="kamu">My function should swap two numbers, but nothing changes.</Say>
+<Say who="bit">C passes a **copy** of each value. Pass the addresses so the function can change the originals.</Say>
+</Chat>
+
+```c
+void swap(int *a, int *b) {
+    int tmp = *a;
+    *a = *b;
+    *b = tmp;
+}
+
+int x = 1, y = 2;
+swap(&x, &y);
+printf("%d %d\n", x, y);
+```
+
+<Output>
+2 1
+</Output>
+
+That's why `scanf("%d", &age)` uses `&`: scanf needs the address to fill your variable.
+
+## Pointers and arrays
+
+An array's name is really the address of its first element, so `arr[i]` is the same as `*(arr + i)`.
+
+<Callout type="warning">
+An uninitialized pointer points anywhere. Set it to `NULL` until it has an address, and check before using it.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `&x` gives x's address; `int *p` is a pointer to int; `*p` reads or changes what it points to.
+- Pass addresses to functions so they can change the original variables.
+- An array's name is the address of its first element. Empty pointers get `NULL`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="c-pointer-01" />
+<Exercise id="c-pointer-02" />

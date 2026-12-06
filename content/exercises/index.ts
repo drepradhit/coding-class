@@ -1,5 +1,6 @@
 // Registry of every exercise. content:check fails if a file in this folder is missing here.
 import type { Exercise } from "@/lib/exercise";
+import cPack from "./c";
 import sqlPack from "./sql";
 import python from "./python";
 import mnProgramming01 from "./mulai-ngoding/mulai-ngoding-programming-01";
@@ -106,4 +107,5 @@ export const exercises: Exercise[] = [
   jsJumlah01,
   ...python,
   ...sqlPack,
+  ...cPack,
 ];

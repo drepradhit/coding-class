@@ -1,0 +1,117 @@
+---
+title: Struct dan Enum
+description: Kelompokkan data yang berkaitan dengan struct, dan beri nama pada pilihan tetap dengan enum.
+track: c
+module: Memori dan Struktur Data
+order: 2
+duration: 7
+level: menengah
+exercises: [c-struct-01, c-struct-02]
+tags: [struct, enum, typedef]
+updatedAt: 2026-12-06
+---
+
+## Struct: satu paket data
+
+<Chat>
+<Say who="kamu">Data siswa ada nama, umur, dan nilai. Tiga variabel terpisah?</Say>
+<Say who="bit">Bungkus jadi satu **struct**. Mirip class tanpa method.</Say>
+</Chat>
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+struct Student {
+    char name[30];
+    int age;
+    float score;
+};
+
+int main(void) {
+    struct Student s1;
+    strcpy(s1.name, "Dina");
+    s1.age = 17;
+    s1.score = 88.5f;
+
+    struct Student s2 = {"Eko", 16, 79.0f};
+
+    printf("%s, %d tahun, nilai %.1f\n", s1.name, s1.age, s1.score);
+    printf("%s, %d tahun, nilai %.1f\n", s2.name, s2.age, s2.score);
+    return 0;
+}
+```
+
+<Output>
+Dina, 17 tahun, nilai 88.5
+Eko, 16 tahun, nilai 79.0
+</Output>
+
+## typedef dan panah ->
+
+<Compare>
+<Side title="Lewat variabel" tone="sky" good>
+
+`s.age` memakai titik.
+
+</Side>
+<Side title="Lewat pointer" tone="sun" good>
+
+`p->age` memakai panah, sama dengan `(*p).age`.
+
+</Side>
+</Compare>
+
+```c
+typedef struct {
+    int x, y;
+} Point;
+
+void move_right(Point *p) {
+    p->x += 1;
+}
+
+Point hero = {0, 0};
+move_right(&hero);
+printf("(%d, %d)\n", hero.x, hero.y);
+```
+
+<Output>
+(1, 0)
+</Output>
+
+`typedef` memberi nama pendek, jadi cukup menulis `Point` alih-alih `struct Point`.
+
+## Enum: pilihan bernama
+
+<Scene action="ready" say="Arah: UTARA, TIMUR, SELATAN, BARAT.">
+Enum memberi nama pada angka-angka tetap supaya kode lebih mudah dibaca.
+</Scene>
+
+```c
+enum Level { EASY, MEDIUM, HARD };   // 0, 1, 2
+
+enum Level current = MEDIUM;
+if (current == MEDIUM) {
+    printf("Level sedang (%d)\n", current);
+}
+```
+
+<Output>
+Level sedang (1)
+</Output>
+
+## Ringkasan
+
+<Recap>
+
+- `struct` mengelompokkan beberapa data jadi satu tipe; akses dengan `.`, lewat pointer dengan `->`.
+- `typedef` memberi nama pendek pada tipe.
+- `enum` memberi nama pada sekumpulan angka tetap, dimulai dari 0.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="c-struct-01" />
+<Exercise id="c-struct-02" />

@@ -1,0 +1,99 @@
+---
+title: Array dan String
+description: Simpan banyak nilai bertipe sama dalam array, dan kenali string sebagai array karakter.
+track: c
+module: Array dan Fungsi
+order: 1
+duration: 8
+level: pemula
+exercises: [c-array-01, c-array-02]
+tags: [array, string, strlen, strcpy, sizeof]
+updatedAt: 2026-12-06
+---
+
+## Deretan kotak bernomor
+
+<Scene action="carry" say="Lima loker, nomor 0 sampai 4.">
+Array adalah deretan kotak bertipe sama yang berdempetan di memori. Ukurannya ditentukan saat dibuat dan tidak bisa berubah.
+</Scene>
+
+```c
+int scores[5] = {80, 75, 90, 60, 85};
+int total = 0;
+
+for (int i = 0; i < 5; i++) {
+    total += scores[i];
+}
+printf("Pertama: %d\n", scores[0]);
+printf("Rata-rata: %.1f\n", total / 5.0);
+```
+
+<Output>
+Pertama: 80
+Rata-rata: 78.0
+</Output>
+
+<Callout type="warning">
+C tidak mengecek batas array. `scores[5]` atau `scores[10]` tetap di-compile, tapi membaca memori sembarangan. Ini salah satu sumber bug paling berbahaya.
+</Callout>
+
+## Panjang array
+
+```c
+int len = sizeof(scores) / sizeof(scores[0]);
+printf("%d\n", len);
+```
+
+<Output>
+5
+</Output>
+
+## String = array char + '\0'
+
+<Flow>
+<FlowStep icon="list" title="'H' 'a' 'i'">Huruf-hurufnya</FlowStep>
+<FlowStep icon="check" title="'\0'">Penanda akhir string</FlowStep>
+</Flow>
+
+<Chat>
+<Say who="kamu">`char name[] = "Hai";` ukurannya 3?</Say>
+<Say who="bit">4. Ada satu karakter tersembunyi `\0` di akhir sebagai tanda "string selesai di sini".</Say>
+</Chat>
+
+```c
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char first[20] = "Budi";
+    char full[40];
+
+    strcpy(full, first);        // copy
+    strcat(full, " Santoso");   // append
+    printf("%s (%zu huruf)\n", full, strlen(full));
+    printf("%d\n", strcmp("abc", "abc"));  // 0 means equal
+    return 0;
+}
+```
+
+<Output>
+Budi Santoso (12 huruf)
+0
+</Output>
+
+String tidak bisa dibandingkan dengan `==`; pakai `strcmp`, yang menghasilkan 0 kalau sama.
+
+## Ringkasan
+
+<Recap>
+
+- `tipe nama[ukuran] = {...};`, index dari 0 sampai ukuran − 1, tanpa pengecekan batas.
+- Panjang array: `sizeof(arr) / sizeof(arr[0])`.
+- String adalah array `char` diakhiri `'\0'`; pakai `string.h`: `strlen`, `strcpy`, `strcat`, `strcmp`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="c-array-01" />
+<Exercise id="c-array-02" />
