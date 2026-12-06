@@ -1,0 +1,100 @@
+---
+title: Responsive Design
+description: Make pages that look good on phones and laptops with the viewport meta tag, a mobile-first approach, and media queries.
+track: css
+module: Layout
+order: 3
+duration: 8
+level: menengah
+exercises: [css-responsive-01, css-responsive-02]
+tags: [responsive, media query, mobile-first, viewport, max-width, clamp]
+updatedAt: 2026-12-06
+---
+
+## One page, many screens
+
+<Flow>
+<FlowStep icon="hp" title="Phone">About 360 to 430px</FlowStep>
+<FlowStep icon="desktop" title="Tablet">About 768px</FlowStep>
+<FlowStep icon="desktop" title="Laptop">1024px and up</FlowStep>
+</Flow>
+
+The first step is always the same. Put this in `<head>`:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+Without it, phones show the page like a shrunken laptop screen.
+
+## Mobile-first
+
+<Compare>
+<Side title="Desktop first" tone="coral" good={false}>
+
+Write the wide layout, then struggle to "take it apart" for phones.
+
+</Side>
+<Side title="Mobile-first" tone="teal" good>
+
+Write the phone version (one column) as the base, then **add** columns as the screen widens.
+
+</Side>
+</Compare>
+
+<TryIt>
+```html
+<style>
+  .cards {
+    display: grid;
+    gap: 12px;
+  }
+  .card { background: #cdb4db; padding: 20px; }
+
+  @media (min-width: 600px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (min-width: 900px) {
+    .cards { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+
+<div class="cards">
+  <div class="card">One</div>
+  <div class="card">Two</div>
+  <div class="card">Three</div>
+  <div class="card">Four</div>
+</div>
+```
+</TryIt>
+
+Open the preview full screen and change the window width. The column count goes from 1 to 2, then 4.
+
+## Handy tricks
+
+```css
+img { max-width: 100%; height: auto; }      /* images never overflow their container */
+.container { width: min(100% - 32px, 1100px); margin-inline: auto; }
+h1 { font-size: clamp(1.75rem, 4vw, 3rem); } /* font size adapts to the screen */
+```
+
+<Callout type="tip">
+Test your page with DevTools' device mode (the phone and tablet icon). Check at least 390px and 1440px wide.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Always add the viewport meta tag.
+- Mobile-first: base styles for phones, then `@media (min-width: ...)` for wider screens.
+- `max-width: 100%` keeps images fitting.
+- `min()`, `clamp()`, and `vw` units make sizes flexible.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="css-responsive-01" />
+<Exercise id="css-responsive-02" />

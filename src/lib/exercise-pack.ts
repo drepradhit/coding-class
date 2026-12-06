@@ -1,4 +1,4 @@
-import { defineExercise } from "./exercise";
+import { defineExercise, type DomCheck } from "./exercise";
 
 // Compact authoring for course packs: each exercise written once per language, side by side.
 type Opt = [text: string, explain: string];
@@ -21,4 +21,30 @@ export function quiz(id: string, correct: number, idText: Text & { options: Opt[
 /** Fill-in-the-blank: `code` marks blanks as [[0]], [[1]]…; `answers[i]` lists accepted answers. */
 export function blank(id: string, code: string, answers: string[][], idText: Text, en: Text) {
   return defineExercise({ id, track: id.split("-")[0]!, type: "fill-blank", code, answers, ...idText, en });
+}
+
+type Check = { call: string; expect: unknown } | { dom: DomCheck };
+
+/** Code challenge graded in the browser. `checks[i]` is named by `idText.tests[i]` and `en.tests[i]`. */
+export function challenge(
+  id: string,
+  runner: "js" | "html",
+  code: { starter: string; solution: string; checks: Check[] },
+  idText: Text & { tests: string[] },
+  en: Text & { tests: string[] },
+) {
+  const tests = code.checks.map((c, i) => ({ name: idText.tests[i]!, ...c }));
+  return defineExercise({
+    id,
+    track: id.split("-")[0]!,
+    type: "code-challenge",
+    runner,
+    starter: code.starter,
+    solution: code.solution,
+    tests,
+    title: idText.title,
+    prompt: idText.prompt,
+    hint: idText.hint,
+    en,
+  } as Parameters<typeof defineExercise>[0]);
 }
