@@ -84,6 +84,11 @@ export const id = {
     levels: (n: number) => `${n} level`,
     start: "Mulai",
     building: "Sedang ditulis",
+    hello: "Mau ke dunia mana hari ini?",
+    roadmapCta: "Bingung? Ikuti Roadmap Karier",
+    random: "Pilih acak",
+    rolling: "Mengundi…",
+    worlds: (n: number) => `${n} dunia`,
     categories: {
       basics: "Dasar",
       web: "Web",
