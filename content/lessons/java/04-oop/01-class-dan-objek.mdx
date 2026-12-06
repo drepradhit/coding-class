@@ -1,0 +1,100 @@
+---
+title: Class dan Objek
+description: Rancang class dengan field, constructor, dan method, lalu lindungi datanya dengan private dan getter.
+track: java
+module: Pemrograman Berorientasi Objek
+order: 1
+duration: 9
+level: menengah
+exercises: [java-class-01, java-class-02]
+tags: [class, object, constructor, this, private, getter, encapsulation]
+updatedAt: 2026-12-06
+---
+
+## Class = cetakan, objek = hasilnya
+
+<Compare>
+<Side title="class Account" tone="sky">
+
+Setiap rekening punya **pemilik** dan **saldo**, bisa **setor** dan **tarik**.
+
+</Side>
+<Side title="new Account(...)" tone="teal">
+
+Rekening Rani saldo 50.000. Rekening Bimo saldo 0. Masing-masing punya datanya sendiri.
+
+</Side>
+</Compare>
+
+```java
+public class Account {
+    private String owner;
+    private int balance;
+
+    public Account(String owner, int balance) {
+        this.owner = owner;
+        this.balance = balance;
+    }
+
+    public void deposit(int amount) {
+        if (amount > 0) balance += amount;
+    }
+
+    public boolean withdraw(int amount) {
+        if (amount > balance) return false;
+        balance -= amount;
+        return true;
+    }
+
+    public int getBalance() {
+        return balance;
+    }
+}
+```
+
+```java
+Account rani = new Account("Rani", 50000);
+rani.deposit(20000);
+System.out.println(rani.withdraw(100000));
+System.out.println(rani.getBalance());
+```
+
+<Output>
+false
+70000
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="Field">Data milik objek</FlowStep>
+<FlowStep icon="user" title="Constructor">Dipanggil oleh new</FlowStep>
+<FlowStep icon="code" title="Method">Perilaku objek</FlowStep>
+</Flow>
+
+## this dan private
+
+<Chat>
+<Say who="kamu">`this.owner = owner` maksudnya apa?</Say>
+<Say who="bit">`this.owner` adalah field milik objek, `owner` adalah parameter. `this` membedakan keduanya.</Say>
+<Say who="kamu">Kenapa saldo dibuat private?</Say>
+<Say who="bit">Supaya tidak ada yang menulis `rani.balance = 999999999;`. Semua perubahan harus lewat `deposit` dan `withdraw`, yang sudah memeriksa aturannya.</Say>
+</Chat>
+
+<Callout type="tip">
+Pola ini disebut **enkapsulasi**: field `private`, akses lewat method `public` seperti getter (`getBalance`).
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Class berisi field, constructor, dan method. Objek dibuat dengan `new`.
+- Constructor bernama sama dengan class dan tidak punya tipe hasil.
+- `this` merujuk ke objek itu sendiri.
+- Field `private` + method `public` = enkapsulasi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="java-class-01" />
+<Exercise id="java-class-02" />

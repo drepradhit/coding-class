@@ -1,0 +1,102 @@
+---
+title: Lambda dan Stream
+description: Tulis fungsi singkat dengan lambda, lalu saring, ubah, dan rangkum koleksi dengan Stream API.
+track: java
+module: Java Lanjut
+order: 2
+duration: 8
+level: lanjut
+exercises: [java-stream-01, java-stream-02]
+tags: [lambda, stream, filter, map, collect, method reference]
+updatedAt: 2026-12-06
+---
+
+## Lambda: fungsi singkat
+
+```java
+import java.util.*;
+
+List<String> names = new ArrayList<>(List.of("Rani", "Bo", "Citra"));
+names.sort((a, b) -> a.length() - b.length());
+System.out.println(names);
+
+names.forEach(n -> System.out.println("Hai " + n));
+```
+
+<Output>
+[Bo, Rani, Citra]
+Hai Bo
+Hai Rani
+Hai Citra
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="(a, b)">Parameter</FlowStep>
+<FlowStep icon="walk" title="->">"menjadi"</FlowStep>
+<FlowStep icon="code" title="a.length() - b.length()">Hasilnya</FlowStep>
+</Flow>
+
+## Stream: ban berjalan data
+
+<Flow>
+<FlowStep icon="list" title="stream()">Taruh data di ban</FlowStep>
+<FlowStep icon="search" title="filter">Saring yang lolos</FlowStep>
+<FlowStep icon="fix" title="map">Ubah bentuknya</FlowStep>
+<FlowStep icon="bag" title="collect / sum">Kumpulkan hasilnya</FlowStep>
+</Flow>
+
+```java
+import java.util.*;
+import java.util.stream.*;
+
+List<Integer> prices = List.of(12000, 3000, 45000, 8000);
+
+List<Integer> cheap = prices.stream()
+    .filter(p -> p < 10000)
+    .collect(Collectors.toList());
+
+int totalWithTax = prices.stream()
+    .mapToInt(p -> p * 11 / 10)
+    .sum();
+
+System.out.println(cheap);
+System.out.println(totalWithTax);
+```
+
+<Output>
+[3000, 8000]
+74800
+</Output>
+
+<Compare>
+<Side title="Loop biasa" tone="sky">
+
+Kamu menulis **cara**-nya: buat list kosong, loop, cek, tambahkan.
+
+</Side>
+<Side title="Stream" tone="teal">
+
+Kamu menulis **apa** yang diinginkan: saring yang murah, kumpulkan.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Lambda yang hanya memanggil satu method bisa disingkat jadi **method reference**: `n -> System.out.println(n)` sama dengan `System.out::println`.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Lambda: `(parameter) -> hasil`.
+- Stream: `stream()` → `filter` / `map` → `collect` atau `sum`.
+- Stream tidak mengubah koleksi aslinya.
+- `Kelas::method` adalah singkatan lambda.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="java-stream-01" />
+<Exercise id="java-stream-02" />

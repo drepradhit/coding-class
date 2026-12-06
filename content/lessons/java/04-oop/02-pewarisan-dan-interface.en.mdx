@@ -1,0 +1,122 @@
+---
+title: Inheritance, Interfaces, and Polymorphism
+description: Derive classes with extends, replace methods with @Override, and define contracts with interfaces.
+track: java
+module: Object-Oriented Programming
+order: 2
+duration: 9
+level: menengah
+exercises: [java-warisan-01, java-warisan-02]
+tags: [extends, super, Override, interface, implements, abstract, polymorphism]
+updatedAt: 2026-12-06
+---
+
+## extends: inheriting from a parent
+
+```java
+class Animal {
+    protected String name;
+
+    Animal(String name) { this.name = name; }
+
+    String sound() { return "..."; }
+
+    String introduce() { return name + " says " + sound(); }
+}
+
+class Cat extends Animal {
+    Cat(String name) { super(name); }
+
+    @Override
+    String sound() { return "meow"; }
+}
+
+class Duck extends Animal {
+    Duck(String name) { super(name); }
+
+    @Override
+    String sound() { return "quack"; }
+}
+```
+
+<Flow>
+<FlowStep icon="user" title="Animal">name, sound(), introduce()</FlowStep>
+<FlowStep icon="home" title="Cat extends Animal">super(name) calls the parent constructor</FlowStep>
+<FlowStep icon="fix" title="@Override">sound() replaced with its own version</FlowStep>
+</Flow>
+
+## Polymorphism
+
+```java
+Animal[] zoo = { new Cat("Ginger"), new Duck("Donal") };
+for (Animal a : zoo) {
+    System.out.println(a.introduce());
+}
+```
+
+<Output>
+Ginger says meow
+Donal says quack
+</Output>
+
+<Scene action="happy" say="One call, every animal has its own sound!">
+The variable's type is `Animal`, but Java calls the real object's `sound()`. That's **polymorphism**: the same code works for many kinds of objects.
+</Scene>
+
+## interface: a contract of abilities
+
+```java
+interface Payable {
+    int price();
+}
+
+class Ticket implements Payable {
+    public int price() { return 25000; }
+}
+
+class Snack implements Payable {
+    public int price() { return 8000; }
+}
+
+Payable[] cart = { new Ticket(), new Snack() };
+int total = 0;
+for (Payable p : cart) total += p.price();
+System.out.println(total);
+```
+
+<Output>
+33000
+</Output>
+
+<Compare>
+<Side title="extends (class)" tone="sky">
+
+"**is a** kind of". Only one parent allowed.
+
+</Side>
+<Side title="implements (interface)" tone="teal">
+
+"**can** do". One class may fulfil many interfaces.
+
+</Side>
+</Compare>
+
+<Callout type="info">
+An `abstract` class sits in between: it can have fields and full methods, plus bodiless methods its children must fill in. You can't create an abstract class's object with `new`.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `class B extends A` inherits from A; `super(...)` calls the parent constructor.
+- `@Override` marks a method that replaces the parent's version.
+- Polymorphism: a parent-typed variable, behavior from the real object.
+- An `interface` is a contract; a class fulfils it with `implements`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="java-warisan-01" />
+<Exercise id="java-warisan-02" />
