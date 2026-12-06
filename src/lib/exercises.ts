@@ -1,12 +1,13 @@
 import { exercises } from "#exercises";
 import type { Locale } from "./i18n/locale";
+import { answerBank } from "./answer-bank";
 import type { Exercise } from "./exercise";
 
 /** The exercise in the reader's language; missing English text falls back to Indonesian. */
 export function localizeExercise<E extends Exercise>(e: E, locale: Locale): E {
   if (locale === "id" || !e.en) return e;
   const t = e.en;
-  const out = { ...e, title: t.title, prompt: t.prompt, hint: t.hint } as E;
+  const out = { ...e, title: t.title, prompt: t.prompt, hint: t.hint, explain: t.explain ?? e.explain } as E;
   if (out.type === "quiz" && t.options) out.options = out.options.map((o, i) => ({ ...o, text: t.options![i]!.text, explain: t.options![i]!.explain }));
   if (out.type === "code-challenge" && t.tests) (out.tests as { name: string }[]) = out.tests.map((x, i) => ({ ...x, name: t.tests![i] ?? x.name }));
   return out;
@@ -15,5 +16,5 @@ export function localizeExercise<E extends Exercise>(e: E, locale: Locale): E {
 export const allExercises = (locale: Locale = "id") => exercises.map((e) => localizeExercise(e, locale));
 export const getExercise = (id: string, locale: Locale = "id") => {
   const e = exercises.find((x) => x.id === id);
-  return e && localizeExercise(e, locale);
+  return e && { ...localizeExercise(e, locale), bank: answerBank(e, exercises) };
 };

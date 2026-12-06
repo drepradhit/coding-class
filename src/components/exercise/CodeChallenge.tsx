@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowCounterClockwise } from "@phosphor-icons/react";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { CodeEditor } from "@/components/code/CodeEditor";
 import { ConsolePanel } from "@/components/code/ConsolePanel";
 import { useMessages } from "@/components/i18n/I18nProvider";
@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/Button";
 import type { Exercise } from "@/lib/exercise";
 import { gradeDom, gradeJs, type TestResult } from "@/lib/grade";
 import type { LogEntry } from "@/lib/runners/types";
+import type { EditorView } from "@codemirror/view";
+import { AnswerBank } from "./AnswerBank";
 import { ExerciseShell, useExerciseFeedback } from "./ExerciseShell";
 import { TestResults } from "./TestResults";
 
@@ -31,6 +33,16 @@ export function CodeChallenge({
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [running, setRunning] = useState(false);
   const failed = results?.some((r) => !r.passed) ?? false;
+  const view = useRef<EditorView | null>(null);
+  // A clicked chip goes in at the cursor, on its own line when the cursor line already has code.
+  const insert = (chip: string) => {
+    const v = view.current;
+    if (!v) return setCode((c) => `${c}\n${chip}`);
+    const line = v.state.doc.lineAt(v.state.selection.main.head);
+    const indent = /^\s*/.exec(line.text)![0];
+    v.dispatch(v.state.replaceSelection(line.text.trim() ? `\n${indent}${chip}` : chip));
+    v.focus();
+  };
 
   const check = useCallback(async () => {
     setRunning(true);
@@ -60,8 +72,10 @@ export function CodeChallenge({
               setResults(null);
             }}
             onRun={() => void check()}
+            onView={(v) => (view.current = v)}
           />
         </div>
+        {e.bank && <AnswerBank chips={e.bank} used={(c) => code.includes(c)} help={m.exercise.bankHelpCode} onPick={insert} />}
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => void check()} disabled={running}>
             {running ? m.exercise.checking : m.exercise.check}
