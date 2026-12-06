@@ -340,7 +340,12 @@ export const id = {
     resetCode: "Reset kode",
     editorFor: (title: string) => `Editor untuk ${title}`,
     blank: (n: number) => `Bagian kosong ${n}`,
-    blanksWrong: (n: number) => `${n} bagian masih salah. Coba lagi ya.`,
+    blanksWrong: (wrong: number, right: number) =>
+      wrong + right === 1
+        ? "Jawabanmu masih salah. Coba lagi ya."
+        : right === 0
+          ? `Semua ${wrong} kotak masih salah. Coba lagi ya.`
+          : `${right} kotak sudah benar, ${wrong} kotak masih salah. Perbaiki yang bertanda silang ya.`,
     blanksRight: "Semua bagian benar.",
     testsPassed: (a: number, b: number) => `${a} dari ${b} test lulus`,
     all: "Semua",
