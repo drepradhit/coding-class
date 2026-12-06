@@ -336,7 +336,12 @@ export const en: Messages = {
     resetCode: "Reset code",
     editorFor: (title: string) => `Editor for ${title}`,
     blank: (n: number) => `Blank ${n}`,
-    blanksWrong: (n: number) => `${n} ${n === 1 ? "blank is" : "blanks are"} still wrong. Try again.`,
+    blanksWrong: (wrong: number, right: number) =>
+      wrong + right === 1
+        ? "Your answer is still wrong. Try again."
+        : right === 0
+          ? `All ${wrong} blanks are still wrong. Try again.`
+          : `${right} ${right === 1 ? "blank is" : "blanks are"} right, ${wrong} still wrong. Fix the ones marked with a cross.`,
     blanksRight: "All blanks are correct.",
     testsPassed: (a: number, b: number) => `${a} of ${b} tests passed`,
     all: "All",
