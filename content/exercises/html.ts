@@ -880,6 +880,223 @@ const pack = [
     explain: "`colspan=\"2\"` fills both day columns, and `rowspan=\"2\"` stretches Matematika into the next row.",
     tests: ["An Upacara cell with colspan=\"2\"", "A Matematika cell with rowspan=\"2\"", "The table has 4 rows"],
   }),
+
+  // 05 Struktur dan Semantic
+  quiz("html-block-01", 2, {
+    title: "Cari yang inline",
+    prompt: "Elemen mana yang secara bawaan bersifat **inline**, mengalir di dalam kalimat?",
+    hint: "Elemen inline selebar isinya dan tidak memaksa pindah baris.",
+    options: [
+      ["`<p>`", "Paragraf adalah block: selalu mulai di baris baru."],
+      ["`<h2>`", "Heading adalah block dan membentang selebar wadahnya."],
+      ["`<a>`", "Betul. Link mengalir di tengah kalimat, selebar teksnya saja."],
+      ["`<ul>`", "Daftar adalah block."],
+    ],
+  }, {
+    title: "Find the inline one",
+    prompt: "Which element is **inline** by default, flowing inside a sentence?",
+    hint: "Inline elements are as wide as their content and don't force a new line.",
+    options: [
+      ["`<p>`", "Paragraphs are block: they always start on a new line."],
+      ["`<h2>`", "Headings are block and stretch the full width."],
+      ["`<a>`", "Right. Links flow in the middle of a sentence, as wide as their text."],
+      ["`<ul>`", "Lists are block."],
+    ],
+  }),
+  quiz("html-block-02", 3, {
+    title: "Mana yang valid?",
+    prompt: "Pilih kode yang susunannya benar.",
+    hint: "`<p>` tidak boleh berisi elemen block.",
+    options: [
+      ["`<p>Menu:<ul><li>Soto</li></ul></p>`", "`<ul>` adalah block, tidak boleh di dalam `<p>`. Browser menutup paragrafnya lebih awal."],
+      ["`<strong><div>Promo</div></strong>`", "Elemen inline sebaiknya tidak membungkus block seperti `<div>`."],
+      ["`<p><h2>Judul</h2></p>`", "Heading adalah block, tidak boleh di dalam paragraf."],
+      ["`<div><p>Halo <em>kamu</em></p></div>`", "Betul. Block berisi block, block berisi inline, dan inline berisi teks."],
+    ],
+  }, {
+    title: "Which is valid?",
+    prompt: "Pick the code that's nested correctly.",
+    hint: "`<p>` can't contain block elements.",
+    options: [
+      ["`<p>Menu:<ul><li>Soup</li></ul></p>`", "`<ul>` is block and can't go inside `<p>`. The browser closes the paragraph early."],
+      ["`<strong><div>Sale</div></strong>`", "Inline elements shouldn't wrap block ones like `<div>`."],
+      ["`<p><h2>Title</h2></p>`", "Headings are block and can't sit inside a paragraph."],
+      ["`<div><p>Hi <em>you</em></p></div>`", "Right. Block holds block, block holds inline, and inline holds text."],
+    ],
+  }),
+  blank("html-block-03", "<style>\n  li { display: [[0]]; }\n  a { display: [[1]]; }\n</style>", [["inline"], ["block"]], {
+    title: "Tukar sifat dengan CSS",
+    prompt: "Buat butir daftar berjajar ke samping di dalam baris, dan buat link membentang selebar wadahnya.",
+    hint: "Dua sifat yang kamu pelajari di materi ini.",
+    explain: "`display: inline` membuat `<li>` mengalir dalam satu baris, dan `display: block` membuat `<a>` selebar wadahnya. Maknanya tetap sama.",
+  }, {
+    title: "Swap behavior with CSS",
+    prompt: "Make the list items sit side by side in a line, and make the link stretch to its container's width.",
+    hint: "The two behaviors from this lesson.",
+    explain: "`display: inline` makes `<li>` flow in one line, and `display: block` makes `<a>` as wide as its container. Their meaning doesn't change.",
+  }),
+
+  quiz("html-div-01", 0, {
+    title: "class atau id?",
+    prompt: "Ada 12 kartu produk yang semuanya harus punya bingkai dan jarak yang sama. Nama apa yang kamu berikan ke kartu-kartu itu?",
+    hint: "Satu jenis nama boleh dipakai berulang, satu lagi harus unik.",
+    options: [
+      ["`class=\"kartu\"` di setiap kartu", "Betul. class seperti seragam: boleh dipakai banyak elemen sekaligus."],
+      ["`id=\"kartu\"` di setiap kartu", "id harus unik. Dua belas elemen dengan id sama tidak valid."],
+      ["`id=\"kartu1\"` sampai `id=\"kartu12\"`", "Bisa, tapi CSS-mu jadi harus menulis 12 aturan. class jauh lebih praktis."],
+      ["Tidak perlu nama, pakai `style` di setiap kartu", "Mengubah gaya nanti berarti mengedit 12 tempat."],
+    ],
+  }, {
+    title: "class or id?",
+    prompt: "There are 12 product cards that all need the same border and spacing. What name do you give them?",
+    hint: "One kind of name can repeat; the other must be unique.",
+    options: [
+      ["`class=\"card\"` on every card", "Right. A class is like a uniform: many elements can wear it."],
+      ["`id=\"card\"` on every card", "ids must be unique. Twelve elements with the same id isn't valid."],
+      ["`id=\"card1\"` through `id=\"card12\"`", "Possible, but your CSS needs 12 rules. A class is far easier."],
+      ["No name, just `style` on each card", "Changing the look later means editing 12 places."],
+    ],
+  }),
+  blank("html-div-02", "<style>\n  .kartu { padding: 12px; }\n  [[2]]keranjang { color: white; }\n</style>\n\n<div id=\"keranjang\">0 barang</div>\n<div [[0]]=\"kartu promo\">\n  <p>Harga: <[[1]]>Rp25.000</span></p>\n</div>", [["class"], ["span"], ["#"]], {
+    title: "Nama dan wadah",
+    prompt: "Beri kartu dua class sekaligus, bungkus harga dengan wadah inline, dan pilih elemen `keranjang` di CSS lewat id-nya.",
+    hint: "Lihat tag penutup harga. Di CSS, class memakai titik, id memakai simbol lain.",
+    explain: "`class=\"kartu promo\"` berarti dua class. `<span>` adalah wadah inline. Di CSS, id ditulis dengan `#`.",
+  }, {
+    title: "Names and wrappers",
+    prompt: "Give the card two classes at once, wrap the price in an inline wrapper, and select the `keranjang` (cart) element in CSS by its id.",
+    hint: "Check the price's closing tag. In CSS, classes use a dot and ids use another symbol.",
+    explain: "`class=\"kartu promo\"` means two classes. `<span>` is the inline wrapper. In CSS, ids are written with `#`.",
+  }),
+  challenge("html-div-03", "html", {
+    starter: "<style>\n  .kartu { border: 3px solid #333; padding: 12px; margin: 8px 0; }\n  .promo { background: #fff3b0; }\n  #keranjang { background: #333; color: white; padding: 8px; }\n</style>\n\n<!-- 1 elemen dengan id keranjang, lalu 2 kartu (yang kedua juga promo) -->\n",
+    solution: "<style>\n  .kartu { border: 3px solid #333; padding: 12px; margin: 8px 0; }\n  .promo { background: #fff3b0; }\n  #keranjang { background: #333; color: white; padding: 8px; }\n</style>\n\n<div id=\"keranjang\">Keranjang: 0 barang</div>\n<div class=\"kartu\"><h3>Kue Lapis</h3></div>\n<div class=\"kartu promo\"><h3>Bolu Pandan</h3></div>\n",
+    checks: [{ dom: { selector: "#keranjang", exists: true } }, { dom: { selector: ".kartu", count: 2 } }, { dom: { selector: ".kartu.promo", count: 1 } }],
+  }, {
+    title: "Kartu dan keranjang",
+    prompt: "CSS-nya sudah siap. Buat satu `<div>` dengan `id=\"keranjang\"`, lalu dua `<div>` dengan class `kartu`. Kartu kedua juga punya class `promo`.",
+    hint: "Dua class ditulis dalam satu atribut, dipisah spasi: `class=\"kartu promo\"`.",
+    explain: "id untuk elemen unik, class untuk gaya yang dipakai bersama, dan satu elemen boleh punya beberapa class.",
+    tests: ["Ada elemen #keranjang", "Ada 2 elemen .kartu", "Satu kartu juga punya class promo"],
+  }, {
+    title: "Cards and a cart",
+    prompt: "The CSS is ready. Make one `<div>` with `id=\"keranjang\"` (cart), then two `<div>`s with the class `kartu` (card). The second card also has the class `promo`.",
+    hint: "Two classes go in one attribute, separated by a space: `class=\"kartu promo\"`.",
+    explain: "ids are for unique elements, classes for shared styles, and one element can have several classes.",
+    tests: ["There is a #keranjang element", "There are 2 .kartu elements", "One card also has the promo class"],
+  }),
+
+  quiz("html-semantic-01", 1, {
+    title: "Wadah untuk postingan blog",
+    prompt: "Kamu menampilkan satu postingan blog lengkap: judul, tanggal, dan isinya. Postingan itu bisa dibagikan sendirian ke media sosial. Elemen apa yang tepat?",
+    hint: "Tes: apakah ia masih masuk akal kalau dipindah sendirian ke website lain?",
+    options: [
+      ["`<section>`", "`<section>` untuk bagian bertema di dalam halaman yang tidak berdiri sendiri."],
+      ["`<article>`", "Betul. Isi yang bisa berdiri sendiri, seperti postingan, berita, atau kartu produk, memakai `<article>`."],
+      ["`<aside>`", "`<aside>` untuk isi sampingan, bukan isi utama."],
+      ["`<div>`", "`<div>` tidak punya makna. Ada elemen yang lebih cocok."],
+    ],
+  }, {
+    title: "A home for a blog post",
+    prompt: "You show one complete blog post: title, date and content. It could be shared on its own to social media. Which element fits?",
+    hint: "Test: does it still make sense moved alone to another website?",
+    options: [
+      ["`<section>`", "`<section>` is a themed part of a page that doesn't stand alone."],
+      ["`<article>`", "Right. Self-contained content, like a post, a news story or a product card, uses `<article>`."],
+      ["`<aside>`", "`<aside>` is for side content, not the main content."],
+      ["`<div>`", "`<div>` has no meaning. There's a better fit."],
+    ],
+  }),
+  blank("html-semantic-02", "<header>\n  <[[0]]>\n    <a href=\"/\">Beranda</a>\n    <a href=\"/resep\">Resep</a>\n  </nav>\n</header>\n<[[1]]>\n  <article>...</article>\n  <[[2]]>Baca juga: Resep Rawon</aside>\n</main>\n<footer>© 2026 Rani</footer>", [["nav"], ["main"], ["aside"]], {
+    title: "Beri label pada kardus",
+    prompt: "Lengkapi elemen semantic untuk navigasi, isi utama halaman, dan kotak \"Baca juga\" di samping artikel.",
+    hint: "Lihat tag penutup masing-masing untuk petunjuk.",
+    explain: "`<nav>` untuk menu utama, `<main>` untuk isi utama (satu per halaman), dan `<aside>` untuk isi sampingan.",
+  }, {
+    title: "Label the boxes",
+    prompt: "Fill in the semantic elements for the navigation, the page's main content, and the \"Read also\" box beside the article.",
+    hint: "Each closing tag is a clue.",
+    explain: "`<nav>` for the main menu, `<main>` for the main content (one per page), and `<aside>` for side content.",
+  }),
+  quiz("html-semantic-03", 2, {
+    title: "Berapa main?",
+    prompt: "Sebuah halaman punya header, dua artikel, sidebar, dan footer. Berapa elemen `<main>` yang sebaiknya ada?",
+    hint: "`<main>` menandai isi utama seluruh halaman.",
+    options: [
+      ["Dua, satu untuk setiap artikel", "Artikel memakai `<article>`. Keduanya bisa ada di dalam satu `<main>`."],
+      ["Empat, satu untuk setiap bagian", "Header, sidebar, dan footer justru tidak termasuk `<main>`."],
+      ["Satu, membungkus isi utama halaman", "Betul. Hanya satu `<main>` per halaman, dan di dalamnya ada kedua artikel."],
+      ["Tidak perlu, `<body>` sudah cukup", "`<main>` membantu pembaca layar langsung melompat ke isi utama."],
+    ],
+  }, {
+    title: "How many mains?",
+    prompt: "A page has a header, two articles, a sidebar and a footer. How many `<main>` elements should it have?",
+    hint: "`<main>` marks the main content of the whole page.",
+    options: [
+      ["Two, one per article", "Articles use `<article>`. Both can live inside one `<main>`."],
+      ["Four, one per section", "The header, sidebar and footer aren't part of `<main>` at all."],
+      ["One, wrapping the page's main content", "Right. One `<main>` per page, with both articles inside."],
+      ["None, `<body>` is enough", "`<main>` lets screen readers jump straight to the main content."],
+    ],
+  }),
+
+  quiz("html-layout-01", 0, {
+    title: "Di mana h1-nya?",
+    prompt: "Di halaman resep Pisang Goreng, kenapa nama situs \"Dapur Rani\" di header memakai `<p>`, bukan `<h1>`?",
+    hint: "Satu halaman hanya punya satu h1. Apa isi terpenting halaman ini?",
+    options: [
+      ["Karena `<h1>` dipakai untuk judul resep, isi terpenting halaman ini", "Betul. Setiap halaman resep punya judul berbeda, dan itulah yang paling penting bagi pembaca dan Google."],
+      ["Karena `<h1>` tidak boleh ada di dalam `<header>`", "Boleh, kok. Tapi di halaman ini, h1 lebih tepat untuk judul resep."],
+      ["Karena `<p>` lebih besar dari `<h1>`", "Ukuran diatur CSS, bukan alasan memilih elemen."],
+      ["Karena nama situs tidak boleh tebal", "`<strong>` di dalam `<p>` justru membuatnya tebal."],
+    ],
+  }, {
+    title: "Where's the h1?",
+    prompt: "On the Fried Banana recipe page, why does the site name \"Dapur Rani\" in the header use `<p>` instead of `<h1>`?",
+    hint: "A page has only one h1. What's the most important content here?",
+    options: [
+      ["Because `<h1>` is used for the recipe title, the page's key content", "Right. Every recipe page has a different title, and that's what matters most to readers and Google."],
+      ["Because `<h1>` isn't allowed in `<header>`", "It is allowed. But on this page the h1 suits the recipe title better."],
+      ["Because `<p>` is bigger than `<h1>`", "Size comes from CSS; it's no reason to pick an element."],
+      ["Because site names can't be bold", "The `<strong>` inside the `<p>` makes it bold anyway."],
+    ],
+  }),
+  arrange("html-layout-02", [
+    "<header>",
+    "  <nav><a href=\"#\">Beranda</a></nav>",
+    "</header>",
+    "<main>",
+    "  <article><h1>Pisang Goreng</h1></article>",
+    "</main>",
+    "<footer>© 2026 Dapur Rani</footer>",
+  ], {
+    title: "Susun kerangka halaman",
+    prompt: "Urutkan baris-baris ini menjadi kerangka halaman dari atas ke bawah.",
+    hint: "Kepala di atas, kaki di bawah. Navigasi ada di dalam header, artikel di dalam main.",
+    explain: "Halaman disusun dari atas: `header` (dengan `nav`), lalu `main` (dengan `article`), lalu `footer`.",
+  }, {
+    title: "Build the page skeleton",
+    prompt: "Put these lines in order to make a page skeleton from top to bottom.",
+    hint: "Head on top, foot at the bottom. Navigation lives in the header, the article in main.",
+    explain: "A page runs top to bottom: `header` (with `nav`), then `main` (with `article`), then `footer`.",
+  }),
+  challenge("html-layout-03", "html", {
+    starter: "<!-- Buat kerangka halaman: header berisi nav, main berisi article dengan h1, lalu footer -->\n",
+    solution: "<header>\n  <nav><a href=\"#\">Beranda</a> <a href=\"#\">Resep</a></nav>\n</header>\n<main>\n  <article>\n    <h1>Es Teh Manis</h1>\n    <p>Segar dan mudah dibuat.</p>\n  </article>\n</main>\n<footer>\n  <p>© 2026 Dapur Rani</p>\n</footer>\n",
+    checks: [{ dom: { selector: "header nav a", exists: true } }, { dom: { selector: "main", count: 1 } }, { dom: { selector: "main article h1", count: 1 } }, { dom: { selector: "body > footer", exists: true } }],
+  }, {
+    title: "Halaman resepmu sendiri",
+    prompt: "Buat kerangka halaman: `<header>` berisi `<nav>` dengan minimal satu link, satu `<main>` berisi `<article>` dengan `<h1>` judul resepmu, lalu `<footer>`.",
+    hint: "Ikuti urutan dari Langkah 2 di materi, lalu isi bagian-bagiannya.",
+    explain: "Kerangka semantic yang rapi: header dengan navigasi, satu main berisi artikel, dan footer di bawah.",
+    tests: ["Ada link di dalam <nav> di <header>", "Ada tepat satu <main>", "Ada <h1> di dalam <article> di <main>", "Ada <footer>"],
+  }, {
+    title: "Your own recipe page",
+    prompt: "Build a page skeleton: a `<header>` holding a `<nav>` with at least one link, one `<main>` holding an `<article>` with an `<h1>` for your recipe title, then a `<footer>`.",
+    hint: "Follow the order from Step 2 of the lesson, then fill in the parts.",
+    explain: "A tidy semantic skeleton: a header with navigation, one main holding the article, and a footer below.",
+    tests: ["A link inside <nav> in <header>", "Exactly one <main>", "An <h1> inside an <article> in <main>", "A <footer>"],
+  }),
 ];
 
 export default pack;

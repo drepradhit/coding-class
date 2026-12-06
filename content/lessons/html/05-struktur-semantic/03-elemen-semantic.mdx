@@ -1,0 +1,166 @@
+---
+title: Elemen Semantic
+description: header, nav, main, section, article, aside, dan footer, yaitu elemen yang memberi tahu peran setiap bagian halaman.
+track: html
+module: Struktur dan Semantic
+order: 3
+duration: 14
+level: pemula
+exercises: [html-semantic-01, html-semantic-02, html-semantic-03]
+tags: [semantic, header, nav, main, section, article, aside, footer]
+updatedAt: 2026-12-07
+---
+
+## Kardus yang diberi label
+
+<Chat>
+<Say who="kamu">Bedanya `<div>` sama `<header>` apa? Kalau dilihat di browser sama-sama kotak polos.</Say>
+<Say who="bit">Bayangkan pindah rumah. Semua barang masuk kardus. Kardus tanpa label harus dibuka satu per satu. Kardus berlabel "DAPUR" langsung ketahuan isinya. `<header>` itu kardus berlabel.</Say>
+</Chat>
+
+**Semantic** artinya "bermakna". Elemen semantic tampil sama polosnya dengan `<div>`, tapi namanya memberi tahu **peran** bagian itu kepada browser, Google, pembaca layar, dan developer lain.
+
+## Tujuh elemen utama
+
+<Steps>
+
+1. **`<header>`**: kepala halaman atau kepala sebuah bagian. Biasanya berisi logo, judul, dan kadang navigasi.
+2. **`<nav>`**: kumpulan link navigasi utama, seperti menu.
+3. **`<main>`**: isi utama halaman. Hanya **satu** per halaman, dan tidak termasuk header, footer, atau sidebar.
+4. **`<section>`**: satu bagian bertema di dalam halaman, biasanya diawali heading. Seperti bab dalam buku.
+5. **`<article>`**: isi yang **bisa berdiri sendiri** dan tetap masuk akal kalau dipindah ke tempat lain. Contoh: postingan blog, berita, kartu produk, komentar.
+6. **`<aside>`**: informasi sampingan yang berhubungan tapi tidak utama. Contoh: sidebar, kotak "baca juga", iklan.
+7. **`<footer>`**: kaki halaman atau kaki sebuah bagian. Biasanya berisi hak cipta, kontak, dan link tambahan.
+
+</Steps>
+
+## Seperti apa susunannya?
+
+Inilah kerangka halaman blog yang umum. Klik setiap kotak dan perhatikan hubungannya:
+
+<DomTree html={`<body><header><h1>Blog Dapur Rani</h1><nav><a href="/">Beranda</a><a href="/resep">Resep</a></nav></header><main><article><h2>Resep Soto Ayam</h2><p>Soto ayam kuning khas Lamongan...</p></article><aside><h3>Baca juga</h3></aside></main><footer><p>© 2026 Rani</p></footer></body>`} />
+
+Dalam bentuk denah, susunannya kira-kira seperti ini:
+
+```text
+┌──────────────────────────────────┐
+│ header  (logo + nav)             │
+├────────────────────────┬─────────┤
+│ main                   │ aside   │
+│  ┌──────────────────┐  │ (baca   │
+│  │ article          │  │  juga)  │
+│  └──────────────────┘  │         │
+├────────────────────────┴─────────┤
+│ footer  (hak cipta, kontak)      │
+└──────────────────────────────────┘
+```
+
+<TryIt>
+```html
+<header>
+  <h1>Blog Dapur Rani</h1>
+  <nav>
+    <a href="#">Beranda</a> |
+    <a href="#">Resep</a> |
+    <a href="#">Tentang</a>
+  </nav>
+</header>
+
+<main>
+  <article>
+    <h2>Resep Soto Ayam</h2>
+    <p>Soto ayam kuning khas Lamongan dengan koya yang gurih.</p>
+  </article>
+
+  <aside>
+    <h3>Baca juga</h3>
+    <p><a href="#">Resep Rawon</a></p>
+  </aside>
+</main>
+
+<footer>
+  <p>© 2026 Rani. Semua resep boleh dicoba di rumah.</p>
+</footer>
+```
+</TryIt>
+
+Hasilnya polos, kan? Itu wajar. Elemen semantic mengurus **makna**, tata letaknya nanti diatur CSS.
+
+## Kenapa repot memakai semantic?
+
+<Flow>
+<FlowStep icon="hp" title="Aksesibilitas">Pembaca layar bisa langsung melompat ke "navigasi" atau "konten utama".</FlowStep>
+<FlowStep icon="search" title="SEO">Google lebih mudah memahami mana isi utama halamanmu.</FlowStep>
+<FlowStep icon="code" title="Kode mudah dibaca">`</main>` jauh lebih jelas daripada `</div></div></div>`.</FlowStep>
+</Flow>
+
+## `section` atau `article`? Atau `div`?
+
+Ini pertanyaan yang sering membuat bingung. Pakai tes sederhana ini:
+
+<Steps>
+
+1. Apakah bagian ini masih masuk akal kalau **dipindah sendirian** ke website lain, misalnya dibagikan ke media sosial? Kalau ya, pakai `<article>`.
+2. Kalau tidak, apakah bagian ini punya **tema dan judul sendiri**? Kalau ya, pakai `<section>`.
+3. Kalau kamu hanya butuh wadah untuk diberi gaya CSS, tanpa makna apa pun, pakai `<div>`.
+
+</Steps>
+
+<Compare>
+<Side title="article" tone="teal">
+
+- Satu postingan blog
+- Satu berita
+- Satu kartu produk
+- Satu komentar pembaca
+
+</Side>
+<Side title="section" tone="sky">
+
+- Bagian "Testimoni" di halaman depan
+- Bab "Bahan" di halaman resep
+- Bagian "Harga" di halaman layanan
+
+</Side>
+</Compare>
+
+`<header>` dan `<footer>` juga boleh dipakai **di dalam** `<article>`, misalnya untuk judul dan tanggal postingan di atas, dan nama penulis di bawah.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- Dua `<main>` dalam satu halaman.
+- `<nav>` untuk setiap kumpulan link, termasuk link kecil di footer.
+- `<section>` tanpa heading, hanya sebagai pengganti `<div>`.
+- Memilih `<aside>` hanya karena ingin kotaknya di samping.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Satu `<main>` per halaman.
+- `<nav>` untuk navigasi utama saja.
+- `<section>` selalu punya tema dan biasanya heading.
+- `<aside>` untuk isi sampingan, posisinya diatur CSS.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Elemen semantic tampil polos seperti `<div>`, tapi memberi tahu peran setiap bagian halaman.
+- `<header>`, `<nav>`, `<main>`, `<footer>` membentuk kerangka besar halaman.
+- `<article>` untuk isi yang bisa berdiri sendiri, `<section>` untuk bagian bertema, `<aside>` untuk isi sampingan.
+- Hanya ada satu `<main>` per halaman.
+- Semantic membantu aksesibilitas, SEO, dan keterbacaan kode.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-semantic-01" />
+<Exercise id="html-semantic-02" />
+<Exercise id="html-semantic-03" />
