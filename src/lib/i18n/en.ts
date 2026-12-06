@@ -183,7 +183,12 @@ export const en: Messages = {
     empty: "empty",
   },
   exercise: {
-    types: { quiz: "Quiz", "fill-blank": "Fill in the blank", "code-challenge": "Code challenge" },
+    types: { quiz: "Quiz", "fill-blank": "Fill in the blank", parsons: "Arrange the code", "code-challenge": "Code challenge" },
+    arrangeHelp: "Drag lines by their grip, or use the arrow buttons, until the order is right.",
+    lineUp: (line: string) => `Move line up: ${line}`,
+    lineDown: (line: string) => `Move line down: ${line}`,
+    linesWrong: (n: number) => `${n} lines are not in place yet. Try again.`,
+    linesRight: "Every line is in order.",
     quest: "Quest",
     passed: "Passed",
     notPassed: "Not passed",

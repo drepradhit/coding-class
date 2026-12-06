@@ -1,4 +1,4 @@
-import { blank, quiz } from "@/lib/exercise-pack";
+import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
 // sql course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
@@ -301,6 +301,22 @@ const pack = [
     title: "Stock status",
     prompt: "Label each product habis (sold out) or ada (available) based on stock.",
     hint: "The opening and closing words of a condition block in SQL.",
+  }),
+  arrange("sql-group-03", [
+    "SELECT category, COUNT(*) AS total",
+    "FROM products",
+    "WHERE price > 10000",
+    "GROUP BY category",
+    "HAVING COUNT(*) >= 2",
+    "ORDER BY total DESC;",
+  ], {
+    title: "Urutan klausa",
+    prompt: "Susun query yang menghitung produk di atas 10000 per kategori, hanya kategori dengan minimal 2 produk, dari yang terbanyak.",
+    hint: "Urutan tulis: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY.",
+  }, {
+    title: "Clause order",
+    prompt: "Arrange a query that counts products over 10000 per category, keeping only categories with at least 2 products, most first.",
+    hint: "Writing order: SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY.",
   }),
 ];
 export default pack;

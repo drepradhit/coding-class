@@ -18,12 +18,14 @@ type ChallengeExercise = Extract<Exercise, { type: "code-challenge" }>;
 export function CodeChallenge({
   exercise: e,
   linkTitle,
+  onResult,
 }: {
   exercise: ChallengeExercise;
   linkTitle?: boolean;
+  onResult?: (ok: boolean) => void;
 }) {
   const m = useMessages();
-  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp, onResult);
   const [code, setCode] = useState(e.starter);
   const [results, setResults] = useState<TestResult[] | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([]);

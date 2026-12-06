@@ -187,7 +187,12 @@ export const id = {
     empty: "kosong",
   },
   exercise: {
-    types: { quiz: "Kuis", "fill-blank": "Isi bagian kosong", "code-challenge": "Tantangan kode" },
+    types: { quiz: "Kuis", "fill-blank": "Isi bagian kosong", parsons: "Susun kode", "code-challenge": "Tantangan kode" },
+    arrangeHelp: "Seret baris lewat pegangannya, atau pakai tombol panah, sampai urutannya benar.",
+    lineUp: (line: string) => `Naikkan baris: ${line}`,
+    lineDown: (line: string) => `Turunkan baris: ${line}`,
+    linesWrong: (n: number) => `${n} baris belum di tempatnya. Coba lagi ya.`,
+    linesRight: "Semua baris sudah urut.",
     quest: "Quest",
     passed: "Sudah lulus",
     notPassed: "Belum lulus",

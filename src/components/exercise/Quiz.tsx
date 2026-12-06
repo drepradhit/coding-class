@@ -14,12 +14,14 @@ type QuizExercise = Extract<Exercise, { type: "quiz" }>;
 export function Quiz({
   exercise: e,
   linkTitle,
+  onResult,
 }: {
   exercise: QuizExercise;
   linkTitle?: boolean;
+  onResult?: (ok: boolean) => void;
 }) {
   const m = useMessages();
-  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp);
+  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp, onResult);
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState<number | null>(null);
   const wrong = checked !== null && !e.options[checked]!.correct;

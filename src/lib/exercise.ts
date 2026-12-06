@@ -41,6 +41,14 @@ const fillBlank = z
   })
   .refine((e) => parseBlanks(e.code).filter((s) => "blank" in s).length === e.answers.length, "jumlah [[n]] harus sama dengan jumlah answers");
 
+const parsons = z.object({
+  ...base,
+  type: z.literal("parsons"),
+  // In the solved order; indentation is part of each line.
+  lines: z.array(z.string().min(1)).min(3),
+  xp: z.number().int().default(20),
+});
+
 const jsTest = z.object({ name: z.string(), call: z.string(), expect: z.unknown() });
 export const domCheck = z.object({
   selector: z.string(),
@@ -62,7 +70,7 @@ const challenge = {
 const jsChallenge = z.object({ ...challenge, runner: z.literal("js"), tests: z.array(jsTest).min(3) });
 const htmlChallenge = z.object({ ...challenge, runner: z.literal("html"), tests: z.array(domTest).min(3) });
 
-export const exerciseSchema = z.union([quiz, fillBlank, jsChallenge, htmlChallenge]);
+export const exerciseSchema = z.union([quiz, fillBlank, parsons, jsChallenge, htmlChallenge]);
 export type Exercise = z.infer<typeof exerciseSchema>;
 export type JsChallenge = z.infer<typeof jsChallenge>;
 export type HtmlChallenge = z.infer<typeof htmlChallenge>;

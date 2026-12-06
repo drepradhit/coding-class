@@ -1,4 +1,4 @@
-import { blank, challenge, quiz } from "@/lib/exercise-pack";
+import { arrange, blank, challenge, quiz } from "@/lib/exercise-pack";
 
 // css course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
@@ -361,6 +361,21 @@ const pack = [
     prompt: "Create a --brand variable set to #2a9d8f in :root, use it as the background of .btn and .badge, then make .btn's text white.",
     hint: "Write --brand: #2a9d8f; in :root, then background: var(--brand);",
     tests: [".btn background uses the brand color", ".badge background uses the brand color", ".btn text is white"],
+  }),
+  arrange("css-flex-03", [
+    ".navbar {",
+    "  display: flex;",
+    "  justify-content: space-between;",
+    "  align-items: center;",
+    "}",
+  ], {
+    title: "Navbar rapi",
+    prompt: "Susun aturan CSS yang membuat .navbar jadi flex, menaruh isinya di kedua ujung, dan sejajar di tengah secara vertikal.",
+    hint: "Selektor dan kurung kurawal membungkus semuanya; display: flex harus ada supaya dua properti lainnya berlaku.",
+  }, {
+    title: "A tidy navbar",
+    prompt: "Arrange the CSS rule that makes .navbar a flex container, pushes its items to both ends, and centers them vertically.",
+    hint: "The selector and braces wrap everything; display: flex must be there for the other two properties to apply.",
   }),
 ];
 export default pack;
