@@ -1,0 +1,116 @@
+---
+title: Struct dan Class
+description: Buat tipe sendiri dengan struct dan class, pahami bedanya value type dan reference type, dan kapan memakai mutating.
+track: swift
+module: Struct, Class, dan Protocol
+order: 1
+duration: 8
+level: menengah
+exercises: [swift-struct-01, swift-struct-02]
+tags: [struct, class, init, mutating, value type, reference type]
+updatedAt: 2026-12-06
+---
+
+## struct
+
+```swift
+struct Hero {
+    var name: String
+    var hp = 100
+
+    mutating func takeHit(_ dmg: Int) {
+        hp = max(0, hp - dmg)
+    }
+
+    var isAlive: Bool { hp > 0 }
+}
+
+var bit = Hero(name: "Bit")
+bit.takeHit(30)
+print(bit.hp, bit.isAlive)
+```
+
+<Output>
+70 true
+</Output>
+
+<Flow>
+<FlowStep icon="user" title="Hero(name:)">init dibuat otomatis untuk struct</FlowStep>
+<FlowStep icon="fix" title="mutating">Method struct yang mengubah property</FlowStep>
+<FlowStep icon="search" title="var isAlive">Computed property: dihitung saat dibaca</FlowStep>
+</Flow>
+
+## Bedanya dengan class
+
+```swift
+struct PointS { var x = 0 }
+class PointC { var x = 0 }
+
+var a = PointS()
+var b = a
+b.x = 9
+print(a.x)
+
+let c = PointC()
+let d = c
+d.x = 9
+print(c.x)
+```
+
+<Output>
+0
+9
+</Output>
+
+<Compare>
+<Side title="struct = value type" tone="teal">
+
+`var b = a` **menyalin**. Mengubah b tidak menyentuh a. Seperti memfotokopi kertas.
+
+</Side>
+<Side title="class = reference type" tone="sky">
+
+`let d = c` **berbagi** objek yang sama. Mengubah d juga mengubah c. Seperti dua nama untuk satu benda.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Di Swift, mulailah dengan `struct`. Pakai `class` kalau kamu butuh pewarisan atau memang ingin banyak bagian berbagi satu objek yang sama.
+</Callout>
+
+## class dengan init dan pewarisan
+
+```swift
+class Enemy {
+    let name: String
+    init(name: String) { self.name = name }
+    func attack() -> String { "\(name) menyerang" }
+}
+
+class Dragon: Enemy {
+    override func attack() -> String { "\(name) menyemburkan api" }
+}
+
+print(Dragon(name: "Naga").attack())
+```
+
+<Output>
+Naga menyemburkan api
+</Output>
+
+## Ringkasan
+
+<Recap>
+
+- `struct` disalin saat diberikan ke variabel lain; `class` dibagi.
+- Struct mendapat `init` otomatis; class menulis `init` sendiri.
+- Method struct yang mengubah data diberi `mutating`.
+- Hanya class yang bisa diwarisi (`class B: A`, `override`).
+
+</Recap>
+
+## Latihan
+
+<Exercise id="swift-struct-01" />
+<Exercise id="swift-struct-02" />

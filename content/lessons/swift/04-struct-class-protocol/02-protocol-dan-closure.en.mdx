@@ -1,0 +1,107 @@
+---
+title: Protocols, Extensions, and Closures
+description: Define ability contracts with protocols, add features to existing types with extensions, and pass functions as values with closures.
+track: swift
+module: Structs, Classes, and Protocols
+order: 2
+duration: 8
+level: lanjut
+exercises: [swift-protocol-01, swift-protocol-02]
+tags: [protocol, extension, closure, trailing closure]
+updatedAt: 2026-12-06
+---
+
+## protocol: a contract of abilities
+
+```swift
+protocol Describable {
+    var summary: String { get }
+}
+
+struct Book: Describable {
+    let title: String
+    var summary: String { "Book: \(title)" }
+}
+
+struct Movie: Describable {
+    let title: String
+    let minutes: Int
+    var summary: String { "Movie: \(title) (\(minutes) min)" }
+}
+
+let shelf: [Describable] = [Book(title: "Laskar Pelangi"), Movie(title: "Gundala", minutes: 123)]
+for item in shelf { print(item.summary) }
+```
+
+<Output>
+Book: Laskar Pelangi
+Movie: Gundala (123 min)
+</Output>
+
+<Chat>
+<Say who="kamu">Like an interface in Java?</Say>
+<Say who="bit">Yes. The difference is that in Swift, structs, classes, and enums can all adopt protocols.</Say>
+</Chat>
+
+## extension: add features to an existing type
+
+```swift
+extension Int {
+    var isEven: Bool { self % 2 == 0 }
+    func times(_ action: () -> Void) {
+        for _ in 0..<self { action() }
+    }
+}
+
+print(10.isEven)
+3.times { print("Hi") }
+```
+
+<Output>
+true
+Hi
+Hi
+Hi
+</Output>
+
+## closure: functions as values
+
+```swift
+let double = { (x: Int) -> Int in x * 2 }
+print(double(21))
+
+let names = ["citra", "Bimo", "ani"]
+let sorted = names.sorted { $0.lowercased() < $1.lowercased() }
+print(sorted)
+```
+
+<Output>
+42
+["ani", "Bimo", "citra"]
+</Output>
+
+<Flow>
+<FlowStep icon="list" title="(x: Int) -> Int">Parameters and result</FlowStep>
+<FlowStep icon="code" title="in">Separates the body</FlowStep>
+<FlowStep icon="fix" title="$0, $1">Short parameter names</FlowStep>
+</Flow>
+
+<Callout type="tip">
+When a closure is the last argument, write it outside the parentheses: `names.sorted { ... }`. This is a **trailing closure** and it's everywhere in SwiftUI.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- A `protocol` lists abilities; structs, classes, and enums can adopt it.
+- An `extension` adds properties and methods to an existing type.
+- Closure: `{ (param) -> Result in ... }`, or shorthand with `$0`.
+- Trailing closures go outside the parentheses.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="swift-protocol-01" />
+<Exercise id="swift-protocol-02" />
