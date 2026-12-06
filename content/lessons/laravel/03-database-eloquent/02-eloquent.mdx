@@ -1,0 +1,109 @@
+---
+title: Eloquent ORM
+description: Baca, buat, ubah, dan hapus data lewat model Eloquent, susun query berantai, dan lindungi kolom dengan fillable.
+track: laravel
+module: Database dan Eloquent
+order: 2
+duration: 10
+level: menengah
+exercises: [laravel-eloquent-01, laravel-eloquent-02]
+tags: [eloquent, model, query, fillable, crud, paginate]
+updatedAt: 2026-12-06
+---
+
+## Tabel sebagai objek
+
+<Scene action="think" say="Tanpa menulis SQL?">
+Eloquent menghubungkan satu model ke satu tabel: model `Post` ke tabel `posts`. Setiap baris menjadi objek PHP, dan kolomnya jadi properti.
+</Scene>
+
+```php
+// app/Models/Post.php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Post extends Model
+{
+    protected $fillable = ['title', 'slug', 'body', 'published'];
+}
+```
+
+## Membaca data
+
+```php
+$all    = Post::all();                       // semua baris
+$post   = Post::find(3);                     // id 3, atau null
+$post   = Post::findOrFail(3);               // id 3, atau halaman 404
+$first  = Post::where('slug', 'halo')->first();
+
+$latest = Post::where('published', true)
+    ->latest()          // urut created_at terbaru
+    ->take(5)
+    ->get();
+
+$count  = Post::where('published', false)->count();
+```
+
+<Flow>
+<FlowStep icon="code" title="where / latest / take">Menyusun query</FlowStep>
+<FlowStep icon="database" title="get / first / count">Mengirim ke database</FlowStep>
+<FlowStep icon="list" title="Hasil">Koleksi model atau satu model</FlowStep>
+</Flow>
+
+## Membuat, mengubah, menghapus
+
+```php
+// buat
+$post = Post::create([
+    'title' => 'Halo Laravel',
+    'slug'  => 'halo-laravel',
+    'body'  => 'Tulisan pertamaku.',
+]);
+
+// ubah
+$post->title = 'Halo Laravel!';
+$post->save();
+// atau sekaligus
+$post->update(['published' => true]);
+
+// hapus
+$post->delete();
+```
+
+<Callout type="important">
+`create` dan `update` hanya mau mengisi kolom yang terdaftar di `$fillable`. Ini melindungi kolom penting seperti `is_admin` dari diisi lewat form yang dimanipulasi.
+</Callout>
+
+## Halaman demi halaman
+
+```php
+// controller
+$posts = Post::latest()->paginate(10);
+```
+
+```blade
+@foreach ($posts as $post)
+  <x-post-card :post="$post" />
+@endforeach
+
+{{ $posts->links() }}
+```
+
+`paginate(10)` mengambil 10 baris saja dan membaca `?page=2` dari URL. `links()` mencetak tombol halaman.
+
+## Ringkasan
+
+<Recap>
+
+- Model `Post` ↔ tabel `posts`; satu baris = satu objek.
+- `all`, `find`, `findOrFail`, `where(...)->get()`, `first`, `count`.
+- `create`, `update`, `save`, `delete` untuk mengubah data.
+- `$fillable` menentukan kolom yang boleh diisi sekaligus; `paginate` membagi halaman.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-eloquent-01" />
+<Exercise id="laravel-eloquent-02" />

@@ -1,0 +1,109 @@
+---
+title: Routing
+description: Map URLs to code with Route::get and Route::post, capture parameters, name routes, and group them.
+track: laravel
+module: Getting Started with Laravel
+order: 2
+duration: 9
+level: menengah
+exercises: [laravel-route-01, laravel-route-02]
+tags: [route, routes/web.php, parameter, named route, http method]
+updatedAt: 2026-12-06
+---
+
+## A URL comes in, code answers
+
+<Scene action="walk" say="Where should this URL go?">
+A route is a signpost. Every URL a user opens is matched against the list in `routes/web.php`, then sent to the code that answers it.
+</Scene>
+
+```php
+// routes/web.php
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/about', function () {
+    return 'A small blog I built myself.';
+});
+```
+
+Opening `/about` in the browser:
+
+<Output>
+A small blog I built myself.
+</Output>
+
+## HTTP methods
+
+<Compare>
+<Side title="Route::get" tone="sky">
+
+For **opening** pages: the post list, a detail page, an empty form.
+
+</Side>
+<Side title="Route::post" tone="coral">
+
+For **sending** data: saving a form, logging in, uploading.
+
+</Side>
+</Compare>
+
+There's also `Route::put`/`patch` for changing data and `Route::delete` for removing it.
+
+## URL parameters
+
+```php
+Route::get('/posts/{id}', function ($id) {
+    return "You opened post number $id";
+});
+
+Route::get('/category/{slug?}', function ($slug = 'all') {
+    return "Category: $slug";
+});
+```
+
+`/posts/12` gives "You opened post number 12". The `?` makes a parameter optional, so `/category` still works with the default value.
+
+## Named routes
+
+```php
+Route::get('/latest-posts', [PostController::class, 'index'])->name('posts.index');
+```
+
+```blade
+<a href="{{ route('posts.index') }}">All posts</a>
+```
+
+<Callout type="tip">
+Always use `route('name')` in links instead of hand-written URLs. If the URL changes one day, every link stays correct.
+</Callout>
+
+## Grouping routes
+
+```php
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/posts', ...)->name('posts');   // URL /admin/posts, name admin.posts
+    Route::get('/users', ...)->name('users');   // URL /admin/users, name admin.users
+});
+```
+
+Run `php artisan route:list` to see every route, its method, and its name in one table.
+
+## Summary
+
+<Recap>
+
+- Routes live in `routes/web.php`: `Route::get(url, action)`.
+- GET opens, POST sends data.
+- `{id}` captures a URL segment; `{id?}` makes it optional.
+- `->name()` + `route('name')` keep links safe from URL changes.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-route-01" />
+<Exercise id="laravel-route-02" />

@@ -1,0 +1,118 @@
+---
+title: Membuat API JSON
+description: Siapkan route API, kembalikan model sebagai JSON, pakai kode status yang tepat, dan bentuk output dengan API Resource.
+track: laravel
+module: Membangun Aplikasi
+order: 3
+duration: 10
+level: menengah
+exercises: [laravel-api-01, laravel-api-02]
+tags: [api, json, routes/api.php, status code, resource, sanctum]
+updatedAt: 2026-12-06
+---
+
+## Data untuk aplikasi lain
+
+<Scene action="carry" say="Kiriman JSON untuk aplikasi mobile!">
+Aplikasi mobile atau frontend React tidak butuh HTML. Mereka butuh data mentah dalam format JSON. Laravel bisa melayani keduanya dari model yang sama.
+</Scene>
+
+```bash
+php artisan install:api
+```
+
+Perintah ini membuat `routes/api.php` dan memasang Sanctum untuk token API. Semua route di file itu otomatis berawalan `/api`.
+
+```php
+// routes/api.php
+use App\Http\Controllers\Api\PostController;
+
+Route::get('/posts', [PostController::class, 'index']);
+Route::get('/posts/{post}', [PostController::class, 'show']);
+Route::post('/posts', [PostController::class, 'store'])->middleware('auth:sanctum');
+```
+
+## Model langsung jadi JSON
+
+```php
+public function index()
+{
+    return Post::latest()->take(2)->get(['id', 'title']);
+}
+```
+
+Membuka `GET /api/posts`:
+
+```json
+[
+  { "id": 7, "title": "Belajar Eloquent" },
+  { "id": 6, "title": "Halo Laravel" }
+]
+```
+
+Model dan koleksi Eloquent otomatis diubah ke JSON saat dikembalikan dari route atau controller.
+
+## Kode status itu penting
+
+```php
+public function store(Request $request)
+{
+    $data = $request->validate(['title' => 'required|max:100', 'body' => 'required']);
+    $post = $request->user()->posts()->create($data);
+
+    return response()->json($post, 201);
+}
+```
+
+<Flow>
+<FlowStep icon="check" title="200 OK">Berhasil membaca</FlowStep>
+<FlowStep icon="idea" title="201 Created">Data baru dibuat</FlowStep>
+<FlowStep icon="bug" title="422">Validasi gagal, berisi daftar error</FlowStep>
+<FlowStep icon="search" title="404">Data tidak ditemukan</FlowStep>
+</Flow>
+
+<Callout type="tip">
+Di route API, validasi yang gagal tidak me-redirect. Laravel langsung membalas JSON berkode 422 berisi pesan error setiap field.
+</Callout>
+
+## Atur bentuk JSON dengan Resource
+
+Mengembalikan model mentah berarti semua kolom ikut terkirim. API Resource memilih dan merapikan field-nya.
+
+```bash
+php artisan make:resource PostResource
+```
+
+```php
+// app/Http/Resources/PostResource.php
+public function toArray(Request $request): array
+{
+    return [
+        'id'        => $this->id,
+        'title'     => $this->title,
+        'excerpt'   => Str::limit($this->body, 80),
+        'author'    => $this->user->name,
+        'published' => $this->created_at->toDateString(),
+    ];
+}
+```
+
+```php
+return PostResource::collection(Post::with('user')->latest()->paginate(10));
+```
+
+## Ringkasan
+
+<Recap>
+
+- `php artisan install:api` menyiapkan `routes/api.php` (berawalan `/api`) dan Sanctum.
+- Mengembalikan model atau koleksi = otomatis JSON.
+- `response()->json($data, 201)` untuk kode status yang tepat; validasi gagal → 422.
+- API Resource memilih field yang dikirim, jadi data rahasia tidak bocor.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-api-01" />
+<Exercise id="laravel-api-02" />

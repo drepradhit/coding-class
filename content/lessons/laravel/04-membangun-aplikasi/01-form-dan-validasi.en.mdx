@@ -1,0 +1,126 @@
+---
+title: Forms and Validation
+description: Submit forms safely with CSRF, validate input, show error messages, and refill old values.
+track: laravel
+module: Building an App
+order: 1
+duration: 11
+level: menengah
+exercises: [laravel-form-01, laravel-form-02, laravel-form-03]
+tags: [form, validation, csrf, old, error, redirect]
+updatedAt: 2026-12-06
+---
+
+## A new-post form
+
+```blade
+{{-- resources/views/posts/create.blade.php --}}
+<x-layout title="Write">
+  <form method="POST" action="{{ route('posts.store') }}">
+    @csrf
+
+    <label for="title">Title</label>
+    <input id="title" name="title" value="{{ old('title') }}">
+    @error('title')
+      <p class="error">{{ $message }}</p>
+    @enderror
+
+    <label for="body">Body</label>
+    <textarea id="body" name="body">{{ old('body') }}</textarea>
+    @error('body')
+      <p class="error">{{ $message }}</p>
+    @enderror
+
+    <button>Publish</button>
+  </form>
+</x-layout>
+```
+
+<Flow>
+<FlowStep icon="check" title="@csrf">A secret token, required on every POST form</FlowStep>
+<FlowStep icon="list" title="old('title')">Refills the field when validation fails</FlowStep>
+<FlowStep icon="bug" title="@error">A message under the wrong input</FlowStep>
+</Flow>
+
+<Callout type="important">
+Without `@csrf`, Laravel rejects the form with a **419 Page Expired** page. The token stops other sites from submitting forms on your users' behalf.
+</Callout>
+
+## Validating in the controller
+
+```php
+public function store(Request $request)
+{
+    $data = $request->validate([
+        'title' => 'required|max:100',
+        'body'  => 'required|min:20',
+        'slug'  => 'required|alpha_dash|unique:posts,slug',
+    ]);
+
+    $post = Post::create($data);
+
+    return redirect()
+        ->route('posts.show', $post)
+        ->with('status', 'Post published!');
+}
+```
+
+<Compare>
+<Side title="Validation passes" tone="teal" good>
+
+`$data` holds only the validated fields. The code moves on to `create` and `redirect`.
+
+</Side>
+<Side title="Validation fails" tone="coral">
+
+Laravel stops at the `validate` line, returns to the form, and brings the error messages and old input along.
+
+</Side>
+</Compare>
+
+Common rules: `required`, `max:100`, `min:8`, `email`, `numeric`, `confirmed`, `unique:table,column`, `exists:table,column`, `image`, `nullable`.
+
+## One-time messages
+
+```blade
+@if (session('status'))
+  <div class="alert">{{ session('status') }}</div>
+@endif
+```
+
+`->with('status', ...)` keeps the message for just the **next** request, perfect for "saved successfully" notices.
+
+## Updating and deleting
+
+Browsers only know GET and POST. For PUT and DELETE, Blade adds a hidden field:
+
+```blade
+<form method="POST" action="{{ route('posts.update', $post) }}">
+  @csrf
+  @method('PUT')
+  ...
+</form>
+
+<form method="POST" action="{{ route('posts.destroy', $post) }}">
+  @csrf
+  @method('DELETE')
+  <button>Delete</button>
+</form>
+```
+
+## Summary
+
+<Recap>
+
+- Every POST form needs `@csrf`; PUT/DELETE also need `@method`.
+- `$request->validate([...])` checks input and returns to the form when it fails.
+- `@error('field')` + `$message` show the message; `old('field')` refills it.
+- `redirect()->route(...)->with(...)` redirects and carries a one-time message.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-form-01" />
+<Exercise id="laravel-form-02" />
+<Exercise id="laravel-form-03" />

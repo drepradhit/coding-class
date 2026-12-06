@@ -1,0 +1,114 @@
+---
+title: Relasi Antar Tabel
+description: Hubungkan user dan tulisan dengan hasMany dan belongsTo, pakai foreign key, dan hindari masalah query N+1.
+track: laravel
+module: Database dan Eloquent
+order: 3
+duration: 10
+level: menengah
+exercises: [laravel-relasi-01, laravel-relasi-02]
+tags: [relasi, hasMany, belongsTo, foreign key, eager loading, n+1]
+updatedAt: 2026-12-06
+---
+
+## Siapa menulis apa?
+
+<Chat>
+<Say who="kamu">Bagaimana caranya tahu tulisan ini milik siapa?</Say>
+<Say who="bit">Tabel `posts` menyimpan kolom `user_id`. Lalu kita beri tahu Eloquent hubungannya, dan dia yang mengurus query-nya.</Say>
+</Chat>
+
+```php
+// migration: tambahkan pemilik ke posts
+$table->foreignId('user_id')->constrained()->cascadeOnDelete();
+```
+
+`constrained()` menunjuk ke tabel `users`, dan `cascadeOnDelete()` ikut menghapus tulisan kalau user-nya dihapus.
+
+## Dua sisi hubungan
+
+<Compare>
+<Side title="User: hasMany" tone="sky">
+
+```php
+public function posts()
+{
+    return $this->hasMany(Post::class);
+}
+```
+
+Satu user punya banyak tulisan.
+
+</Side>
+<Side title="Post: belongsTo" tone="teal">
+
+```php
+public function user()
+{
+    return $this->belongsTo(User::class);
+}
+```
+
+Setiap tulisan milik satu user.
+
+</Side>
+</Compare>
+
+Aturan mudahnya: model yang **menyimpan** foreign key (`user_id`) memakai `belongsTo`.
+
+## Memakai relasi
+
+```php
+$user = User::find(1);
+
+$user->posts;                      // koleksi semua tulisan user 1
+$user->posts()->where('published', true)->count();
+
+$post = Post::find(10);
+echo $post->user->name;            // nama penulis
+
+$user->posts()->create([           // user_id terisi otomatis
+    'title' => 'Catatan baru',
+    'slug'  => 'catatan-baru',
+    'body'  => '...',
+]);
+```
+
+<Callout type="info">
+`$user->posts` (tanpa kurung) langsung mengambil datanya. `$user->posts()` (pakai kurung) memberi query builder, jadi kamu bisa menambah `where` sebelum `get` atau `count`.
+</Callout>
+
+## Jebakan N+1
+
+```blade
+@foreach ($posts as $post)
+  <p>{{ $post->title }} oleh {{ $post->user->name }}</p>
+@endforeach
+```
+
+Kalau ada 50 tulisan, kode ini menjalankan 1 query untuk tulisan + 50 query untuk penulis. Solusinya **eager loading**:
+
+```php
+$posts = Post::with('user')->latest()->get();   // cukup 2 query
+```
+
+<Flow>
+<FlowStep icon="bug" title="Tanpa with">1 + N query, makin lambat</FlowStep>
+<FlowStep icon="check" title="with('user')">Selalu 2 query</FlowStep>
+</Flow>
+
+## Ringkasan
+
+<Recap>
+
+- Foreign key: `$table->foreignId('user_id')->constrained()`.
+- `hasMany` di sisi "punya banyak", `belongsTo` di sisi yang menyimpan foreign key.
+- `$model->relasi` mengambil data; `$model->relasi()` memberi query builder.
+- `with('relasi')` mencegah masalah N+1.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-relasi-01" />
+<Exercise id="laravel-relasi-02" />

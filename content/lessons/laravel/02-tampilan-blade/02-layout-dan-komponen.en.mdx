@@ -1,0 +1,97 @@
+---
+title: Layouts and Components
+description: Make one layout for every page, split views into Blade components, and pass data through props and slots.
+track: laravel
+module: Views with Blade
+order: 2
+duration: 10
+level: menengah
+exercises: [laravel-layout-01, laravel-layout-02]
+tags: [blade, layout, component, slot, props, vite]
+updatedAt: 2026-12-06
+---
+
+## Don't repeat the header on every page
+
+<Scene action="carry" say="One frame, many pictures.">
+Every blog page shares the same `<head>`, navbar, and footer. Write them once as a **layout**, and each page only fills the middle.
+</Scene>
+
+```blade
+{{-- resources/views/components/layout.blade.php --}}
+@props(['title' => 'Small Blog'])
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ $title }}</title>
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body>
+  <nav><a href="{{ route('posts.index') }}">Home</a></nav>
+  <main>
+    {{ $slot }}
+  </main>
+  <footer>Made with Laravel</footer>
+</body>
+</html>
+```
+
+```blade
+{{-- resources/views/posts/index.blade.php --}}
+<x-layout title="All Posts">
+  <h1>All Posts</h1>
+  @foreach ($posts as $post)
+    <p>{{ $post->title }}</p>
+  @endforeach
+</x-layout>
+```
+
+<Flow>
+<FlowStep icon="code" title="components/layout.blade.php">Used as `<x-layout>`</FlowStep>
+<FlowStep icon="list" title="title=...">Lands in `$title` through `@props`</FlowStep>
+<FlowStep icon="puzzle" title="Content between tags">Lands in `$slot`</FlowStep>
+</Flow>
+
+## Small components
+
+Files in `resources/views/components` automatically become `x-` tags. A component doesn't have to be a whole page; buttons and cards work too.
+
+```blade
+{{-- components/post-card.blade.php --}}
+@props(['post'])
+<article {{ $attributes->merge(['class' => 'card']) }}>
+  <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
+  <p>{{ Str::limit($post->body, 120) }}</p>
+</article>
+```
+
+```blade
+@foreach ($posts as $post)
+  <x-post-card :post="$post" class="mb-4" />
+@endforeach
+```
+
+<Callout type="info">
+The colon in `:post="$post"` means the value is a PHP expression. Without it, `post="$post"` is sent as plain text. Other attributes like `class` are collected in `$attributes`.
+</Callout>
+
+## The older style: @extends
+
+In older projects you'll see `@extends('layouts.app')`, `@section('content')`, and `@yield('content')`. It works similarly, but components are preferred because their props are explicit and they can be reused anywhere.
+
+## Summary
+
+<Recap>
+
+- A layout is a component that wraps the page; page content lands in `$slot`.
+- The file `components/name.blade.php` is used as `<x-name>`.
+- `@props` declares attributes; `:attr="$x"` passes a PHP value.
+- `@vite` includes the built CSS and JS.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-layout-01" />
+<Exercise id="laravel-layout-02" />

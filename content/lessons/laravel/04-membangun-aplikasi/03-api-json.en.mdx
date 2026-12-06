@@ -1,0 +1,118 @@
+---
+title: Building a JSON API
+description: Set up API routes, return models as JSON, use the right status codes, and shape output with API Resources.
+track: laravel
+module: Building an App
+order: 3
+duration: 10
+level: menengah
+exercises: [laravel-api-01, laravel-api-02]
+tags: [api, json, routes/api.php, status code, resource, sanctum]
+updatedAt: 2026-12-06
+---
+
+## Data for other apps
+
+<Scene action="carry" say="A JSON delivery for the mobile app!">
+A mobile app or a React frontend doesn't need HTML. It needs raw data as JSON. Laravel can serve both from the same models.
+</Scene>
+
+```bash
+php artisan install:api
+```
+
+This creates `routes/api.php` and installs Sanctum for API tokens. Every route in that file automatically starts with `/api`.
+
+```php
+// routes/api.php
+use App\Http\Controllers\Api\PostController;
+
+Route::get('/posts', [PostController::class, 'index']);
+Route::get('/posts/{post}', [PostController::class, 'show']);
+Route::post('/posts', [PostController::class, 'store'])->middleware('auth:sanctum');
+```
+
+## Models become JSON on their own
+
+```php
+public function index()
+{
+    return Post::latest()->take(2)->get(['id', 'title']);
+}
+```
+
+Opening `GET /api/posts`:
+
+```json
+[
+  { "id": 7, "title": "Learning Eloquent" },
+  { "id": 6, "title": "Hello Laravel" }
+]
+```
+
+Eloquent models and collections turn into JSON automatically when returned from a route or controller.
+
+## Status codes matter
+
+```php
+public function store(Request $request)
+{
+    $data = $request->validate(['title' => 'required|max:100', 'body' => 'required']);
+    $post = $request->user()->posts()->create($data);
+
+    return response()->json($post, 201);
+}
+```
+
+<Flow>
+<FlowStep icon="check" title="200 OK">Read succeeded</FlowStep>
+<FlowStep icon="idea" title="201 Created">A new record was made</FlowStep>
+<FlowStep icon="bug" title="422">Validation failed, with a list of errors</FlowStep>
+<FlowStep icon="search" title="404">Record not found</FlowStep>
+</Flow>
+
+<Callout type="tip">
+On API routes, failed validation doesn't redirect. Laravel replies with JSON and status 422, listing the errors for each field.
+</Callout>
+
+## Shape the JSON with a Resource
+
+Returning a raw model sends every column. An API Resource picks and tidies the fields.
+
+```bash
+php artisan make:resource PostResource
+```
+
+```php
+// app/Http/Resources/PostResource.php
+public function toArray(Request $request): array
+{
+    return [
+        'id'        => $this->id,
+        'title'     => $this->title,
+        'excerpt'   => Str::limit($this->body, 80),
+        'author'    => $this->user->name,
+        'published' => $this->created_at->toDateString(),
+    ];
+}
+```
+
+```php
+return PostResource::collection(Post::with('user')->latest()->paginate(10));
+```
+
+## Summary
+
+<Recap>
+
+- `php artisan install:api` sets up `routes/api.php` (prefixed `/api`) and Sanctum.
+- Returning a model or collection = automatic JSON.
+- `response()->json($data, 201)` for the right status code; failed validation → 422.
+- API Resources choose which fields go out, so secrets don't leak.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-api-01" />
+<Exercise id="laravel-api-02" />

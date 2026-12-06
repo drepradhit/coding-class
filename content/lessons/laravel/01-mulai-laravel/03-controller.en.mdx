@@ -1,0 +1,112 @@
+---
+title: Controllers
+description: Move logic from routes into controllers, pass data to views, and use resource controllers and route model binding.
+track: laravel
+module: Getting Started with Laravel
+order: 3
+duration: 10
+level: menengah
+exercises: [laravel-controller-01, laravel-controller-02]
+tags: [controller, resource, route model binding, view]
+updatedAt: 2026-12-06
+---
+
+## Keep routes slim
+
+<Chat>
+<Say who="kamu">If I put all my code inside route functions, won't that file get huge?</Say>
+<Say who="bit">Exactly. That's why controllers exist: a class that gathers every action for one thing, like everything about posts.</Say>
+</Chat>
+
+```bash
+php artisan make:controller PostController
+```
+
+```php
+// app/Http/Controllers/PostController.php
+namespace App\Http\Controllers;
+
+use App\Models\Post;
+
+class PostController extends Controller
+{
+    public function index()
+    {
+        $posts = Post::latest()->get();
+        return view('posts.index', ['posts' => $posts]);
+    }
+
+    public function show(Post $post)
+    {
+        return view('posts.show', compact('post'));
+    }
+}
+```
+
+```php
+// routes/web.php
+use App\Http\Controllers\PostController;
+
+Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
+Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
+```
+
+## Route model binding
+
+<Flow>
+<FlowStep icon="globe" title="/posts/5">Parameter `{post}` = 5</FlowStep>
+<FlowStep icon="search" title="Laravel looks up">The `Post` with id 5</FlowStep>
+<FlowStep icon="check" title="show(Post $post)">The model is ready</FlowStep>
+</Flow>
+
+Because the parameter `{post}` matches the variable `Post $post`, Laravel fetches the record for you. If the id doesn't exist, the visitor gets a 404 page automatically.
+
+## Passing data to a view
+
+```php
+return view('posts.index', ['posts' => $posts]);
+return view('posts.show', compact('post'));   // same as ['post' => $post]
+```
+
+The dot in `posts.index` means a folder: the file is `resources/views/posts/index.blade.php`.
+
+## Resource controllers: full CRUD
+
+```bash
+php artisan make:controller PostController --resource --model=Post
+```
+
+```php
+Route::resource('posts', PostController::class);
+```
+
+```text
+Method     URL                 Action   Route name
+GET        /posts              index    posts.index
+GET        /posts/create       create   posts.create
+POST       /posts              store    posts.store
+GET        /posts/{post}       show     posts.show
+GET        /posts/{post}/edit  edit     posts.edit
+PUT/PATCH  /posts/{post}       update   posts.update
+DELETE     /posts/{post}       destroy  posts.destroy
+```
+
+<Callout type="tip">
+One `Route::resource` line creates all seven routes above. If you need only some, add `->only(['index', 'show'])`.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Controllers group actions; create one with `php artisan make:controller`.
+- Routes call them with `[PostController::class, 'index']`.
+- Route model binding: `{post}` + `Post $post` fetches the record or returns 404.
+- `Route::resource` creates the 7 CRUD routes.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-controller-01" />
+<Exercise id="laravel-controller-02" />

@@ -1,0 +1,105 @@
+---
+title: Blade Basics
+description: Print data with double curly braces, use if, foreach, and forelse, and see why Blade is safe from XSS.
+track: laravel
+module: Views with Blade
+order: 1
+duration: 9
+level: menengah
+exercises: [laravel-blade-01, laravel-blade-02, laravel-blade-03]
+tags: [blade, view, foreach, if, escape, xss]
+updatedAt: 2026-12-06
+---
+
+## HTML that can think
+
+Blade is Laravel's template language. Its files end in `.blade.php` and live in `resources/views`. They're plain HTML plus a little syntax for data and logic.
+
+```php
+// controller
+return view('posts.show', ['post' => $post, 'views' => 1204]);
+```
+
+```blade
+{{-- resources/views/posts/show.blade.php --}}
+<article>
+  <h1>{{ $post->title }}</h1>
+  <p>Read {{ number_format($views) }} times</p>
+  <p>{{ $post->created_at->diffForHumans() }}</p>
+</article>
+```
+
+<Output>
+Learning Laravel, Day One
+Read 1,204 times
+2 hours ago
+</Output>
+
+`{{ ... }}` prints the result of a PHP expression. Blade comments are written `{{-- ... --}}` and never reach the browser.
+
+## Safe from bad scripts
+
+<Compare>
+<Side title="{{ $text }}" tone="teal" good>
+
+Escapes HTML. `<` and `>` become plain text, so scripts sent by users can't run.
+
+</Side>
+<Side title="{!! $text !!}" tone="coral" good={false}>
+
+Prints raw HTML. Only for HTML you wrote yourself, never user input.
+
+</Side>
+</Compare>
+
+## Conditions
+
+```blade
+@if ($post->published)
+  <span class="badge">Published</span>
+@elseif ($post->scheduled_at)
+  <span class="badge">Scheduled</span>
+@else
+  <span class="badge">Draft</span>
+@endif
+
+@unless ($user->verified)
+  <p>Check your email to verify your account.</p>
+@endunless
+```
+
+## Loops
+
+```blade
+<ul>
+  @foreach ($posts as $post)
+    <li>
+      {{ $loop->iteration }}. {{ $post->title }}
+      @if ($loop->last) (newest) @endif
+    </li>
+  @endforeach
+</ul>
+```
+
+Inside `@foreach` you get a free `$loop` variable: `iteration` (starts at 1), `first`, `last`, `count`.
+
+<Callout type="tip">
+If the list can be empty, use `@forelse ... @empty ... @endforelse`. You get a spot for the "nothing yet" message without an extra `@if`.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `{{ $x }}` prints data and escapes HTML; `{!! $x !!}` doesn't.
+- `@if / @elseif / @else / @endif` and `@unless` for conditions.
+- `@foreach` + `$loop`, or `@forelse` with `@empty` for lists that can be empty.
+- Blade comments: `{{-- ... --}}`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-blade-01" />
+<Exercise id="laravel-blade-02" />
+<Exercise id="laravel-blade-03" />

@@ -1,0 +1,122 @@
+---
+title: Migrations
+description: Design tables in code, run and roll back migrations, and change table structure without losing data.
+track: laravel
+module: Database and Eloquent
+order: 1
+duration: 9
+level: menengah
+exercises: [laravel-migration-01, laravel-migration-02]
+tags: [migration, schema, blueprint, database, artisan migrate]
+updatedAt: 2026-12-06
+---
+
+## Tables written as code
+
+<Chat>
+<Say who="kamu">Why not just create the table in phpMyAdmin?</Say>
+<Say who="bit">Because your team and your server need the same table. A migration is a table recipe saved in code, so anyone can build it with one command.</Say>
+</Chat>
+
+```bash
+php artisan make:model Post -m
+```
+
+That creates the model `app/Models/Post.php` and a migration file in `database/migrations`.
+
+```php
+// database/migrations/2026_12_06_000000_create_posts_table.php
+public function up(): void
+{
+    Schema::create('posts', function (Blueprint $table) {
+        $table->id();
+        $table->string('title');
+        $table->string('slug')->unique();
+        $table->text('body');
+        $table->boolean('published')->default(false);
+        $table->timestamps();
+    });
+}
+
+public function down(): void
+{
+    Schema::dropIfExists('posts');
+}
+```
+
+<Compare>
+<Side title="up()" tone="teal">
+
+What happens when the migration runs: create or change a table.
+
+</Side>
+<Side title="down()" tone="sky">
+
+How to undo it: the exact opposite of `up()`.
+
+</Side>
+</Compare>
+
+## Common column types
+
+- `id()`: an auto-incrementing number primary key
+- `string('name')`: short text, up to 255 characters
+- `text('name')`: long text like an article body
+- `integer`, `decimal('price', 10, 2)`, `boolean`, `date`, `timestamp`
+- `foreignId('user_id')->constrained()`: a link to another table
+- `timestamps()`: `created_at` and `updated_at`
+- Modifiers: `->nullable()`, `->default(...)`, `->unique()`
+
+## Running and rolling back
+
+```bash
+php artisan migrate            # run migrations that haven't run yet
+php artisan migrate:rollback   # undo the last batch (calls down)
+php artisan migrate:fresh      # drop ALL tables, then run everything again
+```
+
+<Callout type="warning">
+`migrate:fresh` wipes all data. Fine on your own computer, dangerous on a real server.
+</Callout>
+
+## Changing an existing table
+
+Laravel records which migrations already ran in the `migrations` table. Editing an old file does nothing, so make a new migration:
+
+```bash
+php artisan make:migration add_cover_to_posts_table
+```
+
+```php
+public function up(): void
+{
+    Schema::table('posts', function (Blueprint $table) {
+        $table->string('cover')->nullable()->after('title');
+    });
+}
+
+public function down(): void
+{
+    Schema::table('posts', function (Blueprint $table) {
+        $table->dropColumn('cover');
+    });
+}
+```
+
+`Schema::create` makes a new table; `Schema::table` changes an existing one. New columns on a table that already has data should be `nullable()` or have a `default`.
+
+## Summary
+
+<Recap>
+
+- A migration is a table design in PHP code, with `up()` and `down()`.
+- `php artisan make:model Post -m` creates the model and its migration.
+- `migrate` runs them; `migrate:rollback` undoes them.
+- Structure changes always go in a new migration, never by editing an old one.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-migration-01" />
+<Exercise id="laravel-migration-02" />
