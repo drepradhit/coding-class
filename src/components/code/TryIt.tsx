@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
-import type { Files } from "@/lib/runners/types";
+import type { Files, RunnerId } from "@/lib/runners/types";
 import { findPres } from "./CodeBlock";
 import { TryItClient } from "./TryItClient";
 
-type TryItProps = { children?: ReactNode; files?: Record<string, string>; runner?: "html" | "js" };
+type TryItProps = { children?: ReactNode; files?: Record<string, string>; runner?: RunnerId };
 
 const FILE_KIND: Record<string, keyof Files> = { "index.html": "html", "style.css": "css", "script.js": "js" };
+const KIND: Record<string, keyof Files> = { css: "css", js: "js", javascript: "js", py: "py", python: "py", sql: "sql" };
 
 /**
  * MDX: wraps one fenced block (```html / ```css / ```js) or takes `files`.
@@ -25,9 +26,9 @@ export function TryIt({ children, files, runner }: TryItProps) {
   const pre = findPres(children)[0] ?? null;
   const code = pre?.props["data-code"] ?? "";
   const lang = pre?.props["data-lang"] ?? "html";
-  const kind: keyof Files = lang === "css" ? "css" : lang === "js" || lang === "javascript" ? "js" : "html";
-  const resolved = runner ?? (kind === "js" ? "js" : "html");
-  const initial: Files = resolved === "js" ? { js: code } : { html: kind === "html" ? code : "", [kind]: code };
+  const kind: keyof Files = KIND[lang] ?? "html";
+  const resolved: RunnerId = runner ?? (kind === "js" ? "js" : kind === "py" ? "python" : kind === "sql" ? "sql" : "html");
+  const initial: Files = resolved === "html" ? { html: kind === "html" ? code : "", [kind]: code } : { [kind]: code };
   return (
     <TryItClient initial={initial} lang={lang} runner={resolved} preview={code}>
       {pre?.props.children}

@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useProgress } from "@/lib/progress/store";
 import { trackMeta } from "@/lib/tracks";
 import { confetti, SHAKE } from "./feedback";
+import { Rich } from "./Rich";
 
 /** Records the attempt and plays the feedback: confetti + XP toast, or a shake. */
 export function useExerciseFeedback(id: string, xp: number) {
@@ -115,7 +116,7 @@ export function ExerciseShell({
             title
           )}
         </Heading>
-        <p className="text-body">{prompt}</p>
+        <p className="text-body"><Rich text={prompt} /></p>
       </div>
       {children}
       {showHint && (
@@ -132,7 +133,7 @@ export function ExerciseShell({
           />
           <span>
             <strong>{m.exercise.hint}</strong>
-            {hint}
+            <Rich text={hint} />
           </span>
         </p>
       )}

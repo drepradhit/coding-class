@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { buttonClasses } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { SITE_URL } from "@/lib/site";
-import { allTracks, getTrack, lessonId, lessonUrl, trackLessons, trackModules } from "@/lib/content";
+import { getTrack, lessonId, lessonUrl, trackLessons, trackModules } from "@/lib/content";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { TRACKS, trackMeta } from "@/lib/tracks";
 
@@ -21,7 +21,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/belajar/[track]">): Promise<Metadata> {
   const { track } = await params;
   const t = getTrack(track, await getLocale());
-  return { title: (await getMessages()).course.metaTitle(t?.title ?? trackMeta(track).title), description: t?.description };
+  return { title: (await getMessages()).course.metaTitle(t?.title ?? trackMeta(track, await getLocale()).title), description: t?.description };
 }
 
 export default async function TrackPage({ params }: PageProps<"/belajar/[track]">) {
@@ -30,12 +30,12 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
   const locale = await getLocale();
   const m = await getMessages();
   const t = getTrack(track, locale);
-  const meta = trackMeta(track);
+  const meta = trackMeta(track, locale);
   const modules = trackModules(track, locale);
   if (!t || modules.length === 0) return <ComingSoon title={meta.title} description={m.course.soon(meta.title)} />;
   const lessons = trackLessons(track, locale);
   const first = lessons[0]!;
-  const world = allTracks(locale).findIndex((x) => x.slug === track) + 1;
+  const world = Object.keys(TRACKS).indexOf(track) + 1;
 
   return (
     <div className="flex flex-col gap-8">

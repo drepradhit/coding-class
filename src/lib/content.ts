@@ -1,6 +1,7 @@
 import { lessons, tracks, type Lesson, type Track } from "#site/content";
 import type { Locale } from "./i18n/locale";
 import { groupModules, neighbors, sortLessons } from "./content-utils";
+import { TRACKS } from "./tracks";
 
 export type { Lesson, Track };
 
@@ -16,7 +17,12 @@ function localLesson(l: Lesson, locale: Locale) {
   return locale === "id" ? l : (lessons.find((x) => x.locale === locale && x.trackSlug === l.trackSlug && x.slug === l.slug) ?? l);
 }
 
-export const allTracks = (locale: Locale = "id") => source(tracks).sort((a, b) => a.order - b.order).map((t) => localTrack(t, locale));
+const ORDER = Object.keys(TRACKS);
+export const allTracks = (locale: Locale = "id") =>
+  source(tracks)
+    .filter((t) => ORDER.includes(t.slug))
+    .sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug))
+    .map((t) => localTrack(t, locale));
 export const getTrack = (slug: string, locale: Locale = "id") => allTracks(locale).find((t) => t.slug === slug);
 export const trackLessons = (slug: string, locale: Locale = "id") =>
   sortLessons(source(lessons).filter((l) => l.trackSlug === slug)).map((l) => localLesson(l, locale));

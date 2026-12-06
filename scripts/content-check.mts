@@ -18,9 +18,11 @@ const dir = new URL("../content/exercises/", import.meta.url);
 const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
   .filter((f) => f.endsWith(".ts") && f !== "index.ts")
   .map((f) => basename(f, ".ts"));
-for (const f of files) if (!ids.includes(f)) errors.push(`content/exercises: ${f}.ts belum didaftarkan di index.ts`);
+// A course pack (`<track>.ts`) holds many exercises of one course; any other file holds exactly one.
+const packs = files.filter((f) => f in TRACKS);
+for (const f of files) if (!packs.includes(f) && !ids.includes(f)) errors.push(`content/exercises: ${f}.ts belum didaftarkan di index.ts`);
 for (const e of exercises) {
-  if (!files.includes(e.id)) errors.push(`latihan ${e.id}: nama file harus ${e.id}.ts`);
+  if (!files.includes(e.id) && !packs.includes(e.track)) errors.push(`latihan ${e.id}: nama file harus ${e.id}.ts atau masuk pack ${e.track}.ts`);
   if (!(e.track in TRACKS)) errors.push(`latihan ${e.id}: track "${e.track}" tidak dikenal`);
 }
 const dup = ids.filter((id, i) => ids.indexOf(id) !== i);

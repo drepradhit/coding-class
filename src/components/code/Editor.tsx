@@ -3,6 +3,8 @@
 import { css } from "@codemirror/lang-css";
 import { html } from "@codemirror/lang-html";
 import { javascript } from "@codemirror/lang-javascript";
+import { python } from "@codemirror/lang-python";
+import { sql } from "@codemirror/lang-sql";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
@@ -11,7 +13,7 @@ import CodeMirror from "@uiw/react-codemirror";
 import { useMemo } from "react";
 import type { FileKind } from "@/lib/runners/types";
 
-const LANGS = { html: () => html(), css: () => css(), js: () => javascript() };
+const LANGS = { html: () => html(), css: () => css(), js: () => javascript(), py: () => python(), sql: () => sql() };
 
 // Same palette as the Shiki theme in src/lib/shiki-theme.ts.
 const highlight = HighlightStyle.define([

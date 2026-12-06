@@ -18,7 +18,7 @@ export function SettingsPanel() {
   const { show } = useToast();
   const t = useMessages().settings;
   const locale = useLocale();
-  const badge = (b: string) => t.badge[b] ?? (b.startsWith("lulus-") ? t.courseBadge(trackMeta(b.slice(6)).title) : b);
+  const badge = (b: string) => t.badge[b] ?? (b.startsWith("lulus-") ? t.courseBadge(trackMeta(b.slice(6), locale).title) : b);
   const stats = [
     { label: t.totalXp, value: s.xp.toLocaleString(locale === "en" ? "en-US" : "id-ID"), Icon: Trophy },
     { label: t.level, value: levelFromXp(s.xp), Icon: Medal },

@@ -3,7 +3,7 @@
 import { CheckCircle } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
-import { useMessages } from "@/components/i18n/I18nProvider";
+import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -67,6 +67,7 @@ const noop = () => () => {};
 
 export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
   const m = useMessages();
+  const locale = useLocale();
   const t = m.exercise;
   // Query string read without useSearchParams, so the list stays in the static HTML (no Suspense bailout).
   const search = useSyncExternalStore(noop, () => location.search, () => "");
@@ -99,7 +100,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
         <Chips
           all={t.all}
           label={t.track}
-          options={tracks.map((t) => [t, trackMeta(t).title])}
+          options={tracks.map((t) => [t, trackMeta(t, locale).title])}
           value={track}
           onChange={setTrack}
         />
@@ -129,7 +130,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
           {shown.map((e) => {
-            const meta = trackMeta(e.track);
+            const meta = trackMeta(e.track, locale);
             const passed = results[e.id]?.status === "passed";
             return (
               <li key={e.id} className="grid">
@@ -166,7 +167,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
                     </Link>
                   </h2>
                   <p className="line-clamp-2 text-small text-secondary">
-                    {e.prompt}
+                    {e.prompt.replaceAll("`", "")}
                   </p>
                   <p className="mt-auto flex items-center gap-1.5 font-pixel text-body-lg">
                     <PixelIcon name="coin" size={16} />

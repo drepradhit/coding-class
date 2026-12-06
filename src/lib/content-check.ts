@@ -1,6 +1,6 @@
 // Pure validation shared by scripts/content-check.ts and its unit test.
 type TrackLike = { slug: string };
-type LessonLike = { track: string; trackSlug: string; slug: string; path: string; exercises: string[]; body: string };
+type LessonLike = { track: string; trackSlug: string; slug: string; path: string; exercises: string[]; body: string; locale?: string };
 
 const STATIC_ROUTES = ["/", "/dashboard", "/belajar", "/latihan", "/playground", "/referensi", "/sertifikat", "/pengaturan"];
 
@@ -30,9 +30,13 @@ export function checkContent({
     const where = `${l.path}.mdx`;
     if (!trackSlugs.has(l.trackSlug)) errors.push(`${where}: folder track "${l.trackSlug}" tidak punya file di content/tracks`);
     if (l.track !== l.trackSlug) errors.push(`${where}: track "${l.track}" tidak cocok dengan folder "${l.trackSlug}"`);
+    // Translations share their Indonesian file's slug, so uniqueness is per language.
     const key = `${l.trackSlug}/${l.slug}`;
-    if (seen.has(key)) errors.push(`${where}: slug duplikat "${key}"`);
-    seen.add(key);
+    const keyIn = `${l.locale ?? "id"}:${key}`;
+    if (seen.has(keyIn)) errors.push(`${where}: slug duplikat "${key}"`);
+    seen.add(keyIn);
+    if ((l.locale ?? "id") !== "id" && !lessons.some((x) => (x.locale ?? "id") === "id" && x.trackSlug === l.trackSlug && x.slug === l.slug))
+      errors.push(`${where}: terjemahan tanpa file bahasa Indonesia`);
     for (const id of l.exercises) if (!exerciseIds.has(id)) errors.push(`${where}: latihan "${id}" tidak ditemukan`);
     for (const [, href] of l.body.matchAll(/href:"(\/[^"#?]*)/g)) {
       const path = href!.replace(/\/$/, "") || "/";

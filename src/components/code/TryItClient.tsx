@@ -5,12 +5,12 @@ import { Dialog } from "radix-ui";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
-import type { Files } from "@/lib/runners/types";
+import type { Files, RunnerId } from "@/lib/runners/types";
 import { CodeBlock } from "./CodeBlock";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Workspace } from "./Workspace";
 
-type TryItClientProps = { initial: Files; lang: string; runner: "html" | "js"; preview: string; children?: ReactNode };
+type TryItClientProps = { initial: Files; lang: string; runner: RunnerId; preview: string; children?: ReactNode };
 
 export function TryItClient({ initial, lang, runner, preview, children }: TryItClientProps) {
   const m = useMessages();

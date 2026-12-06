@@ -1,0 +1,100 @@
+---
+title: Handling Errors and Files
+description: Catch errors with try and except, then read and write text files.
+track: python
+module: Functions and Modules
+order: 3
+duration: 8
+level: pemula
+exercises: [python-error-01, python-error-02]
+tags: [try, except, errors, files, open]
+updatedAt: 2026-12-06
+---
+
+## An error doesn't have to kill the program
+
+<Chat>
+<Say who="komputer">`ZeroDivisionError: division by zero`</Say>
+<Say who="kamu">My program just stopped...</Say>
+<Say who="bit">Wrap the risky part in `try`. If it fails, `except` deals with it.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="code" title="try">Try to run it</FlowStep>
+<FlowStep icon="bug" title="except">On error, handle it here</FlowStep>
+<FlowStep icon="check" title="finally">Always runs at the end</FlowStep>
+</Flow>
+
+<TryIt>
+```python
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        print("Can't divide by zero")
+        return None
+    finally:
+        print("Division attempted")
+
+print(safe_divide(10, 2))
+print(safe_divide(10, 0))
+```
+</TryIt>
+
+<TryIt>
+```python
+for text in ["12", "twelve"]:
+    try:
+        print(int(text) * 2)
+    except ValueError as err:
+        print("Not a number:", err)
+```
+</TryIt>
+
+Catch specific error types (`ValueError`, `KeyError`, ...). A bare `except:` swallows every error, including bugs you should see.
+
+## Writing and reading files
+
+<Compare>
+<Side title='"w" write' tone="coral" good>
+
+Creates a new file or **overwrites** it.
+
+</Side>
+<Side title='"a" append' tone="teal" good>
+
+Adds to the end; old content stays.
+
+</Side>
+</Compare>
+
+<TryIt>
+```python
+with open("notes.txt", "w") as f:
+    f.write("Day 1: learn Python\n")
+
+with open("notes.txt", "a") as f:
+    f.write("Day 2: learn files\n")
+
+with open("notes.txt") as f:   # "r" (read) is the default
+    for line in f:
+        print(line.strip())
+```
+</TryIt>
+
+`with` closes the file automatically when the block ends, even if an error happens inside.
+
+## Summary
+
+<Recap>
+
+- `try` / `except ErrorType` / `finally` handle errors without crashing.
+- `open(name, mode)` with `"r"` read, `"w"` overwrite, `"a"` append.
+- Use `with open(...) as f:` so the file closes itself.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="python-error-01" />
+<Exercise id="python-error-02" />
