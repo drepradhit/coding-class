@@ -257,6 +257,160 @@ const pack = [
       ["Guess from its color", "Colors come from CSS and don't reveal the element."],
     ],
   }),
+  // 02 Teks dan Format
+  quiz("html-heading-01", 1, {
+    title: "Berapa banyak h1?",
+    prompt: "Kamu membuat halaman artikel resep. Berapa `<h1>` yang sebaiknya ada di halaman itu?",
+    hint: "Ingat daftar isi buku: judul bukunya ada berapa?",
+    options: [
+      ["Sebanyak mungkin, supaya tulisannya besar", "Ukuran diatur CSS. Banyak `<h1>` membuat kerangka halaman membingungkan."],
+      ["Satu, untuk judul utama halaman", "Betul. Bagian-bagian di bawahnya memakai `<h2>`, `<h3>`, dan seterusnya."],
+      ["Tidak ada, mulai dari `<h2>` saja", "Halaman tetap butuh judul utama, dan itu tugas `<h1>`."],
+      ["Satu untuk setiap paragraf", "Paragraf memakai `<p>`, bukan heading."],
+    ],
+  }, {
+    title: "How many h1s?",
+    prompt: "You're building a recipe article page. How many `<h1>` elements should it have?",
+    hint: "Think of a book's table of contents: how many book titles are there?",
+    options: [
+      ["As many as possible, so the text is big", "Size comes from CSS. Many `<h1>`s make the page outline confusing."],
+      ["One, for the page's main title", "Right. Sections below it use `<h2>`, `<h3>` and so on."],
+      ["None, start from `<h2>`", "The page still needs a main title, and that's the job of `<h1>`."],
+      ["One for every paragraph", "Paragraphs use `<p>`, not headings."],
+    ],
+  }),
+  blank("html-heading-02", "<h1>Resep Nasi Goreng</h1>\n<[[0]]>Bahan</[[1]]>\n<h3>Bumbu halus</h3>\n<p>Jl. Kenanga 7[[2]]Yogyakarta</p>", [["h2"], ["h2"], ["<br>", "<br/>", "<br />"]], {
+    title: "Tingkat heading dan baris baru",
+    prompt: "Isi heading yang tepat untuk bab \"Bahan\" (di antara `h1` dan `h3`), lalu pindahkan \"Yogyakarta\" ke baris baru tanpa membuat paragraf baru.",
+    hint: "Turun satu tingkat dari `h1`. Untuk baris baru di dalam paragraf ada void element dua huruf.",
+    explain: "Bab di bawah `h1` memakai `h2`, dan sub-babnya `h3`. `<br>` memindahkan teks ke baris baru di dalam paragraf yang sama.",
+  }, {
+    title: "Heading levels and line breaks",
+    prompt: "Fill in the right heading for the \"Ingredients\" section (between `h1` and `h3`), then move \"Yogyakarta\" to a new line without starting a new paragraph.",
+    hint: "One level down from `h1`. For a line break inside a paragraph there's a two-letter void element.",
+    explain: "A section under `h1` uses `h2`, and its subsection `h3`. `<br>` moves text to a new line inside the same paragraph.",
+  }),
+  challenge("html-heading-03", "html", {
+    starter: "<!-- Halaman resep: satu h1, dua h2, dan alamat dengan <br> -->\n",
+    solution: "<h1>Resep Es Teh</h1>\n<h2>Bahan</h2>\n<p>Teh, gula, es batu.</p>\n<h2>Beli di</h2>\n<p>Warung Bu Siti<br>Jl. Kenanga 7</p>",
+    checks: [{ dom: { selector: "h1", count: 1 } }, { dom: { selector: "h2", count: 2 } }, { dom: { selector: "p br", exists: true } }],
+  }, {
+    title: "Halaman resep mini",
+    prompt: "Buat halaman resep dengan satu `<h1>` (nama resep), dua `<h2>` (misalnya \"Bahan\" dan \"Beli di\"), dan satu paragraf alamat yang memakai `<br>` untuk pindah baris.",
+    hint: "Setiap `<h2>` boleh diikuti paragraf `<p>`. Taruh `<br>` di dalam paragraf alamat.",
+    explain: "Kerangka yang rapi: satu `h1` sebagai judul, `h2` untuk setiap bagian, dan `<br>` untuk baris baru di dalam alamat.",
+    tests: ["Ada tepat satu <h1>", "Ada tepat dua <h2>", "Ada <br> di dalam paragraf"],
+  }, {
+    title: "A mini recipe page",
+    prompt: "Build a recipe page with one `<h1>` (the recipe name), two `<h2>`s (say \"Ingredients\" and \"Where to buy\"), and an address paragraph that uses `<br>` for a line break.",
+    hint: "Each `<h2>` can be followed by a `<p>`. Put `<br>` inside the address paragraph.",
+    explain: "A tidy outline: one `h1` as the title, an `h2` for each section, and `<br>` for line breaks inside an address.",
+    tests: ["Exactly one <h1>", "Exactly two <h2>s", "A <br> inside a paragraph"],
+  }),
+
+  quiz("html-format-01", 2, {
+    title: "Teks peringatan",
+    prompt: "Kamu menulis: \"Peringatan: lantai licin!\". Elemen mana yang paling tepat untuk kata \"Peringatan\"?",
+    hint: "Pilih berdasarkan makna, bukan tampilan.",
+    options: [
+      ["`<b>`", "Tampilannya tebal, tapi tidak membawa makna \"penting\"."],
+      ["`<h1>`", "Heading untuk judul, bukan kata di dalam kalimat."],
+      ["`<strong>`", "Betul. `<strong>` berarti penting atau mendesak, dan pembaca layar menyampaikannya dengan tegas."],
+      ["`<mark>`", "`<mark>` untuk sorotan, misalnya kata yang sedang dicari."],
+    ],
+  }, {
+    title: "Warning text",
+    prompt: "You write: \"Warning: slippery floor!\". Which element fits the word \"Warning\" best?",
+    hint: "Choose by meaning, not looks.",
+    options: [
+      ["`<b>`", "It looks bold, but carries no \"important\" meaning."],
+      ["`<h1>`", "Headings are for titles, not words inside a sentence."],
+      ["`<strong>`", "Right. `<strong>` means important or urgent, and screen readers convey it firmly."],
+      ["`<mark>`", "`<mark>` is for highlighting, like a word someone searched for."],
+    ],
+  }),
+  blank("html-format-02", "<p>Harga: <[[0]]>Rp30.000</[[1]]> <[[2]]>Rp22.000</[[3]]></p>", [["del"], ["del"], ["ins"], ["ins"]], {
+    title: "Harga diskon",
+    prompt: "Tandai harga lama sebagai teks yang dihapus dan harga baru sebagai teks yang ditambahkan.",
+    hint: "Singkatan dari delete dan insert.",
+    explain: "`<del>` menandai yang dihapus (tampil dicoret), `<ins>` menandai yang ditambahkan. Keduanya menjelaskan apa yang berubah.",
+  }, {
+    title: "Sale price",
+    prompt: "Mark the old price as deleted text and the new price as inserted text.",
+    hint: "Short for delete and insert.",
+    explain: "`<del>` marks what was removed (shown struck through), `<ins>` marks what was added. Together they explain what changed.",
+  }),
+  challenge("html-format-03", "html", {
+    starter: "<p>Rumus air: H2O</p>\n<p>Luas persegi: s2</p>\n<p>Bagian ini penting untuk ujian.</p>\n",
+    solution: "<p>Rumus air: H<sub>2</sub>O</p>\n<p>Luas persegi: s<sup>2</sup></p>\n<p>Bagian ini <mark>penting</mark> untuk ujian.</p>\n",
+    checks: [{ dom: { selector: "sub", text: "2" } }, { dom: { selector: "sup", text: "2" } }, { dom: { selector: "mark", text: "penting" } }],
+  }, {
+    title: "Catatan pelajaran",
+    prompt: "Rapikan catatan ini: jadikan angka 2 di H2O sebagai subscript, angka 2 di s2 sebagai superscript (pangkat), dan sorot kata \"penting\".",
+    hint: "`sub` turun ke bawah, `sup` naik ke atas, dan sorotan stabilo memakai `mark`.",
+    explain: "`<sub>` untuk rumus kimia, `<sup>` untuk pangkat, dan `<mark>` untuk menyorot kata.",
+    tests: ["Ada <sub> berisi 2", "Ada <sup> berisi 2", "Kata \"penting\" disorot dengan <mark>"],
+  }, {
+    title: "Study notes",
+    prompt: "Tidy these notes (keep the Indonesian text): make the 2 in H2O a subscript, the 2 in s2 a superscript (a power), and highlight the word \"penting\" (important).",
+    hint: "`sub` drops down, `sup` goes up, and a highlighter uses `mark`.",
+    explain: "`<sub>` for chemical formulas, `<sup>` for powers, and `<mark>` to highlight a word.",
+    tests: ["A <sub> containing 2", "A <sup> containing 2", "The word \"penting\" highlighted with <mark>"],
+  }),
+
+  quiz("html-kutipan-01", 1, {
+    title: "Kutipan di tengah kalimat",
+    prompt: "Di tengah sebuah kalimat kamu mengutip ucapan singkat ibumu. Elemen apa yang tepat?",
+    hint: "Satu elemen untuk kutipan panjang yang berdiri sendiri, satu lagi untuk kutipan pendek di dalam kalimat.",
+    options: [
+      ["`<blockquote>`", "`<blockquote>` untuk kutipan panjang yang berdiri sendiri sebagai blok."],
+      ["`<q>`", "Betul. `<q>` untuk kutipan pendek di dalam kalimat, dan browser menambahkan tanda kutipnya."],
+      ["`<cite>`", "`<cite>` untuk judul karya seperti buku atau film."],
+      ["`<abbr>`", "`<abbr>` untuk singkatan."],
+    ],
+  }, {
+    title: "A quote mid-sentence",
+    prompt: "In the middle of a sentence you quote something short your mom said. Which element fits?",
+    hint: "One element is for long standalone quotes, another for short quotes inside a sentence.",
+    options: [
+      ["`<blockquote>`", "`<blockquote>` is for long quotes that stand alone as a block."],
+      ["`<q>`", "Right. `<q>` is for short quotes inside a sentence, and the browser adds the quote marks."],
+      ["`<cite>`", "`<cite>` is for the title of a work, like a book or film."],
+      ["`<abbr>`", "`<abbr>` is for abbreviations."],
+    ],
+  }),
+  blank("html-kutipan-02", "<p>Bawa <abbr [[0]]=\"Kartu Tanda Penduduk\">KTP</abbr> saat mendaftar.</p>\n<[[1]]><code>let a = 1;\n  let b = 2;</code></[[2]]>", [["title"], ["pre"], ["pre"]], {
+    title: "Singkatan dan blok kode",
+    prompt: "Beri kepanjangan pada singkatan KTP, lalu bungkus kode supaya spasi dan baris barunya tetap terjaga.",
+    hint: "Kepanjangan muncul saat mouse diarahkan, seperti tooltip. Elemen penjaga spasi namanya singkatan dari preformatted.",
+    explain: "`<abbr title=\"...\">` menyimpan kepanjangan singkatan. `<pre>` menampilkan teks persis seperti diketik, jadi cocok untuk kode.",
+  }, {
+    title: "Abbreviations and code blocks",
+    prompt: "Give the abbreviation KTP (Indonesian ID card) its full form, then wrap the code so its spaces and line breaks are kept.",
+    hint: "The full form appears on hover, like a tooltip. The space-keeping element is short for preformatted.",
+    explain: "`<abbr title=\"...\">` holds an abbreviation's full form. `<pre>` shows text exactly as typed, so it suits code.",
+  }),
+  quiz("html-kutipan-03", 3, {
+    title: "Menampilkan tag sebagai teks",
+    prompt: "Kamu ingin halaman menampilkan tulisan `<p>` apa adanya, bukan membuat paragraf. Apa yang kamu ketik?",
+    hint: "Tanda kurung sudut perlu diganti kode khusus yang diawali `&` dan diakhiri `;`.",
+    options: [
+      ["`<p>`", "Browser akan menganggapnya tag paragraf sungguhan."],
+      ["`<code><p></code>`", "`<code>` memberi makna kode, tapi tidak mencegah browser membaca `<p>` sebagai tag."],
+      ["`\"<p>\"`", "Tanda kutip tidak mengubah apa pun, `<p>` tetap dibaca sebagai tag."],
+      ["`&lt;p&gt;`", "Betul. `&lt;` tampil sebagai `<` dan `&gt;` tampil sebagai `>`."],
+    ],
+  }, {
+    title: "Showing a tag as text",
+    prompt: "You want the page to literally show `<p>`, not create a paragraph. What do you type?",
+    hint: "The angle brackets need special codes that start with `&` and end with `;`.",
+    options: [
+      ["`<p>`", "The browser will treat it as a real paragraph tag."],
+      ["`<code><p></code>`", "`<code>` marks it as code but doesn't stop the browser reading `<p>` as a tag."],
+      ["`\"<p>\"`", "Quotes change nothing; `<p>` is still read as a tag."],
+      ["`&lt;p&gt;`", "Right. `&lt;` shows as `<` and `&gt;` shows as `>`."],
+    ],
+  }),
 ];
 
 export default pack;
