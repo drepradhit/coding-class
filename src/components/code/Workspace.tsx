@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowCounterClockwise, Play } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, DeviceMobile, DeviceTablet, Laptop, Play } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { buildSrcdoc } from "@/lib/runners/html";
@@ -35,10 +35,20 @@ export type WorkspaceProps = {
   layout?: "inline" | "page";
   runOnMount?: boolean;
   extra?: ReactNode;
+  /** Re-run the HTML preview shortly after every edit. */
+  autoRun?: boolean;
+  /** Phone / tablet / laptop width switch on the HTML preview. */
+  devices?: boolean;
   className?: string;
 };
 
-export function Workspace({ files, onFilesChange, initial, runner, layout = "inline", runOnMount = true, extra, className }: WorkspaceProps) {
+const DEVICES = [
+  { id: "hp", width: "375px", Icon: DeviceMobile },
+  { id: "tablet", width: "768px", Icon: DeviceTablet },
+  { id: "laptop", width: "100%", Icon: Laptop },
+] as const;
+
+export function Workspace({ files, onFilesChange, initial, runner, layout = "inline", runOnMount = true, extra, autoRun, devices, className }: WorkspaceProps) {
   const m = useMessages();
   const kinds = (["html", "css", "js", "py", "sql"] as const).filter((k) => files[k] !== undefined);
   const [active, setActive] = useState<FileKind>(kinds[0] ?? "html");
@@ -49,6 +59,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   const [sqlResult, setSqlResult] = useState<SqlResult | null>(null);
   const [mobileView, setMobileView] = useState<"editor" | "hasil">("editor");
   const [split, setSplit] = useState(0.5);
+  const [device, setDevice] = useState<(typeof DEVICES)[number]["id"]>("laptop");
   const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => true);
   const filesRef = useRef(files);
   useEffect(() => {
@@ -80,6 +91,12 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
     const id = setTimeout(() => void run(), 0);
     return () => clearTimeout(id);
   }, [run, runOnMount]);
+
+  useEffect(() => {
+    if (!autoRun || runner !== "html") return;
+    const id = setTimeout(() => void run(), 700);
+    return () => clearTimeout(id);
+  }, [files, autoRun, runner, run]);
 
   // User-initiated runs jump to the result tab on mobile; the automatic first run does not.
   const runCurrent = useCallback(() => {
@@ -131,18 +148,37 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
       <div className="flex h-full min-h-0 flex-col gap-2">
         {/* A pixel browser window, so the result reads as "your web page" and not a blank box. */}
         <div className="pixel flex min-h-0 flex-1 flex-col overflow-hidden bg-surface">
-          <div aria-hidden="true" className="flex shrink-0 items-center gap-1.5 border-b-[3px] border-ink bg-sky-50 px-3 py-2">
+          <div className="flex shrink-0 items-center gap-1.5 border-b-[3px] border-ink bg-sky-50 px-3 py-2">
             {["bg-coral-500", "bg-sun-400", "bg-teal-500"].map((c) => (
-              <span key={c} className={cn("size-3 border-2 border-ink", c)} />
+              <span key={c} aria-hidden="true" className={cn("size-3 border-2 border-ink", c)} />
             ))}
-            <span className="ml-2 flex min-w-0 flex-1 items-center gap-2 border-2 border-ink bg-surface px-2 py-0.5 font-pixel text-small text-secondary">
+            <span aria-hidden="true" className="ml-2 flex min-w-0 flex-1 items-center gap-2 border-2 border-ink bg-surface px-2 py-0.5 font-pixel text-small text-secondary">
               <span className="truncate">{m.code.previewUrl}</span>
               {srcdoc && <span className="ml-auto shrink-0 bg-teal-500 px-1.5 text-tiny text-ink">LIVE</span>}
             </span>
+            {devices && (
+              <span role="group" aria-label={m.code.device} className="ml-1 flex gap-1">
+                {DEVICES.map(({ id, Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={device === id}
+                    aria-label={m.code.devices[id]}
+                    title={m.code.devices[id]}
+                    onClick={() => setDevice(id)}
+                    className={cn("grid size-7 cursor-pointer place-items-center border-2 border-ink", device === id ? "bg-sun-400" : "bg-surface hover:bg-surface-muted")}
+                  >
+                    <Icon weight="bold" size={14} aria-hidden="true" />
+                  </button>
+                ))}
+              </span>
+            )}
           </div>
-          <div className="min-h-0 flex-1">
+          <div className={cn("min-h-0 flex-1", device !== "laptop" && "bg-surface-sunken")}>
             {srcdoc ? (
-              <Preview srcdoc={srcdoc} runKey={runKey} onLog={addLog} />
+              <div className={cn("mx-auto h-full transition-[max-width] duration-300", device !== "laptop" && "border-x-[3px] border-ink")} style={{ maxWidth: DEVICES.find((d) => d.id === device)!.width }}>
+                <Preview srcdoc={srcdoc} runKey={runKey} onLog={addLog} />
+              </div>
             ) : (
               <div className="flex size-full flex-col items-center justify-center gap-3 bg-page p-6 text-center text-small text-secondary">
                 <Buddy action="ready" className="h-16" />
