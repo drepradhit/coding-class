@@ -1,0 +1,199 @@
+---
+title: Canvas and SVG
+description: Two ways to draw on a web page, a pixel canvas for games and moving graphics, and SVG for icons and logos that always stay sharp.
+track: html
+module: Advanced HTML
+order: 4
+duration: 14
+level: menengah
+exercises: [html-grafis-01, html-grafis-02, html-grafis-03]
+tags: [canvas, svg, graphics, drawing]
+updatedAt: 2026-12-07
+---
+
+## Drawing right on the page
+
+<Chat>
+<Say who="kamu">Logos and icons on websites are always image files, right?</Say>
+<Say who="bit">Not always! HTML has two ways to draw on its own: **SVG**, pictures written as code, and **canvas**, a drawing board painted with JavaScript. Plenty of browser games are built on canvas.</Say>
+</Chat>
+
+<Compare>
+<Side title="SVG = pictures from formulas" tone="teal">
+
+- Written as elements, similar to HTML.
+- Stays sharp at any zoom level.
+- Every shape can be styled with CSS and clicked.
+- Great for: logos, icons, illustrations, simple charts.
+
+</Side>
+<Side title="Canvas = a board of pixels" tone="sky">
+
+- Painted with JavaScript.
+- A grid of pixels, can blur when enlarged.
+- Very fast for thousands of moving objects.
+- Great for: games, complex animation, photo editing.
+
+</Side>
+</Compare>
+
+## SVG: a picture you can read
+
+SVG (*Scalable Vector Graphics*) draws with **shapes** and **coordinates**, not pixels.
+
+<TryIt>
+```html
+<svg width="220" height="160" viewBox="0 0 220 160">
+  <rect x="10" y="60" width="90" height="80" fill="peru" stroke="#333" stroke-width="3" />
+  <polygon points="5,60 55,15 105,60" fill="firebrick" stroke="#333" stroke-width="3" />
+  <rect x="42" y="100" width="26" height="40" fill="saddlebrown" />
+  <circle cx="170" cy="45" r="25" fill="gold" />
+  <line x1="0" y1="140" x2="220" y2="140" stroke="seagreen" stroke-width="6" />
+  <text x="120" y="120" font-size="16" fill="#333">My house</text>
+</svg>
+```
+</TryIt>
+
+### The coordinate system
+
+Point `(0, 0)` is the **top-left corner**. `x` grows to the right, and `y` grows **downward**. That's the opposite of the graphs from math class!
+
+```text
+(0,0) ─────────────► x
+  │
+  │      ● (170, 45) sun
+  │
+  │   ┌──┐
+  │   │  │ (10, 60) house
+  ▼
+  y
+```
+
+### Basic SVG shapes
+
+```text
+<rect>     rectangle: x, y, width, height
+<circle>   circle: cx, cy (center), r (radius)
+<line>     line: from x1, y1 to x2, y2
+<polygon>  any shape from a list of points
+<path>     complex lines, used by nearly every icon
+<text>     text
+```
+
+The styling attributes: `fill` for the inside color, `stroke` for the outline color, and `stroke-width` for its thickness.
+
+<Callout type="tip">
+`viewBox="0 0 220 160"` is the size of the drawing's "paper". Change `width` and `height` to `440` and `320`, and the picture doubles in size without blurring at all. That's the power of SVG.
+</Callout>
+
+### SVG can be styled with CSS
+
+<TryIt>
+```html
+<style>
+  .star { fill: gold; transition: fill 0.3s, transform 0.3s; transform-origin: center; }
+  .star:hover { fill: orange; transform: rotate(20deg) scale(1.1); }
+</style>
+
+<svg width="120" height="120" viewBox="0 0 100 100" role="img" aria-label="Star">
+  <polygon class="star" points="50,5 61,38 95,38 67,59 78,92 50,72 22,92 33,59 5,38 39,38" />
+</svg>
+```
+</TryIt>
+
+Hover over the star. Notice `role="img"` and `aria-label` too: a meaningful SVG needs a name, just like `alt` on an image.
+
+## Canvas: a painting board for JavaScript
+
+`<canvas>` on its own is just an empty box. Everything on it is painted with JavaScript:
+
+<TryIt>
+```html
+<canvas id="board" width="260" height="160" style="border: 3px solid #333"></canvas>
+
+<script>
+  const board = document.querySelector("#board");
+  const brush = board.getContext("2d");
+
+  brush.fillStyle = "skyblue";
+  brush.fillRect(0, 0, 260, 160);
+
+  brush.fillStyle = "gold";
+  brush.beginPath();
+  brush.arc(60, 50, 25, 0, Math.PI * 2);
+  brush.fill();
+
+  brush.fillStyle = "seagreen";
+  brush.fillRect(0, 120, 260, 40);
+
+  brush.fillStyle = "#333";
+  brush.font = "18px sans-serif";
+  brush.fillText("Hello, canvas!", 120, 60);
+</script>
+```
+</TryIt>
+
+<Steps>
+
+1. Grab the canvas element.
+2. Ask for a 2D "brush" with `getContext("2d")`.
+3. Set a color (`fillStyle`), then paint shapes (`fillRect`, `arc`, `fillText`).
+4. Whatever is painted later covers what came before, just like real paint.
+
+</Steps>
+
+### Canvas can move
+
+Because it's repainted with JavaScript, canvas is perfect for animation and games:
+
+<TryIt>
+```html
+<canvas id="arena" width="260" height="120" style="border: 3px solid #333"></canvas>
+
+<script>
+  const arena = document.querySelector("#arena");
+  const brush = arena.getContext("2d");
+  let x = 20;
+  let speed = 2;
+
+  function draw() {
+    brush.clearRect(0, 0, 260, 120);
+    brush.fillStyle = "tomato";
+    brush.beginPath();
+    brush.arc(x, 60, 16, 0, Math.PI * 2);
+    brush.fill();
+
+    x += speed;
+    if (x > 244 || x < 16) speed = -speed;
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+</script>
+```
+</TryIt>
+
+<Callout type="warning">
+Screen readers can't read what's on a canvas. If a canvas carries important information, describe it in regular text nearby, or between the `<canvas>` and `</canvas>` tags.
+</Callout>
+
+You'll use canvas much more after learning JavaScript. For now, it's enough to know it exists and when it's the right tool.
+
+## Summary
+
+<Recap>
+
+- SVG draws with shapes and coordinates, always stays sharp, and can be styled with CSS.
+- Point `(0, 0)` is at the top left, and `y` grows downward.
+- Basic SVG shapes: `rect`, `circle`, `line`, `polygon`, `path`, `text`, with `fill` and `stroke`.
+- `<canvas>` is a pixel board painted with JavaScript through `getContext("2d")`.
+- Use SVG for logos and icons, canvas for games and complex animation.
+- Name meaningful SVGs (`role="img"` and `aria-label`), and give canvas a text alternative.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-grafis-01" />
+<Exercise id="html-grafis-02" />
+<Exercise id="html-grafis-03" />

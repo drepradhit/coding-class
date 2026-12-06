@@ -1,0 +1,172 @@
+---
+title: Details dan Dialog
+description: Kotak buka-tutup untuk FAQ dan jendela pop-up, keduanya bawaan HTML dan sudah ramah keyboard.
+track: html
+module: HTML Lanjutan
+order: 3
+duration: 12
+level: menengah
+exercises: [html-details-01, html-details-02, html-details-03]
+tags: [details, summary, dialog, modal, popover]
+updatedAt: 2026-12-07
+---
+
+## Fitur interaktif tanpa JavaScript
+
+<Chat>
+<Say who="kamu">Bagian FAQ yang bisa dibuka-tutup itu pasti pakai JavaScript, ya?</Say>
+<Say who="bit">Dulu iya. Sekarang HTML punya elemen bawaannya: `<details>`. Bisa diklik, bisa dipakai dengan keyboard, dan diumumkan dengan benar oleh pembaca layar, tanpa satu baris JavaScript pun.</Say>
+</Chat>
+
+## `<details>` dan `<summary>`: kotak buka-tutup
+
+<TryIt>
+```html
+<details>
+  <summary>Apakah Coding Class gratis?</summary>
+  <p>Ya, semua materi dan latihan bisa dipakai gratis.</p>
+</details>
+
+<details>
+  <summary>Apakah perlu install aplikasi?</summary>
+  <p>Tidak perlu. Semua kode dijalankan langsung di browser.</p>
+</details>
+
+<details open>
+  <summary>Mulai dari mana?</summary>
+  <p>Mulailah dari course Mulai Ngoding, lalu HTML.</p>
+</details>
+```
+</TryIt>
+
+<DomTree html={`<details open><summary>Mulai dari mana?</summary><p>Mulailah dari course Mulai Ngoding.</p></details>`} />
+
+Cara kerjanya:
+
+<Steps>
+
+1. `<details>` membungkus seluruh kotak.
+2. `<summary>` adalah **anak pertama**, berisi judul yang selalu terlihat dan bisa diklik.
+3. Isi lainnya tersembunyi sampai judulnya diklik.
+4. Atribut `open` membuat kotak terbuka sejak awal.
+
+</Steps>
+
+### Akordeon: hanya satu yang terbuka
+
+Beri beberapa `<details>` atribut `name` yang sama. Membuka satu akan otomatis menutup yang lain, seperti radio button:
+
+<TryIt>
+```html
+<details name="faq">
+  <summary>Jam buka toko?</summary>
+  <p>Setiap hari, 07.00 sampai 21.00.</p>
+</details>
+<details name="faq">
+  <summary>Bisa pesan antar?</summary>
+  <p>Bisa, lewat WhatsApp.</p>
+</details>
+<details name="faq">
+  <summary>Terima pembayaran apa saja?</summary>
+  <p>Tunai, transfer, dan dompet digital.</p>
+</details>
+```
+</TryIt>
+
+## `<dialog>`: jendela pop-up
+
+Jendela konfirmasi seperti "Yakin ingin menghapus?" disebut **dialog** atau **modal**. HTML punya elemen khusus untuk ini.
+
+<TryIt>
+```html
+<button id="buka">Hapus resep</button>
+
+<dialog id="konfirmasi">
+  <h2>Hapus resep ini?</h2>
+  <p>Resep yang dihapus tidak bisa dikembalikan.</p>
+  <form method="dialog">
+    <button value="batal">Batal</button>
+    <button value="hapus">Ya, hapus</button>
+  </form>
+</dialog>
+
+<p id="hasil"></p>
+
+<script>
+  const dialog = document.querySelector("#konfirmasi");
+  document.querySelector("#buka").addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("close", () => {
+    document.querySelector("#hasil").textContent = "Kamu memilih: " + dialog.returnValue;
+  });
+</script>
+```
+</TryIt>
+
+Membuka dialog butuh satu baris JavaScript, `showModal()`. Tapi banyak hal lain sudah diurus browser:
+
+- Latar belakang digelapkan dan tidak bisa diklik selama dialog terbuka.
+- Fokus keyboard pindah ke dalam dialog.
+- Tombol `Esc` menutup dialog.
+- `<form method="dialog">` membuat tombol di dalamnya menutup dialog dan mengirim `value`-nya, tanpa memuat ulang halaman.
+
+<Compare>
+<Side title="showModal()" tone="teal">
+
+- Dialog **modal**: halaman di belakangnya terkunci.
+- Untuk konfirmasi penting.
+- Bisa ditutup dengan `Esc`.
+
+</Side>
+<Side title="show()" tone="sky">
+
+- Dialog biasa: halaman di belakang tetap bisa dipakai.
+- Untuk info kecil yang tidak menghalangi.
+
+</Side>
+</Compare>
+
+## Bonus: `popover` tanpa JavaScript sama sekali
+
+Untuk menu kecil atau info tambahan yang muncul di atas halaman, ada atribut `popover`. Tombol pembukanya cukup memakai `popovertarget`:
+
+<TryIt>
+```html
+<button popovertarget="info">Info ongkir</button>
+
+<div id="info" popover>
+  <p>Gratis ongkir untuk pembelian di atas Rp100.000.</p>
+</div>
+```
+</TryIt>
+
+Klik di luar kotak atau tekan `Esc`, dan popover menutup sendiri.
+
+<Callout type="info">
+`popover` dan `details name` termasuk fitur yang cukup baru. Browser modern sudah mendukungnya, tapi browser yang sangat lama mungkin belum.
+</Callout>
+
+## Kapan memakai yang mana?
+
+```text
+<details>          FAQ, "lihat selengkapnya", bagian yang bisa dilipat
+<dialog> modal     konfirmasi penting, form yang harus diisi dulu
+popover            menu kecil, tooltip besar, info tambahan
+```
+
+## Ringkasan
+
+<Recap>
+
+- `<details>` dan `<summary>` membuat kotak buka-tutup tanpa JavaScript. `open` membukanya sejak awal.
+- Beberapa `<details>` dengan `name` sama menjadi akordeon: hanya satu yang terbuka.
+- `<dialog>` adalah jendela pop-up. `showModal()` membukanya sebagai modal, `Esc` menutupnya.
+- `<form method="dialog">` menutup dialog dan menyimpan `value` tombol yang ditekan.
+- Atribut `popover` dan `popovertarget` membuat kotak muncul tanpa JavaScript.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-details-01" />
+<Exercise id="html-details-02" />
+<Exercise id="html-details-03" />

@@ -1,0 +1,190 @@
+---
+title: Accessibility
+description: Building pages everyone can use, including screen reader users, keyboard users, and people with low vision.
+track: html
+module: Advanced HTML
+order: 2
+duration: 16
+level: menengah
+exercises: [html-a11y-01, html-a11y-02, html-a11y-03]
+tags: [accessibility, a11y, aria, landmark, keyboard, "screen reader"]
+updatedAt: 2026-12-07
+---
+
+## A web for everyone
+
+<Chat>
+<Say who="kamu">Accessibility is just for blind users, right? I don't think any of my users are.</Say>
+<Say who="bit">It's much broader! Someone with an injured hand can only use a keyboard. A grandpa needs bigger text. You yourself might be reading in bright sunlight. Accessibility makes the web comfortable for **everyone**.</Say>
+</Chat>
+
+Accessibility is often shortened to **a11y**: the letter a, then 11 letters, then y. The good news: most of it comes free with correct HTML, which is what you've been learning all along.
+
+## Who benefits?
+
+<Flow>
+<FlowStep icon="hp" title="Screen readers">Blind users hear the page read aloud</FlowStep>
+<FlowStep icon="desktop" title="Keyboard only">Moving with Tab, pressing with Enter or Space</FlowStep>
+<FlowStep icon="search" title="Low vision">Zooming in, needing enough contrast</FlowStep>
+<FlowStep icon="user" title="Everyone">Clear text, big buttons, easy forms</FlowStep>
+</Flow>
+
+## 1. The right element = free accessibility
+
+A classic example. Both look like buttons. Click inside the result window, press `Tab` to move focus, then press `Enter`:
+
+<TryIt>
+```html
+<style>
+  .btn { display: inline-block; padding: 8px 14px; background: gold; border: 2px solid #333; cursor: pointer; }
+</style>
+
+<div class="btn" onclick="alert('Div clicked')">Order (div)</div>
+<button class="btn" onclick="alert('Button clicked')">Order (button)</button>
+```
+</TryIt>
+
+`Tab` skips right past the `<div>`, so keyboard users can't order. The `<button>` takes focus, works with `Enter` or `Space`, and is announced by screen readers as a "button".
+
+<Compare>
+<Side title="Extra work" tone="coral" good={false}>
+
+- `<div onclick>` as a button
+- `<span>` as a link
+- `<div class="title">` as a heading
+
+You have to patch focus, keyboard and roles yourself.
+
+</Side>
+<Side title="Free from HTML" tone="teal" good>
+
+- `<button>` for actions
+- `<a href>` for going to another page
+- `<h1>` to `<h6>` for headings
+
+Focus, keyboard and roles are there from the start.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+How to choose: if clicking it **goes to another page**, use `<a>`. If clicking it **does something** on this page (opens a menu, submits a form, adds to cart), use `<button>`.
+</Callout>
+
+## 2. Landmarks: a map for screen readers
+
+The semantic elements from the Structure module are actually **landmarks**. Screen reader users can jump straight to a landmark, like using a table of contents:
+
+```text
+<header>  → banner
+<nav>     → navigation
+<main>    → main
+<aside>   → complementary
+<footer>  → contentinfo
+<form>    → form (when it has a name)
+```
+
+### A "Skip to content" link
+
+Imagine pressing `Tab` 30 times to get past the menu on every new page. A **skip** link solves this:
+
+<TryIt>
+```html
+<style>
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 8px; top: 8px; background: gold; padding: 8px; }
+</style>
+
+<a class="skip" href="#content">Skip to content</a>
+<nav>
+  <a href="#">Home</a> <a href="#">Menu</a> <a href="#">Deals</a> <a href="#">Contact</a>
+</nav>
+<main id="content">
+  <h1>Main page content</h1>
+</main>
+```
+</TryIt>
+
+Click inside the result window, then press `Tab` once. The hidden link appears. Coding Class has a link like this at the very top too.
+
+## 3. Images and alternative text
+
+You know the rules from the Images lesson. In short:
+
+- Meaningful image: an `alt` that describes it.
+- Decorative image: `alt=""` so it's skipped.
+- Image containing text (like a poster): repeat the text in `alt`.
+- Icon inside a button with no text: the button needs a name, see the ARIA section below.
+
+## 4. Forms people can understand
+
+<Steps>
+
+1. Every field has a connected `<label>`.
+2. A group of radios or checkboxes is wrapped in `<fieldset>` and `<legend>`.
+3. Error messages are specific: not "Invalid input" but "Phone number must start with 08".
+4. Don't rely on red alone for errors. Add text or an icon.
+
+</Steps>
+
+## 5. ARIA: a patch when HTML isn't enough
+
+**ARIA** is a set of extra attributes that explain things to screen readers when plain HTML can't. The three you'll use most:
+
+<TryIt>
+```html
+<!-- 1. aria-label: names a button that only holds an icon -->
+<button aria-label="Close">✕</button>
+
+<!-- 2. aria-hidden: hides decoration from screen readers -->
+<p><span aria-hidden="true">🔥</span> Today's special deal</p>
+
+<!-- 3. aria-live: announces content changes automatically -->
+<p aria-live="polite" id="status">Cart: 0 items</p>
+<button onclick="document.querySelector('#status').textContent = 'Cart: 1 item'">Add</button>
+```
+</TryIt>
+
+- Without `aria-label`, a screen reader just says "button, times" or nothing at all.
+- `aria-hidden="true"` stops the fire emoji from being read as "fire" before every sentence.
+- `aria-live="polite"` announces the cart change without the user hunting for it.
+
+<Callout type="important">
+The first rule of ARIA: **don't use ARIA when an HTML element can do the job**. `<button>` beats `<div role="button" tabindex="0">` by a mile. Wrong ARIA is worse than no ARIA at all.
+</Callout>
+
+## 6. Small things with big impact
+
+- `<html lang="en">` so screen readers use the right pronunciation.
+- Enough color contrast between text and background. Light gray text on white is hard to read.
+- Never remove the focus outline (`outline`) without replacing it. Keyboard users need to see where they are.
+- Buttons big enough for fingers, roughly 44 × 44 pixels at least.
+
+## Test it yourself in 2 minutes
+
+<Steps>
+
+1. Unplug your mouse (or just don't touch it). Use your page with only `Tab`, `Shift + Tab`, `Enter` and `Space`.
+2. Zoom to 200% with `Ctrl` and `+`. Is everything still readable without overlapping?
+3. Open DevTools, the **Lighthouse** tab, and run an **Accessibility** audit. It shows problems you can fix.
+
+</Steps>
+
+## Summary
+
+<Recap>
+
+- Accessibility (a11y) makes the web comfortable for everyone, not only blind users.
+- The right element (`<button>`, `<a>`, headings, `<label>`) gives accessibility for free.
+- Semantic elements are landmarks. A "Skip to content" link helps keyboard users.
+- `aria-label` names things, `aria-hidden` hides decoration, `aria-live` announces changes.
+- Don't use ARIA when an HTML element can do the job.
+- Test with the keyboard, 200% zoom, and Lighthouse.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-a11y-01" />
+<Exercise id="html-a11y-02" />
+<Exercise id="html-a11y-03" />

@@ -1,0 +1,163 @@
+---
+title: Intro to HTML APIs
+description: Extra powers from the browser, like saving data, knowing location, and drag and drop, as a bridge into JavaScript.
+track: html
+module: Advanced HTML
+order: 5
+duration: 12
+level: menengah
+exercises: [html-api-01, html-api-02, html-api-03]
+tags: [api, localstorage, geolocation, "drag and drop", draggable]
+updatedAt: 2026-12-07
+---
+
+## The browser has many hidden powers
+
+<Chat>
+<Say who="kamu">Websites can know my location, remember my dark mode choice, even use my camera. Is that an HTML feature?</Say>
+<Say who="bit">Those are **Web APIs**: abilities the browser provides, called through JavaScript. HTML sets the stage, JavaScript makes the call. This lesson is a small bridge before you learn JavaScript.</Say>
+</Chat>
+
+An **API** (*Application Programming Interface*) is like a **restaurant menu**. You don't need to know how the kitchen cooks. Just order from the menu, and the dish arrives. The browser has a "menu" of hundreds of ready-made abilities.
+
+<Flow>
+<FlowStep icon="database" title="Web Storage">Saving small data in the browser</FlowStep>
+<FlowStep icon="globe" title="Geolocation">Finding the user's location, with permission</FlowStep>
+<FlowStep icon="puzzle" title="Drag and Drop">Dragging and dropping elements</FlowStep>
+<FlowStep icon="hp" title="And more">Camera, notifications, vibration, clipboard</FlowStep>
+</Flow>
+
+## Web Storage: a browser that remembers
+
+`localStorage` is a small drawer in the user's browser. What you put in stays there even after the browser is closed.
+
+```js
+// Save: a drawer name and its content, always as text
+localStorage.setItem("theme", "dark");
+
+// Read
+const theme = localStorage.getItem("theme"); // "dark"
+
+// Remove
+localStorage.removeItem("theme");
+```
+
+Coding Class itself uses this to save your learning progress: finished levels, XP, and streak. Open DevTools, the **Application** tab, then **Local Storage** to see it.
+
+<Compare>
+<Side title="localStorage" tone="teal">
+
+- Stays until it's removed.
+- Examples: theme choice, progress, draft text.
+
+</Side>
+<Side title="sessionStorage" tone="sky">
+
+- Gone when the tab closes.
+- Example: temporary form input in one tab.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Never store passwords or secrets in Web Storage. Anyone using that computer, or a malicious script on your page, can read it.
+</Callout>
+
+<Callout type="info">
+The example above has no Try It button. Try It boxes are locked in a `sandbox` for safety, and storage access is one of the things locked. Try the code in your browser's DevTools Console instead.
+</Callout>
+
+## Geolocation: where is the user?
+
+```js
+navigator.geolocation.getCurrentPosition(
+  (position) => {
+    console.log("Latitude:", position.coords.latitude);
+    console.log("Longitude:", position.coords.longitude);
+  },
+  () => console.log("The user declined to share their location"),
+);
+```
+
+<Scene action="think" say="May I know your location? It's your call.">
+
+The browser **always asks permission** before handing over a location. The user can say no, and your code must be ready for that. Geolocation also only works on `https://` pages.
+
+</Scene>
+
+Example uses: finding the nearest store, filling in an address, or showing the local weather.
+
+## Drag and Drop: drag, then drop
+
+The HTML attribute `draggable="true"` makes an element draggable. JavaScript then decides what happens when it's dropped.
+
+<TryIt>
+```html
+<style>
+  .board { display: flex; gap: 12px; }
+  .zone { flex: 1; min-height: 120px; border: 3px dashed #888; padding: 8px; }
+  .zone.ready { background: #fff3b0; }
+  .card { padding: 8px; margin: 4px 0; background: gold; border: 2px solid #333; cursor: grab; }
+</style>
+
+<div class="board">
+  <div class="zone" id="todo"><strong>To do</strong>
+    <p class="card" draggable="true" id="t1">Learn HTML</p>
+    <p class="card" draggable="true" id="t2">Learn CSS</p>
+  </div>
+  <div class="zone" id="done"><strong>Done</strong></div>
+</div>
+
+<script>
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", card.id));
+  });
+
+  document.querySelectorAll(".zone").forEach((zone) => {
+    zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("ready"); });
+    zone.addEventListener("dragleave", () => zone.classList.remove("ready"));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      zone.classList.remove("ready");
+      zone.append(document.getElementById(e.dataTransfer.getData("text/plain")));
+    });
+  });
+</script>
+```
+</TryIt>
+
+Drag the "Learn HTML" card into the Done column. Task boards like this power plenty of team apps.
+
+<Callout type="important">
+Drag and drop is hard to use with a keyboard and on some phones. Always offer another way to get the same result, like a "Move to Done" button. The code-arranging exercises on Coding Class have arrow buttons for exactly this reason.
+</Callout>
+
+## The pattern is always the same
+
+Almost every Web API follows a similar pattern. You'll see it again and again while learning JavaScript:
+
+<Steps>
+
+1. **Grab** something: an element, or an object like `navigator.geolocation`.
+2. **Call** its ability: `getCurrentPosition()`, `setItem()`.
+3. **Respond** to the result: through a function that runs when the data is ready or when something happens.
+
+</Steps>
+
+## Summary
+
+<Recap>
+
+- Web APIs are built-in browser abilities called through JavaScript, like ordering from a restaurant menu.
+- `localStorage` keeps small data permanently, `sessionStorage` only while the tab is open. Never store secrets.
+- Geolocation always asks the user's permission and only works on `https://`.
+- `draggable="true"` makes an element draggable, and JavaScript handles the drop. Always offer a non-drag way too.
+- The pattern: grab, call, respond.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-api-01" />
+<Exercise id="html-api-02" />
+<Exercise id="html-api-03" />

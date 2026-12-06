@@ -1,0 +1,199 @@
+---
+title: Canvas dan SVG
+description: Dua cara menggambar di halaman web, kanvas piksel untuk game dan grafik bergerak, serta SVG untuk ikon dan logo yang selalu tajam.
+track: html
+module: HTML Lanjutan
+order: 4
+duration: 14
+level: menengah
+exercises: [html-grafis-01, html-grafis-02, html-grafis-03]
+tags: [canvas, svg, grafis, gambar]
+updatedAt: 2026-12-07
+---
+
+## Menggambar langsung di halaman
+
+<Chat>
+<Say who="kamu">Logo dan ikon di website itu selalu file gambar, ya?</Say>
+<Say who="bit">Tidak selalu! HTML punya dua cara menggambar sendiri: **SVG**, gambar yang ditulis sebagai kode, dan **canvas**, papan gambar yang dilukis dengan JavaScript. Game di browser pun banyak yang dibuat dengan canvas.</Say>
+</Chat>
+
+<Compare>
+<Side title="SVG = gambar dari rumus" tone="teal">
+
+- Ditulis sebagai elemen, mirip HTML.
+- Tetap tajam diperbesar berapa pun.
+- Setiap bentuk bisa diberi CSS dan diklik.
+- Cocok untuk: logo, ikon, ilustrasi, grafik sederhana.
+
+</Side>
+<Side title="Canvas = papan piksel" tone="sky">
+
+- Dilukis dengan JavaScript.
+- Berupa kumpulan piksel, bisa pecah kalau diperbesar.
+- Sangat cepat untuk ribuan objek bergerak.
+- Cocok untuk: game, animasi rumit, edit foto.
+
+</Side>
+</Compare>
+
+## SVG: gambar yang bisa kamu baca
+
+SVG (*Scalable Vector Graphics*) menggambar dengan **bentuk** dan **koordinat**, bukan piksel.
+
+<TryIt>
+```html
+<svg width="220" height="160" viewBox="0 0 220 160">
+  <rect x="10" y="60" width="90" height="80" fill="peru" stroke="#333" stroke-width="3" />
+  <polygon points="5,60 55,15 105,60" fill="firebrick" stroke="#333" stroke-width="3" />
+  <rect x="42" y="100" width="26" height="40" fill="saddlebrown" />
+  <circle cx="170" cy="45" r="25" fill="gold" />
+  <line x1="0" y1="140" x2="220" y2="140" stroke="seagreen" stroke-width="6" />
+  <text x="120" y="120" font-size="16" fill="#333">Rumahku</text>
+</svg>
+```
+</TryIt>
+
+### Sistem koordinat
+
+Titik `(0, 0)` ada di **pojok kiri atas**. Angka `x` makin besar ke kanan, dan `y` makin besar **ke bawah**. Ini kebalikan dari grafik di pelajaran matematika!
+
+```text
+(0,0) ─────────────► x
+  │
+  │      ● (170, 45) matahari
+  │
+  │   ┌──┐
+  │   │  │ (10, 60) rumah
+  ▼
+  y
+```
+
+### Bentuk dasar SVG
+
+```text
+<rect>     persegi panjang: x, y, width, height
+<circle>   lingkaran: cx, cy (titik tengah), r (jari-jari)
+<line>     garis: x1, y1 ke x2, y2
+<polygon>  bentuk bebas dari kumpulan titik
+<path>     garis rumit, dipakai hampir semua ikon
+<text>     tulisan
+```
+
+Atribut gayanya: `fill` untuk warna isi, `stroke` untuk warna garis tepi, dan `stroke-width` untuk tebalnya.
+
+<Callout type="tip">
+`viewBox="0 0 220 160"` adalah ukuran "kertas" gambarnya. Ubah `width` dan `height` jadi `440` dan `320`, dan gambarnya membesar dua kali tanpa pecah sedikit pun. Itulah kekuatan SVG.
+</Callout>
+
+### SVG bisa diberi CSS
+
+<TryIt>
+```html
+<style>
+  .bintang { fill: gold; transition: fill 0.3s, transform 0.3s; transform-origin: center; }
+  .bintang:hover { fill: orange; transform: rotate(20deg) scale(1.1); }
+</style>
+
+<svg width="120" height="120" viewBox="0 0 100 100" role="img" aria-label="Bintang">
+  <polygon class="bintang" points="50,5 61,38 95,38 67,59 78,92 50,72 22,92 33,59 5,38 39,38" />
+</svg>
+```
+</TryIt>
+
+Arahkan mouse ke bintang. Perhatikan juga `role="img"` dan `aria-label`: SVG yang bermakna butuh nama, sama seperti `alt` di gambar.
+
+## Canvas: papan lukis untuk JavaScript
+
+`<canvas>` sendiri hanyalah kotak kosong. Semua gambar dilukis dengan JavaScript:
+
+<TryIt>
+```html
+<canvas id="papan" width="260" height="160" style="border: 3px solid #333"></canvas>
+
+<script>
+  const papan = document.querySelector("#papan");
+  const kuas = papan.getContext("2d");
+
+  kuas.fillStyle = "skyblue";
+  kuas.fillRect(0, 0, 260, 160);
+
+  kuas.fillStyle = "gold";
+  kuas.beginPath();
+  kuas.arc(60, 50, 25, 0, Math.PI * 2);
+  kuas.fill();
+
+  kuas.fillStyle = "seagreen";
+  kuas.fillRect(0, 120, 260, 40);
+
+  kuas.fillStyle = "#333";
+  kuas.font = "18px sans-serif";
+  kuas.fillText("Halo, canvas!", 120, 60);
+</script>
+```
+</TryIt>
+
+<Steps>
+
+1. Ambil elemen canvas-nya.
+2. Minta "kuas" 2D dengan `getContext("2d")`.
+3. Atur warna (`fillStyle`), lalu lukis bentuk (`fillRect`, `arc`, `fillText`).
+4. Yang dilukis belakangan menimpa yang lebih dulu, seperti cat sungguhan.
+
+</Steps>
+
+### Canvas bisa bergerak
+
+Karena dilukis ulang dengan JavaScript, canvas sangat cocok untuk animasi dan game:
+
+<TryIt>
+```html
+<canvas id="arena" width="260" height="120" style="border: 3px solid #333"></canvas>
+
+<script>
+  const arena = document.querySelector("#arena");
+  const kuas = arena.getContext("2d");
+  let x = 20;
+  let arah = 2;
+
+  function gambar() {
+    kuas.clearRect(0, 0, 260, 120);
+    kuas.fillStyle = "tomato";
+    kuas.beginPath();
+    kuas.arc(x, 60, 16, 0, Math.PI * 2);
+    kuas.fill();
+
+    x += arah;
+    if (x > 244 || x < 16) arah = -arah;
+    requestAnimationFrame(gambar);
+  }
+
+  gambar();
+</script>
+```
+</TryIt>
+
+<Callout type="warning">
+Isi canvas tidak terbaca oleh pembaca layar. Kalau canvas menyampaikan informasi penting, tulis juga penjelasannya dalam teks biasa di dekatnya, atau di antara tag `<canvas>` dan `</canvas>`.
+</Callout>
+
+Kamu akan memakai canvas lebih jauh setelah belajar JavaScript. Untuk sekarang, cukup tahu bahwa ia ada dan kapan sebaiknya dipakai.
+
+## Ringkasan
+
+<Recap>
+
+- SVG menggambar dengan bentuk dan koordinat, selalu tajam, dan bisa diberi CSS.
+- Titik `(0, 0)` ada di kiri atas, `y` bertambah ke bawah.
+- Bentuk dasar SVG: `rect`, `circle`, `line`, `polygon`, `path`, `text`, dengan `fill` dan `stroke`.
+- `<canvas>` adalah papan piksel yang dilukis dengan JavaScript lewat `getContext("2d")`.
+- Pakai SVG untuk logo dan ikon, canvas untuk game dan animasi rumit.
+- Beri nama pada SVG bermakna (`role="img"` dan `aria-label`), dan sediakan teks pengganti untuk canvas.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="html-grafis-01" />
+<Exercise id="html-grafis-02" />
+<Exercise id="html-grafis-03" />

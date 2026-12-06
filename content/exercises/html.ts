@@ -1401,6 +1401,256 @@ const pack = [
     explain: "The title and description are for Google; og:title and og:image build the card when the link is shared.",
     tests: ["A <title> in <head>", "A meta description", "An og:title", "og:image starts with https://"],
   }),
+
+  quiz("html-entity-01", 1, {
+    title: "Tulisan yang hilang",
+    prompt: "Kamu menulis `<p>Rumus: a <b dan b> c</p>`, tapi hasilnya aneh. Bagaimana cara menampilkan tanda `<` sebagai teks biasa?",
+    hint: "Kurang dari dalam bahasa Inggris adalah less than.",
+    options: [
+      ["Tulis `\\<`", "HTML tidak memakai garis miring terbalik untuk meloloskan karakter."],
+      ["Tulis `&lt;`", "Betul. `&lt;` ditampilkan sebagai `<` tanpa dianggap awal tag."],
+      ["Bungkus dengan tanda kutip", "Tanda kutip tidak mengubah cara browser membaca `<`."],
+      ["Tidak bisa ditampilkan sama sekali", "Bisa, dengan entity."],
+    ],
+  }, {
+    title: "The vanishing text",
+    prompt: "You wrote `<p>Formula: a <b and b> c</p>`, but the result looks wrong. How do you show the `<` sign as plain text?",
+    hint: "Less than.",
+    options: [
+      ["Write `\\<`", "HTML doesn't escape characters with a backslash."],
+      ["Write `&lt;`", "Right. `&lt;` shows as `<` without being read as the start of a tag."],
+      ["Wrap it in quotes", "Quotes don't change how the browser reads `<`."],
+      ["It can't be shown at all", "It can, with an entity."],
+    ],
+  }),
+  blank("html-entity-02", "<p>Roti [[0]] Kue</p>\n<p>Harga: Rp[[1]]15.000</p>\n<p>[[2]] 2026 Dapur Rani</p>", [["&amp;"], ["&nbsp;"], ["&copy;"]], {
+    title: "Tiga entity",
+    prompt: "Isi entity untuk tanda `&`, spasi yang merekatkan Rp dengan angkanya, dan simbol hak cipta ©.",
+    hint: "ampersand, non-breaking space, copyright. Jangan lupa `&` di depan dan `;` di belakang.",
+    explain: "`&amp;` menampilkan `&`, `&nbsp;` adalah spasi yang tidak bisa putus, dan `&copy;` menampilkan ©.",
+  }, {
+    title: "Three entities",
+    prompt: "Fill in the entity for the `&` sign, the space that glues Rp to its number, and the copyright symbol ©.",
+    hint: "ampersand, non-breaking space, copyright. Remember the leading `&` and the trailing `;`.",
+    explain: "`&amp;` shows `&`, `&nbsp;` is a space that never breaks, and `&copy;` shows ©.",
+  }),
+  challenge("html-entity-03", "html", {
+    starter: "<h1>Belajar Tag Judul</h1>\n<!-- Tampilkan tulisan <h1>Halo</h1> apa adanya di paragraf ini -->\n<p id=\"contoh\"></p>\n",
+    solution: "<h1>Belajar Tag Judul</h1>\n<p id=\"contoh\">&lt;h1&gt;Halo&lt;/h1&gt;</p>\n",
+    checks: [{ dom: { selector: "#contoh", text: "<h1>Halo</h1>" } }, { dom: { selector: "#contoh h1", exists: false } }, { dom: { selector: "h1", count: 1 } }],
+  }, {
+    title: "Tampilkan kodenya",
+    prompt: "Isi paragraf `#contoh` supaya pengunjung melihat tulisan `<h1>Halo</h1>` apa adanya, bukan judul besar.",
+    hint: "Ganti `<` dengan `&lt;` dan `>` dengan `&gt;`.",
+    explain: "Dengan entity, browser menampilkan tanda kurung sudut sebagai teks dan tidak membuat elemen `<h1>` baru.",
+    tests: ["Paragraf menampilkan <h1>Halo</h1>", "Tidak ada elemen h1 di dalam paragraf", "Hanya ada satu judul h1 di halaman"],
+  }, {
+    title: "Show the code",
+    prompt: "Fill the `#contoh` paragraph so visitors see the text `<h1>Halo</h1>` as is, not a big heading.",
+    hint: "Replace `<` with `&lt;` and `>` with `&gt;`.",
+    explain: "With entities the browser shows the angle brackets as text and doesn't create a new `<h1>` element.",
+    tests: ["The paragraph shows <h1>Halo</h1>", "No h1 element inside the paragraph", "Only one h1 heading on the page"],
+  }),
+
+  quiz("html-a11y-01", 2, {
+    title: "Tombol yang tidak bisa ditekan",
+    prompt: "Pengguna keyboard tidak bisa menekan tombol \"Pesan\" di halamanmu. Kodenya `<div class=\"tombol\" onclick=\"pesan()\">Pesan</div>`. Perbaikan terbaik?",
+    hint: "Ingat aturan pertama ARIA.",
+    options: [
+      ["Tambahkan aria-label=\"Pesan\"", "Nama sudah ada dari teksnya. Masalahnya, div tidak bisa difokus."],
+      ["Ganti warna supaya lebih terlihat", "Warna tidak membuat div bisa ditekan dengan keyboard."],
+      ["Ganti div dengan button", "Betul. `<button>` otomatis bisa difokus, ditekan dengan Enter atau Spasi, dan diumumkan sebagai tombol."],
+      ["Tambahkan role=\"button\" saja", "Peran saja tidak membuat elemen bisa difokus dan ditekan."],
+    ],
+  }, {
+    title: "The button nobody can press",
+    prompt: "Keyboard users can't press the \"Order\" button on your page. The code is `<div class=\"button\" onclick=\"order()\">Order</div>`. Best fix?",
+    hint: "Remember the first rule of ARIA.",
+    options: [
+      ["Add aria-label=\"Order\"", "It already has a name from its text. The problem is that a div can't take focus."],
+      ["Change its color so it stands out", "Color doesn't make a div keyboard-operable."],
+      ["Replace the div with a button", "Right. `<button>` takes focus, works with Enter or Space, and is announced as a button."],
+      ["Just add role=\"button\"", "A role alone doesn't make an element focusable or pressable."],
+    ],
+  }),
+  blank("html-a11y-02", "<button [[0]]=\"Cari\">🔍</button>\n<p><span [[1]]=\"true\">⭐</span> Menu favorit</p>\n<p [[2]]=\"polite\" id=\"status\">Keranjang kosong</p>", [["aria-label"], ["aria-hidden"], ["aria-live"]], {
+    title: "Tiga atribut ARIA",
+    prompt: "Beri nama pada tombol ikon, sembunyikan bintang hiasan dari pembaca layar, dan umumkan perubahan isi status.",
+    hint: "Semuanya diawali `aria-`: label, hidden, live.",
+    explain: "`aria-label` memberi nama, `aria-hidden=\"true\"` menyembunyikan hiasan, dan `aria-live=\"polite\"` mengumumkan perubahan.",
+  }, {
+    title: "Three ARIA attributes",
+    prompt: "Name the icon button, hide the decorative star from screen readers, and announce changes to the status text.",
+    hint: "They all start with `aria-`: label, hidden, live.",
+    explain: "`aria-label` gives a name, `aria-hidden=\"true\"` hides decoration, and `aria-live=\"polite\"` announces changes.",
+  }),
+  challenge("html-a11y-03", "html", {
+    starter: "<!-- Tambahkan link \"Langsung ke isi\" di sini -->\n<nav>\n  <a href=\"#\">Beranda</a>\n  <a href=\"#\">Resep</a>\n</nav>\n<!-- Ubah div ini menjadi main dengan id=\"isi\" -->\n<div>\n  <h1>Resep Hari Ini</h1>\n  <!-- Beri nama tombol ini dengan aria-label=\"Simpan resep\" -->\n  <button>❤</button>\n</div>\n",
+    solution: "<a href=\"#isi\">Langsung ke isi</a>\n<nav>\n  <a href=\"#\">Beranda</a>\n  <a href=\"#\">Resep</a>\n</nav>\n<main id=\"isi\">\n  <h1>Resep Hari Ini</h1>\n  <button aria-label=\"Simpan resep\">❤</button>\n</main>\n",
+    checks: [{ dom: { selector: "main#isi", exists: true } }, { dom: { selector: "a[href=\"#isi\"]", exists: true } }, { dom: { selector: "main button", attr: { "aria-label": "Simpan resep" } } }],
+  }, {
+    title: "Halaman ramah keyboard",
+    prompt: "Ubah `<div>` menjadi `<main id=\"isi\">`, tambahkan link `<a href=\"#isi\">` di paling atas, dan beri tombol hati `aria-label=\"Simpan resep\"`.",
+    hint: "Link skip menunjuk ke id area utama memakai tanda `#`.",
+    explain: "Landmark `<main>`, link skip, dan nama untuk tombol ikon membuat halaman nyaman bagi pengguna keyboard dan pembaca layar.",
+    tests: ["Ada <main id=\"isi\">", "Ada link ke #isi", "Tombol punya aria-label \"Simpan resep\""],
+  }, {
+    title: "A keyboard-friendly page",
+    prompt: "Turn the `<div>` into `<main id=\"isi\">`, add an `<a href=\"#isi\">` link at the very top, and give the heart button `aria-label=\"Simpan resep\"`.",
+    hint: "A skip link points at the main area's id with `#`.",
+    explain: "A `<main>` landmark, a skip link, and a name for the icon button make the page comfortable for keyboard and screen reader users.",
+    tests: ["A <main id=\"isi\">", "A link to #isi", "The button has aria-label \"Simpan resep\""],
+  }),
+
+  quiz("html-details-01", 0, {
+    title: "Judul yang bisa diklik",
+    prompt: "Di dalam `<details>`, elemen apa yang menjadi judul yang selalu terlihat dan bisa diklik?",
+    hint: "Ringkasan.",
+    options: [
+      ["`<summary>`", "Betul. `<summary>` adalah anak pertama `<details>` dan selalu tampil."],
+      ["`<legend>`", "`<legend>` adalah judul untuk `<fieldset>` di form."],
+      ["`<caption>`", "`<caption>` adalah judul tabel."],
+      ["`<title>`", "`<title>` adalah judul halaman di tab browser."],
+    ],
+  }, {
+    title: "The clickable heading",
+    prompt: "Inside `<details>`, which element is the always-visible, clickable heading?",
+    hint: "A summary.",
+    options: [
+      ["`<summary>`", "Right. `<summary>` is the first child of `<details>` and always shows."],
+      ["`<legend>`", "`<legend>` titles a `<fieldset>` in a form."],
+      ["`<caption>`", "`<caption>` titles a table."],
+      ["`<title>`", "`<title>` is the page title in the browser tab."],
+    ],
+  }),
+  blank("html-details-02", "<button id=\"buka\">Hapus</button>\n<dialog id=\"yakin\">\n  <p>Yakin menghapus?</p>\n  <form method=\"[[0]]\">\n    <button>Batal</button>\n  </form>\n</dialog>\n<script>\n  document.querySelector(\"#buka\").onclick = () => document.querySelector(\"#yakin\").[[1]]();\n</script>", [["dialog"], ["showModal"]], {
+    title: "Buka dan tutup dialog",
+    prompt: "Lengkapi supaya tombol di dalam form menutup dialog, dan tombol Hapus membuka dialog sebagai modal.",
+    hint: "Method form-nya sama dengan nama elemennya. Fungsi pembukanya: tampilkan sebagai modal.",
+    explain: "`method=\"dialog\"` membuat tombol di form menutup dialog, dan `showModal()` membukanya dengan latar terkunci.",
+  }, {
+    title: "Open and close a dialog",
+    prompt: "Complete the code so the button inside the form closes the dialog, and the Delete button opens it as a modal.",
+    hint: "The form method has the same name as the element. The opener shows it as a modal.",
+    explain: "`method=\"dialog\"` makes form buttons close the dialog, and `showModal()` opens it with the page behind locked.",
+  }),
+  challenge("html-details-03", "html", {
+    starter: "<h1>FAQ Dapur Rani</h1>\n<!-- Buat dua <details name=\"faq\">, masing-masing dengan <summary> dan <p> -->\n",
+    solution: "<h1>FAQ Dapur Rani</h1>\n<details name=\"faq\">\n  <summary>Buka jam berapa?</summary>\n  <p>Setiap hari pukul 07.00.</p>\n</details>\n<details name=\"faq\">\n  <summary>Bisa pesan antar?</summary>\n  <p>Bisa, lewat WhatsApp.</p>\n</details>\n",
+    checks: [{ dom: { selector: "details[name=\"faq\"]", count: 2 } }, { dom: { selector: "details > summary:first-child", count: 2 } }, { dom: { selector: "details > p", count: 2 } }],
+  }, {
+    title: "Akordeon FAQ",
+    prompt: "Buat dua `<details name=\"faq\">`. Masing-masing berisi `<summary>` sebagai pertanyaan di urutan pertama, lalu `<p>` sebagai jawaban.",
+    hint: "`name` yang sama membuat hanya satu yang bisa terbuka.",
+    explain: "Dua `<details>` dengan `name` sama menjadi akordeon. `<summary>` di urutan pertama menjadi judul yang bisa diklik.",
+    tests: ["Ada 2 details dengan name=\"faq\"", "Setiap details diawali summary", "Setiap details punya paragraf jawaban"],
+  }, {
+    title: "FAQ accordion",
+    prompt: "Make two `<details name=\"faq\">`. Each holds a `<summary>` question first, then a `<p>` answer.",
+    hint: "The same `name` lets only one be open at a time.",
+    explain: "Two `<details>` with the same `name` become an accordion. The `<summary>` placed first is the clickable heading.",
+    tests: ["2 details with name=\"faq\"", "Each details starts with a summary", "Each details has an answer paragraph"],
+  }),
+
+  quiz("html-grafis-01", 2, {
+    title: "Logo yang tajam",
+    prompt: "Kamu butuh logo toko yang tetap tajam di layar HP kecil maupun banner besar, dan warnanya bisa diganti dengan CSS. Pilihan terbaik?",
+    hint: "Gambar dari rumus, bukan dari piksel.",
+    options: [
+      ["`<canvas>`", "Canvas berupa piksel dan butuh JavaScript, kurang cocok untuk logo."],
+      ["Foto .jpg ukuran besar", "jpg bisa pecah saat diperbesar dan warnanya tidak bisa diubah CSS."],
+      ["`<svg>`", "Betul. SVG tetap tajam di ukuran berapa pun dan setiap bentuknya bisa diberi CSS."],
+      ["Emoji", "Emoji tampil berbeda di setiap perangkat."],
+    ],
+  }, {
+    title: "A crisp logo",
+    prompt: "You need a shop logo that stays crisp on a tiny phone and on a huge banner, with colors you can change in CSS. Best choice?",
+    hint: "Drawn from formulas, not pixels.",
+    options: [
+      ["`<canvas>`", "Canvas is pixels and needs JavaScript, a poor fit for a logo."],
+      ["A large .jpg photo", "A jpg blurs when enlarged and CSS can't recolor it."],
+      ["`<svg>`", "Right. SVG stays sharp at any size and each shape can be styled with CSS."],
+      ["An emoji", "Emoji look different on every device."],
+    ],
+  }),
+  blank("html-grafis-02", "<svg width=\"200\" height=\"120\">\n  <[[0]] x=\"10\" y=\"10\" width=\"80\" height=\"60\" fill=\"gold\" />\n  <[[1]] cx=\"150\" cy=\"60\" r=\"40\" fill=\"tomato\" />\n</svg>", [["rect"], ["circle"]], {
+    title: "Bentuk SVG",
+    prompt: "Isi nama elemen untuk persegi panjang dan lingkaran.",
+    hint: "Lihat atributnya: x, y, width, height untuk yang pertama; cx, cy, r untuk yang kedua.",
+    explain: "`<rect>` memakai titik pojok dan ukuran, sedangkan `<circle>` memakai titik tengah dan jari-jari.",
+  }, {
+    title: "SVG shapes",
+    prompt: "Fill in the element names for the rectangle and the circle.",
+    hint: "Look at the attributes: x, y, width, height for the first; cx, cy, r for the second.",
+    explain: "`<rect>` uses a corner point and a size, while `<circle>` uses a center point and a radius.",
+  }),
+  challenge("html-grafis-03", "html", {
+    starter: "<!-- Buat <svg> berukuran 200 x 200 berisi satu <circle> dengan fill=\"gold\" -->\n<!-- Beri svg role=\"img\" dan aria-label=\"Matahari\" -->\n",
+    solution: "<svg width=\"200\" height=\"200\" viewBox=\"0 0 200 200\" role=\"img\" aria-label=\"Matahari\">\n  <circle cx=\"100\" cy=\"100\" r=\"60\" fill=\"gold\" />\n</svg>\n",
+    checks: [{ dom: { selector: "svg", attr: { width: "200", height: "200" } } }, { dom: { selector: "svg circle[fill=\"gold\"][r]", exists: true } }, { dom: { selector: "svg", attr: { role: "img", "aria-label": "Matahari" } } }],
+  }, {
+    title: "Gambar matahari",
+    prompt: "Buat `<svg>` dengan `width=\"200\"` dan `height=\"200\"`. Di dalamnya ada `<circle>` dengan `r` dan `fill=\"gold\"`. Beri svg `role=\"img\"` dan `aria-label=\"Matahari\"`.",
+    hint: "Letakkan titik tengah di 100, 100 supaya lingkarannya di tengah.",
+    explain: "`<circle>` butuh `cx`, `cy`, dan `r`. `role` dan `aria-label` memberi nama gambar untuk pembaca layar.",
+    tests: ["svg berukuran 200 x 200", "Ada lingkaran emas dengan r", "svg punya role=\"img\" dan aria-label \"Matahari\""],
+  }, {
+    title: "Draw a sun",
+    prompt: "Create an `<svg>` with `width=\"200\"` and `height=\"200\"`. Inside, a `<circle>` with an `r` and `fill=\"gold\"`. Give the svg `role=\"img\"` and `aria-label=\"Matahari\"`.",
+    hint: "Put the center at 100, 100 so the circle sits in the middle.",
+    explain: "`<circle>` needs `cx`, `cy` and `r`. `role` and `aria-label` name the image for screen readers.",
+    tests: ["svg is 200 x 200", "A gold circle with an r", "svg has role=\"img\" and aria-label \"Matahari\""],
+  }),
+
+  quiz("html-api-01", 3, {
+    title: "Tema yang diingat",
+    prompt: "Pengguna memilih tema gelap. Besok saat membuka websitemu lagi, temanya harus tetap gelap. API mana yang paling cocok?",
+    hint: "Isinya harus bertahan walau browser ditutup.",
+    options: [
+      ["sessionStorage", "Isinya hilang saat tab ditutup."],
+      ["Geolocation", "Geolocation untuk lokasi, bukan menyimpan pilihan."],
+      ["Drag and Drop", "Drag and drop untuk menyeret elemen."],
+      ["localStorage", "Betul. `localStorage` menyimpan data sampai dihapus, cocok untuk pilihan tema."],
+    ],
+  }, {
+    title: "A remembered theme",
+    prompt: "A user picks dark mode. Tomorrow, when they open your site again, it should still be dark. Which API fits best?",
+    hint: "The data has to survive closing the browser.",
+    options: [
+      ["sessionStorage", "Its data is gone when the tab closes."],
+      ["Geolocation", "Geolocation is for location, not saving choices."],
+      ["Drag and Drop", "Drag and drop is for dragging elements."],
+      ["localStorage", "Right. `localStorage` keeps data until it's removed, perfect for a theme choice."],
+    ],
+  }),
+  blank("html-api-02", "localStorage.[[0]](\"tema\", \"gelap\");\nconst tema = localStorage.[[1]](\"tema\");\nlocalStorage.[[2]](\"tema\");", [["setItem"], ["getItem"], ["removeItem"]], {
+    title: "Laci localStorage",
+    prompt: "Lengkapi tiga fungsi untuk menyimpan, mengambil, lalu menghapus data `tema`.",
+    hint: "set, get, remove, ditambah Item.",
+    explain: "`setItem` menyimpan, `getItem` mengambil, dan `removeItem` menghapus data dengan nama tertentu.",
+  }, {
+    title: "The localStorage drawer",
+    prompt: "Complete the three functions that save, read, then remove the `tema` data.",
+    hint: "set, get, remove, plus Item.",
+    explain: "`setItem` saves, `getItem` reads, and `removeItem` deletes data under a given name.",
+  }),
+  challenge("html-api-03", "html", {
+    starter: "<!-- Buat dua kartu <p class=\"kartu\"> yang bisa diseret -->\n<div id=\"tugas\">\n  <p class=\"kartu\">Belajar HTML</p>\n  <p class=\"kartu\">Belajar CSS</p>\n</div>\n<!-- Tambahkan juga <button> sebagai cara lain tanpa menyeret -->\n",
+    solution: "<div id=\"tugas\">\n  <p class=\"kartu\" draggable=\"true\">Belajar HTML</p>\n  <p class=\"kartu\" draggable=\"true\">Belajar CSS</p>\n</div>\n<button>Pindahkan ke Selesai</button>\n",
+    checks: [{ dom: { selector: ".kartu[draggable=\"true\"]", count: 2 } }, { dom: { selector: "#tugas .kartu", count: 2 } }, { dom: { selector: "button", exists: true } }],
+  }, {
+    title: "Kartu yang bisa diseret",
+    prompt: "Beri kedua `.kartu` atribut `draggable=\"true\"`, lalu tambahkan satu `<button>` sebagai cara lain untuk memindahkan tanpa menyeret.",
+    hint: "Atribut `draggable` diberi nilai `\"true\"`, bukan dibiarkan kosong.",
+    explain: "`draggable=\"true\"` membuat elemen bisa diseret. Tombol cadangan membuat fitur tetap bisa dipakai dengan keyboard.",
+    tests: ["2 kartu punya draggable=\"true\"", "Kedua kartu tetap di dalam #tugas", "Ada tombol cadangan"],
+  }, {
+    title: "Draggable cards",
+    prompt: "Give both `.kartu` elements `draggable=\"true\"`, then add one `<button>` as a way to move cards without dragging.",
+    hint: "`draggable` takes the value `\"true\"`, it isn't left empty.",
+    explain: "`draggable=\"true\"` makes an element draggable. A backup button keeps the feature usable by keyboard.",
+    tests: ["2 cards have draggable=\"true\"", "Both cards stay inside #tugas", "A backup button exists"],
+  }),
 ];
 
 export default pack;

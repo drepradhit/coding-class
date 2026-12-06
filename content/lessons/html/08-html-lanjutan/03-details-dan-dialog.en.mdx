@@ -1,0 +1,172 @@
+---
+title: Details and Dialog
+description: Collapsible boxes for FAQs and pop-up windows, both built into HTML and keyboard-friendly out of the box.
+track: html
+module: Advanced HTML
+order: 3
+duration: 12
+level: menengah
+exercises: [html-details-01, html-details-02, html-details-03]
+tags: [details, summary, dialog, modal, popover]
+updatedAt: 2026-12-07
+---
+
+## Interactive features without JavaScript
+
+<Chat>
+<Say who="kamu">Those FAQ sections that open and close must use JavaScript, right?</Say>
+<Say who="bit">They used to. Now HTML has a built-in element for it: `<details>`. It's clickable, works with the keyboard, and is announced correctly by screen readers, without a single line of JavaScript.</Say>
+</Chat>
+
+## `<details>` and `<summary>`: a collapsible box
+
+<TryIt>
+```html
+<details>
+  <summary>Is Coding Class free?</summary>
+  <p>Yes, every lesson and exercise is free to use.</p>
+</details>
+
+<details>
+  <summary>Do I need to install anything?</summary>
+  <p>No. All code runs right in your browser.</p>
+</details>
+
+<details open>
+  <summary>Where do I start?</summary>
+  <p>Start with the Mulai Ngoding course, then HTML.</p>
+</details>
+```
+</TryIt>
+
+<DomTree html={`<details open><summary>Where do I start?</summary><p>Start with the Mulai Ngoding course.</p></details>`} />
+
+How it works:
+
+<Steps>
+
+1. `<details>` wraps the whole box.
+2. `<summary>` is the **first child**, holding the heading that's always visible and clickable.
+3. Everything else stays hidden until the heading is clicked.
+4. The `open` attribute makes the box start open.
+
+</Steps>
+
+### Accordion: only one open at a time
+
+Give several `<details>` the same `name` attribute. Opening one closes the others automatically, just like radio buttons:
+
+<TryIt>
+```html
+<details name="faq">
+  <summary>Opening hours?</summary>
+  <p>Every day, 07.00 to 21.00.</p>
+</details>
+<details name="faq">
+  <summary>Do you deliver?</summary>
+  <p>Yes, order through WhatsApp.</p>
+</details>
+<details name="faq">
+  <summary>Which payments do you accept?</summary>
+  <p>Cash, bank transfer, and e-wallets.</p>
+</details>
+```
+</TryIt>
+
+## `<dialog>`: a pop-up window
+
+A confirmation window like "Are you sure you want to delete?" is called a **dialog** or **modal**. HTML has an element just for it.
+
+<TryIt>
+```html
+<button id="open">Delete recipe</button>
+
+<dialog id="confirm">
+  <h2>Delete this recipe?</h2>
+  <p>A deleted recipe can't be restored.</p>
+  <form method="dialog">
+    <button value="cancel">Cancel</button>
+    <button value="delete">Yes, delete</button>
+  </form>
+</dialog>
+
+<p id="result"></p>
+
+<script>
+  const dialog = document.querySelector("#confirm");
+  document.querySelector("#open").addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("close", () => {
+    document.querySelector("#result").textContent = "You chose: " + dialog.returnValue;
+  });
+</script>
+```
+</TryIt>
+
+Opening the dialog takes one line of JavaScript, `showModal()`. The browser handles the rest:
+
+- The background is dimmed and can't be clicked while the dialog is open.
+- Keyboard focus moves into the dialog.
+- The `Esc` key closes it.
+- `<form method="dialog">` makes its buttons close the dialog and report their `value`, without reloading the page.
+
+<Compare>
+<Side title="showModal()" tone="teal">
+
+- A **modal** dialog: the page behind is locked.
+- For important confirmations.
+- Closes with `Esc`.
+
+</Side>
+<Side title="show()" tone="sky">
+
+- A regular dialog: the page behind stays usable.
+- For small info that shouldn't get in the way.
+
+</Side>
+</Compare>
+
+## Bonus: `popover` with no JavaScript at all
+
+For a small menu or extra info that pops up over the page, there's the `popover` attribute. The button that opens it just uses `popovertarget`:
+
+<TryIt>
+```html
+<button popovertarget="info">Shipping info</button>
+
+<div id="info" popover>
+  <p>Free shipping on orders over Rp100.000.</p>
+</div>
+```
+</TryIt>
+
+Click outside the box or press `Esc`, and the popover closes itself.
+
+<Callout type="info">
+`popover` and `details name` are fairly new. Modern browsers support them, but very old browsers may not.
+</Callout>
+
+## Which one when?
+
+```text
+<details>          FAQs, "show more", collapsible sections
+<dialog> modal     important confirmations, forms that must be filled first
+popover            small menus, large tooltips, extra info
+```
+
+## Summary
+
+<Recap>
+
+- `<details>` and `<summary>` make a collapsible box without JavaScript. `open` starts it open.
+- Several `<details>` with the same `name` form an accordion: only one stays open.
+- `<dialog>` is a pop-up window. `showModal()` opens it as a modal, `Esc` closes it.
+- `<form method="dialog">` closes the dialog and keeps the `value` of the button pressed.
+- The `popover` and `popovertarget` attributes show a box without JavaScript.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-details-01" />
+<Exercise id="html-details-02" />
+<Exercise id="html-details-03" />
