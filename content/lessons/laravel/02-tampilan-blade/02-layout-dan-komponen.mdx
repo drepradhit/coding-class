@@ -1,0 +1,97 @@
+---
+title: Layout dan Komponen
+description: Buat satu layout untuk semua halaman, pecah tampilan jadi komponen Blade, dan kirim data lewat props dan slot.
+track: laravel
+module: Tampilan dengan Blade
+order: 2
+duration: 10
+level: menengah
+exercises: [laravel-layout-01, laravel-layout-02]
+tags: [blade, layout, component, slot, props, vite]
+updatedAt: 2026-12-06
+---
+
+## Jangan ulang header di setiap halaman
+
+<Scene action="carry" say="Satu bingkai, banyak isi.">
+Semua halaman blog punya `<head>`, navbar, dan footer yang sama. Tulis sekali sebagai **layout**, lalu setiap halaman hanya mengisi bagian tengahnya.
+</Scene>
+
+```blade
+{{-- resources/views/components/layout.blade.php --}}
+@props(['title' => 'Blog Kecil'])
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>{{ $title }}</title>
+  @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body>
+  <nav><a href="{{ route('posts.index') }}">Beranda</a></nav>
+  <main>
+    {{ $slot }}
+  </main>
+  <footer>Dibuat dengan Laravel</footer>
+</body>
+</html>
+```
+
+```blade
+{{-- resources/views/posts/index.blade.php --}}
+<x-layout title="Semua Tulisan">
+  <h1>Semua Tulisan</h1>
+  @foreach ($posts as $post)
+    <p>{{ $post->title }}</p>
+  @endforeach
+</x-layout>
+```
+
+<Flow>
+<FlowStep icon="code" title="components/layout.blade.php">Dipanggil sebagai `<x-layout>`</FlowStep>
+<FlowStep icon="list" title="title=...">Masuk ke `$title` lewat `@props`</FlowStep>
+<FlowStep icon="puzzle" title="Isi di antara tag">Masuk ke `$slot`</FlowStep>
+</Flow>
+
+## Komponen kecil
+
+File di `resources/views/components` otomatis menjadi tag `x-`. Komponen tidak harus satu halaman penuh; tombol dan kartu juga bisa.
+
+```blade
+{{-- components/post-card.blade.php --}}
+@props(['post'])
+<article {{ $attributes->merge(['class' => 'card']) }}>
+  <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
+  <p>{{ Str::limit($post->body, 120) }}</p>
+</article>
+```
+
+```blade
+@foreach ($posts as $post)
+  <x-post-card :post="$post" class="mb-4" />
+@endforeach
+```
+
+<Callout type="info">
+Titik dua di `:post="$post"` artinya nilainya ekspresi PHP. Tanpa titik dua, `post="$post"` dikirim sebagai teks biasa. Atribut lain seperti `class` dikumpulkan di `$attributes`.
+</Callout>
+
+## Gaya lama: @extends
+
+Di proyek lama kamu akan menemukan `@extends('layouts.app')`, `@section('content')`, dan `@yield('content')`. Cara kerjanya mirip, tapi komponen lebih disarankan karena props-nya jelas dan bisa dipakai ulang di mana saja.
+
+## Ringkasan
+
+<Recap>
+
+- Layout = komponen yang membungkus halaman; isi halaman masuk ke `$slot`.
+- File `components/nama.blade.php` dipanggil dengan `<x-nama>`.
+- `@props` mendaftarkan atribut; `:attr="$x"` mengirim nilai PHP.
+- `@vite` memasang CSS dan JS hasil build.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-layout-01" />
+<Exercise id="laravel-layout-02" />

@@ -1,0 +1,122 @@
+---
+title: Migration
+description: Rancang tabel dengan kode, jalankan dan batalkan migration, dan ubah struktur tabel tanpa merusak data.
+track: laravel
+module: Database dan Eloquent
+order: 1
+duration: 9
+level: menengah
+exercises: [laravel-migration-01, laravel-migration-02]
+tags: [migration, schema, blueprint, database, artisan migrate]
+updatedAt: 2026-12-06
+---
+
+## Tabel yang ditulis sebagai kode
+
+<Chat>
+<Say who="kamu">Kenapa tabel tidak dibuat langsung saja di phpMyAdmin?</Say>
+<Say who="bit">Karena timmu dan server juga butuh tabel yang sama. Migration adalah resep tabel yang tersimpan di kode, jadi siapa pun cukup menjalankan satu perintah.</Say>
+</Chat>
+
+```bash
+php artisan make:model Post -m
+```
+
+Perintah itu membuat model `app/Models/Post.php` dan file migration di `database/migrations`.
+
+```php
+// database/migrations/2026_12_06_000000_create_posts_table.php
+public function up(): void
+{
+    Schema::create('posts', function (Blueprint $table) {
+        $table->id();
+        $table->string('title');
+        $table->string('slug')->unique();
+        $table->text('body');
+        $table->boolean('published')->default(false);
+        $table->timestamps();
+    });
+}
+
+public function down(): void
+{
+    Schema::dropIfExists('posts');
+}
+```
+
+<Compare>
+<Side title="up()" tone="teal">
+
+Apa yang dilakukan saat migration dijalankan: membuat atau mengubah tabel.
+
+</Side>
+<Side title="down()" tone="sky">
+
+Cara membatalkannya: kebalikan persis dari `up()`.
+
+</Side>
+</Compare>
+
+## Tipe kolom yang sering dipakai
+
+- `id()`: kunci utama angka yang naik otomatis
+- `string('nama')`: teks pendek, maksimal 255 karakter
+- `text('nama')`: teks panjang seperti isi artikel
+- `integer`, `decimal('harga', 10, 2)`, `boolean`, `date`, `timestamp`
+- `foreignId('user_id')->constrained()`: penghubung ke tabel lain
+- `timestamps()`: `created_at` dan `updated_at`
+- Pengubah: `->nullable()`, `->default(...)`, `->unique()`
+
+## Menjalankan dan membatalkan
+
+```bash
+php artisan migrate            # jalankan migration yang belum pernah jalan
+php artisan migrate:rollback   # batalkan kelompok terakhir (memanggil down)
+php artisan migrate:fresh      # hapus SEMUA tabel lalu jalankan dari awal
+```
+
+<Callout type="warning">
+`migrate:fresh` menghapus semua data. Aman di komputermu sendiri, berbahaya di server sungguhan.
+</Callout>
+
+## Mengubah tabel yang sudah ada
+
+Laravel mencatat migration mana yang sudah jalan di tabel `migrations`. Mengedit file lama tidak berpengaruh, jadi buat migration baru:
+
+```bash
+php artisan make:migration add_cover_to_posts_table
+```
+
+```php
+public function up(): void
+{
+    Schema::table('posts', function (Blueprint $table) {
+        $table->string('cover')->nullable()->after('title');
+    });
+}
+
+public function down(): void
+{
+    Schema::table('posts', function (Blueprint $table) {
+        $table->dropColumn('cover');
+    });
+}
+```
+
+`Schema::create` membuat tabel baru, `Schema::table` mengubah tabel yang sudah ada. Kolom baru di tabel yang sudah berisi data sebaiknya `nullable()` atau punya `default`.
+
+## Ringkasan
+
+<Recap>
+
+- Migration = rancangan tabel dalam kode PHP, punya `up()` dan `down()`.
+- `php artisan make:model Post -m` membuat model sekaligus migration.
+- `migrate` menjalankan, `migrate:rollback` membatalkan.
+- Perubahan struktur selalu lewat migration baru, bukan mengedit yang lama.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-migration-01" />
+<Exercise id="laravel-migration-02" />

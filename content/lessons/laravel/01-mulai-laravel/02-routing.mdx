@@ -1,0 +1,109 @@
+---
+title: Routing
+description: Petakan URL ke kode dengan Route::get dan Route::post, tangkap parameter, beri nama route, dan kelompokkan.
+track: laravel
+module: Mulai Laravel
+order: 2
+duration: 9
+level: menengah
+exercises: [laravel-route-01, laravel-route-02]
+tags: [route, routes/web.php, parameter, named route, http method]
+updatedAt: 2026-12-06
+---
+
+## URL masuk, kode menjawab
+
+<Scene action="walk" say="Ke mana URL ini harus pergi?">
+Route adalah papan penunjuk jalan. Setiap URL yang dibuka pengguna dicocokkan dengan daftar di `routes/web.php`, lalu diarahkan ke kode yang menjawabnya.
+</Scene>
+
+```php
+// routes/web.php
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::get('/tentang', function () {
+    return 'Blog kecil buatan aku sendiri.';
+});
+```
+
+Membuka `/tentang` di browser:
+
+<Output>
+Blog kecil buatan aku sendiri.
+</Output>
+
+## Method HTTP
+
+<Compare>
+<Side title="Route::get" tone="sky">
+
+Untuk **membuka** halaman: daftar tulisan, detail, form kosong.
+
+</Side>
+<Side title="Route::post" tone="coral">
+
+Untuk **mengirim** data: simpan form, login, upload.
+
+</Side>
+</Compare>
+
+Ada juga `Route::put`/`patch` untuk mengubah data dan `Route::delete` untuk menghapus.
+
+## Parameter di URL
+
+```php
+Route::get('/posts/{id}', function ($id) {
+    return "Kamu membuka tulisan nomor $id";
+});
+
+Route::get('/kategori/{slug?}', function ($slug = 'semua') {
+    return "Kategori: $slug";
+});
+```
+
+`/posts/12` menghasilkan "Kamu membuka tulisan nomor 12". Tanda `?` membuat parameter opsional, jadi `/kategori` tetap jalan dengan nilai default.
+
+## Nama route
+
+```php
+Route::get('/tulisan-terbaru', [PostController::class, 'index'])->name('posts.index');
+```
+
+```blade
+<a href="{{ route('posts.index') }}">Semua tulisan</a>
+```
+
+<Callout type="tip">
+Selalu pakai `route('nama')` di link, bukan URL yang ditulis manual. Kalau suatu hari URL-nya diganti, semua link tetap benar.
+</Callout>
+
+## Mengelompokkan route
+
+```php
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/posts', ...)->name('posts');   // URL /admin/posts, nama admin.posts
+    Route::get('/users', ...)->name('users');   // URL /admin/users, nama admin.users
+});
+```
+
+Jalankan `php artisan route:list` untuk melihat semua route, method, dan namanya dalam satu tabel.
+
+## Ringkasan
+
+<Recap>
+
+- Route ditulis di `routes/web.php`: `Route::get(url, aksi)`.
+- GET untuk membuka, POST untuk mengirim data.
+- `{id}` menangkap potongan URL; `{id?}` membuatnya opsional.
+- `->name()` + `route('nama')` membuat link tahan perubahan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-route-01" />
+<Exercise id="laravel-route-02" />

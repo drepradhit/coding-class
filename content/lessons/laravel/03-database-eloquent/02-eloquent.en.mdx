@@ -1,0 +1,109 @@
+---
+title: Eloquent ORM
+description: Read, create, update, and delete data through Eloquent models, chain queries, and guard columns with fillable.
+track: laravel
+module: Database and Eloquent
+order: 2
+duration: 10
+level: menengah
+exercises: [laravel-eloquent-01, laravel-eloquent-02]
+tags: [eloquent, model, query, fillable, crud, paginate]
+updatedAt: 2026-12-06
+---
+
+## Tables as objects
+
+<Scene action="think" say="Without writing SQL?">
+Eloquent links one model to one table: the `Post` model to the `posts` table. Each row becomes a PHP object, and its columns become properties.
+</Scene>
+
+```php
+// app/Models/Post.php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Post extends Model
+{
+    protected $fillable = ['title', 'slug', 'body', 'published'];
+}
+```
+
+## Reading data
+
+```php
+$all    = Post::all();                       // every row
+$post   = Post::find(3);                     // id 3, or null
+$post   = Post::findOrFail(3);               // id 3, or a 404 page
+$first  = Post::where('slug', 'hello')->first();
+
+$latest = Post::where('published', true)
+    ->latest()          // newest created_at first
+    ->take(5)
+    ->get();
+
+$count  = Post::where('published', false)->count();
+```
+
+<Flow>
+<FlowStep icon="code" title="where / latest / take">Build the query</FlowStep>
+<FlowStep icon="database" title="get / first / count">Send it to the database</FlowStep>
+<FlowStep icon="list" title="Result">A collection or a single model</FlowStep>
+</Flow>
+
+## Creating, updating, deleting
+
+```php
+// create
+$post = Post::create([
+    'title' => 'Hello Laravel',
+    'slug'  => 'hello-laravel',
+    'body'  => 'My first post.',
+]);
+
+// update
+$post->title = 'Hello Laravel!';
+$post->save();
+// or in one go
+$post->update(['published' => true]);
+
+// delete
+$post->delete();
+```
+
+<Callout type="important">
+`create` and `update` only fill columns listed in `$fillable`. This protects important columns like `is_admin` from being set by a tampered form.
+</Callout>
+
+## Page by page
+
+```php
+// controller
+$posts = Post::latest()->paginate(10);
+```
+
+```blade
+@foreach ($posts as $post)
+  <x-post-card :post="$post" />
+@endforeach
+
+{{ $posts->links() }}
+```
+
+`paginate(10)` fetches only 10 rows and reads `?page=2` from the URL. `links()` prints the page buttons.
+
+## Summary
+
+<Recap>
+
+- The `Post` model ↔ the `posts` table; one row = one object.
+- `all`, `find`, `findOrFail`, `where(...)->get()`, `first`, `count`.
+- `create`, `update`, `save`, `delete` change data.
+- `$fillable` lists the mass-assignable columns; `paginate` splits pages.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-eloquent-01" />
+<Exercise id="laravel-eloquent-02" />

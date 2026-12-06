@@ -1,0 +1,116 @@
+---
+title: Login and Permissions
+description: Add login with a starter kit, guard routes with the auth middleware, identify the logged-in user, and limit who may edit.
+track: laravel
+module: Building an App
+order: 2
+duration: 10
+level: menengah
+exercises: [laravel-auth-01, laravel-auth-02]
+tags: [auth, login, middleware, starter kit, authorization, policy]
+updatedAt: 2026-12-06
+---
+
+## Login without writing it from scratch
+
+<Chat>
+<Say who="kamu">Building login, register, and forgot-password pages myself sounds tedious and easy to get wrong.</Say>
+<Say who="bit">That's why Laravel has starter kits. When you run `laravel new`, pick a starter kit and all those pages are ready, with safe password hashing included.</Say>
+</Chat>
+
+Then run `php artisan migrate` and open `/register`. Your account is saved in the `users` table.
+
+## Locking routes
+
+```php
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('posts', PostController::class)->except(['index', 'show']);
+});
+
+Route::resource('posts', PostController::class)->only(['index', 'show']);
+```
+
+<Flow>
+<FlowStep icon="user" title="A guest opens /dashboard">Not logged in</FlowStep>
+<FlowStep icon="search" title="auth middleware">Checks the session</FlowStep>
+<FlowStep icon="walk" title="Redirect">Sent to /login</FlowStep>
+</Flow>
+
+Anyone can read posts, but only logged-in users can create, edit, and delete them.
+
+## Who's logged in?
+
+```php
+use Illuminate\Support\Facades\Auth;
+
+Auth::check();          // true when logged in
+Auth::user();           // the logged-in User model
+auth()->id();           // just the id
+$request->user();       // the same, from the Request object
+```
+
+```blade
+@auth
+  <p>Hi, {{ auth()->user()->name }}!</p>
+  <form method="POST" action="{{ route('logout') }}">
+    @csrf
+    <button>Log out</button>
+  </form>
+@endauth
+
+@guest
+  <a href="{{ route('login') }}">Log in</a>
+@endguest
+```
+
+## Only the owner may edit
+
+Being logged in isn't enough. User A must not edit user B's posts.
+
+```bash
+php artisan make:policy PostPolicy --model=Post
+```
+
+```php
+// app/Policies/PostPolicy.php
+public function update(User $user, Post $post): bool
+{
+    return $user->id === $post->user_id;
+}
+```
+
+```php
+// controller
+public function edit(Post $post)
+{
+    Gate::authorize('update', $post);   // 403 if not the owner
+    return view('posts.edit', compact('post'));
+}
+```
+
+```blade
+@can('update', $post)
+  <a href="{{ route('posts.edit', $post) }}">Edit</a>
+@endcan
+```
+
+<Callout type="warning">
+Hiding a button with `@can` or `@auth` only changes the view. The real check must happen on the server: middleware for routes, policies for data.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- A starter kit from `laravel new` sets up login, register, and password reset.
+- `->middleware('auth')` locks a route to logged-in users.
+- `Auth::user()`, `auth()->id()`, `@auth`, `@guest` identify the user.
+- Policies + `Gate::authorize` + `@can` limit who may change data.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-auth-01" />
+<Exercise id="laravel-auth-02" />

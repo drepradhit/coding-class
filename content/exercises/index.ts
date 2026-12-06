@@ -7,6 +7,7 @@ import swiftPack from "./swift";
 import kotlinPack from "./kotlin";
 import rustPack from "./rust";
 import goPack from "./go";
+import laravelPack from "./laravel";
 import csharpPack from "./csharp";
 import javaPack from "./java";
 import cppPack from "./cpp";
@@ -128,4 +129,5 @@ export const exercises: Exercise[] = [
   ...dartPack,
   ...cssPack,
   ...javascriptPack,
+  ...laravelPack,
 ];

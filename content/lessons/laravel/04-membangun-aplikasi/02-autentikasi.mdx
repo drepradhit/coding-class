@@ -1,0 +1,116 @@
+---
+title: Login dan Hak Akses
+description: Pasang login dengan starter kit, lindungi route dengan middleware auth, kenali pengguna yang login, dan batasi siapa yang boleh mengedit.
+track: laravel
+module: Membangun Aplikasi
+order: 2
+duration: 10
+level: menengah
+exercises: [laravel-auth-01, laravel-auth-02]
+tags: [auth, login, middleware, starter kit, authorization, policy]
+updatedAt: 2026-12-06
+---
+
+## Login tanpa menulis dari nol
+
+<Chat>
+<Say who="kamu">Bikin halaman login, register, dan lupa password sendiri itu repot dan rawan salah, kan?</Say>
+<Say who="bit">Makanya Laravel punya starter kit. Saat menjalankan `laravel new`, pilih salah satu starter kit dan semua halaman itu langsung jadi, lengkap dengan hash password yang aman.</Say>
+</Chat>
+
+Setelah itu, jalankan `php artisan migrate` dan buka `/register`. Akunmu tersimpan di tabel `users`.
+
+## Mengunci route
+
+```php
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('posts', PostController::class)->except(['index', 'show']);
+});
+
+Route::resource('posts', PostController::class)->only(['index', 'show']);
+```
+
+<Flow>
+<FlowStep icon="user" title="Tamu membuka /dashboard">Belum login</FlowStep>
+<FlowStep icon="search" title="Middleware auth">Memeriksa sesi</FlowStep>
+<FlowStep icon="walk" title="Redirect">Diarahkan ke /login</FlowStep>
+</Flow>
+
+Siapa pun boleh membaca tulisan, tapi hanya pengguna yang login yang bisa membuat, mengubah, dan menghapus.
+
+## Siapa yang sedang login?
+
+```php
+use Illuminate\Support\Facades\Auth;
+
+Auth::check();          // true kalau sudah login
+Auth::user();           // model User yang login
+auth()->id();           // id-nya saja
+$request->user();       // sama, dari objek Request
+```
+
+```blade
+@auth
+  <p>Halo, {{ auth()->user()->name }}!</p>
+  <form method="POST" action="{{ route('logout') }}">
+    @csrf
+    <button>Keluar</button>
+  </form>
+@endauth
+
+@guest
+  <a href="{{ route('login') }}">Masuk</a>
+@endguest
+```
+
+## Hanya pemilik yang boleh mengedit
+
+Login saja belum cukup. Pengguna A tidak boleh mengedit tulisan pengguna B.
+
+```bash
+php artisan make:policy PostPolicy --model=Post
+```
+
+```php
+// app/Policies/PostPolicy.php
+public function update(User $user, Post $post): bool
+{
+    return $user->id === $post->user_id;
+}
+```
+
+```php
+// controller
+public function edit(Post $post)
+{
+    Gate::authorize('update', $post);   // 403 kalau bukan pemilik
+    return view('posts.edit', compact('post'));
+}
+```
+
+```blade
+@can('update', $post)
+  <a href="{{ route('posts.edit', $post) }}">Edit</a>
+@endcan
+```
+
+<Callout type="warning">
+Menyembunyikan tombol dengan `@can` atau `@auth` hanya soal tampilan. Pemeriksaan sungguhan harus ada di server: middleware untuk route dan policy untuk data.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Starter kit dari `laravel new` menyiapkan login, register, dan reset password.
+- `->middleware('auth')` mengunci route untuk pengguna yang sudah login.
+- `Auth::user()`, `auth()->id()`, `@auth`, `@guest` untuk mengenali pengguna.
+- Policy + `Gate::authorize` + `@can` membatasi siapa yang boleh mengubah data.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-auth-01" />
+<Exercise id="laravel-auth-02" />

@@ -1,0 +1,114 @@
+---
+title: Relationships
+description: Link users and posts with hasMany and belongsTo, use foreign keys, and avoid the N+1 query problem.
+track: laravel
+module: Database and Eloquent
+order: 3
+duration: 10
+level: menengah
+exercises: [laravel-relasi-01, laravel-relasi-02]
+tags: [relationship, hasMany, belongsTo, foreign key, eager loading, n+1]
+updatedAt: 2026-12-06
+---
+
+## Who wrote what?
+
+<Chat>
+<Say who="kamu">How do we know who owns a post?</Say>
+<Say who="bit">The `posts` table stores a `user_id` column. Then we tell Eloquent about the relationship, and it writes the queries.</Say>
+</Chat>
+
+```php
+// migration: add an owner to posts
+$table->foreignId('user_id')->constrained()->cascadeOnDelete();
+```
+
+`constrained()` points at the `users` table, and `cascadeOnDelete()` removes the posts when their user is deleted.
+
+## Two sides of a relationship
+
+<Compare>
+<Side title="User: hasMany" tone="sky">
+
+```php
+public function posts()
+{
+    return $this->hasMany(Post::class);
+}
+```
+
+One user has many posts.
+
+</Side>
+<Side title="Post: belongsTo" tone="teal">
+
+```php
+public function user()
+{
+    return $this->belongsTo(User::class);
+}
+```
+
+Each post belongs to one user.
+
+</Side>
+</Compare>
+
+The easy rule: the model that **stores** the foreign key (`user_id`) uses `belongsTo`.
+
+## Using relationships
+
+```php
+$user = User::find(1);
+
+$user->posts;                      // a collection of user 1's posts
+$user->posts()->where('published', true)->count();
+
+$post = Post::find(10);
+echo $post->user->name;            // the author's name
+
+$user->posts()->create([           // user_id is filled automatically
+    'title' => 'A new note',
+    'slug'  => 'a-new-note',
+    'body'  => '...',
+]);
+```
+
+<Callout type="info">
+`$user->posts` (no parentheses) fetches the data right away. `$user->posts()` (with parentheses) gives a query builder, so you can add `where` before `get` or `count`.
+</Callout>
+
+## The N+1 trap
+
+```blade
+@foreach ($posts as $post)
+  <p>{{ $post->title }} by {{ $post->user->name }}</p>
+@endforeach
+```
+
+With 50 posts, this runs 1 query for the posts + 50 queries for the authors. The fix is **eager loading**:
+
+```php
+$posts = Post::with('user')->latest()->get();   // just 2 queries
+```
+
+<Flow>
+<FlowStep icon="bug" title="Without with">1 + N queries, slower and slower</FlowStep>
+<FlowStep icon="check" title="with('user')">Always 2 queries</FlowStep>
+</Flow>
+
+## Summary
+
+<Recap>
+
+- Foreign key: `$table->foreignId('user_id')->constrained()`.
+- `hasMany` on the "has many" side, `belongsTo` on the side storing the foreign key.
+- `$model->relation` fetches data; `$model->relation()` gives a query builder.
+- `with('relation')` prevents the N+1 problem.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-relasi-01" />
+<Exercise id="laravel-relasi-02" />

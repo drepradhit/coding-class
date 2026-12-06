@@ -1,0 +1,126 @@
+---
+title: Form dan Validasi
+description: Kirim form dengan aman memakai CSRF, validasi input, tampilkan pesan error, dan isi ulang nilai lama.
+track: laravel
+module: Membangun Aplikasi
+order: 1
+duration: 11
+level: menengah
+exercises: [laravel-form-01, laravel-form-02, laravel-form-03]
+tags: [form, validasi, csrf, old, error, redirect]
+updatedAt: 2026-12-06
+---
+
+## Form tulisan baru
+
+```blade
+{{-- resources/views/posts/create.blade.php --}}
+<x-layout title="Tulis">
+  <form method="POST" action="{{ route('posts.store') }}">
+    @csrf
+
+    <label for="title">Judul</label>
+    <input id="title" name="title" value="{{ old('title') }}">
+    @error('title')
+      <p class="error">{{ $message }}</p>
+    @enderror
+
+    <label for="body">Isi</label>
+    <textarea id="body" name="body">{{ old('body') }}</textarea>
+    @error('body')
+      <p class="error">{{ $message }}</p>
+    @enderror
+
+    <button>Terbitkan</button>
+  </form>
+</x-layout>
+```
+
+<Flow>
+<FlowStep icon="check" title="@csrf">Token rahasia, wajib di setiap form POST</FlowStep>
+<FlowStep icon="list" title="old('title')">Isi ulang kalau validasi gagal</FlowStep>
+<FlowStep icon="bug" title="@error">Pesan di bawah input yang salah</FlowStep>
+</Flow>
+
+<Callout type="important">
+Tanpa `@csrf`, Laravel menolak form dengan halaman **419 Page Expired**. Token ini mencegah situs lain mengirim form atas nama penggunamu.
+</Callout>
+
+## Validasi di controller
+
+```php
+public function store(Request $request)
+{
+    $data = $request->validate([
+        'title' => 'required|max:100',
+        'body'  => 'required|min:20',
+        'slug'  => 'required|alpha_dash|unique:posts,slug',
+    ]);
+
+    $post = Post::create($data);
+
+    return redirect()
+        ->route('posts.show', $post)
+        ->with('status', 'Tulisan terbit!');
+}
+```
+
+<Compare>
+<Side title="Validasi lolos" tone="teal" good>
+
+`$data` berisi hanya field yang divalidasi. Kode lanjut ke `create` dan `redirect`.
+
+</Side>
+<Side title="Validasi gagal" tone="coral">
+
+Laravel berhenti di baris `validate`, kembali ke form, dan membawa pesan error serta isian lama.
+
+</Side>
+</Compare>
+
+Aturan yang sering dipakai: `required`, `max:100`, `min:8`, `email`, `numeric`, `confirmed`, `unique:tabel,kolom`, `exists:tabel,kolom`, `image`, `nullable`.
+
+## Pesan sekali tampil
+
+```blade
+@if (session('status'))
+  <div class="alert">{{ session('status') }}</div>
+@endif
+```
+
+`->with('status', ...)` menyimpan pesan untuk **satu** permintaan berikutnya saja, cocok untuk notifikasi "berhasil disimpan".
+
+## Mengubah dan menghapus
+
+Browser hanya mengenal GET dan POST. Untuk PUT dan DELETE, Blade menyelipkan field tersembunyi:
+
+```blade
+<form method="POST" action="{{ route('posts.update', $post) }}">
+  @csrf
+  @method('PUT')
+  ...
+</form>
+
+<form method="POST" action="{{ route('posts.destroy', $post) }}">
+  @csrf
+  @method('DELETE')
+  <button>Hapus</button>
+</form>
+```
+
+## Ringkasan
+
+<Recap>
+
+- Setiap form POST butuh `@csrf`; PUT/DELETE tambah `@method`.
+- `$request->validate([...])` memeriksa input dan otomatis kembali ke form kalau gagal.
+- `@error('field')` + `$message` menampilkan pesan; `old('field')` mengisi ulang.
+- `redirect()->route(...)->with(...)` mengarahkan dan membawa pesan sekali tampil.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-form-01" />
+<Exercise id="laravel-form-02" />
+<Exercise id="laravel-form-03" />

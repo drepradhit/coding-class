@@ -1,0 +1,112 @@
+---
+title: Controller
+description: Pindahkan logika dari route ke controller, kirim data ke view, pakai resource controller dan route model binding.
+track: laravel
+module: Mulai Laravel
+order: 3
+duration: 10
+level: menengah
+exercises: [laravel-controller-01, laravel-controller-02]
+tags: [controller, resource, route model binding, view]
+updatedAt: 2026-12-06
+---
+
+## Route jangan kegemukan
+
+<Chat>
+<Say who="kamu">Kalau semua kode kutaruh di fungsi route, file-nya bakal panjang banget dong?</Say>
+<Say who="bit">Betul. Itu sebabnya ada controller: kelas yang mengumpulkan semua aksi untuk satu hal, misalnya semua urusan tulisan.</Say>
+</Chat>
+
+```bash
+php artisan make:controller PostController
+```
+
+```php
+// app/Http/Controllers/PostController.php
+namespace App\Http\Controllers;
+
+use App\Models\Post;
+
+class PostController extends Controller
+{
+    public function index()
+    {
+        $posts = Post::latest()->get();
+        return view('posts.index', ['posts' => $posts]);
+    }
+
+    public function show(Post $post)
+    {
+        return view('posts.show', compact('post'));
+    }
+}
+```
+
+```php
+// routes/web.php
+use App\Http\Controllers\PostController;
+
+Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
+Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
+```
+
+## Route model binding
+
+<Flow>
+<FlowStep icon="globe" title="/posts/5">Parameter `{post}` = 5</FlowStep>
+<FlowStep icon="search" title="Laravel mencari">`Post` dengan id 5</FlowStep>
+<FlowStep icon="check" title="show(Post $post)">Model sudah siap pakai</FlowStep>
+</Flow>
+
+Karena nama parameter `{post}` sama dengan variabel `Post $post`, Laravel mencarikan datanya sendiri. Kalau id-nya tidak ada, pengunjung otomatis mendapat halaman 404.
+
+## Mengirim data ke view
+
+```php
+return view('posts.index', ['posts' => $posts]);
+return view('posts.show', compact('post'));   // sama dengan ['post' => $post]
+```
+
+Titik di `posts.index` berarti folder: file-nya `resources/views/posts/index.blade.php`.
+
+## Resource controller: CRUD lengkap
+
+```bash
+php artisan make:controller PostController --resource --model=Post
+```
+
+```php
+Route::resource('posts', PostController::class);
+```
+
+```text
+Method     URL                 Aksi     Nama route
+GET        /posts              index    posts.index
+GET        /posts/create       create   posts.create
+POST       /posts              store    posts.store
+GET        /posts/{post}       show     posts.show
+GET        /posts/{post}/edit  edit     posts.edit
+PUT/PATCH  /posts/{post}       update   posts.update
+DELETE     /posts/{post}       destroy  posts.destroy
+```
+
+<Callout type="tip">
+Satu baris `Route::resource` membuat tujuh route di atas sekaligus. Kalau hanya butuh sebagian, pakai `->only(['index', 'show'])`.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Controller mengelompokkan aksi; buat dengan `php artisan make:controller`.
+- Route memanggilnya dengan `[PostController::class, 'index']`.
+- Route model binding: `{post}` + `Post $post` mengambil data otomatis atau 404.
+- `Route::resource` membuat 7 route CRUD.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-controller-01" />
+<Exercise id="laravel-controller-02" />
