@@ -1,0 +1,207 @@
+---
+title: Choices and Long Text
+description: Checkboxes, radios, select, datalist and textarea, plus grouping fields with fieldset and legend.
+track: html
+module: Forms
+order: 3
+duration: 16
+level: pemula
+exercises: [html-pilihan-01, html-pilihan-02, html-pilihan-03]
+tags: [checkbox, radio, select, option, datalist, textarea, fieldset, legend]
+updatedAt: 2026-12-07
+---
+
+## Choosing, not typing
+
+<Chat>
+<Say who="kamu">If I ask for "shirt size", people write "M", "medium", "med", "m"... what a mess!</Say>
+<Say who="bit">That's why, when the options are fixed, you don't ask people to type. Give them **choices**. The data stays tidy and filling it in is faster.</Say>
+</Chat>
+
+There are several ways to offer choices. Two questions decide which:
+
+<Compare>
+<Side title="How many can be picked?" tone="teal">
+
+- **Just one** → radio or select
+- **More than one** → checkbox
+
+</Side>
+<Side title="How many options?" tone="sky">
+
+- **Few (2 to 5)** → radio, all visible at once
+- **Many** → select, saves space
+
+</Side>
+</Compare>
+
+## Radios: pick one
+
+Like the radio buttons on an old cassette player: pressing one pops the others out.
+
+<TryIt>
+```html
+<form>
+  <p>Size:</p>
+  <label><input type="radio" name="size" value="S"> Small</label>
+  <label><input type="radio" name="size" value="M" checked> Medium</label>
+  <label><input type="radio" name="size" value="L"> Large</label>
+</form>
+```
+</TryIt>
+
+Two important things:
+
+<Steps>
+
+1. Every radio in a group must share the **same `name`**. That's what makes them deselect each other. Try changing one radio's `name` and see what happens.
+2. Each radio needs its own **`value`**. That's what gets sent, like `size=M`. The text "Medium" is just for humans to read.
+
+</Steps>
+
+`checked` preselects an option.
+
+## Checkboxes: pick as many as you like
+
+<TryIt>
+```html
+<form>
+  <p>Pancake toppings:</p>
+  <label><input type="checkbox" name="topping" value="cheese"> Cheese</label>
+  <label><input type="checkbox" name="topping" value="chocolate" checked> Chocolate</label>
+  <label><input type="checkbox" name="topping" value="peanut"> Peanut</label>
+
+  <p>
+    <label><input type="checkbox" name="agree" required> I agree to the terms and conditions</label>
+  </p>
+</form>
+```
+</TryIt>
+
+A checkbox on its own is also used for yes-or-no questions, like "I agree to the terms".
+
+## Select: a dropdown
+
+When there are many options, like a list of provinces, radios would fill the screen. Use `<select>`:
+
+<TryIt>
+```html
+<form>
+  <label for="province">Province</label>
+  <select id="province" name="province">
+    <option value="">-- Choose a province --</option>
+    <option value="jabar">West Java</option>
+    <option value="jateng">Central Java</option>
+    <option value="diy" selected>Yogyakarta</option>
+    <option value="jatim">East Java</option>
+  </select>
+</form>
+```
+</TryIt>
+
+<DomTree html={`<select name="province"><option value="jabar">West Java</option><option value="jateng">Central Java</option><option value="diy">Yogyakarta</option></select>`} />
+
+- `<select>` wraps the options, and the `name` goes here.
+- Each `<option>` is one choice with the `value` that gets sent.
+- `selected` preselects an option.
+- An empty first option (`value=""`) makes users choose on purpose.
+
+### Grouping options
+
+```html
+<select name="menu">
+  <optgroup label="Food">
+    <option value="soto">Soto</option>
+    <option value="rawon">Rawon</option>
+  </optgroup>
+  <optgroup label="Drinks">
+    <option value="iced-tea">Iced tea</option>
+  </optgroup>
+</select>
+```
+
+## Datalist: typing with suggestions
+
+`<datalist>` is a middle ground: users can type freely, but the browser offers suggestions.
+
+<TryIt>
+```html
+<form>
+  <label for="city">City</label>
+  <input id="city" name="city" list="city-list">
+  <datalist id="city-list">
+    <option value="Bandung">
+    <option value="Bekasi">
+    <option value="Bogor">
+    <option value="Yogyakarta">
+  </datalist>
+</form>
+```
+</TryIt>
+
+Type "B" in the field. The input's `list` attribute must match the datalist's `id`.
+
+## Textarea: long text
+
+`<input>` is only one line. For comments, addresses or long messages, use `<textarea>`:
+
+<TryIt>
+```html
+<form>
+  <label for="note">Note for the seller</label><br>
+  <textarea id="note" name="note" rows="4" cols="35" maxlength="200" placeholder="Example: no onions, please"></textarea>
+</form>
+```
+</TryIt>
+
+- `rows` and `cols` set the starting height and width.
+- `maxlength` limits the number of characters.
+- Unlike `<input>`, textarea **has a closing tag**. Its starting text goes between the tags, not in a `value` attribute.
+
+## Grouping fields: `fieldset` and `legend`
+
+Long forms are easier to fill in when split into groups. `<fieldset>` wraps one group, and `<legend>` is its title.
+
+<TryIt>
+```html
+<form>
+  <fieldset>
+    <legend>Your details</legend>
+    <p><label>Name <input name="name"></label></p>
+    <p><label>Email <input type="email" name="email"></label></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Payment method</legend>
+    <label><input type="radio" name="pay" value="transfer"> Bank transfer</label>
+    <label><input type="radio" name="pay" value="cod"> Cash on delivery</label>
+  </fieldset>
+
+  <button type="submit">Order now</button>
+</form>
+```
+</TryIt>
+
+<Callout type="tip">
+A group of radios or checkboxes should **always** be wrapped in a `<fieldset>` with a `<legend>`. Screen readers will say "Payment method, Bank transfer", so users know which question the choice answers.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Radios to pick one, checkboxes to pick many.
+- Radios in a group must share a `name`. Each choice has a `value` that gets sent.
+- `checked` (radio and checkbox) and `selected` (option) preselect.
+- `<select>` and `<option>` for many choices; `<optgroup>` groups them.
+- `<datalist>` suggests while still allowing free typing.
+- `<textarea>` for long text, and it has a closing tag.
+- `<fieldset>` and `<legend>` group related fields.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="html-pilihan-01" />
+<Exercise id="html-pilihan-02" />
+<Exercise id="html-pilihan-03" />
