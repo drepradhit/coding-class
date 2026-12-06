@@ -2,6 +2,8 @@ import { defineExercise, type DomCheck } from "./exercise";
 
 // Compact authoring for course packs: each exercise written once per language, side by side.
 type Opt = [text: string, explain: string];
+/** The id prefix is the track; "mulai-ngoding" is the one track whose slug has a dash. */
+const trackOf = (id: string) => (id.startsWith("mulai-ngoding-") ? "mulai-ngoding" : id.split("-")[0]!);
 /** `explain`: shown after a right answer (quizzes use the right option's explain instead). */
 type Text = { title: string; prompt: string; hint: string; explain?: string };
 
@@ -9,7 +11,7 @@ type Text = { title: string; prompt: string; hint: string; explain?: string };
 export function quiz(id: string, correct: number, idText: Text & { options: Opt[] }, en: Text & { options: Opt[] }) {
   return defineExercise({
     id,
-    track: id.split("-")[0]!,
+    track: trackOf(id),
     type: "quiz",
     title: idText.title,
     prompt: idText.prompt,
@@ -21,12 +23,12 @@ export function quiz(id: string, correct: number, idText: Text & { options: Opt[
 
 /** Fill-in-the-blank: `code` marks blanks as [[0]], [[1]]…; `answers[i]` lists accepted answers. */
 export function blank(id: string, code: string, answers: string[][], idText: Text, en: Text) {
-  return defineExercise({ id, track: id.split("-")[0]!, type: "fill-blank", code, answers, ...idText, en });
+  return defineExercise({ id, track: trackOf(id), type: "fill-blank", code, answers, ...idText, en });
 }
 
 /** Arrange the code: `lines` in the solved order; learners get them shuffled. */
 export function arrange(id: string, lines: string[], idText: Text, en: Text) {
-  return defineExercise({ id, track: id.split("-")[0]!, type: "parsons", lines, ...idText, en });
+  return defineExercise({ id, track: trackOf(id), type: "parsons", lines, ...idText, en });
 }
 
 type Check = { call: string; expect: unknown } | { dom: DomCheck };
@@ -42,7 +44,7 @@ export function challenge(
   const tests = code.checks.map((c, i) => ({ name: idText.tests[i]!, ...c }));
   return defineExercise({
     id,
-    track: id.split("-")[0]!,
+    track: trackOf(id),
     type: "code-challenge",
     runner,
     starter: code.starter,
