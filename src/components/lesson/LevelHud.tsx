@@ -150,15 +150,16 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
 
       <div className="pixel sticky bottom-20 z-20 mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 bg-surface px-4 py-3 md:bottom-6">
         <Buddy action={mood} say={mood === "ready" ? m.lesson.go : undefined} interactive className="-my-1 h-11 shrink-0" />
-        <p className="min-w-0 flex-1 font-pixel text-body-lg" aria-live="polite">
-          <span className="text-secondary">
+        <p className="flex min-w-36 flex-1 items-baseline gap-2 font-pixel text-body-lg" aria-live="polite">
+          <span className="shrink-0 whitespace-nowrap text-secondary">
             {m.lesson.progress(reached, checkpoints.length)}
           </span>
-          {current && <span className="ml-2 hidden truncate sm:inline">{isBoss(current) ? m.lesson.bossHint : current.title}</span>}
+          {/* Once the level is done the buttons need the room, so the section title goes. */}
+          {current && !done && <span className="hidden min-w-0 truncate sm:block">{isBoss(current) ? m.lesson.bossHint : current.title}</span>}
         </p>
         {done ? (
           <>
-            <span className="flex items-center gap-1.5 font-pixel text-body-lg text-teal-700">
+            <span className="flex items-center gap-1.5 whitespace-nowrap font-pixel text-body-lg text-teal-700">
               <CheckCircle weight="fill" size={18} aria-hidden="true" /> {m.lesson.levelDone}
             </span>
             {countdown !== null && target && (
