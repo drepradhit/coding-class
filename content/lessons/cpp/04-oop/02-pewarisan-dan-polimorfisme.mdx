@@ -1,0 +1,96 @@
+---
+title: Pewarisan dan Polimorfisme
+description: Turunkan class dari class lain, timpa perilakunya dengan virtual dan override, dan perlakukan banyak jenis objek dengan cara yang sama.
+track: cpp
+module: Pemrograman Berorientasi Objek
+order: 2
+duration: 9
+level: menengah
+exercises: [cpp-warisan-01, cpp-warisan-02]
+tags: [inheritance, virtual, override, polymorphism]
+updatedAt: 2026-12-06
+---
+
+## Pewarisan: "adalah sejenis"
+
+<Flow>
+<FlowStep icon="user" title="Enemy">nama, hp, attack()</FlowStep>
+<FlowStep icon="bug" title="Slime : Enemy">Mewarisi semuanya</FlowStep>
+<FlowStep icon="fix" title="Dragon : Enemy">Mewarisi, tapi attack berbeda</FlowStep>
+</Flow>
+
+```cpp
+class Enemy {
+public:
+    virtual ~Enemy() = default;
+    virtual std::string attack() const { return "menyerang"; }
+};
+
+class Slime : public Enemy {
+public:
+    std::string attack() const override { return "melompat"; }
+};
+
+class Dragon : public Enemy {
+public:
+    std::string attack() const override { return "menyemburkan api"; }
+};
+```
+
+## Polimorfisme: satu perintah, banyak gaya
+
+```cpp
+#include <memory>
+#include <vector>
+
+std::vector<std::unique_ptr<Enemy>> wave;
+wave.push_back(std::make_unique<Slime>());
+wave.push_back(std::make_unique<Dragon>());
+
+for (const auto& e : wave) {
+    std::cout << e->attack() << "\n";
+}
+```
+
+<Output>
+melompat
+menyemburkan api
+</Output>
+
+<Chat>
+<Say who="kamu">Loop-nya cuma tahu `Enemy`. Kok bisa manggil versi Dragon?</Say>
+<Say who="bit">Karena `attack` ditandai **virtual**. Saat program jalan, C++ melihat objek aslinya dan memanggil versi miliknya.</Say>
+</Chat>
+
+<Compare>
+<Side title="Tanpa virtual" tone="coral" good={false}>
+
+Lewat pointer `Enemy`, yang dipanggil selalu versi `Enemy`: dua-duanya "menyerang".
+
+</Side>
+<Side title="virtual + override" tone="teal" good>
+
+Versi milik objek asli yang dipanggil. `override` juga membuat compiler protes kalau nama atau parameternya salah ketik.
+
+</Side>
+</Compare>
+
+<Callout type="important">
+Class induk yang punya method virtual sebaiknya punya **destructor virtual** (`virtual ~Enemy() = default;`) supaya objek turunan dibersihkan dengan benar.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `class B : public A` membuat B mewarisi isi A.
+- `virtual` di induk + `override` di turunan = perilaku bisa diganti.
+- Polimorfisme: satu daftar `Enemy`, tiap objek bertindak sesuai jenis aslinya.
+- Beri class induk destructor virtual.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="cpp-warisan-01" />
+<Exercise id="cpp-warisan-02" />

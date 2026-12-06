@@ -1,0 +1,107 @@
+---
+title: Smart Pointer dan RAII
+description: Biarkan objek membersihkan dirinya sendiri dengan RAII, unique_ptr, dan shared_ptr, tanpa new dan delete manual.
+track: cpp
+module: C++ Modern
+order: 1
+duration: 8
+level: lanjut
+exercises: [cpp-smart-01, cpp-smart-02]
+tags: [RAII, unique_ptr, shared_ptr, new, delete, destructor]
+updatedAt: 2026-12-06
+---
+
+## Masalah new dan delete
+
+<Compare>
+<Side title="Manual" tone="coral" good={false}>
+
+```cpp
+Hero* h = new Hero("Bit", 100);
+// return/error di sini?
+delete h; // terlewat = bocor
+```
+
+</Side>
+<Side title="Smart pointer" tone="teal" good>
+
+```cpp
+auto h = std::make_unique<Hero>(
+    "Bit", 100);
+// keluar blok = otomatis bersih
+```
+
+</Side>
+</Compare>
+
+## RAII: pinjam saat lahir, kembalikan saat mati
+
+<Flow>
+<FlowStep icon="bag" title="Constructor">Ambil sumber daya</FlowStep>
+<FlowStep icon="code" title="Dipakai">Selama objek hidup</FlowStep>
+<FlowStep icon="check" title="Destructor">Keluar dari blok = otomatis dilepas</FlowStep>
+</Flow>
+
+Prinsip ini bernama **RAII** dan dipakai di mana-mana: `std::vector` melepas memorinya, `std::ifstream` menutup file-nya, semua lewat destructor.
+
+```cpp
+struct Torch {
+    Torch()  { std::cout << "Obor menyala\n"; }
+    ~Torch() { std::cout << "Obor padam\n"; }
+};
+
+int main() {
+    {
+        Torch t;
+        std::cout << "Menjelajah gua\n";
+    }
+    std::cout << "Keluar gua\n";
+}
+```
+
+<Output>
+Obor menyala
+Menjelajah gua
+Obor padam
+Keluar gua
+</Output>
+
+## unique_ptr atau shared_ptr
+
+<Compare>
+<Side title="unique_ptr" tone="teal">
+
+**Satu pemilik.** Tidak bisa disalin, hanya dipindah dengan `std::move`. Pilihan default.
+
+</Side>
+<Side title="shared_ptr" tone="sky">
+
+**Banyak pemilik.** Menghitung pemilik; memori dilepas saat pemilik terakhir hilang.
+
+</Side>
+</Compare>
+
+```cpp
+auto a = std::make_shared<Hero>("Rani", 80);
+auto b = a;                       // dua pemilik
+std::cout << a.use_count() << "\n";
+```
+
+<Output>
+2
+</Output>
+
+## Ringkasan
+
+<Recap>
+
+- RAII: sumber daya diambil di constructor dan dilepas di destructor.
+- Hindari `new`/`delete` manual; pakai `std::make_unique` atau `std::make_shared`.
+- `unique_ptr` untuk satu pemilik (default), `shared_ptr` untuk banyak pemilik.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="cpp-smart-01" />
+<Exercise id="cpp-smart-02" />

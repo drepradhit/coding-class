@@ -1,0 +1,107 @@
+---
+title: Smart Pointers and RAII
+description: Let objects clean up after themselves with RAII, unique_ptr, and shared_ptr, with no manual new and delete.
+track: cpp
+module: Modern C++
+order: 1
+duration: 8
+level: lanjut
+exercises: [cpp-smart-01, cpp-smart-02]
+tags: [RAII, unique_ptr, shared_ptr, new, delete, destructor]
+updatedAt: 2026-12-06
+---
+
+## The trouble with new and delete
+
+<Compare>
+<Side title="Manual" tone="coral" good={false}>
+
+```cpp
+Hero* h = new Hero("Bit", 100);
+// a return/error here?
+delete h; // skipped = leak
+```
+
+</Side>
+<Side title="Smart pointer" tone="teal" good>
+
+```cpp
+auto h = std::make_unique<Hero>(
+    "Bit", 100);
+// leave the block = cleaned up
+```
+
+</Side>
+</Compare>
+
+## RAII: borrow at birth, return at death
+
+<Flow>
+<FlowStep icon="bag" title="Constructor">Acquire the resource</FlowStep>
+<FlowStep icon="code" title="In use">While the object lives</FlowStep>
+<FlowStep icon="check" title="Destructor">Leaving the block releases it</FlowStep>
+</Flow>
+
+This principle is called **RAII** and it's everywhere: `std::vector` frees its memory, `std::ifstream` closes its file, all through destructors.
+
+```cpp
+struct Torch {
+    Torch()  { std::cout << "Torch lit\n"; }
+    ~Torch() { std::cout << "Torch out\n"; }
+};
+
+int main() {
+    {
+        Torch t;
+        std::cout << "Exploring the cave\n";
+    }
+    std::cout << "Left the cave\n";
+}
+```
+
+<Output>
+Torch lit
+Exploring the cave
+Torch out
+Left the cave
+</Output>
+
+## unique_ptr or shared_ptr
+
+<Compare>
+<Side title="unique_ptr" tone="teal">
+
+**One owner.** Can't be copied, only moved with `std::move`. The default choice.
+
+</Side>
+<Side title="shared_ptr" tone="sky">
+
+**Many owners.** Counts its owners; memory is freed when the last one goes away.
+
+</Side>
+</Compare>
+
+```cpp
+auto a = std::make_shared<Hero>("Rani", 80);
+auto b = a;                       // two owners
+std::cout << a.use_count() << "\n";
+```
+
+<Output>
+2
+</Output>
+
+## Summary
+
+<Recap>
+
+- RAII: resources are acquired in the constructor and released in the destructor.
+- Avoid manual `new`/`delete`; use `std::make_unique` or `std::make_shared`.
+- `unique_ptr` for one owner (the default), `shared_ptr` for many owners.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="cpp-smart-01" />
+<Exercise id="cpp-smart-02" />

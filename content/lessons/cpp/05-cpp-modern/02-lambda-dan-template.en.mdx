@@ -1,0 +1,97 @@
+---
+title: Lambdas and Templates
+description: Write small inline functions with lambdas, and write one function for many types with templates.
+track: cpp
+module: Modern C++
+order: 2
+duration: 8
+level: lanjut
+exercises: [cpp-lambda-01, cpp-lambda-02]
+tags: [lambda, capture, template, generic]
+updatedAt: 2026-12-06
+---
+
+## Lambda: a function with no name
+
+<Chat>
+<Say who="kamu">I want to sort players from highest score. Do I need a separate function?</Say>
+<Say who="bit">No. Write the little function right there with a **lambda**.</Say>
+</Chat>
+
+```cpp
+std::vector<int> scores = {70, 95, 80};
+std::sort(scores.begin(), scores.end(), [](int a, int b) {
+    return a > b;
+});
+// 95 80 70
+```
+
+<Flow>
+<FlowStep icon="bag" title="[ ]">Capture: bring in outside variables</FlowStep>
+<FlowStep icon="list" title="( )">Parameters</FlowStep>
+<FlowStep icon="code" title="{ }">Body</FlowStep>
+</Flow>
+
+## Capture: bringing outside variables in
+
+```cpp
+int bonus = 10;
+auto addBonus = [bonus](int s) { return s + bonus; };
+std::cout << addBonus(50) << "\n";
+
+int count = 0;
+auto tick = [&count]() { count++; };
+tick();
+tick();
+std::cout << count << "\n";
+```
+
+<Output>
+60
+2
+</Output>
+
+<Compare>
+<Side title="[bonus]" tone="sky">
+
+Copies the value when the lambda is made.
+
+</Side>
+<Side title="[&count]" tone="teal">
+
+Uses the original variable, so changes show up outside.
+
+</Side>
+</Compare>
+
+## Templates: one function, many types
+
+```cpp
+template <typename T>
+T biggest(T a, T b) {
+    return a > b ? a : b;
+}
+
+biggest(3, 9);                                        // 9
+biggest(2.5, 1.5);                                    // 2.5
+biggest(std::string("apple"), std::string("orange")); // orange
+```
+
+<Scene action="happy" say="One mold, the compiler makes the copies!">
+`T` is a blank to be filled with a type. When you call `biggest(3, 9)`, the compiler writes an `int` version for you. `std::vector<T>` is made the same way.
+</Scene>
+
+## Summary
+
+<Recap>
+
+- Lambda: `[capture](parameters) { body }`.
+- `[x]` copies, `[&x]` uses the original variable.
+- `template <typename T>` makes a function or class for any type.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="cpp-lambda-01" />
+<Exercise id="cpp-lambda-02" />

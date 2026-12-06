@@ -1,5 +1,6 @@
 // Registry of every exercise. content:check fails if a file in this folder is missing here.
 import type { Exercise } from "@/lib/exercise";
+import cppPack from "./cpp";
 import cPack from "./c";
 import sqlPack from "./sql";
 import python from "./python";
@@ -108,4 +109,5 @@ export const exercises: Exercise[] = [
   ...python,
   ...sqlPack,
   ...cPack,
+  ...cppPack,
 ];
