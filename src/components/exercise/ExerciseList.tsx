@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
+import { PixelIcon } from "@/components/ui/PixelIcon";
 import { useProgress } from "@/lib/progress/store";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
@@ -165,7 +166,10 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
                   <p className="line-clamp-2 text-small text-secondary">
                     {e.prompt}
                   </p>
-                  <p className="mt-auto text-small font-semibold">+{e.xp} XP</p>
+                  <p className="mt-auto flex items-center gap-1.5 font-pixel text-body-lg">
+                    <PixelIcon name="coin" size={16} />
+                    Hadiah {e.xp} XP
+                  </p>
                 </Card>
               </li>
             );

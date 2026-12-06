@@ -21,7 +21,10 @@ test("landing → HTML track → TryIt → exercise → progress on dashboard", 
   await expect(page.getByRole("status").filter({ hasText: "+20 XP" })).toBeVisible();
 
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { level: 1, name: "Beranda" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Halo, Pelajar!" })).toBeVisible();
+  // Home resumes the course you were in, not the first course.
+  await expect(page.getByText("Apa Itu HTML?")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Lanjutkan" })).toHaveAttribute("href", "/belajar/html/pengenalan/apa-itu-html");
   await page.goto("/pengaturan");
   await expect(page.getByRole("main").getByText("20", { exact: true })).toBeVisible();
   expect(problems).toEqual([]);

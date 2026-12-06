@@ -63,7 +63,7 @@ export function NavLinks({ exerciseIds }: { exerciseIds: string[] }) {
                     </span>
                     <span className="relative rail:sr-only">{item.label}</span>
                     {count > 0 && (
-                      <span className="relative ml-auto pixel bg-coral-500 px-1.5 text-tiny tabular-nums text-ink rail:absolute rail:-top-1 rail:-right-1 rail:ml-0">
+                      <span className="relative ml-auto pixel bg-coral-500 px-1.5 text-tiny tabular-nums text-ink rail:absolute rail:top-0.5 rail:right-1 rail:ml-0">
                         {count > 99 ? "99+" : count}
                         <span className="sr-only"> latihan belum lulus</span>
                       </span>

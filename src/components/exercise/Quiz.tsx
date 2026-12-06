@@ -41,8 +41,8 @@ export function Quiz({
               <label
                 key={i}
                 className={cn(
-                  "flex min-h-[52px] cursor-pointer items-center gap-3 rounded-card border-2 border-transparent bg-surface px-4 py-3 text-body has-focus-visible:shadow-[var(--ring-focus)]",
-                  picked === i && !state && "border-teal-700",
+                  "pixel group flex min-h-[52px] cursor-pointer items-center gap-3 bg-surface px-3 py-3 text-body transition-colors hover:bg-surface-muted has-focus-visible:outline-3 has-focus-visible:outline-offset-5 has-focus-visible:outline-sky-500",
+                  picked === i && !state && "bg-teal-50",
                   state === "benar" && "bg-success-bg",
                   state === "salah" && "bg-error-bg",
                 )}
@@ -58,6 +58,13 @@ export function Quiz({
                   }}
                   className="sr-only"
                 />
+                {/* RPG choice menu: the cursor marks the picked answer, and shows on hover. */}
+                <span aria-hidden="true" className={cn("w-3 font-pixel text-ink", picked !== i && "opacity-0 group-hover:opacity-100")}>
+                  ▶
+                </span>
+                <span aria-hidden="true" className="pixel grid size-7 shrink-0 place-items-center bg-surface-muted font-pixel text-body-lg">
+                  {String.fromCharCode(65 + i)}
+                </span>
                 <span className="flex-1">
                   {o.text}
                   {state && (

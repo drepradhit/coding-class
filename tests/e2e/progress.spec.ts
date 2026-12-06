@@ -22,13 +22,13 @@ test("finish a lesson and an exercise, then see XP and the next lesson on the da
   await blank.getByRole("button", { name: "Cek Jawaban" }).click();
   await expect(blank.getByText("Semua bagian benar.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Tandai selesai" }).click();
-  await expect(page.getByText("Materi ini sudah kamu selesaikan")).toBeVisible();
+  await page.getByRole("button", { name: "Selesaikan level" }).click();
+  await expect(page.getByText("Level selesai", { exact: true })).toBeVisible();
 
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { name: "Struktur Dokumen HTML" }).first()).toBeVisible();
+  await expect(page.getByText(/Struktur Dokumen HTML/).first()).toBeVisible();
   await page.goto("/pengaturan");
-  await expect(page.getByText("40", { exact: true })).toBeVisible(); // 10 + 20 + 10
+  await expect(page.getByRole("main").getByText("40", { exact: true })).toBeVisible(); // 10 + 20 + 10
   expect(problems).toEqual([]);
 });
 
@@ -39,4 +39,17 @@ test("DOM code challenge grades in the browser", async ({ page }) => {
   await page.keyboard.type('<a href="https://id.wikipedia.org" target="_blank">Wikipedia');
   await page.getByRole("button", { name: "Cek Jawaban" }).click();
   await expect(page.getByText("4 dari 4 test lulus")).toBeVisible();
+});
+
+test("opening a lesson directly keeps saved progress", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "cc-progress-v1",
+      JSON.stringify({ state: { completedLessons: {}, exercises: {}, lastVisited: null, bookmarks: [], xp: 120, streak: { current: 0, best: 0, lastActiveDate: "" }, badges: [], displayName: "Andre" }, version: 1 }),
+    ),
+  );
+  await page.goto("/belajar/mulai-ngoding/kenalan-dunia-coding/apa-itu-programming");
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("cc-progress-v1")!).state.lastVisited?.lessonId)).toContain("apa-itu-programming");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cc-progress-v1")!).state.xp)).toBe(120);
 });

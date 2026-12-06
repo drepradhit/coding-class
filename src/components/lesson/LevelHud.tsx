@@ -1,0 +1,136 @@
+"use client";
+
+import { ArrowLeft, CheckCircle, Star, Sword } from "@phosphor-icons/react";
+import Link from "next/link";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
+import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/Toast";
+import { useProgress } from "@/lib/progress/store";
+import { cn } from "@/lib/utils";
+
+type Checkpoint = { title: string; url: string };
+
+type LevelHudProps = {
+  id: string;
+  code: string;
+  mapHref: string;
+  checkpoints: Checkpoint[];
+  trackLessonIds: string[];
+  next: { href: string; title: string } | null;
+  children: ReactNode;
+};
+
+// The exercises section is the level's boss fight.
+const isBoss = (c: Checkpoint) => c.title.trim().toLowerCase() === "latihan";
+
+/** Wraps a lesson as a game level: checkpoints on top that light up as you read, the finish action pinned below. */
+export function LevelHud({ id, code, mapHref, checkpoints, trackLessonIds, next, children }: LevelHudProps) {
+  const [active, setActive] = useState(-1);
+  const done = useProgress((s) => !!s.completedLessons[id]);
+  const { show } = useToast();
+  // Ready pose when the level starts, a victory dance right after finishing it.
+  const [mood, setMood] = useState<BuddyAction>("ready");
+  useEffect(() => {
+    if (mood === "idle") return;
+    const t = setTimeout(() => setMood("idle"), mood === "victory" ? 2600 : 1600);
+    return () => clearTimeout(t);
+  }, [mood]);
+
+  useEffect(() => {
+    const els = checkpoints.map((c) => document.getElementById(c.url.slice(1))).filter((el): el is HTMLElement => !!el);
+    // A checkpoint counts once its heading passes the top third of the screen.
+    const update = () => {
+      const line = window.innerHeight / 3;
+      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      setActive(atEnd ? els.length - 1 : els.reduce((a, el, i) => (el.getBoundingClientRect().top < line ? i : a), -1));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [checkpoints]);
+
+  const reached = Math.max(0, active + 1);
+  const current = checkpoints[active];
+
+  return (
+    <>
+      <div className="sticky top-16 z-20 -mx-5 mb-8 flex flex-col gap-3 border-b-[3px] border-ink bg-surface px-5 py-3 lg:-mx-8 lg:px-8">
+        <div className="flex items-center gap-3">
+          <Link href={mapHref} className="flex items-center gap-1.5 font-pixel text-body-lg text-secondary hover:text-ink">
+            <ArrowLeft weight="bold" size={16} aria-hidden="true" /> Peta
+          </Link>
+          <span className="pixel bg-sun-400 px-2 font-pixel text-body-lg text-ink">Level {code}</span>
+          {done && (
+            <span className="flex items-center gap-1 font-pixel text-body-lg text-teal-700">
+              <Star weight="fill" size={16} aria-hidden="true" /> Selesai
+            </span>
+          )}
+        </div>
+        {checkpoints.length > 0 && (
+          <nav aria-label="Checkpoint materi">
+            <ol className="flex items-center">
+              {checkpoints.map((c, i) => {
+                const state = i < active ? "done" : i === active ? "here" : "todo";
+                return (
+                  <Fragment key={c.url}>
+                    {i > 0 && <li aria-hidden="true" className={cn("h-1 min-w-2 flex-1", i <= active ? "bg-teal-500" : "bg-surface-sunken")} />}
+                    <li>
+                      <a
+                        href={c.url}
+                        title={c.title}
+                        aria-current={state === "here" ? "location" : undefined}
+                        className={cn(
+                          "pixel-btn grid size-8 place-items-center font-pixel text-body text-ink",
+                          state === "done" ? "bg-sun-400" : state === "here" ? "bg-teal-400" : "bg-surface",
+                          isBoss(c) && state === "todo" && "bg-coral-50",
+                        )}
+                      >
+                        {isBoss(c) ? <Sword weight="fill" size={16} aria-hidden="true" /> : state === "done" ? <Star weight="fill" size={14} aria-hidden="true" /> : i + 1}
+                        <span className="sr-only">{isBoss(c) ? "Boss: " : `Checkpoint ${i + 1}: `}{c.title}</span>
+                      </a>
+                    </li>
+                  </Fragment>
+                );
+              })}
+            </ol>
+          </nav>
+        )}
+      </div>
+
+      {children}
+
+      <div className="pixel sticky bottom-20 z-20 mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 bg-surface px-4 py-3 md:bottom-6">
+        <Buddy action={mood} say={mood === "ready" ? "Ayo!" : undefined} interactive className="-my-1 h-11 shrink-0" />
+        <p className="min-w-0 flex-1 font-pixel text-body-lg" aria-live="polite">
+          <span className="text-secondary">
+            Checkpoint {reached}/{checkpoints.length}
+          </span>
+          {current && <span className="ml-2 hidden truncate sm:inline">{isBoss(current) ? "Boss: kerjakan latihannya!" : current.title}</span>}
+        </p>
+        {done ? (
+          <>
+            <span className="flex items-center gap-1.5 font-pixel text-body-lg text-teal-700">
+              <CheckCircle weight="fill" size={18} aria-hidden="true" /> Level selesai
+            </span>
+            {next && (
+              <Link href={next.href} className={buttonClasses("primary")}>
+                <span aria-hidden="true">▶</span> Level berikutnya
+              </Link>
+            )}
+          </>
+        ) : (
+          <Button
+            onClick={() => {
+              const xp = useProgress.getState().completeLesson(id, trackLessonIds);
+              setMood("victory");
+              show(`Level selesai! +${xp} XP`, <CheckCircle weight="fill" aria-hidden="true" />);
+            }}
+          >
+            <span aria-hidden="true">★</span> Selesaikan level
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}
