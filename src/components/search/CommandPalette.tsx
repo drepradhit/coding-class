@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useEffect, useId, useRef, useState } from "react";
 import type { SearchItem } from "@/app/search-index.json/route";
+import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
+import type { Locale } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import { GROUPS, mergeResults, plainExcerpt, searchIndex, type Result } from "./search";
 
@@ -17,10 +19,11 @@ type Pagefind = {
 const ICON = { Materi: TextAlignLeft, Referensi: BookOpenText, Latihan: PencilSimpleLine };
 
 // Pagefind is generated at build time into /pagefind; in dev (or if it fails) we search the JSON title index.
-let engine: Promise<{ pagefind: Pagefind | null; index: SearchItem[] }> | null = null;
-function loadEngine() {
-  engine ??= (async () => {
-    const index: SearchItem[] = await fetch("/search-index.json").then((r) => r.json()).catch(() => []);
+// One engine per language: the title index follows the cc-lang cookie.
+const engines: Partial<Record<Locale, Promise<{ pagefind: Pagefind | null; index: SearchItem[] }>>> = {};
+function loadEngine(locale: Locale) {
+  return (engines[locale] ??= (async () => {
+    const index: SearchItem[] = await fetch(`/search-index.json?lang=${locale}`).then((r) => r.json()).catch(() => []);
     try {
       const url = "/pagefind/pagefind.js";
       const pagefind = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)) as Pagefind;
@@ -28,12 +31,11 @@ function loadEngine() {
     } catch {
       return { pagefind: null, index };
     }
-  })();
-  return engine;
+  })());
 }
 
-async function run(q: string): Promise<Result[]> {
-  const { pagefind, index } = await loadEngine();
+async function run(q: string, locale: Locale): Promise<Result[]> {
+  const { pagefind, index } = await loadEngine(locale);
   if (!pagefind) return searchIndex(index, q);
   const res = await pagefind.search(q);
   const data = await Promise.all(res.results.slice(0, 24).map((r) => r.data()));
@@ -48,6 +50,8 @@ async function run(q: string): Promise<Result[]> {
 
 export function CommandPalette() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useMessages().search;
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -78,7 +82,7 @@ export function CommandPalette() {
     const id = ++reqId.current;
     if (!value.trim()) return setResults([]);
     setLoading(true);
-    const r = await run(value).catch(() => []);
+    const r = await run(value, locale).catch(() => []);
     if (id !== reqId.current) return; // a newer query already started
     setResults(r);
     setLoading(false);
@@ -100,7 +104,7 @@ export function CommandPalette() {
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        if (o) void loadEngine();
+        if (o) void loadEngine(locale);
       }}
     >
       <Dialog.Portal>
@@ -109,7 +113,7 @@ export function CommandPalette() {
           aria-describedby={undefined}
           className="fixed top-[10vh] left-1/2 z-50 flex max-h-[75vh] w-[min(94vw,640px)] -translate-x-1/2 animate-pop-in flex-col overflow-hidden rounded-card bg-surface shadow-menu"
         >
-          <Dialog.Title className="sr-only">Cari materi, referensi, dan latihan</Dialog.Title>
+          <Dialog.Title className="sr-only">{t.title}</Dialog.Title>
           <div className="flex items-center gap-3 border-b border-border px-5">
             <MagnifyingGlass weight="bold" size={20} aria-hidden="true" className="shrink-0 text-muted" />
             <input
@@ -118,8 +122,8 @@ export function CommandPalette() {
               aria-expanded={ordered.length > 0}
               aria-controls={listId}
               aria-activedescendant={ordered[active] ? `${listId}-${active}` : undefined}
-              aria-label="Kata kunci"
-              placeholder="Cari flexbox, array map, form…"
+              aria-label={t.keyword}
+              placeholder={t.field}
               value={q}
               onChange={(e) => void search(e.target.value)}
               onKeyDown={(e) => {
@@ -134,20 +138,20 @@ export function CommandPalette() {
             <kbd className="rounded-md bg-surface-muted px-2 py-1 text-tiny text-secondary">Esc</kbd>
           </div>
           <div className="overflow-y-auto p-2">
-            {!q.trim() && <p className="p-4 text-small text-secondary">Ketik kata kunci untuk mencari di materi, referensi, dan latihan.</p>}
+            {!q.trim() && <p className="p-4 text-small text-secondary">{t.empty}</p>}
             {q.trim() && !loading && ordered.length === 0 && (
               <p role="status" className="p-4 text-small text-secondary">
-                Tidak ada hasil untuk &ldquo;{q}&rdquo;. Coba kata lain, misalnya nama tag atau properti.
+                {t.none(q)}
               </p>
             )}
-            <ul id={listId} role="listbox" aria-label="Hasil pencarian">
+            <ul id={listId} role="listbox" aria-label={t.results}>
               {groups.map((g) => {
                 const items = ordered.filter((r) => r.type === g);
                 if (!items.length) return null;
                 const Icon = ICON[g];
                 return (
                   <li key={g} role="presentation">
-                    <p className="px-3 pt-3 pb-1 text-tiny text-secondary">{g}</p>
+                    <p className="px-3 pt-3 pb-1 text-tiny text-secondary">{t.groups[g]}</p>
                     <ul role="presentation">
                       {items.map((r) => {
                         const i = ordered.indexOf(r);

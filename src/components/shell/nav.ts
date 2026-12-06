@@ -1,24 +1,26 @@
 export type NavIconName = "house" | "path" | "pencil" | "code" | "book" | "certificate" | "gear" | "user";
 
-export type NavItem = { href: string; label: string; icon: NavIconName; badgeKey?: "exercises" };
+import type { Messages } from "@/lib/i18n/messages";
+
+export type NavItem = { href: string; label: keyof Messages["nav"]; icon: NavIconName; badgeKey?: "exercises" };
 
 export const SIDEBAR_NAV: NavItem[] = [
-  { href: "/dashboard", label: "Beranda", icon: "house" },
-  { href: "/belajar", label: "Jalur Belajar", icon: "path" },
-  { href: "/karakter", label: "Karakter", icon: "user" },
-  { href: "/latihan", label: "Latihan", icon: "pencil", badgeKey: "exercises" },
-  { href: "/playground", label: "Playground", icon: "code" },
-  { href: "/referensi", label: "Referensi", icon: "book" },
-  { href: "/sertifikat", label: "Sertifikat", icon: "certificate" },
-  { href: "/pengaturan", label: "Pengaturan", icon: "gear" },
+  { href: "/dashboard", label: "home", icon: "house" },
+  { href: "/belajar", label: "learn", icon: "path" },
+  { href: "/karakter", label: "character", icon: "user" },
+  { href: "/latihan", label: "exercises", icon: "pencil", badgeKey: "exercises" },
+  { href: "/playground", label: "playground", icon: "code" },
+  { href: "/referensi", label: "reference", icon: "book" },
+  { href: "/sertifikat", label: "certificate", icon: "certificate" },
+  { href: "/pengaturan", label: "settings", icon: "gear" },
 ];
 
 export const TAB_NAV: NavItem[] = [
-  { href: "/dashboard", label: "Beranda", icon: "house" },
-  { href: "/belajar", label: "Belajar", icon: "path" },
-  { href: "/latihan", label: "Latihan", icon: "pencil" },
-  { href: "/playground", label: "Playground", icon: "code" },
-  { href: "/pengaturan", label: "Profil", icon: "user" },
+  { href: "/dashboard", label: "home", icon: "house" },
+  { href: "/belajar", label: "learnShort", icon: "path" },
+  { href: "/latihan", label: "exercises", icon: "pencil" },
+  { href: "/playground", label: "playground", icon: "code" },
+  { href: "/pengaturan", label: "profile", icon: "user" },
 ];
 
 export function isActive(pathname: string, href: string) {

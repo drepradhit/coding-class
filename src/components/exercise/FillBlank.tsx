@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import type { Exercise } from "@/lib/exercise";
 import { checkBlank, parseBlanks } from "@/lib/fill-blank";
@@ -16,6 +17,7 @@ export function FillBlank({
   exercise: FillBlankExercise;
   linkTitle?: boolean;
 }) {
+  const m = useMessages();
   const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
   const segments = parseBlanks(e.code);
   const [values, setValues] = useState<string[]>(() => e.answers.map(() => ""));
@@ -41,7 +43,7 @@ export function FillBlank({
               ) : (
                 <input
                   key={i}
-                  aria-label={`Bagian kosong ${s.blank + 1}`}
+                  aria-label={m.exercise.blank(s.blank + 1)}
                   aria-invalid={result ? !result[s.blank] : undefined}
                   autoComplete="off"
                   autoCapitalize="off"
@@ -69,12 +71,12 @@ export function FillBlank({
         {result && (
           <p role="status" className="text-small font-semibold">
             {wrong
-              ? `${result.filter((r) => !r).length} bagian masih salah. Coba lagi ya.`
-              : "Semua bagian benar."}
+              ? m.exercise.blanksWrong(result.filter((r) => !r).length)
+              : m.exercise.blanksRight}
           </p>
         )}
         <Button type="submit" className="self-start">
-          Cek Jawaban
+          {m.exercise.check}
         </Button>
       </form>
     </ExerciseShell>

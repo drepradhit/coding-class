@@ -9,6 +9,7 @@ import type { FileKind, Files, LogEntry } from "@/lib/runners/types";
 import { cn } from "@/lib/utils";
 import { CodeEditor } from "./CodeEditor";
 import { ConsolePanel } from "./ConsolePanel";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Preview } from "./Preview";
 
 
@@ -34,6 +35,7 @@ export type WorkspaceProps = {
 };
 
 export function Workspace({ files, onFilesChange, initial, runner, layout = "inline", runOnMount = true, extra, className }: WorkspaceProps) {
+  const m = useMessages();
   const kinds = (["html", "css", "js"] as const).filter((k) => files[k] !== undefined);
   const [active, setActive] = useState<FileKind>(kinds[0] ?? "html");
   const [srcdoc, setSrcdoc] = useState("");
@@ -53,14 +55,14 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
     setLogs([]);
     if (runner === "js") {
       setRunning(true);
-      const r = await runJs(f.js ?? "");
+      const r = await runJs(f.js ?? "", { text: m.run });
       setLogs(r.logs);
       setRunning(false);
     } else {
       setSrcdoc(buildSrcdoc(f));
       setRunKey((k) => k + 1);
     }
-  }, [runner]);
+  }, [runner, m.run]);
 
   // Run once on open (not for shared links: those wait for an explicit click).
   useEffect(() => {
@@ -79,7 +81,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   const editor = (
     <div className="flex min-h-0 flex-col overflow-hidden rounded-card pixel bg-code-bg">
       {kinds.length > 1 && (
-        <div role="tablist" aria-label="File" className="flex gap-1 px-3 pt-3">
+        <div role="tablist" aria-label={m.code.file} className="flex gap-2 px-3 pt-3">
           {kinds.map((k) => (
             <button
               key={k}
@@ -88,8 +90,8 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               aria-selected={active === k}
               onClick={() => setActive(k)}
               className={cn(
-                "h-7 cursor-pointer rounded-control px-3 text-tiny",
-                active === k ? "bg-surface-sunken text-primary" : "text-on-dark/80 hover:bg-white/10",
+                "h-8 cursor-pointer px-3 font-pixel text-body-lg",
+                active === k ? "pixel-btn bg-sun-400 text-ink" : "text-on-dark/80 hover:bg-white/10",
               )}
             >
               {LABEL[k]}
@@ -101,7 +103,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
         <CodeEditor
           key={active}
           lang={active}
-          label={`Editor ${LABEL[active]}`}
+          label={m.code.editorOf(LABEL[active])}
           value={files[active] ?? ""}
           onChange={(v) => onFilesChange({ ...filesRef.current, [active]: v })}
           onRun={runCurrent}
@@ -115,12 +117,12 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
       <ConsolePanel logs={logs} className="h-full" />
     ) : (
       <div className="flex h-full min-h-0 flex-col gap-2">
-        <div className="min-h-0 flex-1 rounded-card border border-border">
+        <div className="pixel min-h-0 flex-1 bg-surface">
           {srcdoc ? (
             <Preview srcdoc={srcdoc} runKey={runKey} onLog={addLog} />
           ) : (
             <div className="grid size-full place-items-center p-6 text-center text-small text-secondary">
-              Tekan Jalankan untuk melihat hasilnya.
+              {m.code.runHint}
             </div>
           )}
         </div>
@@ -147,7 +149,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   return (
     <div className={cn("flex min-h-0 flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="Tampilan" className={cn("flex gap-1 rounded-control bg-surface-muted p-1", wide && "hidden")}>
+        <div role="tablist" aria-label={m.code.view} className={cn("flex gap-2", wide && "hidden")}>
           {(["editor", "hasil"] as const).map((v) => (
             <button
               key={v}
@@ -155,9 +157,9 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               type="button"
               aria-selected={mobileView === v}
               onClick={() => setMobileView(v)}
-              className={cn("h-8 cursor-pointer rounded-control px-4 text-small font-semibold", mobileView === v ? "bg-teal-700 text-on-accent" : "text-secondary")}
+              className={cn("pixel-btn h-9 cursor-pointer px-4 font-pixel text-body-lg text-ink", mobileView === v ? "bg-sun-400" : "bg-surface hover:bg-surface-muted")}
             >
-              {v === "editor" ? "Editor" : "Hasil"}
+              {v === "editor" ? m.code.editor : m.code.result}
             </button>
           ))}
         </div>
@@ -172,11 +174,11 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
             }}
           >
             <ArrowCounterClockwise weight="bold" size={14} aria-hidden="true" />
-            Reset
+            {m.code.reset}
           </Button>
           <Button size="sm" onClick={runCurrent} disabled={running} aria-keyshortcuts="Control+Enter Meta+Enter">
             <Play weight="fill" size={14} aria-hidden="true" />
-            {running ? "Menjalankan…" : "Jalankan"}
+            {running ? m.code.running : m.code.run}
             <kbd className="hidden rounded-md bg-white/15 px-1.5 font-sans text-tiny lg:inline">⌘↵</kbd>
           </Button>
         </div>
@@ -191,7 +193,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
             <div
               role="separator"
               aria-orientation="vertical"
-              aria-label="Ubah lebar panel"
+              aria-label={m.code.resize}
               aria-valuenow={Math.round(split * 100)}
               aria-valuemin={20}
               aria-valuemax={80}
@@ -200,7 +202,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               onPointerDown={onSplitDrag}
               className="group mx-1 flex w-3 shrink-0 cursor-col-resize touch-none items-center justify-center rounded-pill"
             >
-              <span className="h-10 w-1 rounded-pill bg-border transition-colors group-hover:bg-muted" />
+              <span className="h-10 w-1 bg-ink/30 transition-colors group-hover:bg-ink" />
             </div>
             <div className="min-h-0 flex-1">{output}</div>
           </div>

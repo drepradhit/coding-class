@@ -3,6 +3,7 @@
 import { ShareNetwork } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Workspace } from "@/components/code/Workspace";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import type { Files } from "@/lib/runners/types";
@@ -38,10 +39,11 @@ export default function PlaygroundApp() {
   const [init] = useState(readInitial);
   const [files, setFiles] = useState(init.files);
   const { show } = useToast();
+  const t = useMessages().playground;
 
   useEffect(() => {
-    if (init.brokenShare) show("Link kode tidak valid, jadi kami buka kode awal.");
-  }, [init.brokenShare, show]);
+    if (init.brokenShare) show(t.badLink);
+  }, [init.brokenShare, show, t]);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -59,9 +61,9 @@ export default function PlaygroundApp() {
     history.replaceState(null, "", url);
     try {
       await navigator.clipboard.writeText(url);
-      show("Link berisi kodemu sudah disalin");
+      show(t.copied);
     } catch {
-      show("Link ada di address bar, salin dari sana");
+      show(t.copyManually);
     }
   }
 
@@ -73,11 +75,11 @@ export default function PlaygroundApp() {
       runner="html"
       layout="page"
       runOnMount={!init.shared}
-      className="h-[calc(100dvh-13rem)] min-h-[520px] md:h-[calc(100dvh-12rem)]"
+      className="h-[calc(100dvh-15rem)] min-h-[520px] md:h-[calc(100dvh-14rem)]"
       extra={
         <Button variant="secondary" size="sm" onClick={share}>
           <ShareNetwork weight="bold" size={14} aria-hidden="true" />
-          Bagikan
+          {t.share}
         </Button>
       }
     />

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/shell/ComingSoon";
+import { getMessages } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Sertifikat" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getMessages()).certificate.title };
+}
 
-export default function Page() {
-  return <ComingSoon title="Sertifikat" description="Sertifikat per jalur belajar akan tersedia setelah fitur ujian akhir rilis." />;
+export default async function Page() {
+  const t = (await getMessages()).certificate;
+  return <ComingSoon title={t.title} description={t.description} />;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale, getMessages } from "@/lib/i18n/server";
 import { isRefLang, REF_LANGS, refByCategory } from "@/lib/reference";
 
 export function generateStaticParams() {
@@ -10,22 +11,25 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/referensi/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!isRefLang(lang)) return {};
-  return { title: `Referensi ${REF_LANGS[lang].title}`, description: REF_LANGS[lang].blurb };
+  const t = (await getMessages()).ref;
+  return { title: t.of(REF_LANGS[lang].title), description: t.blurb[lang] };
 }
 
 export default async function RefLangPage({ params }: PageProps<"/referensi/[lang]">) {
   const { lang } = await params;
   if (!isRefLang(lang)) notFound();
+  const locale = await getLocale();
+  const t = (await getMessages()).ref;
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
         <Link href="/referensi" className="w-fit rounded-control text-small text-muted hover:text-primary">
-          Referensi
+          {t.title}
         </Link>
-        <h1 className="text-h1">Referensi {REF_LANGS[lang].title}</h1>
-        <p className="max-w-[60ch] text-secondary">{REF_LANGS[lang].blurb}</p>
+        <h1 className="text-h1">{t.of(REF_LANGS[lang].title)}</h1>
+        <p className="max-w-[60ch] text-secondary">{t.blurb[lang]}</p>
       </header>
-      {refByCategory(lang).map(([category, entries]) => (
+      {refByCategory(lang, locale).map(([category, entries]) => (
         <section key={category} aria-labelledby={`cat-${category}`} className="flex flex-col gap-3">
           <h2 id={`cat-${category}`} className="text-h3">
             {category}
@@ -33,9 +37,9 @@ export default async function RefLangPage({ params }: PageProps<"/referensi/[lan
           <table className="w-full border-separate border-spacing-y-1 text-body">
             <thead className="sr-only">
               <tr>
-                <th>Nama</th>
-                <th>Kegunaan</th>
-                <th>Contoh</th>
+                <th>{t.name}</th>
+                <th>{t.use}</th>
+                <th>{t.example}</th>
               </tr>
             </thead>
             <tbody>
@@ -48,10 +52,10 @@ export default async function RefLangPage({ params }: PageProps<"/referensi/[lan
                   <td className="w-1 rounded-r-xl py-2.5 pr-3 text-right align-top group-hover:bg-surface-muted">
                     <Link
                       href={`/referensi/${lang}/${e.slug}`}
-                      aria-label={`Contoh ${e.name}`}
+                      aria-label={t.exampleOf(e.name)}
                       className="rounded-control text-small font-semibold whitespace-nowrap underline underline-offset-4"
                     >
-                      Contoh
+                      {t.example}
                     </Link>
                   </td>
                 </tr>

@@ -1,5 +1,6 @@
 import { JSDOM } from "jsdom";
 import { buildTestDoc, gradeJs } from "@/lib/grade";
+import { en } from "@/lib/i18n/en";
 import { nodeWorker } from "@/lib/runners/node-worker";
 
 const tests = [
@@ -33,4 +34,14 @@ test("DOM test document reports results for exists, count, text and attr", async
   await new Promise((r) => setTimeout(r, 100));
   const results = (dom.window as unknown as { __ccResults: { passed: boolean }[] }).__ccResults;
   expect(results.map((r) => r.passed)).toEqual([true, true, true, true, false]);
+});
+
+test("grader messages follow the chosen language, inside the worker and the test page", async () => {
+  const r = await gradeJs("function jumlah(a){ return 5 }", tests, nodeWorker, en.grade, en.run);
+  expect(r.results[0]!.message).toBe("Expected 6, got 5");
+  const doc = buildTestDoc("<p>Hi</p>", [{ name: "nav", dom: { selector: "nav", exists: true } }], en.grade);
+  const dom = new JSDOM(doc, { runScripts: "dangerously" });
+  await new Promise((r) => setTimeout(r, 100));
+  const results = (dom.window as unknown as { __ccResults: { message: string }[] }).__ccResults;
+  expect(results[0]!.message).toBe('Element "nav" not found');
 });

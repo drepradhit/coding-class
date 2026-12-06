@@ -1,10 +1,11 @@
+import type { Locale } from "@/lib/i18n/locale";
 import type { Progress } from "./store";
 import { jakartaDate } from "./streak";
 
-const weekday = new Intl.DateTimeFormat("id-ID", { weekday: "short", timeZone: "UTC" });
 
 /** Learning events (lessons finished, exercises passed) per Asia/Jakarta day, oldest first. */
-export function activityByDay(p: Pick<Progress, "completedLessons" | "exercises">, nowIso: string, days = 7) {
+export function activityByDay(p: Pick<Progress, "completedLessons" | "exercises">, nowIso: string, days = 7, locale: Locale = "id") {
+  const weekday = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "id-ID", { weekday: "short", timeZone: "UTC" });
   const counts = new Map<string, number>();
   const add = (iso: string) => counts.set(jakartaDate(iso), (counts.get(jakartaDate(iso)) ?? 0) + 1);
   Object.values(p.completedLessons).forEach(add);

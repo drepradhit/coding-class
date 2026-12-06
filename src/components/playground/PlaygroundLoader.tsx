@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { STARTER } from "./starter";
 
-const HEIGHT = "h-[calc(100dvh-13rem)] min-h-[520px] md:h-[calc(100dvh-12rem)]";
+const HEIGHT = "h-[calc(100dvh-15rem)] min-h-[520px] md:h-[calc(100dvh-14rem)]";
 
 // Rendered during SSR and until the app chunk loads: same layout, starter code as plain text.
 function Placeholder() {
@@ -14,7 +14,7 @@ function Placeholder() {
         <pre className="overflow-hidden rounded-card pixel bg-code-bg px-5 pt-14 font-mono text-[14px] leading-[1.65] whitespace-pre-wrap text-on-dark/80">
           {STARTER.html}
         </pre>
-        <div className="hidden rounded-card border border-border md:block" />
+        <div className="pixel hidden bg-surface md:block" />
       </div>
     </div>
   );

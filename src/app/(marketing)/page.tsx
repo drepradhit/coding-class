@@ -12,21 +12,22 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { TrackTile } from "@/components/ui/TrackTile";
 import { allTracks, lessonUrl, trackLessons } from "@/lib/content";
 import { getExercise } from "@/lib/exercises";
+import { getLocale, getMessages } from "@/lib/i18n/server";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: { absolute: "Coding Class: belajar ngoding dari nol, langsung praktik" },
-  description: "Platform belajar coding gratis berbahasa Indonesia. Baca materi singkat, coba kodenya langsung di browser, lalu kerjakan latihan dengan pengecekan otomatis.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const m = await getMessages();
+  return { title: { absolute: m.site.title }, description: m.site.description };
+}
 
-const FACTS = ["Gratis, tanpa daftar", "Bahasa Indonesia", "Kode jalan di browser"];
-
-export default function LandingPage() {
-  const tracks = allTracks().map((t) => ({ ...t, lessons: trackLessons(t.slug) }));
+export default async function LandingPage() {
+  const locale = await getLocale();
+  const t = (await getMessages()).landing;
+  const tracks = allTracks(locale).map((tr) => ({ ...tr, lessons: trackLessons(tr.slug, locale) }));
   const first = tracks.find((t) => t.lessons.length)?.lessons[0];
   const firstHref = first ? lessonUrl(first) : "/belajar";
-  const demoExercise = getExercise("mulai-ngoding-programming-01");
+  const demoExercise = getExercise("mulai-ngoding-programming-01", locale);
 
   return (
     <div className="mx-auto max-w-[1280px] px-5 lg:px-10">
@@ -39,21 +40,21 @@ export default function LandingPage() {
           <PixelIcon name="cloud" size={48} className="absolute bottom-28 left-6 opacity-80" />
           <div className="relative grid items-end gap-10 px-6 pt-12 pb-0 md:px-12 lg:grid-cols-[1.25fr_1fr] lg:pt-16">
             <div className="flex flex-col gap-6 pb-14">
-              <p className="pixel w-fit bg-sun-400 px-3 py-1 font-pixel text-small font-bold text-ink">Dunia 1 · Level 1</p>
-              <h1 className="text-display">Belajar ngoding dari nol, level demi level</h1>
+              <p className="pixel w-fit bg-sun-400 px-3 py-1 font-pixel text-small font-bold text-ink">{t.badge}</p>
+              <h1 className="text-display">{t.title}</h1>
               <p className="max-w-[48ch] text-body-lg text-secondary">
-                Materi pendek dalam bahasa Indonesia, editor kode di setiap halaman, dan latihan yang langsung dicek. Selesaikan quest, kumpulkan XP, jaga streak-mu.
+                {t.lead}
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link href={firstHref} className={buttonClasses("primary", "lg")}>
-                  <span aria-hidden="true">▶</span> Mulai level 1
+                  <span aria-hidden="true">▶</span> {t.startLevel}
                 </Link>
                 <Link href="/belajar" className={buttonClasses("secondary", "lg")}>
-                  Lihat peta dunia
+                  {t.seeMap}
                 </Link>
               </div>
               <ul className="flex flex-wrap gap-3">
-                {FACTS.map((f) => (
+                {t.facts.map((f) => (
                   <li key={f} className="bg-surface/70 px-2.5 py-1 font-pixel text-small text-ink">
                     {f}
                   </li>
@@ -82,31 +83,31 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex max-w-[52ch] flex-col gap-2">
               <h2 id="jalur" className="text-h1">
-                Pilih duniamu
+                {t.worldsTitle}
               </h2>
-              <p className="text-secondary">Kalau baru pertama kali ngoding, mulai dari Dunia 1. Tiap dunia berisi level-level pendek yang berurutan.</p>
+              <p className="text-secondary">{t.worldsBody}</p>
             </div>
             <Link href="/belajar" className={buttonClasses("secondary")}>
-              Semua jalur
+              {t.allCourses}
             </Link>
           </div>
           <ol className="grid gap-6 md:grid-cols-2">
-            {tracks.map((t, i) => (
-              <li key={t.slug} className="grid">
-                <Card tone={trackMeta(t.slug).tone} hover className="flex items-start gap-4">
-                  <TrackTile track={t.slug} size={52} className="pixel" />
+            {tracks.map((tr, i) => (
+              <li key={tr.slug} className="grid">
+                <Card tone={trackMeta(tr.slug).tone} hover className="flex items-start gap-4">
+                  <TrackTile track={tr.slug} size={52} className="pixel" />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="font-pixel text-small font-bold text-secondary">Dunia {i + 1}</span>
-                    <Link href={`/belajar/${t.slug}`} className="text-h3 font-pixel font-bold after:absolute after:inset-0">
-                      {t.title}
+                    <span className="font-pixel text-small font-bold text-secondary">{t.world(i + 1)}</span>
+                    <Link href={`/belajar/${tr.slug}`} className="text-h3 font-pixel font-bold after:absolute after:inset-0">
+                      {tr.title}
                     </Link>
-                    <span className="text-small text-secondary">{t.description}</span>
+                    <span className="text-small text-secondary">{tr.description}</span>
                     <span className="mt-2 flex items-center gap-1.5 font-pixel text-body font-bold">
-                      {t.lessons.length ? (
-                        `${t.lessons.length} level ▶`
+                      {tr.lessons.length ? (
+                        t.levels(tr.lessons.length)
                       ) : (
                         <>
-                          <LockSimple weight="fill" size={16} aria-hidden="true" /> Segera dibuka
+                          <LockSimple weight="fill" size={16} aria-hidden="true" /> {t.soon}
                         </>
                       )}
                     </span>
@@ -120,13 +121,13 @@ export default function LandingPage() {
         <section aria-labelledby="coba" className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="flex flex-col gap-4">
             <h2 id="coba" className="text-h1">
-              Arena coding: ubah kodenya, hasilnya langsung muncul
+              {t.arenaTitle}
             </h2>
             <p className="text-secondary">
-              Editor ini sama dengan yang ada di setiap materi. Ganti nama warungnya atau warna judulnya, lalu tekan Jalankan atau Ctrl + Enter.
+              {t.arenaBody}
             </p>
             <Link href="/playground" className={cn(buttonClasses("secondary"), "w-fit")}>
-              Buka Playground
+              {t.openPlayground}
             </Link>
           </div>
           <LiveDemo />
@@ -139,13 +140,13 @@ export default function LandingPage() {
             </div>
             <div className="order-1 flex flex-col gap-4 lg:order-2">
               <h2 id="latihan" className="text-h1">
-                Quest langsung dicek
+                {t.questTitle}
               </h2>
               <p className="text-secondary">
-                Pilih jawaban, lalu tekan Cek Jawaban. Kalau salah, kamu dapat petunjuk yang mengarahkan tanpa membocorkan jawabannya. Kalau benar, XP-mu bertambah.
+                {t.questBody}
               </p>
               <Link href="/latihan" className={cn(buttonClasses("secondary"), "w-fit")}>
-                Lihat semua latihan
+                {t.allExercises}
               </Link>
             </div>
           </section>
@@ -155,11 +156,11 @@ export default function LandingPage() {
           <div className="grid items-end gap-6 px-8 pt-10 md:grid-cols-[1fr_auto] md:px-14 md:pt-14">
             <div className="flex flex-col items-start gap-5 pb-12">
               <h2 id="mulai" className="max-w-[18ch] text-display text-[clamp(2.25rem,5vw,3.5rem)] text-ink">
-                Siap main? Level 1 cuma 7 menit
+                {t.ctaTitle}
               </h2>
-              <p className="max-w-[48ch] text-body-lg text-ink">Mulai dari &ldquo;Apa Itu Programming?&rdquo;, jalankan kode pertamamu, dan kumpulkan XP pertama hari ini.</p>
+              <p className="max-w-[48ch] text-body-lg text-ink">{t.ctaBody}</p>
               <Link href={firstHref} className={buttonClasses("secondary", "lg")}>
-                <span aria-hidden="true">▶</span> Mulai sekarang
+                <span aria-hidden="true">▶</span> {t.ctaButton}
               </Link>
             </div>
             <Sprite className="hidden h-44 w-auto md:block" />

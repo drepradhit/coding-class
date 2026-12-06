@@ -11,6 +11,7 @@ import { buttonClasses } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { SITE_URL } from "@/lib/site";
 import { allTracks, getTrack, lessonId, lessonUrl, trackLessons, trackModules } from "@/lib/content";
+import { getLocale, getMessages } from "@/lib/i18n/server";
 import { TRACKS, trackMeta } from "@/lib/tracks";
 
 export function generateStaticParams() {
@@ -19,21 +20,22 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/belajar/[track]">): Promise<Metadata> {
   const { track } = await params;
-  const t = getTrack(track);
-  return { title: `Belajar ${t?.title ?? trackMeta(track).title}`, description: t?.description };
+  const t = getTrack(track, await getLocale());
+  return { title: (await getMessages()).course.metaTitle(t?.title ?? trackMeta(track).title), description: t?.description };
 }
 
 export default async function TrackPage({ params }: PageProps<"/belajar/[track]">) {
   const { track } = await params;
   if (!(track in TRACKS)) notFound();
-  const t = getTrack(track);
+  const locale = await getLocale();
+  const m = await getMessages();
+  const t = getTrack(track, locale);
   const meta = trackMeta(track);
-  const modules = trackModules(track);
-  if (!t || modules.length === 0)
-    return <ComingSoon title={meta.title} description={`Materi ${meta.title} sedang ditulis. Sambil menunggu, kamu bisa mulai dari jalur Fase 1.`} />;
-  const lessons = trackLessons(track);
+  const modules = trackModules(track, locale);
+  if (!t || modules.length === 0) return <ComingSoon title={meta.title} description={m.course.soon(meta.title)} />;
+  const lessons = trackLessons(track, locale);
   const first = lessons[0]!;
-  const world = allTracks().findIndex((x) => x.slug === track) + 1;
+  const world = allTracks(locale).findIndex((x) => x.slug === track) + 1;
 
   return (
     <div className="flex flex-col gap-8">
@@ -41,9 +43,9 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
         data={{
           "@context": "https://schema.org",
           "@type": "Course",
-          name: `Belajar ${t.title}`,
+          name: m.course.metaTitle(t.title),
           description: t.description,
-          inLanguage: "id",
+          inLanguage: locale,
           isAccessibleForFree: true,
           url: `${SITE_URL}/belajar/${track}`,
           provider: { "@type": "Organization", name: "Coding Class", url: SITE_URL },
@@ -56,7 +58,7 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
         </span>
         <div className="relative flex flex-1 flex-col gap-2">
           <span className="w-fit bg-ink px-2 font-pixel text-body-lg text-on-dark">
-            Dunia {world} · {lessons.length} level · {modules.length} area
+            {m.course.summary(world, lessons.length, modules.length)}
           </span>
           <h1 className="text-h1">{t.title}</h1>
           <div className="max-w-[60ch] text-secondary">
@@ -69,17 +71,17 @@ export default async function TrackPage({ params }: PageProps<"/belajar/[track]"
         <div className="relative flex items-end gap-4">
           <TrackBuddy lessonIds={lessons.map(lessonId)} />
           <Link href={lessonUrl(first)} className={buttonClasses("primary", "lg")}>
-            <span aria-hidden="true">▶</span> Mulai belajar
+            <span aria-hidden="true">▶</span> {m.course.start}
           </Link>
         </div>
       </header>
 
       <section aria-labelledby="peta" className="flex flex-col gap-3">
         <h2 id="peta" className="text-h2">
-          Peta {t.title}
+          {m.course.map(t.title)}
         </h2>
-        <p className="text-small text-secondary">Ikuti jalannya dari level 1. Bintang berarti selesai, tanda ▶ adalah posisimu sekarang.</p>
-        <AdventureMap world={world} levels={lessons.map((l) => ({ id: lessonId(l), title: l.title, href: lessonUrl(l), module: l.module }))} />
+        <p className="text-small text-secondary">{m.course.mapHint}</p>
+        <AdventureMap world={world} levels={lessons.map((l) => ({ id: lessonId(l), title: l.title, href: lessonUrl(l), module: l.moduleSlug }))} />
       </section>
     </div>
   );

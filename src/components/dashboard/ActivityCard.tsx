@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Panel } from "@/components/ui/Panel";
 import { activityByDay } from "@/lib/progress/activity";
 import { useProgress } from "@/lib/progress/store";
@@ -8,18 +9,20 @@ import { useProgress } from "@/lib/progress/store";
 const noop = () => () => {};
 
 export function ActivityCard() {
+  const m = useMessages();
+  const locale = useLocale();
   const completed = useProgress((s) => s.completedLessons);
   const exercises = useProgress((s) => s.exercises);
   // "Now" only exists on the client; the server renders an empty week.
   const now = useSyncExternalStore(noop, () => new Date().toISOString().slice(0, 13), () => "");
-  const days = now ? activityByDay({ completedLessons: completed, exercises }, `${now}:00:00Z`) : [];
+  const days = now ? activityByDay({ completedLessons: completed, exercises }, `${now}:00:00Z`, 7, locale) : [];
   const max = Math.max(1, ...days.map((d) => d.count));
   const total = days.reduce((s, d) => s + d.count, 0);
 
   return (
-    <Panel as="section" title={<h2 id="log">Log petualangan</h2>} aria-labelledby="log" tone="coral" bodyClassName="flex flex-col gap-4">
+    <Panel as="section" title={<h2 id="log">{m.log.title}</h2>} aria-labelledby="log" tone="coral" bodyClassName="flex flex-col gap-4">
       <p className="text-small text-secondary tabular-nums">
-        {total ? `${total} kegiatan belajar dalam 7 hari` : "Belum ada kegiatan dalam 7 hari"}
+        {total ? m.log.total(total) : m.log.empty}
       </p>
       {/* A pixel bar per day; the count is written on top so height is not the only signal. */}
       <ol className="grid h-32 grid-cols-7 items-end gap-2">
@@ -32,7 +35,7 @@ export function ActivityCard() {
             />
             <span className="font-pixel text-tiny text-secondary">
               {d.label}
-              <span className="sr-only">: {d.count} kegiatan</span>
+              <span className="sr-only">: {m.log.count(d.count)}</span>
             </span>
           </li>
         ))}

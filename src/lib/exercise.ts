@@ -1,7 +1,19 @@
 import { z } from "zod";
 import { parseBlanks } from "./fill-blank";
 
+/** English text for an exercise. Lists follow the Indonesian order (options, tests, blanks stay the same). */
+const translation = z
+  .object({
+    title: z.string().min(1),
+    prompt: z.string().min(1),
+    hint: z.string().min(1),
+    options: z.array(z.object({ text: z.string(), explain: z.string() })).length(4).optional(),
+    tests: z.array(z.string()).optional(),
+  })
+  .optional();
+
 const base = {
+  en: translation,
   id: z.string().regex(/^[a-z]+(-[a-z0-9]+)+-\d{2}$/, "format id: <track>-<topik>-<nomor>"),
   track: z.string(),
   title: z.string().min(1),

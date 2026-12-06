@@ -2,6 +2,7 @@
 
 import { CheckCircle, XCircle } from "@phosphor-icons/react";
 import { useState } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import type { Exercise } from "@/lib/exercise";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ export function Quiz({
   exercise: QuizExercise;
   linkTitle?: boolean;
 }) {
+  const m = useMessages();
   const { scope, report, mood } = useExerciseFeedback(e.id, e.xp);
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState<number | null>(null);
@@ -78,7 +80,7 @@ export function Quiz({
                     weight="fill"
                     size={22}
                     color="var(--success)"
-                    aria-label="Jawaban benar"
+                    aria-label={m.exercise.rightAnswer}
                   />
                 )}
                 {state === "salah" && (
@@ -86,7 +88,7 @@ export function Quiz({
                     weight="fill"
                     size={22}
                     color="var(--error)"
-                    aria-label="Jawaban salah"
+                    aria-label={m.exercise.wrongAnswer}
                   />
                 )}
               </label>
@@ -94,7 +96,7 @@ export function Quiz({
           })}
         </fieldset>
         <Button type="submit" className="self-start" disabled={picked === null}>
-          Cek Jawaban
+          {m.exercise.check}
         </Button>
       </form>
     </ExerciseShell>

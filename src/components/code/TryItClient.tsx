@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import type { Files } from "@/lib/runners/types";
 import { CodeBlock } from "./CodeBlock";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Workspace } from "./Workspace";
 
 type TryItClientProps = { initial: Files; lang: string; runner: "html" | "js"; preview: string; children?: ReactNode };
 
 export function TryItClient({ initial, lang, runner, preview, children }: TryItClientProps) {
+  const m = useMessages();
   const [open, setOpen] = useState(false);
   const [full, setFull] = useState(false);
   const [files, setFiles] = useState(initial);
@@ -28,7 +30,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
             className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-surface-sunken px-3 text-tiny text-primary transition-transform active:scale-[0.97]"
           >
             <Play weight="fill" size={12} aria-hidden="true" />
-            Coba Sendiri
+            {m.code.tryIt}
           </button>
         }
       >
@@ -39,7 +41,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
   const fullButton = (
     <Button variant="secondary" size="sm" onClick={() => setFull(true)}>
       <ArrowsOut weight="bold" size={14} aria-hidden="true" />
-      Layar penuh
+      {m.code.fullscreen}
     </Button>
   );
 
@@ -51,14 +53,14 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
           <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/40" />
           <Dialog.Content className="fixed inset-2 z-50 flex animate-pop-in flex-col gap-3 rounded-card bg-surface p-4 shadow-menu md:inset-6 md:p-6">
             <div className="flex items-center justify-between">
-              <Dialog.Title className="text-h3">Coba Sendiri</Dialog.Title>
+              <Dialog.Title className="text-h3">{m.code.tryIt}</Dialog.Title>
               <Dialog.Close asChild>
-                <IconButton aria-label="Tutup layar penuh">
+                <IconButton aria-label={m.code.closeFullscreen}>
                   <X weight="bold" size={18} aria-hidden="true" />
                 </IconButton>
               </Dialog.Close>
             </div>
-            <Dialog.Description className="sr-only">Editor kode dan hasilnya dalam layar penuh.</Dialog.Description>
+            <Dialog.Description className="sr-only">{m.code.fullscreenDesc}</Dialog.Description>
             <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} layout="page" className="flex-1" />
           </Dialog.Content>
         </Dialog.Portal>

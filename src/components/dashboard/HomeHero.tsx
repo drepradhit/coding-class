@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy } from "@/components/illustrations/Buddy";
 import { TrackBar } from "@/components/progress/LessonProgress";
 import { useDisplayName } from "@/components/progress/ProfileSummary";
@@ -14,12 +15,12 @@ import { useHydrated, useProgress } from "@/lib/progress/store";
 import { resumePoint } from "@/lib/recommend";
 import { trackMeta } from "@/lib/tracks";
 
-type Level = Pick<LessonSummary, "id" | "track" | "module" | "title" | "href">;
-
-const LABEL = { resume: "Terakhir kamu belajar", next: "Level berikutnya", done: "Course selesai!" };
+type Level = Pick<LessonSummary, "id" | "track" | "moduleSlug" | "title" | "href">;
+type Course = { slug: string; title: string };
 
 /** Home: your character says hi, shows where you left off, and one button to continue. */
-export function HomeHero({ tracks, lessons }: { tracks: string[]; lessons: Level[] }) {
+export function HomeHero({ tracks, lessons }: { tracks: Course[]; lessons: Level[] }) {
+  const m = useMessages();
   const name = useDisplayName();
   const ready = useHydrated();
   const completed = useProgress((s) => s.completedLessons);
@@ -40,14 +41,14 @@ export function HomeHero({ tracks, lessons }: { tracks: string[]; lessons: Level
         <div className="flex justify-center pt-14 max-md:order-last">
           <Buddy
             action={greeting ? "wave" : point?.kind === "done" ? "victory" : "idle"}
-            say={greeting ? "Halo!" : undefined}
+            say={greeting ? m.home.hi : undefined}
             interactive
             className="h-32 sm:h-44"
           />
         </div>
         <div className="flex min-w-0 flex-col gap-4 md:pb-10">
           <h1 id="sapa" className="text-h1 break-words">
-            Halo, {name}!
+            {m.home.hello(name)}
           </h1>
           {!ready ? (
             <Skeleton className="h-56 w-full" />
@@ -55,16 +56,14 @@ export function HomeHero({ tracks, lessons }: { tracks: string[]; lessons: Level
             <Resume tracks={tracks} lessons={lessons} level={point.lesson} kind={point.kind} />
           ) : (
             <div className="pixel flex flex-col items-start gap-4 bg-surface p-5 sm:p-6">
-              <p className="font-pixel text-body-lg text-secondary">Petualangan baru</p>
-              <p className="max-w-[48ch]">
-                Kamu belum mulai belajar. Pilih course apa saja yang kamu mau, tidak harus urut. Semuanya bisa langsung dimainkan.
-              </p>
+              <p className="font-pixel text-body-lg text-secondary">{m.home.newTitle}</p>
+              <p className="max-w-[48ch]">{m.home.newBody}</p>
               <div className="flex flex-wrap gap-3">
                 <Link href="/belajar" className={buttonClasses("primary", "lg")}>
-                  <span aria-hidden="true">▶</span> Pilih course
+                  <span aria-hidden="true">▶</span> {m.home.pick}
                 </Link>
                 <Link href="/karakter" className={buttonClasses("secondary", "lg")}>
-                  Ubah karakter
+                  {m.home.editCharacter}
                 </Link>
               </div>
             </div>
@@ -76,39 +75,41 @@ export function HomeHero({ tracks, lessons }: { tracks: string[]; lessons: Level
   );
 }
 
-function Resume({ tracks, lessons, level, kind }: { tracks: string[]; lessons: Level[]; level: Level; kind: keyof typeof LABEL }) {
+function Resume({ tracks, lessons, level, kind }: { tracks: Course[]; lessons: Level[]; level: Level; kind: "resume" | "next" | "done" }) {
+  const m = useMessages();
   const meta = trackMeta(level.track);
+  const world = tracks.findIndex((t) => t.slug === level.track);
   const course = lessons.filter((l) => l.track === level.track);
   const n = course.indexOf(level) + 1;
-  const area = [...new Set(course.slice(0, n).map((l) => l.module))].length;
+  const area = [...new Set(course.slice(0, n).map((l) => l.moduleSlug))].length;
   return (
     <div className="pixel flex flex-col gap-4 bg-surface p-5 sm:p-6">
-      <p className="font-pixel text-body-lg text-secondary">{LABEL[kind]}</p>
+      <p className="font-pixel text-body-lg text-secondary">{m.home[kind]}</p>
       <div className="flex items-center gap-4">
         <span className="pixel grid size-14 shrink-0 place-items-center" style={{ backgroundColor: `var(--${meta.tone}-50)` }}>
           {meta.icon ? <TechIcon icon={meta.icon} size={30} color={meta.accent} /> : <span className="font-pixel text-h3">&gt;_</span>}
         </span>
         <div className="min-w-0">
-          <p className="font-pixel text-h3">{meta.title}</p>
+          <p className="font-pixel text-h3">{tracks[world]?.title ?? meta.title}</p>
           <p className="font-pixel text-body-lg text-secondary">
-            Level {tracks.indexOf(level.track) + 1}-{n} · Area {area}
+            {m.home.levelArea(world + 1, n, area)}
           </p>
         </div>
       </div>
       <p className="text-h2">{level.title}</p>
-      <TrackBar lessonIds={course.map((l) => l.id)} title={meta.title} />
+      <TrackBar lessonIds={course.map((l) => l.id)} title={tracks[world]?.title ?? meta.title} />
       <div className="flex flex-wrap gap-3">
         {kind === "done" ? (
           <Link href="/belajar" className={buttonClasses("primary", "lg")}>
-            <span aria-hidden="true">▶</span> Pilih course baru
+            <span aria-hidden="true">▶</span> {m.home.pickNew}
           </Link>
         ) : (
           <Link href={level.href} className={buttonClasses("primary", "lg")}>
-            <span aria-hidden="true">▶</span> Lanjutkan
+            <span aria-hidden="true">▶</span> {m.home.continue}
           </Link>
         )}
         <Link href={kind === "done" ? `/belajar/${level.track}` : "/belajar"} className={buttonClasses("secondary", "lg")}>
-          {kind === "done" ? "Lihat peta" : "Pilih course lain"}
+          {kind === "done" ? m.home.viewMap : m.home.pickOther}
         </Link>
       </div>
     </div>
