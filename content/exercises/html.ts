@@ -1298,6 +1298,109 @@ const pack = [
     explain: "Each rule is an attribute, and the browser checks them all when Daftar (sign up) is pressed.",
     tests: ["Username is required with minlength=\"3\"", "Age has min=\"7\" and max=\"100\"", "Postcode uses pattern=\"[0-9]{5}\""],
   }),
+
+  // 07 Head dan SEO
+  quiz("html-head-01", 1, {
+    title: "Kenapa charset paling atas?",
+    prompt: "Kenapa `<meta charset=\"UTF-8\">` sebaiknya ditulis paling atas di dalam `<head>`?",
+    hint: "Browser butuh kamus sebelum membaca huruf apa pun.",
+    options: [
+      ["Supaya halaman lebih cepat diunduh", "Charset tidak mengubah ukuran file."],
+      ["Supaya browser tahu cara membaca huruf sebelum menemui teks seperti title", "Betul. Kalau title dibaca dulu dengan kamus yang salah, hurufnya bisa kacau."],
+      ["Karena Google hanya membaca baris pertama", "Google membaca seluruh head."],
+      ["Karena aturan HTML melarang meta di tempat lain", "Bukan larangan, tapi urutan ini mencegah huruf kacau."],
+    ],
+  }, {
+    title: "Why charset first?",
+    prompt: "Why should `<meta charset=\"UTF-8\">` be the first thing inside `<head>`?",
+    hint: "The browser needs its dictionary before reading any characters.",
+    options: [
+      ["So the page downloads faster", "Charset doesn't change file size."],
+      ["So the browser knows how to read characters before it meets text like the title", "Right. If the title is read with the wrong dictionary first, its characters can get garbled."],
+      ["Because Google only reads the first line", "Google reads the whole head."],
+      ["Because HTML forbids meta elsewhere", "It's not forbidden, but this order prevents garbled text."],
+    ],
+  }),
+  arrange("html-head-02", [
+    "<head>",
+    "  <meta charset=\"UTF-8\">",
+    "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+    "  <title>Pisang Goreng Kriuk | Dapur Rani</title>",
+    "  <link rel=\"stylesheet\" href=\"style.css\">",
+    "  <script src=\"app.js\" defer></script>",
+    "</head>",
+  ], {
+    title: "Susun ruang mesin",
+    prompt: "Urutkan isi `<head>` sesuai urutan yang disarankan di materi.",
+    hint: "Charset pertama, lalu viewport, title, CSS, dan terakhir script.",
+    explain: "Kamus huruf dulu, lalu pengaturan layar, judul, tampilan (CSS), dan perilaku (script dengan defer).",
+  }, {
+    title: "Arrange the engine room",
+    prompt: "Put the contents of `<head>` in the order recommended in the lesson.",
+    hint: "Charset first, then viewport, title, CSS, and the script last.",
+    explain: "The character dictionary first, then screen settings, the title, looks (CSS) and behavior (a deferred script).",
+  }),
+  blank("html-head-03", "<meta name=\"[[0]]\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"[[1]]\" href=\"style.css\">\n<script src=\"app.js\" [[2]]></script>", [["viewport"], ["stylesheet"], ["defer"]], {
+    title: "Pas di HP, bergaya, dan cepat",
+    prompt: "Lengkapi meta supaya halaman pas di layar HP, pasang file CSS, dan jalankan script tanpa menahan tampilan halaman.",
+    hint: "Area tampilan layar disebut viewport. Lembar gaya = style sheet. Menunda = defer.",
+    explain: "`viewport` membuat HP memakai lebar aslinya, `rel=\"stylesheet\"` memasang CSS, dan `defer` menjalankan script setelah HTML selesai dibaca.",
+  }, {
+    title: "Phone-ready, styled and fast",
+    prompt: "Complete the meta so the page fits phone screens, attach the CSS file, and run the script without holding up the page.",
+    hint: "The visible screen area is the viewport. A style sheet. To postpone is to defer.",
+    explain: "`viewport` makes phones use their real width, `rel=\"stylesheet\"` attaches CSS, and `defer` runs the script after the HTML is read.",
+  }),
+
+  quiz("html-seo-01", 3, {
+    title: "Gambar kartu yang hilang",
+    prompt: "Kamu menulis `<meta property=\"og:image\" content=\"gambar/pisang.jpg\">`, tapi saat link dibagikan ke WhatsApp, gambarnya tidak muncul. Kenapa?",
+    hint: "WhatsApp membaca halamanmu dari server mereka sendiri.",
+    options: [
+      ["Harus memakai name, bukan property", "Open Graph justru memakai `property`."],
+      ["Format jpg tidak didukung", "jpg didukung dengan baik."],
+      ["Harus ditulis di dalam body", "Semua meta ada di `<head>`."],
+      ["Alamat gambarnya harus lengkap, diawali https://", "Betul. Aplikasi lain tidak tahu path relatif itu relatif terhadap apa, jadi butuh URL lengkap."],
+    ],
+  }, {
+    title: "The missing card image",
+    prompt: "You wrote `<meta property=\"og:image\" content=\"images/banana.jpg\">`, but when the link is shared on WhatsApp, no image shows. Why?",
+    hint: "WhatsApp reads your page from its own servers.",
+    options: [
+      ["It should use name, not property", "Open Graph actually uses `property`."],
+      ["jpg isn't supported", "jpg is well supported."],
+      ["It must be inside body", "All meta tags go in `<head>`."],
+      ["The image address must be complete, starting with https://", "Right. Other apps can't tell what a relative path is relative to, so they need a full URL."],
+    ],
+  }),
+  blank("html-seo-02", "<meta [[0]]=\"description\" content=\"Resep pisang goreng renyah, siap dalam 20 menit.\">\n<meta [[1]]=\"og:title\" content=\"Pisang Goreng Kriuk\">\n<link rel=\"[[2]]\" href=\"https://dapurrani.id/resep/pisang-goreng\">", [["name"], ["property"], ["canonical"]], {
+    title: "Tiga meta SEO",
+    prompt: "Lengkapi atribut untuk meta description, atribut khusus tag Open Graph, dan jenis link yang menunjuk alamat resmi halaman.",
+    hint: "Meta biasa memakai name. Open Graph memakai atribut lain. Alamat resmi disebut kanonis.",
+    explain: "`name=\"description\"` untuk kalimat di hasil pencarian, `property=\"og:...\"` untuk Open Graph, dan `rel=\"canonical\"` untuk alamat resmi.",
+  }, {
+    title: "Three SEO tags",
+    prompt: "Fill in the attribute for the meta description, the attribute Open Graph tags use, and the link type that points at the page's official address.",
+    hint: "Plain meta tags use name. Open Graph uses another attribute. The official address is the canonical one.",
+    explain: "`name=\"description\"` for the search result snippet, `property=\"og:...\"` for Open Graph, and `rel=\"canonical\"` for the official address.",
+  }),
+  challenge("html-seo-03", "html", {
+    starter: "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <!-- title, description, og:title, og:image -->\n  </head>\n  <body>\n    <h1>Es Cendol Segar</h1>\n  </body>\n</html>\n",
+    solution: "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Es Cendol Segar | Dapur Rani</title>\n    <meta name=\"description\" content=\"Resep es cendol segar dengan santan dan gula merah.\">\n    <meta property=\"og:title\" content=\"Es Cendol Segar\">\n    <meta property=\"og:image\" content=\"https://dapurrani.id/gambar/cendol.jpg\">\n  </head>\n  <body>\n    <h1>Es Cendol Segar</h1>\n  </body>\n</html>\n",
+    checks: [{ dom: { selector: "head > title", exists: true } }, { dom: { selector: "meta[name=\"description\"][content]", exists: true } }, { dom: { selector: "meta[property=\"og:title\"][content]", exists: true } }, { dom: { selector: "meta[property=\"og:image\"][content^=\"https://\"]", exists: true } }],
+  }, {
+    title: "Siap dibagikan",
+    prompt: "Lengkapi `<head>`: tambahkan `<title>`, `<meta name=\"description\">`, `<meta property=\"og:title\">`, dan `<meta property=\"og:image\">` dengan alamat gambar lengkap yang diawali `https://`.",
+    hint: "Meta description memakai `name`, sedangkan Open Graph memakai `property`. Semua nilai ditulis di `content`.",
+    explain: "Title dan description untuk Google, og:title dan og:image untuk kartu saat link dibagikan.",
+    tests: ["Ada <title> di <head>", "Ada meta description", "Ada og:title", "og:image diawali https://"],
+  }, {
+    title: "Ready to share",
+    prompt: "Complete `<head>`: add a `<title>`, a `<meta name=\"description\">`, a `<meta property=\"og:title\">`, and a `<meta property=\"og:image\">` with a full image address starting with `https://`.",
+    hint: "The meta description uses `name`, while Open Graph uses `property`. Every value goes in `content`.",
+    explain: "The title and description are for Google; og:title and og:image build the card when the link is shared.",
+    tests: ["A <title> in <head>", "A meta description", "An og:title", "og:image starts with https://"],
+  }),
 ];
 
 export default pack;
