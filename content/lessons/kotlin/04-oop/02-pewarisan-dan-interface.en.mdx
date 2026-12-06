@@ -1,0 +1,113 @@
+---
+title: Inheritance, Interfaces, and Sealed Classes
+description: Open classes for inheritance with open, replace behavior with override, define contracts with interfaces, and limit options with sealed classes.
+track: kotlin
+module: Object-Oriented Programming
+order: 2
+duration: 8
+level: menengah
+exercises: [kotlin-warisan-01, kotlin-warisan-02]
+tags: [open, override, interface, abstract, sealed, when]
+updatedAt: 2026-12-06
+---
+
+## Classes are closed by default
+
+<Chat>
+<Say who="kamu">Why does `class Cat : Animal()` fail?</Say>
+<Say who="bit">In Kotlin, a class can't be inherited unless it's marked `open`. The same goes for methods you want to override.</Say>
+</Chat>
+
+```kotlin
+open class Animal(val name: String) {
+    open fun sound() = "..."
+    fun intro() = "$name says ${sound()}"
+}
+
+class Cat(name: String) : Animal(name) {
+    override fun sound() = "meow"
+}
+
+class Duck(name: String) : Animal(name) {
+    override fun sound() = "quack"
+}
+
+listOf(Cat("Ginger"), Duck("Donal")).forEach { println(it.intro()) }
+```
+
+<Output>
+Ginger says meow
+Donal says quack
+</Output>
+
+## interface
+
+```kotlin
+interface Clickable {
+    fun click()
+    fun hint() = "Click me"   // can have a default body
+}
+
+class Button(val label: String) : Clickable {
+    override fun click() = println("$label pressed")
+}
+
+val b = Button("Save")
+b.click()
+println(b.hint())
+```
+
+<Output>
+Save pressed
+Click me
+</Output>
+
+## sealed class: a limited set of options
+
+```kotlin
+sealed class Result
+data class Success(val data: String) : Result()
+data class Failure(val message: String) : Result()
+object Loading : Result()
+
+fun show(r: Result) = when (r) {
+    is Success -> "Data: ${r.data}"
+    is Failure -> "Failed: ${r.message}"
+    Loading -> "Loading..."
+}
+
+println(show(Failure("no internet")))
+```
+
+<Output>
+Failed: no internet
+</Output>
+
+<Compare>
+<Side title="sealed class" tone="teal" good>
+
+The compiler knows every subclass, so `when` needs no `else` and complains if a case is missing.
+
+</Side>
+<Side title="Plain open class" tone="sky">
+
+Anyone can add subclasses, so `when` always needs an `else`.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- Classes and methods must be `open` to be inherited or overridden; children use `override`.
+- Inheritance is written `class B(...) : A(...)`.
+- Interfaces can contain methods with default bodies.
+- A `sealed class` limits its subclasses so `when` can check them all.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="kotlin-warisan-01" />
+<Exercise id="kotlin-warisan-02" />

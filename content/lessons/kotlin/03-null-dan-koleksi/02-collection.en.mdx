@@ -1,0 +1,95 @@
+---
+title: Collections
+description: Use read-only and mutable Lists, Sets, and Maps, then process them with filter, map, and friends.
+track: kotlin
+module: Null and Collections
+order: 2
+duration: 8
+level: menengah
+exercises: [kotlin-koleksi-01, kotlin-koleksi-02]
+tags: [listOf, mutableListOf, mapOf, setOf, filter, map, sortedBy]
+updatedAt: 2026-12-06
+---
+
+## Read-only or changeable
+
+<Compare>
+<Side title="listOf, setOf, mapOf" tone="sky">
+
+Read-only. No `add` or `remove`.
+
+</Side>
+<Side title="mutableListOf, ..." tone="teal">
+
+Can be added to, changed, and removed from.
+
+</Side>
+</Compare>
+
+```kotlin
+val days = listOf("Mon", "Tue", "Wed")
+val bag = mutableListOf("bread")
+bag.add("key")
+bag.remove("bread")
+println("$days ${days.size} $bag")
+
+val tags = setOf("kotlin", "android", "kotlin")
+println(tags)
+
+val stock = mutableMapOf("coffee" to 10, "tea" to 4)
+stock["milk"] = 7
+stock["tea"] = stock.getValue("tea") - 1
+println(stock)
+println(stock["bread"] ?: 0)
+```
+
+<Output>
+[Mon, Tue, Wed] 3 [key]
+[kotlin, android]
+\{coffee=10, tea=3, milk=7\}
+0
+</Output>
+
+## Collection operations
+
+```kotlin
+data class Player(val name: String, val level: Int)
+
+val players = listOf(
+    Player("Rani", 12), Player("Bimo", 5), Player("Citra", 20)
+)
+
+println(players.filter { it.level >= 10 }.map { it.name })
+println(players.sortedByDescending { it.level }.first().name)
+println(players.sumOf { it.level })
+println(players.any { it.level > 15 })
+```
+
+<Output>
+[Rani, Citra]
+Citra
+37
+true
+</Output>
+
+<Flow>
+<FlowStep icon="search" title="filter">Keep some</FlowStep>
+<FlowStep icon="fix" title="map">Transform</FlowStep>
+<FlowStep icon="list" title="sortedBy">Sort</FlowStep>
+<FlowStep icon="bag" title="sumOf / any / first">Summarize</FlowStep>
+</Flow>
+
+## Summary
+
+<Recap>
+
+- `listOf`/`setOf`/`mapOf` are read-only; the `mutable...Of` versions can change.
+- Maps are built from `key to value` pairs.
+- `filter`, `map`, `sortedBy`, `sumOf`, `any`, `first` process collections without manual loops.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="kotlin-koleksi-01" />
+<Exercise id="kotlin-koleksi-02" />
