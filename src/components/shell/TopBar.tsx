@@ -15,8 +15,8 @@ export async function TopBar() {
       </Link>
       <Hud />
       <div className="ml-auto flex items-center gap-4">
-        <SearchButton className="hidden w-56 md:flex xl:w-72" />
-        <SearchButton variant="icon" className="md:hidden" />
+        <SearchButton className="hidden w-56 lg:flex xl:w-72" />
+        <SearchButton variant="icon" className="lg:hidden" />
         <LanguageToggle />
         <Link href="/pengaturan" aria-label={m.nav.profileLink} className="block">
           <MyAvatar size={36} />
