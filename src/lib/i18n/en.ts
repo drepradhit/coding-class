@@ -492,6 +492,7 @@ export const en: Messages = {
     pantsColor: "Bottoms color",
     shoesColor: "Shoe color",
     colors: { hijau: "Green", merah: "Red", kuning: "Yellow", biru: "Blue", ungu: "Purple", pink: "Pink", cokelat: "Brown", hitam: "Black", putih: "White", oranye: "Orange", toska: "Teal", abu: "Gray" },
+    lockedLevel: (n: number) => `Unlocks at Level ${n}`,
     templatesTitle: "Pick a template",
     templatesIntro: "Don't feel like customizing? Pick a ready-made character, then tweak it if you want.",
     templates: {
