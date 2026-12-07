@@ -1,0 +1,154 @@
+---
+title: Mulai dengan Express
+description: Memasang Express dan membuat server dengan rute yang rapi memakai app.get dan app.listen.
+track: node
+module: Express
+order: 1
+duration: 13
+level: menengah
+exercises: [node-express-01, node-express-02, node-express-03]
+tags: [express, app.get, app.listen, res.send, res.json]
+updatedAt: 2026-12-07
+---
+
+## Dari tumpukan if ke daftar rute
+
+<Chat>
+<Say who="kamu">Routing manual tadi lumayan melelahkan. Adakah cara yang lebih rapi?</Say>
+<Say who="bit">Ada: **Express**, framework paling populer untuk server Node. Kamu cukup bilang "kalau ada GET ke `/menu`, jalankan ini", dan Express yang mencocokkannya.</Say>
+</Chat>
+
+## Analogi: buku menu dan juru masak
+
+<Flow>
+<FlowStep icon="list" title="Daftar rute">`app.get("/menu", ...)`, `app.post("/order", ...)`</FlowStep>
+<FlowStep icon="search" title="Express mencocokkan">Memilih rute dari method dan alamat</FlowStep>
+<FlowStep icon="code" title="Handler berjalan">Fungsi `(req, res) => ...` milik rute itu</FlowStep>
+<FlowStep icon="check" title="Jawaban dikirim">`res.send` atau `res.json`</FlowStep>
+</Flow>
+
+<KeyTerm term="Express">Library di atas modul http Node yang menyediakan routing dan middleware supaya server lebih singkat dan rapi.</KeyTerm>
+
+## Memasang dan menjalankan
+
+Express dipasang lewat npm dan tercatat di `package.json`:
+
+```bash
+npm init -y
+npm install express
+```
+
+Agar bisa memakai `import`, tambahkan `"type": "module"` di `package.json`. Lalu buat `index.js`:
+
+```js
+import express from "express";
+
+const app = express();
+
+app.get("/", (req, res) => {
+  res.send("Selamat datang di warung Rani!");
+});
+
+app.get("/menu", (req, res) => {
+  res.json([
+    { name: "Soto", price: 18000 },
+    { name: "Es Teh", price: 4000 },
+  ]);
+});
+
+app.listen(3000, () => {
+  console.log("Server jalan di port 3000");
+});
+```
+
+<Output>
+Server jalan di port 3000
+</Output>
+
+## send dan json
+
+- `res.send("teks")` mengirim teks atau HTML.
+- `res.json(object)` mengubah object menjadi JSON **dan** mengatur header `Content-Type` yang benar. Tidak perlu `JSON.stringify` lagi.
+
+Bandingkan dengan lesson sebelumnya: tiga baris `writeHead`, `stringify`, dan `end` kini menjadi satu `res.json(...)`.
+
+## Satu rute per method
+
+Express punya method untuk tiap jenis HTTP:
+
+```text
+app.get(path, handler)      read data
+app.post(path, handler)     create data
+app.put(path, handler)      replace data
+app.patch(path, handler)    change part of data
+app.delete(path, handler)   remove data
+```
+
+Rute tak dikenal otomatis dijawab 404 oleh Express, jadi kamu tidak perlu menulisnya sendiri.
+
+## Memecah logika dari rute
+
+Handler sebaiknya tipis. Logika murni dipisah ke fungsi biasa supaya mudah dites. Contoh yang bisa dicoba:
+
+<TryIt>
+```js
+const menu = [
+  { name: "Soto", price: 18000 },
+  { name: "Es Teh", price: 4000 },
+  { name: "Bakso", price: 15000 },
+];
+
+function cheaperThan(limit) {
+  return menu.filter((m) => m.price < limit);
+}
+
+console.log(cheaperThan(16000).map((m) => m.name));
+```
+</TryIt>
+
+Handler `/menu` tinggal memanggil `res.json(cheaperThan(16000))`.
+
+<Steps>
+
+1. `npm install express` di folder proyek.
+2. `import express from "express"` lalu `const app = express()`.
+3. Daftarkan rute dengan `app.get`, `app.post`, dan kawan-kawan.
+4. Jalankan dengan `app.listen(port)`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Lupa `npm install express`, lalu muncul `Cannot find package`
+- Mengirim dua respons dalam satu handler
+- Memakai `import` tanpa `"type": "module"`
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- Pasang dulu paketnya, cek `package.json`
+- Satu handler, satu respons, `return` kalau ada percabangan
+- Tambahkan `"type": "module"` atau pakai `require`
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Express membuat routing rapi lewat `app.get`, `app.post`, dan sejenisnya.
+- `res.json` mengirim JSON lengkap dengan headernya.
+- Rute yang tidak ada otomatis dijawab 404.
+- Simpan logika murni di fungsi terpisah, biarkan handler tipis.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-express-01" />
+<Exercise id="node-express-02" />
+<Exercise id="node-express-03" />

@@ -1,0 +1,188 @@
+---
+title: Tiga Cara Memasang CSS
+description: Menulis CSS secara inline, internal, dan eksternal, serta kapan memakai masing-masing.
+track: css
+module: Pengenalan
+order: 2
+duration: 12
+level: pemula
+exercises: [css-pasang-01, css-pasang-02, css-pasang-03]
+tags: [inline, internal, eksternal, link, style]
+updatedAt: 2026-12-07
+---
+
+## Di mana CSS ditulis?
+
+<Chat>
+<Say who="kamu">Aturan CSS-nya sudah paham. Tapi aku nulisnya di mana? Di file HTML juga?</Say>
+<Say who="bit">Bisa di tiga tempat: langsung di tag, di bagian `head`, atau di file terpisah. Mirip cara kamu menyimpan catatan resep: di sobekan kertas, di halaman belakang buku, atau di buku resep khusus.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="fix" title="Inline">Ditulis di atribut `style` pada satu tag</FlowStep>
+<FlowStep icon="home" title="Internal">Ditulis di dalam tag `style` di satu halaman</FlowStep>
+<FlowStep icon="globe" title="Eksternal">Ditulis di file `.css` dan dipakai banyak halaman</FlowStep>
+</Flow>
+
+## 1. Inline: langsung di tag
+
+CSS inline ditulis di atribut `style`. Isinya hanya deklarasi, tanpa selektor dan tanpa kurung kurawal, karena targetnya sudah jelas: tag itu sendiri.
+
+<TryIt>
+```html
+<h1 style="color: crimson; font-size: 36px;">Promo Hari Ini</h1>
+<p style="background: lightyellow;">Beli 2 gorengan gratis 1 es teh.</p>
+<p>Paragraf ini tidak ikut berubah.</p>
+```
+</TryIt>
+
+Inline praktis untuk mencoba sesuatu dengan cepat. Tapi bayangkan halamanmu punya 50 paragraf, dan semuanya harus berwarna abu-abu. Kamu harus menulis `style` 50 kali, lalu mengubahnya 50 kali lagi saat warnanya diganti.
+
+## 2. Internal: di tag style
+
+CSS internal ditulis di dalam tag `style`, biasanya di bagian `head`. Satu aturan berlaku untuk **semua** elemen yang cocok di halaman itu.
+
+<TryIt>
+```html
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <style>
+      p {
+        color: #444;
+        line-height: 1.6;
+      }
+      .harga {
+        color: seagreen;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <p>Nasi uduk komplit dengan telur dan tempe orek.</p>
+    <p class="harga">Rp15.000</p>
+    <p>Tambah kerupuk gratis.</p>
+  </body>
+</html>
+```
+</TryIt>
+
+Satu aturan `p` mengatur ketiga paragraf sekaligus. Mengganti warna cukup di satu tempat. Contoh-contoh di kursus ini memakai cara internal supaya bisa langsung dicoba.
+
+## 3. Eksternal: file .css terpisah
+
+Di proyek sungguhan, CSS disimpan di file sendiri, misalnya `style.css`. Setiap halaman HTML menautkannya dengan tag `link` di dalam `head`.
+
+```text
+proyek-warung/
+├── index.html
+├── menu.html
+├── kontak.html
+└── style.css      ← satu file untuk semua halaman
+```
+
+Isi `style.css` hanya aturan CSS, tanpa tag `style`:
+
+```css
+/* style.css */
+body {
+  font-family: system-ui, sans-serif;
+  background: #fffaf0;
+}
+h1 {
+  color: seagreen;
+}
+```
+
+Lalu setiap halaman menautkannya:
+
+```html
+<head>
+  <meta charset="UTF-8">
+  <title>Menu Warung</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+```
+
+<Scene action="happy" say="Ubah sekali, semua halaman ikut berubah!">
+
+Mau ganti warna judul di seluruh situs? Cukup ubah satu baris di `style.css`. Browser juga menyimpan file itu di *cache*, jadi halaman berikutnya terbuka lebih cepat karena CSS-nya tidak perlu diunduh ulang.
+
+</Scene>
+
+## Kalau ketiganya bertabrakan
+
+Bagaimana kalau sebuah paragraf diatur di file eksternal, di tag `style`, dan juga inline? Secara umum, **inline menang**, karena ia paling dekat dengan elemennya. Antara internal dan eksternal, yang ditulis **paling akhir** yang menang. Kamu akan mempelajari aturan lengkapnya di modul Cascade.
+
+<TryIt>
+```html
+<style>
+  p { color: blue; }
+  p { color: green; }  /* written later: wins over blue */
+</style>
+
+<p>Aku hijau, karena aturan hijau ditulis lebih akhir.</p>
+<p style="color: orange;">Aku oranye, karena inline paling kuat.</p>
+```
+</TryIt>
+
+## Memilih cara yang tepat
+
+<Steps>
+
+1. Situs sungguhan dengan beberapa halaman: pakai **eksternal**.
+2. Satu halaman kecil, latihan, atau contoh: **internal** sudah cukup.
+3. Mencoba cepat di DevTools atau nilai yang dibuat JavaScript: **inline**.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```html
+<link href="style.css">
+<style>
+  <p>color: red;</p>
+</style>
+```
+
+`link` tanpa `rel="stylesheet"` diabaikan. Di dalam `style` tidak boleh ada tag HTML.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```html
+<link rel="stylesheet" href="style.css">
+<style>
+  p { color: red; }
+</style>
+```
+
+`rel` memberi tahu browser bahwa file itu lembar gaya. Isi `style` murni aturan CSS.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Kalau CSS eksternalmu tidak berpengaruh sama sekali, periksa nama dan lokasi file di `href`. Buka DevTools, tab **Network**, dan lihat apakah `style.css` berstatus 404 (tidak ditemukan).
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Inline: atribut `style` di satu tag, hanya berisi deklarasi.
+- Internal: tag `style` di `head`, berlaku untuk satu halaman.
+- Eksternal: file `.css` yang ditautkan dengan `link rel="stylesheet"`, untuk banyak halaman.
+- Inline paling kuat. Untuk aturan setara, yang ditulis paling akhir menang.
+- Proyek sungguhan hampir selalu memakai file eksternal.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-pasang-01" />
+<Exercise id="css-pasang-02" />
+<Exercise id="css-pasang-03" />

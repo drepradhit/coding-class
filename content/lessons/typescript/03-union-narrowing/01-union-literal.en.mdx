@@ -1,0 +1,204 @@
+---
+title: Unions and Literal Types
+description: 'Types meaning "this or that" with |, types that accept only specific values, and what you can do with a union.'
+track: typescript
+module: Unions and Narrowing
+order: 1
+duration: 14
+level: pemula
+exercises: [typescript-pilihan-01, typescript-pilihan-02, typescript-pilihan-03]
+tags: [union, "literal type", "string literal", choices]
+updatedAt: 2026-12-07
+---
+
+## A limited set of choices
+
+<Chat>
+<Say who="kamu">The order status in my app is only "baru", "dimasak" or "selesai". But its type is string, so my friend once wrote "seleseai" and nobody noticed.</Say>
+<Say who="bit">That's exactly what **literal types** are for. You can tell TypeScript: "status may only be one of these three texts". Even a one-letter typo turns red.</Say>
+</Chat>
+
+## Union: this **or** that
+
+The `|` sign reads "or". A type built with it is called a **union**:
+
+```ts
+let id: string | number;
+id = 101;        // allowed
+id = "A-101";    // allowed
+id = true;
+```
+
+<Output>
+error TS2322: Type 'boolean' is not assignable to type 'string | number'.
+</Output>
+
+You've met unions already: `string | null` for a value that may be empty, and `number | undefined` from the result of `find`.
+
+## Literal types: exact values
+
+A specific text or number can be a type too. Join several with `|` and you have a list of choices:
+
+```ts
+type OrderStatus = "baru" | "dimasak" | "selesai";
+
+let status: OrderStatus = "baru";
+status = "dimasak";    // allowed
+status = "seleseai";
+```
+
+<Output>
+error TS2322: Type '"seleseai"' is not assignable to type 'OrderStatus'.
+</Output>
+
+<Compare>
+<Side title="Plain string" tone="coral" good={false}>
+
+A suggestion box: anyone can drop in any note, typos included.
+
+</Side>
+<Side title="Literal union" tone="teal" good>
+
+The buttons on a drinks machine: there are only three, and you can't press one that doesn't exist.
+
+</Side>
+</Compare>
+
+A big bonus in the editor: when you type `status = "`, VS Code offers the three valid choices right away.
+
+Numbers and booleans work too:
+
+```ts
+type Dice = 1 | 2 | 3 | 4 | 5 | 6;
+type Rating = 1 | 2 | 3 | 4 | 5;
+type Size = "S" | "M" | "L";
+```
+
+## Literals in objects and parameters
+
+Literal types shine in function parameters and object properties:
+
+```ts
+type Drink = {
+  name: string;
+  size: "S" | "M" | "L";
+  sugar: "normal" | "kurang" | "tanpa";
+};
+
+function sizePrice(size: "S" | "M" | "L"): number {
+  if (size === "S") return 15000;
+  if (size === "M") return 18000;
+  return 22000;
+}
+
+sizePrice("M");    // 18000
+sizePrice("XL");
+```
+
+<Output>
+error TS2345: Argument of type '"XL"' is not assignable to parameter of type '"S" | "M" | "L"'.
+</Output>
+
+TypeScript also catches comparisons that can never be true:
+
+```ts
+if (status === "lunas") { ... }
+```
+
+<Output>
+error TS2367: This comparison appears to be unintentional because the types 'OrderStatus' and '"lunas"' have no overlap.
+</Output>
+
+In plain JavaScript that `if` is quietly always false, and the bug surfaces weeks later.
+
+## What can you do with a union?
+
+This part often confuses people. On a value typed `string | number`, you may only use what **every** member of the union has:
+
+```ts
+function show(value: string | number) {
+  console.log(value.toString());     // allowed: string and number both have toString
+  console.log(value.toUpperCase());
+}
+```
+
+<Output>
+error TS2339: Property 'toUpperCase' does not exist on type 'string | number'.
+  Property 'toUpperCase' does not exist on type 'number'.
+</Output>
+
+That makes sense: if a number is passed, `toUpperCase` isn't there. Prove it in JavaScript:
+
+<TryIt>
+```js
+function show(value) {
+  console.log(value.toString());
+  console.log(value.toUpperCase());
+}
+
+show("kopi");  // fine
+show(18000);   // the second line fails
+```
+</TryIt>
+
+To use string-only methods, you must first make sure the value really is a string. That process is called **narrowing**, the next lesson.
+
+## Unions of many shapes
+
+A union member can be any type, objects included:
+
+```ts
+type Payment = { method: "tunai"; paid: number } | { method: "qris"; code: string };
+```
+
+This pattern is very powerful, and it gets its own lesson in Discriminated Unions.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+type Size = "S" || "M" || "L";
+let status: string = "baru";   // accepts anything
+type Size = ["S", "M", "L"];   // that's a tuple!
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+type Size = "S" | "M" | "L";
+let status: OrderStatus = "baru";
+type Size = "S" | "M" | "L";
+```
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Find data whose value may only come from a fixed list.
+2. Make a literal union: `type Status = "a" | "b" | "c"`.
+3. Use that type on variables, properties and parameters.
+4. Remember: on a union, only what every member has may be used.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- `A | B` means a value may be of type A or B.
+- A literal type is an exact value, such as `"baru"` or `6`.
+- A literal union limits the choices and catches typos.
+- TypeScript flags comparisons with impossible values.
+- On a union, only properties shared by every member are usable before narrowing.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-pilihan-01" />
+<Exercise id="typescript-pilihan-02" />
+<Exercise id="typescript-pilihan-03" />

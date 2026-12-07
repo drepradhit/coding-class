@@ -1,0 +1,205 @@
+---
+title: Menampilkan List dan Key
+description: Mengubah array data menjadi daftar elemen dengan map, menyaringnya dengan filter, dan memberi setiap item key yang stabil.
+track: react
+module: Tampilan Dinamis
+order: 2
+duration: 17
+level: pemula
+exercises: [react-list-01, react-list-02, react-list-03]
+tags: [list, map, key, filter]
+updatedAt: 2026-12-07
+---
+
+## Menu yang datang dari data
+
+<Chat>
+<Say who="kamu">Menu warungku ada 30. Masa aku tulis `<MenuCard />` tiga puluh kali?</Say>
+<Say who="bit">Simpan menunya sebagai **array**, lalu ubah setiap item menjadi elemen dengan `map`. Tambah menu baru cukup menambah satu baris data, tanpa menyentuh JSX.</Say>
+</Chat>
+
+Di dunia nyata, data hampir selalu datang dalam bentuk array: daftar produk, komentar, pesanan. React menampilkannya dengan method array yang sudah kamu kenal: `map`.
+
+## Dari array ke elemen
+
+Ingat, `map` membuat array baru dengan mengubah setiap item. Kalau hasil ubahannya JSX, kita mendapat **array berisi elemen**, dan React bisa langsung menampilkannya.
+
+<Flow>
+<FlowStep icon="database" title="Array data">`["Soto", "Bakso", "Pecel"]`</FlowStep>
+<FlowStep icon="cpu" title="map">Setiap item diubah jadi `<li>`</FlowStep>
+<FlowStep icon="list" title="Array elemen">`[<li>Soto</li>, <li>Bakso</li>, ...]`</FlowStep>
+<FlowStep icon="desktop" title="Tampil">React menampilkan semuanya berurutan</FlowStep>
+</Flow>
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .card { border: 2px solid #333; border-radius: 8px; padding: 6px 12px; margin: 6px 0; max-width: 260px; display: flex; justify-content: space-between; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  const menu = [
+    { id: 1, name: "Soto ayam", price: 15000 },
+    { id: 2, name: "Bakso urat", price: 18000 },
+    { id: 3, name: "Pecel lele", price: 17000 },
+    { id: 4, name: "Es jeruk", price: 6000 },
+  ];
+
+  function MenuCard({ name, price }) {
+    return (
+      <div className="card">
+        <span>{name}</span>
+        <b>Rp{price.toLocaleString("id-ID")}</b>
+      </div>
+    );
+  }
+
+  function App() {
+    return (
+      <>
+        <h2>Menu Hari Ini</h2>
+        {menu.map((item) => (
+          <MenuCard key={item.id} name={item.name} price={item.price} />
+        ))}
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+Coba tambahkan item kelima ke array `menu`, lalu jalankan. Kartu baru muncul tanpa mengubah JSX sedikit pun.
+
+<Callout type="tip">
+Perhatikan tanda kurung biasa setelah panah: `(item) => ( ... )`. Itu berarti "langsung kembalikan JSX ini". Kalau kamu memakai kurung kurawal, `(item) => { ... }`, kamu wajib menulis `return` sendiri. Lupa `return` adalah penyebab paling umum list yang tidak tampil.
+</Callout>
+
+## Key: nomor antrean setiap item
+
+Lihat atribut `key={item.id}` di contoh tadi. React butuh **key** untuk mengenali setiap item di list. Tanpa key, React akan memberi peringatan di console.
+
+Analoginya seperti nomor antrean di warung. Kalau ada pelanggan yang pergi dari tengah antrean, pelayan tetap tahu siapa yang memesan apa karena setiap orang memegang nomornya sendiri. Kalau pelayan hanya menghitung posisi ("orang ketiga"), pesanan bisa tertukar.
+
+<Flow>
+<FlowStep icon="list" title="Render pertama">React mencatat: key 1 Soto, key 2 Bakso, key 3 Pecel</FlowStep>
+<FlowStep icon="bug" title="Bakso dihapus">Data berubah menjadi Soto dan Pecel</FlowStep>
+<FlowStep icon="search" title="React mencocokkan">Key 2 hilang, key 1 dan 3 masih ada</FlowStep>
+<FlowStep icon="check" title="Hasil tepat">Hanya elemen Bakso yang dihapus dari DOM</FlowStep>
+</Flow>
+
+### Aturan key
+
+<Steps>
+
+1. Key harus **unik** di antara saudara dalam list yang sama.
+2. Key harus **stabil**: item yang sama selalu punya key yang sama di setiap render.
+3. Pakai ID dari data (`item.id`), bukan angka acak.
+4. Key ditulis di elemen terluar yang dikembalikan `map`, bukan di dalam komponennya.
+
+</Steps>
+
+### Kenapa bukan index?
+
+`map` memberi index sebagai parameter kedua, dan menggoda untuk dipakai sebagai key. Ini aman **hanya** kalau list tidak pernah diurutkan ulang, disaring, atau dihapus sebagian. Kalau urutannya berubah, index ikut bergeser, dan React bisa mencocokkan item yang salah. Gejalanya: isi input yang tertukar antar baris, atau centang yang pindah ke item lain.
+
+```jsx
+// Risky if the list can change order
+{todos.map((todo, index) => <TodoItem key={index} todo={todo} />)}
+
+// Safe
+{todos.map((todo) => <TodoItem key={todo.id} todo={todo} />)}
+```
+
+<KeyTerm term="key">Atribut khusus yang memberi identitas unik dan stabil pada setiap item list, supaya React bisa melacak item yang ditambah, dihapus, atau dipindah.</KeyTerm>
+
+## Menyaring dulu, lalu menampilkan
+
+`filter` dan `map` sering dipakai berurutan. Misalnya hanya menampilkan menu di bawah Rp16.000:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  const menu = [
+    { id: 1, name: "Soto ayam", price: 15000, spicy: false },
+    { id: 2, name: "Bakso urat", price: 18000, spicy: false },
+    { id: 3, name: "Seblak", price: 12000, spicy: true },
+    { id: 4, name: "Es jeruk", price: 6000, spicy: false },
+  ];
+
+  function App() {
+    const cheap = menu.filter((item) => item.price < 16000);
+    return (
+      <>
+        <h3>Menu hemat ({cheap.length})</h3>
+        <ul>
+          {cheap.map((item) => (
+            <li key={item.id}>
+              {item.name} {item.spicy && "🌶️"}
+            </li>
+          ))}
+        </ul>
+        {cheap.length === 0 && <p>Tidak ada menu hemat hari ini.</p>}
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+Hasil `filter` disimpan di variabel `cheap` sebelum `return`. Kode jadi lebih mudah dibaca daripada menulis semuanya di dalam JSX.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Tanpa `key`: peringatan "Each child in a list should have a unique key".
+- `key={Math.random()}`: berubah setiap render, React mengira semua item baru.
+- `(item) => { <li>{item.name}</li> }`: lupa `return`, list kosong.
+- Key ditulis di dalam `MenuCard`, bukan di `<MenuCard key=...>`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `key={item.id}` pada elemen terluar di `map`.
+- Key dari data, unik dan stabil.
+- `(item) => ( <li>...</li> )` atau tulis `return` dengan jelas.
+- Saring dengan `filter` dulu, lalu `map`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Simpan data di array, lalu ubah menjadi elemen dengan `map`.
+- Setiap item list butuh `key` yang unik dan stabil, biasanya `item.id`.
+- Hindari index sebagai key kalau list bisa berubah urutan atau dihapus sebagian.
+- Jangan pernah memakai angka acak sebagai key.
+- Gabungkan `filter` lalu `map` untuk menampilkan sebagian data.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-list-01" />
+<Exercise id="react-list-02" />
+<Exercise id="react-list-03" />

@@ -1,0 +1,188 @@
+---
+title: What Is React?
+description: Meet React, why so many teams use it, and how its way of thinking differs from plain JavaScript.
+track: react
+module: Introduction
+order: 1
+duration: 12
+level: pemula
+exercises: [react-intro-01, react-intro-02, react-intro-03]
+tags: [react, components, declarative, "virtual dom"]
+updatedAt: 2026-12-07
+---
+
+## Why does React exist?
+
+<Chat>
+<Say who="kamu">I already know JavaScript and the DOM. Why should I learn React too?</Say>
+<Say who="bit">Picture an online shop. Every time the cart changes, you have to update the cart badge, the item list, the total price and the checkout button. With the plain DOM you change each one by hand. Forget one and the page stops matching. React takes that job off your hands.</Say>
+</Chat>
+
+**React** is a JavaScript library for building user interfaces. It was created by a team at Facebook (now Meta) and today powers lots of apps, from social networks to point-of-sale systems.
+
+React doesn't replace HTML, CSS or JavaScript. It **uses** all three and gives you a tidier way to organize them.
+
+## Analogy: ordering at a warung vs cooking yourself
+
+<Compare>
+<Side title="Plain DOM: imperative" tone="coral">
+
+You walk into the kitchen and give step-by-step orders:
+
+- Find the cart badge element.
+- Change its text to 3.
+- Find the total element.
+- Recalculate and write Rp45.000.
+
+You control **how** the screen changes.
+
+</Side>
+<Side title="React: declarative" tone="teal">
+
+You just tell the waiter:
+
+- "My cart has 3 items."
+
+React prepares the matching screen. You only describe **what** should be shown.
+
+</Side>
+</Compare>
+
+The second style is called **declarative**. You describe the end result, not the steps.
+
+<KeyTerm term="Declarative">A style of code that describes the result you want rather than the sequence of steps to get there. The opposite is imperative.</KeyTerm>
+
+## See the difference
+
+Here's a counter written with the plain DOM. Notice how we have to tell the browser to change the text ourselves:
+
+<TryIt>
+```html
+<p>Fritters: <span id="count">0</span></p>
+<button id="add">Add</button>
+
+<script>
+  let count = 0;
+  document.querySelector("#add").addEventListener("click", () => {
+    count = count + 1;
+    // We must update the page ourselves
+    document.querySelector("#count").textContent = count;
+  });
+</script>
+```
+</TryIt>
+
+Now the React version. React loads from the internet inside the result window, so give it a moment before the button appears:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function App() {
+    const [count, setCount] = React.useState(0);
+    return (
+      <div>
+        <p>Fritters: {count}</p>
+        <button onClick={() => setCount(count + 1)}>Add</button>
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+No `querySelector`, no `textContent`. We only say "this paragraph shows `count`". When `count` changes, React updates the screen itself. Don't worry if the code looks unfamiliar; we'll go through every piece slowly.
+
+## Three big ideas
+
+<Flow>
+<FlowStep icon="puzzle" title="Components">The UI is split into small reusable pieces, like LEGO bricks</FlowStep>
+<FlowStep icon="database" title="State">Data that can change, like cart contents or typed text</FlowStep>
+<FlowStep icon="desktop" title="Re-render">When state changes, React redraws only what's needed</FlowStep>
+</Flow>
+
+### 1. Components
+
+The page is split into small pieces. Each piece is a **component**: a JavaScript function that returns UI. A shop page could be made of components like these:
+
+<DomTree html={`<App><Header><Logo></Logo><CartIcon></CartIcon></Header><ProductList><ProductCard></ProductCard><ProductCard></ProductCard></ProductList><Footer></Footer></App>`} />
+
+Click the boxes. `ProductCard` is written once and reused many times with different data.
+
+### 2. State
+
+**State** is a component's memory. The fritter count above is state. So is the text in a search box.
+
+### 3. Automatic re-rendering
+
+When state changes, React runs the component again, compares the new result with the old one, and changes only the DOM parts that differ. This comparing step is often described as using a **virtual DOM**.
+
+<Flow>
+<FlowStep icon="user" title="Click">The user presses Add</FlowStep>
+<FlowStep icon="database" title="State changes">`count` goes from 0 to 1</FlowStep>
+<FlowStep icon="cpu" title="React computes">The component runs again and the result is compared</FlowStep>
+<FlowStep icon="desktop" title="Screen updates">Only the number changes</FlowStep>
+</Flow>
+
+## A library, not a framework
+
+React only handles the **UI**. For other things like moving between pages (routing) or fetching data, you pick extra tools yourself. That's why frameworks are built on top of React, such as **Next.js**. Coding Class itself is built with Next.js, so the page you're reading is also assembled from React components.
+
+## What you should know first
+
+<Steps>
+
+1. HTML: tags, attributes, forms.
+2. CSS: classes, basic flexbox.
+3. JavaScript: variables, functions, arrow functions, arrays (`map`, `filter`), objects, destructuring and the `...` spread.
+4. A bit of DOM and events, so you can feel what React makes easier.
+
+</Steps>
+
+<Callout type="tip">
+If `map`, `filter`, destructuring or spread still feel shaky, revisit the Modern JavaScript lessons first. React uses them on almost every line.
+</Callout>
+
+## Common misunderstandings
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- "React is a new programming language."
+- "With React I don't need to learn JavaScript."
+- "React rebuilds the whole page on every change."
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- React is a **JavaScript** library.
+- The stronger your JavaScript, the easier React gets.
+- React only changes the DOM parts that actually differ.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- React is a JavaScript library for building user interfaces.
+- React is declarative: you describe **what** shows, React handles **how** to update it.
+- The UI is split into reusable **components**.
+- **State** is data that can change. When it changes, React re-renders.
+- React only handles the UI. Routing and the rest come from extra tools or frameworks like Next.js.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-intro-01" />
+<Exercise id="react-intro-02" />
+<Exercise id="react-intro-03" />

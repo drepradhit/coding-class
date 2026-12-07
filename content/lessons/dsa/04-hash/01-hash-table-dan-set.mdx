@@ -1,0 +1,134 @@
+---
+title: Hash Table, Map, dan Set
+description: Mencari data dalam waktu hampir konstan lewat fungsi hash, dan kapan memakai Map atau Set.
+track: dsa
+module: Hash
+order: 1
+duration: 16
+level: pemula
+exercises: [dsa-hash-01, dsa-hash-02, dsa-hash-03]
+tags: [hash table, map, set, collision]
+updatedAt: 2026-12-07
+---
+
+## Lemari arsip dengan kode
+
+<Chat>
+<Say who="kamu">Mencari nama di array harus cek satu per satu. Adakah cara langsung loncat?</Say>
+<Say who="bit">Ada: hash table. Bayangkan lemari arsip. Dari nama, kamu menghitung nomor laci (fungsi hash), lalu langsung buka laci itu. Tidak perlu membuka semuanya.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="user" title="Kunci">Nama "Rani"</FlowStep>
+<FlowStep icon="cpu" title="Hash">Rumus mengubahnya jadi angka, misalnya 4</FlowStep>
+<FlowStep icon="database" title="Laci 4">Langsung buka, ambil datanya</FlowStep>
+</Flow>
+
+<KeyTerm term="Hash table">Struktur yang menyimpan pasangan kunci dan nilai, dengan fungsi hash yang mengubah kunci menjadi posisi penyimpanan.</KeyTerm>
+
+## Hash sederhana buatan sendiri
+
+<TryIt>
+```js
+function hash(key, size) {
+  let total = 0;
+  for (const ch of key) total += ch.charCodeAt(0);
+  return total % size; // always a number from 0 to size - 1
+}
+
+console.log(hash("Rani", 5));
+console.log(hash("Budi", 5));
+console.log(hash("Sari", 5));
+```
+</TryIt>
+
+<MemorySteps code={`const size = 5;\nconst slot = hash("Rani", size);\ntable[slot] = "Rani: 08123";\nconst phone = table[hash("Rani", size)];`} steps={[{ line: 1, vars: { size: "5" } }, { line: 2, vars: { slot: "4" }, note: "Hash mengubah Rani menjadi laci nomor 4." }, { line: 3, vars: { table: "[_, _, _, _, Rani]" }, note: "Simpan di laci 4." }, { line: 4, vars: { phone: "08123" }, note: "Hash lagi, langsung buka laci 4. O(1) rata-rata." }]} />
+
+## Tabrakan (collision)
+
+Dua kunci bisa menghasilkan laci yang sama. Cara umum: tiap laci menyimpan **daftar kecil**, lalu cari di dalamnya.
+
+```text
+laci 4: [Rani] -> [Dedi]
+```
+
+Selama tabrakan jarang, operasi tetap `O(1)` rata-rata. Kalau banyak, melambat ke `O(n)`.
+
+## Map dan objek di JavaScript
+
+<TryIt>
+```js
+const stock = new Map();
+stock.set("kopi", 12);
+stock.set("teh", 7);
+console.log(stock.get("kopi")); // O(1) average
+console.log(stock.has("susu"));
+stock.set("kopi", stock.get("kopi") - 1);
+console.log(stock.size, stock.get("kopi"));
+```
+</TryIt>
+
+## Set: kumpulan unik
+
+Set hanya menyimpan kunci tanpa nilai, dan menolak duplikat. Cek keberadaan `O(1)`.
+
+<TryIt>
+```js
+const visitors = ["Rani", "Budi", "Rani", "Sari", "Budi"];
+const unique = new Set(visitors);
+console.log(unique.size);
+console.log([...unique]);
+console.log(unique.has("Sari"));
+```
+</TryIt>
+
+## Pola: frequency counter
+
+Menghitung kemunculan lebih cepat dengan Map daripada loop bersarang.
+
+<TryIt>
+```js
+function countWords(words) {
+  const counts = new Map();
+  for (const w of words) {
+    counts.set(w, (counts.get(w) || 0) + 1);
+  }
+  return counts;
+}
+console.log(countWords(["nasi", "teh", "nasi"]));
+```
+</TryIt>
+
+<Compare>
+<Side title="Array: cari satu per satu" tone="coral" good={false}>
+
+`includes` pada array: `O(n)`. Untuk 1.000 pelanggan dicek berulang, lambat.
+
+</Side>
+<Side title="Set/Map: langsung" tone="teal" good>
+
+`has` atau `get`: `O(1)` rata-rata.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Trade-off: hash table memakai memori ekstra dan datanya tidak berurutan. Harga yang pantas untuk pencarian cepat.
+</Callout>
+
+<Steps>
+
+1. Butuh cari berdasarkan kunci? Pakai Map.
+2. Butuh cek unik atau keanggotaan? Pakai Set.
+3. Butuh hitung kemunculan? Frequency counter dengan Map.
+
+</Steps>
+
+<Recap>
+
+- Hash table: kunci, fungsi hash, laci.
+- Operasi rata-rata `O(1)`, terburuk `O(n)` bila banyak tabrakan.
+- Map untuk pasangan kunci-nilai, Set untuk kumpulan unik.
+- Frequency counter adalah pola yang sangat sering dipakai.
+
+</Recap>

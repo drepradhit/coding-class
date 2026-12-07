@@ -1,0 +1,180 @@
+---
+title: reset dan revert
+description: Membatalkan commit dengan cara yang aman (revert) dan cara yang berbahaya (reset), serta kapan memakai masing-masing.
+track: git
+module: Mundur Waktu
+order: 2
+duration: 16
+level: menengah
+exercises: [git-reset-01, git-reset-02, git-reset-03]
+tags: [git, reset, revert, undo, commit]
+updatedAt: 2026-12-07
+---
+
+## Commit-nya sudah terlanjur
+
+<Chat>
+<Say who="kamu">Aku sudah commit, terus sadar commit itu salah. `git restore` nggak bisa lagi, kan?</Say>
+<Say who="bit">Betul, `restore` untuk perubahan yang belum di-commit. Untuk commit, ada dua jalan: `revert` yang **sopan** dan `reset` yang **menghapus jejak**. Yang satu aman, yang satu harus dipakai hati-hati.</Say>
+</Chat>
+
+## Analogi: buku nota warung
+
+<Scene action="think" say="Coret, atau sobek halamannya?">
+
+Bu Siti salah mencatat penjualan di buku nota. Ada dua cara memperbaikinya:
+
+- **Menulis baris koreksi** di bawahnya: "Koreksi: batalkan pesanan nomor 12." Catatan lama tetap ada, semua orang bisa melihat apa yang terjadi. Ini **revert**.
+- **Menyobek halamannya.** Rapi, tapi kalau kasir lain sudah memfotokopi buku itu, catatan mereka jadi tidak cocok lagi. Ini **reset**.
+
+</Scene>
+
+## git revert: membuat commit pembatal
+
+`git revert` membuat **commit baru** yang isinya kebalikan dari commit yang salah. Riwayat lama tidak diubah sedikit pun.
+
+```bash
+git log --oneline
+```
+
+<Output>
+e5d91b3 (HEAD -> main) Hapus halaman kontak
+c41f9a2 Tambah halaman menu
+8e02b1d Buat halaman awal resep
+</Output>
+
+Ternyata halaman kontak tidak boleh dihapus. Batalkan commit `e5d91b3`:
+
+```bash
+git revert e5d91b3
+```
+
+Git membuka editor dengan pesan bawaan `Revert "Hapus halaman kontak"`. Simpan dan tutup editornya (atau tambahkan `--no-edit` supaya langsung dipakai).
+
+```bash
+git log --oneline
+```
+
+<Output>
+7b20fa4 (HEAD -> main) Revert "Hapus halaman kontak"
+e5d91b3 Hapus halaman kontak
+c41f9a2 Tambah halaman menu
+8e02b1d Buat halaman awal resep
+</Output>
+
+```text
+sebelum:  A ── B ── C          (C = hapus kontak)
+sesudah:  A ── B ── C ── C'    (C' = kembalikan kontak)
+```
+
+Halaman kontak kembali, dan riwayat tetap jujur: terlihat bahwa kontak pernah dihapus lalu dikembalikan.
+
+## git reset: memindahkan penanda ke belakang
+
+`git reset` memindahkan branch (dan HEAD) ke commit yang lebih lama. Commit sesudahnya **keluar dari riwayat branch**. Ada tiga mode, dibedakan dari nasib perubahannya:
+
+```text
+ git reset --soft  B    perubahan dari C kembali ke staging area (nampan)
+ git reset --mixed B    perubahan dari C kembali ke working directory (bawaan)
+ git reset --hard  B    perubahan dari C DIBUANG
+
+ sebelum:  A ── B ── C   ← main
+ sesudah:  A ── B        ← main        (C tidak lagi ada di branch)
+```
+
+Contoh yang sangat berguna: membatalkan commit terakhir, tapi pekerjaannya tetap ada di file supaya bisa diperbaiki.
+
+```bash
+git reset HEAD~1
+git status -s
+```
+
+<Output>
+ M kontak.html
+</Output>
+
+`HEAD~1` artinya "satu commit sebelum HEAD". `HEAD~2` berarti dua commit sebelumnya, dan seterusnya. Karena mode bawaan adalah `--mixed`, perubahannya kembali ke working directory.
+
+## Aman vs berbahaya
+
+<Compare>
+<Side title="Berbahaya" tone="coral" good={false}>
+
+- `git reset --hard`: perubahan yang belum di-commit ikut terbuang
+- `reset` pada commit yang sudah di-push ke GitHub: riwayat temanmu jadi tidak cocok
+- `git restore .` tanpa melihat diff
+- `git push --force` setelah reset
+
+</Side>
+<Side title="Aman" tone="teal" good>
+
+- `git revert`: membatalkan dengan commit baru, riwayat utuh
+- `git reset --soft` atau `--mixed` pada commit yang **belum** di-push
+- `git restore --staged`: hanya menurunkan dari nampan
+- `git status` dan `git diff` sebelum perintah apa pun
+
+</Side>
+</Compare>
+
+## Aturan emas
+
+<Callout type="important">
+Commit yang **sudah dibagikan** (di-push ke GitHub) dibatalkan dengan `git revert`. Commit yang **masih di laptopmu sendiri** boleh dirapikan dengan `git reset`. Jangan menulis ulang riwayat yang sudah dipakai orang lain.
+</Callout>
+
+<Flow>
+<FlowStep icon="search" title="Sudah di-push?">Cek apakah commit itu sudah ada di GitHub</FlowStep>
+<FlowStep icon="check" title="Sudah">Pakai `git revert hash`</FlowStep>
+<FlowStep icon="fix" title="Belum">Boleh `git reset HEAD~1` lalu commit ulang</FlowStep>
+</Flow>
+
+## Kalau terlanjur reset --hard
+
+Ada jaring pengaman terakhir: `git reflog`. Ia mencatat setiap posisi HEAD, termasuk commit yang "hilang" setelah reset.
+
+```bash
+git reflog
+```
+
+```text
+8e02b1d (HEAD -> main) HEAD@{0}: reset: moving to HEAD~2
+e5d91b3 HEAD@{1}: commit: Hapus halaman kontak
+c41f9a2 HEAD@{2}: commit: Tambah halaman menu
+```
+
+Commit `e5d91b3` masih bisa dijangkau. Kembalikan branch ke sana:
+
+```bash
+git reset --hard e5d91b3
+```
+
+Reflog hanya menyelamatkan **commit**. Editan yang belum pernah di-commit lalu terbuang oleh `--hard` tetap tidak bisa kembali.
+
+## Langkah memilih cara membatalkan
+
+<Steps>
+
+1. Belum di-add? Pakai `git restore file`.
+2. Sudah di-add, belum di-commit? Pakai `git restore --staged file`.
+3. Sudah di-commit, belum di-push? `git reset HEAD~1`, perbaiki, commit ulang.
+4. Sudah di-push? `git revert hash`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- `git revert hash` membuat commit baru yang membatalkan commit lama. Aman untuk commit yang sudah dibagikan.
+- `git reset` memindahkan branch ke commit lama. `--soft` ke staging, `--mixed` ke working directory, `--hard` membuang.
+- `HEAD~1` berarti satu commit sebelum HEAD.
+- Jangan reset commit yang sudah di-push. Pakai revert.
+- `git reflog` bisa menemukan commit yang hilang setelah reset.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-reset-01" />
+<Exercise id="git-reset-02" />
+<Exercise id="git-reset-03" />

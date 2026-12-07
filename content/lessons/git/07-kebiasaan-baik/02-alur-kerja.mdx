@@ -1,0 +1,120 @@
+---
+title: Alur Kerja Tim
+description: Alur feature branch yang dipakai banyak tim, dari main yang bersih sampai fitur digabung.
+track: git
+module: Kebiasaan Baik
+order: 2
+duration: 12
+level: menengah
+exercises: [git-flow-01, git-flow-02, git-flow-03]
+tags: [workflow, feature branch, tim, main]
+updatedAt: 2026-12-07
+---
+
+## Main harus selalu sehat
+
+<Chat>
+<Say who="kamu">Kalau sendirian, boleh kan commit langsung di main?</Say>
+<Say who="bit">Boleh. Tetapi membiasakan feature branch sejak awal membuatmu siap bekerja di tim, dan `main` tetap berisi versi yang pasti berjalan.</Say>
+</Chat>
+
+<Scene action="ready" say="Main itu panggung utama, latihan di ruang belakang.">
+
+Band tidak latihan di atas panggung saat konser. Mereka latihan di ruang belakang, dan hanya lagu yang sudah mantap naik ke panggung. `main` adalah panggung, branch fitur adalah ruang latihan.
+
+</Scene>
+
+## Alur feature branch
+
+<Flow>
+<FlowStep icon="home" title="Mulai dari main">`switch main`, lalu `pull`</FlowStep>
+<FlowStep icon="code" title="Branch fitur">`switch -c nama-fitur`</FlowStep>
+<FlowStep icon="fix" title="Kerja dan commit">Commit kecil, sering</FlowStep>
+<FlowStep icon="globe" title="Push dan PR">Kirim dan minta ditinjau</FlowStep>
+<FlowStep icon="check" title="Merge">Gabung ke main, hapus branch</FlowStep>
+</Flow>
+
+```bash
+git switch main
+git pull
+git switch -c fitur-keranjang
+# work, then
+git add .
+git commit -m "Tambah tombol keranjang"
+git push -u origin fitur-keranjang
+```
+
+Setelah PR digabung, ulangi dari `git switch main` dan `git pull` untuk fitur berikutnya.
+
+## Menggambar alurnya
+
+```text
+main      o───o───────────o───────o
+               \         /       /
+fitur-a         o───o───o       /
+                                /
+fitur-b                 o───o──
+```
+
+Tiap fitur hidup di jalurnya sendiri, lalu bergabung kembali ke main ketika sudah selesai.
+
+## Memberi nama branch
+
+```text
+fitur-halaman-kontak      menambah sesuatu
+perbaiki-harga-promo      memperbaiki bug
+dokumen-readme            dokumentasi
+```
+
+Pakai huruf kecil dan tanda hubung, tanpa spasi. Nama menjelaskan tujuan, bukan nama orang atau "baru2".
+
+## Sering menyamakan diri
+
+Kalau branch fiturmu berumur beberapa hari, ambil perubahan terbaru dari main supaya konflik ketahuan lebih awal:
+
+```bash
+git switch fitur-keranjang
+git merge main
+```
+
+<Output>
+Already up to date.
+</Output>
+
+Kalau ada konflik, selesaikan seperti di materi konflik. Konflik kecil sekarang jauh lebih mudah daripada konflik besar di hari terakhir.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin repot" tone="coral" good={false}>
+
+- Branch fitur hidup berminggu-minggu tanpa disamakan
+- Satu branch untuk semua pekerjaan
+- Nama branch seperti `branch1` atau `coba`
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Branch pendek umur dan sering merge main
+- Satu branch satu fitur
+- Nama yang menjelaskan tujuan
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `main` selalu dijaga sehat. Pekerjaan baru di feature branch.
+- Alur: pull main, buat branch, commit, push, PR, merge, ulangi.
+- Beri nama branch sesuai tujuan, huruf kecil dengan tanda hubung.
+- Merge main ke branch fitur secara berkala agar konflik cepat terlihat.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-flow-01" />
+<Exercise id="git-flow-02" />
+<Exercise id="git-flow-03" />

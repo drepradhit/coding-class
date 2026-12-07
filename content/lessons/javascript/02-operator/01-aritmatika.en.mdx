@@ -1,0 +1,176 @@
+---
+title: Arithmetic and Assignment Operators
+description: Calculate with + - * / % **, understand the order of operations, and shorten assignments with += and ++.
+track: javascript
+module: Operators
+order: 1
+duration: 12
+level: pemula
+exercises: [javascript-aritmatika-01, javascript-aritmatika-02, javascript-aritmatika-03]
+tags: [operators, arithmetic, modulus, increment, assignment]
+updatedAt: 2026-12-07
+---
+
+## A calculator inside your code
+
+<Chat>
+<Say who="kamu">Bu Siti wants the total, the discount and the change worked out. Do I need a calculator first?</Say>
+<Say who="bit">No need. JavaScript has a calculator built in. The symbols you calculate with are called **operators**.</Say>
+</Chat>
+
+<KeyTerm term="Operator">A symbol that does something with one or two values, like `+` for adding. The values it works on are called operands.</KeyTerm>
+
+## Six math operators
+
+<TryIt>
+```js
+console.log(10 + 3);  // 13  addition
+console.log(10 - 3);  // 7   subtraction
+console.log(10 * 3);  // 30  multiplication
+console.log(10 / 3);  // 3.333...  division
+console.log(10 % 3);  // 1   remainder (modulus)
+console.log(10 ** 3); // 1000  power: 10 x 10 x 10
+```
+</TryIt>
+
+The odd one out is usually `%`, the **remainder**. Imagine sharing 10 cakes among 3 kids. Each kid gets 3, and **1 cake is left** on the plate. That's `10 % 3`.
+
+<Flow>
+<FlowStep icon="bag" title="10 cakes">Shared evenly by 3 kids</FlowStep>
+<FlowStep icon="user" title="3 x 3 = 9">Each gets 3</FlowStep>
+<FlowStep icon="check" title="1 left">`10 % 3` is 1</FlowStep>
+</Flow>
+
+`%` is very handy. An even number always leaves 0 when divided by 2:
+
+<TryIt>
+```js
+console.log(8 % 2);  // 0, so 8 is even
+console.log(7 % 2);  // 1, so 7 is odd
+console.log(125 % 60); // 5: 125 minutes is 2 hours and 5 minutes
+```
+</TryIt>
+
+## Order of operations
+
+Just like school math: powers first, then multiply and divide, then add and subtract. Parentheses `()` always go first.
+
+<TryIt>
+```js
+const price = 10000;
+const qty = 2;
+const ongkir = 5000;
+
+console.log(price * qty + ongkir);   // 25000
+console.log(price * (qty + ongkir)); // 50020000, not what we want
+console.log((price + ongkir) * qty); // 30000
+```
+</TryIt>
+
+<Callout type="tip">
+When in doubt, add parentheses. Extra ones don't hurt, and they make your intent clear to whoever reads the code.
+</Callout>
+
+## Shorter assignments
+
+Adding to a variable happens all the time. JavaScript has a shortcut:
+
+<TryIt>
+```js
+let points = 100;
+points += 20;   // same as points = points + 20
+points -= 5;    // points = points - 5
+points *= 2;    // points = points * 2
+points /= 5;    // points = points / 5
+console.log(points);
+```
+</TryIt>
+
+Watch what happens in memory:
+
+<MemorySteps code={`let points = 100;\npoints += 20;\npoints -= 5;\npoints *= 2;\npoints /= 5;`} steps={[{ line: 1, vars: { points: "100" } }, { line: 2, vars: { points: "120" }, note: "100 + 20" }, { line: 3, vars: { points: "115" }, note: "120 - 5" }, { line: 4, vars: { points: "230" }, note: "115 x 2" }, { line: 5, vars: { points: "46" }, note: "230 / 5" }]} />
+
+## Plus one, minus one
+
+Counting visitors, game lives or queue numbers always goes up or down by one. That's what `++` and `--` are for:
+
+<MemorySteps code={`let queue = 0;\nqueue++;\nqueue++;\nqueue++;\nqueue--;\nconsole.log("Nomor antrean:", queue);`} steps={[{ line: 1, vars: { queue: "0" } }, { line: 2, vars: { queue: "1" }, note: "queue++ is the same as queue = queue + 1" }, { line: 3, vars: { queue: "2" } }, { line: 4, vars: { queue: "3" } }, { line: 5, vars: { queue: "2" }, note: "queue-- takes one away" }, { line: 6, out: "Nomor antrean: 2" }]} />
+
+## Case study: a shop receipt
+
+<TryIt>
+```js
+const coffee = 5000;
+const bread = 7000;
+let total = 0;
+
+total += coffee * 2;   // 2 cups of coffee
+total += bread;        // 1 bread
+const discount = total * 10 / 100; // 10% discount
+total -= discount;
+
+console.log("Diskon:", discount);
+console.log("Total bayar:", total);
+console.log("Kembalian dari 20000:", 20000 - total);
+```
+</TryIt>
+
+<Steps>
+
+1. Start with `total = 0`, like an empty basket.
+2. Add each item with `+=`.
+3. Work out the discount from the total, then take it off with `-=`.
+4. The change is the money paid minus the total.
+
+</Steps>
+
+## Oddities worth knowing
+
+<TryIt>
+```js
+console.log(0.1 + 0.2);          // 0.30000000000000004
+console.log(10 / 0);             // Infinity
+console.log("abc" * 2);          // NaN
+```
+</TryIt>
+
+- Computers store decimals in binary, so tiny leftovers sometimes appear. Luckily, Rupiah rarely needs decimals.
+- Dividing by zero doesn't throw an error; it gives `Infinity`.
+- Doing math on something that isn't a number gives `NaN`. You'll learn more in the Numbers lesson.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `total + 5000;` and expecting total to change. The result is thrown away.
+- `const count = 0; count++;` throws because of const.
+- `price * qty + ongkir * qty` when shipping is charged only once.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `total += 5000;` stores the result back.
+- `let count = 0; count++;`
+- Use parentheses that match your intent: `price * qty + ongkir`.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- Math operators: `+`, `-`, `*`, `/`, `%` (remainder), `**` (power).
+- Order: parentheses, powers, multiply and divide, then add and subtract.
+- `+=`, `-=`, `*=`, `/=` calculate and store into the same variable.
+- `++` adds one, `--` subtracts one. Only for `let` variables.
+- `%` is great for even/odd checks and splitting minutes into hours.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-aritmatika-01" />
+<Exercise id="javascript-aritmatika-02" />
+<Exercise id="javascript-aritmatika-03" />

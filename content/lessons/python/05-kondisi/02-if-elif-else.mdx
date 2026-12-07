@@ -1,0 +1,205 @@
+---
+title: If, Elif, dan Else
+description: Membuat program mengambil keputusan dengan if, memilih di antara banyak kemungkinan dengan elif, menyiapkan jalan lain dengan else, dan menulis kondisi bersarang.
+track: python
+module: Kondisi
+order: 2
+duration: 15
+level: pemula
+exercises: [python-if-01, python-if-02, python-if-03]
+tags: [if, elif, else, kondisi, percabangan]
+updatedAt: 2026-12-07
+---
+
+## Persimpangan jalan
+
+<Chat>
+<Say who="kamu">Aku mau programku bilang "Lulus" kalau nilainya di atas 75, dan "Remedial" kalau nggak. Caranya?</Say>
+<Say who="bit">Pakai `if`. Program sampai di persimpangan, mengecek syarat, lalu memilih jalan. Kalau syaratnya True, ia belok ke blok `if`. Kalau tidak, ke blok `else`.</Say>
+</Chat>
+
+Bayangkan ojek online di persimpangan. Kalau jalan utama macet, belok kiri. Kalau tidak, lurus terus. Pengemudi hanya mengambil **satu** jalan, tidak keduanya.
+
+<Flow>
+<FlowStep icon="search" title="Cek syarat">`score >= 75`</FlowStep>
+<FlowStep icon="check" title="True">Jalankan blok `if`</FlowStep>
+<FlowStep icon="fix" title="False">Jalankan blok `else`</FlowStep>
+</Flow>
+
+## If sederhana
+
+<TryIt>
+```python
+temperature = 34
+if temperature > 30:
+    print("Panas! Minum es teh dulu.")
+print("Program selesai.")
+```
+</TryIt>
+
+Ubah `temperature` menjadi `25` lalu jalankan lagi. Baris di dalam `if` dilewati, tapi `Program selesai.` tetap tampil karena ia di luar blok.
+
+Tiga hal yang wajib ada:
+
+- Kata `if`, lalu syarat.
+- Titik dua `:` di akhir baris.
+- Isi blok menjorok 4 spasi.
+
+## If dan else
+
+<TryIt>
+```python
+score = 68
+if score >= 75:
+    print("Lulus")
+else:
+    print("Remedial")
+```
+</TryIt>
+
+<MemorySteps code={`score = 68\nif score >= 75:\n    print("Lulus")\nelse:\n    print("Remedial")`} steps={[{ line: 1, vars: { score: "68" } }, { line: 2, note: "68 >= 75? False. Blok if dilewati." }, { line: 4, note: "Karena syaratnya False, Python masuk ke else." }, { line: 5, out: "Remedial" }]} />
+
+## Banyak kemungkinan: elif
+
+`elif` adalah singkatan dari *else if*. Python mengecek syarat **dari atas ke bawah** dan berhenti di syarat pertama yang True.
+
+<TryIt>
+```python
+score = 82
+if score >= 90:
+    grade = "A"
+elif score >= 80:
+    grade = "B"
+elif score >= 70:
+    grade = "C"
+else:
+    grade = "D"
+print(f"Nilai {score} mendapat {grade}")
+```
+</TryIt>
+
+<MemorySteps code={`score = 82\nif score >= 90:\n    grade = "A"\nelif score >= 80:\n    grade = "B"\nelif score >= 70:\n    grade = "C"\nprint(grade)`} steps={[{ line: 1, vars: { score: "82" } }, { line: 2, note: "82 >= 90? False. Lanjut ke syarat berikutnya." }, { line: 4, note: "82 >= 80? True! Masuk ke sini." }, { line: 5, vars: { grade: "'B'" }, note: "Sisa elif tidak dicek lagi sama sekali." }, { line: 8, out: "B" }]} />
+
+<Callout type="important">
+Urutan syarat penting. Kalau `score >= 70` ditulis paling atas, nilai 95 pun akan mendapat C, karena syarat itu sudah True duluan. Mulailah dari syarat yang paling ketat.
+</Callout>
+
+## Kondisi bersarang
+
+`if` boleh berada di dalam `if` lain. Setiap tingkat menambah 4 spasi.
+
+<TryIt>
+```python
+has_ticket = True
+age = 12
+if has_ticket:
+    if age >= 13:
+        print("Silakan masuk.")
+    else:
+        print("Film ini untuk 13 tahun ke atas.")
+else:
+    print("Beli tiket dulu, ya.")
+```
+</TryIt>
+
+Kalau sarangnya terlalu dalam, sering kali bisa diratakan dengan `and`:
+
+<TryIt>
+```python
+has_ticket = True
+age = 15
+if has_ticket and age >= 13:
+    print("Silakan masuk.")
+else:
+    print("Belum bisa masuk.")
+```
+</TryIt>
+
+## If satu baris
+
+Untuk memilih satu dari dua nilai, ada bentuk singkat yang disebut *conditional expression*:
+
+<TryIt>
+```python
+stock = 0
+status = "Tersedia" if stock > 0 else "Habis"
+print(status)
+```
+</TryIt>
+
+## Contoh: ongkos kirim
+
+<TryIt>
+```python
+total = 120000
+distance_km = 8
+
+if total >= 100000:
+    shipping = 0
+elif distance_km <= 5:
+    shipping = 10000
+else:
+    shipping = 18000
+
+print(f"Belanja Rp{total:,}, ongkir Rp{shipping:,}")
+print(f"Bayar Rp{total + shipping:,}")
+```
+</TryIt>
+
+<Steps>
+
+1. Tentukan semua kemungkinan jalan yang ada.
+2. Tulis syarat dari yang paling ketat ke yang paling longgar.
+3. Akhiri dengan `else` untuk menangkap sisanya.
+4. Uji setiap jalan dengan mengganti nilai variabel.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+if score >= 70
+    print("C")
+else if score >= 60:
+    print("D")
+```
+
+- Lupa titik dua setelah syarat.
+- `else if` bukan Python, yang benar `elif`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+if score >= 70:
+    print("C")
+elif score >= 60:
+    print("D")
+```
+
+- Setiap baris syarat diakhiri `:`.
+- Pakai `elif`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `if syarat:` menjalankan blok hanya kalau syaratnya True.
+- `else:` menjalankan blok kalau semua syarat di atasnya False.
+- `elif` menambah syarat. Python berhenti di syarat pertama yang True.
+- Urutkan syarat dari yang paling ketat.
+- `a if syarat else b` memilih satu dari dua nilai dalam satu baris.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-if-01" />
+<Exercise id="python-if-02" />
+<Exercise id="python-if-03" />

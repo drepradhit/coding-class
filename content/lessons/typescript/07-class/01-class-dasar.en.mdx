@@ -1,0 +1,188 @@
+---
+title: Classes and Access Modifiers
+description: Writing typed classes, properties through the constructor, and restricting access with public, private and readonly.
+track: typescript
+module: Classes
+order: 1
+duration: 15
+level: menengah
+exercises: [typescript-class-01, typescript-class-02, typescript-class-03]
+tags: [class, constructor, private, public, readonly, implements]
+updatedAt: 2026-12-07
+---
+
+## A mold for many objects
+
+<Chat>
+<Say who="kamu">My shop has many e-wallet accounts, each with an owner and a balance. Do I write each object by hand?</Say>
+<Say who="bit">Use a **class**: a mold for objects. Write it once, make many objects. TypeScript adds one important thing: you can decide who may touch each property.</Say>
+</Chat>
+
+A class is like a cookie cutter. One cutter, many cookies, and each cookie has its own filling.
+
+## A typed class
+
+```ts
+class Account {
+  owner: string;
+  balance: number;
+
+  constructor(owner: string, balance: number) {
+    this.owner = owner;
+    this.balance = balance;
+  }
+
+  deposit(amount: number): void {
+    this.balance += amount;
+  }
+}
+
+const rani = new Account("Rani", 50000);
+rani.deposit(10000);
+console.log(rani.balance);   // 60000
+```
+
+Properties must be declared in the class body with their types. `this` points to the object being built.
+
+<TryIt>
+```js
+class Account {
+  constructor(owner, balance) {
+    this.owner = owner;
+    this.balance = balance;
+  }
+  deposit(amount) {
+    this.balance += amount;
+  }
+}
+
+const rani = new Account("Rani", 50000);
+rani.deposit(10000);
+console.log(rani.owner, rani.balance);
+```
+</TryIt>
+
+## Access modifiers
+
+<Flow>
+<FlowStep icon="globe" title="public">usable from anywhere (the default)</FlowStep>
+<FlowStep icon="home" title="private">only inside that class</FlowStep>
+<FlowStep icon="puzzle" title="protected">in that class and its subclasses</FlowStep>
+<FlowStep icon="check" title="readonly">set once, then cannot be replaced</FlowStep>
+</Flow>
+
+```ts
+class Account {
+  readonly id: number;
+  private balance: number;
+
+  constructor(id: number, balance: number) {
+    this.id = id;
+    this.balance = balance;
+  }
+}
+
+const a = new Account(1, 5000);
+console.log(a.balance);
+a.id = 2;
+```
+
+<Output>
+error TS2341: Property 'balance' is private and only accessible within class 'Account'.
+error TS2540: Cannot assign to 'id' because it is a read-only property.
+</Output>
+
+<Callout type="warning">
+TypeScript's `private` is only checked at compile time. In the compiled JavaScript the property is still readable. For truly private fields, JavaScript has `#balance`.
+</Callout>
+
+## The constructor shortcut
+
+Writing a property twice (declaration, then `this.x = x`) is tedious. Put the modifier right on the parameter:
+
+```ts
+class Account {
+  constructor(
+    public owner: string,
+    private balance: number,
+  ) {}
+
+  deposit(amount: number): void {
+    this.balance += amount;
+  }
+}
+```
+
+The result is exactly the same as the long version above.
+
+## implements: meeting a contract
+
+```ts
+interface Payable {
+  pay(amount: number): string;
+}
+
+class Ewallet implements Payable {
+  constructor(private owner: string) {}
+  pay(amount: number): string {
+    return `${this.owner} paid ${amount}`;
+  }
+}
+```
+
+If the `pay` method is missing or has another type, TypeScript complains right away.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+class A { constructor(name: string) {} }
+new A("x").name;
+
+class B { total: number; }
+const b = new B(); b.total.toFixed();
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+class A { constructor(public name: string) {} }
+new A("x").name;
+
+class B { total = 0; }
+const b = new B(); b.total.toFixed();
+```
+
+</Side>
+</Compare>
+
+Without `public`, `private` or `readonly`, a constructor parameter is just an ordinary variable. And a property with no initial value is flagged by strict mode.
+
+<Steps>
+
+1. Write the properties with their types, or use the constructor shortcut.
+2. Decide who may access them: public, private, protected.
+3. Mark what must not change with `readonly`.
+4. Use `implements` when a class must satisfy an interface.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- A class is an object mold; properties need types.
+- `private`, `protected`, `readonly` restrict access, checked at compile time.
+- `constructor(private x: number)` creates and fills a property in one go.
+- `implements` makes sure a class satisfies an interface.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-class-01" />
+<Exercise id="typescript-class-02" />
+<Exercise id="typescript-class-03" />

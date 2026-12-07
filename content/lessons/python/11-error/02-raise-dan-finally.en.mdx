@@ -1,0 +1,138 @@
+---
+title: raise, finally, and Reading Tracebacks
+description: Throw your own errors with raise, run cleanup with finally, and read a traceback from the bottom up.
+track: python
+module: Errors
+order: 2
+duration: 13
+level: menengah
+exercises: [python-raise-01, python-raise-02, python-raise-03]
+tags: [raise, finally, traceback, validation]
+updatedAt: 2026-12-07
+---
+
+## You sound the alarm
+
+<Chat>
+<Say who="kamu">Sometimes my code is valid Python but the data makes no sense, like a negative age.</Say>
+<Say who="bit">Throw your own error with `raise`. It's how your function says "this data isn't allowed".</Say>
+</Chat>
+
+`raise` is like a guard sounding an alarm. Python doesn't know a negative age is strange, so you teach it.
+
+<TryIt>
+```python
+def set_age(age):
+    if age < 0:
+        raise ValueError("Umur tidak boleh negatif")
+    return age
+
+try:
+    set_age(-5)
+except ValueError as e:
+    print("Gagal:", e)
+
+print(set_age(20))
+```
+</TryIt>
+
+## finally: always runs
+
+The `finally` block runs no matter what, error or not. It's good for cleanup.
+
+<TryIt>
+```python
+def open_shop(ok):
+    print("Buka warung")
+    try:
+        if not ok:
+            raise RuntimeError("Listrik mati")
+        print("Melayani pelanggan")
+    except RuntimeError as e:
+        print("Masalah:", e)
+    finally:
+        print("Tutup warung")
+
+open_shop(True)
+print("---")
+open_shop(False)
+```
+</TryIt>
+
+<MemorySteps code={`try:\n    print("a")\n    raise ValueError("x")\nexcept ValueError:\n    print("b")\nfinally:\n    print("c")`} steps={[{ line: 2, out: "a" }, { line: 3, note: "The alarm sounds, the rest of try is skipped." }, { line: 5, out: "b", note: "except catches the ValueError." }, { line: 7, out: "c", note: "finally always runs at the end." }]} />
+
+## Reading a traceback
+
+When an error isn't caught, Python prints a traceback. Read it **from the bottom up**.
+
+```text
+Traceback (most recent call last):
+  File "main.py", line 6, in <module>
+    total = average([])
+  File "main.py", line 3, in average
+    return sum(nums) / len(nums)
+ZeroDivisionError: division by zero
+```
+
+- The last line: the error type and its message.
+- The `File` lines above it: where the code failed.
+- Trace upward to see who called what.
+
+<Callout type="info">
+An error message is a clue, not a punishment. Get used to reading the last line first.
+</Callout>
+
+<Steps>
+
+1. Check for senseless data, then `raise ErrorType("clear message")`.
+2. Catch it somewhere that can deal with it.
+3. Use `finally` for must-do steps like closing something.
+4. When an error appears, read the traceback from the bottom.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```python
+def set_age(age):
+    if age < 0:
+        print("error")
+    return age
+```
+
+It only prints, the program still accepts a negative age.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```python
+def set_age(age):
+    if age < 0:
+        raise ValueError("negative")
+    return age
+```
+
+`raise` stops the function and tells the caller.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `raise ErrorType("message")` throws your own error.
+- `finally` always runs, error or not.
+- Tracebacks are read from the last line up.
+- Clear messages make bugs easier to find.
+
+</Recap>
+
+## Practice
+
+<Exercise id="python-raise-01" />
+<Exercise id="python-raise-02" />
+<Exercise id="python-raise-03" />

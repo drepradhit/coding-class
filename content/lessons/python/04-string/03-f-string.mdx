@@ -1,0 +1,181 @@
+---
+title: F-String
+description: Menyisipkan variabel dan hitungan ke dalam teks dengan f-string, lalu mengatur format angka seperti desimal, ribuan, dan lebar kolom.
+track: python
+module: String
+order: 3
+duration: 13
+level: pemula
+exercises: [python-fstring-01, python-fstring-02, python-fstring-03]
+tags: [f-string, format, string]
+updatedAt: 2026-12-07
+---
+
+## Teks dengan lubang isian
+
+<Chat>
+<Say who="kamu">Nulis `"Halo " + name + ", umurmu " + str(age)` itu ribet banget. Banyak tanda plus dan `str()`.</Say>
+<Say who="bit">Pakai **f-string**! Tambahkan huruf `f` di depan kutip, lalu tulis variabelnya di dalam kurung kurawal: `f"Halo {name}"`. Python mengisi lubangnya otomatis.</Say>
+</Chat>
+
+Bayangkan formulir dengan kolom kosong: "Nama: ____, Umur: ____". F-string adalah formulir seperti itu, dan Python yang mengisi kolom-kolomnya dengan isi variabel.
+
+## Cara menulis
+
+<TryIt>
+```python
+name = "Rani"
+age = 17
+print(f"Halo {name}, umurmu {age} tahun.")
+print(f"Tahun depan kamu {age + 1} tahun.")
+print(f"Namamu huruf besar: {name.upper()}")
+```
+</TryIt>
+
+- Huruf `f` di depan kutip wajib ada.
+- Di dalam kurung kurawal boleh variabel, hitungan, bahkan pemanggilan method.
+- Angka tidak perlu `str()` lagi.
+
+<MemorySteps code={`item = "kopi susu"\nprice = 18000\nqty = 2\nline = f"{qty}x {item} = Rp{price * qty}"\nprint(line)`} steps={[{ line: 1, vars: { item: "'kopi susu'" } }, { line: 2, vars: { price: "18000" } }, { line: 3, vars: { qty: "2" } }, { line: 4, vars: { line: "'2x kopi susu = Rp36000'" }, note: "Setiap lubang kurung kurawal diisi: qty, item, lalu hasil hitungan price * qty." }, { line: 5, out: "2x kopi susu = Rp36000" }]} />
+
+<Compare>
+<Side title="Cara lama" tone="coral" good={false}>
+
+```python
+print("Halo " + name + ", umurmu " + str(age))
+```
+
+Banyak `+`, mudah lupa spasi dan `str()`.
+
+</Side>
+<Side title="F-string" tone="teal" good>
+
+```python
+print(f"Halo {name}, umurmu {age}")
+```
+
+Terbaca seperti kalimat jadi.
+
+</Side>
+</Compare>
+
+## Mengatur format angka
+
+Setelah nama variabel, tambahkan titik dua dan kode format.
+
+<TryIt>
+```python
+price = 1250000
+pi = 3.14159265
+ratio = 0.8567
+
+print(f"{pi:.2f}")        # 2 decimals
+print(f"{price:,}")       # thousands separator
+print(f"{ratio:.1%}")     # as a percentage
+print(f"{7:03}")          # pad with zeros
+```
+</TryIt>
+
+```text
+:.2f    dua angka di belakang koma    3.14
+:,      pemisah ribuan                1,250,000
+:.1%    persen dengan 1 desimal       85.7%
+:03     lebar 3, diisi nol            007
+```
+
+<Callout type="tip">
+Python memakai koma sebagai pemisah ribuan, gaya Inggris. Untuk gaya Indonesia (titik), trik sederhananya: `f"{price:,}".replace(",", ".")` menghasilkan `1.250.000`.
+</Callout>
+
+<TryIt>
+```python
+price = 1250000
+print("Rp" + f"{price:,}".replace(",", "."))
+```
+</TryIt>
+
+## Merapikan kolom
+
+Kode format juga bisa mengatur lebar dan perataan. Sangat berguna untuk membuat struk belanja yang rapi.
+
+<TryIt>
+```python
+print(f"{'Barang':<12}{'Harga':>10}")
+print(f"{'Kopi susu':<12}{18000:>10,}")
+print(f"{'Roti bakar':<12}{15000:>10,}")
+print(f"{'Total':<12}{33000:>10,}")
+```
+</TryIt>
+
+- `<12` rata kiri dengan lebar 12.
+- `>10` rata kanan dengan lebar 10.
+- `^10` rata tengah.
+
+## Trik debug: tanda sama dengan
+
+Tambahkan `=` setelah nama variabel untuk menampilkan nama sekaligus isinya. Sangat membantu saat mencari bug.
+
+<TryIt>
+```python
+total = 36000
+discount = 3600
+print(f"{total=}")
+print(f"{total - discount=}")
+```
+</TryIt>
+
+<Steps>
+
+1. Tulis `f` tepat sebelum tanda kutip pembuka.
+2. Masukkan variabel atau hitungan ke dalam kurung kurawal.
+3. Tambahkan format setelah titik dua bila perlu, misalnya `:.2f` atau `:,`.
+4. Untuk debug, pakai `=` di dalam kurung kurawal.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+name = "Rani"
+print("Halo {name}")
+print(f"Harga {price:2f}")
+```
+
+- Tanpa `f`, yang tampil adalah tulisan kurung kurawalnya.
+- Lupa titik sebelum `2f`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+name = "Rani"
+print(f"Halo {name}")
+print(f"Harga {price:.2f}")
+```
+
+- Huruf `f` mengaktifkan isian.
+- Format desimal ditulis `:.2f`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- F-string ditulis dengan `f` di depan kutip, isian di dalam kurung kurawal.
+- Isian boleh berupa variabel, hitungan, atau method.
+- `:.2f` untuk desimal, `:,` untuk ribuan, `:.1%` untuk persen.
+- `<`, `>`, `^` dengan angka mengatur perataan dan lebar kolom.
+- Tanda `=` di dalam isian menampilkan nama dan nilainya untuk debug.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-fstring-01" />
+<Exercise id="python-fstring-02" />
+<Exercise id="python-fstring-03" />

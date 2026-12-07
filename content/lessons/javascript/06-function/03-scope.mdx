@@ -1,0 +1,203 @@
+---
+title: Scope
+description: Memahami di mana sebuah variabel bisa dilihat, beda global, function, dan block scope, serta kenapa var sebaiknya dihindari.
+track: javascript
+module: Function
+order: 3
+duration: 14
+level: pemula
+exercises: [javascript-scope-01, javascript-scope-02, javascript-scope-03]
+tags: [scope, global, block, var, closure]
+updatedAt: 2026-12-07
+---
+
+## Ruangan dan pintu
+
+<Chat>
+<Say who="kamu">Aku membuat variabel `sum` di dalam function. Waktu kupanggil di luar function, katanya `sum is not defined`. Padahal jelas-jelas sudah kubuat!</Say>
+<Say who="bit">Variabel itu memang ada, tapi hanya **di dalam ruangan** function. Dari luar, kamu tidak bisa melihatnya. Area tempat sebuah variabel bisa dilihat disebut **scope**.</Say>
+</Chat>
+
+Bayangkan sebuah rumah. Barang di **ruang tamu** bisa dilihat semua penghuni. Barang di dalam **kamar** hanya bisa dilihat dari dalam kamar itu. Tapi dari dalam kamar, kamu tetap bisa keluar dan melihat ruang tamu.
+
+<Flow>
+<FlowStep icon="globe" title="Global">Ruang tamu: terlihat dari mana saja</FlowStep>
+<FlowStep icon="home" title="Function">Kamar: hanya terlihat di dalam function</FlowStep>
+<FlowStep icon="bag" title="Block">Lemari di kamar: hanya di dalam kurung kurawal</FlowStep>
+</Flow>
+
+## Global scope
+
+Variabel yang dibuat di luar semua function dan blok bersifat **global**. Ia bisa dibaca dari mana saja:
+
+<TryIt>
+```js
+const shopName = "Warung Bu Siti"; // global
+
+function welcome() {
+  console.log(`Selamat datang di ${shopName}`); // can see it
+}
+
+welcome();
+console.log(shopName);
+```
+</TryIt>
+
+## Function scope
+
+Variabel dan parameter yang dibuat di dalam function hanya hidup **di dalam** function itu. Setelah function selesai, kotaknya dibuang.
+
+<TryIt>
+```js
+function calculate() {
+  const sum = 5000 * 3;    // local to calculate
+  console.log("Di dalam:", sum);
+}
+
+calculate();
+console.log("Di luar:", sum); // ReferenceError
+```
+</TryIt>
+
+<MemorySteps code={`const tax = 11;\nfunction price(base) {\n  const final = base + base * tax / 100;\n  return final;\n}\nconst p = price(10000);\nconsole.log(p);`} steps={[{ line: 1, vars: { tax: "11" }, note: "Kotak global." }, { line: 6, vars: { base: "10000" }, note: "Masuk ke kamar function. base dibuat di dalam." }, { line: 3, vars: { final: "11100" }, note: "Dari dalam kamar, tax di ruang tamu tetap terlihat." }, { line: 4, note: "final diserahkan keluar." }, { line: 6, vars: { p: "11100", base: "-", final: "-" }, note: "Function selesai. base dan final dibuang, hanya hasilnya yang tersisa." }, { line: 7, out: "11100" }]} />
+
+Ini sebenarnya kabar baik. Kamu boleh memakai nama `total` di dua function berbeda tanpa saling mengganggu, karena masing-masing punya kamarnya sendiri.
+
+## Block scope
+
+`let` dan `const` juga terkurung di dalam **blok** mana pun: isi `if`, `for`, `while`, atau sepasang kurung kurawal biasa.
+
+<TryIt>
+```js
+const score = 90;
+
+if (score >= 75) {
+  const message = "Lulus";  // only inside this if block
+  console.log(message);
+}
+
+for (let i = 0; i < 2; i++) {
+  console.log("i di dalam loop:", i);
+}
+
+console.log(typeof message); // "undefined": not visible here
+console.log(typeof i);       // "undefined"
+```
+</TryIt>
+
+Kalau kamu butuh nilainya di luar blok, buat variabelnya **sebelum** blok:
+
+<TryIt>
+```js
+const score = 90;
+let message;          // declared outside
+
+if (score >= 75) {
+  message = "Lulus";  // filled inside
+} else {
+  message = "Remedial";
+}
+
+console.log(message); // works
+```
+</TryIt>
+
+## Bayangan (shadowing)
+
+Kalau di dalam kamar ada variabel dengan nama yang sama seperti di ruang tamu, yang dipakai adalah yang **paling dekat**. Yang di luar tidak berubah:
+
+<TryIt>
+```js
+const name = "Rani";
+
+function greet() {
+  const name = "Budi";   // a different box with the same label
+  console.log("Dalam:", name);
+}
+
+greet();
+console.log("Luar:", name);
+```
+</TryIt>
+
+JavaScript selalu mencari dari ruangan terdekat dulu, lalu keluar selangkah demi selangkah sampai ke global. Kalau tidak ketemu di mana pun, muncul `ReferenceError`.
+
+## Kenapa var bermasalah
+
+`var` tidak mengenal block scope. Ia bocor keluar dari `if` dan `for`:
+
+<TryIt>
+```js
+if (true) {
+  var leaky = "aku bocor";
+  let safe = "aku aman";
+}
+console.log(leaky);          // "aku bocor"
+console.log(typeof safe);    // "undefined"
+
+for (var k = 0; k < 3; k++) {}
+console.log("k setelah loop:", k); // 3, still alive
+```
+</TryIt>
+
+Bocor seperti ini membuat variabel tidak sengaja tertimpa di tempat lain. Itulah alasan kita selalu memakai `let` dan `const`.
+
+## Function yang mengingat (closure)
+
+Function yang dibuat di dalam function lain tetap **ingat** variabel di sekitarnya, bahkan setelah function luar selesai. Ini disebut **closure**:
+
+<TryIt>
+```js
+function makeCounter() {
+  let count = 0;            // private to this counter
+  return function () {
+    count++;
+    return count;
+  };
+}
+
+const nextQueue = makeCounter();
+console.log(nextQueue()); // 1
+console.log(nextQueue()); // 2
+console.log(nextQueue()); // 3
+```
+</TryIt>
+
+`count` tidak bisa diubah dari luar, hanya lewat `nextQueue()`. Seperti mesin nomor antrean di bank: kamu hanya bisa menekan tombolnya, tidak bisa mengubah angkanya langsung.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- Membuat variabel di dalam `if` lalu memakainya di luar.
+- Menaruh semua variabel di global supaya "bisa dipakai di mana saja".
+- Memakai `var` di kode baru.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Deklarasikan variabel di scope terluar yang membutuhkannya.
+- Buat variabel sedekat mungkin dengan tempat pemakaiannya. Kirim data lewat parameter dan `return`.
+- Pakai `const`, atau `let` kalau perlu berubah.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Scope adalah area tempat variabel bisa dilihat.
+- Global terlihat di mana saja. Variabel function hanya di dalam function. `let` dan `const` juga terkurung di dalam blok.
+- Dari dalam bisa melihat ke luar, dari luar tidak bisa melihat ke dalam.
+- Nama yang sama di dalam menutupi yang di luar (shadowing).
+- `var` bocor keluar dari blok. Closure membuat function mengingat variabel di sekitarnya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-scope-01" />
+<Exercise id="javascript-scope-02" />
+<Exercise id="javascript-scope-03" />

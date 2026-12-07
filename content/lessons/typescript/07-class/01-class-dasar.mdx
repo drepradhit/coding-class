@@ -1,0 +1,188 @@
+---
+title: Class dan Access Modifier
+description: Menulis class bertipe, properti lewat constructor, dan membatasi akses dengan public, private, dan readonly.
+track: typescript
+module: Class
+order: 1
+duration: 15
+level: menengah
+exercises: [typescript-class-01, typescript-class-02, typescript-class-03]
+tags: [class, constructor, private, public, readonly, implements]
+updatedAt: 2026-12-07
+---
+
+## Cetakan untuk banyak objek
+
+<Chat>
+<Say who="kamu">Warungku punya banyak rekening dompet digital, tiap rekening punya pemilik dan saldo. Apa harus kutulis objeknya satu per satu?</Say>
+<Say who="bit">Pakai **class**: cetakan objek. Sekali menulis, bisa membuat banyak objek. TypeScript menambah satu hal penting: kamu bisa menentukan siapa yang boleh menyentuh tiap properti.</Say>
+</Chat>
+
+Class itu seperti cetakan kue. Cetakannya satu, kuenya banyak, dan tiap kue punya isi sendiri.
+
+## Class bertipe
+
+```ts
+class Account {
+  owner: string;
+  balance: number;
+
+  constructor(owner: string, balance: number) {
+    this.owner = owner;
+    this.balance = balance;
+  }
+
+  deposit(amount: number): void {
+    this.balance += amount;
+  }
+}
+
+const rani = new Account("Rani", 50000);
+rani.deposit(10000);
+console.log(rani.balance);   // 60000
+```
+
+Properti harus dideklarasikan di badan class, lengkap dengan tipenya. `this` menunjuk objek yang sedang dibuat.
+
+<TryIt>
+```js
+class Account {
+  constructor(owner, balance) {
+    this.owner = owner;
+    this.balance = balance;
+  }
+  deposit(amount) {
+    this.balance += amount;
+  }
+}
+
+const rani = new Account("Rani", 50000);
+rani.deposit(10000);
+console.log(rani.owner, rani.balance);
+```
+</TryIt>
+
+## Access modifier
+
+<Flow>
+<FlowStep icon="globe" title="public">bisa dipakai dari mana saja (bawaan)</FlowStep>
+<FlowStep icon="home" title="private">hanya di dalam class itu</FlowStep>
+<FlowStep icon="puzzle" title="protected">di class itu dan turunannya</FlowStep>
+<FlowStep icon="check" title="readonly">boleh diisi sekali, lalu tidak bisa diganti</FlowStep>
+</Flow>
+
+```ts
+class Account {
+  readonly id: number;
+  private balance: number;
+
+  constructor(id: number, balance: number) {
+    this.id = id;
+    this.balance = balance;
+  }
+}
+
+const a = new Account(1, 5000);
+console.log(a.balance);
+a.id = 2;
+```
+
+<Output>
+error TS2341: Property 'balance' is private and only accessible within class 'Account'.
+error TS2540: Cannot assign to 'id' because it is a read-only property.
+</Output>
+
+<Callout type="warning">
+`private` milik TypeScript hanya dicek saat kompilasi. Di JavaScript hasil kompilasi, properti itu tetap terbaca. Untuk privat sungguhan, JavaScript punya `#balance`.
+</Callout>
+
+## Jalan pintas di constructor
+
+Menulis properti dua kali (deklarasi lalu `this.x = x`) membosankan. Beri modifier langsung pada parameter:
+
+```ts
+class Account {
+  constructor(
+    public owner: string,
+    private balance: number,
+  ) {}
+
+  deposit(amount: number): void {
+    this.balance += amount;
+  }
+}
+```
+
+Hasilnya sama persis dengan versi panjang tadi.
+
+## implements: memenuhi kontrak
+
+```ts
+interface Payable {
+  pay(amount: number): string;
+}
+
+class Ewallet implements Payable {
+  constructor(private owner: string) {}
+  pay(amount: number): string {
+    return `${this.owner} paid ${amount}`;
+  }
+}
+```
+
+Kalau method `pay` hilang atau bertipe lain, TypeScript langsung protes.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+class A { constructor(name: string) {} }
+new A("x").name;
+
+class B { total: number; }
+const b = new B(); b.total.toFixed();
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+class A { constructor(public name: string) {} }
+new A("x").name;
+
+class B { total = 0; }
+const b = new B(); b.total.toFixed();
+```
+
+</Side>
+</Compare>
+
+Tanpa `public`, `private`, atau `readonly`, parameter constructor hanya variabel biasa. Dan properti tanpa nilai awal diprotes oleh mode strict.
+
+<Steps>
+
+1. Tulis properti beserta tipenya, atau pakai jalan pintas di constructor.
+2. Tentukan siapa boleh mengakses: public, private, protected.
+3. Tandai yang tidak boleh berubah dengan `readonly`.
+4. Pakai `implements` bila class harus memenuhi interface.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Class adalah cetakan objek; properti harus punya tipe.
+- `private`, `protected`, `readonly` membatasi akses, dicek saat kompilasi.
+- `constructor(private x: number)` membuat dan mengisi properti sekaligus.
+- `implements` memastikan class memenuhi interface.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-class-01" />
+<Exercise id="typescript-class-02" />
+<Exercise id="typescript-class-03" />

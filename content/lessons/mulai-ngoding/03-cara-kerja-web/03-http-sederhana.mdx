@@ -1,0 +1,189 @@
+---
+title: HTTP Sederhana
+description: Aturan bicara antara client dan server, lengkap dengan method, status code, header, dan body.
+track: mulai-ngoding
+module: Cara Kerja Web
+order: 3
+duration: 14
+level: pemula
+exercises: [mulai-ngoding-protokol-01, mulai-ngoding-protokol-02, mulai-ngoding-protokol-03]
+tags: [http, https, method, "status code", header]
+updatedAt: 2026-12-07
+---
+
+Client dan server butuh aturan bicara yang sama supaya saling paham. Aturan itu bernama **HTTP**. Di materi ini kamu akan kenal bentuk request dan response HTTP, dan belajar membaca angka-angka yang sering muncul seperti 404.
+
+## Protokol itu tata krama
+
+<Chat>
+<Say who="kamu">Kenapa client sama server butuh aturan? Kan tinggal kirim aja.</Say>
+<Say who="bit">Bayangkan kirim surat tanpa amplop, alamat, dan perangko. Kantor pos bingung harus diapakan. **Protokol** adalah format yang disepakati, supaya setiap pesan bisa dipahami kedua pihak.</Say>
+</Chat>
+
+**HTTP** (*HyperText Transfer Protocol*) adalah protokol untuk mengirim halaman dan data di web. **HTTPS** adalah versi amannya: isi pesannya dienkripsi, jadi orang lain di jaringan Wi-Fi yang sama tidak bisa mengintip.
+
+<Compare>
+<Side title="HTTP" tone="coral" good={false}>
+
+- Pesan dikirim seperti kartu pos, bisa dibaca siapa saja di jalan
+- Berbahaya untuk password dan data pribadi
+
+</Side>
+<Side title="HTTPS" tone="teal" good>
+
+- Pesan dikirim dalam amplop tersegel (terenkripsi)
+- Ditandai ikon gembok di address bar
+- Standar untuk semua situs modern
+
+</Side>
+</Compare>
+
+## Bentuk sebuah request
+
+Request HTTP sebenarnya hanyalah teks dengan format tertentu. Request sederhana kira-kira begini:
+
+```text
+GET /menu HTTP/1.1
+Host: warungbusiti.id
+Accept-Language: id
+```
+
+Baris pertama berisi tiga hal: **method** (`GET`), **path** (`/menu`), dan versi protokol. Baris-baris berikutnya adalah **header**, informasi tambahan tentang request itu. Artinya kurang lebih: "Tolong berikan halaman `/menu` dari `warungbusiti.id`, dalam bahasa Indonesia kalau ada."
+
+## Method: jenis permintaan
+
+Setiap request punya **method** yang menjelaskan maksudnya. Bayangkan empat jenis permintaan ke pustakawan:
+
+<Flow>
+<FlowStep icon="search" title="GET">Ambil data. "Boleh lihat buku ini?"</FlowStep>
+<FlowStep icon="bag" title="POST">Kirim data baru. "Saya mau daftar jadi anggota."</FlowStep>
+<FlowStep icon="fix" title="PUT / PATCH">Ubah data. "Tolong ganti alamat saya."</FlowStep>
+<FlowStep icon="bug" title="DELETE">Hapus data. "Hapus keanggotaan saya."</FlowStep>
+</Flow>
+
+Saat kamu mengetik alamat di browser atau mengklik link, browser memakai `GET`. Saat kamu mengisi form pendaftaran lalu menekan kirim, biasanya yang dipakai `POST`.
+
+## Status code: jawaban singkat server
+
+Setiap response diawali **status code**, angka tiga digit yang meringkas hasilnya. Cukup lihat angka depannya:
+
+```text
+2xx  berhasil              200 OK, 201 Created
+3xx  pindah alamat         301 Moved Permanently, 302 Found
+4xx  salah dari client     400 Bad Request, 401 Unauthorized, 404 Not Found
+5xx  salah dari server     500 Internal Server Error, 503 Service Unavailable
+```
+
+<Scene action="sad" say="404... halamannya nggak ketemu.">
+Halaman "404" yang lucu-lucu di berbagai situs muncul karena server menjawab dengan status 404, lalu menampilkan halaman khusus untuk kasus itu. Kesalahannya ada di sisi client: alamat yang diminta memang tidak ada.
+</Scene>
+
+<Callout type="tip">
+Kamu tidak perlu menghafal semua status code. Kenali 200, 404, dan 500 dulu, lalu ingat pola angka depannya. Sisanya bisa dicari saat dibutuhkan.
+</Callout>
+
+## Lihat status code langsung
+
+Kode di bawah mengirim dua request: satu ke alamat yang ada, satu ke alamat yang tidak ada. Perhatikan status yang dikembalikan:
+
+<TryIt>
+```js
+const found = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+console.log("Alamat yang ada:", found.status, found.ok);
+
+const missing = await fetch("https://jsonplaceholder.typicode.com/posts/99999");
+console.log("Alamat yang tidak ada:", missing.status, missing.ok);
+```
+</TryIt>
+
+`ok` bernilai `true` kalau status-nya 2xx. Program sungguhan selalu mengecek ini sebelum memakai data dari server.
+
+Kamu juga bisa membuat program kecil yang menerjemahkan status code menjadi kalimat. Coba ganti angkanya:
+
+<TryIt>
+```js
+function explainStatus(code) {
+  if (code >= 500) return "Ada masalah di server";
+  if (code >= 400) return "Ada yang salah dengan request-mu";
+  if (code >= 300) return "Halamannya pindah alamat";
+  if (code >= 200) return "Berhasil!";
+  return "Kode tidak dikenal";
+}
+
+console.log(200, explainStatus(200));
+console.log(404, explainStatus(404));
+console.log(503, explainStatus(503));
+```
+</TryIt>
+
+## Header dan body
+
+Selain method dan status, setiap pesan HTTP punya dua bagian:
+
+<Compare>
+<Side title="Header" tone="sky">
+
+- Informasi **tentang** pesan, seperti tulisan di luar amplop
+- Contoh: `Content-Type: text/html` (jenis isi)
+- Contoh: `Accept-Language: id` (bahasa yang diinginkan)
+
+</Side>
+<Side title="Body" tone="sun">
+
+- **Isi** pesannya, seperti surat di dalam amplop
+- Response: HTML halaman, gambar, atau data
+- Request POST: data form yang dikirim
+
+</Side>
+</Compare>
+
+Request `GET` biasanya tidak punya body, karena hanya meminta. Request `POST` biasanya punya, karena ada data yang dikirim, misalnya nama dan email dari form pendaftaran.
+
+## Satu percakapan lengkap
+
+<Steps>
+
+1. Browser mengirim `GET /menu` ke `warungbusiti.id`.
+2. Server mencari halaman menu.
+3. Server menjawab `200 OK` dengan header `Content-Type: text/html`.
+4. Body response berisi HTML halaman menu.
+5. Browser membaca HTML-nya, lalu mengirim request `GET` lagi untuk CSS dan gambar.
+
+</Steps>
+
+## Salah paham yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- "Error 404 berarti servernya rusak."
+- "HTTPS membuat situs pasti aman dan terpercaya."
+- "Semua request dikirim dengan POST."
+
+</Side>
+<Side title="Yang benar" tone="teal" good>
+
+- 404 berarti alamatnya tidak ditemukan. Server rusak biasanya 5xx.
+- HTTPS hanya menjamin koneksinya terenkripsi. Situs penipu pun bisa memakai HTTPS.
+- Membuka halaman memakai GET, mengirim data baru memakai POST.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- HTTP adalah protokol komunikasi antara client dan server. HTTPS adalah versi terenkripsinya.
+- Method menjelaskan maksud request: GET mengambil, POST mengirim, PUT/PATCH mengubah, DELETE menghapus.
+- Status code: 2xx berhasil, 3xx pindah, 4xx salah di client, 5xx salah di server.
+- Header berisi informasi tentang pesan, body berisi isinya.
+- GET biasanya tanpa body, POST biasanya membawa data di body.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="mulai-ngoding-protokol-01" />
+<Exercise id="mulai-ngoding-protokol-02" />
+<Exercise id="mulai-ngoding-protokol-03" />

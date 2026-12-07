@@ -1,0 +1,203 @@
+---
+title: Pseudo-class
+description: Memberi gaya berdasarkan keadaan elemen (hover, focus) dan posisinya (first-child, nth-child), plus :not, :is, dan :has.
+track: css
+module: Selektor
+order: 3
+duration: 16
+level: pemula
+exercises: [css-pseudo-01, css-pseudo-02, css-pseudo-03]
+tags: [pseudo-class, hover, focus, nth-child, not, has]
+updatedAt: 2026-12-07
+---
+
+## Gaya yang berubah sesuai keadaan
+
+<Chat>
+<Say who="kamu">Tombol di situs-situs keren berubah warna waktu kursor lewat di atasnya. Itu pakai JavaScript?</Say>
+<Say who="bit">Cukup CSS! Namanya **pseudo-class**. Ia memilih elemen berdasarkan **keadaan** atau **posisinya**, hal yang tidak tertulis di HTML. Ditulis dengan satu titik dua, misalnya `:hover`.</Say>
+</Chat>
+
+<Compare>
+<Side title="Class biasa" tone="sky">
+
+Kamu tempel sendiri di HTML: `class="tombol"`. Ia tidak berubah kecuali kamu mengubah HTML-nya.
+
+</Side>
+<Side title="Pseudo-class" tone="sun">
+
+Browser yang menentukan: "kursor sedang di atasnya", "sedang difokus", "anak pertama". Ia berubah sendiri saat keadaannya berubah.
+
+</Side>
+</Compare>
+
+## 1. Keadaan interaksi
+
+<TryIt>
+```html
+<style>
+  button {
+    background: seagreen; color: white;
+    border: none; padding: 10px 18px; font-size: 16px;
+  }
+  button:hover { background: darkgreen; }
+  button:active { background: black; }
+  button:focus-visible { outline: 3px solid orange; }
+
+  input:focus { border: 2px solid royalblue; outline: none; }
+  a:visited { color: purple; }
+</style>
+
+<button>Pesan Sekarang</button>
+<p><input placeholder="Klik aku untuk fokus"></p>
+```
+</TryIt>
+
+- `:hover`: kursor berada di atas elemen.
+- `:active`: saat elemen sedang ditekan.
+- `:focus`: elemen sedang difokus (diklik atau dicapai dengan `Tab`).
+- `:focus-visible`: fokus yang perlu terlihat, biasanya saat memakai keyboard. Coba tekan `Tab` di jendela hasil.
+- `:visited`: link yang sudah pernah dikunjungi.
+
+<Callout type="important">
+Di HP tidak ada kursor, jadi `:hover` tidak bisa diandalkan. Jangan sembunyikan informasi penting yang hanya muncul saat hover. Dan selalu beri gaya `:focus-visible` supaya pengguna keyboard tahu posisinya.
+</Callout>
+
+## 2. Keadaan form
+
+<TryIt>
+```html
+<style>
+  input:required { border-left: 4px solid orange; }
+  input:valid { background: #eaffea; }
+  input:invalid { background: #fff0f0; }
+  input:disabled { opacity: 0.5; }
+  input:checked + label { font-weight: bold; color: seagreen; }
+</style>
+
+<p><input type="email" placeholder="Email" required></p>
+<p><input placeholder="Kode promo (ditutup)" disabled></p>
+<p><input type="checkbox" id="pedas"> <label for="pedas">Pedas</label></p>
+```
+</TryIt>
+
+Ketik email yang salah, lalu yang benar. Latarnya berubah merah muda dan hijau tanpa satu baris JavaScript pun.
+
+## 3. Posisi di antara saudara
+
+<TryIt>
+```html
+<style>
+  li:first-child { color: crimson; font-weight: bold; }
+  li:last-child { color: gray; }
+  li:nth-child(even) { background: #f3f3f3; }
+</style>
+
+<ol>
+  <li>Juara 1: Rani</li>
+  <li>Juara 2: Budi</li>
+  <li>Juara 3: Siti</li>
+  <li>Juara 4: Andi</li>
+  <li>Juara 5: Dewi</li>
+</ol>
+```
+</TryIt>
+
+`:nth-child()` menerima angka, kata, atau rumus:
+
+```text
+:nth-child(3)      anak ke-3
+:nth-child(odd)    ganjil: 1, 3, 5, ...
+:nth-child(even)   genap: 2, 4, 6, ...
+:nth-child(3n)     kelipatan 3: 3, 6, 9, ...
+:nth-child(n+4)    mulai anak ke-4 dan seterusnya
+```
+
+Rumus `n` dihitung mulai dari 0, 1, 2, dan seterusnya. Jadi `3n` menghasilkan 0, 3, 6, 9. Karena tidak ada anak ke-0, yang terpilih adalah 3, 6, 9.
+
+## 4. :not, :is, :where, dan :has
+
+<TryIt>
+```html
+<style>
+  /* every item except the last one gets a divider */
+  li:not(:last-child) { border-bottom: 1px dashed #aaa; }
+
+  /* short form of "article h2, section h2, aside h2" */
+  :is(article, section, aside) h2 { color: teal; }
+
+  /* a card that contains an image gets a thicker border */
+  .kartu:has(img) { border: 4px solid gold; }
+  .kartu { border: 1px solid #ccc; padding: 8px; margin: 8px 0; }
+</style>
+
+<ul>
+  <li>Bakso</li>
+  <li>Soto</li>
+  <li>Rawon</li>
+</ul>
+<section><h2>Judul section</h2></section>
+<div class="kartu">Kartu tanpa gambar</div>
+<div class="kartu"><img src="https://picsum.photos/id/292/120/60" alt="Makanan"> Kartu bergambar</div>
+```
+</TryIt>
+
+- `:not(x)`: semua kecuali yang cocok dengan `x`.
+- `:is(a, b)`: cara singkat menulis beberapa pilihan.
+- `:where(a, b)`: sama seperti `:is`, tapi bobotnya nol sehingga mudah ditimpa. Kamu akan paham alasannya di materi specificity.
+- `:has(x)`: memilih elemen yang **berisi** `x`. Dulu ini mustahil tanpa JavaScript, jadi `:has` sering disebut "selektor induk".
+
+## Urutan LVHA untuk link
+
+<Steps>
+
+1. Tulis gaya link berurutan: `:link`, `:visited`, `:hover`, `:active`.
+2. Urutan ini penting karena untuk aturan setara, yang ditulis terakhir menang.
+3. Kalau `:hover` ditulis sebelum `:visited`, link yang sudah dikunjungi tidak akan berubah saat di-hover.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```css
+button :hover { color: red; }
+button:focus { outline: none; }
+```
+
+Spasi sebelum titik dua mengubah artinya menjadi "elemen di dalam button yang sedang di-hover". Menghapus outline tanpa pengganti menyulitkan pengguna keyboard.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```css
+button:hover { color: red; }
+button:focus-visible {
+  outline: 3px solid orange;
+}
+```
+
+Pseudo-class menempel pada selektornya, dan fokus tetap terlihat jelas.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Pseudo-class memilih berdasarkan keadaan atau posisi, ditulis dengan satu titik dua.
+- Interaksi: `:hover`, `:active`, `:focus`, `:focus-visible`, `:visited`.
+- Form: `:required`, `:valid`, `:invalid`, `:disabled`, `:checked`.
+- Posisi: `:first-child`, `:last-child`, `:nth-child(rumus)`.
+- `:not`, `:is`, `:where`, dan `:has` membuat selektor lebih ringkas dan kuat.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-pseudo-01" />
+<Exercise id="css-pseudo-02" />
+<Exercise id="css-pseudo-03" />

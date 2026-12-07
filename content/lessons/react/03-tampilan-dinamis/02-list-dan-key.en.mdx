@@ -1,0 +1,205 @@
+---
+title: Rendering Lists and Keys
+description: Turn an array of data into a list of elements with map, narrow it with filter, and give each item a stable key.
+track: react
+module: Dynamic Views
+order: 2
+duration: 17
+level: pemula
+exercises: [react-list-01, react-list-02, react-list-03]
+tags: [list, map, key, filter]
+updatedAt: 2026-12-07
+---
+
+## A menu that comes from data
+
+<Chat>
+<Say who="kamu">My warung has 30 dishes. Do I really write `<MenuCard />` thirty times?</Say>
+<Say who="bit">Store the menu as an **array**, then turn each item into an element with `map`. Adding a dish is just one more line of data, no JSX changes needed.</Say>
+</Chat>
+
+In the real world, data nearly always comes as arrays: products, comments, orders. React displays them with an array method you already know: `map`.
+
+## From array to elements
+
+Remember, `map` makes a new array by transforming every item. If each result is JSX, you get an **array of elements**, and React can display it directly.
+
+<Flow>
+<FlowStep icon="database" title="Data array">`["Soto", "Bakso", "Pecel"]`</FlowStep>
+<FlowStep icon="cpu" title="map">Each item becomes an `<li>`</FlowStep>
+<FlowStep icon="list" title="Element array">`[<li>Soto</li>, <li>Bakso</li>, ...]`</FlowStep>
+<FlowStep icon="desktop" title="Shown">React renders them in order</FlowStep>
+</Flow>
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .card { border: 2px solid #333; border-radius: 8px; padding: 6px 12px; margin: 6px 0; max-width: 260px; display: flex; justify-content: space-between; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  const menu = [
+    { id: 1, name: "Chicken soto", price: 15000 },
+    { id: 2, name: "Meatball soup", price: 18000 },
+    { id: 3, name: "Fried catfish", price: 17000 },
+    { id: 4, name: "Orange juice", price: 6000 },
+  ];
+
+  function MenuCard({ name, price }) {
+    return (
+      <div className="card">
+        <span>{name}</span>
+        <b>Rp{price.toLocaleString("id-ID")}</b>
+      </div>
+    );
+  }
+
+  function App() {
+    return (
+      <>
+        <h2>Today's Menu</h2>
+        {menu.map((item) => (
+          <MenuCard key={item.id} name={item.name} price={item.price} />
+        ))}
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+Add a fifth item to the `menu` array and run it. A new card appears without touching the JSX.
+
+<Callout type="tip">
+Note the plain parentheses after the arrow: `(item) => ( ... )`. That means "return this JSX right away". If you use curly braces, `(item) => { ... }`, you must write `return` yourself. A missing `return` is the most common reason a list doesn't show.
+</Callout>
+
+## Keys: a queue number for every item
+
+See the `key={item.id}` attribute above. React needs a **key** to recognize each item in a list. Without one, React warns you in the console.
+
+Think of queue numbers at a food stall. If someone leaves from the middle of the line, the server still knows who ordered what because everyone holds their own number. If the server only counted positions ("the third person"), orders could get mixed up.
+
+<Flow>
+<FlowStep icon="list" title="First render">React notes: key 1 Soto, key 2 Bakso, key 3 Pecel</FlowStep>
+<FlowStep icon="bug" title="Bakso removed">The data becomes Soto and Pecel</FlowStep>
+<FlowStep icon="search" title="React matches">Key 2 is gone, keys 1 and 3 remain</FlowStep>
+<FlowStep icon="check" title="Exact result">Only the Bakso element is removed from the DOM</FlowStep>
+</Flow>
+
+### Key rules
+
+<Steps>
+
+1. A key must be **unique** among siblings in the same list.
+2. A key must be **stable**: the same item always gets the same key on every render.
+3. Use an ID from the data (`item.id`), not a random number.
+4. Put the key on the outermost element returned by `map`, not inside the component.
+
+</Steps>
+
+### Why not the index?
+
+`map` gives you the index as its second parameter, and it's tempting to use it as a key. That's safe **only** if the list is never reordered, filtered or partly deleted. When the order changes, indexes shift and React can match the wrong item. Symptoms: input text swapping between rows, or a checkmark jumping to another item.
+
+```jsx
+// Risky if the list can change order
+{todos.map((todo, index) => <TodoItem key={index} todo={todo} />)}
+
+// Safe
+{todos.map((todo) => <TodoItem key={todo.id} todo={todo} />)}
+```
+
+<KeyTerm term="key">A special attribute giving each list item a unique, stable identity, so React can track which items were added, removed or moved.</KeyTerm>
+
+## Filter first, then display
+
+`filter` and `map` are often chained. For example, only showing dishes under Rp16.000:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  const menu = [
+    { id: 1, name: "Chicken soto", price: 15000, spicy: false },
+    { id: 2, name: "Meatball soup", price: 18000, spicy: false },
+    { id: 3, name: "Seblak", price: 12000, spicy: true },
+    { id: 4, name: "Orange juice", price: 6000, spicy: false },
+  ];
+
+  function App() {
+    const cheap = menu.filter((item) => item.price < 16000);
+    return (
+      <>
+        <h3>Budget menu ({cheap.length})</h3>
+        <ul>
+          {cheap.map((item) => (
+            <li key={item.id}>
+              {item.name} {item.spicy && "🌶️"}
+            </li>
+          ))}
+        </ul>
+        {cheap.length === 0 && <p>No budget dishes today.</p>}
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+The `filter` result is stored in `cheap` before `return`. That reads more easily than cramming everything into the JSX.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- No `key`: the warning "Each child in a list should have a unique key".
+- `key={Math.random()}`: changes every render, so React thinks every item is new.
+- `(item) => { <li>{item.name}</li> }`: missing `return`, empty list.
+- Key written inside `MenuCard` instead of on `<MenuCard key=...>`.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `key={item.id}` on the outermost element in `map`.
+- Keys from the data, unique and stable.
+- `(item) => ( <li>...</li> )` or an explicit `return`.
+- Narrow with `filter` first, then `map`.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Keep data in an array, then turn it into elements with `map`.
+- Every list item needs a unique, stable `key`, usually `item.id`.
+- Avoid the index as a key if the list can be reordered or partly deleted.
+- Never use random numbers as keys.
+- Chain `filter` then `map` to show part of the data.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-list-01" />
+<Exercise id="react-list-02" />
+<Exercise id="react-list-03" />

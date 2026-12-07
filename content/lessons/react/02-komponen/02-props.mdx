@@ -1,0 +1,232 @@
+---
+title: Props
+description: Mengirim data dari komponen induk ke anak supaya satu komponen bisa menampilkan isi yang berbeda-beda.
+track: react
+module: Komponen
+order: 2
+duration: 16
+level: pemula
+exercises: [react-props-01, react-props-02, react-props-03]
+tags: [props, destructuring, "default value", "data satu arah"]
+updatedAt: 2026-12-07
+---
+
+## Satu cetakan, banyak kue
+
+<Chat>
+<Say who="kamu">Aku mau bikin tiga kartu menu: nasi goreng, mie ayam, dan es teh. Masa aku bikin tiga komponen berbeda?</Say>
+<Say who="bit">Cukup satu komponen `MenuCard`, lalu kirim datanya lewat **props**. Seperti cetakan kue: cetakannya satu, tapi isiannya bisa cokelat, keju, atau kacang.</Say>
+</Chat>
+
+**Props** (singkatan dari properties) adalah data yang dikirim dari komponen induk ke komponen anak. Cara mengirimnya mirip menulis atribut HTML.
+
+## Mengirim dan menerima props
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .card { border: 2px solid #333; border-radius: 8px; padding: 8px 12px; margin: 8px 0; max-width: 240px; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function MenuCard(props) {
+    return (
+      <div className="card">
+        <h3>{props.name}</h3>
+        <p>Rp{props.price}</p>
+      </div>
+    );
+  }
+
+  function App() {
+    return (
+      <>
+        <MenuCard name="Nasi goreng" price={15000} />
+        <MenuCard name="Mie ayam" price={13000} />
+        <MenuCard name="Es teh manis" price={4000} />
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+React mengumpulkan semua atribut menjadi satu **object**, lalu memberikannya sebagai parameter pertama fungsi komponen. Untuk kartu pertama, isi `props` adalah:
+
+```js
+{ name: "Nasi goreng", price: 15000 }
+```
+
+<Flow>
+<FlowStep icon="home" title="Induk menulis">`<MenuCard name="Nasi goreng" price={15000} />`</FlowStep>
+<FlowStep icon="bag" title="React membungkus">Menjadi object `props`</FlowStep>
+<FlowStep icon="puzzle" title="Anak menerima">`MenuCard(props)` membaca `props.name`</FlowStep>
+<FlowStep icon="desktop" title="Tampil">Kartu dengan nama dan harga</FlowStep>
+</Flow>
+
+<Callout type="info">
+Teks boleh ditulis dengan tanda kutip: `name="Nasi goreng"`. Selain teks (angka, boolean, array, object, fungsi), nilainya harus dalam kurung kurawal: `price={15000}`. Kalau ditulis `price="15000"`, yang terkirim adalah teks, bukan angka.
+</Callout>
+
+## Destructuring: cara yang lebih rapi
+
+Daripada menulis `props.` berulang-ulang, developer React hampir selalu memakai **destructuring** langsung di parameter:
+
+```jsx
+function MenuCard({ name, price }) {
+  return (
+    <div className="card">
+      <h3>{name}</h3>
+      <p>Rp{price}</p>
+    </div>
+  );
+}
+```
+
+Artinya sama persis, hanya lebih pendek.
+
+## Nilai bawaan
+
+Kalau sebuah prop tidak dikirim, nilainya `undefined`. Kamu bisa memberi nilai bawaan di destructuring:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function Badge({ text, color = "gold", spicy = false }) {
+    return (
+      <span style={{ background: color, padding: "2px 8px", marginRight: 6, borderRadius: 6 }}>
+        {text} {spicy ? "🌶️" : ""}
+      </span>
+    );
+  }
+
+  function App() {
+    return (
+      <p>
+        <Badge text="Baru" />
+        <Badge text="Pedas" color="tomato" spicy={true} />
+        <Badge text="Favorit" color="lightgreen" />
+      </p>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+`Badge` pertama tidak mengirim `color`, jadi ia memakai `"gold"`. Untuk boolean `true`, kamu juga boleh menulis singkat: `<Badge spicy />` sama dengan `spicy={true}`.
+
+## Props bisa berisi apa saja
+
+```jsx
+<ProductCard
+  name="Keripik singkong"          // string
+  price={8000}                     // number
+  inStock={true}                   // boolean
+  tags={["pedas", "renyah"]}       // array
+  seller={{ name: "Bu Rina", city: "Garut" }}  // object
+/>
+```
+
+Kamu juga bisa mengirim **fungsi** lewat props. Ini dipakai untuk event, dan akan dibahas di modul State dan Event.
+
+## Data mengalir satu arah
+
+Props mengalir dari **atas ke bawah**: dari induk ke anak. Anak hanya boleh **membaca** props, tidak boleh mengubahnya.
+
+<DomTree html={`<App><MenuList><MenuCard name="Nasi goreng"></MenuCard><MenuCard name="Mie ayam"></MenuCard></MenuList></App>`} />
+
+Klik `MenuCard` untuk melihat atributnya. Data `name` ditulis di `MenuList`, lalu diterima `MenuCard`. Arah sebaliknya tidak bisa terjadi lewat props.
+
+<Compare>
+<Side title="Mengubah props: dilarang" tone="coral" good={false}>
+
+```jsx
+function MenuCard({ price }) {
+  price = price - 1000; // don't!
+  return <p>Rp{price}</p>;
+}
+```
+
+</Side>
+<Side title="Hitung nilai baru: boleh" tone="teal" good>
+
+```jsx
+function MenuCard({ price }) {
+  const promoPrice = price - 1000;
+  return <p>Rp{promoPrice}</p>;
+}
+```
+
+</Side>
+</Compare>
+
+Analoginya, props seperti pesanan yang ditulis pelanggan di kertas. Koki boleh membaca dan memasak berdasarkan pesanan, tapi tidak boleh mencoret kertas pesanannya.
+
+<KeyTerm term="Props">Object berisi data yang dikirim induk ke komponen anak. Hanya bisa dibaca, tidak bisa diubah oleh anak.</KeyTerm>
+
+## Langkah membuat komponen dengan props
+
+<Steps>
+
+1. Cari bagian yang berulang tapi isinya berbeda, misalnya kartu menu.
+2. Tentukan data apa saja yang berbeda: nama, harga, gambar.
+3. Jadikan data itu parameter: `function MenuCard({ name, price, image })`.
+4. Pakai di JSX dengan kurung kurawal.
+5. Kirim datanya dari induk: `<MenuCard name="..." price={...} />`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- `function MenuCard(name, price)`: props datang sebagai **satu** object, bukan beberapa parameter.
+- `price="15000"` lalu dijumlahkan: hasilnya penggabungan teks.
+- Lupa kurung kurawal saat destructuring: `function MenuCard(name)`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `function MenuCard({ name, price })`
+- `price={15000}` untuk angka.
+- Destructuring selalu memakai kurung kurawal di dalam kurung biasa.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Props adalah data dari induk ke anak, ditulis seperti atribut.
+- Komponen menerima semua props sebagai satu object di parameter pertama.
+- Gunakan destructuring: `function MenuCard({ name, price })`.
+- Nilai bawaan ditulis di destructuring: `{ color = "gold" }`.
+- Selain teks, kirim nilai dengan kurung kurawal.
+- Props hanya dibaca. Data mengalir satu arah, dari atas ke bawah.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-props-01" />
+<Exercise id="react-props-02" />
+<Exercise id="react-props-03" />

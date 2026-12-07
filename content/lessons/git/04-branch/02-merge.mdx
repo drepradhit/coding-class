@@ -1,0 +1,188 @@
+---
+title: Menggabungkan Branch dengan merge
+description: Membawa hasil kerja dari branch fitur kembali ke main, dan mengenali fast-forward serta merge commit.
+track: git
+module: Branch
+order: 2
+duration: 14
+level: pemula
+exercises: [git-merge-01, git-merge-02, git-merge-03]
+tags: [git, merge, "fast-forward", branch]
+updatedAt: 2026-12-07
+---
+
+## Side quest selesai, saatnya pulang
+
+<Chat>
+<Say who="kamu">Desain baruku di branch `desain-baru` sudah jadi dan bagus. Gimana caranya masuk ke `main`?</Say>
+<Say who="bit">Pakai `git merge`. Kamu berdiri di branch **penerima** (`main`), lalu memanggil branch yang mau digabungkan. Git menyatukan riwayat keduanya.</Say>
+</Chat>
+
+<Scene action="victory" say="Hadiah side quest dibawa ke cerita utama!">
+
+Setelah side quest selesai, karaktermu kembali ke jalan cerita utama **membawa semua hadiahnya**: pedang baru, level naik, item langka. Merge membawa semua commit dari branch fitur ke `main`.
+
+</Scene>
+
+## Aturan arah: berdiri di penerima
+
+Yang paling sering terbalik adalah arahnya. Ingat kalimat ini: **"Aku di `main`, aku menarik `desain-baru` masuk."**
+
+<Steps>
+
+1. Pindah ke branch penerima: `git switch main`.
+2. Pastikan bersih: `git status`.
+3. Gabungkan: `git merge desain-baru`.
+4. Cek hasilnya: `git log --oneline --graph`.
+
+</Steps>
+
+## Jenis 1: fast-forward
+
+Kalau `main` **tidak punya commit baru** sejak branch dibuat, Git cukup menggeser penanda `main` maju ke ujung branch fitur. Tidak ada commit tambahan.
+
+```text
+sebelum:
+A──B──C  main
+      └──D──E  desain-baru
+
+sesudah git merge desain-baru:
+A──B──C──D──E  main, desain-baru
+```
+
+```bash
+git switch main
+git merge desain-baru
+```
+
+<Output>
+Updating c41f9a2..9f1e3a2
+Fast-forward
+ index.html | 14 +++++++++-----
+ style.css  |  8 ++++----
+ 2 files changed, 13 insertions(+), 9 deletions(-)
+</Output>
+
+Kata kuncinya: **Fast-forward**. Seperti memutar video maju cepat ke bagian akhir.
+
+## Jenis 2: merge commit
+
+Kalau selama kamu di side quest **`main` juga maju** (misalnya Budi menambah commit `F` di `main`), riwayatnya benar-benar bercabang. Git membuat satu **merge commit** baru (`M`) yang punya dua induk:
+
+```text
+sebelum:
+A──B──C──F  main
+      └──D──E  desain-baru
+
+sesudah git merge desain-baru:
+A──B──C──F──M  main
+      └──D──E┘
+```
+
+```bash
+git switch main
+git merge desain-baru
+```
+
+<Output>
+Merge made by the 'ort' strategy.
+ style.css | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+</Output>
+
+Git mungkin membuka editor dengan pesan bawaan `Merge branch 'desain-baru'`. Simpan dan tutup saja. Lihat hasilnya dalam bentuk grafik:
+
+```bash
+git log --oneline --graph
+```
+
+```text
+*   a8c4e19 (HEAD -> main) Merge branch 'desain-baru'
+|\
+| * 9f1e3a2 (desain-baru) Ubah tata letak jadi dua kolom
+| * 5c8d0b7 Ganti warna utama jadi hijau
+* | 2b6f0d1 Perbaiki harga di menu
+|/
+* c41f9a2 Tambah halaman menu
+```
+
+Garis `|\` adalah titik cabang bertemu kembali. Grafik terminal digambar dari atas (terbaru) ke bawah (terlama).
+
+<Compare>
+<Side title="Fast-forward" tone="sky">
+
+`main` tidak berubah sejak bercabang. Penanda cukup digeser maju. Riwayat tetap lurus, tanpa commit tambahan.
+
+</Side>
+<Side title="Merge commit" tone="sun">
+
+Kedua branch sama-sama maju. Git membuat commit penggabung dengan dua induk. Riwayat menunjukkan percabangannya.
+
+</Side>
+</Compare>
+
+## Bersih-bersih setelah merge
+
+Branch yang sudah digabung tidak dibutuhkan lagi. Hapus supaya daftar branch tetap rapi:
+
+```bash
+git branch -d desain-baru
+```
+
+<Output>
+Deleted branch desain-baru (was 9f1e3a2).
+</Output>
+
+Commit-nya tidak hilang. Semuanya sudah menjadi bagian dari `main`, hanya penanda `desain-baru` yang dihapus.
+
+## Mengecek sebelum merge
+
+Mau tahu dulu apa saja yang akan masuk? Bandingkan dari `main`:
+
+```bash
+git log --oneline main..desain-baru
+```
+
+<Output>
+9f1e3a2 Ubah tata letak jadi dua kolom
+5c8d0b7 Ganti warna utama jadi hijau
+</Output>
+
+Artinya: commit yang ada di `desain-baru` tapi belum ada di `main`.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Terbalik" tone="coral" good={false}>
+
+- Berada di `desain-baru` lalu `git merge main`, padahal maksudnya memasukkan desain ke `main`
+- Merge saat masih ada editan yang belum di-commit
+- Menghapus branch dengan `-D` sebelum di-merge, lalu kehilangan pekerjaan
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `git switch main` dulu, baru `git merge desain-baru`
+- `git status` bersih sebelum merge
+- Hapus dengan `-d` setelah merge, Git akan menolak kalau belum digabung
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `git merge nama` menggabungkan branch `nama` ke branch tempatmu berdiri.
+- Pindah dulu ke branch penerima, biasanya `main`.
+- Fast-forward: `main` tidak maju, penanda digeser. Tidak ada commit baru.
+- Merge commit: kedua branch maju, Git membuat commit dengan dua induk.
+- `git log --oneline --graph` menggambar riwayat bercabang. Hapus branch yang selesai dengan `git branch -d`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-merge-01" />
+<Exercise id="git-merge-02" />
+<Exercise id="git-merge-03" />

@@ -1,0 +1,242 @@
+---
+title: Objects and Type Aliases
+description: Describing object shapes, naming types with type, and optional and readonly properties.
+track: typescript
+module: Basic Types
+order: 3
+duration: 15
+level: pemula
+exercises: [typescript-objek-01, typescript-objek-02, typescript-objek-03]
+tags: [object, "type alias", optional, readonly]
+updatedAt: 2026-12-07
+---
+
+## Describing the shape of data
+
+<Chat>
+<Say who="kamu">A warung's menu data is usually an object: name, price, stock. How do I write its type?</Say>
+<Say who="bit">Write its **shape**: which properties exist and the type of each. Then name that shape with `type` so you can reuse it again and again, like a cake mould.</Say>
+</Chat>
+
+## Object types
+
+An object type looks like the object itself, but holds types instead of values:
+
+```ts
+const menu: { name: string; price: number; stock: number } = {
+  name: "Nasi Goreng",
+  price: 18000,
+  stock: 12,
+};
+```
+
+Properties can be separated by semicolons `;` or commas `,`. The usual habit is semicolons in types and commas in objects.
+
+Writing such a long shape every time would be tiring. That's where a **type alias** helps.
+
+## type: giving a shape a name
+
+```ts
+type MenuItem = {
+  name: string;
+  price: number;
+  stock: number;
+};
+
+const nasiGoreng: MenuItem = { name: "Nasi Goreng", price: 18000, stock: 12 };
+const esTeh: MenuItem = { name: "Es Teh", price: 5000, stock: 40 };
+```
+
+<Compare>
+<Side title="type MenuItem" tone="sky">
+
+**The cake mould.** Just a shape, not edible. It vanishes at compile time.
+
+</Side>
+<Side title="const nasiGoreng" tone="sun">
+
+**The cake.** A real value made from the mould, and it still exists while the program runs.
+
+</Side>
+</Compare>
+
+Type names are usually written in **PascalCase** (every word capitalised), so they stand apart from variables.
+
+`type` isn't only for objects. It can name any type:
+
+```ts
+type Rupiah = number;
+type Point = [number, number];
+type Id = string | number;
+```
+
+## Three guards for objects
+
+### 1. Required properties can't go missing
+
+```ts
+const mieAyam: MenuItem = { name: "Mie Ayam", price: 15000 };
+```
+
+<Output>
+error TS2741: Property 'stock' is missing in type `{ name: string; price: number; }` but required in type 'MenuItem'.
+</Output>
+
+### 2. Misspelled property names are caught
+
+```ts
+const bakso: MenuItem = { name: "Bakso", price: 15000, stok: 8 };
+```
+
+<Output>
+error TS2561: Object literal may only specify known properties, but 'stok' does not exist in type 'MenuItem'. Did you mean to write 'stock'?
+</Output>
+
+### 3. Properties that don't exist can't be read
+
+```ts
+console.log(esTeh.size);
+```
+
+<Output>
+error TS2339: Property 'size' does not exist on type 'MenuItem'.
+</Output>
+
+In JavaScript, all three bugs only surface after someone complains "why is the stock undefined?"
+
+## Optional properties with ?
+
+Not every menu item has a note. A `?` after the property name means "may or may not be there":
+
+```ts
+type MenuItem = {
+  name: string;
+  price: number;
+  note?: string;   // optional
+};
+
+const kopi: MenuItem = { name: "Kopi", price: 8000 };   // passes
+```
+
+The type of `kopi.note` becomes `string | undefined`. So before calling a string method, you must make sure it's there:
+
+```ts
+kopi.note.toUpperCase();
+```
+
+<Output>
+error TS18048: 'kopi.note' is possibly 'undefined'.
+</Output>
+
+```ts
+console.log(kopi.note?.toUpperCase() ?? "tanpa catatan");
+```
+
+`?.` stops and gives `undefined` when the value is empty, and `??` supplies a fallback. See how it behaves in JavaScript:
+
+<TryIt>
+```js
+const kopi = { name: "Kopi", price: 8000 };
+const teh = { name: "Teh", price: 5000, note: "kurang manis" };
+
+console.log(kopi.note?.toUpperCase() ?? "tanpa catatan");
+console.log(teh.note?.toUpperCase() ?? "tanpa catatan");
+```
+</TryIt>
+
+## readonly: can't be changed
+
+An order number must not change once created:
+
+```ts
+type Order = {
+  readonly id: number;
+  total: number;
+};
+
+const order: Order = { id: 101, total: 23000 };
+order.total = 25000;   // allowed
+order.id = 102;
+```
+
+<Output>
+error TS2540: Cannot assign to 'id' because it is a read-only property.
+</Output>
+
+<Callout type="warning">
+`readonly` is only checked by TypeScript. Once compiled to JavaScript, nothing stops the change. If you need a lock while the program runs, use `Object.freeze`.
+</Callout>
+
+## Nested objects
+
+An object shape can contain other objects or arrays:
+
+```ts
+type Customer = {
+  name: string;
+  address: {
+    city: string;
+    zip: string;
+  };
+  favorites: string[];
+};
+```
+
+It's often tidier to give the inner part its own name:
+
+```ts
+type Address = { city: string; zip: string };
+type Customer = { name: string; address: Address; favorites: string[] };
+```
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+type menuItem = { name: string };
+const item: MenuItem = { name = "Kopi" };
+type User = { name: "string" };
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+type MenuItem = { name: string };
+const item: MenuItem = { name: "Kopi" };
+type User = { name: string };
+```
+
+</Side>
+</Compare>
+
+The last one happens a lot: `"string"` in quotes is a literal type, meaning the name must be exactly the text "string". Types are written without quotes.
+
+<Steps>
+
+1. Write the object shape with `type TypeName = { ... }`.
+2. Mark properties that may be missing with `?`.
+3. Mark properties that must not change with `readonly`.
+4. Use the type: `const x: TypeName = ...`.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- An object type describes each property's name and type.
+- `type` names any type, written in PascalCase.
+- TypeScript rejects missing, misspelled or nonexistent properties.
+- `?` makes a property optional; its type becomes `... | undefined`.
+- `readonly` forbids changes, but only during checking.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-objek-01" />
+<Exercise id="typescript-objek-02" />
+<Exercise id="typescript-objek-03" />

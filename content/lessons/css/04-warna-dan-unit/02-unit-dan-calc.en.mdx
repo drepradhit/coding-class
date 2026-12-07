@@ -1,0 +1,211 @@
+---
+title: Units, calc and clamp
+description: Understanding px, %, em, rem, vw, vh and ch, then computing sizes with calc, min, max and clamp.
+track: css
+module: Colors and Units
+order: 2
+duration: 16
+level: pemula
+exercises: [css-unit-01, css-unit-02, css-unit-03]
+tags: [unit, px, rem, em, vw, calc, clamp]
+updatedAt: 2026-12-07
+---
+
+## Sizes that adapt
+
+<Chat>
+<Say who="kamu">Why not just use `px` for everything? It's easier to picture.</Say>
+<Say who="bit">`px` is like a ruler: always the same. But phones and laptops have different screens, and some people enlarge text because their eyes get tired. Other units can **adapt**, like clothes measured from the person wearing them.</Say>
+</Chat>
+
+## The absolute unit: px
+
+`px` (pixels) is a fixed size. It suits small things that never need to change, like a `border: 1px`.
+
+## Relative units
+
+```text
+%     percent of the parent's size
+em    a multiple of the element's own (or parent's) font-size
+rem   a multiple of the root (html) font-size, usually 16px
+vw    1% of the screen width (viewport width)
+vh    1% of the screen height (viewport height)
+ch    the width of the "0" character in the current font
+```
+
+<KeyTerm term="rem">Short for *root em*. `1rem` equals the font size on the `html` element. If a user sets a larger browser font, every rem size grows with it.</KeyTerm>
+
+<TryIt>
+```html
+<style>
+  html { font-size: 16px; }
+  .rem { font-size: 1.5rem; }           /* 1.5 × 16 = 24px */
+  .parent { font-size: 20px; }
+  .parent .em { font-size: 1.5em; }     /* 1.5 × 20 = 30px */
+  .percent { width: 50%; background: gold; }
+  .read { max-width: 30ch; background: #eef; }
+</style>
+
+<p class="rem">1.5rem: 24 pixels</p>
+<div class="parent"><p class="em">1.5em: 30 pixels, because the parent is 20px</p></div>
+<div class="percent">50% of the parent's width</div>
+<p class="read">This paragraph is limited to about 30 characters per line so it reads comfortably.</p>
+```
+</TryIt>
+
+### Careful: em can compound
+
+`em` is computed from the parent. If nested lists use `em`, the size grows at every level:
+
+<TryIt>
+```html
+<style>
+  .em li { font-size: 1.2em; }
+  .rem li { font-size: 1.2rem; }
+</style>
+
+<ul class="em"><li>em level 1<ul><li>level 2<ul><li>level 3 keeps growing!</li></ul></li></ul></li></ul>
+<ul class="rem"><li>rem level 1<ul><li>level 2<ul><li>level 3 stays the same</li></ul></li></ul></li></ul>
+```
+</TryIt>
+
+<Compare>
+<Side title="When to use rem" tone="teal">
+
+- Font sizes
+- Spacing between sections (margin, padding)
+- So the whole page scales when users enlarge text
+
+</Side>
+<Side title="When to use em" tone="sun">
+
+- Spacing that should follow the component's own font size
+- Example: button padding `0.5em 1em`, so a big button gets bigger padding
+
+</Side>
+</Compare>
+
+## Screen units: vw and vh
+
+<TryIt>
+```html
+<style>
+  body { margin: 0; }
+  .hero {
+    height: 60vh;
+    background: hsl(170 50% 40%);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 6vw;
+  }
+</style>
+
+<div class="hero">Bu Siti's Warung</div>
+```
+</TryIt>
+
+Click the phone, tablet and laptop buttons in the result window. The height and font size change with the screen.
+
+<Callout type="tip">
+On phones the browser's address bar slides in and out, so `100vh` is sometimes too tall. The newer unit `100dvh` (*dynamic viewport height*) follows the height that's actually visible.
+</Callout>
+
+## calc: math in CSS
+
+`calc()` combines different units. The spaces around `+` and `-` are **required**.
+
+```css
+.content {
+  width: calc(100% - 40px);   /* full width minus a 40px sidebar gap */
+  height: calc(100vh - 64px); /* screen height minus the header */
+}
+```
+
+## min, max and clamp
+
+<Flow>
+<FlowStep icon="list" title="min(a, b)">Pick the **smaller** one</FlowStep>
+<FlowStep icon="list" title="max(a, b)">Pick the **larger** one</FlowStep>
+<FlowStep icon="fix" title="clamp(min, ideal, max)">Use the ideal value, clamped between a floor and a ceiling</FlowStep>
+</Flow>
+
+<TryIt>
+```html
+<style>
+  .card {
+    width: min(100%, 400px);   /* never wider than 400px */
+    padding: 16px;
+    background: #fdf6e3;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 5vw, 3rem);  /* grows with the screen, within limits */
+  }
+</style>
+
+<div class="card">
+  <h1>Today's Menu</h1>
+  <p>Resize the screen. The heading grows and shrinks, but never gets too small or too big.</p>
+</div>
+```
+</TryIt>
+
+`clamp()` is like an air conditioner's thermostat: the temperature follows conditions, but never drops below the floor or rises above the ceiling.
+
+## Picking a unit quickly
+
+<Steps>
+
+1. Text and spacing: `rem`.
+2. Widths that follow the parent: `%`, capped with `max-width` or `min()`.
+3. Screen-height sections: `vh` or `dvh`.
+4. A comfortable text width: `max-width` around `60ch` to `75ch`.
+5. Thin lines: `px`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```css
+width: calc(100%-40px);
+font-size: 16 px;
+margin: 0px;
+```
+
+Without spaces, `calc` fails. The number and unit are split by a space. (The last one isn't wrong, but `0` needs no unit.)
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```css
+width: calc(100% - 40px);
+font-size: 1rem;
+margin: 0;
+```
+
+Spaces around operators, units glued to numbers, and zero is just `0`.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `px` is fixed, while `%`, `em`, `rem`, `vw`, `vh` and `ch` are relative.
+- `rem` comes from the root font size and is safe for text and spacing.
+- `em` comes from the parent and can compound when nested.
+- `calc()` mixes units, and spaces around operators are required.
+- `min()`, `max()` and `clamp()` make sizes flexible with safe limits.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="css-unit-01" />
+<Exercise id="css-unit-02" />
+<Exercise id="css-unit-03" />

@@ -1,0 +1,120 @@
+---
+title: Big-O dan Kompleksitas
+description: Mengukur seberapa cepat dan hemat sebuah algoritma saat datanya makin banyak.
+track: dsa
+module: Dasar
+order: 2
+duration: 15
+level: pemula
+exercises: [dsa-bigo-01, dsa-bigo-02, dsa-bigo-03]
+tags: [big-o, kompleksitas, waktu, ruang]
+updatedAt: 2026-12-07
+---
+
+## Cepat itu relatif
+
+<Chat>
+<Say who="kamu">Kodeku jalan 1 detik di laptopku. Itu cepat atau lambat?</Say>
+<Say who="bit">Tergantung laptop dan jumlah datanya. Makanya kita tidak mengukur detik, tapi **seberapa banyak langkah bertambah saat data bertambah**. Itulah Big-O.</Say>
+</Chat>
+
+## Analogi: mencari nama di buku
+
+<Compare>
+<Side title="Buku telepon acak" tone="coral" good={false}>
+
+Ada 10 nama: 10 langkah. Ada 1.000 nama: 1.000 langkah. Langkah tumbuh **lurus** mengikuti jumlah data: `O(n)`.
+
+</Side>
+<Side title="Kamus tersusun abjad" tone="teal" good>
+
+Buka tengah, buang separuh, ulangi. 1.000 nama cuma sekitar 10 langkah: `O(log n)`.
+
+</Side>
+</Compare>
+
+## Kelas yang paling sering muncul
+
+```text
+O(1)        konstan    ambil item pertama
+O(log n)    logaritmik binary search
+O(n)        linear     loop satu kali
+O(n log n)  merge sort, quick sort
+O(n^2)      kuadrat    loop di dalam loop
+```
+
+Urutannya dari paling cepat ke paling lambat. Untuk n = 1.000: `O(1)` 1 langkah, `O(log n)` sekitar 10, `O(n)` 1.000, `O(n^2)` sejuta.
+
+<KeyTerm term="Big-O">Cara menyatakan batas atas pertumbuhan jumlah langkah terhadap ukuran input n. Konstanta dan suku kecil dibuang.</KeyTerm>
+
+## Menghitung dari kode
+
+<TryIt>
+```js
+function first(items) {
+  return items[0]; // O(1): always one step
+}
+
+function sum(items) {
+  let total = 0;
+  for (const x of items) total += x; // O(n): once per item
+  return total;
+}
+
+function pairs(items) {
+  let count = 0;
+  for (const a of items) {
+    for (const b of items) count++; // O(n^2): n times n
+  }
+  return count;
+}
+
+console.log(first([5, 6, 7]), sum([5, 6, 7]), pairs([5, 6, 7]));
+```
+</TryIt>
+
+Loop di dalam loop mengalikan langkahnya. Lihat `pairs` dengan 3 item:
+
+<MemorySteps code={`let count = 0;\nfor a of [5,6,7]\n  for b of [5,6,7]\n    count++;`} steps={[{ line: 1, vars: { count: "0" } }, { line: 3, vars: { count: "3" }, note: "Untuk a = 5, loop dalam jalan 3 kali." }, { line: 3, vars: { count: "6" }, note: "a = 6: tambah 3 lagi." }, { line: 3, vars: { count: "9" }, note: "a = 7: total 3 x 3 = 9 langkah." }]} />
+
+## Dua aturan menyederhanakan
+
+<Steps>
+
+1. Buang konstanta: `O(2n)` menjadi `O(n)`.
+2. Ambil suku terbesar: `O(n^2 + n)` menjadi `O(n^2)`.
+
+</Steps>
+
+## Waktu dan ruang
+
+Selain langkah (waktu), ada **ruang**: seberapa banyak memori tambahan. `sum` di atas hanya butuh satu variabel `total`, jadi ruangnya `O(1)`. Membuat salinan array berisi n item berarti ruang `O(n)`.
+
+<Callout type="tip">
+Kadang kita menukar: pakai memori lebih banyak supaya waktu lebih cepat. Ini disebut trade-off, dan kamu akan sering menemuinya.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Mengukur dengan stopwatch saja" tone="coral" good={false}>
+
+Hasilnya berubah-ubah tergantung mesin dan beban.
+
+</Side>
+<Side title="Menghitung pertumbuhan langkah" tone="teal" good>
+
+Big-O sama di mesin mana pun.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Big-O menjawab: langkah tumbuh seberapa cepat saat n bertambah.
+- Urutan: `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`.
+- Loop bersarang mengalikan, loop berurutan menjumlahkan.
+- Buang konstanta dan suku kecil.
+- Ada kompleksitas waktu dan ruang.
+
+</Recap>

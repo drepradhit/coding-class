@@ -1,0 +1,202 @@
+---
+title: return dan Parameter Default
+description: Membuat function mengembalikan hasil dengan return, memakai hasil itu di tempat lain, dan memberi nilai bawaan pada parameter.
+track: javascript
+module: Function
+order: 2
+duration: 14
+level: pemula
+exercises: [javascript-return-01, javascript-return-02, javascript-return-03]
+tags: [function, return, "default parameter"]
+updatedAt: 2026-12-07
+---
+
+## Menampilkan atau menyerahkan?
+
+<Chat>
+<Say who="kamu">Function `total` buatanku menampilkan 15000 di console. Tapi waktu aku mau menambah ongkir ke hasilnya, malah dapat `NaN`.</Say>
+<Say who="bit">Karena function-mu hanya **menampilkan** hasilnya, tidak **menyerahkannya**. Supaya hasilnya bisa dipakai lagi, function harus `return`.</Say>
+</Chat>
+
+Bedanya seperti juru masak. Juru masak yang hanya **memamerkan** masakan di balik kaca tidak membantu pelanggan yang lapar. Juru masak yang **menyerahkan** piring ke pelayan membuat masakannya bisa dibawa ke meja, ditambah sambal, lalu dimakan.
+
+<Compare>
+<Side title="console.log" tone="sun">
+
+- Hanya menampilkan ke console untuk dilihat manusia.
+- Nilainya tidak bisa dipakai lagi oleh kode.
+- Function tanpa `return` menghasilkan `undefined`.
+
+</Side>
+<Side title="return" tone="teal">
+
+- Menyerahkan nilai ke tempat function dipanggil.
+- Nilainya bisa disimpan, dihitung, atau dikirim ke function lain.
+
+</Side>
+</Compare>
+
+## Memakai return
+
+<TryIt>
+```js
+function total(price, qty) {
+  return price * qty;
+}
+
+const coffee = total(5000, 2);
+const bread = total(7000, 1);
+const bill = coffee + bread + 3000; // shipping
+
+console.log("Kopi:", coffee);
+console.log("Tagihan:", bill);
+```
+</TryIt>
+
+Saat JavaScript bertemu `total(5000, 2)`, ia menjalankan function, lalu **mengganti** panggilan itu dengan nilai yang di-return. Jadi `const coffee = total(5000, 2)` berubah menjadi `const coffee = 10000`.
+
+<MemorySteps code={`function total(price, qty) {\n  return price * qty;\n}\nconst coffee = total(5000, 2);\nconst bill = coffee + 3000;\nconsole.log(bill);`} steps={[{ line: 1, note: "Definisi saja, belum jalan." }, { line: 4, vars: { price: "5000", qty: "2" }, note: "Panggil total. Argumen masuk ke parameter." }, { line: 2, note: "5000 x 2 = 10000. return menyerahkan 10000 keluar." }, { line: 4, vars: { coffee: "10000" }, note: "Panggilan total(5000, 2) diganti nilai 10000, lalu disimpan." }, { line: 5, vars: { bill: "13000" } }, { line: 6, out: "13000" }]} />
+
+## Hasil function tanpa return
+
+<TryIt>
+```js
+function showTotal(price, qty) {
+  console.log(price * qty);  // only displays
+}
+
+const result = showTotal(5000, 2);
+console.log("Hasil:", result);      // undefined
+console.log(result + 3000);         // NaN
+```
+</TryIt>
+
+Inilah penyebab `NaN` di cerita tadi. `undefined + 3000` bukan angka.
+
+## return menghentikan function
+
+Begitu `return` dijalankan, function langsung selesai. Baris setelahnya tidak dijalankan. Ini dipakai untuk **early return**, keluar lebih awal kalau datanya tidak valid:
+
+<TryIt>
+```js
+function discount(total) {
+  if (total < 50000) {
+    return 0;            // stop here for small orders
+  }
+  return total * 10 / 100;
+  console.log("Baris ini tidak pernah jalan");
+}
+
+console.log(discount(30000));
+console.log(discount(80000));
+```
+</TryIt>
+
+## Function yang memanggil function
+
+Karena `return` menyerahkan nilai, hasil satu function bisa langsung jadi argumen function lain. Seperti jalur produksi:
+
+<TryIt>
+```js
+function subtotal(price, qty) {
+  return price * qty;
+}
+
+function addTax(amount) {
+  return amount + amount * 11 / 100;
+}
+
+function rupiah(amount) {
+  return "Rp" + amount.toLocaleString("id-ID");
+}
+
+console.log(rupiah(addTax(subtotal(25000, 4))));
+```
+</TryIt>
+
+<Steps>
+
+1. `subtotal(25000, 4)` dijalankan dulu, hasilnya `100000`.
+2. `addTax(100000)` dijalankan, hasilnya `111000`.
+3. `rupiah(111000)` dijalankan, hasilnya `"Rp111.000"`.
+4. Dari dalam ke luar, seperti membuka bungkusan.
+
+</Steps>
+
+## Parameter default
+
+Kalau argumen tidak dikirim, parameternya `undefined`. Kamu bisa memberi **nilai bawaan** dengan `=` di daftar parameter:
+
+<TryIt>
+```js
+function order(item, qty = 1, sugar = "normal") {
+  return `${qty} ${item}, gula ${sugar}`;
+}
+
+console.log(order("es teh"));
+console.log(order("kopi", 2));
+console.log(order("kopi", 2, "sedikit"));
+```
+</TryIt>
+
+Nilai bawaan hanya dipakai kalau argumennya tidak dikirim atau bernilai `undefined`. Kalau kamu mengirim `0` atau `""`, nilai itulah yang dipakai.
+
+## Function yang menjawab ya atau tidak
+
+Function yang me-return boolean biasanya dinamai dengan awalan `is`, `has`, atau `can`. Mereka sangat enak dipakai di dalam `if`:
+
+<TryIt>
+```js
+function isEven(n) {
+  return n % 2 === 0;
+}
+
+function canCheckout(cart, saldo) {
+  return cart > 0 && saldo >= cart;
+}
+
+console.log(isEven(10), isEven(7));
+if (canCheckout(45000, 50000)) {
+  console.log("Silakan bayar");
+}
+```
+</TryIt>
+
+`return n % 2 === 0` sudah menghasilkan `true` atau `false`. Tidak perlu `if (...) return true; else return false;`.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- Memakai `console.log` di dalam function lalu berharap hasilnya bisa disimpan.
+- Menulis kode setelah `return` dan bingung kenapa tidak jalan.
+- `return` di baris sendiri lalu nilainya di baris berikutnya. JavaScript menganggapnya `return;`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `return` nilainya, lalu tampilkan di luar kalau perlu.
+- Taruh `return` di akhir, atau di dalam `if` untuk keluar lebih awal.
+- Tulis nilainya di baris yang sama: `return total;`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `return` menyerahkan nilai ke tempat function dipanggil. Tanpa `return`, hasilnya `undefined`.
+- Panggilan function diganti dengan nilai yang di-return, jadi bisa disimpan atau dihitung.
+- `return` langsung menghentikan function. Berguna untuk early return.
+- Hasil function bisa langsung menjadi argumen function lain.
+- Parameter default `qty = 1` dipakai kalau argumennya tidak dikirim.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-return-01" />
+<Exercise id="javascript-return-02" />
+<Exercise id="javascript-return-03" />

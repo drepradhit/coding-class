@@ -1,0 +1,195 @@
+---
+title: Melihat Riwayat dengan log dan diff
+description: Membaca daftar save point dengan git log dan melihat baris yang berubah dengan git diff.
+track: git
+module: Langkah Pertama
+order: 4
+duration: 14
+level: pemula
+exercises: [git-log-01, git-log-02, git-log-03]
+tags: [git, log, diff, show, riwayat]
+updatedAt: 2026-12-07
+---
+
+## Membuka buku harian proyek
+
+<Chat>
+<Say who="kamu">Aku sudah punya beberapa commit. Gimana cara melihatnya lagi? Dan gimana tahu apa yang barusan kuubah?</Say>
+<Say who="bit">Dua perintah: `git log` membuka **daftar save point**, dan `git diff` menunjukkan **baris mana yang berubah**. Yang satu seperti buku harian, yang satu seperti stabilo.</Say>
+</Chat>
+
+<Compare>
+<Side title="git log = buku harian" tone="sky">
+
+Daftar semua commit: siapa, kapan, dan pesannya. Menjawab "apa saja yang sudah terjadi?"
+
+</Side>
+<Side title="git diff = stabilo" tone="sun">
+
+Menandai baris yang ditambah dan dihapus. Menjawab "persisnya apa yang berubah?"
+
+</Side>
+</Compare>
+
+## git log: daftar save point
+
+```bash
+git log
+```
+
+```text
+commit c41f9a2e7b1d0f8a9c3e5b2d4f6a8c0e1b3d5f7a (HEAD -> main)
+Author: Rani Putri <rani@contoh.com>
+Date:   Sat Dec 7 14:20:11 2026 +0700
+
+    Tambah halaman menu
+
+commit 3a7c210d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b
+Author: Rani Putri <rani@contoh.com>
+Date:   Sat Dec 7 13:05:42 2026 +0700
+
+    Tambah warna dan font halaman resep
+
+commit 8e02b1d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8
+Author: Rani Putri <rani@contoh.com>
+Date:   Sat Dec 7 11:30:00 2026 +0700
+
+    Buat halaman awal resep
+```
+
+Commit terbaru ada **di paling atas**. Setiap commit punya hash panjang (40 karakter), nama dan email pembuat, waktu, dan pesan.
+
+<KeyTerm term="HEAD">Penanda "kamu sedang di sini". Biasanya menunjuk ke commit terbaru di branch yang sedang kamu pakai.</KeyTerm>
+
+<Callout type="tip">
+Kalau log-nya panjang, terminal menampilkannya per halaman. Tekan `Spasi` untuk halaman berikutnya dan `q` untuk keluar.
+</Callout>
+
+## Versi ringkas yang paling sering dipakai
+
+```bash
+git log --oneline
+```
+
+<Output>
+c41f9a2 (HEAD -> main) Tambah halaman menu
+3a7c210 Tambah warna dan font halaman resep
+8e02b1d Buat halaman awal resep
+</Output>
+
+Satu baris per commit, dengan hash pendek 7 karakter. Hash pendek ini cukup untuk menyebut commit di perintah lain.
+
+Beberapa variasi yang berguna:
+
+```text
+git log --oneline -5        hanya 5 commit terakhir
+git log --oneline --graph   gambar garis branch (berguna nanti)
+git log --author="Rani"     hanya commit buatan Rani
+git log -- index.html       hanya commit yang mengubah index.html
+```
+
+## git diff: apa yang berubah?
+
+Rani mengganti harga di `menu.html` tapi belum menjalankan `git add`. Ia ingin melihat perubahannya:
+
+```bash
+git diff
+```
+
+```text
+diff --git a/menu.html b/menu.html
+index 4b1e2a0..9c7d3f1 100644
+--- a/menu.html
++++ b/menu.html
+@@ -3,4 +3,5 @@
+ <ul>
+-  <li>Nasi goreng: Rp15.000</li>
++  <li>Nasi goreng: Rp17.000</li>
+   <li>Mie ayam: Rp12.000</li>
++  <li>Es teh: Rp4.000</li>
+ </ul>
+```
+
+Cara membacanya:
+
+<Steps>
+
+1. `--- a/menu.html` adalah versi lama, `+++ b/menu.html` adalah versi baru.
+2. `@@ -3,4 +3,5 @@` artinya potongan ini dimulai di baris 3.
+3. Baris diawali `-` (merah) **dihapus**.
+4. Baris diawali `+` (hijau) **ditambah**.
+5. Baris tanpa tanda adalah konteks: tidak berubah, ditampilkan supaya kamu tahu letaknya.
+
+</Steps>
+
+Git tidak punya konsep "mengubah baris". Mengganti harga dicatat sebagai menghapus baris lama lalu menambah baris baru.
+
+## diff dan tiga area
+
+`git diff` biasa hanya membandingkan **working directory dengan staging area**. Setelah `git add`, `git diff` jadi kosong. Ini sering membuat pemula panik, padahal perubahannya hanya pindah ke nampan.
+
+```text
+ working directory      staging area        repository (commit terakhir)
+        │                    │                     │
+        └──── git diff ──────┘                     │
+                             └─ git diff --staged ─┘
+```
+
+```bash
+git add menu.html
+git diff
+git diff --staged
+```
+
+Perintah kedua tidak menampilkan apa pun, perintah ketiga menampilkan diff yang sama seperti tadi. Jalankan `git diff --staged` sebelum commit untuk memeriksa ulang isi nampanmu.
+
+## Melihat isi satu commit
+
+Mau tahu apa yang diubah commit tertentu? Pakai `git show` dengan hash-nya:
+
+```bash
+git show 3a7c210
+```
+
+Hasilnya adalah info commit (seperti di `git log`) diikuti diff-nya. Kamu juga bisa membandingkan dua commit:
+
+```bash
+git diff 8e02b1d c41f9a2
+```
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin panik" tone="coral" good={false}>
+
+- "`git diff` kosong, perubahanku hilang!" Padahal sudah di-`add`.
+- Terjebak di tampilan log dan menutup terminal
+- Menyalin hash panjang dengan salah ketik
+
+</Side>
+<Side title="Tenang" tone="teal" good>
+
+- Sudah di-`add`? Pakai `git diff --staged`.
+- Keluar dari log dengan `q`
+- Pakai hash pendek dari `git log --oneline`
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `git log` menampilkan riwayat commit, terbaru di atas. `--oneline` membuatnya ringkas.
+- HEAD menandai posisimu sekarang, biasanya commit terbaru.
+- `git diff` menampilkan perubahan yang belum di-`add`. Baris `-` dihapus, `+` ditambah.
+- `git diff --staged` menampilkan perubahan yang sudah di-`add` dan siap di-commit.
+- `git show hash` menampilkan isi satu commit.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-log-01" />
+<Exercise id="git-log-02" />
+<Exercise id="git-log-03" />

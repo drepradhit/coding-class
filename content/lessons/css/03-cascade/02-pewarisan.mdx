@@ -1,0 +1,177 @@
+---
+title: Pewarisan dan !important
+description: Properti yang diwariskan dari induk ke anak, kata kunci inherit dan initial, serta kapan (tidak) memakai !important.
+track: css
+module: Cascade
+order: 2
+duration: 13
+level: pemula
+exercises: [css-cascade-01, css-cascade-02, css-cascade-03]
+tags: [inheritance, inherit, initial, important, cascade]
+updatedAt: 2026-12-07
+---
+
+## Warisan dari orang tua
+
+<Chat>
+<Say who="kamu">Aku cuma kasih `font-family` ke `body`, tapi kok semua paragraf, judul, dan list ikut berubah?</Say>
+<Say who="bit">Itu **pewarisan** (*inheritance*). Sebagian properti diturunkan dari induk ke anak, seperti logat bicara yang diturunkan orang tua ke anaknya. Tapi tidak semua hal diwariskan. Tinggi badan tidak ikut otomatis!</Say>
+</Chat>
+
+<Compare>
+<Side title="Diwariskan" tone="teal">
+
+Umumnya properti **teks**:
+
+- `color`
+- `font-family`, `font-size`, `font-weight`
+- `line-height`, `text-align`
+- `list-style`, `cursor`
+
+</Side>
+<Side title="Tidak diwariskan" tone="sky">
+
+Umumnya properti **kotak dan tata letak**:
+
+- `background`
+- `border`, `padding`, `margin`
+- `width`, `height`
+- `display`, `position`
+
+</Side>
+</Compare>
+
+Masuk akal, kan? Kalau `border` diwariskan, setiap paragraf di dalam kartu akan punya bingkai sendiri. Berantakan!
+
+<TryIt>
+```html
+<style>
+  .kartu {
+    color: darkslateblue;
+    font-family: Georgia, serif;
+    border: 3px solid orange;
+    padding: 12px;
+  }
+</style>
+
+<div class="kartu">
+  <h3>Kue Lapis</h3>
+  <p>Warna dan huruf diwariskan ke judul dan paragraf ini.</p>
+  <p>Tapi bingkai oranye hanya ada di kartunya.</p>
+</div>
+```
+</TryIt>
+
+<Callout type="info">
+Beberapa elemen form seperti `button` dan `input` **tidak** mewarisi huruf secara bawaan. Itu sebabnya banyak proyek menulis `button, input { font: inherit; }`.
+</Callout>
+
+## Gaya langsung selalu mengalahkan warisan
+
+Warisan adalah bobot paling lemah. Aturan apa pun yang langsung menunjuk elemen itu, bahkan selektor tag biasa, mengalahkan nilai warisan.
+
+<TryIt>
+```html
+<style>
+  #kotak { color: red; }   /* very heavy, but only inherited by p */
+  p { color: green; }      /* targets p directly: wins */
+</style>
+
+<div id="kotak">
+  <p>Aku hijau. Warisan dari id kalah dengan aturan tag yang langsung.</p>
+  Teks ini merah karena langsung milik div.
+</div>
+```
+</TryIt>
+
+## Kata kunci pengatur warisan
+
+```text
+inherit   ambil nilai dari induk
+initial   kembali ke nilai bawaan CSS untuk properti itu
+unset     inherit kalau properti biasa diwariskan, initial kalau tidak
+```
+
+<TryIt>
+```html
+<style>
+  .kartu { border: 2px solid teal; color: teal; padding: 8px; }
+  .kartu a { color: inherit; }        /* link follows the card color */
+  .kartu button { border: inherit; }  /* copy the parent's border */
+</style>
+
+<div class="kartu">
+  Teks kartu dan <a href="#">link yang ikut teal</a>.
+  <button>Tombol berbingkai sama</button>
+</div>
+```
+</TryIt>
+
+## !important: tombol darurat
+
+Menambahkan `!important` di akhir deklarasi membuatnya melompati specificity.
+
+```css
+.harga {
+  color: green !important;
+}
+```
+
+<Scene action="sad" say="Kalau semua penting, tidak ada yang penting.">
+
+`!important` seperti klakson. Sekali-kali menolong. Tapi kalau semua orang membunyikan klakson terus, tidak ada yang mendengar lagi. Satu `!important` hanya bisa dikalahkan oleh `!important` lain yang lebih spesifik, dan CSS-mu berubah menjadi lomba klakson.
+
+</Scene>
+
+<Steps>
+
+1. Kalau gaya tidak berubah, cek dulu di DevTools: aturan mana yang menang dan kenapa.
+2. Perbaiki dengan menurunkan specificity aturan lawan, atau ubah urutan.
+3. Pakai `!important` hanya untuk kelas utilitas kecil yang memang harus selalu menang, misalnya `.sembunyi { display: none !important; }`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```css
+.kartu { padding: 16px; }
+/* expecting p inside to get padding too */
+
+p { color: red !important; }
+```
+
+`padding` tidak diwariskan. `!important` dipakai untuk menutupi masalah, bukan memperbaikinya.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```css
+.kartu p { padding: 16px; }
+
+.catatan { color: red; }
+```
+
+Berikan properti kotak langsung ke elemennya. Perbaiki bentrokan dengan selektor yang sesuai.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Properti teks umumnya diwariskan, properti kotak dan layout tidak.
+- Gaya yang langsung menunjuk elemen selalu mengalahkan nilai warisan.
+- `inherit` mengambil nilai induk, `initial` kembali ke bawaan, `unset` memilih di antara keduanya.
+- `!important` melompati specificity, tapi pakai hanya untuk keadaan darurat atau utilitas kecil.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-cascade-01" />
+<Exercise id="css-cascade-02" />
+<Exercise id="css-cascade-03" />

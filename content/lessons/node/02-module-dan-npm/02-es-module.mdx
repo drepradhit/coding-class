@@ -1,0 +1,192 @@
+---
+title: ES Module (import dan export)
+description: Memakai import dan export, gaya module modern JavaScript, serta membedakannya dari CommonJS.
+track: node
+module: Module dan npm
+order: 2
+duration: 14
+level: pemula
+exercises: [node-esm-01, node-esm-02, node-esm-03]
+tags: [esm, import, export, commonjs, "type module"]
+updatedAt: 2026-12-07
+---
+
+## Dua bahasa untuk hal yang sama
+
+<Chat>
+<Say who="kamu">Di tutorial lain aku lihat `import express from "express"`, bukan `require`. Mana yang benar?</Say>
+<Say who="bit">Dua-duanya benar! `require` adalah gaya lama milik Node, namanya **CommonJS**. `import` adalah gaya resmi JavaScript, namanya **ES Module** atau ESM. Proyek baru umumnya memakai ESM, tapi kamu akan sering bertemu keduanya.</Say>
+</Chat>
+
+## Analogi: colokan listrik
+
+<Compare>
+<Side title="CommonJS" tone="sky">
+
+Seperti colokan tipe lama. Masih ada di banyak rumah dan masih berfungsi. Kode lama dan banyak tutorial memakainya.
+
+</Side>
+<Side title="ES Module" tone="sun">
+
+Seperti colokan standar baru yang dipakai di mana-mana, termasuk browser. Ini standar resmi bahasa JavaScript.
+
+</Side>
+</Compare>
+
+## Menulis dengan ESM
+
+Contoh yang sama dengan materi sebelumnya, ditulis ulang memakai ESM:
+
+```js
+// rupiah.js
+export function formatRupiah(amount) {
+  return "Rp" + amount.toLocaleString("id-ID");
+}
+
+export const TAX = 0.11;
+```
+
+```js
+// app.js
+import { formatRupiah, TAX } from "./rupiah.js";
+
+const price = 50000;
+console.log(formatRupiah(price + price * TAX));
+```
+
+<Output>
+Rp55.500
+</Output>
+
+Ada dua perbedaan penting:
+
+- Kata `export` ditulis langsung di depan function atau variabel.
+- Di ESM, akhiran `.js` di jalur file **wajib** ditulis: `"./rupiah.js"`.
+
+## Menyalakan ESM di Node
+
+Node perlu tahu file mana yang memakai ESM. Ada dua cara:
+
+<Steps>
+
+1. Tambahkan `"type": "module"` di `package.json`. Semua file `.js` di proyek itu dianggap ESM. Ini cara yang paling umum.
+2. Atau beri file akhiran `.mjs`, misalnya `app.mjs`. Cara ini berlaku per file.
+
+</Steps>
+
+```json
+{
+  "name": "kasir-warung",
+  "type": "module"
+}
+```
+
+Sebaliknya, akhiran `.cjs` memaksa sebuah file dianggap CommonJS walaupun proyeknya ESM.
+
+## Named export dan default export
+
+<Flow>
+<FlowStep icon="list" title="Named export">Bisa banyak per file, diimpor dengan kurung kurawal dan nama yang sama</FlowStep>
+<FlowStep icon="puzzle" title="Default export">Hanya satu per file, diimpor tanpa kurung kurawal dan boleh diberi nama apa saja</FlowStep>
+</Flow>
+
+```js
+// menu.js
+export const DRINKS = ["Es teh", "Kopi"];
+export default function listMenu() {
+  return DRINKS.join(", ");
+}
+```
+
+```js
+// app.js
+import listMenu, { DRINKS } from "./menu.js";
+import showAll from "./menu.js"; // default can take any name
+
+console.log(listMenu());
+console.log(DRINKS.length);
+```
+
+<Output>
+Es teh, Kopi
+2
+</Output>
+
+Kamu juga bisa mengganti nama dengan `as`, atau mengambil semuanya sekaligus:
+
+```js
+import { formatRupiah as rp } from "./rupiah.js";
+import * as money from "./rupiah.js";
+
+console.log(rp(1000));
+console.log(money.TAX);
+```
+
+## Ide yang sama, bisa dicoba di sini
+
+Konsep "isi file tertutup, yang diekspor saja yang terlihat" bisa kita tiru dengan object:
+
+<TryIt>
+```js
+// imitation: each module is a closed box with a public shelf
+const rupiahModule = (() => {
+  const secretRate = 0.11; // not exported
+  const formatRupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+  return { formatRupiah, TAX: secretRate }; // the exports
+})();
+
+const { formatRupiah, TAX } = rupiahModule;
+console.log(formatRupiah(50000 * (1 + TAX)));
+console.log(Object.keys(rupiahModule));
+```
+</TryIt>
+
+## CommonJS dan ESM berdampingan
+
+```text
+                CommonJS                    ES Module
+Ekspor          module.exports = { a }      export const a = ...
+Impor           const { a } = require(...)  import { a } from "..."
+Akhiran         .js (default) atau .cjs     .mjs, atau .js + "type": "module"
+Ekstensi path   boleh tidak ditulis         wajib ditulis
+Di browser      tidak bisa                  bisa
+```
+
+Di jalur ini, contoh-contoh berikutnya memakai **ESM**, karena itulah standar yang dipakai proyek baru.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Menulis `import` tanpa `"type": "module"`, lalu muncul `Cannot use import statement outside a module`
+- `import { formatRupiah } from "./rupiah"` tanpa `.js`
+- Mencampur `require` dan `import` di satu file ESM
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- Tambahkan `"type": "module"` di `package.json`
+- Tulis lengkap: `"./rupiah.js"`
+- Pilih satu gaya per file, dan untuk proyek baru pilih ESM
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- CommonJS memakai `require` dan `module.exports`. ESM memakai `import` dan `export`.
+- ESM adalah standar resmi JavaScript dan juga bisa dipakai di browser.
+- Nyalakan ESM dengan `"type": "module"` atau akhiran `.mjs`.
+- Named export bisa banyak dan memakai kurung kurawal. Default export hanya satu.
+- Di ESM, jalur file sendiri wajib memakai akhiran `.js`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-esm-01" />
+<Exercise id="node-esm-02" />
+<Exercise id="node-esm-03" />

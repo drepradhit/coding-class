@@ -1,0 +1,166 @@
+---
+title: .gitignore
+description: Memberi tahu Git file mana yang tidak boleh dicatat, seperti password, folder dependency, dan file sampah sistem.
+track: git
+module: Mundur Waktu
+order: 3
+duration: 12
+level: pemula
+exercises: [git-ignore-01, git-ignore-02, git-ignore-03]
+tags: [git, gitignore, rahasia, env]
+updatedAt: 2026-12-07
+---
+
+## Tidak semua file pantas disimpan
+
+<Chat>
+<Say who="kamu">Setiap `git status`, muncul `.DS_Store` dan folder `node_modules` yang isinya ribuan file. Bikin pusing.</Say>
+<Say who="bit">Waktunya membuat **daftar hitam**. File bernama `.gitignore` memberi tahu Git: "File-file ini pura-pura nggak lihat, ya." Setelah itu status-mu bersih lagi, dan rahasia seperti password tidak akan bocor.</Say>
+</Chat>
+
+<Scene action="idle" say="Yang ini nggak usah masuk album.">
+
+Saat menyusun album foto liburan, kamu tidak memasukkan foto yang buram, tangkapan layar struk ATM, atau foto KTP. `.gitignore` adalah daftar "jangan dimasukkan album" untuk proyekmu.
+
+</Scene>
+
+## File apa yang biasanya diabaikan?
+
+<Flow>
+<FlowStep icon="bug" title="Sampah sistem">`.DS_Store` (macOS), `Thumbs.db` (Windows)</FlowStep>
+<FlowStep icon="bag" title="Hasil unduhan">`node_modules/`, `vendor/`: bisa diunduh ulang kapan saja</FlowStep>
+<FlowStep icon="cpu" title="Hasil build">`dist/`, `build/`, `.next/`: dibuat otomatis dari kode</FlowStep>
+<FlowStep icon="money" title="Rahasia">`.env` berisi password dan API key</FlowStep>
+</Flow>
+
+Prinsipnya: simpan **kode yang kamu tulis**, abaikan file yang **dibuat otomatis** atau yang **rahasia**.
+
+## Membuat .gitignore
+
+Buat file bernama persis `.gitignore` (diawali titik, tanpa ekstensi) di folder utama proyek:
+
+```bash
+touch .gitignore
+```
+
+Isinya daftar pola, satu per baris:
+
+```text
+# File sampah sistem operasi
+.DS_Store
+Thumbs.db
+
+# Folder dependency dan hasil build
+node_modules/
+dist/
+
+# Rahasia: jangan pernah di-commit
+.env
+
+# Semua file log
+*.log
+```
+
+Baris yang diawali `#` adalah komentar. Sekarang cek statusnya:
+
+```bash
+git status -s
+```
+
+<Output>
+?? .gitignore
+?? index.html
+</Output>
+
+`.DS_Store`, `node_modules/`, dan `.env` sudah tidak muncul lagi. File `.gitignore` sendiri **justru perlu di-commit**, supaya semua anggota tim memakai aturan yang sama.
+
+```bash
+git add .gitignore
+git commit -m "Tambah gitignore"
+```
+
+## Cara menulis pola
+
+```text
+.env            file bernama .env di folder mana pun
+node_modules/   folder bernama node_modules (garis miring = folder)
+*.log           semua file berakhiran .log
+/todo.txt       hanya todo.txt di folder utama, bukan di subfolder
+gambar/*.psd    file .psd di dalam folder gambar
+!penting.log    pengecualian: tetap catat file ini
+```
+
+Tanda `*` berarti "apa saja". Tanda `!` di depan berarti "kecuali yang ini".
+
+## Rahasia yang terlanjur di-commit
+
+Ini jebakan besar. `.gitignore` hanya berlaku untuk file yang **belum** dicatat. Kalau `.env` sudah pernah di-commit, menambahkannya ke `.gitignore` tidak menghapusnya dari riwayat.
+
+<Steps>
+
+1. Tambahkan `.env` ke `.gitignore`.
+2. Hapus file itu dari catatan Git tanpa menghapusnya dari laptop: `git rm --cached .env`.
+3. Commit perubahannya.
+4. **Ganti password atau API key yang bocor.** File itu masih ada di commit lama, dan siapa pun yang punya salinan repo bisa melihatnya.
+
+</Steps>
+
+```bash
+git rm --cached .env
+git commit -m "Berhenti mencatat file env"
+```
+
+<Output>
+[main 4f8a1c2] Berhenti mencatat file env
+ 1 file changed, 2 deletions(-)
+ delete mode 100644 .env
+</Output>
+
+<Callout type="warning">
+Sekali rahasia di-push ke GitHub publik, anggap saja sudah dicuri. Ada bot yang memindai GitHub setiap saat untuk mencari API key. Mengganti kuncinya adalah satu-satunya cara aman.
+</Callout>
+
+## Template siap pakai
+
+Kamu tidak perlu menulis dari nol. Saat membuat repo di GitHub, ada pilihan **Add .gitignore** dengan template untuk Node, Python, Laravel, dan lainnya. Isinya sudah mencakup hampir semua yang perlu diabaikan.
+
+Folder kosong juga tidak dicatat Git. Git hanya mencatat file, jadi folder baru muncul di repo setelah ada isinya.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bocor atau gagal" tone="coral" good={false}>
+
+- Nama file `gitignore.txt` atau `.gitignore.txt`
+- Menulis `.gitignore` setelah `.env` di-commit, lalu mengira sudah aman
+- Meng-commit `node_modules` sampai repo berukuran ratusan MB
+- Tidak meng-commit `.gitignore` itu sendiri
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Nama file persis `.gitignore`
+- Buat `.gitignore` di awal proyek, sebelum commit pertama
+- `git rm --cached` lalu ganti rahasia yang bocor
+- Commit `.gitignore` agar tim memakai aturan yang sama
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `.gitignore` berisi pola file dan folder yang tidak dicatat Git.
+- Abaikan sampah sistem, dependency, hasil build, dan rahasia seperti `.env`.
+- `*` berarti apa saja, akhiran `/` berarti folder, `!` berarti pengecualian.
+- `.gitignore` tidak berlaku untuk file yang sudah dicatat. Pakai `git rm --cached`.
+- Rahasia yang terlanjur di-push harus diganti.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-ignore-01" />
+<Exercise id="git-ignore-02" />
+<Exercise id="git-ignore-03" />

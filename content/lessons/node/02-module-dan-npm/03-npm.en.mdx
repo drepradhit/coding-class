@@ -1,0 +1,198 @@
+---
+title: npm and Packages
+description: Install other people's packages from npm, understand node_modules, and use npx.
+track: node
+module: Modules and npm
+order: 3
+duration: 14
+level: pemula
+exercises: [node-npm-01, node-npm-02, node-npm-03]
+tags: [npm, package, install, node_modules, npx]
+updatedAt: 2026-12-07
+---
+
+## You don't have to build everything yourself
+
+<Chat>
+<Say who="kamu">I need a function that turns a date into "3 days ago". Do I have to write it myself?</Say>
+<Say who="bit">Not necessarily! Someone has most likely built it already and shared it on **npm**, the world's largest warehouse of JavaScript packages. You install it with one command.</Say>
+</Chat>
+
+## Analogy: a hardware store
+
+<Flow>
+<FlowStep icon="shop" title="The npm registry">A giant hardware store with millions of ready-made packages</FlowStep>
+<FlowStep icon="terminal" title="npm install">You order something from the store</FlowStep>
+<FlowStep icon="bag" title="node_modules">The storeroom in your project where items are kept</FlowStep>
+<FlowStep icon="list" title="package.json">The shopping list: which items the project uses</FlowStep>
+</Flow>
+
+<KeyTerm term="Package">A bundle of code shared so other projects can use it. For example `express` for servers and `zod` for validation.</KeyTerm>
+
+## Starting a project
+
+Every Node project starts by creating `package.json`:
+
+```bash
+mkdir warung-cashier
+cd warung-cashier
+npm init -y
+```
+
+<Output>
+Wrote to /Users/rani/warung-cashier/package.json
+</Output>
+
+The `-y` means "answer yes to everything", so npm creates the file with default values right away.
+
+## Installing a package
+
+Let's install a small package called `dayjs` for working with dates:
+
+```bash
+npm install dayjs
+```
+
+<Output>
+added 1 package, and audited 2 packages in 1s
+found 0 vulnerabilities
+</Output>
+
+Three things happen at once:
+
+<Steps>
+
+1. The `dayjs` code is downloaded into `node_modules/dayjs`.
+2. Its name and version are recorded under `dependencies` in `package.json`.
+3. The exact version is locked in `package-lock.json`.
+
+</Steps>
+
+Now the package is ready to use:
+
+```js
+// app.js (with "type": "module" in package.json)
+import dayjs from "dayjs";
+
+const deadline = dayjs("2026-12-25");
+const today = dayjs("2026-12-07");
+console.log(`Christmas is ${deadline.diff(today, "day")} days away`);
+```
+
+<Output>
+Christmas is 18 days away
+</Output>
+
+## dependencies and devDependencies
+
+Not every package is needed while the app runs. Some only help while you write code:
+
+<Compare>
+<Side title="dependencies" tone="teal">
+
+Used while the app runs.
+
+- `express` for the server
+- `zod` for validation
+
+`npm install express`
+
+</Side>
+<Side title="devDependencies" tone="sky">
+
+Only used during development.
+
+- `vitest` for testing
+- `eslint` for checking code
+
+`npm install -D vitest`
+
+</Side>
+</Compare>
+
+## The npm commands you'll use most
+
+```text
+npm init -y               create package.json
+npm install               install every package in package.json
+npm install name          install one package
+npm install -D name       install as a devDependency
+npm uninstall name        remove a package
+npm list                  see installed packages
+npx name                  run a tool without installing it for good
+```
+
+`npm install` with no name matters a lot. When you download someone else's project, `node_modules` usually isn't included. This command reads `package.json` and installs everything again.
+
+## node_modules isn't shared
+
+`node_modules` can hold thousands of files and hundreds of megabytes. Since `npm install` can rebuild it, it's never uploaded to GitHub. Put its name in `.gitignore`:
+
+```text
+node_modules
+.env
+```
+
+## npx: borrow a tool without installing it
+
+```bash
+npx cowsay "Hello warung!"
+```
+
+```text
+ _______________
+( Hello warung! )
+ ---------------
+        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
+                ||----w |
+                ||     ||
+```
+
+`npx` downloads the tool temporarily, runs it, and that's it. Great for tools you only use now and then, like project generators.
+
+## Choose packages wisely
+
+Every package is someone else's code entering your project. Before installing, check its page:
+
+- How many weekly downloads? Popular packages are better tested.
+- When was it last updated?
+- Is the need small enough to write yourself in a few lines?
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Uploading `node_modules` to GitHub
+- Running `npm install` in the wrong folder, so a new `package.json` shows up somewhere odd
+- Installing a package for something that takes one line of code
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- Put `node_modules` in `.gitignore`
+- Make sure the terminal is in the project folder before `npm install`
+- Only install a package when it genuinely saves work
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- npm is the JavaScript package warehouse and the tool that installs from it.
+- `npm init -y` creates `package.json`. `npm install name` installs a package.
+- Packages live in `node_modules` and are recorded in `package.json`.
+- `-D` is for tools you only need during development.
+- `node_modules` isn't shared. Others just run `npm install`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-npm-01" />
+<Exercise id="node-npm-02" />
+<Exercise id="node-npm-03" />

@@ -1,0 +1,163 @@
+---
+title: Record, Readonly and ReturnType
+description: Typed dictionaries with Record, locked data with Readonly, and pulling a type out of a function.
+track: typescript
+module: Utility Types
+order: 2
+duration: 14
+level: menengah
+exercises: [typescript-record-01, typescript-record-02, typescript-record-03]
+tags: [Record, Readonly, ReturnType, typeof]
+updatedAt: 2026-12-07
+---
+
+## A dictionary and a lock
+
+<Chat>
+<Say who="kamu">My shop's stock is a list: menu name, then amount. The keys can be anything. How do I type that object?</Say>
+<Say who="bit">Use `Record<string, number>`: text keys, number values. And if the data must not change, wrap it in `Readonly`.</Say>
+</Chat>
+
+Picture a menu board on the wall: every row has a name and a price (Record). The board can also be laminated so nobody can write on it any more (Readonly).
+
+## Record
+
+```ts
+const stock: Record<string, number> = {
+  kopi: 12,
+  teh: 0,
+  roti: 5,
+};
+
+stock.susu = 8;        // ok, a new key
+stock.kopi = "many";
+```
+
+<Output>
+error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
+
+If the keys are limited, use a union of literals. A missing key is caught:
+
+```ts
+type Day = "senin" | "selasa" | "rabu";
+
+const open: Record<Day, boolean> = {
+  senin: true,
+  selasa: true,
+};
+```
+
+<Output>
+error TS2741: Property 'rabu' is missing in type '...' but required in type 'Record<Day, boolean>'.
+</Output>
+
+## Readonly
+
+```ts
+type Menu = { name: string; price: number };
+
+const base: Readonly<Menu> = { name: "Kopi", price: 8000 };
+base.price = 9000;
+```
+
+<Output>
+error TS2540: Cannot assign to 'price' because it is a read-only property.
+</Output>
+
+<Callout type="warning">
+`Readonly` is only checked by TypeScript. At runtime, JavaScript does not forbid changes. To really freeze, use `Object.freeze`.
+</Callout>
+
+<TryIt>
+```js
+const base = Object.freeze({ name: "Kopi", price: 8000 });
+base.price = 9000;          // silently ignored
+console.log(base.price);    // still 8000
+```
+</TryIt>
+
+## typeof and ReturnType
+
+Sometimes the type already "exists" inside a value or function. `typeof` takes the type of a value, `ReturnType` takes the result type of a function:
+
+```ts
+function makeOrder() {
+  return { id: 1, total: 5000 };
+}
+
+type Order = ReturnType<typeof makeOrder>;
+// { id: number; total: number }
+```
+
+This way the type is not written twice and always changes along with the function.
+
+<Compare>
+<Side title="Written twice" tone="coral" good={false}>
+
+```ts
+type Order = { id: number; total: number };
+function makeOrder(): Order { ... }
+```
+
+</Side>
+<Side title="One source" tone="teal" good>
+
+```ts
+function makeOrder() { return { id: 1, total: 5000 }; }
+type Order = ReturnType<typeof makeOrder>;
+```
+
+</Side>
+</Compare>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+type S = Record<string>;
+type R = ReturnType<makeOrder>;
+const m: Readonly<string[]> = ["a"]; m.push("b");
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+type S = Record<string, number>;
+type R = ReturnType<typeof makeOrder>;
+const m: readonly string[] = ["a"];
+```
+
+</Side>
+</Compare>
+
+`ReturnType` wants a type, so the function value must be wrapped in `typeof`. For a read-only array, `readonly string[]` has no `push`.
+
+<Steps>
+
+1. Object with free keys? `Record<string, V>`.
+2. Limited keys? `Record<LiteralUnion, V>`.
+3. Must not change? `Readonly<T>`.
+4. Want a function's result type? `ReturnType<typeof fn>`.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- `Record<K, V>` for key-value objects.
+- Keys from a literal union force everything to be filled.
+- `Readonly` forbids reassignment, at the type level only.
+- `ReturnType<typeof fn>` takes a function's result type.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-record-01" />
+<Exercise id="typescript-record-02" />
+<Exercise id="typescript-record-03" />

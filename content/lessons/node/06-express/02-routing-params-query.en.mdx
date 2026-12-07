@@ -1,0 +1,143 @@
+---
+title: Params and Query
+description: Read the dynamic parts of an address with req.params and req.query to fetch one item or filter a list.
+track: node
+module: Express
+order: 2
+duration: 14
+level: menengah
+exercises: [node-params-01, node-params-02, node-params-03]
+tags: [req.params, req.query, route, REST]
+updatedAt: 2026-12-07
+---
+
+## An address that carries a message
+
+<Chat>
+<Say who="kamu">I want one route for all notes: `/notes/1`, `/notes/2`, and so on. Do I really write them one by one?</Say>
+<Say who="bit">No need. Mark the changing part with a colon, like `/notes/:id`. And for filtering such as `?sort=new`, there's the **query**.</Say>
+</Chat>
+
+## Analogy: a home address
+
+<Flow>
+<FlowStep icon="home" title="/notes/5">Like "5 Rose Street": number 5 points to **one** house</FlowStep>
+<FlowStep icon="search" title="?sort=new&limit=3">Like a note on the envelope: how you want the goods presented</FlowStep>
+</Flow>
+
+- **Params** point to a specific resource, inside the path.
+- **Query** filters, sorts, or limits, after the `?` sign.
+
+## req.params
+
+```js
+const notes = [
+  { id: 1, title: "Buy eggs" },
+  { id: 2, title: "Pay electricity" },
+];
+
+app.get("/notes/:id", (req, res) => {
+  const id = Number(req.params.id);
+  const note = notes.find((n) => n.id === id);
+  if (!note) return res.status(404).json({ error: "Not found" });
+  res.json(note);
+});
+```
+
+<Output>
+GET /notes/2  -> the note "Pay electricity"
+GET /notes/9  -> 404, error "Not found"
+</Output>
+
+Values in `req.params` are **always strings**. Convert with `Number(...)` before comparing with a numeric id. This is one of the most common bugs.
+
+## req.query
+
+```js
+app.get("/notes", (req, res) => {
+  const { q, limit } = req.query;
+  let result = notes;
+  if (q) result = result.filter((n) => n.title.toLowerCase().includes(q.toLowerCase()));
+  if (limit) result = result.slice(0, Number(limit));
+  res.json(result);
+});
+```
+
+The address `/notes?q=buy&limit=5` fills `req.query` with `q: "buy"` and `limit: "5"`, strings again.
+
+## What a query really is
+
+A query is just `key=value` text separated by `&`. You can take it apart yourself:
+
+<TryIt>
+```js
+function parseQuery(qs) {
+  const out = {};
+  if (!qs) return out;
+  for (const pair of qs.split("&")) {
+    const [k, v = ""] = pair.split("=");
+    out[decodeURIComponent(k)] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+console.log(parseQuery("q=nasi%20goreng&limit=5"));
+console.log(typeof parseQuery("limit=5").limit);
+```
+</TryIt>
+
+Express does the same for you. Notice that `limit` stays a string.
+
+## Route order matters
+
+Express matches from top to bottom. Specific routes must come before dynamic ones:
+
+```js
+app.get("/notes/latest", latestHandler); // before :id
+app.get("/notes/:id", oneHandler);       // otherwise "latest" becomes an id
+```
+
+<Steps>
+
+1. Mark the dynamic part with `:name` in the route path.
+2. Read it with `req.params.name` and convert to the type you need.
+3. Read filters from `req.query`, giving defaults.
+4. Reply 404 when the data doesn't exist.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `n.id === req.params.id`, comparing a number with a string so it never matches
+- Putting `/notes/:id` before `/notes/latest`
+- Assuming `req.query.limit` is already a number
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `n.id === Number(req.params.id)`
+- Specific routes on top, dynamic routes below
+- `Number(req.query.limit)` with a default
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `:name` in a path makes a dynamic segment, read through `req.params`.
+- The query after `?` is read through `req.query`.
+- Both are always strings, convert the type when needed.
+- Routes are matched from top to bottom.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-params-01" />
+<Exercise id="node-params-02" />
+<Exercise id="node-params-03" />

@@ -1,0 +1,228 @@
+---
+title: Discriminated Unions and never
+description: Unions of objects with a tag property, switches that narrow automatically, and using never so no case is forgotten.
+track: typescript
+module: Unions and Narrowing
+order: 4
+duration: 16
+level: menengah
+exercises: [typescript-union-02, typescript-never-01, typescript-union-03]
+tags: ["discriminated union", never, switch, exhaustive]
+updatedAt: 2026-12-07
+---
+
+## One payment, many shapes
+
+<Chat>
+<Say who="kamu">Payments at my cashier can be cash, QRIS or card. The data differs: cash has the amount paid, QRIS has a code, card has a number. How do I type that?</Say>
+<Say who="bit">Give every shape a **label** with the same name, such as `method`. Then join them in a union. TypeScript reads that label and knows exactly which shape you're holding. It's a favourite pattern among TypeScript developers.</Say>
+</Chat>
+
+## Analogy: labels on boxes
+
+<Compare>
+<Side title="Unlabelled box" tone="coral" good={false}>
+
+You have to open it and feel around: "There's a `code` property? Maybe it's QRIS then..."
+
+</Side>
+<Side title="Labelled box" tone="teal" good>
+
+A "QRIS" label is stuck on the outside. One glance and you know there's a QR code inside.
+
+</Side>
+</Compare>
+
+## Making a discriminated union
+
+```ts
+type Payment =
+  | { method: "tunai"; paid: number }
+  | { method: "qris"; code: string }
+  | { method: "kartu"; cardNumber: string; bank: string };
+```
+
+The rules are simple:
+
+1. Every member has a property **with the same name** (here `method`).
+2. Its value is a **different literal type** in each member.
+
+That property is called the **discriminant**, or tag.
+
+## A switch that narrows automatically
+
+```ts
+function describe(p: Payment): string {
+  switch (p.method) {
+    case "tunai":
+      return `Tunai, dibayar Rp${p.paid}`;      // p: the cash shape
+    case "qris":
+      return `QRIS dengan kode ${p.code}`;      // p: the qris shape
+    case "kartu":
+      return `Kartu ${p.bank} ${p.cardNumber}`; // p: the card shape
+  }
+}
+```
+
+In each `case`, TypeScript knows which shape is active. Try using the wrong property:
+
+```ts
+case "tunai":
+  return p.code;
+```
+
+<Output>
+error TS2339: Property 'code' does not exist on type `{ method: "tunai"; paid: number; }`.
+</Output>
+
+Follow a payment through the `switch`:
+
+<MemorySteps code={`const p = { method: "qris", code: "QR-881" };\nswitch (p.method) {\n  case "tunai": console.log("Tunai " + p.paid); break;\n  case "qris": console.log("QRIS " + p.code); break;\n  case "kartu": console.log("Kartu " + p.bank); break;\n}`} steps={[{ line: 1, vars: { p: "{ method: 'qris', code: 'QR-881' }" }, note: "The method label is 'qris'." }, { line: 2, note: "The switch reads the label instead of guessing from other properties." }, { line: 3, note: "Not 'tunai', skipped." }, { line: 4, out: "QRIS QR-881", note: "A match. In this branch TypeScript knows p has a code." }]} />
+
+An `if` works too, with the same result:
+
+```ts
+if (p.method === "tunai") {
+  console.log(p.paid);   // p: the cash shape
+}
+```
+
+## A very common pattern: loading states
+
+This pattern appears in almost every app that fetches data:
+
+```ts
+type Result =
+  | { status: "loading" }
+  | { status: "ok"; data: string[] }
+  | { status: "error"; message: string };
+
+function render(r: Result): string {
+  if (r.status === "loading") return "Memuat...";
+  if (r.status === "error") return "Gagal: " + r.message;
+  return r.data.join(", ");   // must be "ok"
+}
+```
+
+Compare with the version without a tag:
+
+<Compare>
+<Side title="Lots of optional properties" tone="coral" good={false}>
+
+```ts
+type Result = {
+  loading: boolean;
+  data?: string[];
+  error?: string;
+};
+```
+
+Impossible states can happen: `loading: true` with both `error` and `data`.
+
+</Side>
+<Side title="Discriminated union" tone="teal" good>
+
+```ts
+type Result =
+  | { status: "loading" }
+  | { status: "ok"; data: string[] }
+  | { status: "error"; message: string };
+```
+
+Only three states are possible. Impossible states can't even be written.
+
+</Side>
+</Compare>
+
+## never: a guard against forgotten cases
+
+One day the warung owner adds a `"transfer"` method. How do you make sure every `switch` gets updated? Use `never`, the type for values that **can't exist**:
+
+```ts
+type Payment =
+  | { method: "tunai"; paid: number }
+  | { method: "qris"; code: string }
+  | { method: "transfer"; bank: string };   // just added
+
+function describe(p: Payment): string {
+  switch (p.method) {
+    case "tunai":
+      return "Tunai";
+    case "qris":
+      return "QRIS";
+    default:
+      const unhandled: never = p.method;
+      return unhandled;
+  }
+}
+```
+
+<Output>
+error TS2322: Type '"transfer"' is not assignable to type 'never'.
+</Output>
+
+How it works: once every `case` is handled, the type left over in `default` should be empty, which is `never`. If a member is forgotten, the leftover isn't `never` any more, so that line turns red and points at exactly the missing case. Add `case "transfer"` and the error disappears.
+
+<Callout type="tip">
+This pattern is called an **exhaustive check**. Put it in every `switch` over an important union, so adding a new member never causes a silent bug.
+</Callout>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+type Payment =
+  | { type: "tunai"; paid: number }
+  | { method: "qris"; code: string };
+
+type Shape =
+  | { kind: string; radius: number }
+  | { kind: string; side: number };
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+type Payment =
+  | { method: "tunai"; paid: number }
+  | { method: "qris"; code: string };
+
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; side: number };
+```
+
+</Side>
+</Compare>
+
+The tag name must be the same in every member, and its value must be a literal type, not a plain `string`.
+
+<Steps>
+
+1. List every possible shape.
+2. Give each shape a tag property with the same name and a different literal value.
+3. Join them with `|`.
+4. Handle them with a `switch` on the tag, and add `never` in `default`.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- A discriminated union is a union of objects with a literal-valued tag property.
+- A `switch` or `if` on the tag narrows to the right shape.
+- This pattern prevents impossible states, such as loading and error at once.
+- `never` is the type for values that can't exist.
+- `const x: never = ...` in `default` catches forgotten cases.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-union-02" />
+<Exercise id="typescript-never-01" />
+<Exercise id="typescript-union-03" />

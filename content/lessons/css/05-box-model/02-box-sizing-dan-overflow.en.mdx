@@ -1,0 +1,221 @@
+---
+title: box-sizing, Sizes and Overflow
+description: Making width include padding and border, limiting size with min and max, understanding margin collapse, and handling overflowing content.
+track: css
+module: Box Model
+order: 2
+duration: 16
+level: pemula
+exercises: [css-sizing-01, css-sizing-02, css-sizing-03]
+tags: [box-sizing, border-box, max-width, overflow, margin collapse]
+updatedAt: 2026-12-07
+---
+
+## A box bigger than you asked for
+
+<Chat>
+<Say who="kamu">I gave two columns `width: 50%` each, plus padding. Why does the second column drop below?</Say>
+<Say who="bit">Because by default padding and border are **added** to the width. Two 50% boxes plus padding add up to more than 100%, so they don't fit. The fix is one line: `box-sizing: border-box`.</Say>
+</Chat>
+
+## Two ways to count width
+
+<Compare>
+<Side title="content-box (default)" tone="coral">
+
+`width` covers only the content.
+
+`200 + 20 + 20 + 4 + 4 = 248px`
+
+The visible box is wider than what you wrote.
+
+</Side>
+<Side title="border-box" tone="teal" good>
+
+`width` already includes padding and border.
+
+The total stays `200px`. The content shrinks to make room.
+
+</Side>
+</Compare>
+
+Try the sliders below with `border-box`. Change padding and border as you like: the total width stays the same, only the room for content changes.
+
+<BoxModel sizing="border-box" />
+
+<TryIt>
+```html
+<style>
+  .col {
+    width: 50%;
+    padding: 16px;
+    border: 2px solid teal;
+    float: left;
+  }
+  .tidy { box-sizing: border-box; }
+  .row { overflow: hidden; margin-bottom: 12px; }
+</style>
+
+<div class="row">
+  <div class="col">content-box</div>
+  <div class="col">I drop below</div>
+</div>
+<div class="row">
+  <div class="col tidy">border-box</div>
+  <div class="col tidy">I fit next to it</div>
+</div>
+```
+</TryIt>
+
+It's so handy that almost every project puts this at the very top of its CSS:
+
+```css
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+```
+
+## Size limits: min and max
+
+`width` makes a size rigid. Often what you really need is a **limit**:
+
+```text
+max-width   at most this wide, may be narrower
+min-width   at least this wide, may be wider
+max-height  at most this tall
+min-height  at least this tall, may grow if there's more content
+```
+
+<TryIt>
+```html
+<style>
+  .article {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fdf6e3;
+    padding: 12px;
+  }
+  .banner {
+    min-height: 120px;
+    background: #264653;
+    color: white;
+    padding: 12px;
+  }
+  img { max-width: 100%; height: auto; }
+</style>
+
+<div class="banner">The banner is at least 120px, but may grow if the text is long.</div>
+<div class="article">
+  <p>On wide screens this article stops at 480px. On phones it shrinks to fit.</p>
+  <img src="https://picsum.photos/id/431/800/300" alt="Coffee on a table">
+</div>
+```
+</TryIt>
+
+<Callout type="tip">
+`img { max-width: 100%; height: auto; }` is one of the most useful rules in CSS. Images never get wider than their container, and their proportions stay intact.
+</Callout>
+
+## Margin collapse: margins that merge
+
+This behavior confuses many people. When the **top and bottom** margins of two block boxes meet, they don't add up. Only the **larger** one is used.
+
+<TryIt>
+```html
+<style>
+  .a { margin-bottom: 30px; background: gold; }
+  .b { margin-top: 20px; background: skyblue; }
+</style>
+
+<p class="a">My bottom margin is 30px</p>
+<p class="b">My top margin is 20px. The gap is 30px, not 50px.</p>
+```
+</TryIt>
+
+<Scene action="think" say="Two people who both want space only need the bigger gap.">
+
+Rani wants 3 steps of space from others, Budi wants 2. When they stand near each other, 3 steps is enough. Both wishes are already met.
+
+</Scene>
+
+Margin collapse only happens to **vertical** margins between block elements. Left and right margins never merge, and margins inside flexbox or grid don't merge either.
+
+## Overflow: content that spills
+
+When content is bigger than its box, it **overflows**. `overflow` decides what happens:
+
+<TryIt>
+```html
+<style>
+  .box {
+    height: 70px;
+    width: 200px;
+    border: 2px solid #333;
+    margin-bottom: 12px;
+  }
+  .hidden { overflow: hidden; }
+  .auto { overflow: auto; }
+</style>
+
+<div class="box">visible (default): This long text spills out of the box and covers the element below it.</div>
+<div class="box hidden">hidden: This long text is cut off, and the rest can't be seen at all.</div>
+<div class="box auto">auto: This long text can be scrolled inside the box when it doesn't fit. Try scrolling down.</div>
+```
+</TryIt>
+
+```text
+visible  content spills out (default)
+hidden   spilled content is clipped
+scroll   always shows scrollbars
+auto     scrollbars appear only when needed
+```
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```css
+.card {
+  width: 100%;
+  padding: 20px;
+}
+.wrapper { height: 200px; }
+```
+
+The card ends up wider than the screen and a sideways scroll appears. A fixed height makes long text overflow.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```css
+* { box-sizing: border-box; }
+.card {
+  width: 100%;
+  padding: 20px;
+}
+.wrapper { min-height: 200px; }
+```
+
+The width already includes padding, and the wrapper can grow with its content.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- The default `content-box` adds padding and border to `width`.
+- `box-sizing: border-box` makes `width` include padding and border.
+- Prefer `max-width` and `min-height` over rigid sizes.
+- Vertical margins that meet collapse into the larger one.
+- `overflow` handles spilling content: `visible`, `hidden`, `scroll` or `auto`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="css-sizing-01" />
+<Exercise id="css-sizing-02" />
+<Exercise id="css-sizing-03" />

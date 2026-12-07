@@ -1,0 +1,167 @@
+---
+title: Processing Lists with Loops
+description: Walk through a list with for, use enumerate and zip, and work out totals, averages, the largest value, and filtered lists.
+track: python
+module: Lists
+order: 3
+duration: 15
+level: pemula
+exercises: [python-listloop-01, python-listloop-02, python-listloop-03]
+tags: [list, for, enumerate, zip, sum]
+updatedAt: 2026-12-07
+---
+
+## Lists and for go together
+
+<Chat>
+<Say who="kamu">I have a list of a whole class's exam scores. How do I get the average and find who passed?</Say>
+<Say who="bit">Combine the list with `for`. The loop visits each item in turn, and you decide what to do with it.</Say>
+</Chat>
+
+Like a teacher marking a pile of exam papers: take one paper, mark it, note it down, take the next, until the pile is empty.
+
+## Walking through a list
+
+<TryIt>
+```python
+menu = ["nasi goreng", "mie ayam", "soto"]
+for food in menu:
+    print("Hari ini ada", food)
+```
+</TryIt>
+
+## Need a number? enumerate
+
+`enumerate()` gives you **the number and the item** together each round.
+
+<TryIt>
+```python
+menu = ["nasi goreng", "mie ayam", "soto"]
+for i, food in enumerate(menu):
+    print(i, food)
+
+for number, food in enumerate(menu, start=1):
+    print(f"{number}. {food}")
+```
+</TryIt>
+
+<MemorySteps code={`menu = ["nasi", "mie", "soto"]\nfor i, food in enumerate(menu, start=1):\n    print(i, food)`} steps={[{ line: 1, vars: { menu: "['nasi', 'mie', 'soto']" } }, { line: 2, vars: { i: "1", food: "'nasi'" }, note: "enumerate hands over a number and an item as a pair." }, { line: 3, out: "1 nasi" }, { line: 2, vars: { i: "2", food: "'mie'" } }, { line: 3, out: "2 mie" }, { line: 2, vars: { i: "3", food: "'soto'" } }, { line: 3, out: "3 soto" }]} />
+
+## Two matching lists? zip
+
+`zip()` walks two lists at once, taking the items at the same position.
+
+<TryIt>
+```python
+items = ["kopi", "teh", "roti"]
+prices = [15000, 8000, 12000]
+for item, price in zip(items, prices):
+    print(f"{item:<6} Rp{price:,}")
+```
+</TryIt>
+
+## Total, average, largest
+
+Python has built-in functions that work directly on a list of numbers:
+
+<TryIt>
+```python
+scores = [80, 65, 92, 70, 88]
+print("Total:", sum(scores))
+print("Rata-rata:", sum(scores) / len(scores))
+print("Tertinggi:", max(scores))
+print("Terendah:", min(scores))
+```
+</TryIt>
+
+To understand how it works, here's `max()` written by hand with a loop. Watch the `best` box:
+
+<MemorySteps code={`scores = [80, 65, 92, 70]\nbest = scores[0]\nfor s in scores:\n    if s > best:\n        best = s\nprint(best)`} steps={[{ line: 1, vars: { scores: "[80, 65, 92, 70]" } }, { line: 2, vars: { best: "80" }, note: "Assume the first one is the best for now." }, { line: 3, vars: { s: "80" } }, { line: 4, note: "80 > 80? No." }, { line: 3, vars: { s: "65" } }, { line: 4, note: "65 > 80? No." }, { line: 3, vars: { s: "92" } }, { line: 4, note: "92 > 80? Yes!" }, { line: 5, vars: { best: "92" }, note: "A new champion." }, { line: 3, vars: { s: "70" } }, { line: 4, note: "70 > 92? No." }, { line: 6, out: "92" }]} />
+
+## Filtering: building a new list
+
+Another key pattern: start with an empty list, then `append` only the items that meet a condition.
+
+<TryIt>
+```python
+scores = [80, 65, 92, 70, 88]
+passed = []
+for s in scores:
+    if s >= 75:
+        passed.append(s)
+print("Lulus:", passed)
+print(len(passed), "dari", len(scores), "murid lulus")
+```
+</TryIt>
+
+<MemorySteps code={`scores = [80, 65, 92]\npassed = []\nfor s in scores:\n    if s >= 75:\n        passed.append(s)\nprint(passed)`} steps={[{ line: 1, vars: { scores: "[80, 65, 92]" } }, { line: 2, vars: { passed: "[]" }, note: "An empty container for the results." }, { line: 3, vars: { s: "80" } }, { line: 5, vars: { passed: "[80]" }, note: "80 passes, into the container." }, { line: 3, vars: { s: "65" } }, { line: 4, note: "65 >= 75? No, skipped." }, { line: 3, vars: { s: "92" } }, { line: 5, vars: { passed: "[80, 92]" } }, { line: 6, out: "[80, 92]" }]} />
+
+## Changing every item
+
+To build a new list of processed values, say every price up 10%:
+
+<TryIt>
+```python
+prices = [10000, 25000, 8000]
+new_prices = []
+for p in prices:
+    new_prices.append(round(p * 1.1))
+print(new_prices)
+```
+</TryIt>
+
+<Callout type="tip">
+In the next module you'll learn **list comprehensions**, a one-line way to write the filter and transform patterns above.
+</Callout>
+
+<Steps>
+
+1. Just the items: `for x in items`. Need a number: `enumerate`. Two lists: `zip`.
+2. Quick maths: `sum`, `len`, `max`, `min`.
+3. Filtering: an empty list, then `append` inside an `if`.
+4. Don't remove items from a list you're looping over. Build a new list instead.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```python
+for i in range(len(menu)):
+    print(menu[i])
+```
+
+It works, but it's roundabout. The index is just a middleman.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```python
+for food in menu:
+    print(food)
+```
+
+Take the items directly. Need a number? Use `enumerate`.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `for x in list` visits every item.
+- `enumerate` gives a number and an item, `zip` pairs two lists.
+- `sum`, `len`, `max`, `min` for quick maths.
+- Filter pattern: an empty list, then `append` with a condition.
+- Transform pattern: an empty list, then `append` the processed value.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="python-listloop-01" />
+<Exercise id="python-listloop-02" />
+<Exercise id="python-listloop-03" />

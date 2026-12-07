@@ -1,0 +1,191 @@
+---
+title: os and process
+description: Learn about the computer your program runs on with the os module, and control the program itself with process.
+track: node
+module: Built-in Modules
+order: 3
+duration: 12
+level: pemula
+exercises: [node-os-01, node-os-02, node-os-03]
+tags: [os, process, "exit code", memory, cwd]
+updatedAt: 2026-12-07
+---
+
+## A program that knows itself
+
+<Chat>
+<Say who="kamu">Can my program find out which computer it's running on, and how much memory is left?</Say>
+<Say who="bit">Yes. The **os** module tells you about the computer, while the **process** object tells you about the running program. One is like a building's info board, the other like a worker's ID card.</Say>
+</Chat>
+
+<Compare>
+<Side title="os: the building info board" tone="sky">
+
+- Which operating system
+- How many CPU cores
+- Total and free memory
+- The user's home folder
+
+</Side>
+<Side title="process: the worker's ID card" tone="sun">
+
+- The Node version in use
+- The current working folder
+- Arguments and environment variables
+- How to stop with a specific code
+
+</Side>
+</Compare>
+
+## The os module
+
+```js
+import os from "node:os";
+
+console.log("System:", os.platform());
+console.log("CPU cores:", os.cpus().length);
+console.log("Total memory (GB):", (os.totalmem() / 1024 ** 3).toFixed(1));
+console.log("Free memory (GB):", (os.freemem() / 1024 ** 3).toFixed(1));
+console.log("Home folder:", os.homedir());
+```
+
+<Output>
+System: darwin
+CPU cores: 8
+Total memory (GB): 16.0
+Free memory (GB): 3.4
+Home folder: /Users/rani
+</Output>
+
+`darwin` is the name for macOS. Windows reports `win32`, and Linux reports `linux`.
+
+Memory is reported in **bytes**. The raw numbers are very long, so we usually divide by `1024 ** 3` to get gigabytes. Try the conversion:
+
+<TryIt>
+```js
+// numbers like os.totalmem() and os.freemem() would return
+const total = 17179869184;
+const free = 3650722201;
+
+const toGB = (bytes) => (bytes / 1024 ** 3).toFixed(1);
+const usedPercent = Math.round(((total - free) / total) * 100);
+
+console.log(`Total: ${toGB(total)} GB`);
+console.log(`Free: ${toGB(free)} GB`);
+console.log(`Used: ${usedPercent}%`);
+```
+</TryIt>
+
+## The process object
+
+`process` is available everywhere without an `import`. Some of its most useful parts:
+
+```js
+console.log(process.version);   // Node version
+console.log(process.platform);  // same as os.platform()
+console.log(process.cwd());     // folder where you ran the command
+console.log(process.argv);      // command line arguments
+console.log(process.env.HOME);  // an environment variable
+```
+
+<Output>
+v22.11.0
+darwin
+/Users/rani/shop
+[ '/usr/local/bin/node', '/Users/rani/shop/info.js' ]
+/Users/rani
+</Output>
+
+`process.cwd()` (current working directory) is the terminal's folder when the program started. That's the starting point for relative paths from the path lesson. `process.env` gets a full lesson later, in environment variables.
+
+## Exit codes: the program's final report
+
+Every program that finishes sends a number to the operating system, called the **exit code**:
+
+<Flow>
+<FlowStep icon="check" title="0">Finished successfully</FlowStep>
+<FlowStep icon="bug" title="Anything else">Something failed, usually 1</FlowStep>
+</Flow>
+
+Other tools, like deploy systems or CI, read this number to decide whether the next step may go ahead.
+
+```js
+// check-stock.js
+const stock = 0;
+
+if (stock === 0) {
+  console.error("Out of stock! Stopping.");
+  process.exitCode = 1;
+} else {
+  console.log("Stock is fine");
+}
+```
+
+```bash
+node check-stock.js
+echo $?
+```
+
+<Output>
+Out of stock! Stopping.
+1
+</Output>
+
+`echo $?` shows the last program's exit code. There's also `process.exit(1)`, which kills the program on the spot. Setting `process.exitCode` is safer because unfinished work, like writing a file, still gets a chance to complete.
+
+## Measuring memory use
+
+```js
+const used = process.memoryUsage().heapUsed;
+console.log(`The program uses ${(used / 1024 / 1024).toFixed(1)} MB`);
+```
+
+<Output>
+The program uses 4.2 MB
+</Output>
+
+This helps monitor servers: if the number keeps rising and never drops, data may be piling up and never released.
+
+<Steps>
+
+1. Use `os` for computer info: platform, CPU, memory.
+2. Use `process` for program info: version, working folder, arguments, env.
+3. Set `process.exitCode = 1` when the program fails, so other tools know.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Showing memory as raw bytes, like `17179869184`
+- Calling `process.exit()` mid file-write, leaving the file cut off
+- Assuming `process.cwd()` always equals the `.js` file's folder
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- Divide by `1024 ** 3` for gigabytes
+- Set `process.exitCode` and let the program finish on its own
+- `cwd()` is the terminal's folder. For the file's folder, use `import.meta.dirname`
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `os` gives computer info: `platform()`, `cpus()`, `totalmem()`, `freemem()`, `homedir()`.
+- `process` gives program info: `version`, `cwd()`, `argv`, `env`, `memoryUsage()`.
+- Exit code 0 means success, anything else means failure.
+- `process.exitCode = 1` is safer than `process.exit(1)`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-os-01" />
+<Exercise id="node-os-02" />
+<Exercise id="node-os-03" />

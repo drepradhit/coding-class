@@ -1,0 +1,223 @@
+---
+title: Menyiapkan Proyek dengan Vite
+description: Membuat proyek React pertama di komputermu dengan Vite, lalu mengenal isi foldernya.
+track: react
+module: Pengenalan
+order: 2
+duration: 14
+level: pemula
+exercises: [react-setup-01, react-setup-02, react-setup-03]
+tags: [vite, setup, npm, "node.js"]
+updatedAt: 2026-12-07
+---
+
+## Dari jendela latihan ke komputermu
+
+<Chat>
+<Say who="kamu">Di materi tadi React dimuat dari internet pakai tag script. Developer sungguhan juga begitu?</Say>
+<Say who="bit">Untuk coba-coba, cara itu praktis. Tapi untuk aplikasi sungguhan, kita memakai alat bernama **Vite**. Ia menyiapkan proyek, menerjemahkan JSX, dan langsung memperbarui browser setiap kali kamu menyimpan file.</Say>
+</Chat>
+
+Di Coding Class, contoh yang bisa dijalankan memuat React dari CDN supaya kamu bisa langsung mencoba tanpa instalasi. Di materi ini kita lihat cara yang dipakai di dunia kerja.
+
+## Analogi: dapur yang sudah lengkap
+
+<Compare>
+<Side title="Tag script dari CDN" tone="sun">
+
+Seperti memasak mi instan di kos dengan kompor portable. Cepat untuk mencoba, tapi tidak cocok untuk membuka warung.
+
+- Babel menerjemahkan JSX di browser, jadi lambat.
+- Tidak ada pembagian file yang rapi.
+
+</Side>
+<Side title="Proyek Vite" tone="teal">
+
+Seperti dapur warung yang sudah lengkap: kompor, rak bumbu, dan wastafel sudah dipasang.
+
+- JSX diterjemahkan sebelum sampai ke browser.
+- Kode dibagi ke banyak file.
+- Siap di-build untuk dipasang di internet.
+
+</Side>
+</Compare>
+
+## Yang perlu dipasang
+
+<Steps>
+
+1. Pasang **Node.js** versi LTS dari situs resminya. Node membawa `npm`, alat untuk mengunduh paket JavaScript.
+2. Buka terminal, lalu cek versinya dengan `node -v` dan `npm -v`.
+3. Pasang editor kode, misalnya VS Code.
+
+</Steps>
+
+```bash
+node -v
+npm -v
+```
+
+<Output>
+v22.11.0
+10.9.0
+</Output>
+
+Angka versinya boleh berbeda. Yang penting keduanya muncul tanpa pesan error.
+
+## Membuat proyek
+
+Jalankan perintah ini di folder tempat kamu menyimpan proyek:
+
+```bash
+npm create vite@latest warung-app -- --template react
+cd warung-app
+npm install
+npm run dev
+```
+
+<Output>
+  VITE v6.0.0  ready in 312 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+</Output>
+
+Buka alamat `http://localhost:5173` di browser. Kamu akan melihat halaman awal React dengan logo yang berputar.
+
+<Flow>
+<FlowStep icon="terminal" title="npm create vite">Membuat folder proyek dari template React</FlowStep>
+<FlowStep icon="bag" title="npm install">Mengunduh React dan alat-alatnya ke folder `node_modules`</FlowStep>
+<FlowStep icon="globe" title="npm run dev">Menyalakan server lokal di port 5173</FlowStep>
+<FlowStep icon="fix" title="Simpan file">Browser langsung berubah tanpa refresh</FlowStep>
+</Flow>
+
+## Isi folder proyek
+
+```text
+warung-app/
+├── node_modules/      ← paket yang diunduh npm (jangan diubah)
+├── public/            ← file statis, misalnya favicon
+├── src/
+│   ├── App.jsx        ← komponen utama
+│   ├── App.css
+│   ├── main.jsx       ← titik awal aplikasi
+│   └── index.css
+├── index.html         ← satu-satunya halaman HTML
+├── package.json       ← daftar paket dan perintah
+└── vite.config.js
+```
+
+Hanya ada **satu** file HTML. Isinya hampir kosong:
+
+```html
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+```
+
+Lalu `main.jsx` menyuruh React mengisi `div#root` itu dengan komponen `App`:
+
+```jsx
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import "./index.css";
+
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
+```
+
+<KeyTerm term="Root">Elemen HTML tempat seluruh aplikasi React ditempelkan. Biasanya `div` dengan id `root`.</KeyTerm>
+
+Perhatikan bahwa ini sama persis dengan baris terakhir di contoh-contoh Coding Class: `ReactDOM.createRoot(...).render(<App />)`. Bedanya, di proyek Vite kita memakai `import`, sedangkan di jendela latihan React tersedia sebagai variabel global `React` dan `ReactDOM`.
+
+## Bersihkan dan mulai dari nol
+
+Ganti seluruh isi `src/App.jsx` dengan ini, lalu simpan:
+
+```jsx
+function App() {
+  return <h1>Warung Bu Siti</h1>;
+}
+
+export default App;
+```
+
+<Output>
+Warung Bu Siti
+</Output>
+
+Browser langsung menampilkan judul baru. Fitur ini disebut **hot reload**.
+
+Ini versi yang bisa kamu coba langsung di sini. Hasilnya sama:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function App() {
+    return <h1>Warung Bu Siti</h1>;
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+## Perintah penting di package.json
+
+- `npm run dev`: menyalakan server pengembangan.
+- `npm run build`: membuat versi siap pakai di folder `dist`, kecil dan cepat.
+- `npm run preview`: mencoba hasil build di komputermu.
+
+<Callout type="info">
+Kenapa ekstensinya `.jsx`, bukan `.js`? Karena file itu berisi JSX, sintaks mirip HTML yang akan kamu pelajari di materi berikutnya. Vite menerjemahkannya menjadi JavaScript biasa.
+</Callout>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Bikin bingung" tone="coral" good={false}>
+
+- Menjalankan `npm run dev` di luar folder proyek, sehingga muncul error "Missing script".
+- Lupa `npm install`, sehingga muncul error "vite: command not found".
+- Mengedit file di dalam `node_modules`.
+- Menutup terminal, lalu heran kenapa halaman tidak bisa dibuka.
+
+</Side>
+<Side title="Kebiasaan baik" tone="teal" good>
+
+- `cd` dulu ke folder proyek.
+- Jalankan `npm install` setiap baru mengunduh proyek.
+- Kode milikmu selalu di `src`.
+- Biarkan terminal `npm run dev` tetap terbuka selama bekerja.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Untuk proyek sungguhan, React dipasang dengan Vite: `npm create vite@latest nama -- --template react`.
+- `npm install` mengunduh paket, `npm run dev` menyalakan server lokal.
+- `index.html` hanya berisi `div#root`. `main.jsx` menempelkan komponen `App` ke sana.
+- Kodemu ditulis di folder `src`, dengan file berekstensi `.jsx`.
+- `npm run build` menghasilkan versi siap pasang di folder `dist`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-setup-01" />
+<Exercise id="react-setup-02" />
+<Exercise id="react-setup-03" />

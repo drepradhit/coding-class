@@ -1,0 +1,207 @@
+---
+title: Conditional Rendering
+description: Menampilkan bagian yang berbeda tergantung kondisi, memakai if, operator ternary, dan &&.
+track: react
+module: Tampilan Dinamis
+order: 1
+duration: 15
+level: pemula
+exercises: [react-kondisi-01, react-kondisi-02, react-kondisi-03]
+tags: [kondisi, ternary, "&&", "early return"]
+updatedAt: 2026-12-07
+---
+
+## Papan "Buka" dan "Tutup"
+
+<Chat>
+<Say who="kamu">Warungku perlu menampilkan "Buka" atau "Tutup". Di JSX kan tidak boleh ada `if`?</Say>
+<Say who="bit">Di **dalam** kurung kurawal memang tidak boleh. Tapi kamu punya tiga senjata: `if` biasa **sebelum** `return`, operator ternary `? :`, dan operator `&&`. Seperti papan di pintu warung yang dibalik sesuai keadaan.</Say>
+</Chat>
+
+**Conditional rendering** artinya menampilkan tampilan yang berbeda tergantung kondisi: sudah login atau belum, stok ada atau habis, data sudah dimuat atau masih menunggu.
+
+## Senjata 1: if sebelum return
+
+Karena komponen adalah fungsi biasa, kamu bebas memakai `if` di luar JSX:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function ShopSign({ isOpen }) {
+    if (isOpen) {
+      return <h2 style={{ color: "green" }}>Buka, silakan masuk!</h2>;
+    }
+    return <h2 style={{ color: "crimson" }}>Maaf, sedang tutup.</h2>;
+  }
+
+  function App() {
+    return (
+      <>
+        <ShopSign isOpen={true} />
+        <ShopSign isOpen={false} />
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+### Tidak menampilkan apa pun: return null
+
+Kalau dalam kondisi tertentu komponen tidak perlu tampil sama sekali, kembalikan `null`. Pola ini disebut **early return**:
+
+```jsx
+function PromoBanner({ promo }) {
+  if (!promo) return null;
+  return <div className="banner">{promo}</div>;
+}
+```
+
+## Senjata 2: ternary di dalam JSX
+
+Operator ternary `kondisi ? A : B` adalah ekspresi, jadi boleh ditulis langsung di kurung kurawal. Cocok untuk "pilih satu dari dua":
+
+```jsx
+<p>{stock > 0 ? "Tersedia" : "Habis"}</p>
+<button>{isLoggedIn ? "Keluar" : "Masuk"}</button>
+```
+
+## Senjata 3: && untuk "tampilkan atau tidak"
+
+Kalau hanya ada satu pilihan (tampil atau tidak sama sekali), pakai `&&`. Kalau sisi kiri bernilai `true`, sisi kanan ditampilkan. Kalau `false`, tidak ada yang tampil.
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .card { border: 2px solid #333; border-radius: 8px; padding: 8px 12px; margin: 8px 0; max-width: 260px; }
+  .tag { background: tomato; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function ProductCard({ name, stock, isNew }) {
+    return (
+      <div className="card">
+        <h3>
+          {name} {isNew && <span className="tag">BARU</span>}
+        </h3>
+        <p>{stock > 0 ? `Stok: ${stock}` : "Stok habis"}</p>
+        {stock > 0 && stock < 5 && <p>Segera habis, buruan!</p>}
+      </div>
+    );
+  }
+
+  function App() {
+    return (
+      <>
+        <ProductCard name="Keripik pisang" stock={12} isNew={true} />
+        <ProductCard name="Rengginang" stock={3} isNew={false} />
+        <ProductCard name="Kerupuk udang" stock={0} isNew={false} />
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="search" title="Cek kondisi">`isNew` bernilai true?</FlowStep>
+<FlowStep icon="check" title="Ya">`&&` mengembalikan elemen span, lalu tampil</FlowStep>
+<FlowStep icon="bug" title="Tidak">`&&` mengembalikan `false`, dan React tidak menampilkan apa pun</FlowStep>
+</Flow>
+
+## Jebakan angka nol
+
+Ingat dari materi JSX: `false` tidak tampil, tapi `0` **tampil**. Perhatikan kode ini:
+
+```jsx
+const cart = [];
+return <div>{cart.length && <p>Ada barang di keranjang</p>}</div>;
+```
+
+<Output>
+0
+</Output>
+
+Karena `cart.length` bernilai `0`, operator `&&` langsung mengembalikan `0`, dan React menampilkan angka itu. Solusinya, pastikan sisi kiri benar-benar boolean:
+
+```jsx
+{cart.length > 0 && <p>Ada barang di keranjang</p>}
+```
+
+## Memilih senjata yang tepat
+
+<Steps>
+
+1. Seluruh komponen berbeda tergantung kondisi? Pakai `if` sebelum `return`.
+2. Tidak perlu tampil sama sekali? Pakai `return null`.
+3. Pilih satu dari dua tampilan kecil di dalam JSX? Pakai ternary `? :`.
+4. Tampil atau tidak, tanpa alternatif? Pakai `&&` dengan sisi kiri boolean.
+5. Lebih dari dua kemungkinan? Hitung dulu di variabel sebelum `return`.
+
+</Steps>
+
+Contoh langkah 5, untuk label level pedas:
+
+```jsx
+function SpicyLabel({ level }) {
+  let label;
+  if (level === 0) label = "Tidak pedas";
+  else if (level <= 2) label = "Sedang";
+  else label = "Pedas sekali";
+  return <span>{label}</span>;
+}
+```
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- `{if (isOpen) { ... }}`: `if` tidak boleh di dalam kurung kurawal.
+- `{items.length && <List />}`: menampilkan `0` saat kosong.
+- Ternary bersarang tiga tingkat di dalam JSX, sulit dibaca.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `if` di atas `return`, atau ternary di dalam JSX.
+- `{items.length > 0 && <List />}`
+- Hitung label di variabel dulu, lalu tampilkan variabelnya.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Conditional rendering menampilkan tampilan berbeda sesuai kondisi.
+- `if` dipakai di luar JSX, sebelum `return`. `return null` berarti tidak tampil.
+- Ternary `kondisi ? A : B` memilih satu dari dua di dalam JSX.
+- `kondisi && A` menampilkan A hanya kalau kondisinya benar.
+- Hati-hati dengan `0` di sisi kiri `&&`. Pakai perbandingan seperti `length > 0`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-kondisi-01" />
+<Exercise id="react-kondisi-02" />
+<Exercise id="react-kondisi-03" />

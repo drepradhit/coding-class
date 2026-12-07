@@ -1,0 +1,197 @@
+---
+title: Undoing Changes with restore
+description: Throwing away uncommitted edits and taking files back out of the staging area with git restore.
+track: git
+module: Turning Back Time
+order: 1
+duration: 13
+level: pemula
+exercises: [git-restore-01, git-restore-02, git-restore-03]
+tags: [git, restore, undo, staging]
+updatedAt: 2026-12-07
+---
+
+## Oops, I broke a file
+
+<Chat>
+<Say who="kamu">I've been editing `index.html` for an hour and now the page is a mess. I want the last good version back!</Say>
+<Say who="bit">Relax, you have save points. As long as the good version is committed, `git restore` brings that file back in a second.</Say>
+</Chat>
+
+<Scene action="think" say="Loading the last save...">
+
+In a game, if you mess up after saving, you just **load** the last save point. Everything after that save disappears, and your character is back to how it was. `git restore` does the same for a single file.
+
+</Scene>
+
+## Two kinds of restore
+
+Remember the three areas from the last module. `git restore` works in the opposite direction from `add`:
+
+```text
+ working directory        staging area          repository
+ ┌───────────────┐       ┌──────────────┐      ┌──────────────┐
+ │  (kitchen)    │       │   (tray)     │      │   (table)    │
+ └───────────────┘       └──────────────┘      └──────────────┘
+         ◀── git restore ───────────────────────────┘
+                           ◀── git restore --staged ─┘
+```
+
+<Compare>
+<Side title="git restore file" tone="coral">
+
+**Throws away edits** in the working directory. The file goes back to how it is in the last commit (or in staging, if it was added). Your edits are **gone**.
+
+</Side>
+<Side title="git restore --staged file" tone="sky">
+
+**Takes the file off the tray.** Your changes stay in the file, they're just no longer chosen for the next commit. Safe.
+
+</Side>
+</Compare>
+
+## Case 1: throwing away messy edits
+
+Rani scrambled `index.html`. She hasn't run `git add`.
+
+```bash
+git status -s
+```
+
+<Output>
+ M index.html
+</Output>
+
+She looks first at what she's about to throw away:
+
+```bash
+git diff index.html
+```
+
+Once she's sure, she restores it:
+
+```bash
+git restore index.html
+git status
+```
+
+<Output>
+On branch main
+nothing to commit, working tree clean
+</Output>
+
+The file is back exactly as in the last commit.
+
+<Callout type="warning">
+`git restore` without `--staged` **discards your edits for good**. Edits that were never added or committed aren't stored anywhere, so Git can't bring them back. Always look at `git diff` first.
+</Callout>
+
+## Case 2: putting the wrong file on the tray
+
+Budi ran `git add .` and a file called `private-notes.txt` got staged along with everything else:
+
+```bash
+git status -s
+```
+
+<Output>
+M  menu.html
+A  private-notes.txt
+</Output>
+
+An `A` (added) in the left column means a new file is in staging. Take it off the tray:
+
+```bash
+git restore --staged private-notes.txt
+git status -s
+```
+
+<Output>
+M  menu.html
+?? private-notes.txt
+</Output>
+
+The notes file is still intact in the folder, but it's untracked again and won't go into the commit. To stop this from happening again, we'll use `.gitignore` later.
+
+## Reading the two columns of short status
+
+`git status -s` actually has **two columns**:
+
+```text
+ left column  = state in the staging area
+ right column = state in the working directory
+
+ M  menu.html    added, no new edits
+  M menu.html    modified, not added
+ MM menu.html    partly added, then edited again
+ A  new.txt      new file, added
+ ?? new.txt      new file, not added
+```
+
+## Case 3: grabbing a file from an old commit
+
+Rani wants `style.css` back as it was two commits ago, without touching other files:
+
+```bash
+git log --oneline
+```
+
+<Output>
+c41f9a2 (HEAD -> main) Switch to a dark theme
+3a7c210 Add colors and fonts to the recipe page
+8e02b1d Create the recipe home page
+</Output>
+
+```bash
+git restore --source 3a7c210 style.css
+```
+
+`style.css` in the folder now matches commit `3a7c210`. This change isn't committed yet, so Rani can check it first, then `add` and `commit` as usual.
+
+## Safe steps before undoing
+
+<Steps>
+
+1. `git status` to see which files changed and in which area.
+2. `git diff` (or `git diff --staged`) to see the contents.
+3. Pick the command: throw edits away, or just take them off the tray.
+4. `git status` again to confirm the result.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Dangerous" tone="coral" good={false}>
+
+- `git restore .` without checking the diff, losing hours of work
+- Using `git restore` when you meant `--staged`
+- Thinking Git can recover edits that were never committed
+
+</Side>
+<Side title="Safe" tone="teal" good>
+
+- Always `git diff` before discarding
+- Only want to undo an add? Use `--staged`
+- Commit often, so there's always a save point to return to
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `git restore file` throws away edits in the working directory. They're gone for good.
+- `git restore --staged file` takes a file out of staging without changing its content.
+- `git restore --source hash file` takes a file's content from a specific commit.
+- In `git status -s`, the left column is staging and the right column is the working directory.
+- Look at `git diff` before discarding anything.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="git-restore-01" />
+<Exercise id="git-restore-02" />
+<Exercise id="git-restore-03" />

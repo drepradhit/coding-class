@@ -1,0 +1,118 @@
+---
+title: git stash
+description: Menyimpan editan yang belum selesai sementara waktu supaya kamu bisa pindah branch dengan bersih.
+track: git
+module: Kebiasaan Baik
+order: 3
+duration: 11
+level: menengah
+exercises: [git-stash-01, git-stash-02, git-stash-03]
+tags: [stash, branch, interupsi]
+updatedAt: 2026-12-07
+---
+
+## Interupsi mendadak
+
+<Chat>
+<Say who="kamu">Aku sedang setengah jalan mengedit menu, tiba-tiba Budi minta perbaiki bug di main. Git menolak aku pindah branch!</Say>
+<Say who="bit">Editanmu belum di-commit, dan Git takut menimpanya. Daripada commit setengah jadi, simpan sementara dengan `git stash`.</Say>
+</Chat>
+
+<Scene action="carry" say="Masukkan barang ke loker dulu.">
+
+Kamu sedang membawa banyak barang, lalu diminta membantu di kasir. Kamu titipkan dulu barangnya di loker, bantu kasir, kemudian ambil lagi. Stash adalah lokermu.
+
+</Scene>
+
+<KeyTerm term="Stash">Tempat penyimpanan sementara untuk editan yang belum di-commit. Folder kerjamu kembali bersih sampai kamu mengambilnya lagi.</KeyTerm>
+
+## Alur stash
+
+<Flow>
+<FlowStep icon="bag" title="stash">Simpan editan, folder jadi bersih</FlowStep>
+<FlowStep icon="fix" title="Kerjakan urusan lain">Pindah branch, perbaiki, commit</FlowStep>
+<FlowStep icon="check" title="stash pop">Kembali dan ambil editanmu</FlowStep>
+</Flow>
+
+```bash
+git status
+```
+
+<Output>
+On branch fitur-menu
+Changes not staged for commit:
+	modified:   menu.html
+</Output>
+
+```bash
+git stash
+git switch main
+```
+
+<Output>
+Saved working directory and index state WIP on fitur-menu: 4be90a1 Tambah daftar menu
+Switched to branch 'main'
+</Output>
+
+Selesai mengurus bug, kembali dan ambil editanmu:
+
+```bash
+git switch fitur-menu
+git stash pop
+```
+
+<Output>
+On branch fitur-menu
+Changes not staged for commit:
+	modified:   menu.html
+Dropped refs/stash (3f9c1d2a8b7e)
+</Output>
+
+## Perintah stash lainnya
+
+```bash
+git stash list          # see everything in the stash
+git stash push -m "menu draft"   # stash with a name
+git stash apply         # restore but keep it in the stash
+git stash drop          # throw the newest stash away
+```
+
+<Callout type="info">
+Secara bawaan stash hanya menyimpan file yang sudah dilacak. File baru yang belum pernah di-add tetap di tempat. Tambahkan `-u` kalau ingin ikut menyimpannya.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin repot" tone="coral" good={false}>
+
+- Commit setengah jadi dengan pesan "wip" hanya untuk pindah branch
+- Lupa bahwa ada stash lalu editan seolah hilang
+- Menumpuk banyak stash tanpa nama
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `git stash`, urus interupsi, lalu `git stash pop`
+- Cek `git stash list` kalau ragu
+- Beri nama dengan `git stash push -m`
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `git stash` menyimpan editan yang belum di-commit dan membersihkan folder.
+- `git stash pop` mengembalikan editan dan menghapusnya dari daftar.
+- `git stash list` menampilkan isi stash. `apply` mengembalikan tanpa menghapus.
+- Tambahkan `-u` untuk ikut menyimpan file baru.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-stash-01" />
+<Exercise id="git-stash-02" />
+<Exercise id="git-stash-03" />

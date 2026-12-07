@@ -1,0 +1,168 @@
+---
+title: Partial, Required, Pick, dan Omit
+description: Membuat tipe baru dari tipe lama dengan utility type bawaan, tanpa menyalin properti.
+track: typescript
+module: Utility Types
+order: 1
+duration: 14
+level: menengah
+exercises: [typescript-utility-01, typescript-utility-02, typescript-utility-03]
+tags: [utility, Partial, Pick, Omit, Required]
+updatedAt: 2026-12-07
+---
+
+## Mengubah tipe tanpa menulis ulang
+
+<Chat>
+<Say who="kamu">Form edit profilku hanya mengirim sebagian field. Haruskah aku menyalin interface User lalu menandai semuanya opsional?</Say>
+<Say who="bit">Tidak perlu. TypeScript punya **utility type**: fungsi untuk tipe. Kamu beri tipe lama, ia menghasilkan tipe baru. `Partial<User>` artinya "User, tapi semua properti opsional".</Say>
+</Chat>
+
+Seperti mesin fotokopi dengan pengaturan: satu dokumen asli, hasilnya bisa diperkecil, diberi tanda, atau dipotong sebagian.
+
+```ts
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  password: string;
+}
+```
+
+## Partial dan Required
+
+`Partial<T>` membuat semua properti opsional. `Required<T>` kebalikannya.
+
+```ts
+type UserEdit = Partial<User>;
+// { id?: number; name?: string; email?: string; password?: string }
+
+function updateUser(id: number, changes: Partial<User>) {
+  // merge changes into the stored user
+}
+
+updateUser(1, { name: "Rani" });   // ok, only one field
+updateUser(1, { age: 20 });
+```
+
+<Output>
+error TS2353: Object literal may only specify known properties, and 'age' does not exist in type 'Partial<User>'.
+</Output>
+
+Partial tetap menjaga nama dan tipe: typo `age` ketahuan.
+
+## Pick: ambil sebagian
+
+```ts
+type UserCard = Pick<User, "id" | "name">;
+// { id: number; name: string }
+
+const card: UserCard = { id: 1, name: "Rani" };
+```
+
+Argumen kedua adalah gabungan literal nama properti yang kamu ambil.
+
+## Omit: buang sebagian
+
+```ts
+type PublicUser = Omit<User, "password">;
+// { id: number; name: string; email: string }
+```
+
+<Compare>
+<Side title="Pick" tone="teal" good>
+
+Sebut yang mau **disimpan**. Cocok kalau sedikit yang dibutuhkan.
+
+```ts
+type A = Pick<User, "id" | "name">;
+```
+
+</Side>
+<Side title="Omit" tone="sun" good>
+
+Sebut yang mau **dibuang**. Cocok kalau hanya sedikit yang tidak diinginkan.
+
+```ts
+type B = Omit<User, "password">;
+```
+
+</Side>
+</Compare>
+
+## Kebiasaan nyata: data buat vs data tersimpan
+
+```ts
+type NewUser = Omit<User, "id">;   // id is made by the server
+
+function createUser(data: NewUser): User {
+  return { id: Date.now(), ...data };
+}
+```
+
+<MemorySteps code={`type NewUser = Omit<User, "id">;\nconst data: NewUser = { name: "Budi", email: "b@x.id", password: "123" };\nconst user = { id: 7, ...data };`} steps={[{ line: 1, note: "Tipe baru: semua properti User kecuali id." }, { line: 2, vars: { data: "{ name, email, password }" } }, { line: 3, vars: { user: "{ id: 7, name, email, password }" }, note: "Server menambahkan id." }]} />
+
+Utility type menghilang saat kompilasi; hanya JavaScript biasa yang berjalan:
+
+<TryIt>
+```js
+const data = { name: "Budi", email: "b@x.id", password: "123" };
+const user = { id: 7, ...data };
+console.log(user);
+```
+</TryIt>
+
+<Callout type="tip">
+Ada satu lagi yang sering muncul, `Record<K, V>`: objek dengan kunci bertipe K dan nilai bertipe V, misalnya `Record<string, number>` untuk stok. Pelajaran berikutnya membahasnya.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+type A = Pick<User>;
+type B = Omit<User, password>;
+type C = Partial<User, "name">;
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+type A = Pick<User, "id">;
+type B = Omit<User, "password">;
+type C = Partial<Pick<User, "name">>;
+```
+
+</Side>
+</Compare>
+
+Partial hanya menerima satu tipe. Untuk membuat sebagian saja opsional, gabungkan dengan Pick.
+
+<Steps>
+
+1. Mulai dari tipe asli yang sudah ada.
+2. Butuh semua opsional? `Partial<T>`.
+3. Butuh sedikit properti? `Pick<T, ...>`.
+4. Butuh hampir semua? `Omit<T, ...>`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Utility type membuat tipe baru dari tipe lama.
+- `Partial` membuat semua opsional, `Required` membuat semua wajib.
+- `Pick` menyimpan properti tertentu, `Omit` membuangnya.
+- Semuanya hilang saat kompilasi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-utility-01" />
+<Exercise id="typescript-utility-02" />
+<Exercise id="typescript-utility-03" />

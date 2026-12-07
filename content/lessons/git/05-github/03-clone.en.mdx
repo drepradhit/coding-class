@@ -1,0 +1,190 @@
+---
+title: git clone
+description: Downloading a complete copy of a repository from GitHub, including its whole history, and starting work on it.
+track: git
+module: GitHub
+order: 3
+duration: 12
+level: pemula
+exercises: [git-clone-01, git-clone-02, git-clone-03]
+tags: [github, clone, download, remote]
+updatedAt: 2026-12-07
+---
+
+## Joining an existing project
+
+<Chat>
+<Say who="kamu">Budi asked me to help with his stall's website. The repo is already on GitHub. Do I `git init` too?</Say>
+<Say who="bit">No need. For an existing project, use `git clone`. That one command downloads every file, **the entire commit history**, and connects the `origin` remote for you.</Say>
+</Chat>
+
+<Scene action="happy" say="Log in on the new console and all your progress is back!">
+
+You get a new laptop. You log into your game account, and all your progress, levels and items are back as they were. `git clone` does the same for a repository: every save point comes along.
+
+</Scene>
+
+## init vs clone
+
+<Compare>
+<Side title="git init" tone="sky">
+
+Starts a **new** project from scratch on your laptop. No history and no remote yet.
+
+</Side>
+<Side title="git clone" tone="sun">
+
+Downloads a project that **already exists** on GitHub. The full history comes along, and `origin` is already connected.
+
+</Side>
+</Compare>
+
+## Getting the repo address
+
+On the GitHub repo page, click the green **Code** button. Pick the HTTPS tab (or SSH if you've set up an SSH key) and copy the address.
+
+```text
+┌────────────────── Code ▾ ──────────────────┐
+│ Local                                      │
+│  HTTPS   SSH   GitHub CLI                  │
+│  https://github.com/budisantoso/stall.git  │ ⧉
+│  Download ZIP                              │
+└────────────────────────────────────────────┘
+```
+
+<Callout type="tip">
+**Download ZIP** only downloads the files, with no history and no remote. To actually work on the project, always use `git clone`.
+</Callout>
+
+## Cloning step by step
+
+<Steps>
+
+1. Go to the folder where you keep projects, for example `cd ~/projects`.
+2. Run `git clone` with the copied address.
+3. Go into the cloned folder.
+4. Look at its history and remote.
+
+</Steps>
+
+```bash
+cd ~/projects
+git clone https://github.com/budisantoso/stall.git
+```
+
+<Output>
+Cloning into 'stall'...
+remote: Enumerating objects: 48, done.
+remote: Counting objects: 100% (48/48), done.
+Receiving objects: 100% (48/48), 12.80 KiB, done.
+Resolving deltas: 100% (15/15), done.
+</Output>
+
+Git creates a new folder with the same name as the repo:
+
+```bash
+cd stall
+git log --oneline -3
+git remote -v
+```
+
+<Output>
+b72e5d8 (HEAD -> main, origin/main) Add promo page
+c41f9a2 Add menu page
+8e02b1d Create home page
+origin  https://github.com/budisantoso/stall.git (fetch)
+origin  https://github.com/budisantoso/stall.git (push)
+</Output>
+
+All of Budi's commits are now on your laptop, and `origin` already points at Budi's repo.
+
+## Your own folder name
+
+Want a different folder name? Add it at the end:
+
+```bash
+git clone https://github.com/budisantoso/stall.git stall-website
+```
+
+To put the repo's contents straight into the folder you're in (it must be empty), use a dot:
+
+```bash
+git clone https://github.com/budisantoso/stall.git .
+```
+
+## What comes along, what doesn't
+
+```text
+downloaded                        not downloaded
+──────────                        ──────────────
+every committed file              files in .gitignore (such as .env)
+the entire commit history         the node_modules folder
+every branch (as origin/…)        personal git config settings
+the origin remote                 Budi's unpushed edits
+```
+
+Because `.env` and `node_modules` don't come along, real projects usually explain the setup in the README, such as "copy `.env.example` to `.env`, then run `npm install`".
+
+## Seeing other branches
+
+```bash
+git branch -a
+```
+
+```text
+* main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/cart-feature
+  remotes/origin/main
+```
+
+GitHub's branches show up as `remotes/origin/...`. To work on `cart-feature`, just:
+
+```bash
+git switch cart-feature
+```
+
+Git automatically creates a local branch paired with `origin/cart-feature`.
+
+## Can you push to someone's repo?
+
+Cloning does **not** give you permission to push. You can push to Budi's repo only if Budi adds you as a **collaborator** (in the repo, Settings, Collaborators). For strangers' repos, such as open source projects, you go through a **fork**, covered in the Collaboration module.
+
+## Common mistakes
+
+<Compare>
+<Side title="Causes trouble" tone="coral" good={false}>
+
+- Running `git clone` inside another repo's folder, so there's a repo inside a repo
+- Using Download ZIP, then wondering why there's no history
+- Forgetting to `cd` into the cloned folder before running Git commands
+- Running `git init` after cloning
+
+</Side>
+<Side title="Correct" tone="teal" good>
+
+- Clone into an ordinary folder, such as `~/projects`
+- Always `git clone` to work on a project
+- `cd repo-name` after cloning
+- A clone is complete, no `git init` needed
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `git clone address` downloads a full repo with its entire history and the `origin` remote.
+- Get the repo address from the green Code button on GitHub.
+- Files in `.gitignore` aren't downloaded. Follow the README's instructions.
+- `git branch -a` lists local branches and the branches on origin.
+- Cloning doesn't grant push access. You need collaborator status, or a fork.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="git-clone-01" />
+<Exercise id="git-clone-02" />
+<Exercise id="git-clone-03" />

@@ -1,0 +1,193 @@
+---
+title: Warna di CSS
+description: Menulis warna dengan nama, hex, rgb, hsl, dan oklch, serta mengatur transparansi.
+track: css
+module: Warna dan Unit
+order: 1
+duration: 15
+level: pemula
+exercises: [css-warna-01, css-warna-02, css-warna-03]
+tags: [warna, hex, rgb, hsl, oklch, opacity]
+updatedAt: 2026-12-07
+---
+
+## Banyak cara menyebut satu warna
+
+<Chat>
+<Say who="kamu">Aku lihat kode orang lain pakai `#2a9d8f`, ada juga `rgb(42, 157, 143)`. Itu warna yang beda?</Say>
+<Say who="bit">Warnanya sama persis! Cuma cara menyebutnya yang beda, seperti "jam tujuh malam" dan "pukul 19.00". CSS punya beberapa "bahasa" warna, dan masing-masing punya kelebihan.</Say>
+</Chat>
+
+Warna dipakai di banyak properti: `color` (teks), `background-color` (latar), `border-color`, dan lain-lain.
+
+## 1. Nama warna
+
+CSS mengenal sekitar 140 nama warna dalam bahasa Inggris, seperti `red`, `tomato`, `seagreen`, dan `gold`. Praktis untuk mencoba, tapi pilihannya terbatas.
+
+<TryIt>
+```html
+<style>
+  .a { background: tomato; }
+  .b { background: seagreen; }
+  .c { background: gold; }
+  .d { background: rebeccapurple; }
+  div { color: white; padding: 8px; margin: 4px 0; }
+</style>
+
+<div class="a">tomato</div>
+<div class="b">seagreen</div>
+<div class="c">gold</div>
+<div class="d">rebeccapurple</div>
+```
+</TryIt>
+
+## 2. Hex: kode pagar
+
+Hex menulis jumlah **merah, hijau, biru** dengan angka heksadesimal (0 sampai 9, lalu a sampai f). Setiap warna memakai dua digit, dari `00` (tidak ada) sampai `ff` (penuh).
+
+```text
+#  2a   9d   8f
+   │    │    └─ biru
+   │    └────── hijau
+   └─────────── merah
+
+#ff0000  merah penuh
+#000000  hitam (semua mati)
+#ffffff  putih (semua penuh)
+#f00     bentuk singkat dari #ff0000
+```
+
+Hex adalah format yang paling sering kamu temukan di desain, misalnya di Figma atau Canva.
+
+## 3. rgb: tiga angka 0 sampai 255
+
+`rgb()` sama seperti hex, tapi memakai angka desimal biasa. Tambahkan nilai keempat setelah garis miring untuk transparansi (0 sampai 1).
+
+<TryIt>
+```html
+<style>
+  body { background: url(https://picsum.photos/id/1080/400/200); }
+  .solid { background: rgb(42 157 143); }
+  .tembus { background: rgb(42 157 143 / 0.5); }
+  div { color: white; padding: 16px; margin: 8px; font-weight: bold; }
+</style>
+
+<div class="solid">rgb(42 157 143)</div>
+<div class="tembus">rgb(42 157 143 / 0.5)</div>
+```
+</TryIt>
+
+<Callout type="info">
+Penulisan lama memakai koma: `rgba(42, 157, 143, 0.5)`. Keduanya masih bekerja. Penulisan baru dengan spasi dan garis miring lebih ringkas.
+</Callout>
+
+## 4. hsl: cara berpikir manusia
+
+Mencampur angka merah, hijau, dan biru itu sulit dibayangkan. `hsl()` memakai cara yang lebih manusiawi:
+
+<Flow>
+<FlowStep icon="globe" title="Hue (0 sampai 360)">Posisi di roda warna: 0 merah, 120 hijau, 240 biru</FlowStep>
+<FlowStep icon="idea" title="Saturation (%)">Seberapa pekat: 0% abu-abu, 100% sangat cerah</FlowStep>
+<FlowStep icon="desktop" title="Lightness (%)">Terang gelap: 0% hitam, 50% normal, 100% putih</FlowStep>
+</Flow>
+
+<TryIt>
+```html
+<style>
+  .t1 { background: hsl(170 60% 25%); }
+  .t2 { background: hsl(170 60% 40%); }
+  .t3 { background: hsl(170 60% 60%); }
+  .t4 { background: hsl(170 60% 85%); }
+  div { padding: 12px; margin: 4px 0; }
+</style>
+
+<div class="t1"></div>
+<div class="t2"></div>
+<div class="t3"></div>
+<div class="t4"></div>
+```
+</TryIt>
+
+Hanya angka lightness yang berubah, dan kamu langsung mendapat empat tingkat warna yang serasi. Ubah angka hue `170` menjadi `20` untuk palet oranye.
+
+## 5. oklch: warna modern
+
+`oklch()` adalah format terbaru. Mirip hsl (terang, pekat, hue), tapi kecerahannya lebih jujur di mata manusia: kuning dan biru dengan angka terang yang sama benar-benar terlihat sama terangnya. Ia juga bisa menampilkan warna yang lebih cerah di layar modern.
+
+```css
+.tombol {
+  background: oklch(65% 0.15 170);
+}
+```
+
+## Transparansi: alpha atau opacity?
+
+<TryIt>
+```html
+<style>
+  .kartu { background: navy; color: white; padding: 12px; margin: 8px 0; }
+  .alpha { background: rgb(0 0 128 / 0.4); }
+  .opacity { opacity: 0.4; }
+</style>
+
+<div class="kartu alpha">Latarnya tembus, teksnya tetap jelas.</div>
+<div class="kartu opacity">Semuanya ikut pudar, termasuk teks.</div>
+```
+</TryIt>
+
+`opacity` memudarkan **seluruh elemen** beserta isinya. Alpha di dalam warna hanya memudarkan **warna itu**.
+
+## Memilih warna yang terbaca
+
+<Steps>
+
+1. Mulai dari satu warna utama, lalu buat variasinya dengan mengubah lightness di hsl.
+2. Pastikan kontras teks dengan latarnya cukup, minimal 4.5 banding 1 untuk teks biasa.
+3. Cek kontras di DevTools: klik kotak warna kecil di panel Styles untuk melihat rasio kontrasnya.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```css
+color: 2a9d8f;
+color: rgb(300, 0, 0);
+color: #ggg;
+```
+
+Lupa tanda pagar, angka rgb lewat dari 255, dan huruf hex di luar a sampai f.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```css
+color: #2a9d8f;
+color: rgb(255 0 0);
+color: #eee;
+```
+
+Hex selalu diawali `#`, rgb dari 0 sampai 255, dan digit hex hanya 0 sampai 9 serta a sampai f.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Warna bisa ditulis dengan nama, hex, `rgb()`, `hsl()`, atau `oklch()`.
+- Hex dan rgb menyusun warna dari merah, hijau, dan biru.
+- hsl memudahkan membuat variasi terang gelap dari satu warna.
+- Tambahkan `/ 0.5` di dalam warna untuk transparansi warna itu saja.
+- `opacity` memudarkan seluruh elemen beserta isinya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-warna-01" />
+<Exercise id="css-warna-02" />
+<Exercise id="css-warna-03" />

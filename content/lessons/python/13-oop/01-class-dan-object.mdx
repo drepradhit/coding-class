@@ -1,0 +1,160 @@
+---
+title: Class dan Object
+description: Membuat cetakan sendiri dengan class, mengisi data lewat __init__, dan menambah perilaku dengan method.
+track: python
+module: OOP
+order: 1
+duration: 15
+level: menengah
+exercises: [python-class-01, python-class-02, python-class-03]
+tags: [class, object, init, self, method]
+updatedAt: 2026-12-07
+---
+
+## Cetakan kue dan kuenya
+
+<Chat>
+<Say who="kamu">Aku punya banyak data produk: nama, harga, stok. Pakai dictionary terus berantakan.</Say>
+<Say who="bit">Buat sebuah class. Class adalah cetakan, dan tiap produk yang dicetak disebut object.</Say>
+</Chat>
+
+Cetakan kue menentukan bentuk, sedangkan kue adalah hasil cetakannya. Satu cetakan bisa menghasilkan banyak kue, masing-masing dengan isi berbeda.
+
+<Compare>
+<Side title="Class" tone="sky">
+
+Cetakan atau rancangan: `class Product:`
+
+</Side>
+<Side title="Object" tone="sun">
+
+Hasil cetakan: `kopi = Product("Kopi", 18000)`
+
+</Side>
+</Compare>
+
+## Class pertama
+
+<TryIt>
+```python
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+kopi = Product("Kopi", 18000)
+teh = Product("Teh", 8000)
+print(kopi.name, kopi.price)
+print(teh.name, teh.price)
+```
+</TryIt>
+
+`__init__` berjalan otomatis saat object dibuat. `self` adalah object yang sedang dibuat, dan `self.name = name` menyimpan data ke dalamnya.
+
+<MemorySteps code={`class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\nkopi = Product("Kopi", 18000)\nprint(kopi.price)`} steps={[{ line: 1, note: "Cetakan Product disimpan, belum ada object." }, { line: 6, note: "Product(...) membuat object baru dan memanggil __init__." }, { line: 3, vars: { "self.name": "'Kopi'" }, note: "self menunjuk ke object baru itu." }, { line: 4, vars: { "self.price": "18000" } }, { line: 6, vars: { kopi: "Product(Kopi, 18000)" } }, { line: 7, out: "18000" }]} />
+
+## Method: perilaku object
+
+<TryIt>
+```python
+class Product:
+    def __init__(self, name, price, stock):
+        self.name = name
+        self.price = price
+        self.stock = stock
+
+    def sell(self, qty):
+        if qty > self.stock:
+            return "Stok kurang"
+        self.stock -= qty
+        return self.price * qty
+
+    def describe(self):
+        return f"{self.name}: Rp{self.price:,}, stok {self.stock}"
+
+kopi = Product("Kopi", 18000, 10)
+print(kopi.describe())
+print(kopi.sell(3))
+print(kopi.describe())
+print(kopi.sell(20))
+```
+</TryIt>
+
+Method adalah fungsi di dalam class. Parameter pertamanya selalu `self`, tapi saat memanggil kamu tidak mengisinya.
+
+## Setiap object punya datanya sendiri
+
+<TryIt>
+```python
+class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def add(self):
+        self.count += 1
+
+a = Counter()
+b = Counter()
+a.add()
+a.add()
+b.add()
+print(a.count, b.count)   # 2 1
+```
+</TryIt>
+
+<Callout type="tip">
+Nama class ditulis dengan huruf besar di awal tiap kata (`ShoppingCart`). Nama method dan atribut memakai huruf kecil dengan garis bawah.
+</Callout>
+
+<Steps>
+
+1. `class Nama:` membuat cetakan.
+2. `__init__(self, ...)` menyimpan data awal ke `self`.
+3. Tambahkan method dengan `def nama(self, ...)`.
+4. Buat object dengan `Nama(...)` lalu panggil `object.method()`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+class Product:
+    def __init__(name, price):
+        self.name = name
+```
+
+Parameter `self` terlupa, jadi `self` tidak dikenali.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+```
+
+`self` selalu menjadi parameter pertama method.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Class adalah cetakan, object adalah hasil cetakannya.
+- `__init__` menyiapkan data awal, `self` menunjuk object itu sendiri.
+- Method adalah fungsi milik class.
+- Tiap object menyimpan datanya sendiri.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-class-01" />
+<Exercise id="python-class-02" />
+<Exercise id="python-class-03" />

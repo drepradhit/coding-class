@@ -1,0 +1,203 @@
+---
+title: Optional, Default and Rest Parameters
+description: Parameters that can be skipped, default values, any number of arguments, object parameters, and overloads.
+track: typescript
+module: Functions
+order: 2
+duration: 15
+level: pemula
+exercises: [typescript-fungsi-01, typescript-param-02, typescript-param-03]
+tags: [optional, default, rest, overload, parameter]
+updatedAt: 2026-12-07
+---
+
+## Not every argument is required
+
+<Chat>
+<Say who="kamu">My order function needs a menu item and a quantity. But most people order one portion. Do I always have to write `1`?</Say>
+<Say who="bit">Give `qty` a **default value** of 1. If the caller doesn't pass it, that value is used. TypeScript understands this too, so `order("kopi")` and `order("kopi", 3)` are both valid.</Say>
+</Chat>
+
+Remember, TypeScript is strict about the number of arguments. JavaScript stays quiet when an argument is missing, but TypeScript doesn't:
+
+```ts
+function order(item: string, qty: number) { ... }
+order("kopi");
+```
+
+<Output>
+error TS2554: Expected 2 arguments, but got 1.
+</Output>
+
+There are three ways to loosen this on purpose.
+
+## 1. Optional with ?
+
+```ts
+function greet(name: string, title?: string): string {
+  if (title) {
+    return `Halo, ${title} ${name}`;
+  }
+  return `Halo, ${name}`;
+}
+
+greet("Rani");          // "Halo, Rani"
+greet("Sari", "Bu");    // "Halo, Bu Sari"
+```
+
+Inside the function, `title` is `string | undefined`, so you must check it before use. Optional parameters must come **after** required ones.
+
+## 2. Default values
+
+```ts
+function order(item: string, qty = 1, note = ""): string {
+  return `${qty}x ${item} ${note}`.trim();
+}
+
+order("kopi");                    // "1x kopi"
+order("kopi", 3);                 // "3x kopi"
+order("kopi", 2, "kurang gula");  // "2x kopi kurang gula"
+```
+
+With a default value you don't need to write the type: TypeScript infers `qty` is a `number` from the 1. Inside the function, `qty` is definitely a number, not `number | undefined`, so no check is needed.
+
+Try the behaviour in JavaScript:
+
+<TryIt>
+```js
+function order(item, qty = 1, note = "") {
+  return `${qty}x ${item} ${note}`.trim();
+}
+
+console.log(order("kopi"));
+console.log(order("kopi", 3));
+console.log(order("kopi", undefined, "es"));  // undefined uses the default
+```
+</TryIt>
+
+<Compare>
+<Side title="title?: string" tone="sky">
+
+Can be skipped, but may be `undefined` inside the function. You handle the empty case.
+
+</Side>
+<Side title="qty = 1" tone="teal" good>
+
+Can be skipped, and inside the function it **always** has a value. Simpler whenever there's a sensible default.
+
+</Side>
+</Compare>
+
+## 3. Rest parameters: any number
+
+If the number of arguments varies, gather them into an array with `...`:
+
+```ts
+function sum(...prices: number[]): number {
+  return prices.reduce((total, p) => total + p, 0);
+}
+
+sum(5000);                  // 5000
+sum(5000, 12000, 3500);     // 20500
+sum(5000, "12000");
+```
+
+<Output>
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+</Output>
+
+A rest parameter's type is always an array: `...prices: number[]`.
+
+## Object parameters
+
+When parameters pile up, the order gets easy to mix up. `createMenu("Kopi", 8000, true, false)`: what's `true`? Pass a single object instead:
+
+```ts
+type MenuOptions = {
+  name: string;
+  price: number;
+  isAvailable?: boolean;
+  isSpicy?: boolean;
+};
+
+function createMenu({ name, price, isAvailable = true, isSpicy = false }: MenuOptions) {
+  return { name, price, isAvailable, isSpicy };
+}
+
+createMenu({ name: "Kopi", price: 8000 });
+createMenu({ name: "Seblak", price: 15000, isSpicy: true });
+```
+
+Every argument has a name, the order doesn't matter, and TypeScript still checks everything.
+
+## Overloads: one name, several shapes
+
+Sometimes the return type depends on the argument type. **Overloads** write several "signatures" for one function:
+
+```ts
+function double(value: number): number;
+function double(value: string): string;
+function double(value: number | string) {
+  return typeof value === "number" ? value * 2 : value + value;
+}
+
+const a = double(5);       // a: number
+const b = double("ha");    // b: string
+```
+
+The first two lines are the signatures callers see. The third is the body, which must handle every signature. Beginners rarely need overloads; a union or a generic (next module) is often enough. But you'll see them often when hovering over built-in functions such as `document.createElement`.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+function greet(title?: string, name: string) { ... }
+function order(item: string, qty?: number = 1) { ... }
+function sum(...prices: number) { ... }
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+function greet(name: string, title?: string) { ... }
+function order(item: string, qty = 1) { ... }
+function sum(...prices: number[]) { ... }
+```
+
+</Side>
+</Compare>
+
+- An optional parameter can't come before a required one (TS1016).
+- `?` and a default value can't be used together (TS1015). Pick one.
+- A rest parameter must have an array type (TS2370).
+
+<Steps>
+
+1. Is there a sensible default? Use a default, `qty = 1`.
+2. Can it truly be absent? Use `?` and check for `undefined`.
+3. Any number of them? Use a rest parameter `...items: T[]`.
+4. More than three parameters? Consider a single object parameter.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- TypeScript checks the number of arguments, unlike JavaScript.
+- `param?: T` can be skipped; its type becomes `T | undefined`.
+- `param = value` gives a default and its type is inferred from that value.
+- `...items: T[]` gathers any number of arguments into an array.
+- An object parameter with destructuring gives you named arguments.
+- Overloads write several signatures for one function.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-fungsi-01" />
+<Exercise id="typescript-param-02" />
+<Exercise id="typescript-param-03" />

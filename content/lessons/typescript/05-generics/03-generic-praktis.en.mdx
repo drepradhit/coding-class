@@ -1,0 +1,238 @@
+---
+title: Generics in the Real World
+description: Generic types and interfaces, default type parameters, Promise, and the API response pattern used in many projects.
+track: typescript
+module: Generics
+order: 3
+duration: 16
+level: menengah
+exercises: [typescript-generic-02, typescript-praktis-02, typescript-praktis-03]
+tags: [generics, "generic type", Promise, api, fetch]
+updatedAt: 2026-12-07
+---
+
+## Generics aren't only for functions
+
+<Chat>
+<Say who="kamu">Every API in my app returns the same shape: there's `ok` and there's `data`. But what's inside `data` differs. Do I need a type for every endpoint?</Say>
+<Say who="bit">One **generic type** is enough: `ApiResponse<T>`. The shared part is written once, and the part that changes (`data`) becomes T. Then you just use `ApiResponse<User>`, `ApiResponse<Menu[]>` and so on.</Say>
+</Chat>
+
+## Generic types
+
+Type parameters can go on `type` and `interface`, not only functions:
+
+```ts
+type ApiResponse<T> = {
+  ok: boolean;
+  data: T;
+  message: string;
+};
+
+type User = { id: number; name: string };
+type Menu = { id: number; name: string; price: number };
+
+const userRes: ApiResponse<User> = {
+  ok: true,
+  data: { id: 1, name: "Rani" },
+  message: "berhasil",
+};
+
+const menuRes: ApiResponse<Menu[]> = {
+  ok: true,
+  data: [{ id: 7, name: "Kopi", price: 8000 }],
+  message: "berhasil",
+};
+```
+
+Unlike functions, T on a type is **not inferred**. You write it yourself: `ApiResponse<User>`.
+
+<Compare>
+<Side title="Without generics" tone="coral" good={false}>
+
+```ts
+type UserResponse = { ok: boolean; data: User; message: string };
+type MenuResponse = { ok: boolean; data: Menu[]; message: string };
+type OrderResponse = { ok: boolean; data: Order; message: string };
+```
+
+Copying the same shape over and over.
+
+</Side>
+<Side title="With generics" tone="teal" good>
+
+```ts
+type ApiResponse<T> = { ok: boolean; data: T; message: string };
+
+type UserResponse = ApiResponse<User>;
+type MenuResponse = ApiResponse<Menu[]>;
+```
+
+One mould, many uses.
+
+</Side>
+</Compare>
+
+Interfaces can too:
+
+```ts
+interface Box<T> {
+  label: string;
+  content: T;
+}
+
+const kotakKopi: Box<string[]> = { label: "Biji kopi", content: ["arabika", "robusta"] };
+```
+
+## Promise and fetch
+
+`Promise<T>` is the built-in generic you'll meet most. An `async` function always returns `Promise<T>`, and `await` unwraps it into T:
+
+```ts
+async function getUser(id: number): Promise<User> {
+  const res = await fetch(`/api/users/${id}`);
+  return res.json();
+}
+
+const user = await getUser(1);   // user: User
+```
+
+A generic helper makes every API call typed:
+
+```ts
+async function getJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Gagal memuat " + url);
+  return res.json();
+}
+
+const menus = await getJson<Menu[]>("/api/menu");      // menus: Menu[]
+const promo = await getJson<{ code: string }>("/api/promo");
+```
+
+<Callout type="warning">
+`res.json()` is typed `Promise<any>`, so TypeScript **simply trusts** the T you write. If the server sends a different shape, TypeScript can't know. For important data, check the shape at runtime, with a type guard or a validation library such as Zod.
+</Callout>
+
+See how a Promise is unwrapped with `await` in JavaScript:
+
+<TryIt>
+```js
+function getMenu() {
+  // pretend this is a slow server
+  return new Promise((resolve) => {
+    setTimeout(() => resolve([{ name: "Kopi", price: 8000 }]), 300);
+  });
+}
+
+async function main() {
+  const promise = getMenu();
+  console.log("Before await:", promise instanceof Promise);
+  const menus = await promise;
+  console.log("After await:", menus[0].name, menus[0].price);
+}
+
+main();
+```
+</TryIt>
+
+## Default values for T
+
+A type parameter can have a default value, like a function parameter:
+
+```ts
+type ApiResponse<T = unknown> = { ok: boolean; data: T; message: string };
+
+const r: ApiResponse = { ok: false, data: null, message: "server sibuk" };   // T = unknown
+```
+
+## Constraints on generic types
+
+`extends` works on generic types too:
+
+```ts
+type Paginated<T extends { id: number }> = {
+  items: T[];
+  page: number;
+  total: number;
+};
+
+type MenuPage = Paginated<Menu>;   // allowed, Menu has an id
+type Broken = Paginated<string>;
+```
+
+<Output>
+error TS2344: Type 'string' does not satisfy the constraint `'{ id: number; }'`.
+</Output>
+
+## Generic functions that reshape data
+
+A common pattern in projects: grouping data. Watch T flow from input to output:
+
+```ts
+function groupBy<T, K extends string>(items: T[], getKey: (item: T) => K): Record<K, T[]> {
+  const result = {} as Record<K, T[]>;
+  for (const item of items) {
+    const key = getKey(item);
+    (result[key] ??= []).push(item);
+  }
+  return result;
+}
+
+const byCategory = groupBy(menus, (m) => (m.price > 10000 ? "mahal" : "murah"));
+// byCategory: Record<"mahal" | "murah", Menu[]>
+```
+
+No need to memorise this function. What matters: you can **read** its signature and know the result is an object of Menu arrays, keyed by `"mahal"` or `"murah"`. `Record` is covered in the Utility Types module.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+const r: ApiResponse = { ... };        // no default: error
+async function load(): User { ... }
+const res: ApiResponse<T> = { ... };   // where does T come from?
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+const r: ApiResponse<User> = { ... };
+async function load(): Promise<User> { ... }
+const res: ApiResponse<Menu[]> = { ... };
+```
+
+</Side>
+</Compare>
+
+If a generic type has no default, you must fill in T (TS2314: `Generic type 'ApiResponse' requires 1 type argument(s)`).
+
+<Steps>
+
+1. Find a shape that repeats with one changing part.
+2. Turn that part into T: `type Wrapper<T> = \{ ...; data: T \}`.
+3. Use it by filling in T: `Wrapper<User>`.
+4. For async functions, the return type is `Promise<T>`.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- `type` and `interface` can have type parameters: `ApiResponse<T>`.
+- On types you write T yourself; on functions T is usually inferred.
+- `Promise<T>` is unwrapped into T with `await`.
+- The T from `res.json()` is trusted, not checked at runtime.
+- Type parameters can have defaults (`T = unknown`) and constraints (`T extends ...`).
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-generic-02" />
+<Exercise id="typescript-praktis-02" />
+<Exercise id="typescript-praktis-03" />

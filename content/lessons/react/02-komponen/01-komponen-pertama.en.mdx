@@ -1,0 +1,227 @@
+---
+title: Your First Component
+description: Create components as functions, assemble them into a tree, and split them into separate files.
+track: react
+module: Components
+order: 1
+duration: 14
+level: pemula
+exercises: [react-komponen-01, react-komponen-02, react-komponen-03]
+tags: [components, functions, "export import", tree]
+updatedAt: 2026-12-07
+---
+
+## LEGO bricks
+
+<Chat>
+<Say who="kamu">If I put the whole UI in `App`, that function will get really long, right?</Say>
+<Say who="bit">Exactly, and that's what React wants you to avoid. We split the UI into **components**, small pieces that each have one job. Like LEGO: you make small bricks, then assemble them into a house.</Say>
+</Chat>
+
+## A component is just a function
+
+In modern React, a component is a **JavaScript function that returns JSX**. Two requirements:
+
+<Steps>
+
+1. The function name starts with a **capital letter**, like `Header`, not `header`.
+2. It returns JSX (or `null` if it shouldn't show anything).
+
+</Steps>
+
+```jsx
+function Greeting() {
+  return <p>Welcome to Warung Bu Siti!</p>;
+}
+```
+
+Once created, you use a component like an HTML tag: `<Greeting />`.
+
+<KeyTerm term="Component">A function starting with a capital letter that returns JSX. It can be used many times like a custom tag.</KeyTerm>
+
+## Why the capital letter?
+
+React uses the first letter to tell two kinds of tags apart:
+
+- Lowercase, like `<header>`, means a built-in HTML element.
+- Capitalized, like `<Header>`, means your own component.
+
+If you write `<greeting />`, React assumes it's an HTML tag named "greeting" that the browser doesn't know, so nothing shows.
+
+## Assembling components
+
+Components can use other components. That's how big pages get built:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  header, footer { background: #ffe9a8; padding: 8px 12px; }
+  .menu li { margin: 4px 0; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function Header() {
+    return (
+      <header>
+        <h1>Warung Bu Siti</h1>
+      </header>
+    );
+  }
+
+  function Menu() {
+    return (
+      <ul className="menu">
+        <li>Fried rice</li>
+        <li>Chicken noodles</li>
+        <li>Sweet iced tea</li>
+      </ul>
+    );
+  }
+
+  function Footer() {
+    return <footer>Open every day, 10:00 to 21:00</footer>;
+  }
+
+  function App() {
+    return (
+      <>
+        <Header />
+        <Menu />
+        <Footer />
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+These components form a **tree**. `App` is the root, and each component can have children:
+
+<DomTree html={`<App><Header><h1></h1></Header><Menu><ul><li></li><li></li><li></li></ul></Menu><Footer><footer></footer></Footer></App>`} />
+
+Click the boxes. Your components (capitalized) always end up as plain HTML elements (lowercase). The browser only ever sees HTML elements.
+
+## Reuse as much as you like
+
+One component can be used many times. Change `App` above to this and run it again:
+
+```jsx
+function App() {
+  return (
+    <>
+      <Header />
+      <Menu />
+      <Menu />
+      <Footer />
+    </>
+  );
+}
+```
+
+The menu shows twice. For now its content is always the same. In the next lesson you'll learn **props**, so each use can show different data.
+
+## One component, one file
+
+In a Vite project, each component usually lives in its own file, shared with `export` and used with `import`:
+
+```jsx
+// src/components/Header.jsx
+export default function Header() {
+  return (
+    <header>
+      <h1>Warung Bu Siti</h1>
+    </header>
+  );
+}
+```
+
+```jsx
+// src/App.jsx
+import Header from "./components/Header.jsx";
+import Menu from "./components/Menu.jsx";
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <Menu />
+    </>
+  );
+}
+```
+
+```text
+src/
+├── components/
+│   ├── Header.jsx
+│   ├── Menu.jsx
+│   └── Footer.jsx
+├── App.jsx
+└── main.jsx
+```
+
+<Callout type="info">
+`export default` shares one main thing from a file, and the importer can name it freely. There's also the **named export** (`export function Header`), imported with curly braces: `import { Header } from "./Header.jsx"`. Pick one style and use it consistently.
+</Callout>
+
+## When to split a component?
+
+<Flow>
+<FlowStep icon="search" title="Repeated?">A part that shows up more than once, like a product card</FlowStep>
+<FlowStep icon="list" title="Too long?">A function that's longer than one screen</FlowStep>
+<FlowStep icon="puzzle" title="Has its own job?">A part you can name clearly, like `SearchBar`</FlowStep>
+</Flow>
+
+There's no strict rule. Start with a few components and split them when they feel too big.
+
+## Common mistakes
+
+<Compare>
+<Side title="Problematic" tone="coral" good={false}>
+
+- `function menu()` used as `<menu />`: treated as an HTML tag.
+- Forgetting `return`, so the component shows nothing.
+- Defining a component **inside** another component.
+- Calling it like a plain function, `Menu()`, inside JSX.
+
+</Side>
+<Side title="Correct" tone="teal" good>
+
+- `function Menu()` used as `<Menu />`.
+- Always `return` the JSX.
+- Every component defined at the top level of the file.
+- Used as a tag: `<Menu />`.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+A component defined inside another one gets recreated on every render of its parent. Its contents keep resetting and your app slows down. Always define components at the top level.
+</Callout>
+
+## Recap
+
+<Recap>
+
+- A component is a capitalized function that returns JSX.
+- You use it like a tag: `<Header />`.
+- Components use other components, forming a tree with `App` at the root.
+- One component can be reused many times.
+- In real projects, one component usually lives in one file, shared with `export` and `import`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-komponen-01" />
+<Exercise id="react-komponen-02" />
+<Exercise id="react-komponen-03" />

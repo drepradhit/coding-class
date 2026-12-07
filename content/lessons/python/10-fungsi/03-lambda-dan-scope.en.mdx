@@ -1,0 +1,130 @@
+---
+title: Scope, Lambda, and Helper Functions
+description: Understand local and global variables, write short functions with lambda, and use them with sorted, map, and filter.
+track: python
+module: Functions
+order: 3
+duration: 14
+level: menengah
+exercises: [python-lambda-01, python-lambda-02, python-lambda-03]
+tags: [scope, lambda, sorted, map, filter]
+updatedAt: 2026-12-07
+---
+
+## A function's own room
+
+<Chat>
+<Say who="kamu">Why can't I use a variable I made inside a function from the outside?</Say>
+<Say who="bit">That's scope. A variable inside a function is local: it lives only while the function runs, then disappears.</Say>
+</Chat>
+
+Think of a stall's kitchen as a function. Spices on the kitchen counter are only for the cook inside. Customers outside can't grab them. But the cook can **see** the menu board in the front room, which is a global variable.
+
+<TryIt>
+```python
+shop = "Warung Rani"   # global
+
+def show():
+    note = "stok tipis"   # local
+    print(shop, "-", note)
+
+show()
+print(shop)
+# print(note)  # would be a NameError
+```
+</TryIt>
+
+<Callout type="warning">
+Assigning to a global name inside a function doesn't change it, it creates a new local variable with the same name. Better to pass values in through parameters and get results out through `return`.
+</Callout>
+
+## lambda: a one-line function
+
+`lambda` makes a small nameless function. The shape is `lambda parameter: expression`, and the expression's result is returned right away.
+
+<TryIt>
+```python
+double = lambda n: n * 2
+print(double(6))
+
+def double2(n):
+    return n * 2
+print(double2(6))   # same behaviour
+```
+</TryIt>
+
+## Used with sorted, map, filter
+
+Lambda shines as a small rule handed to another function.
+
+<TryIt>
+```python
+items = [("kopi", 18000), ("teh", 8000), ("roti", 12000)]
+
+by_price = sorted(items, key=lambda it: it[1])
+print(by_price)
+
+prices = [it[1] for it in items]
+print(list(map(lambda p: p * 2, prices)))
+print(list(filter(lambda p: p > 10000, prices)))
+```
+</TryIt>
+
+<MemorySteps code={`x = 10\ndef show():\n    x = 3\n    print(x)\nshow()\nprint(x)`} steps={[{ line: 1, vars: { x: "10 (global)" }, note: "The global x sits in the front room." }, { line: 5, note: "show() is called, the kitchen opens." }, { line: 3, vars: { x: "3 (local)" }, note: "This is a new x owned by the kitchen, the global x is untouched." }, { line: 4, out: "3" }, { line: 6, vars: { x: "10 (global)" }, note: "Back outside, the visible x is still 10." }, { line: 6, out: "10" }]} />
+
+<Steps>
+
+1. Variables inside a function are local.
+2. Send data in through parameters, out through `return`.
+3. Use `lambda` for rules as short as one expression.
+4. For longer logic, stick with `def`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```python
+def add():
+    total = 5
+
+add()
+print(total)
+```
+
+`total` only exists inside `add`, so a `NameError` appears.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```python
+def add():
+    return 5
+
+total = add()
+print(total)
+```
+
+The result is sent out through `return`.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Variables inside a function are local and vanish when it ends.
+- `lambda p: expression` is a short nameless function.
+- `key=lambda ...` controls how `sorted`, `min`, and `max` compare.
+- `map` transforms each item, `filter` keeps some items.
+
+</Recap>
+
+## Practice
+
+<Exercise id="python-lambda-01" />
+<Exercise id="python-lambda-02" />
+<Exercise id="python-lambda-03" />

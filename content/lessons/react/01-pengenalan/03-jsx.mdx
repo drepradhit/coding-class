@@ -1,0 +1,232 @@
+---
+title: JSX
+description: Menulis tampilan dengan sintaks mirip HTML di dalam JavaScript, lengkap dengan aturan-aturannya.
+track: react
+module: Pengenalan
+order: 3
+duration: 16
+level: pemula
+exercises: [react-jsx-01, react-jsx-02, react-jsx-03]
+tags: [jsx, className, fragment, ekspresi]
+updatedAt: 2026-12-07
+---
+
+## HTML di dalam JavaScript?
+
+<Chat>
+<Say who="kamu">Tunggu, di contoh tadi ada tag `h1` di dalam fungsi JavaScript. Itu boleh?</Say>
+<Say who="bit">Itu **JSX**. Bentuknya mirip HTML, tapi sebenarnya JavaScript. Sebelum sampai ke browser, Vite atau Babel menerjemahkannya menjadi pemanggilan fungsi biasa. Aturannya sedikit lebih ketat daripada HTML, dan itu yang akan kita pelajari sekarang.</Say>
+</Chat>
+
+## Apa yang terjadi di balik layar
+
+Saat kamu menulis JSX seperti ini:
+
+```jsx
+const title = <h1 className="judul">Menu Hari Ini</h1>;
+```
+
+Penerjemah mengubahnya menjadi kira-kira:
+
+```js
+const title = React.createElement("h1", { className: "judul" }, "Menu Hari Ini");
+```
+
+Hasilnya adalah sebuah **object** biasa yang mendeskripsikan elemen: jenisnya `h1`, propertinya `className`, dan isinya teks. React lalu memakai deskripsi itu untuk membuat elemen DOM sungguhan.
+
+<Flow>
+<FlowStep icon="code" title="Kamu menulis JSX">`<h1>Menu</h1>`</FlowStep>
+<FlowStep icon="cpu" title="Diterjemahkan">Menjadi `React.createElement(...)`</FlowStep>
+<FlowStep icon="list" title="Object deskripsi">Jenis, properti, dan isi elemen</FlowStep>
+<FlowStep icon="desktop" title="React menggambar">Elemen DOM muncul di layar</FlowStep>
+</Flow>
+
+Karena JSX adalah nilai JavaScript, kamu bisa menyimpannya di variabel, mengembalikannya dari fungsi, atau memasukkannya ke array.
+
+## Kurung kurawal: jendela ke JavaScript
+
+Di dalam JSX, kurung kurawal membuka "jendela" untuk menulis **ekspresi** JavaScript apa pun: variabel, perhitungan, pemanggilan fungsi.
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  const shop = "Warung Bu Siti";
+  const price = 12000;
+  const qty = 3;
+
+  function formatRupiah(n) {
+    return "Rp" + n.toLocaleString("id-ID");
+  }
+
+  function App() {
+    return (
+      <div>
+        <h1>{shop}</h1>
+        <p>Nasi goreng x {qty}</p>
+        <p>Total: {formatRupiah(price * qty)}</p>
+        <p>Buka sampai jam {17 + 4}.00</p>
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+Coba ubah `qty` menjadi 5, lalu jalankan lagi. Total langsung ikut berubah.
+
+<Callout type="warning">
+Yang boleh masuk kurung kurawal hanya **ekspresi**, yaitu sesuatu yang menghasilkan nilai. Pernyataan seperti `if`, `for`, atau `const x = 1` tidak boleh langsung ditulis di dalamnya. Nanti kamu akan belajar penggantinya: operator `? :`, `&&`, dan `map`.
+</Callout>
+
+## Lima aturan JSX
+
+### 1. Kembalikan satu elemen induk
+
+Sebuah komponen hanya boleh mengembalikan **satu** elemen paling luar. Kalau tidak ingin menambah `div`, pakai **fragment**: tag kosong `<>` dan `</>`.
+
+```jsx
+// Error: two elements side by side
+return (
+  <h1>Menu</h1>
+  <p>Nasi goreng</p>
+);
+
+// OK: wrapped in a fragment
+return (
+  <>
+    <h1>Menu</h1>
+    <p>Nasi goreng</p>
+  </>
+);
+```
+
+### 2. Semua tag harus ditutup
+
+Di HTML, `<img>` dan `<br>` boleh tanpa penutup. Di JSX, tag seperti itu wajib ditutup sendiri dengan `/>`.
+
+```jsx
+<img src="nasi.jpg" alt="Nasi goreng" />
+<br />
+<input type="text" />
+```
+
+### 3. `className`, bukan `class`
+
+Karena `class` adalah kata khusus di JavaScript, atribut class di JSX ditulis `className`. Begitu juga `for` pada label menjadi `htmlFor`.
+
+### 4. Atribut ditulis camelCase
+
+Atribut yang terdiri dari beberapa kata ditulis camelCase: `onClick`, `tabIndex`, `maxLength`. Pengecualiannya adalah `aria-*` dan `data-*`, yang tetap memakai tanda hubung.
+
+### 5. `style` menerima object
+
+Gaya inline ditulis sebagai object JavaScript, dengan nama properti camelCase. Karena itu ada dua pasang kurung kurawal: satu untuk jendela JavaScript, satu untuk object-nya.
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  .card { border: 2px solid #333; border-radius: 8px; padding: 12px; max-width: 260px; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function App() {
+    return (
+      <>
+        <div className="card">
+          <img src="https://picsum.photos/id/292/240/120" alt="Bahan masakan" />
+          <h2 style={{ color: "tomato", fontSize: "20px" }}>Promo Hari Ini</h2>
+          <label htmlFor="note">Catatan pesanan</label>
+          <br />
+          <input id="note" type="text" maxLength={20} />
+        </div>
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+## Komentar di dalam JSX
+
+Komentar di dalam JSX juga harus masuk kurung kurawal:
+
+```jsx
+return (
+  <div>
+    {/* Shown only during promo */}
+    <p>Diskon 10%</p>
+  </div>
+);
+```
+
+## Nilai yang tidak tampil
+
+Beberapa nilai di dalam kurung kurawal tidak menghasilkan apa pun di layar: `true`, `false`, `null`, dan `undefined`. Ini akan sangat berguna saat belajar conditional rendering. Tapi hati-hati, angka `0` **tetap tampil**.
+
+<Steps>
+
+1. Tulis satu elemen induk, atau bungkus dengan fragment.
+2. Tutup semua tag, termasuk `img`, `input`, dan `br`.
+3. Ganti `class` dengan `className`, dan `for` dengan `htmlFor`.
+4. Tulis atribut dengan camelCase, misalnya `onClick`.
+5. Masukkan nilai JavaScript ke dalam kurung kurawal.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Error atau peringatan" tone="coral" good={false}>
+
+- `<img src="a.jpg">` tanpa `/>`
+- `<p class="harga">`
+- `style="color: red"`
+- `<p>Total: total</p>` lupa kurung kurawal
+- Dua elemen sejajar tanpa induk
+
+</Side>
+<Side title="JSX yang benar" tone="teal" good>
+
+- `<img src="a.jpg" alt="..." />`
+- `<p className="harga">`
+- `style={{ color: "red" }}`
+- `<p>Total: {total}</p>`
+- Dibungkus `<>` dan `</>`
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- JSX adalah sintaks mirip HTML yang diterjemahkan menjadi `React.createElement`.
+- Kurung kurawal menyisipkan ekspresi JavaScript ke dalam JSX.
+- Komponen mengembalikan satu elemen induk; fragment `<>` membungkus tanpa menambah elemen.
+- Semua tag ditutup, `class` menjadi `className`, atribut memakai camelCase.
+- `style` menerima object: `style={{ color: "red" }}`.
+- `true`, `false`, `null`, dan `undefined` tidak tampil, tapi `0` tampil.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-jsx-01" />
+<Exercise id="react-jsx-02" />
+<Exercise id="react-jsx-03" />

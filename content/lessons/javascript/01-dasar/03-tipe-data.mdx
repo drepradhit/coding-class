@@ -1,0 +1,170 @@
+---
+title: Tipe Data
+description: Mengenal string, number, boolean, null, undefined, dan kawan-kawannya, memeriksanya dengan typeof, lalu mengubah satu tipe ke tipe lain.
+track: javascript
+module: Dasar JavaScript
+order: 3
+duration: 14
+level: pemula
+exercises: [javascript-tipe-01, javascript-tipe-02, javascript-tipe-03]
+tags: ["tipe data", string, number, boolean, typeof, konversi]
+updatedAt: 2026-12-07
+---
+
+## Isi toples itu macam-macam
+
+<Chat>
+<Say who="kamu">Aku coba `"5" + 3` hasilnya malah `"53"`, bukan 8. Kok bisa?</Say>
+<Say who="bit">Karena `"5"` dengan tanda kutip itu **teks**, bukan angka. Bagi JavaScript, teks ditambah apa pun berarti "sambung". Setiap nilai punya **tipe**, dan tipe menentukan apa yang bisa dilakukan dengan nilai itu.</Say>
+</Chat>
+
+Di dapur, kamu tidak akan menuang gula ke botol kecap. Setiap wadah punya jenis isi. Di JavaScript juga begitu. Angka bisa dijumlahkan, teks bisa disambung, dan nilai ya atau tidak bisa dipakai untuk memutuskan sesuatu.
+
+## Tipe yang paling sering dipakai
+
+<TryIt>
+```js
+const name = "Rani";        // string: text
+const age = 17;             // number: integer
+const price = 12500.5;      // number: decimal too
+const isMember = true;      // boolean: true or false
+let address;                // undefined: not filled yet
+const coupon = null;        // null: empty on purpose
+
+console.log(name, age, price, isMember, address, coupon);
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="list" title="string">Teks di dalam kutip: `"Rani"`, `'kopi'`, `"08123"`</FlowStep>
+<FlowStep icon="money" title="number">Angka bulat atau desimal: `17`, `12500.5`, `-3`</FlowStep>
+<FlowStep icon="check" title="boolean">Hanya dua nilai: `true` atau `false`</FlowStep>
+<FlowStep icon="search" title="undefined">Kotak ada, tapi belum diisi</FlowStep>
+<FlowStep icon="bag" title="null">Sengaja dikosongkan oleh programmer</FlowStep>
+</Flow>
+
+Beda `undefined` dan `null` itu halus. Bayangkan formulir pendaftaran. Kolom yang belum kamu sentuh itu `undefined`. Kolom yang kamu isi tanda strip karena memang tidak punya, itu `null`.
+
+<Callout type="info">
+Masih ada tiga tipe lagi. `bigint` untuk angka raksasa melebihi batas number biasa, ditulis dengan huruf `n` di belakang seperti `9007199254740993n`. `symbol` untuk penanda unik, jarang dipakai pemula. Lalu `object`, kumpulan data, yang punya modul sendiri nanti.
+</Callout>
+
+## Memeriksa tipe dengan typeof
+
+Kalau ragu, tanya saja JavaScript dengan `typeof`:
+
+<TryIt>
+```js
+console.log(typeof "Rani");     // string
+console.log(typeof "17");       // string, because of the quotes
+console.log(typeof 17);         // number
+console.log(typeof true);       // boolean
+console.log(typeof undefined);  // undefined
+console.log(typeof 10n);        // bigint
+console.log(typeof null);       // object (an old bug!)
+```
+</TryIt>
+
+`typeof null` menghasilkan `"object"`. Ini bug sejak versi pertama JavaScript yang tidak pernah diperbaiki supaya situs lama tidak rusak. Ingat saja sebagai pengecualian.
+
+## Tipe ikut berpindah bersama nilai
+
+Di JavaScript, tipe menempel pada **nilai**, bukan pada variabel. Variabel `let` yang tadinya berisi angka boleh diisi teks:
+
+<MemorySteps code={`let data = 42;\nconsole.log(typeof data);\ndata = "empat puluh dua";\nconsole.log(typeof data);`} steps={[{ line: 1, vars: { data: "42" }, note: "Kotak data berisi number." }, { line: 2, out: "number" }, { line: 3, vars: { data: '"empat puluh dua"' }, note: "Isinya diganti string. Tipe ikut berubah." }, { line: 4, out: "string" }]} />
+
+Fleksibel, tapi juga sumber bug. Kebiasaan baik: satu variabel, satu jenis isi.
+
+## Mengubah tipe (konversi)
+
+Data dari form atau dari internet hampir selalu datang sebagai **string**, walau isinya angka. Sebelum dihitung, ubah dulu:
+
+<TryIt>
+```js
+const input = "25000";             // from a form, always text
+
+console.log(input + 5000);         // "250005000" (joined!)
+console.log(Number(input) + 5000); // 30000
+
+console.log(String(99) + " ribu"); // "99 ribu"
+console.log(Number("abc"));        // NaN: not a number
+console.log(parseInt("12 kg"));    // 12: reads digits from the front
+console.log(parseFloat("2.5 liter")); // 2.5
+```
+</TryIt>
+
+<Compare>
+<Side title="Ke number" tone="sky">
+
+- `Number("25")` menghasilkan `25`.
+- `parseInt("25px")` mengambil angka bulat di depan: `25`.
+- `parseFloat("2.5kg")` mengambil angka desimal di depan: `2.5`.
+- Kalau gagal, hasilnya `NaN` (*Not a Number*).
+
+</Side>
+<Side title="Ke string dan boolean" tone="sun">
+
+- `String(25)` menghasilkan `"25"`.
+- `Boolean(0)` menghasilkan `false`, `Boolean(1)` menghasilkan `true`.
+- `Boolean("")` menghasilkan `false`, teks berisi apa pun `true`.
+
+</Side>
+</Compare>
+
+## Konversi diam-diam
+
+Kadang JavaScript mengubah tipe sendiri tanpa diminta. Ini disebut **konversi otomatis** (*type coercion*):
+
+<TryIt>
+```js
+console.log("5" + 3);   // "53": + with text means join
+console.log("5" - 3);   // 2: - only works on numbers, so "5" becomes 5
+console.log("5" * "2"); // 10
+console.log(true + 1);  // 2: true counts as 1
+```
+</TryIt>
+
+<Steps>
+
+1. Kalau salah satu sisi `+` adalah string, hasilnya **sambungan teks**.
+2. Operator `-`, `*`, `/` selalu mencoba mengubah keduanya menjadi angka.
+3. Supaya tidak tertipu, ubah tipe sendiri dengan `Number()` atau `String()` sebelum menghitung.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `const total = "10000" + "5000";` hasilnya `"100005000"`.
+- Mengira `typeof null` adalah `"null"`.
+- Menulis `True` atau `TRUE`. Boolean selalu huruf kecil.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `const total = Number("10000") + Number("5000");` hasilnya `15000`.
+- Cek null dengan `value === null`.
+- Tulis `true` dan `false`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Tipe utama: `string`, `number`, `boolean`, `undefined`, `null`. Ada juga `bigint`, `symbol`, dan `object`.
+- `typeof` memberi tahu tipe sebuah nilai. `typeof null` adalah `"object"`, sebuah bug lama.
+- Tipe menempel pada nilai, jadi isi variabel `let` bisa berganti tipe.
+- Ubah tipe dengan `Number()`, `parseInt()`, `parseFloat()`, `String()`, dan `Boolean()`.
+- `+` dengan string berarti menyambung. Ubah ke number dulu sebelum menjumlah.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-tipe-01" />
+<Exercise id="javascript-tipe-02" />
+<Exercise id="javascript-tipe-03" />

@@ -1,0 +1,158 @@
+---
+title: Status Code dan Penanganan Error
+description: Memilih status code yang tepat dan menangani error dengan middleware error supaya API menjawab dengan rapi.
+track: node
+module: Express
+order: 4
+duration: 14
+level: menengah
+exercises: [node-err-01, node-err-02, node-err-03]
+tags: [status, error, "404", "500", middleware]
+updatedAt: 2026-12-07
+---
+
+## Bilang apa adanya
+
+<Chat>
+<Say who="kamu">Kalau ada yang salah, aku kirim saja `res.json({ error: ... })` dengan status 200?</Say>
+<Say who="bit">Jangan. Klien membaca **status code** dulu untuk tahu apa yang terjadi. Status 200 berarti "semua beres", jadi kalau salah, bilang salah dengan angka yang tepat.</Say>
+</Chat>
+
+## Analogi: lampu lalu lintas
+
+<Flow>
+<FlowStep icon="check" title="2xx hijau">Berhasil: 200 OK, 201 dibuat, 204 tanpa isi</FlowStep>
+<FlowStep icon="user" title="4xx kuning: salahmu">Klien keliru: 400 data salah, 401 belum login, 403 dilarang, 404 tidak ada</FlowStep>
+<FlowStep icon="bug" title="5xx merah: salahku">Server bermasalah: 500 error di dalam</FlowStep>
+</Flow>
+
+<KeyTerm term="Status code">Angka tiga digit di setiap respons HTTP yang menyatakan hasil permintaan secara singkat.</KeyTerm>
+
+## Memakai status di Express
+
+```js
+app.post("/notes", (req, res) => {
+  const { title } = req.body;
+  if (!title) {
+    return res.status(400).json({ error: "title wajib diisi" });
+  }
+  const note = { id: nextId++, title };
+  notes.push(note);
+  res.status(201).json(note);
+});
+
+app.delete("/notes/:id", (req, res) => {
+  const before = notes.length;
+  notes = notes.filter((n) => n.id !== Number(req.params.id));
+  if (notes.length === before) return res.status(404).json({ error: "Tidak ketemu" });
+  res.status(204).end();
+});
+```
+
+`204` berarti sukses tapi tanpa isi, jadi pakai `end()` dan bukan `json()`.
+
+## Memilih status dengan logika
+
+Memilih status bisa dipisah menjadi fungsi murni yang mudah dites:
+
+<TryIt>
+```js
+function pickStatus(result) {
+  if (result.error) return 500;
+  if (result.invalid) return 400;
+  if (result.missing) return 404;
+  if (result.created) return 201;
+  return 200;
+}
+
+console.log(pickStatus({ created: true }));
+console.log(pickStatus({ missing: true }));
+console.log(pickStatus({}));
+```
+</TryIt>
+
+## Menangkap error yang tak terduga
+
+Kadang kode melempar error: database mati, JSON rusak, dan sebagainya. Express punya middleware khusus dengan **empat** parameter, dipasang paling akhir:
+
+```js
+app.get("/boom", (req, res) => {
+  throw new Error("Ada yang rusak");
+});
+
+app.use((req, res) => {
+  res.status(404).json({ error: "Rute tidak ada" });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "Terjadi kesalahan di server" });
+});
+```
+
+<Output>
+GET /boom     -> 500, "Terjadi kesalahan di server"
+GET /kopi     -> 404, "Rute tidak ada"
+</Output>
+
+Keempat parameter itu wajib ada, walaupun `next` tidak dipakai. Dari jumlah parameternya Express tahu ini penanganan error. Jangan bocorkan detail error (seperti stack trace) ke klien; cukup catat di log server.
+
+## Handler async
+
+Di Express 5, error dari handler `async` yang melempar atau menolak promise otomatis diteruskan ke middleware error. Di versi lama, bungkus dengan `try/catch` lalu panggil `next(err)`.
+
+```js
+app.get("/notes/:id", async (req, res, next) => {
+  try {
+    const note = await findNote(req.params.id);
+    res.json(note);
+  } catch (err) {
+    next(err);
+  }
+});
+```
+
+<Steps>
+
+1. Validasi data, balas 400 bila salah.
+2. Cari data, balas 404 bila tak ada.
+3. Sukses: 200, 201, atau 204 sesuai kasus.
+4. Pasang middleware error 4-parameter paling akhir untuk sisanya.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Mengirim error dengan status 200
+- Membocorkan pesan error mentah atau stack trace ke klien
+- Memasang middleware error di atas rute
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- Status sesuai kasus: 400, 404, 500
+- Pesan umum ke klien, detail hanya di log server
+- Middleware error dipasang paling akhir
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Status code adalah bahasa singkat hasil permintaan: 2xx, 4xx, 5xx.
+- `res.status(404).json(...)` mengatur status sekaligus isi.
+- Middleware error punya empat parameter dan dipasang terakhir.
+- Jangan bocorkan detail internal ke klien.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-err-01" />
+<Exercise id="node-err-02" />
+<Exercise id="node-err-03" />

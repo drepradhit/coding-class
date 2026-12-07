@@ -1,0 +1,191 @@
+---
+title: Callbacks and the Error-First Pattern
+description: Understand why Node avoids waiting, how callbacks work, and the error-first pattern used by older modules.
+track: node
+module: Async in Node
+order: 1
+duration: 14
+level: pemula
+exercises: [node-callback-01, node-callback-02, node-callback-03]
+tags: [async, callback, "error-first", blocking, "callback hell"]
+updatedAt: 2026-12-07
+---
+
+## A waiter who won't stand around
+
+<Chat>
+<Say who="kamu">Why is Node so obsessed with "async"? Why not read the file, wait, then carry on?</Say>
+<Say who="bit">Picture a warung with a single waiter. If he stands at the kitchen waiting for one bowl of noodles, no other customer gets served. Node is that single waiter. To serve everyone, he **leaves a note** and moves on to the next person. That note is called a **callback**.</Say>
+</Chat>
+
+## Blocking and non-blocking
+
+<Compare>
+<Side title="Blocking (waiting)" tone="coral">
+
+1. Take Rani's order
+2. Stand there 5 minutes until the noodles are done
+3. Only then take Budi's order
+
+Budi is annoyed by the long wait.
+
+</Side>
+<Side title="Non-blocking (leaving a note)" tone="teal">
+
+1. Take Rani's order, pass it to the kitchen
+2. Take Budi's order, pass it to the kitchen
+3. The kitchen calls "Rani's noodles are ready!", the waiter serves them
+
+Everyone gets served, nobody stands idle.
+
+</Side>
+</Compare>
+
+Reading files, querying databases and waiting on the network are slow "kitchen" jobs. Node hands them to the operating system and moves on to the next line of code.
+
+<KeyTerm term="Callback">A function you hand to another function, to be called later when its work is done.</KeyTerm>
+
+## Your first callback
+
+`setTimeout` is the simplest example. You hand over a function, and it gets called after a set time:
+
+<TryIt>
+```js
+console.log("1. Rani orders noodles");
+
+setTimeout(() => {
+  console.log("3. Rani's noodles are served");
+}, 1000);
+
+console.log("2. The waiter serves Budi");
+```
+</TryIt>
+
+The output order is 1, 2, 3. The function inside `setTimeout` doesn't run where it's written, but **later**.
+
+## The error-first pattern
+
+Node's older modules use callbacks with a special rule: **the first argument is always the error**. On success, the error is `null`.
+
+```js
+import fs from "node:fs";
+
+fs.readFile("menu.txt", "utf8", (err, text) => {
+  if (err) {
+    console.error("Couldn't read:", err.message);
+    return;
+  }
+  console.log("Menu:", text);
+});
+
+console.log("Meanwhile, doing other work");
+```
+
+<Output>
+Meanwhile, doing other work
+Menu: Fried rice
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="Call readFile">Hand over the callback `(err, text) =>`</FlowStep>
+<FlowStep icon="walk" title="Keep working">The next line runs right away</FlowStep>
+<FlowStep icon="database" title="File finished reading">The operating system reports back</FlowStep>
+<FlowStep icon="check" title="Callback is called">Check `err` first, then use `text`</FlowStep>
+</Flow>
+
+We can write our own error-first function and try it here:
+
+<TryIt>
+```js
+const stock = { bakso: 5, soto: 0 };
+
+function cookOrder(menu, callback) {
+  setTimeout(() => {
+    if (!(menu in stock)) return callback(new Error(`No ${menu} on the menu`));
+    if (stock[menu] === 0) return callback(new Error(`${menu} is sold out`));
+    stock[menu] -= 1;
+    callback(null, `${menu} is ready!`);
+  }, 300);
+}
+
+function report(err, result) {
+  if (err) console.log("Failed:", err.message);
+  else console.log("Success:", result);
+}
+
+cookOrder("bakso", report);
+cookOrder("soto", report);
+cookOrder("rendang", report);
+```
+</TryIt>
+
+<Steps>
+
+1. A slow function takes a callback as its last argument.
+2. On failure, it calls `callback(err)`.
+3. On success, it calls `callback(null, result)`.
+4. The receiver always checks `err` first.
+
+</Steps>
+
+## Callback hell
+
+Trouble starts when work has to happen in order. Read the menu, then calculate the price, then save the receipt, then send a message:
+
+```js
+readMenu((err, menu) => {
+  if (err) return handle(err);
+  calculatePrice(menu, (err, price) => {
+    if (err) return handle(err);
+    saveReceipt(price, (err, receipt) => {
+      if (err) return handle(err);
+      sendMessage(receipt, (err) => {
+        if (err) return handle(err);
+        console.log("Done!");
+      });
+    });
+  });
+});
+```
+
+The code keeps drifting right like a pyramid. This is nicknamed **callback hell**: hard to read, with the error check repeated at every level. The next lesson shows the cure: Promises and `async`/`await`.
+
+<Callout type="info">
+You still need to understand callbacks. Lots of older examples and some Node APIs still use them. Event handlers like `server.on("request", ...)` are callbacks too.
+</Callout>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Using `text` outside the callback, before it exists
+- Forgetting `return` after handling an error, so the success code runs too
+- Ignoring the `err` argument
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- Use the result inside the callback, or use a Promise
+- `if (err) return ...` so it stops right there
+- Always check `err` on the callback's first line
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Node has only one "waiter", so slow work is handed off, not waited on.
+- A callback is a function called later when the work is done.
+- Error-first: `callback(err)` on failure, `callback(null, result)` on success.
+- Deeply nested callbacks become callback hell. The cure is Promises and `async`/`await`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-callback-01" />
+<Exercise id="node-callback-02" />
+<Exercise id="node-callback-03" />

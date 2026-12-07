@@ -1,0 +1,180 @@
+---
+title: The Event Loop
+description: See how Node manages its task queues, why output order can be surprising, and why heavy code can freeze a server.
+track: node
+module: Async in Node
+order: 3
+duration: 18
+level: menengah
+exercises: [node-loop-01, node-loop-02, node-loop-03]
+tags: ["event loop", "call stack", microtask, setTimeout, blocking]
+updatedAt: 2026-12-07
+---
+
+## One waiter, many queues
+
+<Chat>
+<Say who="kamu">If Node only has one waiter, how does it know what to do first?</Say>
+<Say who="bit">It follows queue rules called the **event loop**. The waiter finishes what's in his hands, then checks the VIP queue, then the regular queue, one at a time, round and round for as long as the program lives.</Say>
+</Chat>
+
+## The parts of the event loop
+
+<Flow>
+<FlowStep icon="list" title="Call stack">The waiter's hands: the code running right now, one thing at a time</FlowStep>
+<FlowStep icon="cpu" title="Kitchen (operating system)">Slow work like timers, files and network happens here</FlowStep>
+<FlowStep icon="user" title="VIP queue (microtasks)">Promise continuations: `.then` and code after `await`</FlowStep>
+<FlowStep icon="walk" title="Regular queue (macrotasks)">Callbacks from `setTimeout`, `setImmediate`, files and network</FlowStep>
+<FlowStep icon="search" title="Event loop">When hands are empty: clear the VIP queue first, then take one from the regular queue</FlowStep>
+</Flow>
+
+<KeyTerm term="Event loop">An endless cycle that moves tasks from the queues onto the call stack, but only when the call stack is empty.</KeyTerm>
+
+## The golden rule
+
+<Steps>
+
+1. Regular (synchronous) code runs to the end first.
+2. Once the call stack is empty, **all** microtasks are cleared.
+3. Only then is one macrotask taken, such as a `setTimeout` callback.
+4. Repeat steps 2 and 3 forever.
+
+</Steps>
+
+## Guess the order
+
+Before running it, guess the output order:
+
+<TryIt>
+```js
+console.log("A: order received");
+
+setTimeout(() => console.log("B: 0 ms timer"), 0);
+
+Promise.resolve().then(() => console.log("C: promise kept"));
+
+console.log("D: second message");
+```
+</TryIt>
+
+The result is A, D, C, B. Why does the `0` ms timer come last? Follow it step by step:
+
+<MemorySteps code={`console.log("A: order received");\nsetTimeout(() => console.log("B: 0 ms timer"), 0);\nPromise.resolve().then(() => console.log("C: promise kept"));\nconsole.log("D: second message");`} steps={[{ line: 1, out: "A: order received", note: "Regular code runs right away." }, { line: 2, vars: { macrotask: "[B]" }, note: "The timer callback goes to the regular queue, not run yet." }, { line: 3, vars: { microtask: "[C]" }, note: "The Promise continuation joins the VIP queue." }, { line: 4, out: "D: second message", note: "Last regular line. Now the call stack is empty." }, { line: 3, vars: { microtask: "[]" }, out: "C: promise kept", note: "The VIP queue is cleared first." }, { line: 2, vars: { macrotask: "[]" }, out: "B: 0 ms timer", note: "Only then is the regular queue served." }]} />
+
+`setTimeout(fn, 0)` doesn't mean "run now". It means "put this in the regular queue as soon as possible". It still waits for regular code and every microtask to finish.
+
+## await is a microtask too
+
+Code after `await` is a Promise continuation, so it joins the VIP queue:
+
+<TryIt>
+```js
+async function serve() {
+  console.log("2. Start serving");
+  await null;
+  console.log("4. Continue after await");
+}
+
+console.log("1. Warung opens");
+serve();
+console.log("3. Waiter serves another table");
+```
+</TryIt>
+
+`serve()` runs until it hits `await`, then "steps back". The rest is scheduled as a microtask, so line 3 prints first.
+
+## Danger: heavy code blocks everyone
+
+The event loop can only turn when the call stack is empty. If one job computes for too long, every queue stalls, including timers and server visitors.
+
+<TryIt>
+```js
+const start = Date.now();
+setTimeout(() => {
+  console.log(`The 100 ms timer only ran after ${Date.now() - start} ms`);
+}, 100);
+
+// heavy synchronous work: the event loop can't turn until this ends
+let total = 0;
+while (Date.now() - start < 600) {
+  total++;
+}
+console.log("Heavy calculation done");
+```
+</TryIt>
+
+A timer meant to fire after 100 ms only fires after about 600 ms. On a server, that means every visitor waits that long.
+
+<Compare>
+<Side title="Blocks the event loop" tone="coral" good={false}>
+
+- `readFileSync` inside a server handler
+- A big loop crunching millions of records at once
+- A `while` loop waiting for something to change
+
+</Side>
+<Side title="Event-loop friendly" tone="teal" good>
+
+- `await readFile(...)` from `node:fs/promises`
+- Split big jobs, or move them to a worker thread
+- Wait with Promises or events, not loops
+
+</Side>
+</Compare>
+
+## Node's event loop phases
+
+Inside Node, the regular queue is actually split into phases visited in turn:
+
+```text
+   ┌──────────────────────────┐
+┌─>│ timers                   │  setTimeout, setInterval
+│  ├──────────────────────────┤
+│  │ pending callbacks        │  some system errors
+│  ├──────────────────────────┤
+│  │ poll                     │  file and network I/O
+│  ├──────────────────────────┤
+│  │ check                    │  setImmediate
+│  ├──────────────────────────┤
+└──┤ close callbacks          │  socket.on("close")
+   └──────────────────────────┘
+   microtasks run between every step
+```
+
+Day to day, the golden rule is enough. The phase details help when you read advanced code.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Thinking `setTimeout(fn, 0)` runs before `.then`
+- Thinking async means your code runs on many CPU cores at once
+- Putting heavy calculations in a server handler
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- Microtasks (`.then`, `await`) always come before timers
+- Your JavaScript stays on one track. The parallel part is the "kitchen" work
+- Keep every handler fast
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- The event loop moves tasks from the queues onto the call stack when it's empty.
+- Order: regular code, then all microtasks, then one macrotask, then repeat.
+- `.then` and code after `await` are microtasks. `setTimeout` is a macrotask.
+- Heavy synchronous code blocks everything, including servers.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-loop-01" />
+<Exercise id="node-loop-02" />
+<Exercise id="node-loop-03" />

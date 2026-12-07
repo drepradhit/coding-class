@@ -1,0 +1,180 @@
+---
+title: Pewarisan, Abstract, dan Static
+description: Class turunan dengan extends, kerangka dengan abstract class, anggota milik class dengan static, dan implements pada interface.
+track: typescript
+module: Class
+order: 2
+duration: 15
+level: menengah
+exercises: [typescript-oop-01, typescript-oop-02, typescript-oop-03]
+tags: [extends, abstract, static, inheritance, implements, protected]
+updatedAt: 2026-12-07
+---
+
+## Satu kerangka, banyak varian
+
+<Chat>
+<Say who="kamu">Warungku menerima pembayaran tunai dan dompet digital. Keduanya punya `pay`, tapi caranya beda. Bagaimana merapikannya?</Say>
+<Say who="bit">Buat **kerangka bersama**. Bagian yang sama ditulis sekali di class induk, bagian yang beda diisi oleh class turunan. TypeScript memastikan tidak ada bagian yang terlupa.</Say>
+</Chat>
+
+Seperti formulir pendaftaran: kolom nama dan tanggal sudah dicetak untuk semua, tapi kolom khusus diisi tiap pendaftar.
+
+## extends
+
+```ts
+class Shape {
+  constructor(protected name: string) {}
+  describe(): string {
+    return "Bangun: " + this.name;
+  }
+}
+
+class Circle extends Shape {
+  constructor(private radius: number) {
+    super("lingkaran");
+  }
+  area(): number {
+    return Math.PI * this.radius ** 2;
+  }
+}
+
+const c = new Circle(7);
+console.log(c.describe());   // Bangun: lingkaran
+```
+
+`super(...)` memanggil constructor induk dan harus dijalankan lebih dulu. `protected` membuat `name` bisa dibaca di turunan, tapi tidak dari luar.
+
+## abstract: kerangka yang belum lengkap
+
+```ts
+abstract class Payment {
+  abstract pay(amount: number): string;   // no body: subclasses must write it
+  receipt(amount: number): string {
+    return "Struk: " + this.pay(amount);
+  }
+}
+
+class Cash extends Payment {
+  pay(amount: number): string {
+    return "Tunai Rp" + amount;
+  }
+}
+
+const p = new Payment();
+const ok = new Cash();
+```
+
+<Output>
+error TS2511: Cannot create an instance of an abstract class.
+</Output>
+
+Kelas abstrak tidak bisa dibuat langsung, dan setiap turunan wajib mengisi method `abstract`. Kalau lupa, error muncul saat itu juga.
+
+<MemorySteps code={`const ok = new Cash();\nconst text = ok.receipt(5000);\nconsole.log(text);`} steps={[{ line: 1, vars: { ok: "Cash" }, note: "Yang dibuat Cash, bukan Payment." }, { line: 2, vars: { text: "Struk: Tunai Rp5000" }, note: "receipt dari induk memanggil pay milik Cash." }, { line: 3, out: "Struk: Tunai Rp5000" }]} />
+
+## static: milik class
+
+Anggota `static` melekat pada class, bukan pada tiap objek:
+
+```ts
+class Counter {
+  static total = 0;
+  static create(): Counter {
+    Counter.total += 1;
+    return new Counter();
+  }
+}
+
+Counter.create();
+Counter.create();
+console.log(Counter.total);   // 2
+```
+
+<TryIt>
+```js
+class Counter {
+  static total = 0;
+  static create() {
+    Counter.total += 1;
+    return new Counter();
+  }
+}
+
+Counter.create();
+Counter.create();
+console.log(Counter.total);
+```
+</TryIt>
+
+## Mana yang dipilih?
+
+<Compare>
+<Side title="abstract class" tone="sky" good>
+
+Punya kode bersama dan sebagian method wajib diisi turunan.
+
+</Side>
+<Side title="interface" tone="teal" good>
+
+Hanya kontrak bentuk. Tidak ada kode, dan satu class boleh `implements` banyak interface.
+
+</Side>
+</Compare>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+class Circle extends Shape {
+  constructor(private radius: number) {
+    this.radius = radius;
+  }
+}
+new Payment();
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+class Circle extends Shape {
+  constructor(private radius: number) {
+    super("lingkaran");
+  }
+}
+new Cash();
+```
+
+</Side>
+</Compare>
+
+Constructor turunan wajib memanggil `super(...)` sebelum memakai `this`.
+
+<Steps>
+
+1. Letakkan bagian bersama di class induk.
+2. Tandai method yang wajib diisi dengan `abstract`.
+3. Buat turunan dengan `extends` dan panggil `super`.
+4. Pakai `static` untuk hal yang milik class, bukan objek.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- `extends` membuat class turunan; panggil `super()` di constructor.
+- `abstract class` tidak bisa dibuat langsung dan memaksa turunan mengisi method abstrak.
+- `static` anggota diakses lewat nama class.
+- `interface` cocok untuk kontrak tanpa kode.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-oop-01" />
+<Exercise id="typescript-oop-02" />
+<Exercise id="typescript-oop-03" />

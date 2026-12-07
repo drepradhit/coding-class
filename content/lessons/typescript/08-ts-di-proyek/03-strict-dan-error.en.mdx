@@ -1,0 +1,152 @@
+---
+title: Strict Mode and Reading Error Messages
+description: What strict turns on, how to read TypeScript errors from the bottom up, and fixing them without any.
+track: typescript
+module: TypeScript in Projects
+order: 3
+duration: 14
+level: menengah
+exercises: [typescript-strict-01, typescript-strict-02, typescript-strict-03]
+tags: [strict, tsconfig, error, null, "noImplicitAny"]
+updatedAt: 2026-12-07
+---
+
+## A strict checker is a friend
+
+<Chat>
+<Say who="kamu">TypeScript errors are long and the wording is odd. Can I just turn `strict` off?</Say>
+<Say who="bit">Please do not. `strict` catches the most expensive bugs: `null` and `undefined`. Error messages are readable, and there is a pattern. Let us learn it.</Say>
+</Chat>
+
+Strict mode is like a quality inspector in a factory: annoying at first, but defective goods stop reaching customers.
+
+## What strict contains
+
+```json
+{ "compilerOptions": { "strict": true } }
+```
+
+This one line turns on a group of checks, including:
+
+<Flow>
+<FlowStep icon="bug" title="strictNullChecks">`null` and `undefined` no longer slip quietly into other types</FlowStep>
+<FlowStep icon="search" title="noImplicitAny">untyped parameters do not silently become `any`</FlowStep>
+<FlowStep icon="puzzle" title="strictFunctionTypes">callback parameters are checked more carefully</FlowStep>
+<FlowStep icon="check" title="strictPropertyInitialization">class properties must have an initial value</FlowStep>
+</Flow>
+
+New projects should use `"strict": true` from day one.
+
+## Reading an error message
+
+The general format: a code, then a sentence. Example:
+
+```ts
+const price: number = "8000";
+```
+
+<Output>
+error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
+
+- `TS2322` is the error number; handy for searching.
+- "Type X is not assignable to type Y" means: you put X where Y is required.
+
+Long messages are read from the **last line**, because that is where the real cause is:
+
+<Output>
+error TS2345: Argument of type '...' is not assignable to parameter of type 'Menu'.
+  Property 'price' is missing in type '...' but required in type 'Menu'.
+</Output>
+
+It means: the object you passed lacks the `price` property.
+
+## More example messages
+
+<Output>
+error TS7006: Parameter 'x' implicitly has an 'any' type.
+error TS18048: 'user.email' is possibly 'undefined'.
+error TS2339: Property 'nama' does not exist on type 'User'.
+</Output>
+
+- TS7006: give the parameter a type.
+- TS18048: handle the possibly-empty case.
+- TS2339: check the spelling, maybe a typo like `nama` vs `name`.
+
+## Handling null properly
+
+```ts
+function len(text: string | null): number {
+  return text?.length ?? 0;
+}
+```
+
+- `?.` stops and gives `undefined` if the value is `null` or `undefined`.
+- `??` gives a fallback if its left side is `null` or `undefined`.
+
+<TryIt>
+```js
+function len(text) {
+  return text?.length ?? 0;
+}
+console.log(len("kopi"));
+console.log(len(null));
+console.log(len(""));
+```
+</TryIt>
+
+Notice `len("")` gives 0 because an empty string really has length 0, not because of `??`. Compare with `||`, which treats 0 and empty text as "empty".
+
+<Callout type="warning">
+Do not fix an error with `any` or `as`. That is like disabling the fire alarm. Fix the type, or check the value.
+</Callout>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+function show(x) { ... }
+const el = document.querySelector("a") as any;
+// @ts-ignore
+broken();
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+function show(x: string) { ... }
+const el = document.querySelector("a");
+if (el) el.click();
+```
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Read the error code and the last sentence.
+2. Find the marked line; compare the expected and given types.
+3. Fix the type or the value.
+4. If unsure, search the `TS....` code in the docs.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- `"strict": true` turns on a group of strict checks, including null and implicit any.
+- Error messages: code, sentence, and the real cause is usually on the last line.
+- `?.` and `??` handle empty values safely.
+- Avoid `any`, `as` and `@ts-ignore` as shortcuts.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-strict-01" />
+<Exercise id="typescript-strict-02" />
+<Exercise id="typescript-strict-03" />

@@ -1,0 +1,124 @@
+---
+title: Review dan Merge PR
+description: Memberi dan menerima tinjauan, memperbarui PR, menggabungkannya, lalu merapikan branch.
+track: git
+module: Kolaborasi
+order: 2
+duration: 13
+level: menengah
+exercises: [git-review-01, git-review-02, git-review-03]
+tags: [github, review, merge, pull request]
+updatedAt: 2026-12-07
+---
+
+## Dua pasang mata lebih baik
+
+<Chat>
+<Say who="kamu">Budi menulis komentar di PR-ku: "harga di baris 12 salah". Aku harus bagaimana?</Say>
+<Say who="bit">Perbaiki di laptopmu, commit, dan push ke branch yang sama. PR-mu terbarui sendiri, tidak perlu membuat PR baru.</Say>
+</Chat>
+
+<Scene action="think" say="Satu typo bisa lolos kalau hanya satu orang melihat.">
+
+Seperti dua penjaga yang memeriksa peti harta sebelum dibuka. Yang satu mungkin lengah, yang kedua menangkapnya.
+
+</Scene>
+
+## Sebagai reviewer
+
+Di tab **Files changed**, arahkan kursor ke nomor baris dan klik tanda **+** biru untuk berkomentar. Setelah selesai, klik **Review changes** dan pilih satu:
+
+```text
+Comment          hanya komentar, tidak menyetujui atau menolak
+Approve          setuju, boleh digabung
+Request changes  perlu diperbaiki dulu
+```
+
+Komentar yang baik sopan dan spesifik: "Harga di baris 12 tertulis 15000, di menu 12000. Mana yang benar?"
+
+## Sebagai pemilik PR
+
+<Flow>
+<FlowStep icon="user" title="Baca komentar">Pahami yang diminta reviewer</FlowStep>
+<FlowStep icon="fix" title="Perbaiki">Edit di branch yang sama</FlowStep>
+<FlowStep icon="check" title="Push">Commit baru muncul di PR</FlowStep>
+</Flow>
+
+```bash
+git switch fitur-promo
+# fix the price on line 12
+git add promo.html
+git commit -m "Perbaiki harga paket hemat"
+git push
+```
+
+Tidak perlu `-u` lagi, karena branch sudah tersambung ke origin.
+
+## Menggabungkan
+
+Di bagian bawah halaman PR ada tombol hijau. Ada tiga pilihan:
+
+```text
+Create a merge commit   semua commit dipertahankan, plus satu commit merge
+Squash and merge        semua commit digabung jadi satu commit di main
+Rebase and merge        commit disusun ulang lurus tanpa commit merge
+```
+
+Untuk pemula, **Squash and merge** paling rapi: satu PR menjadi satu commit di main. Kalau GitHub menandai konflik, selesaikan dulu seperti di materi konflik.
+
+## Merapikan setelah merge
+
+GitHub menawarkan tombol **Delete branch**. Klik, lalu rapikan laptopmu:
+
+```bash
+git switch main
+git pull
+git branch -d fitur-promo
+```
+
+<Output>
+Updating c41f9a2..e9d3b07
+Fast-forward
+ promo.html | 24 ++++++++++++++++++++++++
+Deleted branch fitur-promo (was 7ac01bd).
+</Output>
+
+<Callout type="info">
+Kalau memakai squash, `git branch -d` kadang menolak dan berkata branch belum digabung. Itu karena commit-nya sudah dipadatkan. Setelah memastikan PR benar-benar merged di GitHub, pakai `git branch -D fitur-promo`.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin repot" tone="coral" good={false}>
+
+- Membuat PR baru setiap kali ada komentar
+- Menggabungkan PR sendiri tanpa dilihat orang lain
+- Lupa `git pull` setelah merge, lalu branch baru berangkat dari main lama
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Push commit baru ke branch yang sama
+- Minta minimal satu teman meninjau
+- `git switch main` dan `git pull` setelah setiap merge
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Reviewer berkomentar di Files changed lalu memilih Comment, Approve, atau Request changes.
+- Perbaikan cukup di-push ke branch yang sama.
+- Merge bisa biasa, squash, atau rebase. Squash paling rapi untuk pemula.
+- Setelah merge: hapus branch di GitHub, lalu `git switch main`, `git pull`, `git branch -d`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-review-01" />
+<Exercise id="git-review-02" />
+<Exercise id="git-review-03" />

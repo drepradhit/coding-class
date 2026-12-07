@@ -1,0 +1,98 @@
+---
+title: Arrays and Their Cost
+description: Understand arrays as a row of ordered boxes, and what each operation costs.
+track: dsa
+module: Array
+order: 1
+duration: 14
+level: pemula
+exercises: [dsa-array-01, dsa-array-02, dsa-array-03]
+tags: [array, index, complexity]
+updatedAt: 2026-12-07
+---
+
+## A row of lockers
+
+<Chat>
+<Say who="kamu">An array is just a plain list, right?</Say>
+<Say who="bit">Picture lockers numbered 0, 1, 2 and so on, side by side. Because the numbers are in order, the computer can jump to any locker without counting from the start.</Say>
+</Chat>
+
+```text
+index:    0       1       2       3
+        +-------+-------+-------+-------+
+        | Rani  | Budi  | Sari  | Dedi  |
+        +-------+-------+-------+-------+
+```
+
+<KeyTerm term="Array">A group of values stored side by side in memory, accessed by an index starting at 0.</KeyTerm>
+
+## Reading is cheap
+
+<TryIt>
+```js
+const names = ["Rani", "Budi", "Sari", "Dedi"];
+console.log(names[2]);      // O(1): jump straight there
+console.log(names.length);  // O(1)
+```
+</TryIt>
+
+Access by index is `O(1)`: address = start + index x box size, so the array's size doesn't matter.
+
+## Inserting in the middle is expensive
+
+If Rani wants to cut in at position 1, everyone to the right must shift first.
+
+<MemorySteps code={`const a = ["Rani","Budi","Sari"];\n// insert "Tia" at index 1\na[3] = a[2];\na[2] = a[1];\na[1] = "Tia";`} steps={[{ line: 1, vars: { a: "[Rani, Budi, Sari]" } }, { line: 3, vars: { a: "[Rani, Budi, Sari, Sari]" }, note: "Sari shifts right first." }, { line: 4, vars: { a: "[Rani, Budi, Budi, Sari]" }, note: "Then Budi shifts too." }, { line: 5, vars: { a: "[Rani, Tia, Budi, Sari]" }, note: "Box 1 is free, Tia goes in. n shifts: O(n)." }]} />
+
+<TryIt>
+```js
+const queue = ["Rani", "Budi", "Sari"];
+queue.splice(1, 0, "Tia"); // insert at index 1, shifts the rest
+console.log(queue);
+queue.shift(); // remove the first: shifts everything left
+console.log(queue);
+```
+</TryIt>
+
+## Cost summary
+
+```text
+access a[i]           O(1)
+find a value          O(n)
+add at the end        O(1)
+insert/delete middle  O(n)
+insert/delete front   O(n)
+```
+
+<Steps>
+
+1. Need access by index? Arrays win.
+2. Inserting at the front or middle a lot? Consider another structure.
+3. Searching an unordered value? You must check one by one.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Counting from 1" tone="coral" good={false}>
+
+`names[4]` on a 4-item array is `undefined`.
+
+</Side>
+<Side title="Last index = length - 1" tone="teal" good>
+
+`names[names.length - 1]` gets the last item.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Array: side-by-side row, index starts at 0.
+- Access by index is `O(1)`.
+- Insert or delete in the middle/front is `O(n)` because of shifting.
+- Adding at the end is cheap.
+
+</Recap>

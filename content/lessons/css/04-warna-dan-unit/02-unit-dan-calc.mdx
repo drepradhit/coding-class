@@ -1,0 +1,211 @@
+---
+title: Unit, calc, dan clamp
+description: Memahami unit px, %, em, rem, vw, vh, dan ch, lalu menghitung ukuran dengan calc, min, max, dan clamp.
+track: css
+module: Warna dan Unit
+order: 2
+duration: 16
+level: pemula
+exercises: [css-unit-01, css-unit-02, css-unit-03]
+tags: [unit, px, rem, em, vw, calc, clamp]
+updatedAt: 2026-12-07
+---
+
+## Ukuran yang ikut menyesuaikan
+
+<Chat>
+<Say who="kamu">Kenapa nggak pakai `px` saja untuk semuanya? Lebih gampang dibayangkan.</Say>
+<Say who="bit">`px` itu seperti penggaris: selalu sama. Tapi layar HP dan laptop beda ukuran, dan ada pengguna yang memperbesar huruf karena matanya lelah. Unit lain bisa **menyesuaikan diri**, seperti baju yang ukurannya dihitung dari badan pemakainya.</Say>
+</Chat>
+
+## Unit absolut: px
+
+`px` (piksel) adalah ukuran tetap. Cocok untuk hal kecil yang tidak perlu berubah, seperti tebal `border: 1px`.
+
+## Unit relatif
+
+```text
+%     persen dari ukuran induk
+em    kelipatan font-size elemen itu sendiri (atau induknya)
+rem   kelipatan font-size root (html), biasanya 16px
+vw    1% lebar layar (viewport width)
+vh    1% tinggi layar (viewport height)
+ch    lebar karakter "0" di huruf yang dipakai
+```
+
+<KeyTerm term="rem">Singkatan *root em*. `1rem` sama dengan ukuran huruf di elemen `html`. Kalau pengguna mengatur huruf browser lebih besar, semua ukuran rem ikut membesar.</KeyTerm>
+
+<TryIt>
+```html
+<style>
+  html { font-size: 16px; }
+  .rem { font-size: 1.5rem; }        /* 1.5 × 16 = 24px */
+  .induk { font-size: 20px; }
+  .induk .em { font-size: 1.5em; }   /* 1.5 × 20 = 30px */
+  .persen { width: 50%; background: gold; }
+  .baca { max-width: 30ch; background: #eef; }
+</style>
+
+<p class="rem">1.5rem: 24 piksel</p>
+<div class="induk"><p class="em">1.5em: 30 piksel, karena induknya 20px</p></div>
+<div class="persen">50% dari lebar induk</div>
+<p class="baca">Paragraf ini dibatasi sekitar 30 karakter per baris supaya enak dibaca.</p>
+```
+</TryIt>
+
+### Hati-hati: em bisa berlipat
+
+`em` dihitung dari induknya. Kalau list bersarang memakai `em`, ukurannya membesar di setiap tingkat:
+
+<TryIt>
+```html
+<style>
+  .em li { font-size: 1.2em; }
+  .rem li { font-size: 1.2rem; }
+</style>
+
+<ul class="em"><li>em tingkat 1<ul><li>tingkat 2<ul><li>tingkat 3 makin besar!</li></ul></li></ul></li></ul>
+<ul class="rem"><li>rem tingkat 1<ul><li>tingkat 2<ul><li>tingkat 3 tetap sama</li></ul></li></ul></li></ul>
+```
+</TryIt>
+
+<Compare>
+<Side title="Kapan pakai rem" tone="teal">
+
+- Ukuran huruf
+- Jarak antarbagian (margin, padding)
+- Supaya seluruh halaman ikut membesar saat pengguna memperbesar huruf
+
+</Side>
+<Side title="Kapan pakai em" tone="sun">
+
+- Jarak yang harus ikut ukuran huruf komponennya sendiri
+- Contoh: padding tombol `0.5em 1em`, sehingga tombol besar punya padding lebih besar
+
+</Side>
+</Compare>
+
+## Unit layar: vw dan vh
+
+<TryIt>
+```html
+<style>
+  body { margin: 0; }
+  .hero {
+    height: 60vh;
+    background: hsl(170 50% 40%);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 6vw;
+  }
+</style>
+
+<div class="hero">Warung Bu Siti</div>
+```
+</TryIt>
+
+Klik tombol HP, tablet, dan laptop di jendela hasil. Tinggi dan ukuran huruf ikut berubah sesuai layar.
+
+<Callout type="tip">
+Di HP, bilah alamat browser muncul dan hilang sehingga `100vh` kadang terlalu tinggi. Unit baru `100dvh` (*dynamic viewport height*) mengikuti tinggi yang benar-benar terlihat.
+</Callout>
+
+## calc: berhitung di CSS
+
+`calc()` menggabungkan unit yang berbeda. Spasi di sekitar `+` dan `-` **wajib**.
+
+```css
+.isi {
+  width: calc(100% - 40px);   /* full width minus a 40px sidebar gap */
+  height: calc(100vh - 64px); /* screen height minus the header */
+}
+```
+
+## min, max, dan clamp
+
+<Flow>
+<FlowStep icon="list" title="min(a, b)">Pilih yang **lebih kecil**</FlowStep>
+<FlowStep icon="list" title="max(a, b)">Pilih yang **lebih besar**</FlowStep>
+<FlowStep icon="fix" title="clamp(min, ideal, max)">Pakai yang ideal, tapi dijepit di antara batas bawah dan atas</FlowStep>
+</Flow>
+
+<TryIt>
+```html
+<style>
+  .kartu {
+    width: min(100%, 400px);   /* never wider than 400px */
+    padding: 16px;
+    background: #fdf6e3;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 5vw, 3rem);  /* grows with the screen, within limits */
+  }
+</style>
+
+<div class="kartu">
+  <h1>Menu Hari Ini</h1>
+  <p>Ubah ukuran layar. Judulnya membesar dan mengecil, tapi tidak pernah terlalu kecil atau terlalu besar.</p>
+</div>
+```
+</TryIt>
+
+`clamp()` seperti termostat AC: suhunya mengikuti keadaan, tapi tidak pernah di bawah batas bawah atau di atas batas atas.
+
+## Memilih unit dengan cepat
+
+<Steps>
+
+1. Huruf dan jarak: `rem`.
+2. Lebar yang mengikuti induk: `%`, dibatasi dengan `max-width` atau `min()`.
+3. Bagian setinggi layar: `vh` atau `dvh`.
+4. Lebar teks yang nyaman dibaca: `max-width` sekitar `60ch` sampai `75ch`.
+5. Garis tipis: `px`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```css
+width: calc(100%-40px);
+font-size: 16 px;
+margin: 0px;
+```
+
+Tanpa spasi, `calc` tidak bekerja. Angka dan unit dipisah spasi. (Yang terakhir tidak salah, tapi `0` tidak butuh unit.)
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```css
+width: calc(100% - 40px);
+font-size: 1rem;
+margin: 0;
+```
+
+Spasi di sekitar operator, unit menempel pada angka, dan nol cukup ditulis `0`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `px` tetap, sedangkan `%`, `em`, `rem`, `vw`, `vh`, dan `ch` relatif.
+- `rem` dihitung dari huruf root dan aman untuk huruf serta jarak.
+- `em` dihitung dari induk dan bisa berlipat saat bersarang.
+- `calc()` menggabungkan unit, dan spasi di sekitar operator wajib.
+- `min()`, `max()`, dan `clamp()` membuat ukuran fleksibel dengan batas yang aman.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-unit-01" />
+<Exercise id="css-unit-02" />
+<Exercise id="css-unit-03" />

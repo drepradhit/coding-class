@@ -1,0 +1,201 @@
+---
+title: Running JavaScript Files
+description: Write a Node.js program in a file, run it from the terminal, and read input through process.argv.
+track: node
+module: Getting Started with Node.js
+order: 3
+duration: 14
+level: pemula
+exercises: [node-file-01, node-file-02, node-file-03]
+tags: [terminal, "process.argv", console, script, "--watch"]
+updatedAt: 2026-12-07
+---
+
+## From experiments to real programs
+
+<Chat>
+<Say who="kamu">The REPL is fun, but all my code disappears when I quit.</Say>
+<Say who="bit">That's why real programs live in **files**. Save it as `.js` and tell Node to run it. A file can be saved, edited and run again anytime.</Say>
+</Chat>
+
+## Analogy: a written recipe
+
+<Compare>
+<Side title="REPL" tone="sky">
+
+Like cooking while chatting with the chef. Every instruction is done right away, but nothing is written down.
+
+</Side>
+<Side title=".js file" tone="sun">
+
+Like a recipe card. Written once, cooked again and again, and easy to share.
+
+</Side>
+</Compare>
+
+## Your first program
+
+<Steps>
+
+1. Create a new folder, for example `learn-node`, and open it in VS Code.
+2. Create a file called `hello.js`.
+3. Write the code below and save it.
+4. Open a terminal in that folder and type `node hello.js`.
+
+</Steps>
+
+```js
+// hello.js
+const name = "Rani";
+const hour = new Date().getHours();
+const greeting = hour < 12 ? "Good morning" : "Good afternoon";
+
+console.log(`${greeting}, ${name}!`);
+console.log("Program finished.");
+```
+
+```bash
+node hello.js
+```
+
+<Output>
+Good morning, Rani!
+Program finished.
+</Output>
+
+Here's what happens behind the scenes:
+
+<Flow>
+<FlowStep icon="terminal" title="You type">`node hello.js` in the terminal</FlowStep>
+<FlowStep icon="search" title="Node reads the file">The contents of `hello.js` are loaded from disk</FlowStep>
+<FlowStep icon="cpu" title="V8 runs it">Line by line, top to bottom</FlowStep>
+<FlowStep icon="check" title="Program ends">No work left, so Node exits on its own</FlowStep>
+</Flow>
+
+Node stops by itself once there's nothing left to do. Later, when you build a server, the program won't stop, because a server keeps waiting for new requests.
+
+## console has friends
+
+`console.log` isn't the only one. Try this:
+
+<TryIt>
+```js
+console.log("Regular info");
+console.error("Something went wrong!");
+console.warn("Careful, stock is running low");
+
+const orders = [
+  { menu: "Bakso", qty: 2 },
+  { menu: "Orange juice", qty: 1 },
+];
+console.table(orders);
+```
+</TryIt>
+
+In the terminal, `console.error` and `console.warn` go to a separate channel meant for error messages. That helps when a real server runs your program, because error logs can be kept apart from normal logs.
+
+## Taking input from the terminal
+
+A good program can take input. In Node, the words you type after the file name are stored in `process.argv`:
+
+```js
+// greet.js
+console.log(process.argv);
+```
+
+```bash
+node greet.js Budi 17
+```
+
+<Output>
+[
+  '/usr/local/bin/node',
+  '/Users/budi/learn-node/greet.js',
+  'Budi',
+  '17'
+]
+</Output>
+
+<KeyTerm term="process.argv">An array of command line arguments. Item 0 is the location of the Node program, item 1 is the location of the file, and your input starts at index 2.</KeyTerm>
+
+Since the first two items are always file paths, we usually cut them off with `slice(2)`. Also remember: every item is a **string**, even if you typed a number.
+
+```js
+// greet.js
+const [name, age] = process.argv.slice(2);
+const nextYear = Number(age) + 1;
+console.log(`Hi ${name}, next year you'll be ${nextYear}.`);
+```
+
+<Output>
+Hi Budi, next year you'll be 18.
+</Output>
+
+We can try the logic here with a fake array, since the browser has no `process`:
+
+<TryIt>
+```js
+// fake argv, as Node would give it
+const argv = ["/usr/local/bin/node", "/home/budi/greet.js", "Budi", "17"];
+
+const [name, age] = argv.slice(2);
+console.log(typeof age);
+console.log(age + 1);
+console.log(Number(age) + 1);
+```
+</TryIt>
+
+See the difference: `age + 1` gives `"171"` because strings get joined, while `Number(age) + 1` gives `18`.
+
+## Watch mode: automatic reruns
+
+Typing `node hello.js` every time you change the code gets tiring. Add `--watch`:
+
+```bash
+node --watch hello.js
+```
+
+<Output>
+Good morning, Rani!
+Program finished.
+Completed running 'hello.js'. Waiting for file changes before restarting...
+</Output>
+
+Now every time you save the file, Node runs it again. Press `Ctrl + C` to stop.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Running `node hello.js` from the wrong folder and getting `Cannot find module`
+- Adding `process.argv` items directly without `Number()`
+- Reading input from `process.argv[0]`
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `cd` into the folder where the file lives first
+- Convert with `Number(age)` before doing math
+- Your first input is at index 2, or use `slice(2)`
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Save code in a `.js` file and run it with `node filename.js`.
+- Node runs the file top to bottom, then exits when there's no work left.
+- `console.error`, `console.warn` and `console.table` help you show information.
+- Terminal input lives in `process.argv`, starting at index 2, and is always a string.
+- `node --watch` reruns the file every time you save.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-file-01" />
+<Exercise id="node-file-02" />
+<Exercise id="node-file-03" />

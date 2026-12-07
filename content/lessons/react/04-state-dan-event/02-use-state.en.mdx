@@ -1,0 +1,245 @@
+---
+title: State with useState
+description: Give a component memory with useState, and understand why a plain variable isn't enough.
+track: react
+module: State and Events
+order: 2
+duration: 18
+level: pemula
+exercises: [react-state-01, react-state-02, react-state-03]
+tags: [state, useState, hook, re-render]
+updatedAt: 2026-12-07
+---
+
+## A counter that won't change
+
+<Chat>
+<Say who="kamu">I made `let count = 0`, and the button adds to `count`. The console shows it going up, but the screen stays at 0. Why?</Say>
+<Say who="bit">Because React doesn't know anything changed, so it doesn't redraw. You need **state**: a special variable React remembers, and every time it changes, React redraws the component automatically.</Say>
+</Chat>
+
+## Why a plain variable fails
+
+Run this and click the button a few times while watching the console:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function Counter() {
+    let count = 0;
+
+    function handleClick() {
+      count = count + 1;
+      console.log("count is now", count);
+    }
+
+    return (
+      <>
+        <p>Portions: {count}</p>
+        <button onClick={handleClick}>Add</button>
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
+</script>
+```
+</TryIt>
+
+There are two problems:
+
+<Steps>
+
+1. Changing a plain variable **doesn't trigger a re-render**. React doesn't know to redraw.
+2. Even if the component did redraw, `let count = 0` would run again from scratch. The value is **forgotten**.
+
+</Steps>
+
+`useState` solves both.
+
+## useState: a component's memory
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  const { useState } = React;
+
+  function Counter() {
+    const [count, setCount] = useState(0);
+
+    return (
+      <>
+        <p>Portions: {count}</p>
+        <button onClick={() => setCount(count + 1)}>Add</button>
+        <button onClick={() => setCount(0)}>Reset</button>
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
+</script>
+```
+</TryIt>
+
+<Callout type="info">
+In the practice window we take `useState` from the global with `const { useState } = React;`. In a Vite project it's `import { useState } from "react";`. Everything else is identical.
+</Callout>
+
+### Unpacking this one line
+
+```jsx
+const [count, setCount] = useState(0);
+```
+
+- `useState(0)`: ask React to keep one value, starting at `0`.
+- React returns an array of two things, which we pull out with **array destructuring**:
+  - `count`: the current value.
+  - `setCount`: a function that changes the value **and** asks for a re-render.
+- The names are up to you, but the convention is `[something, setSomething]`.
+
+<KeyTerm term="State">Data owned by a component that React remembers between renders. Changing it through the setter makes React redraw the component.</KeyTerm>
+
+## The state and render cycle
+
+<Flow>
+<FlowStep icon="desktop" title="First render">`useState(0)` gives `count = 0`, the screen shows 0</FlowStep>
+<FlowStep icon="user" title="Click">`setCount(1)` is called</FlowStep>
+<FlowStep icon="database" title="React stores it">The new value 1 is saved and a re-render is scheduled</FlowStep>
+<FlowStep icon="cpu" title="The function runs again">This time `useState(0)` gives `count = 1`</FlowStep>
+<FlowStep icon="check" title="Screen updates">It shows 1</FlowStep>
+</Flow>
+
+Look at step four. The initial `0` is **only used on the first render**. On later renders, React hands back the value it remembered.
+
+<MemorySteps code={`const [count, setCount] = useState(0);\n// user clicks "Add"\nsetCount(count + 1);\n// React re-renders Counter\nconst [count, setCount] = useState(0);`} steps={[{ line: 1, vars: { count: "0" }, note: "First render: React uses the initial value 0" }, { line: 3, note: "setCount(1) stores the new value inside React, not in the count variable" }, { line: 5, vars: { count: "1" }, note: "Re-render: useState returns the remembered value, 1" }]} />
+
+## State can hold anything
+
+A component can have several pieces of state, of any type: numbers, text, booleans, arrays, objects.
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .box { border: 2px solid #333; border-radius: 8px; padding: 10px; max-width: 280px; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  const { useState } = React;
+
+  function SpicyOrder() {
+    const [level, setLevel] = useState(0);
+    const [extraCrackers, setExtraCrackers] = useState(false);
+    const [showDetail, setShowDetail] = useState(true);
+
+    return (
+      <div className="box">
+        <h3>Bu Rina's Seblak</h3>
+        <p>Spice level: {"🌶️".repeat(level) || "not spicy"}</p>
+        <button onClick={() => setLevel(level + 1)} disabled={level === 5}>Spicier</button>
+        <button onClick={() => setLevel(level - 1)} disabled={level === 0}>Milder</button>
+        <p>
+          <button onClick={() => setExtraCrackers(!extraCrackers)}>
+            {extraCrackers ? "Remove crackers" : "Add crackers"}
+          </button>
+        </p>
+        <button onClick={() => setShowDetail(!showDetail)}>Details</button>
+        {showDetail && (
+          <p>Order: level {level}{extraCrackers ? ", with crackers" : ""}</p>
+        )}
+      </div>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<SpicyOrder />);
+</script>
+```
+</TryIt>
+
+The `setX(!x)` pattern is everywhere for **toggles**: open and close, show and hide, on and off.
+
+## Each component has its own state
+
+State is **local**. If you use `<Counter />` twice, each has its own `count`. Clicking one doesn't change the other. Like two cashiers, each with their own notebook.
+
+```jsx
+function App() {
+  return (
+    <>
+      <Counter />
+      <Counter />
+    </>
+  );
+}
+```
+
+## The rules of hooks
+
+`useState` is a **hook**, a special React function whose name starts with `use`. Hooks have two rules:
+
+<Steps>
+
+1. Only call hooks at the **top level** of a component. Not inside `if`, loops or nested functions.
+2. Only call hooks from **React components** or custom hooks, not plain JavaScript functions.
+
+</Steps>
+
+React identifies each piece of state by the **order** hooks are called. If a hook sits inside an `if`, that order can change between renders and React gets mixed up.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `count = count + 1`: direct change, no re-render.
+- `count++`: same problem, and `count` is a `const`.
+- `if (open) { const [x, setX] = useState(0); }`
+- `onClick={setCount(count + 1)}`: runs during render and causes an endless loop.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `setCount(count + 1)`
+- Always go through the setter.
+- Hooks on the component's top lines.
+- `onClick={() => setCount(count + 1)}`
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Plain variables aren't remembered between renders and don't trigger a re-render.
+- `const [value, setValue] = useState(initial)` gives a component memory.
+- Calling the setter stores the new value and makes React redraw.
+- The initial value is only used on the first render.
+- Every use of a component has its own state.
+- Hooks are only called at the top level of a component.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-state-01" />
+<Exercise id="react-state-02" />
+<Exercise id="react-state-03" />

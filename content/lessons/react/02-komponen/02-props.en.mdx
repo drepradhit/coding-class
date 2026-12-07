@@ -1,0 +1,232 @@
+---
+title: Props
+description: Pass data from a parent component to a child so one component can show different content.
+track: react
+module: Components
+order: 2
+duration: 16
+level: pemula
+exercises: [react-props-01, react-props-02, react-props-03]
+tags: [props, destructuring, "default value", "one-way data"]
+updatedAt: 2026-12-07
+---
+
+## One mold, many cakes
+
+<Chat>
+<Say who="kamu">I want three menu cards: fried rice, chicken noodles and iced tea. Do I really make three different components?</Say>
+<Say who="bit">Just one `MenuCard` component, then send the data through **props**. Like a cake mold: one mold, but the filling can be chocolate, cheese or peanut.</Say>
+</Chat>
+
+**Props** (short for properties) are data sent from a parent component to a child component. You pass them much like HTML attributes.
+
+## Sending and receiving props
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .card { border: 2px solid #333; border-radius: 8px; padding: 8px 12px; margin: 8px 0; max-width: 240px; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function MenuCard(props) {
+    return (
+      <div className="card">
+        <h3>{props.name}</h3>
+        <p>Rp{props.price}</p>
+      </div>
+    );
+  }
+
+  function App() {
+    return (
+      <>
+        <MenuCard name="Fried rice" price={15000} />
+        <MenuCard name="Chicken noodles" price={13000} />
+        <MenuCard name="Sweet iced tea" price={4000} />
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+React gathers all the attributes into one **object** and passes it as the component function's first parameter. For the first card, `props` is:
+
+```js
+{ name: "Fried rice", price: 15000 }
+```
+
+<Flow>
+<FlowStep icon="home" title="Parent writes">`<MenuCard name="Fried rice" price={15000} />`</FlowStep>
+<FlowStep icon="bag" title="React wraps">Into a `props` object</FlowStep>
+<FlowStep icon="puzzle" title="Child receives">`MenuCard(props)` reads `props.name`</FlowStep>
+<FlowStep icon="desktop" title="Shown">A card with a name and price</FlowStep>
+</Flow>
+
+<Callout type="info">
+Text can use quotes: `name="Fried rice"`. Anything else (numbers, booleans, arrays, objects, functions) goes in curly braces: `price={15000}`. If you write `price="15000"`, you're sending text, not a number.
+</Callout>
+
+## Destructuring: the tidier way
+
+Instead of writing `props.` over and over, React developers almost always **destructure** right in the parameter:
+
+```jsx
+function MenuCard({ name, price }) {
+  return (
+    <div className="card">
+      <h3>{name}</h3>
+      <p>Rp{price}</p>
+    </div>
+  );
+}
+```
+
+Same meaning, just shorter.
+
+## Default values
+
+If a prop isn't passed, its value is `undefined`. You can set a default in the destructuring:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function Badge({ text, color = "gold", spicy = false }) {
+    return (
+      <span style={{ background: color, padding: "2px 8px", marginRight: 6, borderRadius: 6 }}>
+        {text} {spicy ? "🌶️" : ""}
+      </span>
+    );
+  }
+
+  function App() {
+    return (
+      <p>
+        <Badge text="New" />
+        <Badge text="Spicy" color="tomato" spicy={true} />
+        <Badge text="Favorite" color="lightgreen" />
+      </p>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+The first `Badge` doesn't pass `color`, so it uses `"gold"`. For a `true` boolean you can also use the short form: `<Badge spicy />` equals `spicy={true}`.
+
+## Props can hold anything
+
+```jsx
+<ProductCard
+  name="Cassava chips"             // string
+  price={8000}                     // number
+  inStock={true}                   // boolean
+  tags={["spicy", "crunchy"]}      // array
+  seller={{ name: "Bu Rina", city: "Garut" }}  // object
+/>
+```
+
+You can also pass **functions** through props. That's used for events, covered in the State and Events module.
+
+## Data flows one way
+
+Props flow **top to bottom**: from parent to child. A child may only **read** its props, never change them.
+
+<DomTree html={`<App><MenuList><MenuCard name="Fried rice"></MenuCard><MenuCard name="Chicken noodles"></MenuCard></MenuList></App>`} />
+
+Click `MenuCard` to see its attributes. The `name` data is written in `MenuList` and received by `MenuCard`. The reverse direction can't happen through props.
+
+<Compare>
+<Side title="Changing props: not allowed" tone="coral" good={false}>
+
+```jsx
+function MenuCard({ price }) {
+  price = price - 1000; // don't!
+  return <p>Rp{price}</p>;
+}
+```
+
+</Side>
+<Side title="Computing a new value: fine" tone="teal" good>
+
+```jsx
+function MenuCard({ price }) {
+  const promoPrice = price - 1000;
+  return <p>Rp{promoPrice}</p>;
+}
+```
+
+</Side>
+</Compare>
+
+Think of props as an order a customer wrote on paper. The cook reads it and cooks from it, but doesn't scribble over the order slip.
+
+<KeyTerm term="Props">An object of data a parent sends to a child component. Read-only: the child can't change it.</KeyTerm>
+
+## Building a component with props
+
+<Steps>
+
+1. Find a part that repeats with different content, like a menu card.
+2. Decide which data differs: name, price, image.
+3. Make that data parameters: `function MenuCard({ name, price, image })`.
+4. Use them in JSX with curly braces.
+5. Send the data from the parent: `<MenuCard name="..." price={...} />`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `function MenuCard(name, price)`: props arrive as **one** object, not several parameters.
+- `price="15000"` and then adding to it: you get string concatenation.
+- Forgetting the braces when destructuring: `function MenuCard(name)`.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `function MenuCard({ name, price })`
+- `price={15000}` for numbers.
+- Destructuring always uses curly braces inside the parentheses.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Props are data from parent to child, written like attributes.
+- A component receives all props as one object in its first parameter.
+- Destructure them: `function MenuCard({ name, price })`.
+- Defaults go in the destructuring: `{ color = "gold" }`.
+- Anything other than text goes in curly braces.
+- Props are read-only. Data flows one way, top to bottom.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-props-01" />
+<Exercise id="react-props-02" />
+<Exercise id="react-props-03" />

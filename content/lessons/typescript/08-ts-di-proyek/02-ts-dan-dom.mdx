@@ -1,0 +1,147 @@
+---
+title: TypeScript dan DOM
+description: Mengambil elemen halaman dengan aman, tipe elemen spesifik, pemeriksaan null, dan tipe event.
+track: typescript
+module: TypeScript di Proyek
+order: 2
+duration: 14
+level: menengah
+exercises: [typescript-config-01, typescript-dom-02, typescript-dom-03]
+tags: [DOM, querySelector, HTMLInputElement, event, null]
+updatedAt: 2026-12-07
+---
+
+## Halaman web penuh kemungkinan "tidak ada"
+
+<Chat>
+<Say who="kamu">Aku ambil input dengan `querySelector`, lalu mengisi `input.value`, dan TypeScript marah. Padahal inputnya jelas ada di HTML!</Say>
+<Say who="bit">Kamu tahu, tapi TypeScript tidak bisa membaca HTML-mu. Baginya, `querySelector` bisa saja tidak menemukan apa pun, jadi hasilnya mungkin `null`. Dan elemennya baru bertipe `Element` yang umum.</Say>
+</Chat>
+
+Seperti mencari barang di gudang lewat nomor rak: bisa jadi raknya kosong, dan kamu belum tahu barang apa yang ada di dalamnya.
+
+## Dua hal yang perlu diurus
+
+```ts
+const input = document.querySelector("#qty");
+// type: Element | null
+
+input.value = "3";
+```
+
+<Output>
+error TS18047: 'input' is possibly 'null'.
+</Output>
+
+1. Pastikan elemennya **ada** (bukan null).
+2. Beri tahu **jenis elemennya** supaya properti khususnya dikenali.
+
+```ts
+const input = document.querySelector<HTMLInputElement>("#qty");
+
+if (input !== null) {
+  input.value = "3";   // ok: HTMLInputElement
+}
+```
+
+Selain `querySelector<T>`, kamu juga bisa memakai `as HTMLInputElement`, tapi itu hanya "kata saya" kepada TypeScript, tanpa pemeriksaan. Pakai hanya bila kamu yakin.
+
+<DomTree html={`<form id="order"><input id="qty"><button>Pesan</button></form>`} />
+
+## Tipe elemen yang sering dipakai
+
+<Flow>
+<FlowStep icon="code" title="HTMLInputElement">punya `value`, `checked`</FlowStep>
+<FlowStep icon="puzzle" title="HTMLButtonElement">punya `disabled`</FlowStep>
+<FlowStep icon="list" title="HTMLFormElement">punya `elements`, `reset()`</FlowStep>
+<FlowStep icon="desktop" title="HTMLElement">dasar semua elemen HTML</FlowStep>
+</Flow>
+
+## Event
+
+Saat memasang `addEventListener`, tipe event dipilih dari nama event-nya:
+
+```ts
+const form = document.querySelector<HTMLFormElement>("#order");
+
+form?.addEventListener("submit", (e) => {
+  e.preventDefault();          // e: SubmitEvent
+  console.log("Dikirim");
+});
+
+const qty = document.querySelector<HTMLInputElement>("#qty");
+qty?.addEventListener("input", (e) => {
+  const target = e.target as HTMLInputElement;
+  console.log(target.value);
+});
+```
+
+Tanda `?.` melewati pemanggilan bila elemennya `null`. Hasil kompilasinya adalah JavaScript biasa yang bisa kamu jalankan di sini:
+
+<TryIt>
+```html
+<input id="qty" value="2">
+<button id="go">Hitung</button>
+<p id="out"></p>
+<script>
+  const input = document.querySelector("#qty");
+  const out = document.querySelector("#out");
+  document.querySelector("#go").addEventListener("click", () => {
+    if (input !== null && out !== null) {
+      out.textContent = "Total: Rp" + Number(input.value) * 8000;
+    }
+  });
+</script>
+```
+</TryIt>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+const el = document.querySelector("#qty")!;
+el.value = "1";
+const n: number = input.value;
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+const el = document.querySelector<HTMLInputElement>("#qty");
+if (el) el.value = "1";
+const n: number = Number(input.value);
+```
+
+</Side>
+</Compare>
+
+Tanda `!` memaksa TypeScript diam, dan kalau elemennya benar-benar tidak ada, program tetap error saat berjalan. Dan `value` selalu berupa teks.
+
+<Steps>
+
+1. Ambil elemen dengan `querySelector<TipeElemen>`.
+2. Cek bukan `null` (`if`) atau pakai `?.`.
+3. Ingat `value` bertipe string; ubah dengan `Number()`.
+4. Tipe event ikut dari nama event.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- `querySelector` mengembalikan `Element | null`.
+- Beri tipe elemen lewat generic: `querySelector<HTMLInputElement>`.
+- Cek `null` sebelum memakai, atau pakai `?.`.
+- Tipe event disimpulkan dari nama event.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-config-01" />
+<Exercise id="typescript-dom-02" />
+<Exercise id="typescript-dom-03" />

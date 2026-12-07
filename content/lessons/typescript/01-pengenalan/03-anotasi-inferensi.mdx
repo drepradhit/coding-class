@@ -1,0 +1,174 @@
+---
+title: Anotasi dan Inferensi
+description: Kapan menulis tipe sendiri, kapan membiarkan TypeScript menebak, dan beda tipe let dengan const.
+track: typescript
+module: Pengenalan
+order: 3
+duration: 12
+level: pemula
+exercises: [typescript-inferensi-01, typescript-inferensi-02, typescript-inferensi-03]
+tags: [anotasi, inferensi, "type annotation", "literal type"]
+updatedAt: 2026-12-07
+---
+
+## Harus menulis tipe di mana-mana?
+
+<Chat>
+<Say who="kamu">Kalau pakai TypeScript, berarti setiap variabel harus kutulis tipenya? Capek dong.</Say>
+<Say who="bit">Nggak perlu! TypeScript pintar menebak. Kalau kamu menulis `let coins = 120`, ia langsung tahu `coins` itu angka. Kamu cukup menulis tipe di tempat yang tidak bisa ditebak.</Say>
+</Chat>
+
+Ada dua cara sebuah nilai mendapat tipe:
+
+- **Anotasi**: kamu menulisnya sendiri, `let city: string = "Medan";`
+- **Inferensi**: TypeScript menyimpulkannya dari nilai awal, `let city = "Medan";`
+
+Keduanya menghasilkan tipe yang sama: `string`.
+
+## Analogi: label toples
+
+<Compare>
+<Side title="Anotasi" tone="sky">
+
+Kamu menempel label "GULA" di toples kosong sebelum mengisinya. Siapa pun tahu isinya harus gula.
+
+</Side>
+<Side title="Inferensi" tone="sun">
+
+Kamu langsung mengisi toples dengan gula. Orang yang melihat isinya tahu itu toples gula, tanpa label.
+
+</Side>
+</Compare>
+
+Setelah itu aturannya sama: toples gula tidak boleh diisi garam.
+
+```ts
+let coins = 120;      // TypeScript menebak: number
+coins = 150;          // aman
+coins = "banyak";
+```
+
+<Output>
+error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
+
+Di editor, arahkan kursor ke nama variabel. VS Code akan menampilkan tipe hasil tebakan, misalnya `let coins: number`. Ini cara tercepat untuk "bertanya" ke TypeScript.
+
+## Melihat nilai mengalir
+
+Tipe ikut mengalir dari satu nilai ke nilai lain. Ikuti langkahnya:
+
+<MemorySteps code={`let price = 15000;\nlet qty = 2;\nlet total = price * qty;\nlet label = "Total: " + total;\nconsole.log(label);`} steps={[{ line: 1, vars: { price: "15000 (number)" }, note: "Nilai awal angka, jadi price bertipe number." }, { line: 2, vars: { qty: "2 (number)" } }, { line: 3, vars: { total: "30000 (number)" }, note: "number kali number pasti number. Tidak perlu ditulis." }, { line: 4, vars: { label: "'Total: 30000' (string)" }, note: "Teks ditambah angka menghasilkan string." }, { line: 5, out: "Total: 30000" }]} />
+
+Tidak satu pun tipe ditulis, tapi TypeScript tahu tipe setiap variabel.
+
+## let dan const ditebak berbeda
+
+```ts
+let size = "M";     // tipe: string
+const cup = "M";    // tipe: "M"
+```
+
+`let` bisa diganti nanti, jadi TypeScript memberi tipe yang **lebar**: string apa pun. `const` tidak bisa diganti, jadi TypeScript memberi tipe yang **paling sempit**: hanya teks `"M"` persis. Tipe seperti `"M"` disebut **literal type**. Kamu akan memakainya banyak di modul Union.
+
+## Kapan harus menulis anotasi?
+
+<Flow>
+<FlowStep icon="puzzle" title="Parameter fungsi">TypeScript tidak bisa menebak apa yang akan dikirim pemanggil</FlowStep>
+<FlowStep icon="list" title="Variabel kosong">Misalnya array yang baru akan diisi nanti</FlowStep>
+<FlowStep icon="globe" title="Data dari luar">JSON, API, localStorage</FlowStep>
+<FlowStep icon="check" title="Hasil fungsi penting">Supaya salah return langsung ketahuan</FlowStep>
+</Flow>
+
+Contoh paling sering, parameter fungsi. Tanpa anotasi, TypeScript mode strict akan protes:
+
+```ts
+function greet(name) {
+  return "Halo, " + name;
+}
+```
+
+<Output>
+error TS7006: Parameter 'name' implicitly has an 'any' type.
+</Output>
+
+Artinya: "Aku tidak tahu `name` itu apa, jadi aku terpaksa menganggapnya `any` (bebas). Tolong beri tahu aku." Perbaikannya:
+
+```ts
+function greet(name: string) {
+  return "Halo, " + name;   // hasil ditebak: string
+}
+```
+
+Contoh kedua, array kosong. `const cart = [];` tidak memberi petunjuk isinya, jadi beri anotasi:
+
+```ts
+const cart: string[] = [];
+cart.push("kopi susu");   // aman
+cart.push(5);
+```
+
+<Output>
+error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+</Output>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Berlebihan" tone="coral" good={false}>
+
+```ts
+const name: string = "Rani";
+const age: number = 17;
+const total: number = price * qty;
+```
+
+Semua tipe di sini bisa ditebak. Kode jadi ramai tanpa manfaat.
+
+</Side>
+<Side title="Secukupnya" tone="teal" good>
+
+```ts
+const name = "Rani";
+const age = 17;
+const total = price * qty;
+function pay(amount: number): string { ... }
+```
+
+Tulis tipe hanya di tempat yang tidak bisa ditebak.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Di materi awal kursus ini, kamu akan sering melihat anotasi pada variabel biasa. Itu sengaja, supaya tipenya terlihat jelas saat belajar. Di proyek nyata, biarkan inferensi bekerja.
+</Callout>
+
+## Cara berpikir
+
+<Steps>
+
+1. Tulis kodenya seperti JavaScript biasa.
+2. Arahkan kursor ke variabel untuk melihat tipe hasil tebakan.
+3. Kalau tebakannya `any` atau terlalu lebar, tambahkan anotasi.
+4. Selalu beri anotasi pada parameter fungsi.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Anotasi ditulis `nama: tipe`. Inferensi menebak tipe dari nilai awal.
+- Tipe mengalir: hasil operasi juga ditebak otomatis.
+- `let` mendapat tipe lebar (`string`), `const` mendapat literal type (`"M"`).
+- Wajib anotasi: parameter fungsi, array kosong, dan data dari luar.
+- Jangan menulis tipe yang sudah jelas dari nilainya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-inferensi-01" />
+<Exercise id="typescript-inferensi-02" />
+<Exercise id="typescript-inferensi-03" />

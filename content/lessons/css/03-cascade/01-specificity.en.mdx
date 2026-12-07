@@ -1,0 +1,149 @@
+---
+title: Specificity
+description: How the browser decides which rule wins when several selectors style the same element.
+track: css
+module: Cascade
+order: 1
+duration: 15
+level: pemula
+exercises: [css-spesifik-01, css-spesifik-02, css-spesifik-03]
+tags: [specificity, cascade, weight, id, class]
+updatedAt: 2026-12-07
+---
+
+## Who wins?
+
+<Chat>
+<Say who="kamu">I wrote `.title { color: blue; }` at the very bottom, but the title is still red! Doesn't the last one win?</Say>
+<Say who="bit">"The last one wins" only applies when the **weights are equal**. Before looking at order, the browser weighs **how specific** each selector is. Maybe the red rule uses an id.</Say>
+</Chat>
+
+The C in CSS stands for *Cascading*, like water flowing down a series of steps. When many rules set the same property on one element, the browser decides in this order:
+
+<Flow>
+<FlowStep icon="fix" title="1. Important?">`!important` declarations are checked first</FlowStep>
+<FlowStep icon="puzzle" title="2. Specificity">The more specific selector wins</FlowStep>
+<FlowStep icon="list" title="3. Order">With equal weight, the last one written wins</FlowStep>
+</Flow>
+
+## Counting a selector's weight
+
+Specificity is counted in three columns, like an `id - class - tag` score:
+
+```text
+                         id  class  tag
+h1                    →  0    0     1
+.title                →  0    1     0
+h1.title              →  0    1     1
+nav a:hover           →  0    1     2   (:hover counts as a class)
+#main .title          →  1    1     0
+style="..." (inline)  →  beats every selector above
+```
+
+<KeyTerm term="Id column">The number of id selectors (`#name`).</KeyTerm>
+
+<KeyTerm term="Class column">The number of classes, attribute selectors (`[type]`) and pseudo-classes (`:hover`).</KeyTerm>
+
+<KeyTerm term="Tag column">The number of tag selectors and pseudo-elements (`::before`).</KeyTerm>
+
+Compare from the **leftmost** column. A column further left always matters more, however big the numbers to its right. One id (`1-0-0`) beats ten classes (`0-10-0`).
+
+<Scene action="think" say="Like an Olympic medal table!">
+
+A country with 1 gold ranks above a country with 20 silvers. Silvers only count when the golds are tied. Ids are gold, classes are silver, tags are bronze.
+
+</Scene>
+
+## Try it
+
+<TryIt>
+```html
+<style>
+  #main h1 { color: red; }       /* 1-0-1 */
+  h1.title { color: green; }     /* 0-1-1 */
+  .title { color: blue; }        /* 0-1-0, written last */
+</style>
+
+<main id="main">
+  <h1 class="title">Bu Siti's Warung</h1>
+</main>
+```
+</TryIt>
+
+The heading is red, because `#main h1` has an id. Delete the first rule: now it's green, because `h1.title` (0-1-1) outweighs `.title` (0-1-0). Delete the second rule: finally blue.
+
+## Things that add no weight
+
+- The universal selector `*` and combinators (space, `>`, `+`, `~`) count as zero.
+- `:where()` is always zero, whatever is inside. Great for base styles that are easy to override.
+- `:is()`, `:not()` and `:has()` take the weight of the **heaviest** option inside them.
+
+<TryIt>
+```html
+<style>
+  :where(#card) p { color: purple; }   /* 0-0-1 */
+  p { color: teal; }                    /* 0-0-1, written later: wins */
+</style>
+
+<div id="card"><p>I'm teal, because :where adds no weight.</p></div>
+```
+</TryIt>
+
+## Avoiding weight wars
+
+<Steps>
+
+1. Style mostly with **one class**. The weight stays low and even, so order becomes an easy-to-predict tiebreaker.
+2. Avoid ids in CSS. One id forces everything that overrides it to use an id too.
+3. Don't lengthen selectors just to "win". That only makes the war worse.
+4. When confused, open DevTools. Losing styles are shown **crossed out**.
+
+</Steps>
+
+<Callout type="tip">
+In the **Elements** tab, hover over a selector in the Styles panel. Modern browsers show its specificity, such as `(0,1,1)`.
+</Callout>
+
+## Common mistakes
+
+<Compare>
+<Side title="Weight war" tone="coral" good={false}>
+
+```css
+#header .nav ul li a { color: white; }
+/* later... */
+#header .nav ul li a.active { color: gold; }
+```
+
+Every change needs an even longer selector.
+
+</Side>
+<Side title="Flat weight" tone="teal" good>
+
+```css
+.nav-link { color: white; }
+.nav-link-active { color: gold; }
+```
+
+All single classes. The later one wins, and everyone can predict it.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- On a clash: `!important`, then specificity, then source order.
+- Specificity is counted `id - class - tag`, compared from the left column.
+- Pseudo-classes and attributes count as classes. Pseudo-elements count as tags.
+- Inline `style` beats every selector, and `:where()` is always zero.
+- Prefer one class per rule so weights stay flat.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="css-spesifik-01" />
+<Exercise id="css-spesifik-02" />
+<Exercise id="css-spesifik-03" />

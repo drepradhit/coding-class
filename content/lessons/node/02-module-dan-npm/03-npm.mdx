@@ -1,0 +1,198 @@
+---
+title: npm dan Paket
+description: Memasang paket buatan orang lain dari npm, memahami node_modules, dan memakai npx.
+track: node
+module: Module dan npm
+order: 3
+duration: 14
+level: pemula
+exercises: [node-npm-01, node-npm-02, node-npm-03]
+tags: [npm, paket, install, node_modules, npx]
+updatedAt: 2026-12-07
+---
+
+## Tidak perlu membuat semuanya sendiri
+
+<Chat>
+<Say who="kamu">Aku butuh function untuk mengubah tanggal jadi "3 hari lalu". Harus kutulis sendiri?</Say>
+<Say who="bit">Belum tentu! Kemungkinan besar sudah ada orang yang membuatnya dan membagikannya di **npm**, gudang paket JavaScript terbesar di dunia. Kamu tinggal memasangnya dengan satu perintah.</Say>
+</Chat>
+
+## Analogi: toko bangunan
+
+<Flow>
+<FlowStep icon="shop" title="Registry npm">Toko bangunan raksasa berisi jutaan paket siap pakai</FlowStep>
+<FlowStep icon="terminal" title="npm install">Kamu memesan barang dari toko</FlowStep>
+<FlowStep icon="bag" title="node_modules">Gudang di proyekmu tempat barang disimpan</FlowStep>
+<FlowStep icon="list" title="package.json">Daftar belanja: barang apa saja yang dipakai proyek</FlowStep>
+</Flow>
+
+<KeyTerm term="Paket (package)">Kumpulan kode yang dibungkus dan dibagikan supaya bisa dipakai proyek lain. Contohnya `express` untuk server dan `zod` untuk validasi.</KeyTerm>
+
+## Memulai proyek
+
+Setiap proyek Node dimulai dengan membuat `package.json`:
+
+```bash
+mkdir kasir-warung
+cd kasir-warung
+npm init -y
+```
+
+<Output>
+Wrote to /Users/rani/kasir-warung/package.json
+</Output>
+
+Tanda `-y` artinya "jawab ya untuk semua pertanyaan", jadi npm langsung membuat file dengan isi bawaan.
+
+## Memasang paket
+
+Mari pasang paket kecil bernama `dayjs` untuk mengolah tanggal:
+
+```bash
+npm install dayjs
+```
+
+<Output>
+added 1 package, and audited 2 packages in 1s
+found 0 vulnerabilities
+</Output>
+
+Tiga hal terjadi sekaligus:
+
+<Steps>
+
+1. Kode `dayjs` diunduh ke folder `node_modules/dayjs`.
+2. Nama dan versinya dicatat di bagian `dependencies` dalam `package.json`.
+3. Versi persisnya dikunci di `package-lock.json`.
+
+</Steps>
+
+Sekarang paketnya bisa dipakai:
+
+```js
+// app.js (with "type": "module" in package.json)
+import dayjs from "dayjs";
+
+const deadline = dayjs("2026-12-25");
+const today = dayjs("2026-12-07");
+console.log(`Natal tinggal ${deadline.diff(today, "day")} hari lagi`);
+```
+
+<Output>
+Natal tinggal 18 hari lagi
+</Output>
+
+## dependencies dan devDependencies
+
+Tidak semua paket dibutuhkan saat aplikasi berjalan. Ada yang hanya membantu saat kamu menulis kode:
+
+<Compare>
+<Side title="dependencies" tone="teal">
+
+Dipakai saat aplikasi berjalan.
+
+- `express` untuk server
+- `zod` untuk validasi
+
+`npm install express`
+
+</Side>
+<Side title="devDependencies" tone="sky">
+
+Hanya dipakai saat mengembangkan.
+
+- `vitest` untuk testing
+- `eslint` untuk mengecek kode
+
+`npm install -D vitest`
+
+</Side>
+</Compare>
+
+## Perintah npm yang paling sering dipakai
+
+```text
+npm init -y               membuat package.json
+npm install               memasang semua paket di package.json
+npm install nama          memasang satu paket
+npm install -D nama       memasang sebagai devDependency
+npm uninstall nama        menghapus paket
+npm list                  melihat paket yang terpasang
+npx nama                  menjalankan alat tanpa memasangnya permanen
+```
+
+`npm install` tanpa nama sangat penting. Saat kamu mengunduh proyek orang lain, folder `node_modules` biasanya tidak ikut. Perintah ini membaca `package.json` lalu memasang ulang semuanya.
+
+## node_modules tidak ikut dibagikan
+
+Folder `node_modules` bisa berisi ribuan file dan ratusan megabyte. Karena bisa dibuat ulang dengan `npm install`, folder ini tidak pernah diunggah ke GitHub. Tulis namanya di file `.gitignore`:
+
+```text
+node_modules
+.env
+```
+
+## npx: pinjam alat tanpa memasang
+
+```bash
+npx cowsay "Halo warung!"
+```
+
+```text
+ ______________
+( Halo warung! )
+ --------------
+        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
+                ||----w |
+                ||     ||
+```
+
+`npx` mengunduh alat itu sementara, menjalankannya, lalu selesai. Cocok untuk alat yang hanya dipakai sesekali, misalnya pembuat proyek baru.
+
+## Memilih paket dengan bijak
+
+Setiap paket adalah kode orang lain yang masuk ke proyekmu. Sebelum memasang, cek dulu di halaman paketnya:
+
+- Berapa unduhan per minggu? Paket populer lebih teruji.
+- Kapan terakhir diperbarui?
+- Apakah kebutuhannya cukup kecil untuk ditulis sendiri dalam beberapa baris?
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Mengunggah `node_modules` ke GitHub
+- Menjalankan `npm install` di folder yang salah, lalu `package.json` baru muncul di tempat aneh
+- Memasang paket untuk hal yang cukup satu baris kode
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- Masukkan `node_modules` ke `.gitignore`
+- Pastikan terminal berada di folder proyek sebelum `npm install`
+- Pasang paket hanya kalau benar-benar menghemat kerja
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- npm adalah gudang paket JavaScript sekaligus alat untuk memasangnya.
+- `npm init -y` membuat `package.json`. `npm install nama` memasang paket.
+- Paket disimpan di `node_modules` dan dicatat di `package.json`.
+- `-D` untuk alat yang hanya dipakai saat mengembangkan.
+- `node_modules` tidak dibagikan. Orang lain cukup menjalankan `npm install`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-npm-01" />
+<Exercise id="node-npm-02" />
+<Exercise id="node-npm-03" />

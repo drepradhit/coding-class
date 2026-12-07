@@ -1,0 +1,212 @@
+---
+title: Constraining Generics
+description: Using extends to require a certain shape from T, keyof for property names, and combining the two.
+track: typescript
+module: Generics
+order: 2
+duration: 16
+level: menengah
+exercises: [typescript-batas-01, typescript-batas-02, typescript-batas-03]
+tags: [generics, extends, keyof, constraint]
+updatedAt: 2026-12-07
+---
+
+## A T that's too free
+
+<Chat>
+<Say who="kamu">I wrote a generic function that finds an item by `id`. But TypeScript says `T` has no `id`. All my data has an id!</Say>
+<Say who="bit">TypeScript doesn't know that. To it, T could be anything, including a number or a string that clearly has no `id`. You have to **constrain** T: "T can be anything, as long as it has an `id`". You do that with `extends`.</Say>
+</Chat>
+
+## The problem
+
+```ts
+function findById<T>(items: T[], id: number): T | undefined {
+  return items.find((item) => item.id === id);
+}
+```
+
+<Output>
+error TS2339: Property 'id' does not exist on type 'T'.
+</Output>
+
+TypeScript is right. Someone could call `findById([1, 2, 3], 1)`, and numbers have no `id`.
+
+## extends: a requirement for T
+
+```ts
+function findById<T extends { id: number }>(items: T[], id: number): T | undefined {
+  return items.find((item) => item.id === id);
+}
+```
+
+`T extends { id: number }` reads: "T can be any type, **as long as** it has an `id` property of type number".
+
+<Compare>
+<Side title="No constraint" tone="coral" good={false}>
+
+A job ad: "Anyone wanted." Then you're surprised the applicant can't drive.
+
+</Side>
+<Side title="With extends" tone="teal" good>
+
+A job ad: "Anyone wanted, **driving licence required**." Everyone hired can drive.
+
+</Side>
+</Compare>
+
+Now the function works for any type that has an `id`, and the result keeps its full original type:
+
+```ts
+type User = { id: number; name: string };
+type Menu = { id: number; name: string; price: number };
+
+const users: User[] = [{ id: 1, name: "Rani" }, { id: 2, name: "Budi" }];
+const menus: Menu[] = [{ id: 7, name: "Kopi", price: 8000 }];
+
+const u = findById(users, 2);    // u: User | undefined
+const m = findById(menus, 7);    // m: Menu | undefined
+m?.price;                         // allowed, since m is still a Menu, not just { id }
+
+findById([1, 2, 3], 1);
+```
+
+<Output>
+error TS2345: Argument of type 'number[]' is not assignable to parameter of type `'{ id: number; }[]'`.
+</Output>
+
+Notice: the result is still `Menu`, not merely `{ id: number }`. That's the advantage of a generic over a plain `items: { id: number }[]`.
+
+## keyof: a list of property names
+
+Before going on, meet the type operator `keyof`. It produces a union of a type's **property names**:
+
+```ts
+type Menu = { id: number; name: string; price: number };
+
+type MenuKey = keyof Menu;   // "id" | "name" | "price"
+
+let k: MenuKey = "price";    // allowed
+k = "stock";
+```
+
+<Output>
+error TS2322: Type '"stock"' is not assignable to type 'keyof Menu'.
+</Output>
+
+## Combining them: K extends keyof T
+
+Now we can write a safe `getProp` function: the property name must really exist, and the return type follows the property you asked for.
+
+```ts
+function getProp<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+
+const kopi = { id: 7, name: "Kopi", price: 8000 };
+
+const n = getProp(kopi, "name");    // n: string
+const p = getProp(kopi, "price");   // p: number
+getProp(kopi, "stok");
+```
+
+<Output>
+error TS2345: Argument of type '"stok"' is not assignable to parameter of type '"id" | "name" | "price"'.
+</Output>
+
+Reading it slowly:
+
+- `T`: the object's type.
+- `K extends keyof T`: K must be one of T's property names.
+- `T[K]`: the type of the value at property K. This is an **indexed access type**. If K is `"price"`, then `T[K]` is number.
+
+Follow what happens on a call:
+
+<MemorySteps code={`function getProp(obj, key) {\n  return obj[key];\n}\nconst kopi = { id: 7, name: "Kopi", price: 8000 };\nconst p = getProp(kopi, "price");\nconsole.log(p * 2);`} steps={[{ line: 4, vars: { kopi: "{ id: 7, name: 'Kopi', price: 8000 }" }, note: "T is inferred from kopi." }, { line: 5, vars: { key: "'price'", p: "8000 (number)" }, note: "K = 'price', so T[K] = number. TypeScript knows p is a number." }, { line: 6, out: "16000", note: "Number operations on p are safe." }]} />
+
+In JavaScript the function is very simple. All the cleverness lives in the types:
+
+<TryIt>
+```js
+function getProp(obj, key) {
+  return obj[key];
+}
+
+const kopi = { id: 7, name: "Kopi", price: 8000 };
+console.log(getProp(kopi, "name"));
+console.log(getProp(kopi, "price") * 2);
+console.log(getProp(kopi, "stok"));   // JavaScript stays quiet: undefined
+```
+</TryIt>
+
+The last line gives `undefined` with no message. The TypeScript version rejects it before the program runs.
+
+## Other common constraints
+
+```ts
+function longest<T extends { length: number }>(a: T, b: T): T {
+  return a.length >= b.length ? a : b;
+}
+
+longest("kopi", "es teh");     // allowed: strings have length
+longest([1, 2], [1, 2, 3]);    // allowed: arrays have length
+longest(10, 20);               // rejected: numbers have no length
+```
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+function findById<T>(items: T[], id: number) {
+  return items.find((i) => (i as any).id === id);
+}
+function getProp<T>(obj: T, key: string) {
+  return obj[key];
+}
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+function findById<T extends { id: number }>(items: T[], id: number) {
+  return items.find((i) => i.id === id);
+}
+function getProp<T, K extends keyof T>(obj: T, key: K): T[K] {
+  return obj[key];
+}
+```
+
+</Side>
+</Compare>
+
+Patching with `as any` hides the error, but it also hides the protection. Constrain T properly.
+
+<Steps>
+
+1. When TypeScript says "Property X does not exist on type T", ask: what must T have?
+2. Write the requirement: `T extends { x: type }`.
+3. For property names, use `K extends keyof T`.
+4. For the type of that property's value, use `T[K]`.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- `T extends Shape` requires T to fit that shape, while T keeps its original type.
+- Without a constraint, TypeScript won't allow property access on T.
+- `keyof T` gives a union of T's property names.
+- `K extends keyof T` makes sure a property name is valid.
+- `T[K]` is the type of the value at property K (an indexed access type).
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-batas-01" />
+<Exercise id="typescript-batas-02" />
+<Exercise id="typescript-batas-03" />

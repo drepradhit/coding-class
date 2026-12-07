@@ -1,0 +1,176 @@
+---
+title: Operator Aritmatika dan Penugasan
+description: Menghitung dengan + - * / % **, memahami urutan operasi, dan menyingkat penugasan dengan += dan ++.
+track: javascript
+module: Operator
+order: 1
+duration: 12
+level: pemula
+exercises: [javascript-aritmatika-01, javascript-aritmatika-02, javascript-aritmatika-03]
+tags: [operator, aritmatika, modulus, increment, penugasan]
+updatedAt: 2026-12-07
+---
+
+## Kalkulator di dalam kode
+
+<Chat>
+<Say who="kamu">Bu Siti minta dibuatkan hitungan total belanja, diskon, dan kembalian. Harus pakai kalkulator dulu?</Say>
+<Say who="bit">Tidak perlu. JavaScript sudah punya kalkulator di dalamnya. Simbol-simbol untuk menghitung itu disebut **operator**.</Say>
+</Chat>
+
+<KeyTerm term="Operator">Simbol yang melakukan sesuatu pada satu atau dua nilai, misalnya `+` untuk menjumlah. Nilai yang dikenai operator disebut operand.</KeyTerm>
+
+## Enam operator hitung
+
+<TryIt>
+```js
+console.log(10 + 3);  // 13  addition
+console.log(10 - 3);  // 7   subtraction
+console.log(10 * 3);  // 30  multiplication
+console.log(10 / 3);  // 3.333...  division
+console.log(10 % 3);  // 1   remainder (modulus)
+console.log(10 ** 3); // 1000  power: 10 x 10 x 10
+```
+</TryIt>
+
+Yang paling asing biasanya `%`, **sisa bagi**. Bayangkan 10 kue dibagi ke 3 anak. Setiap anak dapat 3 kue, dan **sisa 1** kue di piring. Itulah `10 % 3`.
+
+<Flow>
+<FlowStep icon="bag" title="10 kue">Dibagi rata ke 3 anak</FlowStep>
+<FlowStep icon="user" title="3 x 3 = 9">Masing-masing dapat 3</FlowStep>
+<FlowStep icon="check" title="Sisa 1">`10 % 3` hasilnya 1</FlowStep>
+</Flow>
+
+`%` sangat berguna. Angka genap selalu bersisa 0 jika dibagi 2:
+
+<TryIt>
+```js
+console.log(8 % 2);  // 0, so 8 is even
+console.log(7 % 2);  // 1, so 7 is odd
+console.log(125 % 60); // 5: 125 minutes is 2 hours and 5 minutes
+```
+</TryIt>
+
+## Urutan operasi
+
+Sama seperti pelajaran matematika di sekolah: perpangkatan dulu, lalu kali dan bagi, baru tambah dan kurang. Kurung `()` selalu dikerjakan paling awal.
+
+<TryIt>
+```js
+const price = 10000;
+const qty = 2;
+const ongkir = 5000;
+
+console.log(price * qty + ongkir);   // 25000
+console.log(price * (qty + ongkir)); // 50020000, not what we want
+console.log((price + ongkir) * qty); // 30000
+```
+</TryIt>
+
+<Callout type="tip">
+Kalau ragu, pakai kurung. Kurung tambahan tidak merugikan dan membuat maksudmu jelas bagi orang lain yang membaca kodenya.
+</Callout>
+
+## Menyingkat penugasan
+
+Menambah isi variabel itu sangat sering. JavaScript punya cara singkatnya:
+
+<TryIt>
+```js
+let points = 100;
+points += 20;   // same as points = points + 20
+points -= 5;    // points = points - 5
+points *= 2;    // points = points * 2
+points /= 5;    // points = points / 5
+console.log(points);
+```
+</TryIt>
+
+Lihat apa yang terjadi di memori:
+
+<MemorySteps code={`let points = 100;\npoints += 20;\npoints -= 5;\npoints *= 2;\npoints /= 5;`} steps={[{ line: 1, vars: { points: "100" } }, { line: 2, vars: { points: "120" }, note: "100 + 20" }, { line: 3, vars: { points: "115" }, note: "120 - 5" }, { line: 4, vars: { points: "230" }, note: "115 x 2" }, { line: 5, vars: { points: "46" }, note: "230 / 5" }]} />
+
+## Tambah satu, kurang satu
+
+Menghitung pengunjung, nyawa di game, atau nomor antrean selalu naik atau turun satu. Untuk itu ada `++` dan `--`:
+
+<MemorySteps code={`let queue = 0;\nqueue++;\nqueue++;\nqueue++;\nqueue--;\nconsole.log("Nomor antrean:", queue);`} steps={[{ line: 1, vars: { queue: "0" } }, { line: 2, vars: { queue: "1" }, note: "queue++ sama dengan queue = queue + 1" }, { line: 3, vars: { queue: "2" } }, { line: 4, vars: { queue: "3" } }, { line: 5, vars: { queue: "2" }, note: "queue-- mengurangi satu" }, { line: 6, out: "Nomor antrean: 2" }]} />
+
+## Studi kasus: struk warung
+
+<TryIt>
+```js
+const coffee = 5000;
+const bread = 7000;
+let total = 0;
+
+total += coffee * 2;   // 2 cups of coffee
+total += bread;        // 1 bread
+const discount = total * 10 / 100; // 10% discount
+total -= discount;
+
+console.log("Diskon:", discount);
+console.log("Total bayar:", total);
+console.log("Kembalian dari 20000:", 20000 - total);
+```
+</TryIt>
+
+<Steps>
+
+1. Mulai dari `total = 0`, seperti keranjang kosong.
+2. Tambahkan setiap barang dengan `+=`.
+3. Hitung diskon dari total, lalu kurangi dengan `-=`.
+4. Kembalian adalah uang bayar dikurangi total.
+
+</Steps>
+
+## Hal aneh yang perlu diketahui
+
+<TryIt>
+```js
+console.log(0.1 + 0.2);          // 0.30000000000000004
+console.log(10 / 0);             // Infinity
+console.log("abc" * 2);          // NaN
+```
+</TryIt>
+
+- Komputer menyimpan desimal dalam bentuk biner, jadi kadang ada sisa kecil. Untuk uang Rupiah, untungnya kita jarang butuh desimal.
+- Membagi dengan nol tidak membuat error, tapi menghasilkan `Infinity`.
+- Menghitung sesuatu yang bukan angka menghasilkan `NaN`. Kamu akan belajar lebih jauh di materi Number.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `total + 5000;` lalu berharap total berubah. Hasilnya dibuang.
+- `const count = 0; count++;` menghasilkan error karena const.
+- `price * qty + ongkir * qty` padahal ongkir hanya sekali.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `total += 5000;` menyimpan hasilnya kembali.
+- `let count = 0; count++;`
+- Pakai kurung sesuai maksud: `price * qty + ongkir`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Operator hitung: `+`, `-`, `*`, `/`, `%` (sisa bagi), `**` (pangkat).
+- Urutan: kurung, pangkat, kali dan bagi, lalu tambah dan kurang.
+- `+=`, `-=`, `*=`, `/=` menghitung lalu menyimpan ke variabel yang sama.
+- `++` menambah satu, `--` mengurangi satu. Hanya untuk variabel `let`.
+- `%` berguna untuk cek genap ganjil dan memecah menit ke jam.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-aritmatika-01" />
+<Exercise id="javascript-aritmatika-02" />
+<Exercise id="javascript-aritmatika-03" />

@@ -1,0 +1,97 @@
+---
+title: Array Dinamis
+description: Bagaimana array di JavaScript bisa tumbuh otomatis, dan kenapa push tetap dianggap murah.
+track: dsa
+module: Array
+order: 2
+duration: 13
+level: pemula
+exercises: [dsa-dynarr-01, dsa-dynarr-02, dsa-dynarr-03]
+tags: [array dinamis, kapasitas, amortized]
+updatedAt: 2026-12-07
+---
+
+## Loker yang penuh
+
+<Chat>
+<Say who="kamu">Kalau array itu berdempetan di memori, gimana `push` bisa terus menambah item tanpa batas?</Say>
+<Say who="bit">Array dinamis menyimpan **kapasitas** cadangan. Kalau penuh, ia pindah ke rak yang dua kali lebih besar, menyalin semua isinya, lalu lanjut.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="bag" title="Kapasitas 4">Terisi 4 item, penuh</FlowStep>
+<FlowStep icon="walk" title="Pindah">Buat array kapasitas 8, salin 4 item</FlowStep>
+<FlowStep icon="check" title="Lanjut">Ada 4 slot kosong untuk push berikutnya</FlowStep>
+</Flow>
+
+<KeyTerm term="Array dinamis">Array yang kapasitasnya bisa membesar otomatis dengan menyalin isi ke ruang yang lebih besar.</KeyTerm>
+
+## Simulasi sederhana
+
+<TryIt>
+```js
+class DynamicArray {
+  constructor() {
+    this.capacity = 2;
+    this.length = 0;
+    this.data = new Array(this.capacity);
+  }
+  push(value) {
+    if (this.length === this.capacity) {
+      this.capacity *= 2; // double the room
+      const bigger = new Array(this.capacity);
+      for (let i = 0; i < this.length; i++) bigger[i] = this.data[i]; // copy: O(n)
+      this.data = bigger;
+      console.log("grow to", this.capacity);
+    }
+    this.data[this.length++] = value;
+  }
+}
+
+const list = new DynamicArray();
+for (let i = 1; i <= 5; i++) list.push(i * 100);
+console.log(list.length, list.capacity);
+```
+</TryIt>
+
+<MemorySteps code={`push(1) // cap 2\npush(2) // cap 2\npush(3) // full! grow\npush(4)\npush(5) // full! grow`} steps={[{ line: 1, vars: { isi: "[1, _]", kapasitas: "2" } }, { line: 2, vars: { isi: "[1, 2]" }, note: "Penuh tepat sekarang." }, { line: 3, vars: { isi: "[1, 2, 3, _]", kapasitas: "4" }, note: "Salin 2 item ke array 4 slot, lalu simpan 3." }, { line: 4, vars: { isi: "[1, 2, 3, 4]" } }, { line: 5, vars: { isi: "[1..5, _, _, _]", kapasitas: "8" }, note: "Penuh lagi, kapasitas jadi 8." }]} />
+
+## Kenapa push tetap murah?
+
+Penyalinan mahal (`O(n)`) tapi jarang terjadi: setiap kapasitas berlipat, kamu dapat banyak slot gratis. Jika dirata-rata per `push`, biayanya konstan. Ini disebut **amortized O(1)**.
+
+<Callout type="info">
+Menggandakan kapasitas (bukan menambah 1) adalah kuncinya. Menambah 1 slot setiap kali berarti menyalin terus-menerus.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Mengira push selalu O(1) murni" tone="coral" good={false}>
+
+Sesekali ada satu `push` mahal saat array tumbuh.
+
+</Side>
+<Side title="Amortized O(1)" tone="teal" good>
+
+Rata-rata tiap `push` murah, walau kadang ada penyalinan.
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Tambah item di akhir: murah.
+2. Kalau penuh, buat array 2x lebih besar.
+3. Salin isi lama, lanjutkan.
+
+</Steps>
+
+<Recap>
+
+- Array dinamis menyimpan kapasitas cadangan.
+- Penuh: kapasitas digandakan dan isi disalin (`O(n)`).
+- `push` rata-rata `O(1)` (amortized).
+- Array JavaScript sudah melakukan ini untukmu.
+
+</Recap>

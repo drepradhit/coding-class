@@ -1,0 +1,177 @@
+---
+title: Combinators and Attribute Selectors
+description: Selecting elements by their family relationships in the HTML tree and by their attributes.
+track: css
+module: Selectors
+order: 2
+duration: 15
+level: pemula
+exercises: [css-combinator-01, css-combinator-02, css-combinator-03]
+tags: [combinator, descendant, child, sibling, attribute]
+updatedAt: 2026-12-07
+---
+
+## Selecting through the family tree
+
+<Chat>
+<Say who="kamu">I want the links in my nav to be white, but links in articles to stay blue. Do I have to give every link a class?</Say>
+<Say who="bit">No need! You can say "links **inside** nav". That's a **combinator**: a selector that picks elements by how they're related.</Say>
+</Chat>
+
+Remember, HTML forms a tree. Every element has a parent, children and siblings. Click the boxes in this tree to see how they're related:
+
+<DomTree html={`<nav><ul><li><a href="#">Home</a></li><li><a href="#">Menu</a></li></ul></nav><article><h2>Recipe</h2><p>Read the <a href="#">full recipe</a></p><p>Enjoy</p></article>`} />
+
+- `ul` is a **direct child** of `nav`. `a` is a **descendant** of `nav`, but not its direct child.
+- `h2` and both `p` elements are **siblings**, because they share a parent: `article`.
+
+## 1. Descendant: a space
+
+`nav a` means "every `a` **inside** `nav`, however deep". You write it with a space.
+
+<TryIt>
+```html
+<style>
+  nav { background: #264653; padding: 8px; }
+  nav a { color: white; margin-right: 12px; }
+</style>
+
+<nav>
+  <a href="#">Home</a>
+  <a href="#">Menu</a>
+</nav>
+<p>Read the <a href="#">full recipe</a> here.</p>
+```
+</TryIt>
+
+The link in the paragraph stays blue, because it isn't a descendant of `nav`.
+
+## 2. Child: the greater-than sign
+
+`ul > li` means "an `li` that is a **direct child** of `ul`". Grandchildren don't count.
+
+<TryIt>
+```html
+<style>
+  .menu > li { font-weight: bold; color: darkred; }
+</style>
+
+<ul class="menu">
+  <li>Food
+    <ul>
+      <li>Fried rice</li>
+      <li>Chicken noodles</li>
+    </ul>
+  </li>
+  <li>Drinks</li>
+</ul>
+```
+</TryIt>
+
+Only "Food" and "Drinks" are bold and red. "Fried rice" is a grandchild, so it isn't selected. Swap `>` for a space and see the difference.
+
+## 3. Siblings: plus and tilde
+
+- `h2 + p` selects the `p` **right after** an `h2` (the sibling directly next to it).
+- `h2 ~ p` selects **every** sibling `p` that comes after the `h2`.
+
+<TryIt>
+```html
+<style>
+  h2 + p { font-size: 20px; color: teal; }
+  h3 ~ p { color: gray; }
+</style>
+
+<h2>Layer Cake</h2>
+<p>The intro, right after the h2.</p>
+<p>The second paragraph, nothing special.</p>
+<h3>Notes</h3>
+<p>Grey.</p>
+<p>Grey too.</p>
+```
+</TryIt>
+
+<Scene action="think" say="Plus = the next neighbor. Tilde = every neighbor after.">
+
+Picture a queue at a warung. `+` calls the person standing **right** behind Budi. `~` calls **everyone** queuing behind Budi.
+
+</Scene>
+
+## 4. Attribute selectors
+
+Square brackets select elements by their attributes. They're very handy for forms and links.
+
+```text
+[required]          has a required attribute
+[type="email"]      type is exactly "email"
+[href^="https"]     href starts with "https"
+[href$=".pdf"]      href ends with ".pdf"
+[class*="card"]     class contains "card"
+```
+
+<TryIt>
+```html
+<style>
+  input[required] { border: 2px solid crimson; }
+  input[type="email"] { background: #eef6ff; }
+  a[href$=".pdf"] { color: darkred; font-weight: bold; }
+  a[href^="https"]::after { content: " ↗"; }
+</style>
+
+<input placeholder="Name (required)" required>
+<input type="email" placeholder="Email">
+<p><a href="menu.pdf">Download the menu (PDF)</a></p>
+<p><a href="https://example.com">External site</a></p>
+```
+</TryIt>
+
+## Reading a long selector
+
+<Steps>
+
+1. Read it **right to left**. The rightmost part is the element that finally gets styled.
+2. `.card > h3 + p` reads: "a `p`, right after an `h3`, where that `h3` is a direct child of `.card`".
+3. If a selector has more than three parts, consider just adding a class. Short selectors are easier to maintain.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Not great" tone="coral" good={false}>
+
+```css
+body div ul li a span { color: red; }
+```
+
+Too long and fragile. Move a single tag in the HTML and the style disappears.
+
+</Side>
+<Side title="Better" tone="teal" good>
+
+```css
+.menu a { color: red; }
+```
+
+Short, clear in intent, and still works when the structure inside `.menu` changes.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- A space (`nav a`): descendants, however deep.
+- `>` (`ul > li`): direct children only.
+- `+` (`h2 + p`): the sibling right after. `~`: every sibling after.
+- Square brackets select by attribute: `[type="email"]`, `[href$=".pdf"]`.
+- Read selectors right to left, and keep them short.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="css-combinator-01" />
+<Exercise id="css-combinator-02" />
+<Exercise id="css-combinator-03" />

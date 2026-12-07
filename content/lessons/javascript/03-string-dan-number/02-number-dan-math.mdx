@@ -1,0 +1,167 @@
+---
+title: Number dan Math
+description: Membulatkan angka, memformat Rupiah, memakai objek Math, membuat angka acak, dan mengenali NaN serta Infinity.
+track: javascript
+module: String dan Number
+order: 2
+duration: 14
+level: pemula
+exercises: [javascript-number-01, javascript-number-02, javascript-number-03]
+tags: [number, math, random, toFixed, NaN, rupiah]
+updatedAt: 2026-12-07
+---
+
+## Angka yang rapi
+
+<Chat>
+<Say who="kamu">Aku bagi tagihan Rp100.000 untuk 3 orang, hasilnya 33333.333333333336. Masa aku tulis begitu di grup?</Say>
+<Say who="bit">Tentu tidak. Kamu perlu **membulatkan** dan **memformat** angkanya. JavaScript punya alat untuk itu, dan sebagian besar ada di dalam kotak perkakas bernama `Math`.</Say>
+</Chat>
+
+Di JavaScript, angka bulat dan desimal sama-sama bertipe `number`. Tidak ada tipe terpisah seperti di beberapa bahasa lain.
+
+## Kotak perkakas Math
+
+`Math` adalah objek bawaan yang berisi banyak fungsi matematika. Kamu tidak perlu membuatnya, langsung pakai saja.
+
+<TryIt>
+```js
+const share = 100000 / 3;
+console.log(share);               // 33333.333333333336
+
+console.log(Math.round(share));   // 33333: nearest whole number
+console.log(Math.floor(4.9));     // 4: always down
+console.log(Math.ceil(4.1));      // 5: always up
+console.log(Math.trunc(-4.7));    // -4: just cut the decimals
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="check" title="round">Ke bilangan bulat terdekat. 4.5 jadi 5, 4.4 jadi 4</FlowStep>
+<FlowStep icon="walk" title="floor">Selalu turun, seperti lantai</FlowStep>
+<FlowStep icon="home" title="ceil">Selalu naik, seperti langit-langit</FlowStep>
+</Flow>
+
+Kapan pakai yang mana? Kalau menghitung berapa bus yang dibutuhkan untuk 45 siswa dengan kapasitas 20 per bus, kamu butuh `ceil`, karena 2,25 bus berarti harus menyewa 3.
+
+<TryIt>
+```js
+const students = 45;
+const capacity = 20;
+console.log(Math.ceil(students / capacity), "bus");   // 3
+console.log(Math.floor(students / capacity), "bus penuh"); // 2
+```
+</TryIt>
+
+## Fungsi Math lainnya
+
+<TryIt>
+```js
+console.log(Math.max(12000, 8000, 15000)); // 15000: the largest
+console.log(Math.min(12000, 8000, 15000)); // 8000: the smallest
+console.log(Math.abs(-7500));              // 7500: drop the minus
+console.log(Math.sqrt(144));               // 12: square root
+console.log(Math.PI);                      // 3.14159...
+```
+</TryIt>
+
+## Angka acak
+
+`Math.random()` menghasilkan angka desimal acak dari 0 sampai **hampir** 1. Jalankan beberapa kali dan lihat hasilnya berubah:
+
+<TryIt>
+```js
+console.log(Math.random());
+```
+</TryIt>
+
+Untuk membuat angka acak bulat, misalnya dadu 1 sampai 6, ada resep klasik:
+
+<MemorySteps code={`const r = Math.random();\nconst scaled = r * 6;\nconst whole = Math.floor(scaled);\nconst dice = whole + 1;\nconsole.log(dice);`} steps={[{ line: 1, vars: { r: "0.71" }, note: "Misalnya keluar 0.71. Selalu di antara 0 dan 0.999..." }, { line: 2, vars: { scaled: "4.26" }, note: "Dikali 6, sekarang di antara 0 dan 5.999..." }, { line: 3, vars: { whole: "4" }, note: "Dibulatkan ke bawah: 0, 1, 2, 3, 4, atau 5." }, { line: 4, vars: { dice: "5" }, note: "Ditambah 1 supaya jadi 1 sampai 6." }, { line: 5, out: "5" }]} />
+
+Biasanya ditulis dalam satu baris:
+
+<TryIt>
+```js
+const dice = Math.floor(Math.random() * 6) + 1;
+console.log("Dadu:", dice);
+
+const prizes = ["Voucher", "Stiker", "Coba lagi"];
+const pick = prizes[Math.floor(Math.random() * prizes.length)];
+console.log("Hadiahmu:", pick);
+```
+</TryIt>
+
+## Desimal dan format uang
+
+`toFixed(n)` membulatkan ke `n` angka di belakang koma, tapi hasilnya berupa **string**:
+
+<TryIt>
+```js
+const rating = 4.6667;
+console.log(rating.toFixed(1));        // "4.7"
+console.log(typeof rating.toFixed(1)); // string
+
+const price = 1250000;
+console.log(price.toLocaleString("id-ID"));  // "1.250.000"
+console.log(
+  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(price)
+); // "Rp 1.250.000,00"
+```
+</TryIt>
+
+`toLocaleString("id-ID")` memberi titik pemisah ribuan ala Indonesia. Sangat berguna untuk menampilkan harga.
+
+## NaN dan Infinity
+
+<TryIt>
+```js
+const result = Number("dua ribu");
+console.log(result);                 // NaN
+console.log(result === NaN);         // false (!)
+console.log(Number.isNaN(result));   // true: the right way to check
+
+console.log(1 / 0);                  // Infinity
+console.log(Number.isInteger(5));    // true
+console.log(Number.isInteger(5.5));  // false
+```
+</TryIt>
+
+`NaN` adalah satu-satunya nilai di JavaScript yang tidak sama dengan dirinya sendiri. Karena itu, cek dengan `Number.isNaN()`, jangan dengan `===`.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `price.toFixed(2) + 1000` menghasilkan sambungan teks, karena toFixed memberi string.
+- `if (x === NaN)` tidak pernah benar.
+- `Math.random() * 6` lalu dipakai sebagai nomor dadu tanpa dibulatkan.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Hitung dulu, format di langkah terakhir saat ditampilkan.
+- `Number.isNaN(x)`.
+- `Math.floor(Math.random() * 6) + 1`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `Math.round`, `Math.floor`, `Math.ceil`, `Math.trunc` untuk membulatkan.
+- `Math.max`, `Math.min`, `Math.abs`, `Math.sqrt` untuk perhitungan umum.
+- Angka acak 1 sampai n: `Math.floor(Math.random() * n) + 1`.
+- `toFixed(n)` dan `toLocaleString("id-ID")` memformat angka menjadi string untuk ditampilkan.
+- Cek NaN dengan `Number.isNaN()`. Membagi dengan 0 menghasilkan `Infinity`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-number-01" />
+<Exercise id="javascript-number-02" />
+<Exercise id="javascript-number-03" />

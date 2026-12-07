@@ -1,0 +1,141 @@
+---
+title: try dan except
+description: Menangkap error supaya program tidak langsung berhenti, mengenali jenis error yang umum, dan menanganinya dengan sopan.
+track: python
+module: Error
+order: 1
+duration: 14
+level: menengah
+exercises: [python-err-01, python-err-02, python-err-03]
+tags: [try, except, error, ValueError]
+updatedAt: 2026-12-07
+---
+
+## Jaring pengaman
+
+<Chat>
+<Say who="kamu">Programku langsung mati kalau pengguna mengetik huruf padahal minta angka.</Say>
+<Say who="bit">Pasang jaring pengaman dengan `try` dan `except`. Python mencoba kodenya, dan kalau error, ia lompat ke blok `except`.</Say>
+</Chat>
+
+Bayangkan kasir yang menerima uang. Kalau uangnya palsu, ia tidak menutup warung. Ia menolak dengan sopan dan lanjut melayani pelanggan berikutnya.
+
+<Flow>
+<FlowStep icon="code" title="try">Coba jalankan kode yang berisiko.</FlowStep>
+<FlowStep icon="bug" title="Error?">Kalau muncul error, kode `try` berhenti di situ.</FlowStep>
+<FlowStep icon="fix" title="except">Blok penanganan berjalan, program lanjut.</FlowStep>
+</Flow>
+
+## Tanpa dan dengan try
+
+<TryIt>
+```python
+text = "abc"
+try:
+    number = int(text)
+    print("Angka:", number)
+except ValueError:
+    print("Itu bukan angka.")
+
+print("Program tetap jalan.")
+```
+</TryIt>
+
+<MemorySteps code={`try:\n    n = int("x")\n    print(n)\nexcept ValueError:\n    print("bukan angka")\nprint("lanjut")`} steps={[{ line: 1, note: "Python mulai mencoba." }, { line: 2, note: "int('x') gagal, muncul ValueError. Sisa blok try dilewati." }, { line: 4, note: "Error cocok dengan except ValueError." }, { line: 5, out: "bukan angka" }, { line: 6, out: "lanjut" }]} />
+
+## Jenis error yang umum
+
+<TryIt>
+```python
+tests = [
+    lambda: int("12a"),        # ValueError
+    lambda: 10 / 0,            # ZeroDivisionError
+    lambda: [1, 2][5],         # IndexError
+    lambda: {"a": 1}["b"],     # KeyError
+]
+for t in tests:
+    try:
+        t()
+    except Exception as e:
+        print(type(e).__name__, "-", e)
+```
+</TryIt>
+
+## Beberapa except dan else
+
+<TryIt>
+```python
+def divide(a, b):
+    try:
+        result = a / b
+    except ZeroDivisionError:
+        return "Tidak bisa dibagi nol"
+    except TypeError:
+        return "Harus angka"
+    else:
+        return result   # runs only when no error happened
+
+print(divide(10, 2))
+print(divide(1, 0))
+print(divide("1", 2))
+```
+</TryIt>
+
+<Callout type="tip">
+Tangkap jenis error yang spesifik. `except:` kosong menelan semua error, termasuk kesalahan ketik yang seharusnya kamu perbaiki.
+</Callout>
+
+<Steps>
+
+1. Bungkus hanya baris yang berisiko dalam `try`.
+2. Tulis `except JenisError:` untuk tiap kasus.
+3. Pakai `except Exception as e` untuk melihat pesannya.
+4. `else` berjalan kalau tidak ada error.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+try:
+    age = int(text)
+except:
+    pass
+```
+
+Error disembunyikan, kamu tidak tahu apa yang gagal.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+try:
+    age = int(text)
+except ValueError:
+    age = 0
+```
+
+Jenis error jelas dan ada tindakan penggantinya.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `try` mencoba, `except` menangani error.
+- Sebut jenis errornya: `ValueError`, `ZeroDivisionError`, `KeyError`, dan lainnya.
+- `except Exception as e` memberi akses ke pesan error.
+- `else` berjalan saat tidak ada error.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-err-01" />
+<Exercise id="python-err-02" />
+<Exercise id="python-err-03" />

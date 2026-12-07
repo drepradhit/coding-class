@@ -1,0 +1,181 @@
+---
+title: Kenapa TypeScript?
+description: Masalah yang diselesaikan TypeScript, cara kerjanya (cek tipe lalu hapus), dan kapan ia menangkap kesalahanmu.
+track: typescript
+module: Pengenalan
+order: 1
+duration: 12
+level: pemula
+exercises: [typescript-kenalan-01, typescript-kenalan-02, typescript-kenalan-03]
+tags: [typescript, javascript, "type checking", kompilasi]
+updatedAt: 2026-12-07
+---
+
+## Bug yang baru ketahuan di HP pengguna
+
+<Chat>
+<Say who="kamu">JavaScript kan sudah jalan di mana-mana. Kenapa orang repot-repot pakai TypeScript?</Say>
+<Say who="bit">Karena JavaScript baru protes saat programnya **sudah berjalan**. Kadang itu terjadi di HP pembeli, jam dua pagi. TypeScript memeriksa kodemu **sebelum** dijalankan, langsung di editor, lengkap dengan garis merah di bawah kata yang salah.</Say>
+</Chat>
+
+Bayangkan kamu membuat aplikasi kasir untuk warung Bu Sari. Ada fungsi kecil untuk menghitung total belanja. Coba jalankan versi JavaScript-nya:
+
+<TryIt>
+```js
+function total(price, qty) {
+  return price * qty;
+}
+
+console.log(total(5000, 3));      // normal
+console.log(total("5000", "3"));  // dari input form, berupa teks
+console.log(total(5000));         // lupa mengirim qty
+```
+</TryIt>
+
+Baris kedua kebetulan benar karena JavaScript diam-diam mengubah teks jadi angka. Baris ketiga menghasilkan `NaN`, dan tidak ada yang memberi tahu. Struk Bu Sari akan tertulis "Total: NaN". Bug seperti ini lolos karena JavaScript tidak pernah bertanya "kamu yakin ini angka?"
+
+## Analogi: tukang cek resep
+
+<Compare>
+<Side title="JavaScript saja" tone="coral" good={false}>
+
+Kamu langsung memasak. Baru sadar gula tertukar garam saat kue sudah dicicipi tamu.
+
+</Side>
+<Side title="Dengan TypeScript" tone="teal" good>
+
+Sebelum memasak, ada asisten yang membaca resep dan berkata: "Di sini tertulis garam 2 cangkir. Yakin bukan gula?"
+
+</Side>
+</Compare>
+
+TypeScript adalah asisten itu. Ia tidak memasak (tidak menjalankan kode). Ia hanya membaca kodemu dan mencocokkan setiap nilai dengan **tipe** yang seharusnya.
+
+## Versi TypeScript-nya
+
+Ini fungsi yang sama dengan tipe. Bagian `: number` disebut **anotasi tipe**:
+
+```ts
+function total(price: number, qty: number): number {
+  return price * qty;
+}
+
+total(5000, 3);      // aman
+total("5000", "3");
+total(5000);
+```
+
+TypeScript langsung menandai dua baris terakhir, bahkan sebelum kamu menyimpan file:
+
+<Output>
+app.ts:6:7 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+app.ts:7:1 - error TS2554: Expected 2 arguments, but got 1.
+</Output>
+
+Cara membacanya: `app.ts:6:7` artinya file `app.ts`, baris 6, kolom 7. `TS2345` adalah kode kesalahan yang bisa kamu cari di internet. Sisanya kalimat biasa: "argumen bertipe string tidak bisa dipakai untuk parameter bertipe number".
+
+<KeyTerm term="Tipe">Jenis sebuah nilai: teks (`string`), angka (`number`), benar/salah (`boolean`), dan seterusnya. Tipe menentukan apa yang boleh dilakukan pada nilai itu.</KeyTerm>
+
+## Cara kerja TypeScript
+
+<Flow>
+<FlowStep icon="code" title="Tulis app.ts">Kode JavaScript plus tipe</FlowStep>
+<FlowStep icon="search" title="Cek tipe">Kesalahan ditandai di editor</FlowStep>
+<FlowStep icon="fix" title="Hapus tipe">Hasilnya app.js biasa</FlowStep>
+<FlowStep icon="desktop" title="Jalan">Di browser atau Node</FlowStep>
+</Flow>
+
+Hal terpenting di materi ini: **browser tidak mengerti TypeScript**. Sebelum dijalankan, semua tipe dihapus. Proses ini disebut **kompilasi** (atau transpile). Kode di atas menjadi:
+
+```js
+function total(price, qty) {
+  return price * qty;
+}
+```
+
+Persis JavaScript biasa. Artinya TypeScript tidak memperlambat program sama sekali, dan semua pemeriksaannya terjadi **sebelum** program berjalan.
+
+<Callout type="important">
+Karena tipe dihapus, TypeScript tidak bisa melindungimu dari data yang datang **saat program berjalan**, misalnya isi form atau jawaban API. Untuk itu kamu tetap perlu memeriksa datanya dengan kode biasa. Kamu akan belajar caranya di modul Narrowing.
+</Callout>
+
+## TypeScript = JavaScript plus tipe
+
+<Compare>
+<Side title="Yang tetap sama" tone="sky">
+
+- Semua sintaks JavaScript: `let`, `const`, fungsi, objek, array, `class`
+- Semua method: `map`, `filter`, `fetch`
+- Kode JavaScript yang sah, sah juga di TypeScript
+
+</Side>
+<Side title="Yang ditambahkan" tone="sun">
+
+- Anotasi tipe: `: string`, `: number`
+- Cara membuat tipe sendiri: `type`, `interface`
+- Pemeriksa yang membaca semuanya sebelum program jalan
+
+</Side>
+</Compare>
+
+Karena itu, belajar TypeScript bukan belajar bahasa baru dari nol. Kalau kamu sudah bisa JavaScript dasar, kamu tinggal belajar cara **menjelaskan** bentuk datamu.
+
+## Bonus yang sering terlupakan: editor jadi pintar
+
+Begitu editor tahu tipe sebuah nilai, ia bisa membantumu:
+
+- **Autocomplete**: ketik `user.` dan muncul daftar properti yang benar-benar ada.
+- **Rename aman**: ganti nama properti di satu tempat, semua pemakainya ikut berganti.
+- **Dokumentasi gratis**: arahkan kursor ke fungsi untuk melihat parameter dan hasilnya.
+
+Di tim besar, ini sangat terasa. Kamu bisa membuka kode teman tanpa menebak-nebak isi sebuah objek.
+
+## Siapa yang memakai TypeScript?
+
+TypeScript dibuat Microsoft dan dirilis gratis sebagai proyek open source. Sekarang ia dipakai di banyak proyek besar: VS Code ditulis dengan TypeScript, dan framework seperti Angular, Next.js, dan Vite mendukungnya sejak awal. Lowongan kerja frontend dan Node.js juga sering mencantumkannya.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- "TypeScript membuat program lebih cepat."
+- "Kalau lolos TypeScript, pasti bebas bug."
+- "Browser bisa langsung menjalankan file `.ts`."
+
+</Side>
+<Side title="Yang benar" tone="teal" good>
+
+- Kecepatan sama, karena hasilnya JavaScript biasa.
+- TypeScript menangkap kesalahan **tipe**, bukan kesalahan logika seperti salah rumus diskon.
+- File `.ts` harus dikompilasi dulu menjadi `.js`.
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Tulis kode di file `.ts`.
+2. Tambahkan tipe di tempat penting, misalnya parameter fungsi.
+3. Baca garis merah dan pesan kesalahannya, lalu perbaiki.
+4. Kompilasi menjadi `.js` dan jalankan seperti biasa.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- TypeScript adalah JavaScript plus tipe, diperiksa **sebelum** program berjalan.
+- Kesalahan seperti salah tipe argumen atau argumen kurang langsung ditandai di editor.
+- Saat kompilasi, semua tipe dihapus dan hasilnya JavaScript biasa.
+- TypeScript tidak memeriksa data saat program berjalan dan tidak menangkap salah logika.
+- Bonusnya: autocomplete, rename aman, dan dokumentasi di editor.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-kenalan-01" />
+<Exercise id="typescript-kenalan-02" />
+<Exercise id="typescript-kenalan-03" />

@@ -1,0 +1,123 @@
+---
+title: Linked List
+description: Rantai node yang saling menunjuk, dan kapan ia lebih baik atau lebih buruk dari array.
+track: dsa
+module: Linked List, Stack, Queue
+order: 1
+duration: 15
+level: pemula
+exercises: [dsa-linked-01, dsa-linked-02, dsa-linked-03]
+tags: [linked list, node, pointer]
+updatedAt: 2026-12-07
+---
+
+## Permainan kereta
+
+<Chat>
+<Say who="kamu">Array menggeser banyak item saat menyisip. Ada cara yang lebih enak?</Say>
+<Say who="bit">Linked list! Seperti kereta: tiap gerbong menyimpan isi dan tahu gerbong berikutnya. Menyisip cuma melepas satu sambungan dan memasang yang baru.</Say>
+</Chat>
+
+```text
+head
+  |
+  v
+[Rani|*]-->[Budi|*]-->[Sari|*]-->null
+```
+
+<KeyTerm term="Node">Satu kotak di linked list: berisi nilai dan penunjuk ke node berikutnya.</KeyTerm>
+
+## Membuat dan menelusuri
+
+<TryIt>
+```js
+class Node {
+  constructor(value) {
+    this.value = value;
+    this.next = null;
+  }
+}
+
+const a = new Node("Rani");
+const b = new Node("Budi");
+const c = new Node("Sari");
+a.next = b;
+b.next = c;
+
+let current = a; // start at head
+while (current !== null) {
+  console.log(current.value);
+  current = current.next; // follow the link
+}
+```
+</TryIt>
+
+<MemorySteps code={`let current = a;\nlog(current.value)\ncurrent = current.next;\nlog(current.value)\ncurrent = current.next;\nlog(current.value)\ncurrent = current.next;`} steps={[{ line: 1, vars: { current: "Rani" } }, { line: 2, out: "Rani" }, { line: 3, vars: { current: "Budi" }, note: "Ikuti penunjuk next." }, { line: 4, out: "Budi" }, { line: 5, vars: { current: "Sari" } }, { line: 6, out: "Sari" }, { line: 7, vars: { current: "null" }, note: "null berarti ujung rantai, berhenti." }]} />
+
+## Menyisip di depan: O(1)
+
+<TryIt>
+```js
+class Node {
+  constructor(value, next = null) {
+    this.value = value;
+    this.next = next;
+  }
+}
+
+let head = new Node("Budi", new Node("Sari"));
+head = new Node("Rani", head); // new node points to the old head
+for (let n = head; n; n = n.next) console.log(n.value);
+```
+</TryIt>
+
+Tidak ada pergeseran. Tapi mengambil item ke-500 harus menelusuri 500 sambungan: `O(n)`.
+
+<Compare>
+<Side title="Array" tone="sky">
+
+- Akses indeks `O(1)`
+- Sisip depan `O(n)`
+- Memori berdempetan
+
+</Side>
+<Side title="Linked list" tone="sun">
+
+- Akses indeks `O(n)`
+- Sisip depan `O(1)`
+- Node tersebar, tiap node punya penunjuk
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Buat node baru.
+2. Arahkan `next` node baru ke node sasaran.
+3. Arahkan penunjuk sebelumnya ke node baru. Urutan ini penting, kalau terbalik rantai putus.
+
+</Steps>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Memutus rantai" tone="coral" good={false}>
+
+`head = newNode` sebelum `newNode.next = head`: sisa list hilang.
+
+</Side>
+<Side title="Sambung dulu, pindahkan kemudian" tone="teal" good>
+
+`newNode.next = head;` lalu `head = newNode;`.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Linked list: node dengan nilai dan penunjuk `next`.
+- Sisip/hapus di depan `O(1)`, akses ke-i `O(n)`.
+- Ujung rantai bernilai `null`.
+- Urutan menyambung penunjuk penting.
+
+</Recap>

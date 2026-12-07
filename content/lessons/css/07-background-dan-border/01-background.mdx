@@ -1,0 +1,203 @@
+---
+title: Background dan Gradient
+description: Mengatur warna dan gambar latar, ukuran, posisi, pengulangan, serta membuat gradient tanpa gambar.
+track: css
+module: Background dan Border
+order: 1
+duration: 15
+level: pemula
+exercises: [css-bg-01, css-bg-02, css-bg-03]
+tags: [background, background-image, background-size, gradient, cover]
+updatedAt: 2026-12-07
+---
+
+## Latar yang hidup
+
+<Chat>
+<Say who="kamu">Aku mau bagian atas halamanku pakai foto makanan besar, terus judulnya di atas foto itu. Pakai tag `img`?</Say>
+<Say who="bit">Kalau fotonya cuma **hiasan latar**, lebih cocok pakai `background-image`. Ibaratnya wallpaper dinding: ia di belakang, dan perabot (teks) diletakkan di depannya.</Say>
+</Chat>
+
+<Compare>
+<Side title="Tag img" tone="sky">
+
+Gambar adalah **isi** halaman: foto produk, foto profil, diagram. Wajib punya `alt` dan ikut dibacakan pembaca layar.
+
+</Side>
+<Side title="background-image" tone="sun">
+
+Gambar adalah **hiasan**: tekstur, foto suasana di belakang judul, pola. Tidak dibacakan dan bisa ditumpuki teks.
+
+</Side>
+</Compare>
+
+## background-color
+
+Latar paling sederhana. Ia mengisi content dan padding sampai batas border.
+
+```css
+.kartu { background-color: #fdf6e3; }
+```
+
+## background-image dan kawan-kawan
+
+<TryIt>
+```html
+<style>
+  .hero {
+    height: 200px;
+    background-color: #264653; /* shown while the image loads */
+    background-image: url(https://picsum.photos/id/292/800/400);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: grid;
+    place-items: center;
+  }
+  .hero h1 {
+    color: white;
+    background: rgb(0 0 0 / 0.5);
+    padding: 8px 16px;
+  }
+</style>
+
+<div class="hero"><h1>Dapur Rani</h1></div>
+```
+</TryIt>
+
+```text
+background-size      cover   → menutupi seluruh kotak, sebagian gambar terpotong
+                     contain → seluruh gambar terlihat, mungkin ada ruang kosong
+                     200px   → ukuran tertentu
+background-position  center, top, bottom left, 50% 20%
+background-repeat    repeat (bawaan), no-repeat, repeat-x, repeat-y
+```
+
+Coba ganti `cover` menjadi `contain`, lalu hapus `background-repeat` untuk melihat gambar berulang seperti ubin.
+
+<Callout type="tip">
+Selalu beri `background-color` cadangan di belakang gambar. Kalau gambar lambat dimuat atau gagal, teks putih di atasnya tetap terbaca.
+</Callout>
+
+## Shorthand background
+
+Semua properti tadi bisa digabung. Ukuran ditulis setelah posisi, dipisah garis miring:
+
+```css
+.hero {
+  background: #264653 url(foto.jpg) center / cover no-repeat;
+}
+```
+
+## Gradient: warna bergradasi tanpa gambar
+
+Gradient adalah "gambar" yang dibuat CSS, jadi ia dipakai lewat `background` atau `background-image`.
+
+<TryIt>
+```html
+<style>
+  div { height: 70px; margin: 8px 0; border-radius: 8px; color: white; padding: 8px; }
+  .linear { background: linear-gradient(to right, #2a9d8f, #e9c46a); }
+  .sudut { background: linear-gradient(135deg, tomato, gold, seagreen); }
+  .radial { background: radial-gradient(circle, gold, darkorange); }
+  .garis { background: repeating-linear-gradient(45deg, #eee 0 10px, #ccc 10px 20px); color: #333; }
+</style>
+
+<div class="linear">linear: kiri ke kanan</div>
+<div class="sudut">linear 135 derajat, tiga warna</div>
+<div class="radial">radial: dari tengah ke luar</div>
+<div class="garis">repeating: pola garis miring</div>
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="walk" title="Arah">`to right`, `to bottom`, atau sudut seperti `135deg`</FlowStep>
+<FlowStep icon="idea" title="Warna">Dua warna atau lebih, dari awal ke akhir</FlowStep>
+<FlowStep icon="list" title="Posisi">Opsional: `gold 30%` menaruh warna di titik tertentu</FlowStep>
+</Flow>
+
+## Menumpuk latar
+
+Satu elemen bisa punya beberapa latar sekaligus, dipisah koma. Yang ditulis **pertama** berada **paling depan**. Trik populer: gradient gelap di atas foto supaya teks lebih terbaca.
+
+<TryIt>
+```html
+<style>
+  .banner {
+    height: 180px;
+    background:
+      linear-gradient(to top, rgb(0 0 0 / 0.8), transparent),
+      url(https://picsum.photos/id/429/800/400) center / cover;
+    display: flex;
+    align-items: flex-end;
+    padding: 16px;
+    color: white;
+  }
+</style>
+
+<div class="banner"><h2>Kopi Susu Gula Aren Rp18.000</h2></div>
+```
+</TryIt>
+
+## Membuat bagian hero
+
+<Steps>
+
+1. Beri kotak tinggi minimal, misalnya `min-height: 50vh`.
+2. Pasang warna cadangan dan `background-image`.
+3. Tambahkan `background-size: cover` dan `background-position: center`.
+4. Kalau teks sulit dibaca, tumpuk gradient gelap di atas foto.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```css
+.hero {
+  background-image: foto.jpg;
+  background-size: 100% 100%;
+}
+.produk { background-image: url(sepatu.jpg); }
+```
+
+Lupa `url()`. Ukuran `100% 100%` membuat foto gepeng. Foto produk penting dijadikan latar sehingga tidak punya `alt`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```css
+.hero {
+  background-image: url(foto.jpg);
+  background-size: cover;
+}
+```
+
+```html
+<img src="sepatu.jpg" alt="Sepatu kanvas putih">
+```
+
+Latar memakai `url()` dan `cover`. Gambar yang bermakna tetap memakai `img`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Pakai `background-image` untuk hiasan, tag `img` untuk gambar yang bermakna.
+- `background-size: cover` menutupi kotak, `contain` menampilkan seluruh gambar.
+- `background-position` dan `background-repeat` mengatur letak dan pengulangan.
+- `linear-gradient` dan `radial-gradient` membuat gradasi tanpa file gambar.
+- Beberapa latar bisa ditumpuk dengan koma, yang pertama paling depan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-bg-01" />
+<Exercise id="css-bg-02" />
+<Exercise id="css-bg-03" />

@@ -1,0 +1,120 @@
+---
+title: Queue
+description: "Antrean FIFO: yang datang duluan dilayani duluan, plus deque dan cara menghindari shift yang lambat."
+track: dsa
+module: Linked List, Stack, Queue
+order: 3
+duration: 13
+level: pemula
+exercises: [dsa-queue-01, dsa-queue-02, dsa-queue-03]
+tags: [queue, FIFO, enqueue, dequeue]
+updatedAt: 2026-12-07
+---
+
+## Antre di kasir
+
+<Chat>
+<Say who="kamu">Kalau stack itu tumpukan, queue itu apa?</Say>
+<Say who="bit">Antrean di kasir warung. Yang datang pertama dilayani pertama. Masuk lewat belakang, keluar lewat depan.</Say>
+</Chat>
+
+```text
+keluar <-- [Rani][Budi][Sari] <-- masuk
+          depan            belakang
+```
+
+<KeyTerm term="FIFO">First In, First Out: yang pertama masuk adalah yang pertama keluar.</KeyTerm>
+
+## Operasi dasar
+
+<TryIt>
+```js
+const queue = [];
+queue.push("Rani");  // enqueue at the back
+queue.push("Budi");
+queue.push("Sari");
+console.log(queue.shift()); // dequeue from the front: Rani
+console.log(queue[0]);      // peek: Budi
+console.log(queue.length);
+```
+</TryIt>
+
+<MemorySteps code={`queue.push("A");\nqueue.push("B");\nqueue.push("C");\nqueue.shift();\nqueue.shift();`} steps={[{ line: 1, vars: { queue: "[A]" } }, { line: 2, vars: { queue: "[A, B]" } }, { line: 3, vars: { queue: "[A, B, C]" } }, { line: 4, vars: { queue: "[B, C]" }, note: "A keluar duluan karena masuk duluan." }, { line: 5, vars: { queue: "[C]" } }]} />
+
+## Masalah: shift itu O(n)
+
+Pada array besar, `shift` menggeser semua item. Solusi sederhana: simpan indeks `head` dan tidak benar-benar menggeser.
+
+<TryIt>
+```js
+class Queue {
+  constructor() {
+    this.items = [];
+    this.head = 0;
+  }
+  enqueue(x) {
+    this.items.push(x); // O(1)
+  }
+  dequeue() {
+    if (this.head >= this.items.length) return undefined;
+    return this.items[this.head++]; // O(1): just move the pointer
+  }
+  get size() {
+    return this.items.length - this.head;
+  }
+}
+
+const q = new Queue();
+q.enqueue(1);
+q.enqueue(2);
+console.log(q.dequeue(), q.size);
+```
+</TryIt>
+
+<Compare>
+<Side title="Stack" tone="sky">
+
+Masuk dan keluar di **sisi yang sama**. LIFO.
+
+</Side>
+<Side title="Queue" tone="sun">
+
+Masuk di belakang, keluar di depan. FIFO.
+
+</Side>
+</Compare>
+
+<Callout type="info">
+**Deque** (double-ended queue) boleh masuk dan keluar dari kedua ujung. **Priority queue** melayani yang paling penting dulu, bukan yang paling awal. Priority queue kita bahas di bab Heap.
+</Callout>
+
+<Steps>
+
+1. `enqueue`: tambah di belakang.
+2. `dequeue`: ambil dari depan.
+3. Dipakai untuk antrean tugas dan, nanti, BFS pada graph.
+
+</Steps>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Memakai pop untuk antrean" tone="coral" good={false}>
+
+`pop` mengambil dari belakang: itu perilaku stack.
+
+</Side>
+<Side title="push lalu shift" tone="teal" good>
+
+`push` untuk masuk, `shift` untuk keluar.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Queue: FIFO, masuk belakang, keluar depan.
+- Array `shift` `O(n)`, gunakan indeks `head` untuk `O(1)`.
+- Deque dan priority queue adalah variasinya.
+
+</Recap>

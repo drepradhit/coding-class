@@ -1,0 +1,134 @@
+---
+title: Hash Tables, Maps and Sets
+description: Find data in nearly constant time with a hash function, and when to use a Map or a Set.
+track: dsa
+module: Hash
+order: 1
+duration: 16
+level: pemula
+exercises: [dsa-hash-01, dsa-hash-02, dsa-hash-03]
+tags: [hash table, map, set, collision]
+updatedAt: 2026-12-07
+---
+
+## A filing cabinet with codes
+
+<Chat>
+<Say who="kamu">Finding a name in an array means checking one by one. Is there a way to jump straight there?</Say>
+<Say who="bit">Yes: a hash table. Picture a filing cabinet. From the name you compute a drawer number (the hash function), then open that drawer directly. No need to open them all.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="user" title="Key">The name "Rani"</FlowStep>
+<FlowStep icon="cpu" title="Hash">A formula turns it into a number, say 4</FlowStep>
+<FlowStep icon="database" title="Drawer 4">Open it directly, grab the data</FlowStep>
+</Flow>
+
+<KeyTerm term="Hash table">A structure that stores key and value pairs, using a hash function to turn a key into a storage position.</KeyTerm>
+
+## A simple homemade hash
+
+<TryIt>
+```js
+function hash(key, size) {
+  let total = 0;
+  for (const ch of key) total += ch.charCodeAt(0);
+  return total % size; // always a number from 0 to size - 1
+}
+
+console.log(hash("Rani", 5));
+console.log(hash("Budi", 5));
+console.log(hash("Sari", 5));
+```
+</TryIt>
+
+<MemorySteps code={`const size = 5;\nconst slot = hash("Rani", size);\ntable[slot] = "Rani: 08123";\nconst phone = table[hash("Rani", size)];`} steps={[{ line: 1, vars: { size: "5" } }, { line: 2, vars: { slot: "4" }, note: "Hash turns Rani into drawer number 4." }, { line: 3, vars: { table: "[_, _, _, _, Rani]" }, note: "Store it in drawer 4." }, { line: 4, vars: { phone: "08123" }, note: "Hash again, open drawer 4 directly. O(1) on average." }]} />
+
+## Collisions
+
+Two keys can land in the same drawer. A common fix: each drawer holds a **small list**, and you search inside it.
+
+```text
+drawer 4: [Rani] -> [Dedi]
+```
+
+While collisions are rare, operations stay `O(1)` on average. With many, they slow to `O(n)`.
+
+## Map and objects in JavaScript
+
+<TryIt>
+```js
+const stock = new Map();
+stock.set("kopi", 12);
+stock.set("teh", 7);
+console.log(stock.get("kopi")); // O(1) average
+console.log(stock.has("susu"));
+stock.set("kopi", stock.get("kopi") - 1);
+console.log(stock.size, stock.get("kopi"));
+```
+</TryIt>
+
+## Set: a collection of unique values
+
+A Set stores only keys, no values, and rejects duplicates. Membership checks are `O(1)`.
+
+<TryIt>
+```js
+const visitors = ["Rani", "Budi", "Rani", "Sari", "Budi"];
+const unique = new Set(visitors);
+console.log(unique.size);
+console.log([...unique]);
+console.log(unique.has("Sari"));
+```
+</TryIt>
+
+## Pattern: frequency counter
+
+Counting occurrences is faster with a Map than with nested loops.
+
+<TryIt>
+```js
+function countWords(words) {
+  const counts = new Map();
+  for (const w of words) {
+    counts.set(w, (counts.get(w) || 0) + 1);
+  }
+  return counts;
+}
+console.log(countWords(["nasi", "teh", "nasi"]));
+```
+</TryIt>
+
+<Compare>
+<Side title="Array: search one by one" tone="coral" good={false}>
+
+`includes` on an array: `O(n)`. Checking 1,000 customers repeatedly is slow.
+
+</Side>
+<Side title="Set/Map: direct" tone="teal" good>
+
+`has` or `get`: `O(1)` on average.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Trade-off: a hash table uses extra memory and its data has no order. A fair price for fast lookup.
+</Callout>
+
+<Steps>
+
+1. Need lookup by key? Use a Map.
+2. Need uniqueness or membership checks? Use a Set.
+3. Need to count occurrences? A frequency counter with a Map.
+
+</Steps>
+
+<Recap>
+
+- Hash table: key, hash function, drawer.
+- Operations are `O(1)` on average, `O(n)` worst case with many collisions.
+- Map for key-value pairs, Set for unique collections.
+- The frequency counter is a very common pattern.
+
+</Recap>

@@ -1,0 +1,183 @@
+---
+title: Method List
+description: Menambah, menyisipkan, menghapus, mengurutkan, dan menyalin isi list dengan append, insert, remove, pop, sort, dan copy.
+track: python
+module: List
+order: 2
+duration: 15
+level: pemula
+exercises: [python-listmethod-01, python-listmethod-02, python-listmethod-03]
+tags: [list, append, pop, sort, method]
+updatedAt: 2026-12-07
+---
+
+## List yang hidup
+
+<Chat>
+<Say who="kamu">Antrean di warung kan berubah terus. Ada yang datang, ada yang selesai dilayani. Gimana list ngikutin itu?</Say>
+<Say who="bit">List punya method untuk itu. `append` menambah di belakang antrean, `pop` mengeluarkan orang, `insert` menyisipkan orang di posisi tertentu. Berbeda dengan string, method list **langsung mengubah list-nya**.</Say>
+</Chat>
+
+## Menambah isi
+
+<TryIt>
+```python
+queue = ["Rani", "Budi"]
+queue.append("Sari")        # add to the end
+print(queue)
+queue.insert(0, "Pak RT")   # insert at index 0
+print(queue)
+queue.extend(["Tono", "Ayu"])  # add several at once
+print(queue)
+```
+</TryIt>
+
+<MemorySteps code={`queue = ["Rani", "Budi"]\nqueue.append("Sari")\nqueue.insert(1, "Tono")\nprint(queue)`} steps={[{ line: 1, vars: { queue: "['Rani', 'Budi']" } }, { line: 2, vars: { queue: "['Rani', 'Budi', 'Sari']" }, note: "append menaruh Sari di paling belakang." }, { line: 3, vars: { queue: "['Rani', 'Tono', 'Budi', 'Sari']" }, note: "insert(1, ...) menyisipkan di indeks 1. Budi dan Sari bergeser ke kanan." }, { line: 4, out: "['Rani', 'Tono', 'Budi', 'Sari']" }]} />
+
+## Menghapus isi
+
+Ada tiga cara, tergantung yang kamu ketahui:
+
+```text
+remove(nilai)   hapus berdasarkan isinya (yang pertama ditemukan)
+pop()           keluarkan yang terakhir, dan kembalikan nilainya
+pop(i)          keluarkan indeks i, dan kembalikan nilainya
+del items[i]    hapus indeks i tanpa mengembalikan apa pun
+clear()         kosongkan semuanya
+```
+
+<TryIt>
+```python
+queue = ["Rani", "Budi", "Sari", "Tono"]
+queue.remove("Budi")
+print(queue)
+
+served = queue.pop(0)   # first in line is served
+print("Dilayani:", served)
+print("Sisa antrean:", queue)
+
+last = queue.pop()
+print("Keluar dari belakang:", last)
+print(queue)
+```
+</TryIt>
+
+<MemorySteps code={`queue = ["Rani", "Sari", "Tono"]\nserved = queue.pop(0)\nprint(served)\nprint(queue)`} steps={[{ line: 1, vars: { queue: "['Rani', 'Sari', 'Tono']" } }, { line: 2, vars: { queue: "['Sari', 'Tono']", served: "'Rani'" }, note: "pop(0) mengeluarkan Rani dari list dan menyerahkannya ke variabel served." }, { line: 3, out: "Rani" }, { line: 4, out: "['Sari', 'Tono']" }]} />
+
+## Mencari dan menghitung
+
+<TryIt>
+```python
+votes = ["bakso", "soto", "bakso", "sate", "bakso"]
+print(votes.count("bakso"))   # how many times
+print(votes.index("sate"))    # where is it first
+```
+</TryIt>
+
+## Mengurutkan dan membalik
+
+<TryIt>
+```python
+prices = [18000, 5000, 32000, 12000]
+prices.sort()
+print(prices)                 # smallest first
+prices.sort(reverse=True)
+print(prices)                 # largest first
+
+names = ["sari", "Budi", "ayu"]
+names.sort(key=str.lower)     # ignore capitals
+print(names)
+
+names.reverse()
+print(names)
+```
+</TryIt>
+
+<Callout type="important">
+`sort()` mengubah list aslinya dan **mengembalikan `None`**. Kalau kamu ingin list asli tetap utuh, pakai fungsi `sorted()` yang membuat list baru.
+</Callout>
+
+<TryIt>
+```python
+prices = [18000, 5000, 32000]
+cheap_first = sorted(prices)
+print(cheap_first)
+print(prices)   # unchanged
+
+wrong = prices.sort()
+print(wrong)    # None!
+```
+</TryIt>
+
+## Menyalin list dengan benar
+
+Ini jebakan besar. `b = a` **tidak** menyalin list. Kedua nama menunjuk list yang **sama**, seperti dua label pada satu kotak.
+
+<TryIt>
+```python
+original = ["telur", "beras"]
+alias = original          # same list, two names
+alias.append("gula")
+print(original)           # changed too!
+
+copy = original.copy()    # a real copy
+copy.append("kopi")
+print(original)
+print(copy)
+```
+</TryIt>
+
+<Steps>
+
+1. Tambah satu di belakang: `append`. Di posisi tertentu: `insert`.
+2. Hapus berdasarkan isi: `remove`. Berdasarkan posisi: `pop` atau `del`.
+3. Urutkan list itu sendiri: `sort`. Butuh list baru: `sorted`.
+4. Butuh salinan terpisah: `copy()`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+items = ["a", "b"]
+items = items.append("c")
+print(items)
+```
+
+`append` mengembalikan `None`, jadi `items` sekarang berisi `None`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+items = ["a", "b"]
+items.append("c")
+print(items)
+```
+
+Panggil saja method-nya. List langsung berubah.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `append`, `insert`, `extend` menambah isi.
+- `remove`, `pop`, `del`, `clear` menghapus isi. `pop` mengembalikan nilai yang dikeluarkan.
+- `count` dan `index` untuk mencari.
+- `sort` dan `reverse` mengubah list langsung. `sorted` membuat list baru.
+- Method list mengubah list aslinya dan biasanya mengembalikan `None`.
+- `b = a` hanya menambah label. Pakai `a.copy()` untuk salinan sungguhan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-listmethod-01" />
+<Exercise id="python-listmethod-02" />
+<Exercise id="python-listmethod-03" />

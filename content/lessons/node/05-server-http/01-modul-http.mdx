@@ -1,0 +1,149 @@
+---
+title: Server dengan Modul http
+description: Membuat server pertamamu dengan modul http bawaan Node dan memahami request, response, dan port.
+track: node
+module: Server HTTP
+order: 1
+duration: 14
+level: menengah
+exercises: [node-http-01, node-http-02, node-http-03]
+tags: [http, server, request, response, port]
+updatedAt: 2026-12-07
+---
+
+## Warung yang buka untuk umum
+
+<Chat>
+<Say who="kamu">Sampai sekarang programku jalan sekali lalu selesai. Bagaimana caranya supaya ia terus hidup dan menjawab orang yang datang?</Say>
+<Say who="bit">Buat jadi **server**: program yang buka terus seperti warung. Setiap pengunjung yang datang membawa **request**, dan kamu membalas dengan **response**. Node punya modul `http` untuk itu.</Say>
+</Chat>
+
+## Analogi: pelayan warung
+
+<Flow>
+<FlowStep icon="user" title="Pengunjung datang">Browser mengirim request ke alamat server</FlowStep>
+<FlowStep icon="shop" title="Pintu warung (port)">Server mendengarkan di nomor port, misalnya 3000</FlowStep>
+<FlowStep icon="code" title="Pelayan (handler)">Fungsimu membaca request dan menyiapkan jawaban</FlowStep>
+<FlowStep icon="check" title="Pesanan diantar">`res.end(...)` mengirim jawaban dan menutupnya</FlowStep>
+</Flow>
+
+<KeyTerm term="Port">Nomor pintu di sebuah komputer. Satu komputer bisa punya banyak server, tiap server di port berbeda.</KeyTerm>
+
+## Server paling kecil
+
+```js
+import http from "node:http";
+
+const server = http.createServer((req, res) => {
+  res.writeHead(200, { "Content-Type": "text/plain" });
+  res.end("Halo dari warung Rani!");
+});
+
+server.listen(3000, () => {
+  console.log("Server jalan di http://localhost:3000");
+});
+```
+
+<Output>
+Server jalan di http://localhost:3000
+</Output>
+
+Buka `http://localhost:3000` di browser dan kamu akan melihat tulisan itu. Program tidak berhenti sendiri; tekan `Ctrl+C` untuk mematikannya.
+
+## Tiga hal yang perlu kamu kenal
+
+- **`createServer(handler)`** membuat server. `handler` dipanggil **setiap ada request**, bukan sekali.
+- **`req`** berisi apa yang diminta: `req.method` (GET, POST, ...) dan `req.url` (alamatnya).
+- **`res`** adalah alat untuk menjawab: `writeHead` untuk status dan header, `end` untuk isi dan penutup.
+
+## Status code dan header
+
+Setiap jawaban punya **status code**, angka yang berarti hasilnya:
+
+```text
+200  OK, berhasil
+201  Created, data baru dibuat
+400  Bad Request, permintaan salah
+404  Not Found, tidak ketemu
+500  Internal Server Error, server sendiri bermasalah
+```
+
+**Header** adalah keterangan tambahan, misalnya `Content-Type` yang memberi tahu browser jenis isinya: `text/plain`, `text/html`, atau `application/json`.
+
+## Mengirim JSON
+
+```js
+const server = http.createServer((req, res) => {
+  const menu = [
+    { name: "Soto", price: 18000 },
+    { name: "Es Teh", price: 4000 },
+  ];
+  res.writeHead(200, { "Content-Type": "application/json" });
+  res.end(JSON.stringify(menu));
+});
+```
+
+```text
+[{"name":"Soto","price":18000},{"name":"Es Teh","price":4000}]
+```
+
+`res.end` hanya menerima teks, jadi object diubah dulu dengan `JSON.stringify`. Logika pembuatnya bisa kamu coba di sini:
+
+<TryIt>
+```js
+const menu = [
+  { name: "Soto", price: 18000 },
+  { name: "Es Teh", price: 4000 },
+];
+const body = JSON.stringify(menu);
+console.log(body);
+console.log("Panjang isi:", body.length, "karakter");
+console.log(JSON.parse(body)[0].name);
+```
+</TryIt>
+
+<Steps>
+
+1. `import http from "node:http"`.
+2. Buat server dengan `createServer((req, res) => ...)`.
+3. Di handler, atur status dan header, lalu `res.end(isi)`.
+4. Jalankan dengan `server.listen(port)`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Lupa memanggil `res.end()` sehingga browser loading terus
+- Memanggil `res.end` dua kali
+- Port sudah dipakai program lain, lalu muncul error `EADDRINUSE`
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- Setiap jalur di handler berakhir dengan satu `res.end`
+- Pakai `return` setelah `res.end` kalau ada kode di bawahnya
+- Ganti port atau matikan program lama
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Server adalah program yang terus hidup dan menjawab request.
+- `createServer` menerima handler yang dipanggil untuk setiap request.
+- `req` berisi yang diminta, `res` dipakai untuk menjawab.
+- Status code menjelaskan hasil, header menjelaskan jenis isi.
+- Object dikirim sebagai teks lewat `JSON.stringify`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-http-01" />
+<Exercise id="node-http-02" />
+<Exercise id="node-http-03" />

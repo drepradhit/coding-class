@@ -1,0 +1,191 @@
+---
+title: Callback dan Pola Error-First
+description: Memahami kenapa Node tidak suka menunggu, cara kerja callback, dan pola error-first yang dipakai modul-modul lama.
+track: node
+module: Async di Node
+order: 1
+duration: 14
+level: pemula
+exercises: [node-callback-01, node-callback-02, node-callback-03]
+tags: [async, callback, "error-first", blocking, "callback hell"]
+updatedAt: 2026-12-07
+---
+
+## Pelayan yang tidak mau bengong
+
+<Chat>
+<Say who="kamu">Kenapa sih Node sibuk banget dengan "async"? Kenapa nggak baca file, tunggu, baru lanjut?</Say>
+<Say who="bit">Bayangkan warung dengan satu pelayan. Kalau ia berdiri di depan dapur menunggu satu mie matang, pelanggan lain tidak dilayani. Node itu pelayan tunggal itu. Supaya semua terlayani, ia **menitip pesan** lalu melayani orang berikutnya. Pesan titipan itu namanya **callback**.</Say>
+</Chat>
+
+## Blocking dan non-blocking
+
+<Compare>
+<Side title="Blocking (menunggu)" tone="coral">
+
+1. Terima pesanan Rani
+2. Berdiri menunggu 5 menit sampai mie matang
+3. Baru terima pesanan Budi
+
+Budi kesal karena menunggu lama.
+
+</Side>
+<Side title="Non-blocking (menitip)" tone="teal">
+
+1. Terima pesanan Rani, serahkan ke dapur
+2. Terima pesanan Budi, serahkan ke dapur
+3. Dapur memanggil "mie Rani siap!", pelayan mengantar
+
+Semua dilayani tanpa bengong.
+
+</Side>
+</Compare>
+
+Membaca file, mengakses database, dan menunggu jaringan adalah pekerjaan "dapur" yang lambat. Node menyerahkannya ke sistem operasi, lalu lanjut mengerjakan kode berikutnya.
+
+<KeyTerm term="Callback">Function yang kamu titipkan kepada function lain, untuk dipanggil nanti ketika pekerjaannya selesai.</KeyTerm>
+
+## Callback pertama
+
+`setTimeout` adalah contoh paling sederhana. Kamu menitip function, lalu dipanggil setelah waktu tertentu:
+
+<TryIt>
+```js
+console.log("1. Rani memesan mie");
+
+setTimeout(() => {
+  console.log("3. Mie Rani siap diantar");
+}, 1000);
+
+console.log("2. Pelayan melayani Budi");
+```
+</TryIt>
+
+Urutan cetaknya 1, 2, 3. Function di dalam `setTimeout` tidak dijalankan di tempat ia ditulis, tapi **nanti**.
+
+## Pola error-first
+
+Modul-modul lama di Node memakai callback dengan aturan khusus: **argumen pertama selalu error**. Kalau sukses, error-nya `null`.
+
+```js
+import fs from "node:fs";
+
+fs.readFile("menu.txt", "utf8", (err, text) => {
+  if (err) {
+    console.error("Gagal membaca:", err.message);
+    return;
+  }
+  console.log("Isi menu:", text);
+});
+
+console.log("Sambil menunggu, lanjut kerja lain");
+```
+
+<Output>
+Sambil menunggu, lanjut kerja lain
+Isi menu: Nasi goreng
+</Output>
+
+<Flow>
+<FlowStep icon="code" title="Panggil readFile">Titip callback `(err, text) =>`</FlowStep>
+<FlowStep icon="walk" title="Lanjut kerja">Baris di bawahnya langsung dijalankan</FlowStep>
+<FlowStep icon="database" title="File selesai dibaca">Sistem operasi memberi kabar</FlowStep>
+<FlowStep icon="check" title="Callback dipanggil">Cek `err` dulu, baru pakai `text`</FlowStep>
+</Flow>
+
+Kita bisa membuat function bergaya error-first sendiri dan mencobanya di sini:
+
+<TryIt>
+```js
+const stock = { bakso: 5, soto: 0 };
+
+function cookOrder(menu, callback) {
+  setTimeout(() => {
+    if (!(menu in stock)) return callback(new Error(`Menu ${menu} tidak ada`));
+    if (stock[menu] === 0) return callback(new Error(`${menu} habis`));
+    stock[menu] -= 1;
+    callback(null, `${menu} siap!`);
+  }, 300);
+}
+
+function report(err, result) {
+  if (err) console.log("Gagal:", err.message);
+  else console.log("Berhasil:", result);
+}
+
+cookOrder("bakso", report);
+cookOrder("soto", report);
+cookOrder("rendang", report);
+```
+</TryIt>
+
+<Steps>
+
+1. Function yang lambat menerima callback sebagai argumen terakhir.
+2. Saat gagal, panggil `callback(err)`.
+3. Saat sukses, panggil `callback(null, hasil)`.
+4. Penerima selalu mengecek `err` lebih dulu.
+
+</Steps>
+
+## Callback hell
+
+Masalah muncul saat pekerjaan harus berurutan. Baca menu, lalu hitung harga, lalu simpan struk, lalu kirim pesan:
+
+```js
+readMenu((err, menu) => {
+  if (err) return handle(err);
+  calculatePrice(menu, (err, price) => {
+    if (err) return handle(err);
+    saveReceipt(price, (err, receipt) => {
+      if (err) return handle(err);
+      sendMessage(receipt, (err) => {
+        if (err) return handle(err);
+        console.log("Selesai!");
+      });
+    });
+  });
+});
+```
+
+Kode terus menjorok ke kanan seperti piramida. Ini dijuluki **callback hell**: sulit dibaca, dan pengecekan error diulang di setiap lapis. Materi berikutnya menunjukkan obatnya, yaitu Promise dan `async`/`await`.
+
+<Callout type="info">
+Kamu tetap perlu memahami callback. Banyak contoh lama dan beberapa API Node masih memakainya. Event handler seperti `server.on("request", ...)` juga sebenarnya callback.
+</Callout>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Memakai `text` di luar callback, padahal isinya belum ada
+- Lupa `return` setelah menangani error, jadi kode sukses ikut jalan
+- Mengabaikan argumen `err`
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- Pakai hasil di dalam callback, atau pakai Promise
+- `if (err) return ...` supaya berhenti di situ
+- Selalu cek `err` di baris pertama callback
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Node hanya punya satu "pelayan", jadi pekerjaan lambat dititipkan, bukan ditunggu.
+- Callback adalah function yang dipanggil nanti ketika pekerjaan selesai.
+- Pola error-first: `callback(err)` saat gagal, `callback(null, hasil)` saat sukses.
+- Callback berlapis-lapis menjadi callback hell. Obatnya Promise dan `async`/`await`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-callback-01" />
+<Exercise id="node-callback-02" />
+<Exercise id="node-callback-03" />

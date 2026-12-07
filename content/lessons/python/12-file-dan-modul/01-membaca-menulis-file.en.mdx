@@ -1,0 +1,144 @@
+---
+title: Reading and Writing Files
+description: Save text to a file and read it back with open and with, including the r, w, and a modes.
+track: python
+module: Files & Modules
+order: 1
+duration: 14
+level: menengah
+exercises: [python-file-01, python-file-02, python-file-03]
+tags: [file, open, with, read, write]
+updatedAt: 2026-12-07
+---
+
+## A permanent notebook
+
+<Chat>
+<Say who="kamu">Variables vanish when the program ends. How do I keep data around?</Say>
+<Say who="bit">Write it to a file. A file is like a notebook: its contents stay even after the program is gone.</Say>
+</Chat>
+
+Using a file is like using a notebook. You **open** it, **write** or **read**, then **close** it. Python has `with` to close the notebook for you.
+
+<Flow>
+<FlowStep icon="home" title="Open">`open("name.txt", mode)`</FlowStep>
+<FlowStep icon="list" title="Read/Write">`read()` or `write()`</FlowStep>
+<FlowStep icon="check" title="Close">`with` closes it automatically.</FlowStep>
+</Flow>
+
+<Callout type="info">
+The examples here run in a small file space inside the browser, so files you make only live while the page is open. On your own computer the code is the same and the files really stay saved.
+</Callout>
+
+## Writing a file
+
+<TryIt>
+```python
+with open("notes.txt", "w") as f:
+    f.write("Beli kopi\n")
+    f.write("Beli gula\n")
+
+print("Selesai menulis")
+```
+</TryIt>
+
+Mode `"w"` creates a new file, or **overwrites** the old content. Mode `"a"` appends at the end without deleting. Mode `"r"` only reads.
+
+## Reading a file
+
+<TryIt>
+```python
+with open("notes.txt", "w") as f:
+    f.write("Beli kopi\nBeli gula\n")
+
+with open("notes.txt", "r") as f:
+    content = f.read()
+print(content)
+
+with open("notes.txt") as f:
+    for line in f:
+        print("-", line.strip())
+```
+</TryIt>
+
+<MemorySteps code={`with open("a.txt", "w") as f:\n    f.write("halo")\nwith open("a.txt") as f:\n    text = f.read()\nprint(text)`} steps={[{ line: 1, vars: { f: "file a.txt (write)" }, note: "The notebook is opened for writing." }, { line: 2, note: "The text halo goes into the file. Leaving with closes it." }, { line: 3, vars: { f: "file a.txt (read)" } }, { line: 4, vars: { text: "'halo'" }, note: "read() grabs the whole content as one string." }, { line: 5, out: "halo" }]} />
+
+## Appending with mode a
+
+<TryIt>
+```python
+with open("log.txt", "w") as f:
+    f.write("hari 1\n")
+
+with open("log.txt", "a") as f:
+    f.write("hari 2\n")
+
+with open("log.txt") as f:
+    print(f.read())
+```
+</TryIt>
+
+## Reading as a list of lines
+
+<TryIt>
+```python
+with open("menu.txt", "w") as f:
+    f.write("kopi\nteh\nroti\n")
+
+with open("menu.txt") as f:
+    lines = f.read().splitlines()
+print(lines)
+print(len(lines), "menu")
+```
+</TryIt>
+
+<Steps>
+
+1. Open with `with open(name, mode) as f:`.
+2. Write using `f.write(text)`, remember `\n` for a new line.
+3. Read with `f.read()` or loop `for line in f`.
+4. Pick a mode: `r` read, `w` overwrite, `a` append.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```python
+with open("log.txt", "w") as f:
+    f.write("hari 2")
+```
+
+Meant to add, but mode `w` erases all the old content.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```python
+with open("log.txt", "a") as f:
+    f.write("hari 2\n")
+```
+
+Mode `a` appends at the end and the old content stays safe.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `with open(...) as f` opens and closes a file automatically.
+- `r` reads, `w` overwrites, `a` appends.
+- `read()` gets everything, a `for line in f` loop reads line by line.
+- `write()` doesn't add a new line itself, write `\n`.
+
+</Recap>
+
+## Practice
+
+<Exercise id="python-file-01" />
+<Exercise id="python-file-02" />
+<Exercise id="python-file-03" />
