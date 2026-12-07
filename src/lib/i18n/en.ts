@@ -429,6 +429,7 @@ export const en: Messages = {
     replace: "Click again to replace your code",
     loaded: (title: string) => `Loaded ${title}`,
     mission: "Mission",
+    welcome: "Hi! Pick a project below to start your adventure, or just write your own code.",
     auto: "Auto",
     autoHint: "Run automatically whenever the code changes",
     download: "Download",

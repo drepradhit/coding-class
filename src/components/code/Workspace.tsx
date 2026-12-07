@@ -39,6 +39,8 @@ export type WorkspaceProps = {
   autoRun?: boolean;
   /** Phone / tablet / laptop width switch on the HTML preview. */
   devices?: boolean;
+  /** Let the editor/preview area grow to fill its parent on mobile instead of a fixed height (for a no-scroll page). */
+  fill?: boolean;
   className?: string;
 };
 
@@ -48,7 +50,7 @@ const DEVICES = [
   { id: "laptop", width: "100%", Icon: Laptop },
 ] as const;
 
-export function Workspace({ files, onFilesChange, initial, runner, layout = "inline", runOnMount = true, extra, autoRun, devices, className }: WorkspaceProps) {
+export function Workspace({ files, onFilesChange, initial, runner, layout = "inline", runOnMount = true, extra, autoRun, devices, fill, className }: WorkspaceProps) {
   const m = useMessages();
   const kinds = (["html", "css", "js", "py", "sql"] as const).filter((k) => files[k] !== undefined);
   const [active, setActive] = useState<FileKind>(kinds[0] ?? "html");
@@ -269,7 +271,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
           </div>
         ) : (
           // Only one layout is mounted so user code never runs in two iframes at once.
-          <div className="flex h-[420px] min-h-0 [&>div]:flex-1">{mobileView === "editor" ? editor : output}</div>
+          <div className={cn("flex min-h-0 [&>div]:flex-1", fill ? "h-full" : "h-[420px]")}>{mobileView === "editor" ? editor : output}</div>
         )}
       </div>
     </div>
