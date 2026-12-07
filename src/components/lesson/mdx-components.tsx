@@ -4,10 +4,13 @@ import { CodeBlock } from "@/components/code/CodeBlock";
 import { TryIt } from "@/components/code/TryIt";
 import { Exercise } from "@/components/exercise/Exercise";
 import { BoxModel } from "@/components/diagram/BoxModel";
+import { ContrastChecker } from "@/components/diagram/ContrastChecker";
 import { DomTree } from "@/components/diagram/DomTree";
 import { FlexLab } from "@/components/diagram/FlexLab";
 import { MemorySteps } from "@/components/diagram/MemorySteps";
+import { SpacingScale } from "@/components/diagram/SpacingScale";
 import { TagAnatomy } from "@/components/diagram/TagAnatomy";
+import { TypographyScale } from "@/components/diagram/TypographyScale";
 import { Callout } from "./Callout";
 import { Chat, Say } from "./Chat";
 import { Compare, Side } from "./Compare";
@@ -52,4 +55,7 @@ export const mdxComponents = {
   BoxModel,
   FlexLab,
   MemorySteps,
+  ContrastChecker,
+  TypographyScale,
+  SpacingScale,
 };

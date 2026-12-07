@@ -2442,11 +2442,6 @@ const pack = [
     hint: "Muat dulu, lalu function, lalu langkah-langkah di dalam function.",
     explain: "Data harus dimuat sebelum diubah. render dipanggil setelah data baru tersimpan.",
   }, {
-    title: "Urutan addTransaction",
-    prompt: "Urutkan langkah: muat data, buat object transaksi, tambah ke array, simpan, render ulang.",
-    hint: "Muat dulu, lalu function, lalu langkah-langkah di dalam function.",
-    explain: "Data harus dimuat sebelum diubah. render dipanggil setelah data baru tersimpan.",
-  }, {
     title: "addTransaction order",
     prompt: "Order the steps: load data, create transaction object, push to array, save, re-render.",
     hint: "Load first, then the function, then the steps inside.",
