@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy } from "@/components/illustrations/Buddy";
 import { PixelIcon } from "@/components/ui/PixelIcon";
+import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
 const COIN_X = [20, 36, 52, 68, 84];
@@ -70,6 +71,7 @@ export function PlayableHero() {
               if (!hit && Math.abs(COIN_X[i]! - next) < REACH) { changed = true; return true; }
               return hit;
             });
+            if (changed) playSound("coin");
             return changed ? out : g;
           });
           return next;

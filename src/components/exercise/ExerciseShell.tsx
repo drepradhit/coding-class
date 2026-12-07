@@ -10,6 +10,7 @@ import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
 import { useTypewriter } from "@/components/ui/useTypewriter";
 import { useProgress } from "@/lib/progress/store";
+import { playSound } from "@/lib/sound";
 import type { Exercise } from "@/lib/exercise";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ export function useExerciseFeedback(id: string, xp: number, onResult?: (ok: bool
       if (ok) {
         setMood("happy");
         void confetti();
+        playSound("correct");
         show(
           gained > 0 ? m.exercise.correctXp(gained) : m.exercise.correct,
           <CheckCircle weight="fill" aria-hidden="true" />,
@@ -44,6 +46,7 @@ export function useExerciseFeedback(id: string, xp: number, onResult?: (ok: bool
       }
       // Sad for a moment, then point at the hint.
       setMood("sad");
+      playSound("wrong");
       setMisses((n) => n + 1);
       timer.current = setTimeout(() => setMood("ready"), 650);
       if (!reduce && scope.current) void animate(scope.current, SHAKE, { duration: 0.4 });
