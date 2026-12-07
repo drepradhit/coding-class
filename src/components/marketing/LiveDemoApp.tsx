@@ -5,7 +5,7 @@ import { Workspace } from "@/components/code/Workspace";
 import type { Files } from "@/lib/runners/types";
 
 const START: Files = {
-  html: '<h1>Warung Kopi Senja</h1>\n<p>Buka setiap hari, jam 7 pagi.</p>\n<button>Pesan kopi</button>',
+  html: '<h1>Halo, aku lagi belajar ngoding!</h1>\n<p>Ini halaman web pertama buatanku sendiri.</p>\n<button>Ganti warnanya, yuk</button>',
   css: "body {\n  font-family: system-ui, sans-serif;\n  padding: 20px;\n}\n\nh1 {\n  color: #c4452d;\n}\n\nbutton {\n  padding: 10px 18px;\n  border: 0;\n  border-radius: 10px;\n  background: #2a7d6d;\n  color: white;\n}",
 };
 
