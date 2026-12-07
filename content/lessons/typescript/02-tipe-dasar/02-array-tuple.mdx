@@ -1,0 +1,178 @@
+---
+title: Array dan Tuple
+description: Memberi tipe pada daftar, daftar campuran, daftar yang tidak boleh diubah, dan tuple yang setiap posisinya punya arti.
+track: typescript
+module: Tipe Dasar
+order: 2
+duration: 13
+level: pemula
+exercises: [typescript-array-01, typescript-array-02, typescript-array-03]
+tags: [array, tuple, readonly, "union array"]
+updatedAt: 2026-12-07
+---
+
+## Satu rak, satu jenis barang
+
+<Chat>
+<Say who="kamu">Di JavaScript, satu array boleh isinya campur aduk. TypeScript gimana?</Say>
+<Say who="bit">Bisa juga, tapi kamu harus **bilang**. Biasanya array berisi satu jenis barang, seperti rak telur yang hanya untuk telur. Kalau ada yang mencoba menaruh botol kecap di situ, TypeScript akan menegur.</Say>
+</Chat>
+
+## Menulis tipe array
+
+Ada dua cara menulis, artinya sama persis:
+
+```ts
+const prices: number[] = [5000, 12000, 3500];
+const menu: Array<string> = ["nasi goreng", "mie ayam"];
+```
+
+Kebanyakan orang memakai bentuk `number[]` karena lebih pendek. Bacanya "array berisi number".
+
+Kalau array langsung diisi, TypeScript bisa menebak tipenya sendiri:
+
+```ts
+const scores = [90, 75, 82];   // ditebak: number[]
+scores.push("100");
+```
+
+<Output>
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+</Output>
+
+Keuntungannya terasa saat memakai method. Hasil `map`, `filter`, dan `find` ikut bertipe:
+
+```ts
+const labels = prices.map((p) => "Rp" + p);   // string[]
+const cheap = prices.filter((p) => p < 10000); // number[]
+const first = prices.find((p) => p > 4000);    // number | undefined
+```
+
+Perhatikan `find`: hasilnya `number | undefined` karena mungkin tidak ada yang cocok. TypeScript tidak membiarkanmu lupa kemungkinan itu.
+
+## Array campuran
+
+Kalau isinya memang boleh dua jenis, pakai tanda kurung dan `|`:
+
+```ts
+const answers: (string | number)[] = ["Rani", 17, "Medan"];
+```
+
+<Compare>
+<Side title="(string | number)[]" tone="teal" good>
+
+Satu array, setiap isinya boleh string **atau** number.
+
+`["a", 1, "b"]`
+
+</Side>
+<Side title="string | number[]" tone="coral" good={false}>
+
+Sebuah string, **atau** sebuah array angka. Bukan array campuran!
+
+`"a"` atau `[1, 2]`
+
+</Side>
+</Compare>
+
+Tanda kurungnya penting. Tanpa kurung, `[]` hanya menempel ke `number`.
+
+## Array yang tidak boleh diubah
+
+Daftar ukuran gelas di kedai kopi tidak pernah berubah. Kunci dengan `readonly`:
+
+```ts
+const sizes: readonly string[] = ["S", "M", "L"];
+sizes.push("XL");
+```
+
+<Output>
+error TS2339: Property 'push' does not exist on type 'readonly string[]'.
+</Output>
+
+Method yang mengubah isi (`push`, `pop`, `splice`, `sort`) hilang dari tipe `readonly`. Method yang membuat array baru (`map`, `filter`, `slice`) tetap boleh.
+
+## Tuple: setiap posisi punya arti
+
+**Tuple** adalah array dengan panjang tetap, dan tipe setiap posisinya sudah ditentukan. Cocok untuk pasangan data kecil:
+
+```ts
+const player: [string, number] = ["Rani", 3];        // nama, level
+const point: [number, number] = [3, 7];              // x, y
+const order: [string, number, boolean] = ["kopi", 2, true];
+```
+
+Ikuti bagaimana nilai tuple dibongkar dengan destructuring:
+
+<MemorySteps code={`const player: [string, number] = ["Rani", 3];\nconst [name, level] = player;\nconst next = level + 1;\nconsole.log(name + " naik ke level " + next);`} steps={[{ line: 1, vars: { player: "['Rani', 3]" }, note: "Posisi 0 wajib string, posisi 1 wajib number." }, { line: 2, vars: { name: "'Rani' (string)", level: "3 (number)" }, note: "TypeScript tahu tipe setiap posisi, jadi name dan level langsung bertipe benar." }, { line: 3, vars: { next: "4 (number)" } }, { line: 4, out: "Rani naik ke level 4" }]} />
+
+Tuple menjaga urutan dan panjangnya:
+
+```ts
+const wrong: [string, number] = [3, "Rani"];
+const tooLong: [string, number] = ["Rani", 3, true];
+```
+
+<Output>
+error TS2322: Type 'number' is not assignable to type 'string'.
+error TS2322: Type 'string' is not assignable to type 'number'.
+error TS2322: Type '[string, number, boolean]' is not assignable to type '[string, number]'.
+  Source has 3 element(s) but target allows only 2.
+</Output>
+
+Kamu sudah memakai tuple tanpa sadar: `Object.entries` menghasilkan array tuple `[string, nilai][]`, dan `useState` di React mengembalikan tuple `[nilai, fungsiPengubah]`.
+
+<Callout type="tip">
+Beri nama posisi supaya lebih mudah dibaca: `type Player = [name: string, level: number];`. Namanya hanya untuk dokumentasi, cara memakainya tetap sama.
+</Callout>
+
+## Array atau tuple?
+
+<Steps>
+
+1. Panjangnya bebas dan semua isinya sejenis? Pakai **array**, misalnya daftar harga.
+2. Panjangnya pasti dan setiap posisi punya arti berbeda? Pakai **tuple**, misalnya koordinat `[x, y]`.
+3. Lebih dari tiga posisi? Pertimbangkan **objek** dengan nama properti, materi berikutnya.
+
+</Steps>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+const cart = [];
+const mixed: string | number[] = ["a", 1];
+const user: [string, number, string, boolean, number] = [...];
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+const cart: string[] = [];
+const mixed: (string | number)[] = ["a", 1];
+const user = { name: "Rani", age: 17, city: "Medan" };
+```
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `number[]` dan `Array<number>` sama artinya: array berisi number.
+- Hasil `map`, `filter`, `find` ikut bertipe; `find` bisa `undefined`.
+- Array campuran ditulis `(string | number)[]`, dengan kurung.
+- `readonly string[]` menghapus method yang mengubah isi.
+- Tuple `[string, number]` punya panjang tetap dan tipe per posisi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-array-01" />
+<Exercise id="typescript-array-02" />
+<Exercise id="typescript-array-03" />

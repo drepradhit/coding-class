@@ -1,0 +1,199 @@
+---
+title: File Paths with path
+description: Build and take apart file paths with the path module so programs work on Windows, macOS and Linux.
+track: node
+module: Built-in Modules
+order: 2
+duration: 12
+level: pemula
+exercises: [node-path-01, node-path-02, node-path-03]
+tags: [path, join, resolve, extname, dirname]
+updatedAt: 2026-12-07
+---
+
+## Paths that differ
+
+<Chat>
+<Say who="kamu">My program works on my laptop, but on Budi's laptop it can't find the file.</Say>
+<Say who="bit">Probably because you typed the file path by hand. Windows uses a backslash `\`, while macOS and Linux use `/`. The **path** module builds paths correctly on any system.</Say>
+</Chat>
+
+## Analogy: addressing a letter
+
+<Compare>
+<Side title="Written freehand" tone="coral" good={false}>
+
+"Melati St no 5 / RT 3 / Bandung" written however you like. A courier in another city may not understand the format.
+
+</Side>
+<Side title="Using the official form" tone="teal" good>
+
+Fill in street, block and city one by one. The post office assembles them by local rules.
+
+</Side>
+</Compare>
+
+The `path` module is that official form. You give it the pieces, and path assembles them.
+
+## path.join: joining pieces
+
+```js
+import path from "node:path";
+
+const file = path.join("data", "2026", "orders.json");
+console.log(file);
+```
+
+<Output>
+data/2026/orders.json
+</Output>
+
+On Windows, the same code gives `data\2026\orders.json`. Your code doesn't change.
+
+`join` also tidies up extra slashes and `..`:
+
+```js
+console.log(path.join("data/", "/2026", "../archive", "a.txt"));
+```
+
+<Output>
+data/archive/a.txt
+</Output>
+
+## Taking a path apart
+
+<Flow>
+<FlowStep icon="home" title="dirname">The folder holding the file: `/shop/data`</FlowStep>
+<FlowStep icon="list" title="basename">The full file name: `menu.json`</FlowStep>
+<FlowStep icon="puzzle" title="extname">The file extension: `.json`</FlowStep>
+</Flow>
+
+```js
+import path from "node:path";
+
+const p = "/shop/data/menu.json";
+console.log(path.dirname(p));
+console.log(path.basename(p));
+console.log(path.extname(p));
+console.log(path.basename(p, ".json"));
+```
+
+<Output>
+/shop/data
+menu.json
+.json
+menu
+</Output>
+
+The logic behind `extname` and `basename` can be imitated with plain strings. Try it here:
+
+<TryIt>
+```js
+// simplified versions of path.basename and path.extname (posix only)
+function basename(p) {
+  return p.split("/").pop();
+}
+function extname(p) {
+  const name = basename(p);
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot) : "";
+}
+
+console.log(basename("/shop/data/menu.json"));
+console.log(extname("/shop/data/menu.json"));
+console.log(extname("/shop/profile.photo.png"));
+console.log(extname("/shop/README"));
+```
+</TryIt>
+
+Look at `profile.photo.png`: the extension comes from the **last** dot, so the result is `.png`.
+
+## Relative to what?
+
+This trap catches a lot of people. A relative path like `"menu.txt"` is measured from **the folder where you typed the command** in the terminal, not from the folder of the `.js` file.
+
+```text
+shop/
+├── data/
+│   └── menu.txt
+└── src/
+    └── app.js     → readFile("../data/menu.txt")
+```
+
+- If you run `node app.js` from inside `src`, the path is right.
+- If you run `node src/app.js` from the `shop` folder, Node looks for `shop/../data/menu.txt` and fails.
+
+The fix: build the path from the file's own location. In ESM, Node provides `import.meta.dirname`:
+
+```js
+// src/app.js
+import path from "node:path";
+import { readFile } from "node:fs/promises";
+
+const menuPath = path.join(import.meta.dirname, "..", "data", "menu.txt");
+const text = await readFile(menuPath, "utf8");
+console.log(menuPath);
+```
+
+<Output>
+/Users/rani/shop/data/menu.txt
+</Output>
+
+Now the file is found no matter which folder the program runs from. In CommonJS the same value is available as `__dirname`.
+
+## path.resolve: the full address
+
+`path.resolve` turns path pieces into an **absolute** path, the full address from the root of the disk:
+
+```js
+console.log(path.resolve("data", "menu.txt"));
+```
+
+<Output>
+/Users/rani/shop/data/menu.txt
+</Output>
+
+<Steps>
+
+1. Use `path.join` to join path pieces.
+2. Use `import.meta.dirname` (or `__dirname`) as a reliable starting point.
+3. Use `dirname`, `basename` and `extname` to take paths apart.
+4. Use `path.resolve` when you need an absolute path.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Building paths with `+` and `"/"`
+- Assuming relative paths start from the `.js` file's location
+- Using `__dirname` in an ESM file and getting `__dirname is not defined`
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `path.join("data", "menu.txt")`
+- Build from `import.meta.dirname` to be sure
+- `import.meta.dirname` in ESM, `__dirname` in CommonJS
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- The `path` module builds file paths correctly on every operating system.
+- `join` joins pieces, `resolve` makes an absolute path.
+- `dirname`, `basename` and `extname` take paths apart.
+- Relative paths start from the terminal's folder, so build from `import.meta.dirname`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-path-01" />
+<Exercise id="node-path-02" />
+<Exercise id="node-path-03" />

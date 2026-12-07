@@ -1,0 +1,193 @@
+---
+title: Colors in CSS
+description: Writing colors as names, hex, rgb, hsl and oklch, and controlling transparency.
+track: css
+module: Colors and Units
+order: 1
+duration: 15
+level: pemula
+exercises: [css-warna-01, css-warna-02, css-warna-03]
+tags: [color, hex, rgb, hsl, oklch, opacity]
+updatedAt: 2026-12-07
+---
+
+## Many ways to name one color
+
+<Chat>
+<Say who="kamu">I saw someone's code use `#2a9d8f`, and also `rgb(42, 157, 143)`. Are those different colors?</Say>
+<Say who="bit">They're exactly the same color! Only the way of saying it differs, like "seven in the evening" and "19:00". CSS has several color "languages", and each has its strengths.</Say>
+</Chat>
+
+Colors are used in many properties: `color` (text), `background-color`, `border-color` and more.
+
+## 1. Color names
+
+CSS knows about 140 English color names, such as `red`, `tomato`, `seagreen` and `gold`. Handy for experiments, but the choice is limited.
+
+<TryIt>
+```html
+<style>
+  .a { background: tomato; }
+  .b { background: seagreen; }
+  .c { background: gold; }
+  .d { background: rebeccapurple; }
+  div { color: white; padding: 8px; margin: 4px 0; }
+</style>
+
+<div class="a">tomato</div>
+<div class="b">seagreen</div>
+<div class="c">gold</div>
+<div class="d">rebeccapurple</div>
+```
+</TryIt>
+
+## 2. Hex: the hash code
+
+Hex writes the amount of **red, green and blue** as hexadecimal numbers (0 to 9, then a to f). Each color takes two digits, from `00` (none) to `ff` (full).
+
+```text
+#  2a   9d   8f
+   │    │    └─ blue
+   │    └────── green
+   └─────────── red
+
+#ff0000  full red
+#000000  black (all off)
+#ffffff  white (all full)
+#f00     short form of #ff0000
+```
+
+Hex is the format you'll see most in design tools such as Figma or Canva.
+
+## 3. rgb: three numbers from 0 to 255
+
+`rgb()` works like hex, but with ordinary decimal numbers. Add a fourth value after a slash for transparency (0 to 1).
+
+<TryIt>
+```html
+<style>
+  body { background: url(https://picsum.photos/id/1080/400/200); }
+  .solid { background: rgb(42 157 143); }
+  .see-through { background: rgb(42 157 143 / 0.5); }
+  div { color: white; padding: 16px; margin: 8px; font-weight: bold; }
+</style>
+
+<div class="solid">rgb(42 157 143)</div>
+<div class="see-through">rgb(42 157 143 / 0.5)</div>
+```
+</TryIt>
+
+<Callout type="info">
+The older syntax uses commas: `rgba(42, 157, 143, 0.5)`. Both still work. The newer syntax with spaces and a slash is shorter.
+</Callout>
+
+## 4. hsl: how humans think
+
+Mixing red, green and blue numbers is hard to picture. `hsl()` uses a more human approach:
+
+<Flow>
+<FlowStep icon="globe" title="Hue (0 to 360)">A spot on the color wheel: 0 red, 120 green, 240 blue</FlowStep>
+<FlowStep icon="idea" title="Saturation (%)">How intense: 0% grey, 100% very vivid</FlowStep>
+<FlowStep icon="desktop" title="Lightness (%)">Light or dark: 0% black, 50% normal, 100% white</FlowStep>
+</Flow>
+
+<TryIt>
+```html
+<style>
+  .t1 { background: hsl(170 60% 25%); }
+  .t2 { background: hsl(170 60% 40%); }
+  .t3 { background: hsl(170 60% 60%); }
+  .t4 { background: hsl(170 60% 85%); }
+  div { padding: 12px; margin: 4px 0; }
+</style>
+
+<div class="t1"></div>
+<div class="t2"></div>
+<div class="t3"></div>
+<div class="t4"></div>
+```
+</TryIt>
+
+Only lightness changes, and you instantly get four matching shades. Change the hue `170` to `20` for an orange palette.
+
+## 5. oklch: the modern format
+
+`oklch()` is the newest format. It's like hsl (lightness, chroma, hue), but its lightness is more honest to the human eye: a yellow and a blue with the same lightness number really look equally bright. It can also show more vivid colors on modern screens.
+
+```css
+.button {
+  background: oklch(65% 0.15 170);
+}
+```
+
+## Transparency: alpha or opacity?
+
+<TryIt>
+```html
+<style>
+  .card { background: navy; color: white; padding: 12px; margin: 8px 0; }
+  .alpha { background: rgb(0 0 128 / 0.4); }
+  .opacity { opacity: 0.4; }
+</style>
+
+<div class="card alpha">The background is see-through, the text stays crisp.</div>
+<div class="card opacity">Everything fades, text included.</div>
+```
+</TryIt>
+
+`opacity` fades the **whole element** and everything inside. Alpha inside a color fades **only that color**.
+
+## Choosing readable colors
+
+<Steps>
+
+1. Start from one main color, then make variations by changing lightness in hsl.
+2. Make sure text has enough contrast with its background, at least 4.5 to 1 for normal text.
+3. Check contrast in DevTools: click the small color swatch in the Styles panel to see the contrast ratio.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```css
+color: 2a9d8f;
+color: rgb(300, 0, 0);
+color: #ggg;
+```
+
+A missing hash, an rgb number above 255, and hex letters outside a to f.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```css
+color: #2a9d8f;
+color: rgb(255 0 0);
+color: #eee;
+```
+
+Hex always starts with `#`, rgb runs from 0 to 255, and hex digits are only 0 to 9 and a to f.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Colors can be written as names, hex, `rgb()`, `hsl()` or `oklch()`.
+- Hex and rgb build a color from red, green and blue.
+- hsl makes it easy to create lighter and darker shades of one color.
+- Add `/ 0.5` inside a color to make just that color transparent.
+- `opacity` fades the whole element and its content.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="css-warna-01" />
+<Exercise id="css-warna-02" />
+<Exercise id="css-warna-03" />

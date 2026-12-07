@@ -1,0 +1,132 @@
+---
+title: Find, Reduce and Sort
+description: Find one item with find, test with some and every, total up with reduce, and order with sort.
+track: javascript
+module: Arrays
+order: 4
+duration: 17
+level: menengah
+exercises: [javascript-reduce-01, javascript-reduce-02, javascript-reduce-03]
+tags: [find, some, every, reduce, sort]
+updatedAt: 2026-12-07
+---
+
+## The cashier who adds up
+
+<Chat>
+<Say who="kamu">I want to add up all the prices in my cart. Can map and filter do that?</Say>
+<Say who="bit">No, both return arrays. To squash many items into **one value**, use `reduce`. It is like a cashier adding to the total each time an item is scanned.</Say>
+</Chat>
+
+## find, some, every
+
+<TryIt>
+```js
+const ages = [12, 17, 21, 30];
+
+console.log(ages.find((a) => a >= 18));      // 21 (first match only)
+console.log(ages.find((a) => a > 100));      // undefined
+console.log(ages.findIndex((a) => a >= 18)); // 2
+console.log(ages.some((a) => a >= 18));      // true: at least one
+console.log(ages.every((a) => a >= 18));     // false: not all
+```
+</TryIt>
+
+<Compare>
+<Side title="find" tone="sky" good>
+
+Returns the **first matching item**, or `undefined`.
+
+</Side>
+<Side title="some / every" tone="sun" good>
+
+Answer `true` or `false`: does any match, or do all match.
+
+</Side>
+</Compare>
+
+## reduce: many items into one value
+
+The `reduce` callback has two key parts: the **accumulator** (the running total) and the **current item**. The second argument of `reduce` is the starting value of the accumulator.
+
+<MemorySteps code={`const prices = [5000, 8000, 3000];\nconst total = prices.reduce((sum, p) => sum + p, 0);\nconsole.log(total);`} steps={[{ line: 1, vars: { prices: "[5000, 8000, 3000]" } }, { line: 2, vars: { sum: "0", p: "5000" }, note: "Start from 0. sum + p = 5000." }, { line: 2, vars: { sum: "5000", p: "8000" }, note: "The accumulator is now 5000. 5000 + 8000 = 13000." }, { line: 2, vars: { sum: "13000", p: "3000", total: "16000" }, note: "13000 + 3000 = 16000, the final value." }, { line: 3, out: "16000" }]} />
+
+<TryIt>
+```js
+const cart = [
+  { name: "Kopi", price: 8000, qty: 2 },
+  { name: "Roti", price: 5000, qty: 3 },
+];
+
+const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+console.log("Total: Rp" + total);
+
+// find the biggest number
+const biggest = [4, 9, 2].reduce((max, n) => (n > max ? n : max), 0);
+console.log(biggest);
+```
+</TryIt>
+
+## sort: put in order
+
+<TryIt>
+```js
+const nums = [10, 9, 1, 100];
+
+console.log([...nums].sort());                  // default: sorts as text!
+console.log([...nums].sort((a, b) => a - b));   // ascending
+console.log([...nums].sort((a, b) => b - a));   // descending
+
+const names = ["Sari", "Budi", "Rani"];
+console.log([...names].sort());                 // alphabetical
+```
+</TryIt>
+
+<Callout type="warning">
+`sort` without a callback orders items as **text**, so 100 comes before 9. For numbers, always use `(a, b) => a - b`. `sort` also changes the original array, which is why the examples copy first with `[...nums]`.
+</Callout>
+
+<Steps>
+
+1. Find one item with `find`, or its position with `findIndex`.
+2. Test conditions with `some` (any) and `every` (all).
+3. Squash to one value with `reduce((accumulator, item) => ..., startValue)`.
+4. Sort numbers with `sort((a, b) => a - b)`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `reduce((sum, p) => sum + p)` on an empty array with no start value: an error.
+- `nums.sort()` for numbers: 100 counts as smaller than 9.
+- `reduce((sum, p) => { sum + p }, 0)` without `return`.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `reduce((sum, p) => sum + p, 0)`, always give a start value.
+- `nums.sort((a, b) => a - b)`.
+- `reduce((sum, p) => sum + p, 0)` or `return` inside the braces.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `find` returns the first match, `findIndex` its position.
+- `some` and `every` answer true or false.
+- `reduce` squashes an array into one value, using an accumulator and a start value.
+- `sort` without a callback sorts as text; for numbers use `a - b`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-reduce-01" />
+<Exercise id="javascript-reduce-02" />
+<Exercise id="javascript-reduce-03" />

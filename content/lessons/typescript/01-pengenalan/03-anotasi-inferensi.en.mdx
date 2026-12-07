@@ -1,0 +1,174 @@
+---
+title: Annotations and Inference
+description: When to write types yourself, when to let TypeScript guess, and how let and const are typed differently.
+track: typescript
+module: Getting Started
+order: 3
+duration: 12
+level: pemula
+exercises: [typescript-inferensi-01, typescript-inferensi-02, typescript-inferensi-03]
+tags: [annotation, inference, "type annotation", "literal type"]
+updatedAt: 2026-12-07
+---
+
+## Types everywhere?
+
+<Chat>
+<Say who="kamu">With TypeScript, do I have to write a type for every variable? Sounds tiring.</Say>
+<Say who="bit">Not at all! TypeScript is good at guessing. If you write `let coins = 120`, it knows straight away that `coins` is a number. You only write types where they can't be guessed.</Say>
+</Chat>
+
+A value gets its type in one of two ways:
+
+- **Annotation**: you write it yourself, `let city: string = "Medan";`
+- **Inference**: TypeScript works it out from the initial value, `let city = "Medan";`
+
+Both give the same type: `string`.
+
+## Analogy: jar labels
+
+<Compare>
+<Side title="Annotation" tone="sky">
+
+You stick a "SUGAR" label on an empty jar before filling it. Everyone knows it must hold sugar.
+
+</Side>
+<Side title="Inference" tone="sun">
+
+You fill the jar with sugar right away. Anyone who looks inside knows it's the sugar jar, no label needed.
+
+</Side>
+</Compare>
+
+After that the rule is the same: the sugar jar can't be filled with salt.
+
+```ts
+let coins = 120;      // TypeScript infers: number
+coins = 150;          // fine
+coins = "banyak";
+```
+
+<Output>
+error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
+
+In your editor, hover over a variable name. VS Code shows the inferred type, such as `let coins: number`. That's the quickest way to "ask" TypeScript.
+
+## Watching values flow
+
+Types flow from one value to the next. Step through it:
+
+<MemorySteps code={`let price = 15000;\nlet qty = 2;\nlet total = price * qty;\nlet label = "Total: " + total;\nconsole.log(label);`} steps={[{ line: 1, vars: { price: "15000 (number)" }, note: "The initial value is a number, so price is a number." }, { line: 2, vars: { qty: "2 (number)" } }, { line: 3, vars: { total: "30000 (number)" }, note: "number times number is always number. No need to write it." }, { line: 4, vars: { label: "'Total: 30000' (string)" }, note: "Text plus a number gives a string." }, { line: 5, out: "Total: 30000" }]} />
+
+Not a single type was written, yet TypeScript knows the type of every variable.
+
+## let and const are inferred differently
+
+```ts
+let size = "M";     // type: string
+const cup = "M";    // type: "M"
+```
+
+`let` can be reassigned later, so TypeScript gives it a **wide** type: any string. `const` can't be reassigned, so TypeScript gives it the **narrowest** type: exactly the text `"M"`. A type like `"M"` is called a **literal type**. You'll use these a lot in the Unions module.
+
+## When must you annotate?
+
+<Flow>
+<FlowStep icon="puzzle" title="Function parameters">TypeScript can't guess what callers will pass</FlowStep>
+<FlowStep icon="list" title="Empty variables">Such as an array you'll fill later</FlowStep>
+<FlowStep icon="globe" title="Outside data">JSON, APIs, localStorage</FlowStep>
+<FlowStep icon="check" title="Important return values">So a wrong return is caught at once</FlowStep>
+</Flow>
+
+The most common case is function parameters. Without an annotation, strict TypeScript complains:
+
+```ts
+function greet(name) {
+  return "Halo, " + name;
+}
+```
+
+<Output>
+error TS7006: Parameter 'name' implicitly has an 'any' type.
+</Output>
+
+It means: "I don't know what `name` is, so I'm forced to treat it as `any` (anything). Please tell me." The fix:
+
+```ts
+function greet(name: string) {
+  return "Halo, " + name;   // return inferred: string
+}
+```
+
+The second case is an empty array. `const cart = [];` gives no hint about its contents, so annotate it:
+
+```ts
+const cart: string[] = [];
+cart.push("kopi susu");   // fine
+cart.push(5);
+```
+
+<Output>
+error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.
+</Output>
+
+## Common mistakes
+
+<Compare>
+<Side title="Overdone" tone="coral" good={false}>
+
+```ts
+const name: string = "Rani";
+const age: number = 17;
+const total: number = price * qty;
+```
+
+Every type here can be inferred. The code gets noisy for no benefit.
+
+</Side>
+<Side title="Just enough" tone="teal" good>
+
+```ts
+const name = "Rani";
+const age = 17;
+const total = price * qty;
+function pay(amount: number): string { ... }
+```
+
+Write types only where they can't be inferred.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+In the early lessons of this course you'll often see annotations on ordinary variables. That's on purpose, so the types are visible while you learn. In real projects, let inference do its job.
+</Callout>
+
+## How to think about it
+
+<Steps>
+
+1. Write the code like ordinary JavaScript.
+2. Hover over variables to see the inferred types.
+3. If a guess is `any` or too wide, add an annotation.
+4. Always annotate function parameters.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- Annotations are written `name: type`. Inference guesses a type from the initial value.
+- Types flow: the results of operations are inferred too.
+- `let` gets a wide type (`string`), `const` gets a literal type (`"M"`).
+- Must annotate: function parameters, empty arrays and outside data.
+- Don't write types that are already obvious from the value.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-inferensi-01" />
+<Exercise id="typescript-inferensi-02" />
+<Exercise id="typescript-inferensi-03" />

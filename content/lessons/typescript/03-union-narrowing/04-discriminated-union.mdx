@@ -1,0 +1,228 @@
+---
+title: Discriminated Union dan never
+description: Union objek dengan properti penanda, switch yang dipersempit otomatis, dan memakai never supaya tidak ada kasus yang terlupa.
+track: typescript
+module: Union dan Narrowing
+order: 4
+duration: 16
+level: menengah
+exercises: [typescript-union-02, typescript-never-01, typescript-union-03]
+tags: ["discriminated union", never, switch, exhaustive]
+updatedAt: 2026-12-07
+---
+
+## Satu pembayaran, banyak bentuk
+
+<Chat>
+<Say who="kamu">Pembayaran di kasirku bisa tunai, QRIS, atau kartu. Datanya beda-beda: tunai punya uang dibayar, QRIS punya kode, kartu punya nomor. Gimana tipenya?</Say>
+<Say who="bit">Beri setiap bentuk sebuah **label** yang sama namanya, misalnya `method`. Lalu satukan dengan union. TypeScript akan membaca label itu dan tahu persis bentuk mana yang sedang kamu pegang. Ini pola favorit para developer TypeScript.</Say>
+</Chat>
+
+## Analogi: label di kardus
+
+<Compare>
+<Side title="Kardus tanpa label" tone="coral" good={false}>
+
+Kamu harus membuka dan meraba isinya dulu: "Ada properti `code`? Berarti QRIS mungkin..."
+
+</Side>
+<Side title="Kardus berlabel" tone="teal" good>
+
+Label "QRIS" tertempel di luar. Sekali baca, kamu tahu isinya pasti ada kode QR.
+
+</Side>
+</Compare>
+
+## Membuat discriminated union
+
+```ts
+type Payment =
+  | { method: "tunai"; paid: number }
+  | { method: "qris"; code: string }
+  | { method: "kartu"; cardNumber: string; bank: string };
+```
+
+Syaratnya sederhana:
+
+1. Setiap anggota punya properti **dengan nama yang sama** (di sini `method`).
+2. Nilainya berupa **literal type yang berbeda** di setiap anggota.
+
+Properti itu disebut **discriminant** atau penanda.
+
+## switch yang dipersempit otomatis
+
+```ts
+function describe(p: Payment): string {
+  switch (p.method) {
+    case "tunai":
+      return `Tunai, dibayar Rp${p.paid}`;      // p: bentuk tunai
+    case "qris":
+      return `QRIS dengan kode ${p.code}`;      // p: bentuk qris
+    case "kartu":
+      return `Kartu ${p.bank} ${p.cardNumber}`; // p: bentuk kartu
+  }
+}
+```
+
+Di setiap `case`, TypeScript tahu bentuk mana yang aktif. Coba memakai properti yang salah:
+
+```ts
+case "tunai":
+  return p.code;
+```
+
+<Output>
+error TS2339: Property 'code' does not exist on type `{ method: "tunai"; paid: number; }`.
+</Output>
+
+Ikuti bagaimana sebuah pembayaran melewati `switch`:
+
+<MemorySteps code={`const p = { method: "qris", code: "QR-881" };\nswitch (p.method) {\n  case "tunai": console.log("Tunai " + p.paid); break;\n  case "qris": console.log("QRIS " + p.code); break;\n  case "kartu": console.log("Kartu " + p.bank); break;\n}`} steps={[{ line: 1, vars: { p: "{ method: 'qris', code: 'QR-881' }" }, note: "Label method bernilai 'qris'." }, { line: 2, note: "switch membaca label, bukan menebak dari properti lain." }, { line: 3, note: "Bukan 'tunai', dilewati." }, { line: 4, out: "QRIS QR-881", note: "Cocok. Di cabang ini TypeScript tahu p pasti punya code." }]} />
+
+Kamu juga bisa memakai `if`, hasilnya sama:
+
+```ts
+if (p.method === "tunai") {
+  console.log(p.paid);   // p: bentuk tunai
+}
+```
+
+## Pola yang sangat sering: status loading
+
+Pola ini muncul di hampir setiap aplikasi yang mengambil data:
+
+```ts
+type Result =
+  | { status: "loading" }
+  | { status: "ok"; data: string[] }
+  | { status: "error"; message: string };
+
+function render(r: Result): string {
+  if (r.status === "loading") return "Memuat...";
+  if (r.status === "error") return "Gagal: " + r.message;
+  return r.data.join(", ");   // pasti "ok"
+}
+```
+
+Bandingkan dengan cara tanpa penanda:
+
+<Compare>
+<Side title="Banyak properti opsional" tone="coral" good={false}>
+
+```ts
+type Result = {
+  loading: boolean;
+  data?: string[];
+  error?: string;
+};
+```
+
+Bisa terjadi keadaan mustahil: `loading: true` sekaligus ada `error` dan `data`.
+
+</Side>
+<Side title="Discriminated union" tone="teal" good>
+
+```ts
+type Result =
+  | { status: "loading" }
+  | { status: "ok"; data: string[] }
+  | { status: "error"; message: string };
+```
+
+Hanya tiga keadaan yang mungkin. Keadaan mustahil tidak bisa ditulis.
+
+</Side>
+</Compare>
+
+## never: penjaga kasus yang terlupa
+
+Suatu hari pemilik warung menambah metode `"transfer"`. Bagaimana memastikan semua `switch` ikut diperbarui? Pakai `never`, tipe untuk nilai yang **tidak mungkin ada**:
+
+```ts
+type Payment =
+  | { method: "tunai"; paid: number }
+  | { method: "qris"; code: string }
+  | { method: "transfer"; bank: string };   // baru ditambah
+
+function describe(p: Payment): string {
+  switch (p.method) {
+    case "tunai":
+      return "Tunai";
+    case "qris":
+      return "QRIS";
+    default:
+      const unhandled: never = p.method;
+      return unhandled;
+  }
+}
+```
+
+<Output>
+error TS2322: Type '"transfer"' is not assignable to type 'never'.
+</Output>
+
+Cara kerjanya: setelah semua `case` ditangani, sisa tipe di `default` seharusnya kosong, yaitu `never`. Kalau ada anggota yang terlupa, sisanya bukan `never` lagi, sehingga baris itu merah dan menunjuk persis kasus yang hilang. Tambahkan `case "transfer"`, dan error hilang.
+
+<Callout type="tip">
+Pola ini disebut **exhaustive check**. Pasang di setiap `switch` atas union yang penting, supaya menambah anggota baru tidak pernah membuat bug diam-diam.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+type Payment =
+  | { type: "tunai"; paid: number }
+  | { method: "qris"; code: string };
+
+type Shape =
+  | { kind: string; radius: number }
+  | { kind: string; side: number };
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+type Payment =
+  | { method: "tunai"; paid: number }
+  | { method: "qris"; code: string };
+
+type Shape =
+  | { kind: "circle"; radius: number }
+  | { kind: "square"; side: number };
+```
+
+</Side>
+</Compare>
+
+Nama penanda harus sama di semua anggota, dan nilainya harus literal type, bukan `string` biasa.
+
+<Steps>
+
+1. Tentukan semua bentuk yang mungkin.
+2. Beri setiap bentuk properti penanda bernama sama dengan nilai literal berbeda.
+3. Satukan dengan `|`.
+4. Tangani dengan `switch` pada penanda, tambahkan `never` di `default`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Discriminated union adalah union objek dengan properti penanda bernilai literal.
+- `switch` atau `if` pada penanda mempersempit ke bentuk yang tepat.
+- Pola ini mencegah keadaan mustahil, misalnya loading sekaligus error.
+- `never` adalah tipe untuk nilai yang tidak mungkin ada.
+- `const x: never = ...` di `default` menangkap kasus yang terlupa.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-union-02" />
+<Exercise id="typescript-never-01" />
+<Exercise id="typescript-union-03" />

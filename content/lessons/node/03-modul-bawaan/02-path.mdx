@@ -1,0 +1,199 @@
+---
+title: Alamat File dengan path
+description: Menyusun dan membedah alamat file dengan modul path supaya program jalan di Windows, macOS, dan Linux.
+track: node
+module: Modul Bawaan
+order: 2
+duration: 12
+level: pemula
+exercises: [node-path-01, node-path-02, node-path-03]
+tags: [path, join, resolve, extname, dirname]
+updatedAt: 2026-12-07
+---
+
+## Alamat yang beda-beda
+
+<Chat>
+<Say who="kamu">Programku jalan di laptopku, tapi di laptop Budi katanya file-nya nggak ketemu.</Say>
+<Say who="bit">Mungkin karena alamat file-nya kamu tulis manual. Windows memakai garis miring terbalik `\`, sedangkan macOS dan Linux memakai `/`. Modul **path** menyusun alamat dengan benar di sistem mana pun.</Say>
+</Chat>
+
+## Analogi: menulis alamat surat
+
+<Compare>
+<Side title="Ditulis manual" tone="coral" good={false}>
+
+"Jl. Melati no 5 / RT 3 / Bandung" ditulis sesukanya. Kurir di kota lain bisa bingung membaca formatnya.
+
+</Side>
+<Side title="Pakai formulir resmi" tone="teal" good>
+
+Isi kolom jalan, RT, dan kota satu per satu. Kantor pos yang merangkainya sesuai aturan setempat.
+
+</Side>
+</Compare>
+
+Modul `path` adalah formulir resmi itu. Kamu memberi potongan-potongannya, path yang merangkai.
+
+## path.join: merangkai potongan
+
+```js
+import path from "node:path";
+
+const file = path.join("data", "2026", "pesanan.json");
+console.log(file);
+```
+
+<Output>
+data/2026/pesanan.json
+</Output>
+
+Di Windows, hasil yang sama menjadi `data\2026\pesanan.json`. Kodemu tidak perlu berubah.
+
+`join` juga membereskan garis miring berlebih dan `..`:
+
+```js
+console.log(path.join("data/", "/2026", "../arsip", "a.txt"));
+```
+
+<Output>
+data/arsip/a.txt
+</Output>
+
+## Membedah alamat
+
+<Flow>
+<FlowStep icon="home" title="dirname">Folder tempat file berada: `/toko/data`</FlowStep>
+<FlowStep icon="list" title="basename">Nama file lengkap: `menu.json`</FlowStep>
+<FlowStep icon="puzzle" title="extname">Akhiran file: `.json`</FlowStep>
+</Flow>
+
+```js
+import path from "node:path";
+
+const p = "/toko/data/menu.json";
+console.log(path.dirname(p));
+console.log(path.basename(p));
+console.log(path.extname(p));
+console.log(path.basename(p, ".json"));
+```
+
+<Output>
+/toko/data
+menu.json
+.json
+menu
+</Output>
+
+Logika di balik `extname` dan `basename` bisa kita tiru dengan string biasa. Coba di sini:
+
+<TryIt>
+```js
+// simplified versions of path.basename and path.extname (posix only)
+function basename(p) {
+  return p.split("/").pop();
+}
+function extname(p) {
+  const name = basename(p);
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot) : "";
+}
+
+console.log(basename("/toko/data/menu.json"));
+console.log(extname("/toko/data/menu.json"));
+console.log(extname("/toko/foto.profil.png"));
+console.log(extname("/toko/README"));
+```
+</TryIt>
+
+Perhatikan `foto.profil.png`: akhirannya diambil dari titik **terakhir**, jadi hasilnya `.png`.
+
+## Relatif dari mana?
+
+Ini jebakan yang sering terjadi. Jalur relatif seperti `"menu.txt"` dihitung dari **folder tempat kamu mengetik perintah** di terminal, bukan dari folder file `.js`-nya.
+
+```text
+toko/
+├── data/
+│   └── menu.txt
+└── src/
+    └── app.js     → readFile("../data/menu.txt")
+```
+
+- Kalau kamu menjalankan `node app.js` dari dalam `src`, alamatnya benar.
+- Kalau kamu menjalankan `node src/app.js` dari folder `toko`, Node mencari `toko/../data/menu.txt` dan gagal.
+
+Solusinya: rangkai alamat dari lokasi file itu sendiri. Di ESM, Node menyediakan `import.meta.dirname`:
+
+```js
+// src/app.js
+import path from "node:path";
+import { readFile } from "node:fs/promises";
+
+const menuPath = path.join(import.meta.dirname, "..", "data", "menu.txt");
+const text = await readFile(menuPath, "utf8");
+console.log(menuPath);
+```
+
+<Output>
+/Users/rani/toko/data/menu.txt
+</Output>
+
+Sekarang dari folder mana pun programnya dijalankan, file tetap ditemukan. Di CommonJS, nilai yang sama tersedia sebagai `__dirname`.
+
+## path.resolve: alamat lengkap
+
+`path.resolve` mengubah potongan alamat menjadi alamat **absolut**, yaitu alamat lengkap dari akar disk:
+
+```js
+console.log(path.resolve("data", "menu.txt"));
+```
+
+<Output>
+/Users/rani/toko/data/menu.txt
+</Output>
+
+<Steps>
+
+1. Pakai `path.join` untuk merangkai potongan alamat.
+2. Pakai `import.meta.dirname` (atau `__dirname`) sebagai titik awal yang pasti.
+3. Pakai `dirname`, `basename`, dan `extname` untuk membedah alamat.
+4. Pakai `path.resolve` kalau butuh alamat absolut.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Menyambung alamat dengan `+` dan `"/"`
+- Mengira jalur relatif dihitung dari lokasi file `.js`
+- Memakai `__dirname` di file ESM, lalu error `__dirname is not defined`
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- `path.join("data", "menu.txt")`
+- Rangkai dari `import.meta.dirname` supaya pasti
+- Di ESM pakai `import.meta.dirname`, di CommonJS pakai `__dirname`
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Modul `path` menyusun alamat file dengan benar di semua sistem operasi.
+- `join` merangkai, `resolve` membuat alamat absolut.
+- `dirname`, `basename`, dan `extname` membedah alamat.
+- Jalur relatif dihitung dari folder terminal, jadi rangkai dari `import.meta.dirname`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-path-01" />
+<Exercise id="node-path-02" />
+<Exercise id="node-path-03" />

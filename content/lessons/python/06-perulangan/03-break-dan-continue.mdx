@@ -1,0 +1,181 @@
+---
+title: Break dan Continue
+description: Menghentikan perulangan lebih awal dengan break, melompati satu putaran dengan continue, dan memakai else pada perulangan.
+track: python
+module: Perulangan
+order: 3
+duration: 12
+level: pemula
+exercises: [python-break-01, python-break-02, python-break-03]
+tags: [break, continue, perulangan, pass]
+updatedAt: 2026-12-07
+---
+
+## Rem dan tombol lewati
+
+<Chat>
+<Say who="kamu">Aku nyari nama "Budi" di daftar 1000 nama. Kalau udah ketemu di urutan ketiga, masa harus ngecek sisanya?</Say>
+<Say who="bit">Nggak perlu! Pakai `break` untuk **berhenti** saat itu juga. Ada juga `continue` untuk **melewati** satu putaran dan langsung lanjut ke berikutnya.</Say>
+</Chat>
+
+Bayangkan kamu mencari kunci di laci-laci. Begitu kunci ketemu, kamu berhenti membuka laci (itu `break`). Kalau sebuah laci terkunci, kamu lewati saja dan buka laci berikutnya (itu `continue`).
+
+<Compare>
+<Side title="break" tone="coral">
+
+Keluar dari perulangan **sepenuhnya**. Baris setelah perulangan langsung dijalankan.
+
+</Side>
+<Side title="continue" tone="sky">
+
+Lewati **sisa putaran ini** saja. Perulangan lanjut ke putaran berikutnya.
+
+</Side>
+</Compare>
+
+## Break: berhenti sekarang
+
+<TryIt>
+```python
+names = ["Rani", "Sari", "Budi", "Tono", "Ayu"]
+for name in names:
+    print("Mengecek", name)
+    if name == "Budi":
+        print("Ketemu!")
+        break
+print("Pencarian selesai")
+```
+</TryIt>
+
+Tono dan Ayu tidak pernah dicek. Untuk daftar yang panjang, ini menghemat banyak waktu.
+
+<MemorySteps code={`for n in range(1, 10):\n    if n == 4:\n        break\n    print(n)\nprint("Stop di", n)`} steps={[{ line: 1, vars: { n: "1" } }, { line: 4, out: "1" }, { line: 1, vars: { n: "2" } }, { line: 4, out: "2" }, { line: 1, vars: { n: "3" } }, { line: 4, out: "3" }, { line: 1, vars: { n: "4" } }, { line: 2, note: "n == 4? True." }, { line: 3, note: "break: keluar dari perulangan, angka 5 sampai 9 tidak pernah datang." }, { line: 5, out: "Stop di 4" }]} />
+
+## Continue: lewati yang ini
+
+<TryIt>
+```python
+for n in range(1, 11):
+    if n % 2 == 0:
+        continue  # skip even numbers
+    print(n)
+```
+</TryIt>
+
+<MemorySteps code={`for n in range(1, 5):\n    if n == 2:\n        continue\n    print(n)`} steps={[{ line: 1, vars: { n: "1" } }, { line: 4, out: "1" }, { line: 1, vars: { n: "2" } }, { line: 2, note: "n == 2? True." }, { line: 3, note: "continue: sisa blok dilewati, langsung ke putaran berikutnya." }, { line: 1, vars: { n: "3" } }, { line: 4, out: "3" }, { line: 1, vars: { n: "4" } }, { line: 4, out: "4" }]} />
+
+Contoh nyata: menjumlah harga, tapi melewati barang yang harganya belum diisi (0).
+
+<TryIt>
+```python
+prices = [12000, 0, 8000, 0, 15000]
+total = 0
+for price in prices:
+    if price == 0:
+        continue
+    total += price
+print("Total:", total)
+```
+</TryIt>
+
+## Break di while
+
+`break` dan `continue` juga bekerja di `while`. Contoh: menebak angka dengan tebakan yang sudah disiapkan.
+
+<TryIt>
+```python
+secret = 7
+guesses = [3, 9, 7, 5]
+tries = 0
+while tries < len(guesses):
+    guess = guesses[tries]
+    tries += 1
+    if guess == secret:
+        print(f"Benar! Tebakan ke-{tries}")
+        break
+    print(guess, "salah")
+```
+</TryIt>
+
+## Bonus: else pada perulangan
+
+Python punya fitur unik: `else` setelah perulangan. Blok `else` dijalankan **hanya kalau perulangan selesai tanpa `break`**. Ini cocok untuk pesan "tidak ketemu".
+
+<TryIt>
+```python
+names = ["Rani", "Sari", "Tono"]
+for name in names:
+    if name == "Budi":
+        print("Budi ketemu")
+        break
+else:
+    print("Budi tidak ada di daftar")
+```
+</TryIt>
+
+## Pass: blok kosong
+
+Python tidak mengizinkan blok kosong. Kalau kamu belum tahu isinya, tulis `pass` sebagai penanda "nanti diisi":
+
+<TryIt>
+```python
+for n in range(3):
+    pass  # TODO: fill in later
+print("Jalan tanpa error")
+```
+</TryIt>
+
+<Steps>
+
+1. Pakai `break` saat yang dicari sudah ketemu atau saat harus berhenti.
+2. Pakai `continue` untuk melewati data yang tidak perlu diproses.
+3. Taruh keduanya di dalam `if`, supaya hanya terjadi pada kondisi tertentu.
+4. Pakai `else` pada perulangan untuk kasus "selesai tanpa ketemu".
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+for n in range(5):
+    break
+    print(n)
+```
+
+`break` tanpa `if` langsung menghentikan perulangan di putaran pertama. Tidak ada yang tampil.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+for n in range(5):
+    if n == 3:
+        break
+    print(n)
+```
+
+`break` hanya terjadi saat syaratnya terpenuhi.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `break` keluar dari perulangan sepenuhnya.
+- `continue` melewati sisa putaran ini dan lanjut ke putaran berikutnya.
+- Keduanya bekerja di `for` dan `while`, biasanya di dalam `if`.
+- `else` pada perulangan berjalan kalau tidak ada `break`.
+- `pass` mengisi blok yang sengaja dibiarkan kosong.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-break-01" />
+<Exercise id="python-break-02" />
+<Exercise id="python-break-03" />

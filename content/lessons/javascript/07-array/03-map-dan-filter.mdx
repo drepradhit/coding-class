@@ -1,0 +1,132 @@
+---
+title: Map, Filter, dan forEach
+description: Mengolah setiap isi array dengan forEach, membuat array baru dengan map, dan menyaring isi dengan filter.
+track: javascript
+module: Array
+order: 3
+duration: 16
+level: pemula
+exercises: [javascript-map-01, javascript-map-02, javascript-map-03]
+tags: [map, filter, forEach, callback]
+updatedAt: 2026-12-07
+---
+
+## Pabrik dan saringan
+
+<Chat>
+<Say who="kamu">Aku punya daftar harga dan mau menaikkan semuanya 10 persen. Harus pakai for?</Say>
+<Say who="bit">Bisa, tapi ada cara yang lebih rapi: `map`. Ia menerima callback, memakainya pada setiap isi, lalu mengembalikan **array baru**.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="list" title="Array asli">Berisi bahan mentah</FlowStep>
+<FlowStep icon="cpu" title="map atau filter">Callback dipanggil untuk setiap isi</FlowStep>
+<FlowStep icon="check" title="Array baru">Array asli tidak berubah</FlowStep>
+</Flow>
+
+## forEach: lakukan sesuatu untuk tiap isi
+
+<TryIt>
+```js
+const names = ["Rani", "Budi", "Sari"];
+
+names.forEach((name, index) => {
+  console.log(index + 1 + ". " + name);
+});
+```
+</TryIt>
+
+`forEach` hanya menjalankan callback dan **tidak mengembalikan apa-apa**. Cocok untuk menampilkan atau mengirim sesuatu.
+
+## map: ubah tiap isi menjadi isi baru
+
+<TryIt>
+```js
+const prices = [10000, 25000, 8000];
+
+const withTax = prices.map((p) => p * 1.1);
+console.log(withTax);
+console.log(prices);   // unchanged
+
+const labels = prices.map((p) => "Rp" + p);
+console.log(labels);
+```
+</TryIt>
+
+<MemorySteps code={`const nums = [1, 2, 3];\nconst doubled = nums.map((n) => n * 2);\nconsole.log(doubled);`} steps={[{ line: 1, vars: { nums: "[1, 2, 3]" } }, { line: 2, vars: { n: "1" }, note: "Callback dipanggil dengan 1, hasilnya 2." }, { line: 2, vars: { n: "2" }, note: "Lalu 2, hasilnya 4." }, { line: 2, vars: { n: "3", doubled: "[2, 4, 6]" }, note: "Lalu 3, hasilnya 6. Semua hasil dikumpulkan jadi array baru." }, { line: 3, out: "[ 2, 4, 6 ]" }]} />
+
+## filter: simpan yang lolos saja
+
+<TryIt>
+```js
+const scores = [80, 45, 92, 60, 30];
+
+const passed = scores.filter((s) => s >= 60);
+console.log(passed);   // [80, 92, 60]
+
+const words = ["kopi", "teh", "susu"];
+console.log(words.filter((w) => w.length > 3));
+```
+</TryIt>
+
+Callback `filter` harus mengembalikan `true` atau `false`. Isi yang `true` disimpan, sisanya dibuang.
+
+## Menggabungkan
+
+<TryIt>
+```js
+const prices = [5000, 12000, 30000, 7000];
+
+// keep prices under 10000, then add "Rp"
+const cheap = prices
+  .filter((p) => p < 10000)
+  .map((p) => "Rp" + p);
+
+console.log(cheap);
+```
+</TryIt>
+
+<Steps>
+
+1. `forEach(callback)` untuk menjalankan sesuatu pada tiap isi.
+2. `map(callback)` untuk mengubah tiap isi, hasilnya array dengan jumlah yang sama.
+3. `filter(callback)` untuk menyaring, hasilnya array yang bisa lebih pendek.
+4. Sambung dengan titik: `filter(...).map(...)`.
+
+</Steps>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `const r = list.forEach((x) => x * 2)` lalu berharap `r` berisi hasil. Hasilnya `undefined`.
+- `list.map((x) => { x * 2 })` tanpa `return`. Isinya semua `undefined`.
+- `filter` dengan callback yang mengembalikan angka, bukan boolean.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `const r = list.map((x) => x * 2)`.
+- `list.map((x) => x * 2)` atau pakai `return` di dalam kurung kurawal.
+- `filter((x) => x > 10)`, callback yang menjawab ya atau tidak.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `forEach` menjalankan callback, tanpa hasil.
+- `map` mengembalikan array baru dengan jumlah isi sama.
+- `filter` mengembalikan array baru berisi isi yang lolos syarat.
+- Ketiganya tidak mengubah array asli dan bisa disambung.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-map-01" />
+<Exercise id="javascript-map-02" />
+<Exercise id="javascript-map-03" />

@@ -1,0 +1,166 @@
+---
+title: Dictionaries
+description: Store paired data as keys and values in a dictionary, and read, add, change and delete entries.
+track: python
+module: Tuples, Sets & Dictionaries
+order: 2
+duration: 14
+level: pemula
+exercises: [python-dict-01, python-dict-02, python-dict-03]
+tags: [dictionary, dict, key, value]
+updatedAt: 2026-12-07
+---
+
+## Look things up by name, not number
+
+<Chat>
+<Say who="kamu">I store menu prices in a list: `[18000, 8000, 12000]`. But now I've forgotten what 8000 was for.</Say>
+<Say who="bit">That's what a **dictionary** is for. Each value gets a **key**, a name: `"teh": 8000`. You look up the price of tea with the word `"teh"`, not a position number.</Say>
+</Chat>
+
+Think of a real dictionary. You look up the word "cat" (the key) and find its meaning (the value). You don't need to know which page it's on. A warung menu is the same: the dish name, then its price.
+
+```text
+ key                value
+ "kopi"       →     18000
+ "teh"        →     8000
+ "roti"       →     12000
+```
+
+## Creating a dictionary
+
+A dictionary uses curly braces and holds `key: value` pairs separated by commas.
+
+<TryIt>
+```python
+prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
+print(prices)
+print(prices["teh"])
+print(len(prices), "menu")
+
+student = {"name": "Rani", "age": 17, "city": "Bandung"}
+print(student["name"], "dari", student["city"])
+```
+</TryIt>
+
+<MemorySteps code={`prices = {"kopi": 18000, "teh": 8000}\ntea = prices["teh"]\nprint(tea)`} steps={[{ line: 1, vars: { prices: "{'kopi': 18000, 'teh': 8000}" }, note: "One box holding two key-value pairs." }, { line: 2, vars: { tea: "8000" }, note: "Python finds the key teh and takes its value." }, { line: 3, out: "8000" }]} />
+
+<KeyTerm term="key">A unique label used to find a value in a dictionary. Usually a string, but numbers and tuples work too. No two keys can be the same.</KeyTerm>
+
+## Adding and changing
+
+It's the same move: write `dict[key] = value`. If the key is new, a new pair is created. If it exists, its value is replaced.
+
+<TryIt>
+```python
+prices = {"kopi": 18000, "teh": 8000}
+prices["jus"] = 15000     # new key, added
+prices["kopi"] = 20000    # existing key, updated
+print(prices)
+```
+</TryIt>
+
+<MemorySteps code={`stock = {"telur": 30}\nstock["beras"] = 10\nstock["telur"] -= 6\nprint(stock)`} steps={[{ line: 1, vars: { stock: "{'telur': 30}" } }, { line: 2, vars: { stock: "{'telur': 30, 'beras': 10}" }, note: "The key beras doesn't exist yet, so a new pair is added." }, { line: 3, vars: { stock: "{'telur': 24, 'beras': 10}" }, note: "The key telur exists; its value drops by 6." }, { line: 4, out: "{'telur': 24, 'beras': 10}" }]} />
+
+## Deleting
+
+<TryIt>
+```python
+prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
+del prices["roti"]
+print(prices)
+
+removed = prices.pop("teh")   # remove and return the value
+print("Dihapus:", removed)
+print(prices)
+```
+</TryIt>
+
+## Checking for a key
+
+Asking for a key that doesn't exist raises a `KeyError`. Check first with `in`:
+
+<TryIt>
+```python
+prices = {"kopi": 18000, "teh": 8000}
+order = "jus"
+if order in prices:
+    print(order, "harganya", prices[order])
+else:
+    print("Maaf,", order, "tidak ada di menu")
+```
+</TryIt>
+
+`in` on a dictionary checks **keys**, not values. `"kopi" in prices` is True, but `18000 in prices` is False.
+
+## Example: counting occurrences
+
+A classic pattern: using a dictionary as a counter.
+
+<TryIt>
+```python
+votes = ["bakso", "soto", "bakso", "sate", "bakso", "soto"]
+count = {}
+for food in votes:
+    if food in count:
+        count[food] += 1
+    else:
+        count[food] = 1
+print(count)
+```
+</TryIt>
+
+<Steps>
+
+1. Create it with curly braces: `{"key": value}`.
+2. Read with `d["key"]`.
+3. Add or change with `d["key"] = value`.
+4. Delete with `del d["key"]` or `d.pop("key")`.
+5. Check first with `"key" in d` to avoid a `KeyError`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```python
+prices = {"kopi": 18000}
+print(prices[0])
+print(prices[kopi])
+```
+
+- A dictionary has no index 0: `KeyError`.
+- `kopi` without quotes is treated as a variable: `NameError`.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```python
+prices = {"kopi": 18000}
+print(prices["kopi"])
+```
+
+Use the exact key, quotes included.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- A dictionary stores key-value pairs: `{"kopi": 18000}`.
+- Values are found by key, not by position.
+- `d[k] = v` adds or changes; `del d[k]` and `pop` delete.
+- Keys can't repeat. `in` checks keys.
+- A missing key raises a `KeyError`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="python-dict-01" />
+<Exercise id="python-dict-02" />
+<Exercise id="python-dict-03" />

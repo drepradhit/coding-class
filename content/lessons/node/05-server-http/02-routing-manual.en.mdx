@@ -1,0 +1,136 @@
+---
+title: Manual Routing
+description: Tell addresses and methods apart with simple ifs, then see why manual routing quickly becomes a chore.
+track: node
+module: HTTP Server
+order: 2
+duration: 13
+level: menengah
+exercises: [node-route-01, node-route-02, node-route-03]
+tags: [routing, req.url, req.method, "404"]
+updatedAt: 2026-12-07
+---
+
+## One door, many destinations
+
+<Chat>
+<Say who="kamu">The server answers the same for every address. But I want `/menu` to differ from `/kontak`.</Say>
+<Say who="bit">That's the job of **routing**: choosing an answer based on the request's **method** and **address**. Let's build it by hand first, so you understand what Express will do for you later.</Say>
+</Chat>
+
+## Analogy: a hotel receptionist
+
+<Flow>
+<FlowStep icon="user" title="A guest asks">"I'd like to go to the restaurant."</FlowStep>
+<FlowStep icon="search" title="The receptionist matches">Checks the list: restaurant, 2nd floor</FlowStep>
+<FlowStep icon="walk" title="The guest is directed">To the right handler</FlowStep>
+<FlowStep icon="bug" title="Not on the list">Answer 404, not found</FlowStep>
+</Flow>
+
+<KeyTerm term="Route">A pair of method and address that has its own handler, such as `GET /menu`.</KeyTerm>
+
+## Routing with if
+
+```js
+import http from "node:http";
+
+const server = http.createServer((req, res) => {
+  if (req.method === "GET" && req.url === "/") {
+    res.end("Warung home");
+    return;
+  }
+  if (req.method === "GET" && req.url === "/menu") {
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(["Soto", "Bakso"]));
+    return;
+  }
+  res.statusCode = 404;
+  res.end("Not found");
+});
+
+server.listen(3000);
+```
+
+<Output>
+GET /          -> Warung home
+GET /menu      -> ["Soto","Bakso"]
+GET /kopi      -> Not found (404)
+POST /menu     -> Not found (404)
+</Output>
+
+Notice two things. The method is checked too: `POST /menu` doesn't match `GET /menu`. And the 404 fallback sits at the very end.
+
+## Paths with parameters
+
+What about `/notes/7`? The address keeps changing. You need to match its shape and pull out the dynamic part. The logic can be tried without a server:
+
+<TryIt>
+```js
+function match(pattern, path) {
+  const p = pattern.split("/");
+  const parts = path.split("/");
+  if (p.length !== parts.length) return null;
+  const params = {};
+  for (let i = 0; i < p.length; i++) {
+    if (p[i].startsWith(":")) params[p[i].slice(1)] = parts[i];
+    else if (p[i] !== parts[i]) return null;
+  }
+  return params;
+}
+
+console.log(match("/notes/:id", "/notes/7"));
+console.log(match("/notes/:id", "/menu/7"));
+console.log(match("/notes/:id/tags/:tag", "/notes/3/tags/penting"));
+```
+</TryIt>
+
+A segment starting with a colon becomes a parameter. This is exactly how Express works behind the scenes.
+
+## Why it becomes a chore
+
+Picture 20 routes, each with long ifs, plus reading the body, checking login, and writing logs. The code turns into a pile of ifs that's hard to maintain. That's why people use a **framework**. The next lesson introduces Express.
+
+<Steps>
+
+1. Read `req.method` and `req.url`.
+2. Match them against your list of known routes.
+3. `return` after answering.
+4. Put the 404 answer at the very end.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Checking only `req.url` and forgetting the method
+- Forgetting `return`, so `res.end` is called twice
+- Comparing a `req.url` that has a query, like `/menu?x=1`, to `"/menu"` and failing to match
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- Check method and address together
+- `return` every time you've answered
+- Split the path from the query first, or let Express handle it
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Routing picks an answer from the method and address.
+- Unknown addresses are answered with 404.
+- Dynamic segments like `:id` are matched by the path's shape.
+- Manual routing gets tiring fast, which is why Express exists.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-route-01" />
+<Exercise id="node-route-02" />
+<Exercise id="node-route-03" />

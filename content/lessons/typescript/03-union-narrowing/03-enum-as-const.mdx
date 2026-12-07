@@ -1,0 +1,204 @@
+---
+title: Enum, as const, dan satisfies
+description: Tiga cara menyimpan daftar nilai tetap, kelebihan dan kekurangan enum, serta mengecek objek tanpa kehilangan detail tipenya.
+track: typescript
+module: Union dan Narrowing
+order: 3
+duration: 15
+level: menengah
+exercises: [typescript-enum-01, typescript-literal-01, typescript-literal-02]
+tags: [enum, "as const", satisfies, konstanta]
+updatedAt: 2026-12-07
+---
+
+## Daftar nilai yang tidak pernah berubah
+
+<Chat>
+<Say who="kamu">Aku butuh daftar ukuran gelas yang bisa di-loop untuk tombol, tapi juga mau tipenya `"S" | "M" | "L"`. Harus nulis dua kali?</Say>
+<Say who="bit">Nggak perlu. Tulis daftarnya sekali dengan `as const`, lalu **turunkan** tipenya dari situ. Tapi sebelum itu, kenalan dulu dengan `enum`, karena kamu pasti akan menemukannya di kode orang.</Say>
+</Chat>
+
+## enum: daftar bernama
+
+`enum` adalah fitur TypeScript untuk sekumpulan konstanta bernama:
+
+```ts
+enum Status {
+  Baru = "baru",
+  Dimasak = "dimasak",
+  Selesai = "selesai",
+}
+
+let s: Status = Status.Baru;
+s = Status.Selesai;
+s = "selesai";
+```
+
+<Output>
+error TS2322: Type '"selesai"' is not assignable to type 'Status'.
+</Output>
+
+Perhatikan baris terakhir: walaupun isinya sama, teks biasa tidak boleh dipakai. Kamu **wajib** menulis `Status.Selesai`.
+
+Kalau nilainya tidak ditulis, enum memberi angka mulai dari 0:
+
+```ts
+enum Direction { Up, Down, Left, Right }   // 0, 1, 2, 3
+```
+
+### enum tidak dihapus saat kompilasi
+
+Ini yang membuat enum berbeda dari tipe lain. `enum` menghasilkan objek JavaScript sungguhan. Kira-kira seperti ini hasilnya:
+
+<TryIt>
+```js
+// Kira-kira hasil kompilasi enum Status
+var Status;
+(function (Status) {
+  Status["Baru"] = "baru";
+  Status["Dimasak"] = "dimasak";
+  Status["Selesai"] = "selesai";
+})(Status || (Status = {}));
+
+console.log(Status);
+console.log(Status.Dimasak);
+```
+</TryIt>
+
+Karena itu, alat seperti `node app.ts` dan tsx yang hanya **membuang** tipe tidak bisa menangani enum begitu saja. Banyak tim modern memilih cara yang lebih sederhana: union literal atau `as const`.
+
+## as const: kunci rapat
+
+Tanpa `as const`, TypeScript menebak tipe selebar mungkin:
+
+```ts
+const sizes = ["S", "M", "L"];            // string[]
+const sizes2 = ["S", "M", "L"] as const;  // readonly ["S", "M", "L"]
+```
+
+`as const` mengatakan "nilai ini tidak akan pernah berubah, jadi pakai tipe paling sempit dan jadikan readonly". Sekarang kita bisa menurunkan union dari daftar itu:
+
+```ts
+const SIZES = ["S", "M", "L"] as const;
+type Size = (typeof SIZES)[number];   // "S" | "M" | "L"
+
+for (const s of SIZES) {
+  console.log("Tombol ukuran " + s);   // dipakai saat program berjalan
+}
+```
+
+Cara membaca `(typeof SIZES)[number]`: "ambil tipe dari variabel SIZES, lalu tipe elemen di posisi angka mana pun". Daftar ditulis **sekali**, dipakai sebagai nilai dan sebagai tipe.
+
+Untuk objek, polanya mirip:
+
+```ts
+const STATUS = {
+  Baru: "baru",
+  Dimasak: "dimasak",
+  Selesai: "selesai",
+} as const;
+
+type Status = (typeof STATUS)[keyof typeof STATUS];   // "baru" | "dimasak" | "selesai"
+
+let s: Status = STATUS.Baru;   // boleh
+s = "selesai";                 // juga boleh, beda dengan enum
+```
+
+<Compare>
+<Side title="enum" tone="sun">
+
+- Sintaks khusus TypeScript.
+- Menghasilkan objek JavaScript.
+- Wajib menulis `Status.Baru`, teks biasa ditolak.
+
+</Side>
+<Side title="as const + union" tone="teal" good>
+
+- JavaScript biasa ditambah tipe.
+- Objeknya kamu tulis sendiri, tidak ada kejutan.
+- Teks biasa `"baru"` dan `STATUS.Baru` sama-sama boleh.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Untuk proyek baru, mulai dengan **union literal** biasa. Kalau butuh daftarnya saat program berjalan (untuk loop atau dropdown), pakai `as const`. Pahami `enum` supaya bisa membaca kode lama.
+</Callout>
+
+## satisfies: cek tanpa melebarkan
+
+Kadang kamu ingin TypeScript memeriksa sebuah objek sesuai bentuk tertentu, tapi tetap mempertahankan tipe aslinya yang sempit. Lihat masalahnya dulu:
+
+```ts
+type Theme = "light" | "dark";
+type Config = { theme: Theme; fontSize: number };
+
+const a: Config = { theme: "dark", fontSize: 16 };
+// a.theme bertipe Theme, detail "dark" hilang
+
+const b = { theme: "dark", fontSize: 16 } satisfies Config;
+// b.theme tetap bertipe "dark", dan bentuknya tetap diperiksa
+```
+
+Kalau salah ketik, `satisfies` tetap menangkapnya:
+
+```ts
+const c = { theme: "drak", fontSize: 16 } satisfies Config;
+```
+
+<Output>
+error TS2322: Type '"drak"' is not assignable to type 'Theme'.
+</Output>
+
+Jadi: anotasi `: Config` berarti "anggap ini Config", sedangkan `satisfies Config` berarti "pastikan ini cocok dengan Config, tapi ingat detail aslinya".
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+const SIZES = ["S", "M", "L"];
+type Size = (typeof SIZES)[number];   // jadi string!
+let s: Status = "baru";   // dengan enum: ditolak
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+const SIZES = ["S", "M", "L"] as const;
+type Size = (typeof SIZES)[number];   // "S" | "M" | "L"
+let s: Status = Status.Baru;
+```
+
+</Side>
+</Compare>
+
+Lupa `as const` adalah kesalahan paling sering. Tanpanya, tipe turunannya melebar menjadi `string`.
+
+<Steps>
+
+1. Cukup tipe? Pakai union literal: `type Size = "S" | "M" | "L"`.
+2. Butuh daftarnya juga saat program berjalan? Tulis array atau objek `as const`, lalu turunkan tipenya.
+3. Ingin cek bentuk tanpa kehilangan detail? Pakai `satisfies`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- `enum` membuat konstanta bernama dan menghasilkan objek JavaScript sungguhan.
+- `as const` membuat nilai readonly dengan tipe literal paling sempit.
+- `(typeof ARR)[number]` menurunkan union dari array `as const`.
+- `satisfies` memeriksa bentuk tapi mempertahankan tipe aslinya.
+- Untuk kode baru, union literal dan `as const` biasanya lebih sederhana daripada enum.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-enum-01" />
+<Exercise id="typescript-literal-01" />
+<Exercise id="typescript-literal-02" />

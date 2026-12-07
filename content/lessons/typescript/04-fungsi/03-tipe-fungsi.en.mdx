@@ -1,0 +1,147 @@
+---
+title: Types for the Function Itself
+description: Writing function types, callbacks, void, and saving a rule as a reusable type.
+track: typescript
+module: Functions
+order: 3
+duration: 14
+level: menengah
+exercises: [typescript-fn-01, typescript-fn-02, typescript-fn-03]
+tags: [function, callback, void, "function type"]
+updatedAt: 2026-12-07
+---
+
+## Functions have types too
+
+<Chat>
+<Say who="kamu">I can type numbers and text. But if what I pass into another function is a function, what is its type?</Say>
+<Say who="bit">Functions have types too, shaped like an arrow function without a body: `(price: number) => number`. It reads: "take one number, return a number".</Say>
+</Chat>
+
+Picture a cashier who receives a **discount rule** from the manager. The cashier does not care what the rule is, as long as the shape is clear: take a price, give a new price.
+
+<Flow>
+<FlowStep icon="shop" title="Discount rule">`(price: number) => number`</FlowStep>
+<FlowStep icon="user" title="Cashier">takes the rule as a parameter</FlowStep>
+<FlowStep icon="money" title="Result">the price after discount</FlowStep>
+</Flow>
+
+## Writing a function type
+
+```ts
+type Discount = (price: number) => number;
+
+const tenPercent: Discount = (price) => price * 0.9;
+const flat: Discount = (price) => price - 2000;
+```
+
+Notice: the `price` parameter of `tenPercent` needs no type, because TypeScript knows it from `Discount`. Parameter names in the type do not have to match the function's.
+
+## Callbacks
+
+A function passed to another function is a **callback**:
+
+```ts
+function applyDiscount(price: number, rule: Discount): number {
+  return rule(price);
+}
+
+applyDiscount(20000, tenPercent);   // 18000
+applyDiscount(20000, "free");
+```
+
+<Output>
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'Discount'.
+</Output>
+
+The compiled JavaScript does the same thing, without types:
+
+<TryIt>
+```js
+const tenPercent = (price) => price * 0.9;
+const flat = (price) => price - 2000;
+
+function applyDiscount(price, rule) {
+  return rule(price);
+}
+
+console.log(applyDiscount(20000, tenPercent));
+console.log(applyDiscount(20000, flat));
+```
+</TryIt>
+
+## void: returns nothing
+
+A function that only prints or changes something has the result type `void`:
+
+```ts
+function logPrice(price: number): void {
+  console.log("Price: Rp" + price);
+}
+
+const done: (message: string) => void = (m) => console.log(m);
+```
+
+<Callout type="info">
+A callback typed `=> void` may return a value, but it is ignored. That is why `[1, 2].forEach((n) => n * 2)` does not error.
+</Callout>
+
+## Functions inside objects
+
+```ts
+type Printer = {
+  name: string;
+  print: (text: string) => void;
+};
+```
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+type Discount = number => number;
+type Log = (message: string): void;
+function run(callback: Function) { ... }
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+type Discount = (price: number) => number;
+type Log = (message: string) => void;
+function run(callback: () => void) { ... }
+```
+
+</Side>
+</Compare>
+
+`Function` is too loose: it checks neither the parameters nor the result.
+
+<Steps>
+
+1. Decide the expected parameters and result.
+2. Write the type with an arrow: `(x: A) => B`.
+3. Name it with `type` if it is reused.
+4. Use `void` when the result is not used.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- A function type looks like an arrow function without a body: `(x: number) => string`.
+- A callback is a function passed as a parameter.
+- `void` means the result is not used.
+- Avoid the `Function` type; write out the exact shape.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-fn-01" />
+<Exercise id="typescript-fn-02" />
+<Exercise id="typescript-fn-03" />

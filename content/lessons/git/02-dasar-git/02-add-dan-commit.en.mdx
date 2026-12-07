@@ -1,0 +1,178 @@
+---
+title: git add and git commit
+description: Making your first save point by picking files with git add, then saving them with git commit.
+track: git
+module: First Steps
+order: 2
+duration: 14
+level: pemula
+exercises: [git-commit-01, git-commit-02, git-commit-03]
+tags: [git, add, commit, "save point"]
+updatedAt: 2026-12-07
+---
+
+## Two steps for one save point
+
+<Chat>
+<Say who="kamu">Why do I need `git add` before `git commit`? In a game, saving is one button.</Say>
+<Say who="bit">Because Git lets you **choose** what goes into the save point. Maybe you changed three files but only two are ready. `git add` chooses, `git commit` saves.</Say>
+</Chat>
+
+## Analogy: a group photo
+
+<Scene action="wave" say="Everyone in the photo, step up front!">
+
+Think of a class photo. The photographer doesn't snap everyone standing around the schoolyard. First they call the people who'll be in the picture to the **front of the camera** (`git add`). When everyone's ready, they press the shutter (`git commit`). The result is a photo kept in the album forever.
+
+</Scene>
+
+<Flow>
+<FlowStep icon="code" title="Edit files">You write code as usual</FlowStep>
+<FlowStep icon="bag" title="git add">Pick the files for the save point</FlowStep>
+<FlowStep icon="check" title="git commit">Save the point with a message</FlowStep>
+</Flow>
+
+## Your first commit
+
+Continuing with the `rani-recipes` project. Put something in `index.html`, then:
+
+```bash
+git add index.html
+git status
+```
+
+```text
+On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached <file>..." to unstage)
+        new file:   index.html
+```
+
+`index.html` is now under **Changes to be committed**, usually in **green**. It's been picked and is ready to save. Now press the shutter:
+
+```bash
+git commit -m "Create the recipe home page"
+```
+
+<Output>
+[main (root-commit) 8e02b1d] Create the recipe home page
+ 1 file changed, 12 insertions(+)
+ create mode 100644 index.html
+</Output>
+
+Congratulations, your first save point exists! Let's read the result:
+
+```text
+[main (root-commit) 8e02b1d] Create the recipe home page
+ │     │             │        └─ your commit message
+ │     │             └─ short hash: this commit's ID
+ │     └─ root-commit = the very first commit
+ └─ the branch the commit was made on
+```
+
+The `-m` option means *message*. The message goes inside quotes.
+
+## Status after a commit
+
+```bash
+git status
+```
+
+<Output>
+On branch main
+nothing to commit, working tree clean
+</Output>
+
+**Working tree clean** means every change is saved in a commit. Nothing is left hanging.
+
+## The loop you'll repeat thousands of times
+
+<Steps>
+
+1. Edit files in your editor.
+2. `git status` to see what changed.
+3. `git add` the files that are ready.
+4. `git commit -m "a clear message"`.
+5. Back to step 1.
+
+</Steps>
+
+Example: Rani adds a `style.css` file and edits `index.html`:
+
+```bash
+git status -s
+```
+
+<Output>
+ M index.html
+?? style.css
+</Output>
+
+`M` means *modified*, `??` means a new file. Add both at once:
+
+```bash
+git add index.html style.css
+git commit -m "Add colors and fonts to the recipe page"
+```
+
+<Output>
+[main 3a7c210] Add colors and fonts to the recipe page
+ 2 files changed, 25 insertions(+), 2 deletions(-)
+ create mode 100644 style.css
+</Output>
+
+## Quick ways to add files
+
+```text
+git add index.html        one file
+git add index.html a.css  several files
+git add .                 every change in this folder and below
+```
+
+`git add .` (the dot means the current folder) is very handy. But always check `git status` first so nothing sneaks in by accident, such as a file with a password.
+
+## Common mistakes
+
+<Compare>
+<Side title="Confusing" tone="coral" good={false}>
+
+- `git commit` without `git add`, then wondering about "nothing added to commit"
+- `git commit` without `-m`, then getting stuck in an editor
+- Lazy messages: `"update"`, `"asdf"`, `"fix"`
+- `git add .` without looking at the status first
+
+</Side>
+<Side title="Good habits" tone="teal" good>
+
+- `add` first, then `commit`
+- Always write `-m "message"`
+- A message that says what changed: `"Add rendang recipe"`
+- `git status` before `git add .`
+
+</Side>
+</Compare>
+
+<Callout type="info">
+Git refuses to commit if it doesn't know your name. If you see "Please tell me who you are", run the `git config --global user.name` and `user.email` commands from the previous lesson again.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- A save point takes two steps: `git add` picks, `git commit` saves.
+- `git commit -m "message"` makes a commit with a message. Every commit has a unique hash.
+- "working tree clean" means there are no uncommitted changes.
+- In `git status -s`, `M` means modified and `??` means a new file.
+- `git add .` adds every change. Check `git status` first.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="git-commit-01" />
+<Exercise id="git-commit-02" />
+<Exercise id="git-commit-03" />

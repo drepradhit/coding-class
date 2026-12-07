@@ -1,0 +1,187 @@
+---
+title: Primitive Types, any and unknown
+description: string, number, boolean, null, undefined, plus two "anything" types that are very different, any and unknown.
+track: typescript
+module: Basic Types
+order: 1
+duration: 14
+level: pemula
+exercises: [typescript-tipe-01, typescript-tipe-02, typescript-tipe-03]
+tags: [string, number, boolean, "null", undefined, any, unknown]
+updatedAt: 2026-12-07
+---
+
+## The building blocks of every type
+
+<Chat>
+<Say who="kamu">How many types does TypeScript have?</Say>
+<Say who="bit">Infinitely many, because you can make your own. But they're all assembled from a few **building blocks** shared with JavaScript: text, numbers, true/false, and "empty". Master these first.</Say>
+</Chat>
+
+## Five primitive types
+
+```ts
+const shop: string = "Warung Bu Sari";
+const price: number = 18000;
+const isOpen: boolean = true;
+const discount: null = null;
+let note: undefined = undefined;
+```
+
+<Compare>
+<Side title="Holding a value" tone="sky">
+
+- `string`: any text, in single quotes, double quotes or backticks.
+- `number`: all numbers, whole or decimal. There's no separate `int` or `float`.
+- `boolean`: only `true` or `false`.
+
+</Side>
+<Side title="Empty" tone="sun">
+
+- `null`: empty **on purpose**, such as "no discount yet".
+- `undefined`: empty because it **hasn't been set**, such as a variable with no initial value.
+
+</Side>
+</Compare>
+
+Notice that types are lowercase. `String` and `Number` with capitals are something else (JavaScript wrapper objects) and you'll almost never need them.
+
+<Callout type="info">
+There's also `bigint` for huge whole numbers and `symbol` for unique keys. Beginners rarely use them, so knowing the names is enough.
+</Callout>
+
+## A type decides what you can do
+
+Every type carries a list of "abilities". Strings have `toUpperCase()`, numbers have `toFixed()`. TypeScript refuses when you call an ability the value doesn't have:
+
+```ts
+const price = 18000;
+price.toUpperCase();
+```
+
+<Output>
+error TS2339: Property 'toUpperCase' does not exist on type 'number'.
+</Output>
+
+In JavaScript, that line only fails when it runs. See for yourself:
+
+<TryIt>
+```js
+const price = 18000;
+console.log(price.toFixed(2));    // numbers have toFixed
+console.log(price.toUpperCase()); // numbers don't have toUpperCase
+```
+</TryIt>
+
+## null and undefined are strictly guarded
+
+With `strict` on, `null` and `undefined` are **not** automatically allowed into other types. If a value may be empty, you must say so with `|` (read "or"):
+
+```ts
+let nickname: string = null;
+let promo: string | null = null;   // allowed: string or null
+```
+
+<Output>
+error TS2322: Type 'null' is not assignable to type 'string'.
+</Output>
+
+This is one of TypeScript's most valuable features. "Cannot read properties of null" is one of the most common JavaScript bugs, and TypeScript forces you to think about the empty case from the start.
+
+## any: switching off the alarm
+
+`any` means "whatever, don't check". A value typed `any` can be used for anything:
+
+```ts
+let data: any = 5;
+data = "teks";
+data.terbang();        // no complaint at all
+const x: number = data; // also accepted
+```
+
+Every line passes the check, then blows up while the program runs. `any` is like pulling the battery out of a smoke alarm so it stops beeping.
+
+## unknown: a sealed box
+
+`unknown` can also hold any value, but you **can't use it** until you've checked what's inside:
+
+```ts
+const data: unknown = JSON.parse('{"name":"Rani"}');
+data.name;
+```
+
+<Output>
+error TS18046: 'data' is of type 'unknown'.
+</Output>
+
+```ts
+if (typeof data === "string") {
+  console.log(data.toUpperCase());   // allowed, it's definitely a string
+}
+```
+
+<Compare>
+<Side title="any" tone="coral" good={false}>
+
+An unlabelled parcel you open and use at once. If it turns out to be a bomb, game over.
+
+</Side>
+<Side title="unknown" tone="teal" good>
+
+An unlabelled parcel that must be scanned first. Once you know what's inside, you may use it.
+
+</Side>
+</Compare>
+
+<Callout type="important">
+For outside data (JSON, user input, API responses), use `unknown`, not `any`. How to check what's inside (narrowing) is covered fully in the Unions and Narrowing module.
+</Callout>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+let total: Number = 0;
+let user: any = getUser();
+let name: string = null;
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+let total: number = 0;
+let user: unknown = getUser();
+let name: string | null = null;
+```
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Use lowercase types: `string`, `number`, `boolean`.
+2. If a value may be empty, write `| null` or `| undefined`.
+3. Avoid `any`. If you don't know the type, use `unknown` and check it.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- Five primitives: `string`, `number`, `boolean`, `null`, `undefined`.
+- `number` covers both whole numbers and decimals.
+- A type decides which methods you can call.
+- In strict mode, an empty value must be declared with `| null`.
+- `any` turns checking off; `unknown` is safe because it must be checked first.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-tipe-01" />
+<Exercise id="typescript-tipe-02" />
+<Exercise id="typescript-tipe-03" />

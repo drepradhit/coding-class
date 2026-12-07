@@ -1,0 +1,143 @@
+---
+title: Fork dan Open Source
+description: Menyalin repo orang lain ke akunmu, mengubahnya, mengusulkan perubahan, dan menjaga salinanmu tetap terbarui.
+track: git
+module: Kolaborasi
+order: 3
+duration: 15
+level: menengah
+exercises: [git-fork-01, git-fork-02, git-fork-03]
+tags: [github, fork, open source, upstream]
+updatedAt: 2026-12-07
+---
+
+## Ikut proyek orang asing
+
+<Chat>
+<Say who="kamu">Aku menemukan typo di repo open source. Aku tidak punya izin push ke sana. Bagaimana memperbaikinya?</Say>
+<Say who="bit">Dengan **fork**. Kamu menyalin repo itu ke akun GitHub-mu, memperbaiki di salinanmu, lalu membuka pull request ke repo aslinya.</Say>
+</Chat>
+
+<Scene action="carry" say="Aku salin petanya, perbaiki, lalu tunjukkan ke pembuat peta.">
+
+Bayangkan peta dungeon milik guild lain. Kamu tidak boleh mencoret petanya, jadi kamu menyalinnya, memperbaiki jalur yang salah di salinanmu, lalu menunjukkannya ke pembuat peta. Kalau cocok, ia menyalin perbaikanmu.
+
+</Scene>
+
+<KeyTerm term="Fork">Salinan sebuah repo di akun GitHub-mu sendiri. Kamu bebas mengubahnya tanpa izin dari pemilik asli.</KeyTerm>
+
+## Tiga repo, dua nama
+
+```text
+pemilik/proyek  ← repo asli      (di laptop disebut: upstream)
+      │ Fork (di GitHub)
+      ▼
+rani/proyek     ← forkmu         (di laptop disebut: origin)
+      │ git clone
+      ▼
+laptop Rani     ← salinan kerja
+```
+
+Perubahanmu dikirim ke `origin` (forkmu), lalu diusulkan ke repo asli lewat pull request.
+
+## Alur kontribusi
+
+<Flow>
+<FlowStep icon="globe" title="Fork">Klik Fork di halaman repo asli</FlowStep>
+<FlowStep icon="desktop" title="Clone">Unduh forkmu ke laptop</FlowStep>
+<FlowStep icon="code" title="Branch dan commit">Perbaiki di branch sendiri</FlowStep>
+<FlowStep icon="list" title="PR">Push ke forkmu, buka PR ke repo asli</FlowStep>
+</Flow>
+
+```bash
+git clone https://github.com/rani/proyek.git
+cd proyek
+git switch -c perbaiki-typo-readme
+# edit README.md
+git add README.md
+git commit -m "Fix typo in README"
+git push -u origin perbaiki-typo-readme
+```
+
+Di GitHub, buka halaman forkmu dan klik **Contribute**, lalu **Open pull request**. Tujuannya adalah repo asli.
+
+## Menyambung ke repo asli
+
+Repo asli terus berubah. Supaya forkmu bisa menyusul, tambahkan remote kedua:
+
+```bash
+git remote add upstream https://github.com/pemilik/proyek.git
+git remote -v
+```
+
+<Output>
+origin    https://github.com/rani/proyek.git (fetch)
+origin    https://github.com/rani/proyek.git (push)
+upstream  https://github.com/pemilik/proyek.git (fetch)
+upstream  https://github.com/pemilik/proyek.git (push)
+</Output>
+
+## Menyamakan fork
+
+```bash
+git switch main
+git fetch upstream
+git merge upstream/main
+git push origin main
+```
+
+<Output>
+Updating a1b2c3d..f4e5d6c
+Fast-forward
+ README.md | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+</Output>
+
+Sekarang `main` di forkmu sama dengan repo asli. Lakukan ini sebelum memulai kontribusi baru.
+
+## Etika open source
+
+- Baca `README.md` dan `CONTRIBUTING.md`, karena banyak proyek punya aturan sendiri.
+- Cari label **good first issue** untuk kontribusi pertama.
+- Pilih perubahan kecil dan jelaskan alasannya dengan sopan.
+- Sabar. Pemelihara proyek sering mengerjakannya di waktu luang.
+
+<Callout type="tip">
+Kontribusi pertama tidak harus kode. Memperbaiki typo, menerjemahkan, atau memperjelas dokumentasi sangat dihargai.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin repot" tone="coral" good={false}>
+
+- Mengerjakan langsung di `main` forkmu
+- Tidak menyamakan fork sebelum mulai, lalu PR penuh konflik
+- Mengirim PR raksasa ke proyek orang
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Satu branch baru per kontribusi
+- `git fetch upstream` dan merge sebelum mulai
+- PR kecil dengan penjelasan yang jelas
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Fork menyalin repo orang lain ke akunmu, dan kamu bebas mengubahnya.
+- `origin` adalah forkmu, `upstream` adalah repo asli.
+- Alur: fork, clone, branch, commit, push, pull request ke repo asli.
+- Samakan fork dengan `git fetch upstream` lalu `git merge upstream/main`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-fork-01" />
+<Exercise id="git-fork-02" />
+<Exercise id="git-fork-03" />

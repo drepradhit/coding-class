@@ -1,0 +1,120 @@
+---
+title: Queue
+description: "The FIFO line: first come, first served, plus the deque and how to avoid slow shift."
+track: dsa
+module: Linked List, Stack, Queue
+order: 3
+duration: 13
+level: pemula
+exercises: [dsa-queue-01, dsa-queue-02, dsa-queue-03]
+tags: [queue, FIFO, enqueue, dequeue]
+updatedAt: 2026-12-07
+---
+
+## Waiting at the cashier
+
+<Chat>
+<Say who="kamu">If a stack is a pile, what is a queue?</Say>
+<Say who="bit">The line at a warung cashier. First to arrive is first served. You join at the back and leave from the front.</Say>
+</Chat>
+
+```text
+out <-- [Rani][Budi][Sari] <-- in
+       front            back
+```
+
+<KeyTerm term="FIFO">First In, First Out: the first to enter is the first to leave.</KeyTerm>
+
+## Basic operations
+
+<TryIt>
+```js
+const queue = [];
+queue.push("Rani");  // enqueue at the back
+queue.push("Budi");
+queue.push("Sari");
+console.log(queue.shift()); // dequeue from the front: Rani
+console.log(queue[0]);      // peek: Budi
+console.log(queue.length);
+```
+</TryIt>
+
+<MemorySteps code={`queue.push("A");\nqueue.push("B");\nqueue.push("C");\nqueue.shift();\nqueue.shift();`} steps={[{ line: 1, vars: { queue: "[A]" } }, { line: 2, vars: { queue: "[A, B]" } }, { line: 3, vars: { queue: "[A, B, C]" } }, { line: 4, vars: { queue: "[B, C]" }, note: "A leaves first because it came first." }, { line: 5, vars: { queue: "[C]" } }]} />
+
+## The problem: shift is O(n)
+
+On a big array, `shift` moves every item. A simple fix: keep a `head` index and don't really shift.
+
+<TryIt>
+```js
+class Queue {
+  constructor() {
+    this.items = [];
+    this.head = 0;
+  }
+  enqueue(x) {
+    this.items.push(x); // O(1)
+  }
+  dequeue() {
+    if (this.head >= this.items.length) return undefined;
+    return this.items[this.head++]; // O(1): just move the pointer
+  }
+  get size() {
+    return this.items.length - this.head;
+  }
+}
+
+const q = new Queue();
+q.enqueue(1);
+q.enqueue(2);
+console.log(q.dequeue(), q.size);
+```
+</TryIt>
+
+<Compare>
+<Side title="Stack" tone="sky">
+
+In and out on the **same side**. LIFO.
+
+</Side>
+<Side title="Queue" tone="sun">
+
+In at the back, out at the front. FIFO.
+
+</Side>
+</Compare>
+
+<Callout type="info">
+A **deque** (double-ended queue) allows entering and leaving at both ends. A **priority queue** serves the most important first, not the earliest. We cover priority queues in the Heap chapter.
+</Callout>
+
+<Steps>
+
+1. `enqueue`: add at the back.
+2. `dequeue`: take from the front.
+3. Used for task lines and, later, BFS on graphs.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Using pop for a queue" tone="coral" good={false}>
+
+`pop` takes from the back: that's stack behavior.
+
+</Side>
+<Side title="push then shift" tone="teal" good>
+
+`push` to enter, `shift` to leave.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Queue: FIFO, in at the back, out at the front.
+- Array `shift` is `O(n)`, use a `head` index for `O(1)`.
+- Deque and priority queue are variations.
+
+</Recap>

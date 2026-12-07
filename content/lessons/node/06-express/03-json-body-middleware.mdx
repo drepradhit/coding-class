@@ -1,0 +1,164 @@
+---
+title: Body JSON dan Middleware
+description: Menerima data kiriman klien lewat req.body dan memahami middleware sebagai rantai pos pemeriksaan sebelum handler.
+track: node
+module: Express
+order: 3
+duration: 15
+level: menengah
+exercises: [node-mw-01, node-mw-02, node-mw-03]
+tags: [middleware, next, express.json, req.body, POST]
+updatedAt: 2026-12-07
+---
+
+## Pesanan yang dikirim ke dapur
+
+<Chat>
+<Say who="kamu">Untuk menambah catatan, klien harus mengirim data. Di mana aku membacanya?</Say>
+<Say who="bit">Di `req.body`. Tapi Express tidak membacanya otomatis; kamu perlu **middleware** `express.json()`. Dan middleware itu konsep besar di Express, jadi kita bahas bersama.</Say>
+</Chat>
+
+## Analogi: pos pemeriksaan
+
+<Flow>
+<FlowStep icon="user" title="Request masuk">Datang dari klien</FlowStep>
+<FlowStep icon="list" title="Pos 1: pencatat">Mencatat siapa yang datang, lalu `next()`</FlowStep>
+<FlowStep icon="fix" title="Pos 2: pembaca JSON">Mengubah isi kiriman jadi `req.body`, lalu `next()`</FlowStep>
+<FlowStep icon="code" title="Handler rute">Memproses dan menjawab</FlowStep>
+</Flow>
+
+<KeyTerm term="Middleware">Fungsi `(req, res, next)` yang berjalan di antara request dan handler. Ia boleh mengubah `req`/`res`, menjawab sendiri, atau memanggil `next()` untuk melanjutkan.</KeyTerm>
+
+## Menulis middleware
+
+```js
+function logger(req, res, next) {
+  console.log(new Date().toISOString(), req.method, req.url);
+  next();
+}
+
+app.use(logger);
+```
+
+<Output>
+2026-12-07T08:30:00.000Z GET /menu
+2026-12-07T08:30:04.120Z POST /notes
+</Output>
+
+`app.use` memasang middleware untuk **semua** request. Kalau `next()` tidak dipanggil dan kamu juga tidak menjawab, request menggantung selamanya.
+
+## Rantai dan urutannya
+
+Middleware dijalankan berurutan sesuai urutan pemasangan. Cara kerjanya bisa kamu tiru:
+
+<TryIt>
+```js
+function run(fns, ctx) {
+  let i = 0;
+  function next() {
+    const fn = fns[i++];
+    if (fn) fn(ctx, next);
+  }
+  next();
+}
+
+const log = [];
+run(
+  [
+    (c, next) => { log.push("pencatat"); next(); },
+    (c, next) => { log.push("cek login"); next(); },
+    (c) => { log.push("handler"); },
+  ],
+  {}
+);
+console.log(log);
+```
+</TryIt>
+
+Middleware yang memeriksa login bisa **berhenti** di tengah dengan menjawab 401 tanpa memanggil `next()`. Handler tidak akan pernah tersentuh.
+
+## Membaca body JSON
+
+```js
+app.use(express.json());
+
+app.post("/notes", (req, res) => {
+  const { title } = req.body;
+  const note = { id: Date.now(), title };
+  res.status(201).json(note);
+});
+```
+
+Klien mengirim:
+
+```text
+POST /notes
+Content-Type: application/json
+
+body: {"title":"Beli telur"}
+```
+
+<Output>
+201 Created
+isi respons: catatan dengan id dan title "Beli telur"
+</Output>
+
+`express.json()` harus dipasang **sebelum** rute yang membaca `req.body`. Tanpa itu, `req.body` bernilai `undefined`.
+
+## Middleware untuk satu rute saja
+
+```js
+function requireTitle(req, res, next) {
+  if (!req.body?.title) return res.status(400).json({ error: "title wajib" });
+  next();
+}
+
+app.post("/notes", requireTitle, (req, res) => {
+  res.status(201).json({ title: req.body.title });
+});
+```
+
+<Steps>
+
+1. Pasang `app.use(express.json())` paling atas.
+2. Buat middleware dengan tiga parameter `(req, res, next)`.
+3. Panggil `next()` untuk melanjutkan, atau jawab sendiri untuk berhenti.
+4. Baca data kiriman lewat `req.body` di handler.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Lupa `express.json()` sehingga `req.body` kosong
+- Lupa `next()` di middleware sehingga request menggantung
+- Memanggil `next()` **dan** menjawab, sehingga terkirim dua kali
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- `app.use(express.json())` sebelum semua rute
+- Pastikan setiap jalur berakhir dengan `next()` atau jawaban
+- Pakai `return next()` atau `return res...` supaya berhenti
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Middleware adalah fungsi `(req, res, next)` di antara request dan handler.
+- `next()` melanjutkan rantai, tanpa itu request berhenti.
+- `express.json()` mengisi `req.body` dari data JSON.
+- Urutan pemasangan menentukan urutan eksekusi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-mw-01" />
+<Exercise id="node-mw-02" />
+<Exercise id="node-mw-03" />

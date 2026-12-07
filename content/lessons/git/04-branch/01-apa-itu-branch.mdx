@@ -1,0 +1,194 @@
+---
+title: Branch, Jalur Cerita Paralel
+description: Membuat dan berpindah branch untuk mencoba fitur baru tanpa merusak versi utama.
+track: git
+module: Branch
+order: 1
+duration: 15
+level: pemula
+exercises: [git-branch-01, git-branch-02, git-branch-03]
+tags: [git, branch, switch, HEAD]
+updatedAt: 2026-12-07
+---
+
+## Mencoba tanpa merusak
+
+<Chat>
+<Say who="kamu">Aku mau coba ganti desain halaman resep total. Tapi kalau gagal, aku takut versi yang sekarang rusak.</Say>
+<Say who="bit">Bikin **branch**! Itu seperti membuat salinan jalur cerita. Kamu bebas bereksperimen di sana, sementara `main` tetap aman. Kalau berhasil, digabung. Kalau gagal, tinggal ditinggalkan.</Say>
+</Chat>
+
+<Scene action="walk" say="Jalan kiri: cerita utama. Jalan kanan: misi sampingan.">
+
+Di banyak game RPG ada **side quest**. Kamu meninggalkan jalan cerita utama sebentar, menjelajah, lalu kembali dengan hadiah. Cerita utamanya tidak berubah selama kamu pergi. Branch adalah side quest untuk kodemu.
+
+</Scene>
+
+## Seperti apa wujud branch?
+
+Sampai sekarang commit-mu berbaris lurus di branch `main`:
+
+```text
+A──B──C  main
+```
+
+Saat kamu membuat branch `desain-baru` dan commit di sana, riwayatnya bercabang:
+
+```text
+A──B──C  main
+      └──D──E  desain-baru
+```
+
+Commit `D` dan `E` hanya ada di `desain-baru`. Kalau kamu pindah ke `main`, isi folder kembali seperti di commit `C`.
+
+<KeyTerm term="Branch">Penanda bernama yang menunjuk ke sebuah commit dan ikut maju setiap kali kamu commit di sana. Membuat branch sangat murah: Git hanya membuat penanda baru, tidak menyalin file.</KeyTerm>
+
+## Melihat branch yang ada
+
+```bash
+git branch
+```
+
+```text
+* main
+```
+
+Tanda bintang menandai branch yang sedang aktif.
+
+## Membuat dan berpindah branch
+
+```bash
+git branch desain-baru
+git switch desain-baru
+```
+
+<Output>
+Switched to branch 'desain-baru'
+</Output>
+
+Atau sekaligus dalam satu perintah dengan opsi `-c` (create):
+
+```bash
+git switch -c desain-baru
+```
+
+<Output>
+Switched to a new branch 'desain-baru'
+</Output>
+
+```bash
+git branch
+```
+
+```text
+* desain-baru
+  main
+```
+
+Bintangnya sekarang ada di `desain-baru`, jadi kamu sudah di sana.
+
+<Callout type="info">
+Di tutorial lama kamu akan menemukan `git checkout nama-branch` dan `git checkout -b nama-branch`. Hasilnya sama. `git switch` lebih baru dan lebih jelas maksudnya, jadi kita memakainya di sini.
+</Callout>
+
+## Bekerja di branch
+
+Rani pindah ke `desain-baru`, mengubah `style.css`, lalu commit dua kali:
+
+```bash
+git switch desain-baru
+git add style.css
+git commit -m "Ganti warna utama jadi hijau"
+git add index.html style.css
+git commit -m "Ubah tata letak jadi dua kolom"
+git log --oneline --graph --all
+```
+
+```text
+* 9f1e3a2 (HEAD -> desain-baru) Ubah tata letak jadi dua kolom
+* 5c8d0b7 Ganti warna utama jadi hijau
+* c41f9a2 (main) Tambah halaman menu
+* 3a7c210 Tambah warna dan font halaman resep
+* 8e02b1d Buat halaman awal resep
+```
+
+`HEAD -> desain-baru` artinya kamu sedang di branch itu. `main` masih menunjuk ke `c41f9a2`.
+
+## Bukti bahwa main aman
+
+```bash
+git switch main
+```
+
+Buka `style.css` di VS Code. Warnanya kembali seperti semula! Git mengganti isi folder sesuai branch yang aktif. Pindah lagi ke `desain-baru`, dan warna hijaunya kembali.
+
+```text
+            HEAD
+             │
+A──B──C  main
+      └──D──E  desain-baru
+
+git switch main → folder berisi versi C
+git switch desain-baru → folder berisi versi E
+```
+
+## Kapan membuat branch?
+
+<Steps>
+
+1. Setiap mulai mengerjakan **fitur baru**: `fitur-keranjang`.
+2. Setiap **memperbaiki bug**: `perbaiki-tombol-pesan`.
+3. Setiap ingin **bereksperimen**: `coba-tema-gelap`.
+4. Nama branch pakai huruf kecil dan tanda hubung, tanpa spasi.
+
+</Steps>
+
+## Branch yang tidak jadi dipakai
+
+Eksperimen gagal? Pindah ke `main`, lalu hapus branch-nya:
+
+```bash
+git switch main
+git branch -d coba-tema-gelap
+```
+
+Git menolak menghapus branch yang commit-nya belum digabung, supaya pekerjaanmu tidak hilang tanpa sengaja. Kalau memang yakin mau dibuang, pakai `-D` (huruf besar).
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin repot" tone="coral" good={false}>
+
+- Pindah branch saat ada editan yang belum di-commit, lalu bingung editannya ikut pindah
+- Semua fitur dikerjakan langsung di `main`
+- Nama branch dengan spasi: `fitur baru`
+- Lupa di branch mana, lalu commit di tempat yang salah
+
+</Side>
+<Side title="Kebiasaan baik" tone="teal" good>
+
+- Commit (atau simpan) dulu sebelum `git switch`
+- Satu fitur, satu branch
+- Nama jelas: `fitur-kontak`, `perbaiki-typo-menu`
+- Cek `git status` sebelum commit: baris pertamanya menyebut branch
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Branch adalah jalur kerja terpisah, seperti side quest yang tidak mengganggu cerita utama.
+- `git branch` menampilkan branch. Bintang menandai yang aktif.
+- `git switch -c nama` membuat branch dan langsung pindah ke sana. `git switch nama` hanya pindah.
+- Isi folder berubah sesuai branch yang aktif.
+- `git branch -d nama` menghapus branch yang sudah tidak dipakai.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-branch-01" />
+<Exercise id="git-branch-02" />
+<Exercise id="git-branch-03" />

@@ -1,0 +1,188 @@
+---
+title: switch dan Pola Keputusan
+description: Memilih satu dari banyak nilai pasti dengan switch, memahami break, lalu menulis keputusan yang rapi dengan early return dan object lookup.
+track: javascript
+module: Kondisi
+order: 2
+duration: 12
+level: pemula
+exercises: [javascript-switch-01, javascript-switch-02, javascript-switch-03]
+tags: [switch, case, break, "early return"]
+updatedAt: 2026-12-07
+---
+
+## Mesin minuman
+
+<Chat>
+<Say who="kamu">Aku punya menu nomor 1 sampai 5, setiap nomor beda minuman. Kalau pakai `else if`, kodenya panjang sekali.</Say>
+<Say who="bit">Untuk kasus "nilai ini sama dengan yang mana?", ada `switch`. Bayangkan mesin minuman: kamu tekan tombol nomor 3, mesin langsung menuju slot nomor 3.</Say>
+</Chat>
+
+<Scene action="think" say="Tombol 3? Langsung ke slot 3.">
+
+`switch` membandingkan satu nilai dengan beberapa kemungkinan pasti. Ia cocok untuk pilihan menu, nama hari, status pesanan, dan hal lain yang nilainya bisa dihitung satu per satu.
+
+</Scene>
+
+## Bentuk switch
+
+<TryIt>
+```js
+const menu = 3;
+
+switch (menu) {
+  case 1:
+    console.log("Kopi hitam");
+    break;
+  case 2:
+    console.log("Teh manis");
+    break;
+  case 3:
+    console.log("Es jeruk");
+    break;
+  default:
+    console.log("Menu tidak ada");
+}
+```
+</TryIt>
+
+<Steps>
+
+1. Nilai di dalam `switch ( )` dibandingkan dengan setiap `case` memakai `===`.
+2. Begitu ada yang cocok, kode di bawah `case` itu dijalankan.
+3. `break` artinya "selesai, keluar dari switch".
+4. `default` dijalankan kalau tidak ada `case` yang cocok, seperti `else`.
+
+</Steps>
+
+## Kenapa break penting
+
+Tanpa `break`, JavaScript akan **terus jatuh** ke `case` berikutnya, walau tidak cocok. Ini disebut *fall-through*:
+
+<TryIt>
+```js
+const level = "silver";
+
+switch (level) {
+  case "gold":
+    console.log("Diskon 20%");
+  case "silver":
+    console.log("Diskon 10%");
+  case "bronze":
+    console.log("Diskon 5%");
+  default:
+    console.log("Terima kasih sudah belanja");
+}
+```
+</TryIt>
+
+Member silver mendapat tiga pesan sekaligus! Biasanya itu bug. Tapi kadang fall-through berguna untuk mengelompokkan beberapa `case` dengan hasil yang sama:
+
+<TryIt>
+```js
+const day = "Minggu";
+
+switch (day) {
+  case "Sabtu":
+  case "Minggu":
+    console.log("Akhir pekan, warung buka siang");
+    break;
+  default:
+    console.log("Hari kerja, warung buka pagi");
+}
+```
+</TryIt>
+
+## switch atau if?
+
+<Compare>
+<Side title="Pakai switch" tone="sky">
+
+- Satu nilai dibandingkan dengan banyak nilai **pasti**.
+- Contoh: nomor menu, nama hari, status `"dikirim"` atau `"selesai"`.
+
+</Side>
+<Side title="Pakai if" tone="sun">
+
+- Syaratnya berupa **rentang** atau gabungan, seperti `score >= 85` atau `age >= 17 && hasTicket`.
+- `switch` tidak bisa memeriksa rentang dengan rapi.
+
+</Side>
+</Compare>
+
+## Pola rapi 1: early return
+
+Di dalam function (yang akan kamu pelajari sebentar lagi), `return` langsung menghentikan function. Ini membuat `else` tidak lagi dibutuhkan:
+
+<TryIt>
+```js
+function shippingCost(city) {
+  if (city === "Jakarta") return 0;
+  if (city === "Bandung") return 10000;
+  return 25000;
+}
+
+console.log(shippingCost("Jakarta"));
+console.log(shippingCost("Bandung"));
+console.log(shippingCost("Medan"));
+```
+</TryIt>
+
+Setiap baris berdiri sendiri dan mudah dibaca. Begitu satu `return` dijalankan, baris di bawahnya diabaikan.
+
+## Pola rapi 2: tabel pencarian
+
+Kalau setiap pilihan hanya memetakan satu nilai ke nilai lain, kadang tidak perlu `switch` sama sekali. Simpan saja di sebuah object, seperti daftar harga di dinding warung:
+
+<TryIt>
+```js
+const prices = {
+  kopi: 5000,
+  teh: 4000,
+  jeruk: 6000,
+};
+
+const order = "teh";
+console.log(prices[order] ?? "Menu tidak ada");
+console.log(prices["susu"] ?? "Menu tidak ada");
+```
+</TryIt>
+
+Kamu akan belajar object lebih dalam di modul Object. Untuk sekarang, cukup tahu bahwa ini pilihan yang rapi.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- Lupa `break`, sehingga beberapa case ikut berjalan.
+- `case score >= 85:` di dalam `switch (score)`. Yang dibandingkan jadi `score === true`.
+- `switch ("3")` dengan `case 3:`. Tipe berbeda, tidak cocok.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Akhiri setiap case dengan `break` atau `return`.
+- Pakai `if` untuk rentang nilai.
+- Samakan tipenya: `switch (Number(input))`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `switch` membandingkan satu nilai dengan banyak `case` memakai `===`.
+- `break` keluar dari switch. Tanpa itu, eksekusi jatuh ke case berikutnya.
+- `default` dijalankan kalau tidak ada case yang cocok.
+- Pakai `switch` untuk nilai pasti, `if` untuk rentang dan syarat gabungan.
+- Early return dan object lookup sering membuat keputusan lebih rapi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-switch-01" />
+<Exercise id="javascript-switch-02" />
+<Exercise id="javascript-switch-03" />

@@ -1,0 +1,173 @@
+---
+title: Menerima Input
+description: Memahami cara program Python bertanya kepada pengguna dengan input(), dan kenapa hasilnya selalu berupa teks.
+track: python
+module: Pengenalan
+order: 2
+duration: 10
+level: pemula
+exercises: [python-input-01, python-input-02, python-input-03]
+tags: [input, print, interaktif]
+updatedAt: 2026-12-07
+---
+
+## Program yang bisa bertanya
+
+<Chat>
+<Say who="kamu">Sejauh ini programku cuma ngomong sendiri. Bisa nggak dia nanya namaku dulu?</Say>
+<Say who="bit">Bisa, pakai `input()`. Program berhenti sebentar, menunggu kamu mengetik, lalu menyimpan jawabanmu untuk dipakai.</Say>
+</Chat>
+
+Bayangkan kasir warung yang bertanya, "Mau pesan apa?" Ia diam menunggu jawabanmu, mencatatnya, lalu melanjutkan pekerjaannya. `input()` bekerja persis seperti itu.
+
+<Flow>
+<FlowStep icon="terminal" title="Bertanya">Program menampilkan pertanyaan</FlowStep>
+<FlowStep icon="user" title="Menunggu">Pengguna mengetik lalu menekan Enter</FlowStep>
+<FlowStep icon="database" title="Menyimpan">Jawaban disimpan di variabel</FlowStep>
+<FlowStep icon="check" title="Lanjut">Program memakai jawaban itu</FlowStep>
+</Flow>
+
+## Cara menulisnya
+
+```python
+name = input("Siapa namamu? ")
+print("Halo,", name)
+```
+
+Kalau dijalankan di komputermu dan kamu mengetik `Rani`, hasilnya:
+
+<Output>
+Siapa namamu? Rani
+Halo, Rani
+</Output>
+
+- Teks di dalam kurung `input()` adalah **pertanyaan** yang ditampilkan.
+- Apa pun yang diketik pengguna dikembalikan oleh `input()`, lalu disimpan di variabel `name`.
+- Beri spasi di akhir pertanyaan supaya jawaban tidak menempel.
+
+<Callout type="warning">
+Kotak **Coba Sendiri** di Coding Class tidak bisa menerima ketikan saat program berjalan, jadi `input()` tidak dipakai di sana. Di materi ini contohnya ditampilkan sebagai kode biasa beserta hasilnya. Untuk latihan di browser, kita **pura-pura** jawabannya sudah ada di variabel.
+</Callout>
+
+## Trik latihan: pura-pura sudah dijawab
+
+Supaya tetap bisa dicoba, ganti `input(...)` dengan nilai yang seolah-olah diketik pengguna. Logika programnya sama persis.
+
+<TryIt>
+```python
+# name = input("Siapa namamu? ")
+name = "Rani"  # pretend the user typed this
+print("Halo,", name)
+print("Senang bertemu denganmu!")
+```
+</TryIt>
+
+## Input selalu berupa teks
+
+Ini jebakan nomor satu untuk pemula. Walaupun pengguna mengetik angka, `input()` selalu mengembalikan **teks** (string).
+
+```python
+age = input("Umurmu? ")
+print(age + 1)
+```
+
+<Output>
+Umurmu? 20
+TypeError: can only concatenate str (not "int") to str
+</Output>
+
+Python tidak bisa menjumlahkan teks `"20"` dengan angka `1`. Solusinya, ubah dulu teks itu menjadi angka dengan `int()` untuk bilangan bulat atau `float()` untuk bilangan desimal.
+
+<TryIt>
+```python
+# age = int(input("Umurmu? "))
+age = int("20")  # what input() would give, converted
+print("Tahun depan umurmu", age + 1)
+
+# price = float(input("Harga? "))
+price = float("12500.50")
+print("Harga dua barang:", price * 2)
+```
+</TryIt>
+
+<MemorySteps code={`age_text = "20"\nage = int(age_text)\nprint(age + 1)`} steps={[{ line: 1, vars: { age_text: "'20'" }, note: "Ini yang dikembalikan input(): teks, ada tanda kutipnya." }, { line: 2, vars: { age: "20" }, note: "int() mengubah teks menjadi bilangan bulat. Kotak baru tanpa kutip." }, { line: 3, out: "21", note: "Sekarang angka bisa dijumlahkan." }]} />
+
+## Contoh lengkap
+
+Program kecil yang menghitung total belanja. Di komputermu, ia memakai `input()`:
+
+```python
+item = input("Barang: ")
+price = int(input("Harga satuan: "))
+qty = int(input("Jumlah: "))
+print(item, "total Rp", price * qty)
+```
+
+<Output>
+Barang: Teh botol
+Harga satuan: 5000
+Jumlah: 3
+Teh botol total Rp 15000
+</Output>
+
+Versi yang bisa kamu coba di browser:
+
+<TryIt>
+```python
+item = "Teh botol"
+price = int("5000")
+qty = int("3")
+print(item, "total Rp", price * qty)
+```
+</TryIt>
+
+<Steps>
+
+1. Tulis pertanyaan yang jelas di dalam `input()`, akhiri dengan spasi.
+2. Simpan hasilnya di variabel dengan nama yang bermakna.
+3. Kalau butuh angka, bungkus dengan `int()` atau `float()`.
+4. Pakai variabel itu di baris berikutnya.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+qty = input("Jumlah: ")
+print(qty * 2)
+```
+
+Kalau pengguna mengetik `3`, hasilnya `33`, bukan `6`. Teks yang dikali 2 diulang dua kali.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+qty = int(input("Jumlah: "))
+print(qty * 2)
+```
+
+Teks diubah dulu jadi angka, jadi hasilnya `6`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `input("pertanyaan")` menampilkan pertanyaan, menunggu ketikan, lalu mengembalikan jawabannya.
+- Hasil `input()` **selalu teks**, walaupun yang diketik angka.
+- Pakai `int()` atau `float()` untuk mengubahnya menjadi angka.
+- Di Coba Sendiri, ganti `input()` dengan nilai tetap untuk berlatih.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-input-01" />
+<Exercise id="python-input-02" />
+<Exercise id="python-input-03" />

@@ -1,0 +1,227 @@
+---
+title: Komponen Pertamamu
+description: Membuat komponen sebagai fungsi, menyusunnya menjadi pohon, dan memisahkannya ke beberapa file.
+track: react
+module: Komponen
+order: 1
+duration: 14
+level: pemula
+exercises: [react-komponen-01, react-komponen-02, react-komponen-03]
+tags: [komponen, fungsi, "export import", pohon]
+updatedAt: 2026-12-07
+---
+
+## Balok-balok LEGO
+
+<Chat>
+<Say who="kamu">Kalau semua tampilan kutaruh di `App`, fungsinya bakal panjang sekali, dong?</Say>
+<Say who="bit">Betul, dan itu yang ingin dihindari React. Kita pecah tampilannya jadi **komponen**, potongan kecil yang masing-masing punya satu tugas. Seperti LEGO: kamu membuat balok-balok kecil, lalu merakitnya jadi rumah.</Say>
+</Chat>
+
+## Komponen itu cuma fungsi
+
+Di React modern, komponen adalah **fungsi JavaScript yang mengembalikan JSX**. Ada dua syarat:
+
+<Steps>
+
+1. Nama fungsinya diawali **huruf kapital**, misalnya `Header`, bukan `header`.
+2. Fungsinya mengembalikan JSX (atau `null` kalau tidak ingin menampilkan apa pun).
+
+</Steps>
+
+```jsx
+function Greeting() {
+  return <p>Selamat datang di Warung Bu Siti!</p>;
+}
+```
+
+Setelah dibuat, komponen dipakai seperti tag HTML: `<Greeting />`.
+
+<KeyTerm term="Komponen">Fungsi berawalan huruf kapital yang mengembalikan JSX. Komponen bisa dipakai berkali-kali seperti tag buatan sendiri.</KeyTerm>
+
+## Kenapa harus huruf kapital?
+
+React memakai huruf pertama untuk membedakan dua jenis tag:
+
+- Huruf kecil, seperti `<header>`, berarti elemen HTML bawaan browser.
+- Huruf kapital, seperti `<Header>`, berarti komponen buatanmu.
+
+Kalau kamu menulis `<greeting />`, React mengira itu tag HTML bernama "greeting" yang tidak dikenal browser, sehingga tidak ada yang tampil.
+
+## Merakit komponen
+
+Komponen bisa memakai komponen lain. Inilah cara halaman besar dibangun:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  header, footer { background: #ffe9a8; padding: 8px 12px; }
+  .menu li { margin: 4px 0; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function Header() {
+    return (
+      <header>
+        <h1>Warung Bu Siti</h1>
+      </header>
+    );
+  }
+
+  function Menu() {
+    return (
+      <ul className="menu">
+        <li>Nasi goreng</li>
+        <li>Mie ayam</li>
+        <li>Es teh manis</li>
+      </ul>
+    );
+  }
+
+  function Footer() {
+    return <footer>Buka setiap hari, 10.00 sampai 21.00</footer>;
+  }
+
+  function App() {
+    return (
+      <>
+        <Header />
+        <Menu />
+        <Footer />
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+Komponen-komponen tadi membentuk sebuah **pohon**. `App` adalah akarnya, dan setiap komponen bisa punya anak:
+
+<DomTree html={`<App><Header><h1></h1></Header><Menu><ul><li></li><li></li><li></li></ul></Menu><Footer><footer></footer></Footer></App>`} />
+
+Klik kotak-kotaknya. Komponen buatanmu (huruf kapital) pada akhirnya selalu berujung pada elemen HTML biasa (huruf kecil). Browser hanya pernah melihat elemen HTML.
+
+## Pakai ulang sesukamu
+
+Satu komponen bisa dipakai berkali-kali. Ubah `App` di atas menjadi seperti ini dan jalankan lagi:
+
+```jsx
+function App() {
+  return (
+    <>
+      <Header />
+      <Menu />
+      <Menu />
+      <Footer />
+    </>
+  );
+}
+```
+
+Menu tampil dua kali. Untuk sekarang isinya selalu sama. Di materi berikutnya, kamu akan belajar **props** supaya setiap pemakaian bisa menampilkan data berbeda.
+
+## Satu komponen, satu file
+
+Di proyek Vite, setiap komponen biasanya ditaruh di file sendiri, lalu dibagikan dengan `export` dan dipakai dengan `import`:
+
+```jsx
+// src/components/Header.jsx
+export default function Header() {
+  return (
+    <header>
+      <h1>Warung Bu Siti</h1>
+    </header>
+  );
+}
+```
+
+```jsx
+// src/App.jsx
+import Header from "./components/Header.jsx";
+import Menu from "./components/Menu.jsx";
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <Menu />
+    </>
+  );
+}
+```
+
+```text
+src/
+├── components/
+│   ├── Header.jsx
+│   ├── Menu.jsx
+│   └── Footer.jsx
+├── App.jsx
+└── main.jsx
+```
+
+<Callout type="info">
+`export default` membagikan satu hal utama dari sebuah file, dan pemanggilnya bebas memberi nama saat `import`. Ada juga **named export** (`export function Header`), yang di-import dengan kurung kurawal: `import { Header } from "./Header.jsx"`. Pilih salah satu gaya dan pakai secara konsisten.
+</Callout>
+
+## Kapan memecah komponen?
+
+<Flow>
+<FlowStep icon="search" title="Terulang?">Bagian yang muncul lebih dari sekali, misalnya kartu produk</FlowStep>
+<FlowStep icon="list" title="Terlalu panjang?">Fungsi yang sudah lebih dari satu layar</FlowStep>
+<FlowStep icon="puzzle" title="Punya tugas sendiri?">Bagian yang bisa diberi nama jelas, misalnya `SearchBar`</FlowStep>
+</Flow>
+
+Tidak ada aturan pasti. Mulailah dengan sedikit komponen, lalu pecah saat terasa terlalu besar.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Bermasalah" tone="coral" good={false}>
+
+- `function menu()` lalu dipakai `<menu />`: dianggap tag HTML.
+- Lupa `return`, sehingga komponen tidak menampilkan apa pun.
+- Mendefinisikan komponen **di dalam** komponen lain.
+- Memanggilnya seperti fungsi biasa, `Menu()`, di dalam JSX.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `function Menu()` lalu dipakai `<Menu />`.
+- Selalu `return` JSX-nya.
+- Setiap komponen didefinisikan di tingkat paling luar file.
+- Dipakai sebagai tag: `<Menu />`.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Komponen yang didefinisikan di dalam komponen lain akan dibuat ulang setiap kali induknya di-render. Akibatnya isinya terus di-reset dan aplikasimu jadi lambat. Selalu tulis komponen di tingkat paling luar.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Komponen adalah fungsi berhuruf kapital yang mengembalikan JSX.
+- Komponen dipakai seperti tag: `<Header />`.
+- Komponen bisa memakai komponen lain, membentuk pohon dengan `App` sebagai akar.
+- Satu komponen bisa dipakai berkali-kali.
+- Di proyek nyata, satu komponen biasanya satu file, dibagikan dengan `export` dan `import`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-komponen-01" />
+<Exercise id="react-komponen-02" />
+<Exercise id="react-komponen-03" />

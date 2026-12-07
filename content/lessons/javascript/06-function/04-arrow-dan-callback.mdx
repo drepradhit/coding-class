@@ -1,0 +1,178 @@
+---
+title: Arrow Function dan Callback
+description: Menulis function lebih ringkas dengan arrow function, lalu mengirim function sebagai argumen ke function lain (callback).
+track: javascript
+module: Function
+order: 4
+duration: 15
+level: pemula
+exercises: [javascript-arrow-01, javascript-arrow-02, javascript-arrow-03]
+tags: ["arrow function", callback, "higher-order function"]
+updatedAt: 2026-12-07
+---
+
+## Function versi singkat
+
+<Chat>
+<Say who="kamu">Aku sering lihat kode seperti `(x) => x * 2`. Itu panah apa?</Say>
+<Say who="bit">Itu **arrow function**, cara menulis function yang lebih ringkas. Sangat sering dipakai, terutama saat kamu mengirim function ke function lain. Yuk kita bongkar pelan-pelan.</Say>
+</Chat>
+
+## Dari function biasa ke arrow
+
+Ikuti perubahannya selangkah demi selangkah. Keempat versi di bawah melakukan hal yang **sama persis**:
+
+<TryIt>
+```js
+// 1. function expression
+const double1 = function (n) {
+  return n * 2;
+};
+
+// 2. drop "function", add => after the parameters
+const double2 = (n) => {
+  return n * 2;
+};
+
+// 3. one expression only? drop the braces and "return"
+const double3 = (n) => n * 2;
+
+// 4. exactly one parameter? the parentheses are optional
+const double4 = n => n * 2;
+
+console.log(double1(5), double2(5), double3(5), double4(5));
+```
+</TryIt>
+
+<Steps>
+
+1. Hapus kata `function`, lalu taruh `=>` setelah kurung parameter.
+2. Kalau badannya hanya satu ekspresi, hapus kurung kurawal dan kata `return`. Hasil ekspresi otomatis di-return. Ini disebut **implicit return**.
+3. Kalau parameternya tepat satu, kurungnya boleh dihapus. Di kelas ini kita tetap menulis kurung supaya konsisten.
+
+</Steps>
+
+Beberapa bentuk lain:
+
+<TryIt>
+```js
+const greet = () => "Halo!";                 // no parameters: empty ()
+const add = (a, b) => a + b;                 // two parameters
+const receipt = (item, price) => {           // several lines: braces + return
+  const line = `${item}: Rp${price}`;
+  return line.toUpperCase();
+};
+
+console.log(greet());
+console.log(add(5000, 3000));
+console.log(receipt("Kopi", 5000));
+```
+</TryIt>
+
+<Callout type="warning">
+Kalau kamu memakai kurung kurawal, `return` wajib ditulis. `(n) => { n * 2 }` menghasilkan `undefined`, karena kurung kurawal dianggap badan function, bukan nilai.
+</Callout>
+
+## Function adalah nilai
+
+Di JavaScript, function adalah **nilai**, sama seperti angka dan string. Ia bisa disimpan di variabel, dimasukkan ke array, dan **dikirim sebagai argumen**.
+
+<KeyTerm term="Callback">Function yang dikirim sebagai argumen ke function lain, supaya dipanggil oleh function itu nanti. Seperti meninggalkan nomor HP di kasir dan berpesan "telepon aku kalau pesananku siap".</KeyTerm>
+
+<TryIt>
+```js
+function processOrder(item, onReady) {
+  console.log(`Memasak ${item}...`);
+  onReady(item);           // call the callback
+}
+
+processOrder("Nasi goreng", (food) => {
+  console.log(`${food} siap diantar!`);
+});
+
+processOrder("Mie ayam", (food) => {
+  console.log(`Halo Rani, ${food} kamu sudah jadi`);
+});
+```
+</TryIt>
+
+`processOrder` tidak perlu tahu apa yang harus dilakukan setelah masakan siap. Pemanggilnya yang menentukan, lewat callback. Inilah yang membuat function sangat fleksibel.
+
+<Flow>
+<FlowStep icon="user" title="Kamu">Panggil `processOrder` dan titipkan callback</FlowStep>
+<FlowStep icon="cpu" title="processOrder">Kerjakan tugas utamanya</FlowStep>
+<FlowStep icon="hp" title="Callback">Dipanggil balik saat waktunya tiba</FlowStep>
+</Flow>
+
+## Satu function, banyak perilaku
+
+<TryIt>
+```js
+function repeat(times, action) {
+  for (let i = 1; i <= times; i++) {
+    action(i);
+  }
+}
+
+repeat(3, (n) => console.log("Halo ke-" + n));
+repeat(4, (n) => console.log(n * n));
+```
+</TryIt>
+
+<MemorySteps code={`const apply = (n, fn) => fn(n);\nconst triple = (x) => x * 3;\nconst r = apply(4, triple);\nconsole.log(r);`} steps={[{ line: 1, vars: { apply: "function" } }, { line: 2, vars: { triple: "function" }, note: "Function juga disimpan di kotak, sama seperti angka." }, { line: 3, vars: { n: "4", fn: "triple" }, note: "apply menerima angka 4 dan function triple sebagai argumen." }, { line: 1, note: "fn(n) berarti triple(4), hasilnya 12." }, { line: 3, vars: { r: "12" } }, { line: 4, out: "12" }]} />
+
+## Callback bawaan JavaScript
+
+Banyak fitur JavaScript meminta callback. Kamu akan sering bertemu mereka:
+
+<TryIt>
+```js
+// run once after 1 second
+setTimeout(() => console.log("1 detik kemudian"), 1000);
+
+// run once for each item
+const menu = ["kopi", "teh", "susu"];
+menu.forEach((item, i) => console.log(i + 1, item));
+```
+</TryIt>
+
+- `setTimeout` memanggil callback-mu setelah waktu tertentu. Kamu akan mempelajarinya di modul Asynchronous.
+- `forEach`, `map`, dan `filter` memanggil callback-mu untuk setiap isi array. Kamu akan mempelajarinya di modul Array.
+- `addEventListener` memanggil callback-mu saat tombol diklik. Kamu akan mempelajarinya di modul DOM.
+
+## Mengirim function, bukan memanggilnya
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `processOrder("Kopi", notify())`: kurung membuat `notify` langsung dijalankan, lalu yang dikirim adalah hasilnya.
+- `(n) => { n * 2 }` tanpa `return`.
+- `() => { name: "Rani" }` untuk me-return object. Kurung kurawal dibaca sebagai badan.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `processOrder("Kopi", notify)`: kirim function-nya, tanpa kurung.
+- `(n) => n * 2` atau `(n) => { return n * 2; }`.
+- `() => ({ name: "Rani" })`: bungkus object dengan kurung.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Arrow function: `(a, b) => a + b`. Tanpa kurung kurawal, hasilnya otomatis di-return.
+- Dengan kurung kurawal, `return` wajib ditulis.
+- Function adalah nilai: bisa disimpan di variabel dan dikirim sebagai argumen.
+- Callback adalah function yang dikirim ke function lain untuk dipanggil nanti.
+- Kirim function tanpa kurung. Dengan kurung, function itu langsung dijalankan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-arrow-01" />
+<Exercise id="javascript-arrow-02" />
+<Exercise id="javascript-arrow-03" />

@@ -1,0 +1,98 @@
+---
+title: Array dan Kompleksitasnya
+description: Memahami array sebagai deretan kotak berurutan, dan biaya setiap operasinya.
+track: dsa
+module: Array
+order: 1
+duration: 14
+level: pemula
+exercises: [dsa-array-01, dsa-array-02, dsa-array-03]
+tags: [array, indeks, kompleksitas]
+updatedAt: 2026-12-07
+---
+
+## Deretan loker
+
+<Chat>
+<Say who="kamu">Array itu cuma daftar biasa, kan?</Say>
+<Say who="bit">Bayangkan deretan loker bernomor 0, 1, 2, dan seterusnya, berdempetan. Karena nomornya urut, komputer bisa langsung loncat ke loker mana pun tanpa menghitung dari awal.</Say>
+</Chat>
+
+```text
+indeks:   0       1       2       3
+        +-------+-------+-------+-------+
+        | Rani  | Budi  | Sari  | Dedi  |
+        +-------+-------+-------+-------+
+```
+
+<KeyTerm term="Array">Kumpulan nilai yang disimpan berdempetan di memori, diakses lewat nomor indeks yang dimulai dari 0.</KeyTerm>
+
+## Membaca itu murah
+
+<TryIt>
+```js
+const names = ["Rani", "Budi", "Sari", "Dedi"];
+console.log(names[2]);      // O(1): jump straight there
+console.log(names.length);  // O(1)
+```
+</TryIt>
+
+Akses lewat indeks `O(1)`: rumus alamat = awal + indeks x ukuran kotak, jadi tidak peduli besar array.
+
+## Menyisipkan di tengah itu mahal
+
+Kalau Rani mau menyelip di posisi 1, semua yang di kanannya harus bergeser dulu.
+
+<MemorySteps code={`const a = ["Rani","Budi","Sari"];\n// insert "Tia" at index 1\na[3] = a[2];\na[2] = a[1];\na[1] = "Tia";`} steps={[{ line: 1, vars: { a: "[Rani, Budi, Sari]" } }, { line: 3, vars: { a: "[Rani, Budi, Sari, Sari]" }, note: "Sari digeser ke kanan dulu." }, { line: 4, vars: { a: "[Rani, Budi, Budi, Sari]" }, note: "Lalu Budi ikut geser." }, { line: 5, vars: { a: "[Rani, Tia, Budi, Sari]" }, note: "Kotak 1 kosong, Tia masuk. Ada n pergeseran: O(n)." }]} />
+
+<TryIt>
+```js
+const queue = ["Rani", "Budi", "Sari"];
+queue.splice(1, 0, "Tia"); // insert at index 1, shifts the rest
+console.log(queue);
+queue.shift(); // remove the first: shifts everything left
+console.log(queue);
+```
+</TryIt>
+
+## Ringkasan biaya
+
+```text
+akses a[i]            O(1)
+cari nilai            O(n)
+tambah di akhir       O(1)
+sisip/hapus di tengah O(n)
+sisip/hapus di awal   O(n)
+```
+
+<Steps>
+
+1. Butuh akses lewat indeks? Array juara.
+2. Sering menyisip di depan atau tengah? Pertimbangkan struktur lain.
+3. Mencari nilai tanpa urutan? Harus cek satu per satu.
+
+</Steps>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Mulai dari 1" tone="coral" good={false}>
+
+`names[4]` pada array 4 item adalah `undefined`.
+
+</Side>
+<Side title="Indeks terakhir = length - 1" tone="teal" good>
+
+`names[names.length - 1]` mengambil item terakhir.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Array: deretan berdempetan, indeks mulai 0.
+- Akses lewat indeks `O(1)`.
+- Sisip atau hapus di tengah/awal `O(n)` karena menggeser.
+- Menambah di akhir murah.
+
+</Recap>

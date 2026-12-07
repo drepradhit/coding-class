@@ -1,0 +1,143 @@
+---
+title: Forks and Open Source
+description: Copying someone else's repo to your account, changing it, proposing the change, and keeping your copy up to date.
+track: git
+module: Collaboration
+order: 3
+duration: 15
+level: menengah
+exercises: [git-fork-01, git-fork-02, git-fork-03]
+tags: [github, fork, open source, upstream]
+updatedAt: 2026-12-07
+---
+
+## Joining a stranger's project
+
+<Chat>
+<Say who="kamu">I found a typo in an open source repo. I have no push permission there. How do I fix it?</Say>
+<Say who="bit">With a **fork**. You copy that repo to your own GitHub account, fix it in your copy, then open a pull request to the original repo.</Say>
+</Chat>
+
+<Scene action="carry" say="I copy the map, fix it, then show the mapmaker.">
+
+Imagine a dungeon map owned by another guild. You can't scribble on it, so you copy it, fix the wrong path in your copy, and show the mapmaker. If it checks out, they copy your fix.
+
+</Scene>
+
+<KeyTerm term="Fork">A copy of a repo under your own GitHub account. You're free to change it without the original owner's permission.</KeyTerm>
+
+## Three repos, two names
+
+```text
+owner/project   ← the original   (on your laptop called: upstream)
+      │ Fork (on GitHub)
+      ▼
+rani/project    ← your fork       (on your laptop called: origin)
+      │ git clone
+      ▼
+Rani's laptop   ← working copy
+```
+
+Your changes go to `origin` (your fork), then are proposed to the original through a pull request.
+
+## The contribution flow
+
+<Flow>
+<FlowStep icon="globe" title="Fork">Click Fork on the original repo page</FlowStep>
+<FlowStep icon="desktop" title="Clone">Download your fork to the laptop</FlowStep>
+<FlowStep icon="code" title="Branch and commit">Fix it on your own branch</FlowStep>
+<FlowStep icon="list" title="PR">Push to your fork, open a PR to the original</FlowStep>
+</Flow>
+
+```bash
+git clone https://github.com/rani/project.git
+cd project
+git switch -c fix-readme-typo
+# edit README.md
+git add README.md
+git commit -m "Fix typo in README"
+git push -u origin fix-readme-typo
+```
+
+On GitHub, open your fork's page and click **Contribute**, then **Open pull request**. The target is the original repo.
+
+## Connecting to the original
+
+The original keeps changing. So your fork can catch up, add a second remote:
+
+```bash
+git remote add upstream https://github.com/owner/project.git
+git remote -v
+```
+
+<Output>
+origin    https://github.com/rani/project.git (fetch)
+origin    https://github.com/rani/project.git (push)
+upstream  https://github.com/owner/project.git (fetch)
+upstream  https://github.com/owner/project.git (push)
+</Output>
+
+## Syncing your fork
+
+```bash
+git switch main
+git fetch upstream
+git merge upstream/main
+git push origin main
+```
+
+<Output>
+Updating a1b2c3d..f4e5d6c
+Fast-forward
+ README.md | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+</Output>
+
+Now the `main` of your fork matches the original. Do this before starting any new contribution.
+
+## Open source etiquette
+
+- Read `README.md` and `CONTRIBUTING.md`, since many projects have their own rules.
+- Look for the **good first issue** label for a first contribution.
+- Pick small changes and explain your reason politely.
+- Be patient. Maintainers often work in their spare time.
+
+<Callout type="tip">
+A first contribution doesn't have to be code. Fixing typos, translating or clarifying documentation is highly valued.
+</Callout>
+
+## Common mistakes
+
+<Compare>
+<Side title="Causes trouble" tone="coral" good={false}>
+
+- Working directly on your fork's `main`
+- Not syncing the fork before starting, so the PR is full of conflicts
+- Sending a giant PR to someone else's project
+
+</Side>
+<Side title="Better" tone="teal" good>
+
+- One new branch per contribution
+- `git fetch upstream` and merge before starting
+- Small PRs with a clear explanation
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- A fork copies someone else's repo to your account, and you can change it freely.
+- `origin` is your fork, `upstream` is the original.
+- Flow: fork, clone, branch, commit, push, pull request to the original.
+- Sync your fork with `git fetch upstream` then `git merge upstream/main`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="git-fork-01" />
+<Exercise id="git-fork-02" />
+<Exercise id="git-fork-03" />

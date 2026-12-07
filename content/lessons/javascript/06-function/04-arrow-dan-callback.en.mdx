@@ -1,0 +1,178 @@
+---
+title: Arrow Functions and Callbacks
+description: Write shorter functions with arrow syntax, then pass functions as arguments to other functions (callbacks).
+track: javascript
+module: Functions
+order: 4
+duration: 15
+level: pemula
+exercises: [javascript-arrow-01, javascript-arrow-02, javascript-arrow-03]
+tags: ["arrow function", callback, "higher-order function"]
+updatedAt: 2026-12-07
+---
+
+## The short version of a function
+
+<Chat>
+<Say who="kamu">I keep seeing code like `(x) => x * 2`. What's that arrow?</Say>
+<Say who="bit">That's an **arrow function**, a shorter way to write a function. It's used constantly, especially when you pass a function to another function. Let's take it apart slowly.</Say>
+</Chat>
+
+## From a regular function to an arrow
+
+Follow the change step by step. All four versions below do **exactly the same** thing:
+
+<TryIt>
+```js
+// 1. function expression
+const double1 = function (n) {
+  return n * 2;
+};
+
+// 2. drop "function", add => after the parameters
+const double2 = (n) => {
+  return n * 2;
+};
+
+// 3. one expression only? drop the braces and "return"
+const double3 = (n) => n * 2;
+
+// 4. exactly one parameter? the parentheses are optional
+const double4 = n => n * 2;
+
+console.log(double1(5), double2(5), double3(5), double4(5));
+```
+</TryIt>
+
+<Steps>
+
+1. Remove the word `function` and put `=>` after the parameter parentheses.
+2. If the body is a single expression, remove the curly braces and the word `return`. The expression's result is returned automatically. This is called an **implicit return**.
+3. With exactly one parameter, the parentheses may be dropped. In this class we keep them for consistency.
+
+</Steps>
+
+A few more shapes:
+
+<TryIt>
+```js
+const greet = () => "Halo!";                 // no parameters: empty ()
+const add = (a, b) => a + b;                 // two parameters
+const receipt = (item, price) => {           // several lines: braces + return
+  const line = `${item}: Rp${price}`;
+  return line.toUpperCase();
+};
+
+console.log(greet());
+console.log(add(5000, 3000));
+console.log(receipt("Kopi", 5000));
+```
+</TryIt>
+
+<Callout type="warning">
+If you use curly braces, you must write `return`. `(n) => { n * 2 }` gives `undefined`, because the braces are read as the function body, not a value.
+</Callout>
+
+## Functions are values
+
+In JavaScript a function is a **value**, just like numbers and strings. It can be stored in a variable, put in an array, and **passed as an argument**.
+
+<KeyTerm term="Callback">A function passed as an argument to another function, so that function can call it later. Like leaving your phone number at the counter and saying "call me when my order is ready".</KeyTerm>
+
+<TryIt>
+```js
+function processOrder(item, onReady) {
+  console.log(`Memasak ${item}...`);
+  onReady(item);           // call the callback
+}
+
+processOrder("Nasi goreng", (food) => {
+  console.log(`${food} siap diantar!`);
+});
+
+processOrder("Mie ayam", (food) => {
+  console.log(`Halo Rani, ${food} kamu sudah jadi`);
+});
+```
+</TryIt>
+
+`processOrder` doesn't need to know what to do once the food is ready. The caller decides, through the callback. That's what makes functions so flexible.
+
+<Flow>
+<FlowStep icon="user" title="You">Call `processOrder` and leave a callback</FlowStep>
+<FlowStep icon="cpu" title="processOrder">Does its main job</FlowStep>
+<FlowStep icon="hp" title="Callback">Gets called back when the time comes</FlowStep>
+</Flow>
+
+## One function, many behaviors
+
+<TryIt>
+```js
+function repeat(times, action) {
+  for (let i = 1; i <= times; i++) {
+    action(i);
+  }
+}
+
+repeat(3, (n) => console.log("Halo ke-" + n));
+repeat(4, (n) => console.log(n * n));
+```
+</TryIt>
+
+<MemorySteps code={`const apply = (n, fn) => fn(n);\nconst triple = (x) => x * 3;\nconst r = apply(4, triple);\nconsole.log(r);`} steps={[{ line: 1, vars: { apply: "function" } }, { line: 2, vars: { triple: "function" }, note: "Functions are stored in boxes too, just like numbers." }, { line: 3, vars: { n: "4", fn: "triple" }, note: "apply receives the number 4 and the function triple as arguments." }, { line: 1, note: "fn(n) means triple(4), which gives 12." }, { line: 3, vars: { r: "12" } }, { line: 4, out: "12" }]} />
+
+## JavaScript's built-in callbacks
+
+Lots of JavaScript features ask for a callback. You'll meet them often:
+
+<TryIt>
+```js
+// run once after 1 second
+setTimeout(() => console.log("1 detik kemudian"), 1000);
+
+// run once for each item
+const menu = ["kopi", "teh", "susu"];
+menu.forEach((item, i) => console.log(i + 1, item));
+```
+</TryIt>
+
+- `setTimeout` calls your callback after some time. You'll learn it in the Asynchronous module.
+- `forEach`, `map` and `filter` call your callback for each array item. You'll learn them in the Arrays module.
+- `addEventListener` calls your callback when a button is clicked. You'll learn it in the DOM module.
+
+## Pass the function, don't call it
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `processOrder("Kopi", notify())`: the parentheses run `notify` right away, and its result is sent instead.
+- `(n) => { n * 2 }` without `return`.
+- `() => { name: "Rani" }` to return an object. The braces are read as a body.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `processOrder("Kopi", notify)`: send the function itself, no parentheses.
+- `(n) => n * 2` or `(n) => { return n * 2; }`.
+- `() => ({ name: "Rani" })`: wrap the object in parentheses.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- Arrow function: `(a, b) => a + b`. Without curly braces, the result is returned automatically.
+- With curly braces, you must write `return`.
+- Functions are values: they can be stored in variables and passed as arguments.
+- A callback is a function passed to another function to be called later.
+- Pass a function without parentheses. With them, it runs immediately.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-arrow-01" />
+<Exercise id="javascript-arrow-02" />
+<Exercise id="javascript-arrow-03" />

@@ -1,0 +1,199 @@
+---
+title: Meet Generics
+description: Why any isn't enough, writing functions with a type parameter T, and how TypeScript infers T for you.
+track: typescript
+module: Generics
+order: 1
+duration: 16
+level: menengah
+exercises: [typescript-generic-01, typescript-gen-02, typescript-gen-03]
+tags: [generics, "type parameter", T, inference]
+updatedAt: 2026-12-07
+---
+
+## One function for every type
+
+<Chat>
+<Say who="kamu">I made a `first` function that takes an array's first element. For number arrays, string arrays, menu arrays... do I write it three times?</Say>
+<Say who="bit">Don't! Write it once with a **generic**. A generic is "a type that is a parameter". Just as a function takes values as arguments, a generic takes **types** as arguments.</Say>
+</Chat>
+
+## The problem
+
+Try writing `first` for numbers and strings:
+
+```ts
+function firstNumber(items: number[]): number | undefined {
+  return items[0];
+}
+function firstString(items: string[]): string | undefined {
+  return items[0];
+}
+```
+
+The bodies are identical; only the types differ. What about `any`?
+
+```ts
+function first(items: any[]): any {
+  return items[0];
+}
+
+const menu = first(["kopi", "teh"]);   // menu: any
+menu.toFixed(2);                        // not flagged, fails at runtime
+```
+
+`any` makes the function work for every type, but **the type information is lost**. TypeScript forgets the result is a string.
+
+## The fix: a type parameter
+
+```ts
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+const a = first([10, 20, 30]);        // a: number | undefined
+const b = first(["kopi", "teh"]);     // b: string | undefined
+```
+
+How to read it:
+
+- `<T>` after the function name: "this function has one **type parameter** called T".
+- `items: T[]`: "the argument is an array of T".
+- `: T | undefined`: "the result is a T, or undefined if the array is empty".
+
+When you call `first([10, 20, 30])`, TypeScript sees the argument is `number[]`, so T is **replaced** with number across the whole signature.
+
+<Flow>
+<FlowStep icon="code" title="Written once">`first<T>(items: T[]): T`</FlowStep>
+<FlowStep icon="search" title="Called">first([10, 20, 30])</FlowStep>
+<FlowStep icon="puzzle" title="T inferred">T = number</FlowStep>
+<FlowStep icon="check" title="Result">number | undefined</FlowStep>
+</Flow>
+
+## Analogy: a lunchbox with a blank label
+
+<Compare>
+<Side title="any" tone="coral" good={false}>
+
+A lunchbox with no label. Anything goes in, but when you open it you don't know if it's rice or a rock.
+
+</Side>
+<Side title="Generic T" tone="teal" good>
+
+A lunchbox with a blank label you fill in when you use it. Put rice in, and the label says "rice". Anyone who opens it knows.
+
+</Side>
+</Compare>
+
+## Generics vanish at runtime
+
+Like every type, `<T>` is erased when compiling. The result is a plain JavaScript function that works for anything:
+
+<TryIt>
+```js
+// What first<T> compiles to
+function first(items) {
+  return items[0];
+}
+
+console.log(first([10, 20, 30]));
+console.log(first(["kopi", "teh"]));
+console.log(first([]));
+```
+</TryIt>
+
+Generics don't change how the program behaves. They only make TypeScript **remember** the type that went in so it can check where it comes out.
+
+## Following T
+
+<MemorySteps code={`function wrap<T>(value: T): T[] {\n  return [value];\n}\nconst prices = wrap(18000);\nconst names = wrap("Rani");\nconsole.log(prices, names);`} steps={[{ line: 4, vars: { T: "number", prices: "[18000] (number[])" }, note: "The argument is 18000, so T = number and the result is number[]." }, { line: 5, vars: { T: "string", names: "['Rani'] (string[])" }, note: "A new call, a new inference: T = string." }, { line: 6, out: "[ 18000 ] [ 'Rani' ]" }]} />
+
+Each call has its own T. T isn't a variable holding a value; it's a "placeholder name" for a type.
+
+## Writing T yourself
+
+TypeScript usually infers T correctly. When needed, write the type inside `<>` when calling:
+
+```ts
+const empty = first<string>([]);   // string | undefined, even with an empty array
+```
+
+This helps when the arguments give no hint, like an empty array.
+
+## Several type parameters
+
+A function can have more than one type parameter:
+
+```ts
+function pair<A, B>(left: A, right: B): [A, B] {
+  return [left, right];
+}
+
+const p = pair("Rani", 17);   // p: [string, number]
+```
+
+<Callout type="info">
+The name `T` is just a habit, short for "Type". You can use any name: `Item`, `TValue`, `K`, `V`. For a single simple type parameter, `T` is most common.
+</Callout>
+
+## Built-in generics you've already used
+
+Without noticing, you've used generics since the early modules:
+
+- `Array<string>` is the same as `string[]`.
+- `Promise<number>` is a promise that will later hold a number.
+- `[1, 2].map((n) => String(n))` uses a generic: `map` knows the result is `string[]` from your callback.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+function first(items: T[]): T { ... }
+function first<T>(items: any[]): any { ... }
+function log<T>(msg: string): void { ... }
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+function first<T>(items: T[]): T | undefined { ... }
+function first<T>(items: T[]): T | undefined { ... }
+function log(msg: string): void { ... }
+```
+
+</Side>
+</Compare>
+
+- Forgetting `<T>` makes TypeScript complain `Cannot find name 'T'` (TS2304).
+- Using `any` inside a generic throws away its benefit.
+- If T appears only once and links nothing, you don't need a generic.
+
+<Steps>
+
+1. Find a function whose body is the same for many types.
+2. Add `<T>` after the function name.
+3. Replace the changing type with `T` in the parameters and result.
+4. Call it as usual; let TypeScript infer T.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- A generic is a parameter for types, written `<T>`.
+- Generics keep type information; `any` throws it away.
+- T is inferred from the arguments on each call.
+- It can be written by hand: `first<string>([])`.
+- `Array<T>` and `Promise<T>` are built-in generics.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-generic-01" />
+<Exercise id="typescript-gen-02" />
+<Exercise id="typescript-gen-03" />

@@ -1,0 +1,97 @@
+---
+title: Dynamic Arrays
+description: How JavaScript arrays grow automatically, and why push is still considered cheap.
+track: dsa
+module: Array
+order: 2
+duration: 13
+level: pemula
+exercises: [dsa-dynarr-01, dsa-dynarr-02, dsa-dynarr-03]
+tags: [dynamic array, capacity, amortized]
+updatedAt: 2026-12-07
+---
+
+## A full set of lockers
+
+<Chat>
+<Say who="kamu">If an array sits side by side in memory, how can `push` keep adding items forever?</Say>
+<Say who="bit">A dynamic array keeps spare **capacity**. When it's full, it moves to a shelf twice as big, copies everything over, then carries on.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="bag" title="Capacity 4">4 items inside, full</FlowStep>
+<FlowStep icon="walk" title="Move">Make a capacity-8 array, copy 4 items</FlowStep>
+<FlowStep icon="check" title="Continue">4 free slots for the next pushes</FlowStep>
+</Flow>
+
+<KeyTerm term="Dynamic array">An array whose capacity grows automatically by copying its contents into a bigger space.</KeyTerm>
+
+## A simple simulation
+
+<TryIt>
+```js
+class DynamicArray {
+  constructor() {
+    this.capacity = 2;
+    this.length = 0;
+    this.data = new Array(this.capacity);
+  }
+  push(value) {
+    if (this.length === this.capacity) {
+      this.capacity *= 2; // double the room
+      const bigger = new Array(this.capacity);
+      for (let i = 0; i < this.length; i++) bigger[i] = this.data[i]; // copy: O(n)
+      this.data = bigger;
+      console.log("grow to", this.capacity);
+    }
+    this.data[this.length++] = value;
+  }
+}
+
+const list = new DynamicArray();
+for (let i = 1; i <= 5; i++) list.push(i * 100);
+console.log(list.length, list.capacity);
+```
+</TryIt>
+
+<MemorySteps code={`push(1) // cap 2\npush(2) // cap 2\npush(3) // full! grow\npush(4)\npush(5) // full! grow`} steps={[{ line: 1, vars: { items: "[1, _]", capacity: "2" } }, { line: 2, vars: { items: "[1, 2]" }, note: "Exactly full now." }, { line: 3, vars: { items: "[1, 2, 3, _]", capacity: "4" }, note: "Copy 2 items into a 4-slot array, then store 3." }, { line: 4, vars: { items: "[1, 2, 3, 4]" } }, { line: 5, vars: { items: "[1..5, _, _, _]", capacity: "8" }, note: "Full again, capacity becomes 8." }]} />
+
+## Why is push still cheap?
+
+Copying is expensive (`O(n)`) but rare: every time capacity doubles, you gain lots of free slots. Averaged per `push`, the cost is constant. This is called **amortized O(1)**.
+
+<Callout type="info">
+Doubling the capacity (not adding 1) is the key. Adding 1 slot each time would mean copying constantly.
+</Callout>
+
+## Common mistakes
+
+<Compare>
+<Side title="Assuming push is always purely O(1)" tone="coral" good={false}>
+
+Once in a while a single `push` is expensive when the array grows.
+
+</Side>
+<Side title="Amortized O(1)" tone="teal" good>
+
+On average each `push` is cheap, even with occasional copying.
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Add an item at the end: cheap.
+2. If full, create an array 2x bigger.
+3. Copy the old contents, carry on.
+
+</Steps>
+
+<Recap>
+
+- A dynamic array keeps spare capacity.
+- When full: capacity doubles and contents are copied (`O(n)`).
+- `push` is `O(1)` on average (amortized).
+- JavaScript arrays already do this for you.
+
+</Recap>

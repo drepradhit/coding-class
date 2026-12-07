@@ -1,0 +1,182 @@
+---
+title: git init and git status
+description: Turning an ordinary folder into a Git project, then asking Git what's going on.
+track: git
+module: First Steps
+order: 1
+duration: 12
+level: pemula
+exercises: [git-init-01, git-init-02, git-init-03]
+tags: [git, init, status, repository]
+updatedAt: 2026-12-07
+---
+
+## Opening a new notebook
+
+<Chat>
+<Say who="kamu">Git is installed. So how does Git start tracking my project?</Say>
+<Say who="bit">Git doesn't watch your whole laptop. It only records folders you **register**. That takes one command: `git init`. After that, `git status` is the question you'll ask most often: "Hey Git, what's happening right now?"</Say>
+</Chat>
+
+<Scene action="idle" say="A new notebook, every page still blank.">
+
+Picture Bu Siti opening her food stall and setting up a new **sales notebook**. Before the notebook exists, nothing gets recorded. `git init` is the moment you open that notebook for one project folder.
+
+</Scene>
+
+## Repository: a folder Git keeps track of
+
+<KeyTerm term="Repository (repo)">A project folder whose history Git records. It holds your project files plus a hidden `.git` folder where Git stores every save point.</KeyTerm>
+
+## Step by step
+
+Let's create Rani's recipe website project. Follow along in your terminal:
+
+<Steps>
+
+1. Create a project folder and go into it.
+2. Run `git init`.
+3. Look at the hidden folder that just appeared.
+4. Ask for the state with `git status`.
+
+</Steps>
+
+```bash
+mkdir rani-recipes
+cd rani-recipes
+git init
+```
+
+<Output>
+Initialized empty Git repository in /home/rani/rani-recipes/.git/
+</Output>
+
+Git says it created an empty repository in the `.git` folder. It's hidden because its name starts with a dot. See it with `ls -a`:
+
+```bash
+ls -a
+```
+
+<Output>
+.  ..  .git
+</Output>
+
+```text
+rani-recipes/
+├── .git/          ← Git's "brain": all the history lives here
+└── (your project files will go here)
+```
+
+<Callout type="warning">
+Don't edit or delete what's inside `.git` by hand. If that folder is deleted, your whole project history goes with it and the folder becomes an ordinary folder again.
+</Callout>
+
+## git status: your favorite question
+
+Now ask about the still-empty repo:
+
+```bash
+git status
+```
+
+<Output>
+On branch main
+
+No commits yet
+
+nothing to commit (create/copy files and use "git add" to track)
+</Output>
+
+Meaning: you're on the `main` branch, there are no commits yet, and there are no files.
+
+## Adding the first file
+
+Create `index.html` (in VS Code, or with `touch index.html`), then ask again:
+
+```bash
+touch index.html
+git status
+```
+
+```text
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        index.html
+
+nothing added to commit but untracked files present
+```
+
+Git sees the new file but marks it **untracked**: Git knows the file exists, but hasn't been asked to record it. In the terminal, untracked files are usually shown in **red**.
+
+## Reading status like a map
+
+`git status` always answers three questions:
+
+<Flow>
+<FlowStep icon="home" title="Where am I?">The branch name, for example `main`</FlowStep>
+<FlowStep icon="search" title="What changed?">New, modified or deleted files</FlowStep>
+<FlowStep icon="idea" title="What's next?">Git suggests a command</FlowStep>
+</Flow>
+
+Read the hint lines in parentheses. Git very often tells you the right command for the next step.
+
+<Callout type="tip">
+Get into the habit of running `git status` **before and after** every Git command. It never changes anything, so it's safe to run a hundred times.
+</Callout>
+
+## The short version
+
+Once you're used to it, use `-s` (short) for a compact view:
+
+```bash
+git status -s
+```
+
+<Output>
+?? index.html
+</Output>
+
+`??` means untracked.
+
+## Common mistakes
+
+<Compare>
+<Side title="Causes trouble" tone="coral" good={false}>
+
+- Running `git init` in your home folder or Desktop, so everything in it gets tracked
+- Running `git init` inside a folder that's already a repo
+- Deleting `.git` because it looks like junk
+
+</Side>
+<Side title="Good habits" tone="teal" good>
+
+- `cd` into the project folder first, check with `pwd`, then `git init`
+- One project, one `git init`
+- Let Git look after `.git` itself
+
+</Side>
+</Compare>
+
+Ran `git init` in the wrong folder? As long as there are no important commits, just delete the `.git` folder there with `rm -rf .git`. Make absolutely sure you're in that wrong folder before running it.
+
+## Summary
+
+<Recap>
+
+- `git init` turns an ordinary folder into a repository by creating a hidden `.git` folder.
+- The `.git` folder holds the whole history. Don't edit it by hand.
+- `git status` shows the branch, the changes, and a hint for the next step.
+- A new file Git isn't recording yet is called untracked.
+- `git status -s` is the compact version. `??` means untracked.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="git-init-01" />
+<Exercise id="git-init-02" />
+<Exercise id="git-init-03" />

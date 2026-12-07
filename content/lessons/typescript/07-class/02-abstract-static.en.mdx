@@ -1,0 +1,180 @@
+---
+title: Inheritance, Abstract and Static
+description: Subclasses with extends, skeletons with abstract classes, class-owned members with static, and implements on interfaces.
+track: typescript
+module: Classes
+order: 2
+duration: 15
+level: menengah
+exercises: [typescript-oop-01, typescript-oop-02, typescript-oop-03]
+tags: [extends, abstract, static, inheritance, implements, protected]
+updatedAt: 2026-12-07
+---
+
+## One skeleton, many variants
+
+<Chat>
+<Say who="kamu">My shop accepts cash and e-wallets. Both have `pay`, but the way differs. How do I tidy this up?</Say>
+<Say who="bit">Build a **shared skeleton**. Write the common part once in the parent class, and let subclasses fill in the differing part. TypeScript makes sure nothing is forgotten.</Say>
+</Chat>
+
+Like a registration form: name and date fields are printed for everyone, but the special field is filled by each applicant.
+
+## extends
+
+```ts
+class Shape {
+  constructor(protected name: string) {}
+  describe(): string {
+    return "Shape: " + this.name;
+  }
+}
+
+class Circle extends Shape {
+  constructor(private radius: number) {
+    super("circle");
+  }
+  area(): number {
+    return Math.PI * this.radius ** 2;
+  }
+}
+
+const c = new Circle(7);
+console.log(c.describe());   // Shape: circle
+```
+
+`super(...)` calls the parent constructor and must run first. `protected` lets subclasses read `name`, but not code outside.
+
+## abstract: an incomplete skeleton
+
+```ts
+abstract class Payment {
+  abstract pay(amount: number): string;   // no body: subclasses must write it
+  receipt(amount: number): string {
+    return "Receipt: " + this.pay(amount);
+  }
+}
+
+class Cash extends Payment {
+  pay(amount: number): string {
+    return "Cash Rp" + amount;
+  }
+}
+
+const p = new Payment();
+const ok = new Cash();
+```
+
+<Output>
+error TS2511: Cannot create an instance of an abstract class.
+</Output>
+
+An abstract class cannot be created directly, and every subclass must fill in the `abstract` methods. If one is forgotten, the error shows right away.
+
+<MemorySteps code={`const ok = new Cash();\nconst text = ok.receipt(5000);\nconsole.log(text);`} steps={[{ line: 1, vars: { ok: "Cash" }, note: "What is created is Cash, not Payment." }, { line: 2, vars: { text: "Receipt: Cash Rp5000" }, note: "The parent's receipt calls Cash's pay." }, { line: 3, out: "Receipt: Cash Rp5000" }]} />
+
+## static: owned by the class
+
+A `static` member is attached to the class, not to each object:
+
+```ts
+class Counter {
+  static total = 0;
+  static create(): Counter {
+    Counter.total += 1;
+    return new Counter();
+  }
+}
+
+Counter.create();
+Counter.create();
+console.log(Counter.total);   // 2
+```
+
+<TryIt>
+```js
+class Counter {
+  static total = 0;
+  static create() {
+    Counter.total += 1;
+    return new Counter();
+  }
+}
+
+Counter.create();
+Counter.create();
+console.log(Counter.total);
+```
+</TryIt>
+
+## Which one to pick?
+
+<Compare>
+<Side title="abstract class" tone="sky" good>
+
+Has shared code and some methods subclasses must fill in.
+
+</Side>
+<Side title="interface" tone="teal" good>
+
+Only a shape contract. No code, and one class may `implements` many interfaces.
+
+</Side>
+</Compare>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+class Circle extends Shape {
+  constructor(private radius: number) {
+    this.radius = radius;
+  }
+}
+new Payment();
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+class Circle extends Shape {
+  constructor(private radius: number) {
+    super("circle");
+  }
+}
+new Cash();
+```
+
+</Side>
+</Compare>
+
+A subclass constructor must call `super(...)` before using `this`.
+
+<Steps>
+
+1. Put the shared part in the parent class.
+2. Mark methods that must be filled in with `abstract`.
+3. Create subclasses with `extends` and call `super`.
+4. Use `static` for things owned by the class, not the object.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- `extends` creates a subclass; call `super()` in the constructor.
+- An `abstract class` cannot be created directly and forces subclasses to fill in abstract methods.
+- `static` members are accessed through the class name.
+- `interface` fits contracts without code.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-oop-01" />
+<Exercise id="typescript-oop-02" />
+<Exercise id="typescript-oop-03" />

@@ -1,0 +1,204 @@
+---
+title: Narrowing
+description: Mempersempit union dengan typeof, pengecekan kosong, perbandingan, in, instanceof, dan fungsi type guard buatan sendiri.
+track: typescript
+module: Union dan Narrowing
+order: 2
+duration: 16
+level: menengah
+exercises: [typescript-union-01, typescript-narrow-02, typescript-narrow-03]
+tags: [narrowing, typeof, instanceof, in, "type guard"]
+updatedAt: 2026-12-07
+---
+
+## Memastikan dulu, baru memakai
+
+<Chat>
+<Say who="kamu">Kalau nilainya `string | number`, aku nggak bisa panggil `toUpperCase`. Terus gimana dong?</Say>
+<Say who="bit">Periksa dulu dengan `if`! Begitu kamu menulis `if (typeof value === "string")`, TypeScript membaca pengecekanmu dan tahu bahwa **di dalam blok itu** nilainya pasti string. Ini namanya **narrowing**, mempersempit tipe.</Say>
+</Chat>
+
+## Analogi: satpam di pintu
+
+<Flow>
+<FlowStep icon="user" title="Tamu datang">Bisa string, bisa number</FlowStep>
+<FlowStep icon="search" title="Satpam memeriksa">typeof tamu === "string"?</FlowStep>
+<FlowStep icon="check" title="Ruang string">Di sini semua tamu pasti string</FlowStep>
+<FlowStep icon="list" title="Ruang lain">Sisanya pasti number</FlowStep>
+</Flow>
+
+TypeScript mengikuti alur kodemu seperti satpam yang mencatat siapa masuk ke ruangan mana. Kamu tidak menulis tipe baru, cukup pengecekan JavaScript biasa.
+
+## 1. typeof
+
+Untuk primitif, pakai `typeof`:
+
+```ts
+function format(value: string | number): string {
+  if (typeof value === "string") {
+    return value.toUpperCase();      // di sini value: string
+  }
+  return "Rp" + value.toFixed(0);    // di sini value: number
+}
+```
+
+Perhatikan bagian setelah `if`: karena cabang string sudah `return`, TypeScript tahu sisanya pasti number. Tidak perlu `else`.
+
+Ikuti alurnya:
+
+<MemorySteps code={`function format(value) {\n  if (typeof value === "string") {\n    return value.toUpperCase();\n  }\n  return "Rp" + value.toFixed(0);\n}\nconsole.log(format("kopi"));\nconsole.log(format(18000));`} steps={[{ line: 7, vars: { value: "'kopi'" }, note: "Panggilan pertama mengirim string." }, { line: 2, note: "typeof 'kopi' adalah 'string', jadi masuk ke blok if." }, { line: 3, out: "KOPI", note: "Di blok ini TypeScript tahu value adalah string." }, { line: 8, vars: { value: "18000" }, note: "Panggilan kedua mengirim number." }, { line: 2, note: "typeof 18000 adalah 'number', blok if dilewati." }, { line: 5, out: "Rp18000", note: "Sisanya pasti number, jadi toFixed boleh dipakai." }]} />
+
+Nilai `typeof` yang bisa kamu cek: `"string"`, `"number"`, `"boolean"`, `"undefined"`, `"object"`, `"function"`, `"bigint"`, `"symbol"`.
+
+<Callout type="warning">
+`typeof null` menghasilkan `"object"`. Ini keanehan lama JavaScript. Jadi `typeof x === "object"` belum menjamin `x` bukan null.
+</Callout>
+
+## 2. Cek kosong (truthiness) dan perbandingan
+
+Untuk menyingkirkan `null` dan `undefined`, cukup `if (nilai)`:
+
+```ts
+function greet(name: string | null) {
+  if (name) {
+    return "Halo, " + name.trim();   // name: string
+  }
+  return "Halo, tamu";
+}
+```
+
+Hati-hati, `if (x)` juga menyingkirkan `""` dan `0`. Kalau angka 0 itu sah (misalnya stok habis), bandingkan langsung:
+
+```ts
+function stockLabel(stock: number | null) {
+  if (stock === null) return "belum dicek";
+  return stock + " porsi";   // stock: number, termasuk 0
+}
+```
+
+Perbandingan `===` juga mempersempit literal union: setelah `if (size === "S")`, sisanya `"M" | "L"`.
+
+## 3. in: cek properti
+
+Untuk objek dengan bentuk berbeda, tanyakan "apakah properti ini ada?":
+
+```ts
+type Cash = { paid: number };
+type Qris = { code: string };
+
+function receipt(p: Cash | Qris) {
+  if ("paid" in p) {
+    return "Dibayar tunai Rp" + p.paid;   // p: Cash
+  }
+  return "QRIS kode " + p.code;            // p: Qris
+}
+```
+
+## 4. instanceof dan Array.isArray
+
+Untuk objek buatan class (seperti `Date` atau `Error`), pakai `instanceof`. Untuk array, pakai `Array.isArray`:
+
+```ts
+function toText(value: Date | string[] | string) {
+  if (value instanceof Date) return value.toLocaleDateString("id-ID");
+  if (Array.isArray(value)) return value.join(", ");
+  return value;
+}
+```
+
+Semua pengecekan ini adalah JavaScript biasa yang tetap ada setelah kompilasi. Itulah kenapa narrowing **benar-benar aman** saat program berjalan. Coba jalankan:
+
+<TryIt>
+```js
+function toText(value) {
+  if (value instanceof Date) return value.toLocaleDateString("id-ID");
+  if (Array.isArray(value)) return value.join(", ");
+  return value;
+}
+
+console.log(toText(new Date(2026, 11, 7)));
+console.log(toText(["kopi", "teh", "susu"]));
+console.log(toText("es jeruk"));
+```
+</TryIt>
+
+## 5. Type guard buatan sendiri
+
+Kadang pengecekannya panjang dan dipakai di banyak tempat. Bungkus dalam fungsi yang tipe hasilnya `nilai is Tipe`:
+
+```ts
+type User = { name: string; email: string };
+
+function isUser(value: unknown): value is User {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "name" in value &&
+    "email" in value
+  );
+}
+
+const data: unknown = JSON.parse(text);
+if (isUser(data)) {
+  console.log(data.email);   // data: User
+}
+```
+
+`value is User` adalah janji ke TypeScript: "kalau fungsi ini mengembalikan true, anggap value sebagai User". Ini cara paling rapi memeriksa data `unknown` dari luar.
+
+<Callout type="important">
+TypeScript **percaya** pada janjimu. Kalau isi fungsi `isUser` salah, misalnya lupa mengecek email, TypeScript tidak akan tahu. Tulis pengecekannya dengan teliti.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+if (typeof value == String) { ... }
+if (typeof user === "object") user.name;
+if (stock) return stock + " porsi";
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+if (typeof value === "string") { ... }
+if (user !== null && typeof user === "object") ...
+if (stock !== null) return stock + " porsi";
+```
+
+</Side>
+</Compare>
+
+Nilai `typeof` ditulis sebagai teks huruf kecil. Ingat jebakan `typeof null`, dan jangan pakai `if (stock)` kalau 0 adalah nilai yang sah.
+
+<Steps>
+
+1. Primitif: `typeof x === "string"`.
+2. Kosong: `if (x)` atau `x !== null`.
+3. Objek beda bentuk: `"prop" in x`.
+4. Objek class atau array: `instanceof` dan `Array.isArray`.
+5. Pengecekan rumit yang dipakai ulang: fungsi `x is Tipe`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Narrowing adalah mempersempit union dengan pengecekan JavaScript biasa.
+- TypeScript mengikuti `if`, `return`, dan `else` untuk tahu tipe di setiap blok.
+- Alatnya: `typeof`, truthiness, `===`, `in`, `instanceof`, `Array.isArray`.
+- Type guard `value is User` membungkus pengecekan dalam fungsi.
+- Karena pengecekannya tetap ada di JavaScript, narrowing aman saat program berjalan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-union-01" />
+<Exercise id="typescript-narrow-02" />
+<Exercise id="typescript-narrow-03" />

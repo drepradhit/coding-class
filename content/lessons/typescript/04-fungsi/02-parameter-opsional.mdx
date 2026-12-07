@@ -1,0 +1,203 @@
+---
+title: Parameter Opsional, Default, dan Rest
+description: Parameter yang boleh dilewati, nilai bawaan, jumlah argumen bebas, parameter objek, dan overload.
+track: typescript
+module: Fungsi
+order: 2
+duration: 15
+level: pemula
+exercises: [typescript-fungsi-01, typescript-param-02, typescript-param-03]
+tags: [optional, default, rest, overload, parameter]
+updatedAt: 2026-12-07
+---
+
+## Tidak semua argumen wajib
+
+<Chat>
+<Say who="kamu">Fungsi pesanku butuh nama menu dan jumlah. Tapi kebanyakan orang pesan satu porsi. Masa harus selalu tulis `1`?</Say>
+<Say who="bit">Beri `qty` **nilai bawaan** 1. Kalau pemanggil tidak mengirimnya, nilai itu yang dipakai. TypeScript juga paham aturan ini, jadi `order("kopi")` dan `order("kopi", 3)` sama-sama sah.</Say>
+</Chat>
+
+Ingat, TypeScript sangat ketat soal jumlah argumen. JavaScript diam saja kalau argumen kurang, tapi TypeScript tidak:
+
+```ts
+function order(item: string, qty: number) { ... }
+order("kopi");
+```
+
+<Output>
+error TS2554: Expected 2 arguments, but got 1.
+</Output>
+
+Ada tiga cara melonggarkannya dengan sengaja.
+
+## 1. Opsional dengan ?
+
+```ts
+function greet(name: string, title?: string): string {
+  if (title) {
+    return `Halo, ${title} ${name}`;
+  }
+  return `Halo, ${name}`;
+}
+
+greet("Rani");          // "Halo, Rani"
+greet("Sari", "Bu");    // "Halo, Bu Sari"
+```
+
+Di dalam fungsi, `title` bertipe `string | undefined`, jadi kamu wajib memeriksanya sebelum dipakai. Parameter opsional harus ditulis **setelah** parameter wajib.
+
+## 2. Nilai default
+
+```ts
+function order(item: string, qty = 1, note = ""): string {
+  return `${qty}x ${item} ${note}`.trim();
+}
+
+order("kopi");                    // "1x kopi"
+order("kopi", 3);                 // "3x kopi"
+order("kopi", 2, "kurang gula");  // "2x kopi kurang gula"
+```
+
+Dengan nilai default, kamu tidak perlu menulis tipe: TypeScript menebak `qty` adalah `number` dari angka 1. Di dalam fungsi, `qty` pasti number, bukan `number | undefined`, jadi tidak perlu dicek.
+
+Coba perilakunya di JavaScript:
+
+<TryIt>
+```js
+function order(item, qty = 1, note = "") {
+  return `${qty}x ${item} ${note}`.trim();
+}
+
+console.log(order("kopi"));
+console.log(order("kopi", 3));
+console.log(order("kopi", undefined, "es"));  // undefined memakai default
+```
+</TryIt>
+
+<Compare>
+<Side title="title?: string" tone="sky">
+
+Boleh dilewati, tapi di dalam fungsi bisa `undefined`. Kamu yang menangani kosongnya.
+
+</Side>
+<Side title="qty = 1" tone="teal" good>
+
+Boleh dilewati, dan di dalam fungsi **pasti** ada nilainya. Lebih sederhana kalau ada nilai masuk akal.
+
+</Side>
+</Compare>
+
+## 3. Rest parameter: jumlah bebas
+
+Kalau jumlah argumennya tidak tentu, kumpulkan dengan `...` menjadi array:
+
+```ts
+function sum(...prices: number[]): number {
+  return prices.reduce((total, p) => total + p, 0);
+}
+
+sum(5000);                  // 5000
+sum(5000, 12000, 3500);     // 20500
+sum(5000, "12000");
+```
+
+<Output>
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+</Output>
+
+Tipe rest parameter selalu array: `...prices: number[]`.
+
+## Parameter berupa objek
+
+Kalau parameternya mulai banyak, urutan jadi gampang tertukar. `createMenu("Kopi", 8000, true, false)`: `true` itu apa? Kirim satu objek saja:
+
+```ts
+type MenuOptions = {
+  name: string;
+  price: number;
+  isAvailable?: boolean;
+  isSpicy?: boolean;
+};
+
+function createMenu({ name, price, isAvailable = true, isSpicy = false }: MenuOptions) {
+  return { name, price, isAvailable, isSpicy };
+}
+
+createMenu({ name: "Kopi", price: 8000 });
+createMenu({ name: "Seblak", price: 15000, isSpicy: true });
+```
+
+Setiap argumen punya nama, urutannya bebas, dan TypeScript tetap memeriksa semuanya.
+
+## Overload: satu nama, beberapa bentuk
+
+Kadang tipe hasil bergantung pada tipe argumen. Misalnya `double` mengembalikan number kalau diberi number, dan string kalau diberi string. **Overload** menulis beberapa "tanda tangan" untuk satu fungsi:
+
+```ts
+function double(value: number): number;
+function double(value: string): string;
+function double(value: number | string) {
+  return typeof value === "number" ? value * 2 : value + value;
+}
+
+const a = double(5);       // a: number
+const b = double("ha");    // b: string
+```
+
+Dua baris pertama adalah tanda tangan yang dilihat pemanggil. Baris ketiga adalah isinya, yang harus bisa menangani semua tanda tangan. Overload jarang dibutuhkan pemula; sering kali union atau generic (modul berikutnya) sudah cukup. Tapi kamu akan sering melihatnya saat mengarahkan kursor ke fungsi bawaan, misalnya `document.createElement`.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+function greet(title?: string, name: string) { ... }
+function order(item: string, qty?: number = 1) { ... }
+function sum(...prices: number) { ... }
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+function greet(name: string, title?: string) { ... }
+function order(item: string, qty = 1) { ... }
+function sum(...prices: number[]) { ... }
+```
+
+</Side>
+</Compare>
+
+- Parameter opsional tidak boleh di depan parameter wajib (TS1016).
+- `?` dan nilai default tidak boleh dipakai bersamaan (TS1015). Pilih salah satu.
+- Rest parameter harus bertipe array (TS2370).
+
+<Steps>
+
+1. Ada nilai bawaan yang masuk akal? Pakai default `qty = 1`.
+2. Benar-benar boleh tidak ada? Pakai `?` dan periksa `undefined`.
+3. Jumlahnya bebas? Pakai rest `...items: T[]`.
+4. Lebih dari tiga parameter? Pertimbangkan satu parameter objek.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- TypeScript memeriksa jumlah argumen, tidak seperti JavaScript.
+- `param?: T` boleh dilewati; tipenya jadi `T | undefined`.
+- `param = nilai` memberi default dan tipenya ditebak dari nilai itu.
+- `...items: T[]` mengumpulkan argumen sebanyak apa pun menjadi array.
+- Parameter objek dengan destructuring membuat argumen bernama.
+- Overload menulis beberapa tanda tangan untuk satu fungsi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-fungsi-01" />
+<Exercise id="typescript-param-02" />
+<Exercise id="typescript-param-03" />

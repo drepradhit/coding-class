@@ -1,0 +1,136 @@
+---
+title: Routing Manual
+description: Membedakan alamat dan method dengan if sederhana, lalu melihat kenapa routing manual cepat jadi merepotkan.
+track: node
+module: Server HTTP
+order: 2
+duration: 13
+level: menengah
+exercises: [node-route-01, node-route-02, node-route-03]
+tags: [routing, req.url, req.method, "404"]
+updatedAt: 2026-12-07
+---
+
+## Satu pintu, banyak tujuan
+
+<Chat>
+<Say who="kamu">Servernya menjawab sama saja untuk semua alamat. Padahal aku mau `/menu` berbeda dari `/kontak`.</Say>
+<Say who="bit">Itu pekerjaan **routing**: memilih jawaban berdasarkan **method** dan **alamat** request. Mari kita buat dulu dengan tangan, supaya kamu paham apa yang nanti dilakukan Express.</Say>
+</Chat>
+
+## Analogi: resepsionis hotel
+
+<Flow>
+<FlowStep icon="user" title="Tamu bertanya">"Saya mau ke restoran."</FlowStep>
+<FlowStep icon="search" title="Resepsionis mencocokkan">Melihat daftar: restoran lantai 2</FlowStep>
+<FlowStep icon="walk" title="Tamu diarahkan">Ke handler yang tepat</FlowStep>
+<FlowStep icon="bug" title="Tidak ada di daftar">Jawab 404, tidak ketemu</FlowStep>
+</Flow>
+
+<KeyTerm term="Route">Pasangan method dan alamat yang punya handler sendiri, misalnya `GET /menu`.</KeyTerm>
+
+## Routing dengan if
+
+```js
+import http from "node:http";
+
+const server = http.createServer((req, res) => {
+  if (req.method === "GET" && req.url === "/") {
+    res.end("Beranda warung");
+    return;
+  }
+  if (req.method === "GET" && req.url === "/menu") {
+    res.setHeader("Content-Type", "application/json");
+    res.end(JSON.stringify(["Soto", "Bakso"]));
+    return;
+  }
+  res.statusCode = 404;
+  res.end("Tidak ketemu");
+});
+
+server.listen(3000);
+```
+
+<Output>
+GET /          -> Beranda warung
+GET /menu      -> ["Soto","Bakso"]
+GET /kopi      -> Tidak ketemu (404)
+POST /menu     -> Tidak ketemu (404)
+</Output>
+
+Perhatikan dua hal. Method ikut diperiksa: `POST /menu` tidak cocok dengan `GET /menu`. Dan jalur cadangan 404 ada di paling akhir.
+
+## Jalur dengan parameter
+
+Bagaimana dengan `/notes/7`? Alamatnya berubah-ubah. Kamu perlu mencocokkan bentuknya dan mengambil bagian dinamis. Logikanya bisa dicoba tanpa server:
+
+<TryIt>
+```js
+function match(pattern, path) {
+  const p = pattern.split("/");
+  const parts = path.split("/");
+  if (p.length !== parts.length) return null;
+  const params = {};
+  for (let i = 0; i < p.length; i++) {
+    if (p[i].startsWith(":")) params[p[i].slice(1)] = parts[i];
+    else if (p[i] !== parts[i]) return null;
+  }
+  return params;
+}
+
+console.log(match("/notes/:id", "/notes/7"));
+console.log(match("/notes/:id", "/menu/7"));
+console.log(match("/notes/:id/tags/:tag", "/notes/3/tags/penting"));
+```
+</TryIt>
+
+Segmen yang diawali titik dua menjadi parameter. Persis seperti inilah Express bekerja di balik layar.
+
+## Kenapa lama-lama merepotkan
+
+Bayangkan 20 rute, masing-masing dengan if panjang, ditambah membaca body, memeriksa login, dan mencatat log. Kodenya menjadi tumpukan if yang sulit dirawat. Karena itu orang memakai **framework**. Pelajaran berikutnya memperkenalkan Express.
+
+<Steps>
+
+1. Baca `req.method` dan `req.url`.
+2. Cocokkan dengan daftar rute yang kamu kenal.
+3. `return` setelah menjawab.
+4. Taruh jawaban 404 di paling akhir.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Hanya memeriksa `req.url` dan lupa method
+- Lupa `return`, sehingga `res.end` terpanggil dua kali
+- Membandingkan `req.url` yang punya query, misalnya `/menu?x=1`, dengan `"/menu"` lalu gagal cocok
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- Periksa method dan alamat bersama-sama
+- `return` setiap kali sudah menjawab
+- Pisahkan path dari query lebih dulu, atau biarkan Express yang mengurusnya
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Routing memilih jawaban dari method dan alamat.
+- Alamat tak dikenal dijawab 404.
+- Segmen dinamis seperti `:id` dicocokkan lewat bentuk path.
+- Routing manual cepat melelahkan, itulah alasan adanya Express.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-route-01" />
+<Exercise id="node-route-02" />
+<Exercise id="node-route-03" />

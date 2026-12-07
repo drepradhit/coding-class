@@ -1,0 +1,152 @@
+---
+title: Mode Strict dan Membaca Pesan Error
+description: Apa yang dinyalakan strict, cara membaca pesan error TypeScript dari bawah ke atas, dan kebiasaan memperbaikinya tanpa any.
+track: typescript
+module: TypeScript di Proyek
+order: 3
+duration: 14
+level: menengah
+exercises: [typescript-strict-01, typescript-strict-02, typescript-strict-03]
+tags: [strict, tsconfig, error, null, "noImplicitAny"]
+updatedAt: 2026-12-07
+---
+
+## Pemeriksa yang ketat itu teman
+
+<Chat>
+<Say who="kamu">Pesan error TypeScript panjang dan bahasanya aneh. Boleh kumatikan saja `strict`-nya?</Say>
+<Say who="bit">Jangan. `strict` justru yang menangkap bug paling mahal: `null` dan `undefined`. Pesan error itu bisa dibaca, ada polanya. Mari kita pelajari.</Say>
+</Chat>
+
+Mode strict seperti inspektur kualitas di pabrik: awalnya terasa rewel, tapi barang cacat berhenti sampai ke pelanggan.
+
+## Isi strict
+
+```json
+{ "compilerOptions": { "strict": true } }
+```
+
+Satu baris ini menyalakan sekelompok pemeriksaan, di antaranya:
+
+<Flow>
+<FlowStep icon="bug" title="strictNullChecks">`null` dan `undefined` tidak lagi diam-diam masuk ke tipe lain</FlowStep>
+<FlowStep icon="search" title="noImplicitAny">parameter tanpa tipe tidak otomatis menjadi `any`</FlowStep>
+<FlowStep icon="puzzle" title="strictFunctionTypes">parameter callback dicek lebih teliti</FlowStep>
+<FlowStep icon="check" title="strictPropertyInitialization">properti class harus punya nilai awal</FlowStep>
+</Flow>
+
+Proyek baru sebaiknya langsung memakai `"strict": true`.
+
+## Membaca pesan error
+
+Format umumnya: kode, lalu kalimat. Contoh:
+
+```ts
+const price: number = "8000";
+```
+
+<Output>
+error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
+
+- `TS2322` adalah nomor error; berguna untuk dicari.
+- "Type X is not assignable to type Y" berarti: kamu menaruh X di tempat yang menuntut Y.
+
+Pesan yang panjang dibaca dari **baris terakhir**, karena di sanalah penyebab sebenarnya:
+
+<Output>
+error TS2345: Argument of type '...' is not assignable to parameter of type 'Menu'.
+  Property 'price' is missing in type '...' but required in type 'Menu'.
+</Output>
+
+Artinya: objek yang kamu kirim kurang properti `price`.
+
+## Contoh pesan lain
+
+<Output>
+error TS7006: Parameter 'x' implicitly has an 'any' type.
+error TS18048: 'user.email' is possibly 'undefined'.
+error TS2339: Property 'nama' does not exist on type 'User'.
+</Output>
+
+- TS7006: beri tipe pada parameter.
+- TS18048: tangani kemungkinan kosong.
+- TS2339: periksa ejaan, mungkin typo `nama` vs `name`.
+
+## Menangani null dengan benar
+
+```ts
+function len(text: string | null): number {
+  return text?.length ?? 0;
+}
+```
+
+- `?.` berhenti dan menghasilkan `undefined` bila nilainya `null` atau `undefined`.
+- `??` memberi nilai cadangan bila sisi kirinya `null` atau `undefined`.
+
+<TryIt>
+```js
+function len(text) {
+  return text?.length ?? 0;
+}
+console.log(len("kopi"));
+console.log(len(null));
+console.log(len(""));
+```
+</TryIt>
+
+Perhatikan `len("")` menghasilkan 0 karena panjang string kosong memang 0, bukan karena `??`. Bandingkan dengan `||` yang menganggap 0 dan teks kosong sebagai "kosong".
+
+<Callout type="warning">
+Jangan menyelesaikan error dengan `any` atau `as`. Itu seperti mematikan alarm kebakaran. Perbaiki tipenya, atau periksa nilainya.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+function show(x) { ... }
+const el = document.querySelector("a") as any;
+// @ts-ignore
+broken();
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+function show(x: string) { ... }
+const el = document.querySelector("a");
+if (el) el.click();
+```
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Baca kode error dan kalimat terakhir.
+2. Cari baris yang ditandai, lihat tipe yang diharapkan dan yang diberikan.
+3. Perbaiki tipe atau nilainya.
+4. Bila tidak paham, cari kode `TS....` di dokumentasi.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- `"strict": true` menyalakan sekelompok pemeriksaan ketat, termasuk null dan any implisit.
+- Pesan error: kode, kalimat, dan sebab sebenarnya biasanya di baris terakhir.
+- `?.` dan `??` menangani nilai kosong dengan aman.
+- Hindari `any`, `as`, dan `@ts-ignore` sebagai jalan pintas.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-strict-01" />
+<Exercise id="typescript-strict-02" />
+<Exercise id="typescript-strict-03" />

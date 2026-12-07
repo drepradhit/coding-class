@@ -1,0 +1,196 @@
+---
+title: Typed Functions
+description: Parameter and return types, void, function types for callbacks, arrow functions, and async functions.
+track: typescript
+module: Functions
+order: 1
+duration: 15
+level: pemula
+exercises: [typescript-fungsi-02, typescript-fungsi-03, typescript-fungsi-04]
+tags: [function, parameter, "return type", void, callback, async]
+updatedAt: 2026-12-07
+---
+
+## A contract at the entrance and the exit
+
+<Chat>
+<Say who="kamu">Functions are what I write most. Where do the types go?</Say>
+<Say who="bit">At two doors: the **entrance** (parameters) and the **exit** (the result). Picture a juicer: fruit goes in, a glass of juice comes out. If someone feeds it a stone, the machine should refuse at the door.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="bag" title="In: parameters">price: number, qty: number</FlowStep>
+<FlowStep icon="cpu" title="Work">price * qty</FlowStep>
+<FlowStep icon="check" title="Out: result">: number</FlowStep>
+</Flow>
+
+## Parameter and return types
+
+```ts
+function subtotal(price: number, qty: number): number {
+  return price * qty;
+}
+
+function rupiah(amount: number): string {
+  return "Rp" + amount.toLocaleString("id-ID");
+}
+
+rupiah(subtotal(18000, 2));   // "Rp36.000"
+```
+
+- Every parameter **must** have a type. Without one, strict mode rejects it with TS7006.
+- The return type comes after the closing parenthesis: `): string`. It's **optional**, since TypeScript can infer it from `return`.
+
+So why write a return type? Because it catches mistakes **inside** the function:
+
+```ts
+function discount(total: number): number {
+  if (total > 100000) {
+    return total * 0.9;
+  }
+  return "tanpa diskon";
+}
+```
+
+<Output>
+error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
+
+Without `: number`, TypeScript would infer `number | string`, and the mistake would only show up somewhere else that uses this function.
+
+<Callout type="tip">
+Write return types for functions used in many places or exported. For small, local functions, let them be inferred.
+</Callout>
+
+## void: returns nothing
+
+A function that only does something (prints, saves) without returning a value has the type `void`:
+
+```ts
+function printReceipt(total: number): void {
+  console.log("Total bayar: " + rupiah(total));
+}
+```
+
+`void` means "don't rely on this function's result".
+
+## Arrow functions
+
+Arrow functions take types the same way:
+
+```ts
+const tax = (amount: number): number => amount * 0.11;
+
+const greet = (name: string) => `Halo, ${name}!`;   // return inferred: string
+```
+
+## Function types and callbacks
+
+Functions are values, so functions have types too. A function type looks like an arrow function, but holds types:
+
+```ts
+type PriceRule = (price: number) => number;
+
+const halfPrice: PriceRule = (p) => p / 2;
+const plusPacking: PriceRule = (p) => p + 2000;
+```
+
+Look at `(p) => p / 2`: you don't write `p: number`, because TypeScript already knows from `PriceRule`. Contextual typing again.
+
+Function types are used most for **callbacks**, functions passed to other functions:
+
+```ts
+function applyRule(prices: number[], rule: (price: number) => number): number[] {
+  return prices.map(rule);
+}
+
+applyRule([10000, 20000], halfPrice);       // [5000, 10000]
+applyRule([10000, 20000], (p) => p * 2);    // [20000, 40000]
+applyRule([10000, 20000], (p) => "murah");
+```
+
+<Output>
+error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
+
+See how values flow through that callback:
+
+<MemorySteps code={`function applyRule(prices, rule) {\n  return prices.map(rule);\n}\nconst halfPrice = (p) => p / 2;\nconst result = applyRule([10000, 20000], halfPrice);\nconsole.log(result);`} steps={[{ line: 4, vars: { halfPrice: "function (number) => number" }, note: "A function is stored in a variable, like any other value." }, { line: 5, vars: { prices: "[10000, 20000]", rule: "halfPrice" }, note: "halfPrice is passed as the rule argument." }, { line: 2, note: "map calls rule(10000), then rule(20000)." }, { line: 5, vars: { result: "[5000, 10000]" } }, { line: 6, out: "[ 5000, 10000 ]" }]} />
+
+Built-in callbacks like `map`, `filter` and `addEventListener` already have types, so their callback parameters are typed automatically:
+
+```ts
+["kopi", "teh"].map((item) => item.toUpperCase());   // item: string
+```
+
+## Async functions
+
+An `async` function always returns a `Promise`. Its return type is written `Promise<...>`, with the inner type inside the angle brackets:
+
+```ts
+async function getStock(item: string): Promise<number> {
+  const res = await fetch(`/api/stock/${item}`);
+  const data = await res.json();
+  return data.stock;
+}
+
+const stock = await getStock("kopi");   // stock: number
+```
+
+You'll fully understand what `<...>` means in the Generics module.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+function total(price, qty) { ... }
+function log(msg: string): string {
+  console.log(msg);
+}
+async function load(): number { ... }
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+function total(price: number, qty: number) { ... }
+function log(msg: string): void {
+  console.log(msg);
+}
+async function load(): Promise<number> { ... }
+```
+
+</Side>
+</Compare>
+
+The wrong `log` triggers TS2355: a function that promises a `string` must return a value.
+
+<Steps>
+
+1. Give every parameter a type.
+2. For important functions, write the return type after `)`.
+3. No return value: `void`. Async functions: `Promise<T>`.
+4. For callbacks, write a function type `(x: A) => B`.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- Parameters must be typed; the return type is optional but catches wrong `return`s.
+- `void` is for functions that return no value.
+- A function type is written `(price: number) => number`.
+- Callbacks get their types from context (contextual typing).
+- Async functions return `Promise<T>`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-fungsi-02" />
+<Exercise id="typescript-fungsi-03" />
+<Exercise id="typescript-fungsi-04" />

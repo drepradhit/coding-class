@@ -1,0 +1,197 @@
+---
+title: for...of, for...in, and Nested Loops
+description: Loop over a list's items with for...of, over property names with for...in, collect results inside a loop, and put loops inside loops.
+track: javascript
+module: Loops
+order: 2
+duration: 14
+level: pemula
+exercises: [javascript-forof-01, javascript-forof-02, javascript-forof-03]
+tags: [loop, "for of", "for in", "nested loop", accumulator]
+updatedAt: 2026-12-07
+---
+
+## One at a time
+
+<Chat>
+<Say who="kamu">If I have a shopping list, do I need `i` and to count positions?</Say>
+<Say who="bit">Not necessarily. Use `for...of`. It's like a hand taking items out of a basket one by one, without needing to know their numbers.</Say>
+</Chat>
+
+A list of values in JavaScript is called an **array**, written in square brackets. You'll learn it fully in the Arrays module. For now, just know its shape:
+
+```js
+const cart = ["kopi", "gula", "roti"];
+```
+
+## for...of: take the items
+
+<TryIt>
+```js
+const cart = ["kopi", "gula", "roti"];
+
+for (const item of cart) {
+  console.log("Ambil " + item);
+}
+```
+</TryIt>
+
+<MemorySteps code={`const cart = ["kopi", "gula", "roti"];\nfor (const item of cart) {\n  console.log(item);\n}`} steps={[{ line: 1, vars: { cart: '["kopi", "gula", "roti"]' } }, { line: 2, vars: { item: '"kopi"' }, note: "Lap 1: item gets the first item." }, { line: 3, out: "kopi" }, { line: 2, vars: { item: '"gula"' }, note: "Lap 2: item gets the second item." }, { line: 3, out: "gula" }, { line: 2, vars: { item: '"roti"' } }, { line: 3, out: "roti", note: "No items left, the loop ends." }]} />
+
+On each lap, `item` is a fresh box filled with the next item. Since it isn't changed inside the body, `const` is fine.
+
+`for...of` can also loop over the letters of a string:
+
+<TryIt>
+```js
+for (const letter of "RANI") {
+  console.log(letter);
+}
+```
+</TryIt>
+
+## The accumulator pattern: collecting results
+
+Loops are often used to **collect** something: a sum, a count, or the largest value. The pattern is always the same: prepare an empty container **before** the loop, fill it **inside** the loop, use it **after** the loop.
+
+<TryIt>
+```js
+const prices = [5000, 12000, 7000, 3000];
+
+let total = 0;                 // 1. empty container
+for (const price of prices) {
+  total += price;              // 2. fill it in the loop
+}
+console.log("Total:", total);  // 3. use it after
+
+let expensive = 0;
+for (const price of prices) {
+  if (price > 6000) expensive++;
+}
+console.log("Barang di atas Rp6000:", expensive);
+```
+</TryIt>
+
+<MemorySteps code={`const prices = [5000, 12000, 7000];\nlet max = prices[0];\nfor (const p of prices) {\n  if (p > max) max = p;\n}\nconsole.log(max);`} steps={[{ line: 1, vars: { prices: "[5000, 12000, 7000]" } }, { line: 2, vars: { max: "5000" }, note: "Assume the first one is the most expensive." }, { line: 3, vars: { p: "5000" } }, { line: 4, note: "5000 > 5000? false, max stays." }, { line: 3, vars: { p: "12000" } }, { line: 4, vars: { max: "12000" }, note: "12000 > 5000? true, max is replaced." }, { line: 3, vars: { p: "7000" } }, { line: 4, note: "7000 > 12000? false." }, { line: 6, out: "12000" }]} />
+
+## Need the position too?
+
+If you need both the position and the item, use a regular `for` with `.length`, or `.entries()`:
+
+<TryIt>
+```js
+const queue = ["Rani", "Budi", "Siti"];
+
+for (let i = 0; i < queue.length; i++) {
+  console.log(`Nomor ${i + 1}: ${queue[i]}`);
+}
+
+for (const [i, name] of queue.entries()) {
+  console.log(i, name);
+}
+```
+</TryIt>
+
+## for...in: loop over property names
+
+`for...in` is for **objects**, data with named properties. It loops over the property **names**, not the values:
+
+<TryIt>
+```js
+const stock = { kopi: 12, teh: 0, gula: 5 };
+
+for (const name in stock) {
+  console.log(name, "tersisa", stock[name]);
+}
+```
+</TryIt>
+
+<Compare>
+<Side title="for...of" tone="teal">
+
+- For arrays and strings.
+- Gives the **values**: `"kopi"`, `"gula"`.
+- The go-to choice for arrays.
+
+</Side>
+<Side title="for...in" tone="sky">
+
+- For objects.
+- Gives the **property names** (keys): `"kopi"`, `"teh"`.
+- Don't use it on arrays; you'd get positions as text.
+
+</Side>
+</Compare>
+
+## Loops inside loops
+
+A loop can sit inside another loop. For every outer lap, the inner loop runs to completion. Like a clock: for every hour, the minute hand goes round 60 times.
+
+<TryIt>
+```js
+for (let row = 1; row <= 3; row++) {
+  let line = "";
+  for (let col = 1; col <= 4; col++) {
+    line += "* ";
+  }
+  console.log("Baris " + row + ": " + line);
+}
+```
+</TryIt>
+
+<TryIt>
+```js
+// multiplication table 1 to 3
+for (let a = 1; a <= 3; a++) {
+  for (let b = 1; b <= 3; b++) {
+    console.log(`${a} x ${b} = ${a * b}`);
+  }
+}
+```
+</TryIt>
+
+<Steps>
+
+1. The outer loop starts, `a = 1`.
+2. The inner loop runs fully: `b = 1`, `2`, `3`.
+3. The outer loop moves to `a = 2`, and the inner loop starts again from `b = 1`.
+4. And so on until the outer loop finishes. 3 x 3 = 9 lines in total.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Putting `let total = 0;` **inside** the loop, so it resets every lap.
+- `for (const i in ["a", "b"])` and expecting `i` to be `"a"`.
+- `for (const item of cart) { item = "teh"; }` changes a const.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- Prepare the accumulator **before** the loop.
+- `for (const item of ["a", "b"])` for array values.
+- Use `let` if you really must change it, or make a new variable.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `for...of` takes the items of an array or string one by one.
+- `for...in` loops over an object's property names.
+- Accumulator pattern: container before the loop, fill inside, use after.
+- Need the position? Use `for` with `.length` or `.entries()`.
+- Nested loops: the inner loop runs fully for each outer lap.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-forof-01" />
+<Exercise id="javascript-forof-02" />
+<Exercise id="javascript-forof-03" />

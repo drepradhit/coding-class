@@ -1,0 +1,166 @@
+---
+title: Cara Komputer Menjalankan Kode
+description: Mengintip isi komputer, dari CPU, RAM, dan penyimpanan sampai bagaimana kode diterjemahkan menjadi angka 0 dan 1.
+track: mulai-ngoding
+module: Kenalan dengan Dunia Coding
+order: 2
+duration: 14
+level: pemula
+exercises: [mulai-ngoding-komputer-01, mulai-ngoding-komputer-02, mulai-ngoding-komputer-03]
+tags: [cpu, ram, penyimpanan, biner, compiler, interpreter]
+updatedAt: 2026-12-07
+---
+
+Kamu sudah tahu bahwa program adalah daftar perintah. Tapi apa yang terjadi di dalam laptop saat program itu dijalankan? Di materi ini kita mengintip ke dalam komputer, tanpa obeng.
+
+## Komputer itu dapur
+
+<Chat>
+<Say who="kamu">Di dalam laptop itu sebenarnya ada apa aja sih?</Say>
+<Say who="bit">Bayangkan sebuah dapur warung. Ada koki, ada meja kerja, dan ada kulkas. Komputer juga punya tiga bagian itu.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="cpu" title="CPU = koki">Mengerjakan perintah satu per satu, sangat cepat</FlowStep>
+<FlowStep icon="list" title="RAM = meja kerja">Tempat bahan yang sedang dipakai sekarang</FlowStep>
+<FlowStep icon="database" title="Penyimpanan = kulkas">Menyimpan semua file, walau listrik mati</FlowStep>
+</Flow>
+
+- **CPU** (*Central Processing Unit*) adalah otaknya. Ia menghitung, membandingkan, dan menjalankan perintah. CPU modern bisa mengerjakan miliaran langkah kecil per detik.
+- **RAM** (*memory*) adalah meja kerja. Program yang sedang berjalan dan data yang sedang dipakai ditaruh di sini supaya CPU bisa mengambilnya dengan cepat. Isinya hilang saat komputer dimatikan.
+- **Penyimpanan** (SSD atau hard disk) adalah kulkas. Foto, dokumen, dan aplikasi tersimpan di sini secara permanen. Lebih lambat diambil daripada RAM, tapi jauh lebih luas.
+
+<Scene action="carry" say="Ambil dari kulkas, taruh di meja, baru dimasak!">
+Saat kamu membuka aplikasi, komputer mengambil programnya dari penyimpanan, menaruhnya di RAM, lalu CPU mulai menjalankan perintahnya satu per satu.
+</Scene>
+
+## Input, proses, output
+
+Hampir semua program mengikuti pola yang sama: menerima sesuatu, mengolahnya, lalu memberi hasil.
+
+<Flow>
+<FlowStep icon="user" title="Input">Kamu mengetik, mengklik, atau berbicara</FlowStep>
+<FlowStep icon="cpu" title="Proses">CPU menjalankan perintah program</FlowStep>
+<FlowStep icon="desktop" title="Output">Hasil tampil di layar atau terdengar</FlowStep>
+</Flow>
+
+Contoh di aplikasi kalkulator: input-nya angka yang kamu tekan, prosesnya penjumlahan, output-nya angka hasil di layar. Coba versi mininya di sini:
+
+<TryIt>
+```js
+// Input: data that goes into the program
+const price = 18000;
+const qty = 3;
+
+// Process: the CPU does the math
+const total = price * qty;
+
+// Output: show the result
+console.log("Total bayar: Rp" + total);
+```
+</TryIt>
+
+Ubah `qty` menjadi 5 dan jalankan lagi. Input berubah, proses tetap sama, output ikut berubah.
+
+## Meja kerja di dalam RAM
+
+Saat program menyimpan sesuatu ke variabel, nilainya ditaruh di RAM. Tekan tombol langkah di bawah untuk melihat isi "meja kerja" berubah baris demi baris:
+
+<MemorySteps code={`const price = 18000;\nconst qty = 3;\nconst total = price * qty;\nconsole.log(total);`} steps={[{ line: 1, vars: { price: "18000" }, note: "Nilai 18000 ditaruh di RAM dengan label price" }, { line: 2, vars: { qty: "3" }, note: "Kotak kedua: qty" }, { line: 3, vars: { total: "54000" }, note: "CPU mengambil price dan qty, mengalikan, lalu menyimpan hasilnya" }, { line: 4, out: "54000", note: "Isi total ditampilkan sebagai output" }]} />
+
+Begitu program selesai, meja kerjanya dibersihkan. Kalau mau datanya tetap ada besok, program harus menyimpannya ke penyimpanan, misalnya ke sebuah file atau database.
+
+## Komputer cuma paham 0 dan 1
+
+Di tingkat paling dasar, komputer hanya mengenal dua keadaan: listrik mengalir atau tidak. Dua keadaan ini ditulis sebagai **1** dan **0**, dan satu digitnya disebut **bit**. Delapan bit disebut **byte**.
+
+Semua hal di komputer, dari angka, huruf, foto, sampai lagu, akhirnya disimpan sebagai deretan 0 dan 1. Coba lihat sendiri:
+
+<TryIt>
+```js
+console.log("Angka 5 dalam biner:", (5).toString(2));
+console.log("Angka 255 dalam biner:", (255).toString(2));
+console.log("Kode huruf A:", "A".charCodeAt(0));
+console.log("Huruf A dalam biner:", "A".charCodeAt(0).toString(2));
+```
+</TryIt>
+
+Huruf `A` disimpan sebagai angka 65, dan angka 65 disimpan sebagai `1000001`. Untungnya kamu tidak perlu menulis 0 dan 1 sendiri. Itu tugas penerjemah.
+
+## Penerjemah: dari kode ke bahasa mesin
+
+Kode yang kamu tulis, misalnya `console.log("Halo")`, disebut **source code**. CPU tidak bisa membacanya langsung, jadi kode itu harus diterjemahkan dulu menjadi **bahasa mesin** (deretan 0 dan 1). Ada dua gaya penerjemah:
+
+<Compare>
+<Side title="Compiler" tone="sky">
+
+- Menerjemahkan **seluruh** kode sekaligus sebelum dijalankan
+- Hasilnya file program jadi, misalnya `.exe`
+- Seperti menerjemahkan satu buku utuh lalu mencetaknya
+- Contoh: C, Go, Rust
+
+</Side>
+<Side title="Interpreter" tone="sun">
+
+- Membaca dan menjalankan kode **sambil jalan**
+- Tidak ada file jadi yang terpisah
+- Seperti penerjemah lisan yang menerjemahkan kalimat demi kalimat
+- Contoh: Python, JavaScript di browser
+
+</Side>
+</Compare>
+
+<Callout type="info">
+Kenyataannya banyak bahasa memakai campuran keduanya supaya cepat. Untuk sekarang, cukup ingat: kode selalu melewati penerjemah, dan penerjemah itulah yang memberi pesan error kalau ada sintaks yang tidak ia pahami.
+</Callout>
+
+## Dari klik sampai layar
+
+Gabungkan semuanya. Saat kamu mengklik tombol Jalankan di Coding Class:
+
+<Steps>
+
+1. Kode yang kamu ketik (input) dikirim ke penerjemah JavaScript di browser.
+2. Penerjemah memeriksa sintaks. Kalau ada yang salah, ia berhenti dan memberi pesan error.
+3. Kalau benar, kode diubah menjadi perintah yang dipahami CPU.
+4. CPU menjalankan perintah itu, memakai RAM untuk menyimpan variabel.
+5. Hasilnya (output) digambar di layar.
+
+</Steps>
+
+## Salah paham yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- "RAM dan penyimpanan itu sama saja."
+- "Data di variabel tetap ada setelah program ditutup."
+- "Komputer membaca kode seperti manusia membaca kalimat."
+
+</Side>
+<Side title="Yang benar" tone="teal" good>
+
+- RAM itu cepat tapi sementara, penyimpanan itu lambat tapi permanen.
+- Variabel hidup di RAM dan hilang saat program selesai.
+- Kode harus diterjemahkan dulu menjadi bahasa mesin.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- CPU menjalankan perintah, RAM menyimpan data yang sedang dipakai, penyimpanan menyimpan file secara permanen.
+- Hampir semua program mengikuti pola input, proses, output.
+- Variabel disimpan di RAM dan hilang saat program selesai.
+- Komputer hanya mengenal 0 dan 1 (bit). Delapan bit adalah satu byte.
+- Source code diterjemahkan ke bahasa mesin oleh compiler (sekaligus) atau interpreter (sambil jalan).
+
+</Recap>
+
+## Latihan
+
+<Exercise id="mulai-ngoding-komputer-01" />
+<Exercise id="mulai-ngoding-komputer-02" />
+<Exercise id="mulai-ngoding-komputer-03" />

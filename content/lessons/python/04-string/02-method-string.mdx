@@ -1,0 +1,179 @@
+---
+title: Method String
+description: Merapikan dan mengolah teks dengan method seperti upper, lower, strip, replace, split, join, find, dan startswith.
+track: python
+module: String
+order: 2
+duration: 14
+level: pemula
+exercises: [python-strmethod-01, python-strmethod-02, python-strmethod-03]
+tags: [string, method, split, replace, strip]
+updatedAt: 2026-12-07
+---
+
+## Alat bawaan setiap teks
+
+<Chat>
+<Say who="kamu">Pengguna sering ngetik nama dengan spasi berlebih dan huruf acak-acakan, kayak `"  rANi  "`. Gimana merapikannya?</Say>
+<Say who="bit">Setiap string membawa **kotak perkakas** sendiri yang disebut **method**. Panggil dengan titik: `teks.strip()`, `teks.title()`, dan banyak lagi.</Say>
+</Chat>
+
+Bayangkan string sebagai bahan masakan, dan method sebagai alat dapur: pisau untuk memotong, saringan untuk membuang kotoran, blender untuk menghaluskan. Cara memakainya selalu sama: `bahan.alat()`.
+
+<Flow>
+<FlowStep icon="code" title="String">`"  rANi  "`</FlowStep>
+<FlowStep icon="fix" title=".strip()">`"rANi"`</FlowStep>
+<FlowStep icon="fix" title=".title()">`"Rani"`</FlowStep>
+</Flow>
+
+## Mengubah huruf besar dan kecil
+
+<TryIt>
+```python
+name = "rANi puTRI"
+print(name.upper())       # all capitals
+print(name.lower())       # all lowercase
+print(name.title())       # Each Word Capitalised
+print(name.capitalize())  # only the first letter
+```
+</TryIt>
+
+`lower()` sangat berguna untuk membandingkan teks tanpa peduli huruf besar-kecil, misalnya mengecek jawaban `"YA"`, `"ya"`, atau `"Ya"`.
+
+## Membuang spasi berlebih
+
+<TryIt>
+```python
+raw = "   seblak pedas   "
+print("[" + raw + "]")
+print("[" + raw.strip() + "]")   # both sides
+print("[" + raw.lstrip() + "]")  # left only
+print("[" + raw.rstrip() + "]")  # right only
+```
+</TryIt>
+
+## Method tidak mengubah aslinya
+
+Ingat, string itu immutable. Method **mengembalikan string baru**, sedangkan string aslinya tetap. Simpan hasilnya kalau ingin dipakai.
+
+<MemorySteps code={`name = "  rani  "\nname.strip()\nclean = name.strip().title()\nprint(clean)`} steps={[{ line: 1, vars: { name: "'  rani  '" } }, { line: 2, note: "Hasilnya dibuat, tapi tidak disimpan ke mana pun. Kotak name tetap sama." }, { line: 3, vars: { clean: "'Rani'" }, note: "Method dirantai: strip dulu, lalu title. Hasilnya disimpan di kotak baru." }, { line: 4, out: "Rani" }]} />
+
+## Mencari dan mengganti
+
+<TryIt>
+```python
+menu = "nasi goreng, mie goreng, nasi uduk"
+print(menu.count("nasi"))           # how many times
+print(menu.find("mie"))             # index of first match
+print(menu.find("soto"))            # -1 means not found
+print("goreng" in menu)             # True or False
+print(menu.replace("goreng", "rebus"))
+```
+</TryIt>
+
+<TryIt>
+```python
+file_name = "laporan_2026.pdf"
+print(file_name.startswith("laporan"))
+print(file_name.endswith(".pdf"))
+print("12345".isdigit())   # only digits?
+print("abc".isalpha())     # only letters?
+```
+</TryIt>
+
+`isdigit()` berguna untuk memeriksa input sebelum diubah dengan `int()`, supaya tidak muncul `ValueError`.
+
+## Memecah dan menggabung
+
+`split()` memecah teks menjadi **list** (deretan nilai, dibahas lengkap di modul List). `join()` melakukan kebalikannya.
+
+<TryIt>
+```python
+sentence = "aku suka belajar python"
+words = sentence.split()        # split on spaces
+print(words)
+print(len(words), "kata")
+
+csv_line = "Rani,17,Bandung"
+parts = csv_line.split(",")     # split on commas
+print(parts[0], "tinggal di", parts[2])
+
+print("-".join(["2026", "12", "07"]))
+```
+</TryIt>
+
+<MemorySteps code={`line = "Rani,17,Bandung"\nparts = line.split(",")\nname = parts[0]\nprint(name)`} steps={[{ line: 1, vars: { line: "'Rani,17,Bandung'" } }, { line: 2, vars: { parts: "['Rani', '17', 'Bandung']" }, note: "Teks dipotong di setiap koma menjadi tiga bagian." }, { line: 3, vars: { name: "'Rani'" }, note: "Bagian nomor 0 diambil." }, { line: 4, out: "Rani" }]} />
+
+## Contoh: merapikan data pendaftaran
+
+<TryIt>
+```python
+raw_name = "   bUDI  santoso "
+raw_email = " Budi@Mail.COM  "
+
+name = raw_name.strip().title()
+email = raw_email.strip().lower()
+username = email.split("@")[0]
+
+print(name)
+print(email)
+print(username)
+```
+</TryIt>
+
+<Steps>
+
+1. Panggil method dengan titik: `teks.method()`. Jangan lupa kurung.
+2. Simpan hasilnya, karena aslinya tidak berubah.
+3. Method bisa dirantai: `teks.strip().lower()`.
+4. Pakai `in` untuk mengecek, `find` untuk mencari posisi, `replace` untuk mengganti.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+name = " rani "
+name.strip()
+print(name.upper)
+```
+
+- Hasil `strip()` dibuang, `name` masih berspasi.
+- Tanpa kurung, method tidak dijalankan.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+name = " rani "
+name = name.strip()
+print(name.upper())
+```
+
+- Hasilnya disimpan kembali.
+- Kurung `()` menjalankan method.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Method dipanggil dengan titik: `teks.upper()`.
+- `upper`, `lower`, `title`, `capitalize` mengubah huruf.
+- `strip` membuang spasi di tepi.
+- `find`, `count`, `in`, `startswith`, `endswith` untuk mencari.
+- `replace` mengganti, `split` memecah, `join` menggabung.
+- Method mengembalikan string baru. Simpan hasilnya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-strmethod-01" />
+<Exercise id="python-strmethod-02" />
+<Exercise id="python-strmethod-03" />

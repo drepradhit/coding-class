@@ -1,0 +1,153 @@
+---
+title: Inheritance dan Atribut Class
+description: Membuat class turunan yang mewarisi isi class induk, menimpa method dengan super, dan memakai atribut milik class.
+track: python
+module: OOP
+order: 2
+duration: 14
+level: lanjut
+exercises: [python-inherit-01, python-inherit-02, python-inherit-03]
+tags: [inheritance, super, override, class]
+updatedAt: 2026-12-07
+---
+
+## Mewarisi sifat orang tua
+
+<Chat>
+<Say who="kamu">Aku punya class Hewan, tapi Kucing dan Anjing punya suara berbeda. Harus copy semua kodenya?</Say>
+<Say who="bit">Tidak. Buat Kucing dan Anjing sebagai turunan Hewan. Mereka otomatis mewarisi semua isi Hewan, lalu kamu tinggal menambah atau menimpa bagian yang beda.</Say>
+</Chat>
+
+Seperti anak yang mewarisi warna mata orang tuanya tapi punya bakat sendiri. Class induk berisi hal umum, class anak berisi yang khusus.
+
+<Flow>
+<FlowStep icon="user" title="Induk">`Animal` punya `name` dan `eat()`.</FlowStep>
+<FlowStep icon="puzzle" title="Anak">`Cat(Animal)` mewarisi semuanya.</FlowStep>
+<FlowStep icon="fix" title="Tambahan">`Cat` menambah atau menimpa method.</FlowStep>
+</Flow>
+
+## Class turunan
+
+<TryIt>
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def eat(self):
+        return f"{self.name} makan"
+
+    def speak(self):
+        return "..."
+
+class Cat(Animal):
+    def speak(self):            # override the parent method
+        return "Meong"
+
+class Dog(Animal):
+    def speak(self):
+        return "Guk guk"
+
+for pet in [Cat("Mimi"), Dog("Doni")]:
+    print(pet.eat(), "dan bilang", pet.speak())
+```
+</TryIt>
+
+`Cat(Animal)` berarti Cat adalah turunan Animal. `eat` dan `__init__` tidak ditulis ulang, tetapi tetap bisa dipakai. `speak` ditimpa dengan versi khusus.
+
+<MemorySteps code={`class Animal:\n    def speak(self):\n        return "..."\nclass Cat(Animal):\n    def speak(self):\n        return "Meong"\nc = Cat()\nprint(c.speak())`} steps={[{ line: 1, note: "Induk dibuat dengan speak umum." }, { line: 4, note: "Cat mewarisi Animal dan menyiapkan speak sendiri." }, { line: 7, vars: { c: "Cat()" } }, { line: 8, note: "Python mencari speak di Cat dulu, ketemu, jadi versi Cat dipakai." }, { line: 8, out: "Meong" }]} />
+
+## super: memanggil milik induk
+
+<TryIt>
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+class Cat(Animal):
+    def __init__(self, name, color):
+        super().__init__(name)   # let the parent set the name
+        self.color = color
+
+mimi = Cat("Mimi", "oranye")
+print(mimi.name, mimi.color)
+```
+</TryIt>
+
+## Atribut milik class
+
+Atribut yang ditulis langsung di dalam class dipakai bersama oleh semua object.
+
+<TryIt>
+```python
+class Member:
+    shop = "Warung Rani"   # shared by all objects
+
+    def __init__(self, name):
+        self.name = name
+
+a = Member("Budi")
+b = Member("Sari")
+print(a.shop, b.shop)
+print(isinstance(a, Member))
+```
+</TryIt>
+
+<Callout type="info">
+`isinstance(obj, Kelas)` mengecek apakah sebuah object berasal dari class itu, termasuk dari turunannya.
+</Callout>
+
+<Steps>
+
+1. Tulis `class Anak(Induk):`.
+2. Method yang tidak ditulis ulang otomatis dipakai dari induk.
+3. Tulis method bernama sama untuk menimpa.
+4. Pakai `super()` untuk menjalankan versi induk.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+class Cat(Animal):
+    def __init__(self, name, color):
+        self.color = color
+```
+
+`__init__` induk tidak dijalankan, jadi `self.name` tidak pernah ada.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+class Cat(Animal):
+    def __init__(self, name, color):
+        super().__init__(name)
+        self.color = color
+```
+
+`super().__init__` melengkapi data milik induk.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `class Anak(Induk)` mewarisi semua isi induk.
+- Method bernama sama di anak menimpa milik induk.
+- `super()` memanggil versi induk.
+- Atribut di level class dipakai bersama semua object.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-inherit-01" />
+<Exercise id="python-inherit-02" />
+<Exercise id="python-inherit-03" />

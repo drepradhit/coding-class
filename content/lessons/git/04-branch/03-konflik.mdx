@@ -1,0 +1,217 @@
+---
+title: Menyelesaikan Merge Conflict
+description: Memahami kenapa konflik terjadi, membaca penanda konflik, dan menyelesaikannya langkah demi langkah.
+track: git
+module: Branch
+order: 3
+duration: 18
+level: menengah
+exercises: [git-konflik-01, git-konflik-02, git-konflik-03]
+tags: [git, merge, conflict, konflik]
+updatedAt: 2026-12-07
+---
+
+## Bos pertama: merge conflict
+
+<Chat>
+<Say who="kamu">Aku merge, terus muncul tulisan CONFLICT besar-besar. Apa aku merusak semuanya?</Say>
+<Say who="bit">Sama sekali tidak! Konflik artinya Git **minta pendapatmu**. Dua branch mengubah baris yang sama dengan cara berbeda, dan Git tidak mau asal memilih. Kamu yang jadi hakimnya.</Say>
+</Chat>
+
+<Scene action="think" say="Dua koki, satu resep. Pakai yang mana?">
+
+Rani dan Budi sama-sama memegang salinan buku resep warung. Rani menulis "gula 2 sendok" di resep teh manis, sedangkan Budi menulis "gula 3 sendok" di **baris yang sama**. Saat kedua buku disatukan, tidak ada yang bisa menebak mana yang benar. Harus ada orang yang memutuskan.
+
+</Scene>
+
+## Kapan konflik terjadi?
+
+Git sangat pintar menggabungkan perubahan. Konflik hanya muncul kalau **baris yang sama** di **file yang sama** diubah berbeda oleh kedua branch.
+
+<Compare>
+<Side title="Tidak konflik" tone="teal">
+
+- Rani mengubah `menu.html`, Budi mengubah `kontak.html`
+- Keduanya mengubah `menu.html`, tapi di bagian yang berjauhan
+
+Git menggabungkan otomatis.
+
+</Side>
+<Side title="Konflik" tone="coral">
+
+- Rani dan Budi sama-sama mengganti harga nasi goreng di baris yang sama
+- Satu orang menghapus file, orang lain mengeditnya
+
+Git berhenti dan bertanya.
+
+</Side>
+</Compare>
+
+```text
+A──B──C──F  main          (F: harga jadi Rp17.000)
+      └──D  harga-baru    (D: harga jadi Rp18.000)
+```
+
+## Konflik muncul
+
+```bash
+git switch main
+git merge harga-baru
+```
+
+<Output>
+Auto-merging menu.html
+CONFLICT (content): Merge conflict in menu.html
+Automatic merge failed; fix conflicts and then commit the result.
+</Output>
+
+Merge-nya berhenti di tengah jalan. Cek status:
+
+```bash
+git status
+```
+
+```text
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+        both modified:   menu.html
+```
+
+**both modified** artinya kedua branch mengubah file ini. Buka `menu.html` di editor:
+
+```text
+<ul>
+<<<<<<< HEAD
+  <li>Nasi goreng: Rp17.000</li>
+=======
+  <li>Nasi goreng: Rp18.000</li>
+>>>>>>> harga-baru
+  <li>Mie ayam: Rp12.000</li>
+</ul>
+```
+
+## Membaca penanda konflik
+
+```text
+<<<<<<< HEAD          ← awal versi branch tempatmu berdiri (main)
+  ...versi main...
+=======               ← pemisah
+  ...versi harga-baru...
+>>>>>>> harga-baru    ← akhir versi branch yang di-merge
+```
+
+Bagian di luar penanda (seperti baris mie ayam) sudah digabung otomatis tanpa masalah.
+
+## Menyelesaikan konflik langkah demi langkah
+
+<Steps>
+
+1. **Jangan panik.** Tidak ada yang hilang. Kedua versi ada di file itu.
+2. Buka file yang konflik. Cari `<<<<<<<`.
+3. Putuskan isi akhirnya: pakai versi atas, versi bawah, gabungan keduanya, atau tulis ulang.
+4. **Hapus ketiga baris penanda** (`<<<<<<<`, `=======`, `>>>>>>>`).
+5. Simpan file, lalu cek di browser bahwa halamannya benar.
+6. `git add menu.html` untuk menandai konflik sudah selesai.
+7. `git commit` untuk menyelesaikan merge.
+
+</Steps>
+
+Rani dan Budi sepakat harganya Rp18.000. Isi file setelah diperbaiki:
+
+```text
+<ul>
+  <li>Nasi goreng: Rp18.000</li>
+  <li>Mie ayam: Rp12.000</li>
+</ul>
+```
+
+```bash
+git add menu.html
+git commit -m "Gabungkan harga-baru, pakai harga Rp18.000"
+```
+
+<Output>
+[main 6d2e8f0] Gabungkan harga-baru, pakai harga Rp18.000
+</Output>
+
+```text
+A──B──C──F──M  main
+      └──D──┘
+```
+
+Selesai! Konflik terselesaikan, dan merge commit `M` tercatat.
+
+## Bantuan dari VS Code
+
+VS Code mewarnai bagian konflik dan menampilkan tombol kecil di atasnya:
+
+```text
+Accept Current Change | Accept Incoming Change | Accept Both Changes | Compare Changes
+```
+
+- **Current** = versi branch tempatmu berdiri (HEAD).
+- **Incoming** = versi branch yang sedang di-merge.
+- **Both** = kedua versi dipakai, satu di bawah yang lain.
+
+Tombol ini menghapus penanda secara otomatis. Tetap periksa hasilnya, karena "Accept Both" kadang menghasilkan baris ganda.
+
+## Jalan keluar darurat
+
+Konfliknya terlalu rumit, dan kamu ingin kembali ke keadaan sebelum merge?
+
+```bash
+git merge --abort
+```
+
+Semua kembali seperti sebelum `git merge` dijalankan. Kamu bisa berdiskusi dengan tim dulu, lalu mencoba lagi nanti.
+
+## Mencegah konflik
+
+- Merge `main` ke branch-mu secara rutin, supaya perbedaannya kecil-kecil.
+- Branch yang berumur pendek: selesaikan fitur dalam hitungan hari, bukan bulan.
+- Berkomunikasi: "Aku sedang mengubah `menu.html`, ya."
+- Commit kecil-kecil, supaya konflik yang muncul juga kecil.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin rusak" tone="coral" good={false}>
+
+- Lupa menghapus `<<<<<<<` sehingga ikut ter-commit dan muncul di halaman
+- `git add` sebelum benar-benar memperbaiki isinya
+- Selalu memilih versimu sendiri tanpa melihat versi teman
+- Panik lalu menghapus folder proyek
+
+</Side>
+<Side title="Tenang dan benar" tone="teal" good>
+
+- Cari `<<<<<<<` di seluruh proyek sebelum commit
+- Perbaiki, simpan, cek di browser, baru `git add`
+- Pahami kedua versi, tanyakan ke penulisnya kalau ragu
+- `git merge --abort` kalau ingin mulai ulang
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Konflik terjadi saat dua branch mengubah baris yang sama dengan cara berbeda.
+- `git status` menandai file konflik sebagai "both modified".
+- Bagian `<<<<<<< HEAD` adalah versimu, setelah `=======` adalah versi branch yang masuk.
+- Edit isinya, hapus semua penanda, lalu `git add` dan `git commit`.
+- `git merge --abort` membatalkan merge dan kembali ke keadaan semula.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-konflik-01" />
+<Exercise id="git-konflik-02" />
+<Exercise id="git-konflik-03" />

@@ -1,0 +1,168 @@
+---
+title: Install dan Konfigurasi Git
+description: Memasang Git di Windows, macOS, atau Linux, lalu memperkenalkan nama dan email-mu kepada Git.
+track: git
+module: Kenalan dengan Git
+order: 2
+duration: 12
+level: pemula
+exercises: [git-config-01, git-config-02, git-config-03]
+tags: [git, install, config, terminal]
+updatedAt: 2026-12-07
+---
+
+## Pasang dulu senjatanya
+
+<Chat>
+<Say who="kamu">Oke, aku mau pakai Git. Harus beli atau daftar di mana?</Say>
+<Say who="bit">Nggak perlu beli apa-apa. Git gratis selamanya. Kita pasang, lalu perkenalkan dirimu kepadanya. Git perlu tahu namamu supaya setiap save point punya tanda tangan.</Say>
+</Chat>
+
+<Scene action="carry" say="Ambil perlengkapan dulu sebelum berpetualang.">
+
+Sebelum petualangan dimulai, karakter game selalu memilih nama dan mengambil perlengkapan. Untuk Git, perlengkapannya adalah programnya sendiri, dan namanya adalah **nama dan email** yang akan tercatat di setiap commit.
+
+</Scene>
+
+## Langkah 1: Cek apakah Git sudah ada
+
+Buka terminal (di Windows, pakai **Git Bash** setelah install, atau PowerShell). Ketik:
+
+```bash
+git --version
+```
+
+<Output>
+git version 2.47.1
+</Output>
+
+Kalau muncul nomor versi seperti di atas, Git sudah terpasang. Angkanya boleh berbeda. Kalau muncul pesan "command not found" atau "tidak dikenali", lanjut ke langkah 2.
+
+## Langkah 2: Install sesuai sistem operasimu
+
+<Steps>
+
+1. **Windows**: unduh installer dari situs resmi `git-scm.com`, jalankan, lalu klik Next sampai selesai. Pilihan bawaan sudah aman. Installer ini sekaligus memasang **Git Bash**, terminal yang perintahnya sama seperti di macOS dan Linux.
+2. **macOS**: ketik `git --version` di Terminal. Kalau belum ada, macOS akan menawarkan memasang "Command Line Developer Tools". Klik Install dan tunggu.
+3. **Linux (Ubuntu/Debian)**: ketik `sudo apt install git` lalu masukkan password-mu.
+4. Tutup terminal, buka lagi, lalu ulangi `git --version` untuk memastikan.
+
+</Steps>
+
+## Langkah 3: Perkenalkan dirimu
+
+Setiap commit mencatat **siapa** pembuatnya. Atur nama dan email sekali saja:
+
+```bash
+git config --global user.name "Rani Putri"
+git config --global user.email "rani@contoh.com"
+```
+
+Perintah ini tidak menampilkan apa pun kalau berhasil. Di dunia terminal, diam berarti sukses.
+
+Bagian-bagian perintahnya:
+
+```text
+git config --global user.name "Rani Putri"
+│   │      │        │         └─ nilainya (pakai tanda kutip kalau ada spasi)
+│   │      │        └─ pengaturan yang diubah
+│   │      └─ berlaku untuk semua proyek di komputer ini
+│   └─ subperintah untuk pengaturan
+└─ selalu diawali git
+```
+
+<Callout type="tip">
+Pakai email yang sama dengan akun GitHub-mu nanti. Dengan begitu, commit-mu otomatis terhubung ke profil GitHub dan kotak-kotak hijau kontribusimu ikut terisi.
+</Callout>
+
+## Langkah 4: Nama branch utama
+
+Proyek Git punya jalur utama yang disebut **branch**. Kamu akan mempelajarinya nanti. Untuk sekarang, samakan nama branch utama dengan standar GitHub, yaitu `main`:
+
+```bash
+git config --global init.defaultBranch main
+```
+
+## Langkah 5: Editor untuk pesan panjang
+
+Kadang Git membuka editor teks, misalnya saat kamu lupa menulis pesan commit. Bawaannya adalah **Vim**, yang membingungkan pemula. Ganti ke VS Code:
+
+```bash
+git config --global core.editor "code --wait"
+```
+
+<Callout type="warning">
+Terlanjur masuk Vim dan tidak bisa keluar? Tekan `Esc`, ketik `:q!`, lalu tekan `Enter`. Ini cerita klasik yang dialami hampir semua developer.
+</Callout>
+
+## Cek hasilnya
+
+Lihat semua pengaturan yang sudah kamu buat:
+
+```bash
+git config --global --list
+```
+
+<Output>
+user.name=Rani Putri
+user.email=rani@contoh.com
+init.defaultbranch=main
+core.editor=code --wait
+</Output>
+
+Atau cek satu pengaturan saja:
+
+```bash
+git config user.name
+```
+
+<Output>
+Rani Putri
+</Output>
+
+## Global vs satu proyek
+
+`--global` berarti pengaturannya berlaku di semua proyek. Kalau ada satu proyek yang butuh identitas lain (misalnya email kantor), masuk ke folder proyek itu dan jalankan tanpa `--global`:
+
+```bash
+git config user.email "rani@kantor.co.id"
+```
+
+Pengaturan proyek selalu menang atas pengaturan global.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin masalah" tone="coral" good={false}>
+
+- `git config --global user.name Rani Putri` tanpa tanda kutip, sehingga hanya "Rani" yang tersimpan
+- Lupa mengatur email, sehingga commit tidak terhubung ke GitHub
+- Salah ketik: `git confg`
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `git config --global user.name "Rani Putri"`
+- Email sama dengan akun GitHub
+- Cek dengan `git config --global --list`
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Cek Git dengan `git --version`. Install dari `git-scm.com` (Windows), Developer Tools (macOS), atau `apt` (Linux).
+- Atur identitas sekali dengan `git config --global user.name` dan `user.email`.
+- `init.defaultBranch main` membuat branch utama bernama `main`.
+- `core.editor "code --wait"` mengganti editor bawaan ke VS Code.
+- Pengaturan tanpa `--global` hanya berlaku di proyek itu, dan menang atas pengaturan global.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-config-01" />
+<Exercise id="git-config-02" />
+<Exercise id="git-config-03" />

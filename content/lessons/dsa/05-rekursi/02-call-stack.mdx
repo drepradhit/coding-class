@@ -1,0 +1,114 @@
+---
+title: Call Stack Rekursi
+description: Melihat bagaimana setiap panggilan fungsi menumpuk di call stack dan keluar satu per satu.
+track: dsa
+module: Rekursi
+order: 2
+duration: 15
+level: pemula
+exercises: [dsa-stackcall-01, dsa-stackcall-02, dsa-stackcall-03]
+tags: [call stack, rekursi, "stack overflow"]
+updatedAt: 2026-12-07
+---
+
+## Tumpukan catatan tugas
+
+<Chat>
+<Say who="kamu">Kok fungsi yang sama bisa jalan banyak kali sekaligus tanpa tertukar nilainya?</Say>
+<Say who="bit">Tiap panggilan punya lembar catatan sendiri, berisi nilai `n`-nya. Lembar baru ditaruh di atas tumpukan. Ya, itu stack yang tadi kita pelajari: **call stack**.</Say>
+</Chat>
+
+<KeyTerm term="Call stack">Tumpukan frame panggilan fungsi. Panggilan baru ditaruh di atas, dan saat selesai frame itu diambil.</KeyTerm>
+
+## Menelusuri fact(3)
+
+```text
+fact(3)  menunggu 3 * fact(2)
+  fact(2)  menunggu 2 * fact(1)
+    fact(1)  base case: return 1
+```
+
+<MemorySteps code={`function fact(n) {\n  if (n <= 1) return 1;\n  return n * fact(n - 1);\n}\nfact(3);`} steps={[{ line: 5, vars: { stack: "[fact(3)]" }, note: "Frame pertama masuk stack." }, { line: 3, vars: { stack: "[fact(3), fact(2)]" }, note: "fact(3) belum selesai, fact(2) ditaruh di atasnya." }, { line: 3, vars: { stack: "[fact(3), fact(2), fact(1)]" }, note: "Stack makin tinggi." }, { line: 2, vars: { stack: "[fact(3), fact(2)]", hasil: "1" }, note: "fact(1) mengembalikan 1 dan dicabut dari stack." }, { line: 3, vars: { stack: "[fact(3)]", hasil: "2" }, note: "fact(2) = 2 * 1 = 2, dicabut." }, { line: 3, vars: { stack: "[]", hasil: "6" }, note: "fact(3) = 3 * 2 = 6. Stack kosong." }]} />
+
+## Stack overflow
+
+Memori call stack terbatas. Rekursi tanpa berhenti atau terlalu dalam menghabiskannya.
+
+<TryIt>
+```js
+function forever(n) {
+  return forever(n + 1); // no base case
+}
+
+try {
+  forever(0);
+} catch (err) {
+  console.log("Error:", err.name);
+}
+```
+</TryIt>
+
+## Rekursi pada array: jumlahkan
+
+<TryIt>
+```js
+function sum(list) {
+  if (list.length === 0) return 0;          // base case
+  return list[0] + sum(list.slice(1));      // first + sum of the rest
+}
+console.log(sum([5, 10, 20]));
+```
+</TryIt>
+
+<MemorySteps code={`sum([5,10,20]) = 5 + sum([10,20])\nsum([10,20]) = 10 + sum([20])\nsum([20]) = 20 + sum([])\nsum([]) = 0`} steps={[{ line: 1, vars: { stack: "[sum(5,10,20)]" } }, { line: 2, vars: { stack: "[..., sum(10,20)]" } }, { line: 3, vars: { stack: "[..., sum(20)]" } }, { line: 4, vars: { stack: "[..., sum()]", hasil: "0" }, note: "Base case." }, { line: 3, vars: { hasil: "20" }, note: "20 + 0." }, { line: 2, vars: { hasil: "30" }, note: "10 + 20." }, { line: 1, vars: { hasil: "35" }, note: "5 + 30 = 35." }]} />
+
+## Rekursi vs loop
+
+<Compare>
+<Side title="Rekursi" tone="sky">
+
+- Natural untuk pohon dan masalah bersarang
+- Memakai ruang stack: `O(n)` untuk kedalaman n
+- Bisa stack overflow
+
+</Side>
+<Side title="Loop" tone="sun">
+
+- Sederhana untuk pengulangan lurus
+- Ruang `O(1)`
+- Tidak ada overflow
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Gambar tumpukan panggilan dengan tangan.
+2. Cari panggilan yang mencapai base case.
+3. Telusuri kembali ke atas, gabungkan hasilnya.
+
+</Steps>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Mengira semua panggilan jalan bersamaan" tone="coral" good={false}>
+
+Hanya frame paling atas yang aktif, sisanya menunggu.
+
+</Side>
+<Side title="Satu frame aktif, sisanya menunggu" tone="teal" good>
+
+Hasil baru terkumpul saat stack dicabut dari atas.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Setiap panggilan = satu frame di call stack.
+- Base case memulai proses mencabut frame dan menggabungkan hasil.
+- Terlalu dalam = stack overflow.
+- Rekursi memakai ruang `O(kedalaman)`.
+
+</Recap>

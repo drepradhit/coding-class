@@ -1,0 +1,188 @@
+---
+title: switch and Decision Patterns
+description: Pick one of many exact values with switch, understand break, then write tidy decisions with early return and object lookup.
+track: javascript
+module: Conditions
+order: 2
+duration: 12
+level: pemula
+exercises: [javascript-switch-01, javascript-switch-02, javascript-switch-03]
+tags: [switch, case, break, "early return"]
+updatedAt: 2026-12-07
+---
+
+## The drink machine
+
+<Chat>
+<Say who="kamu">I have menu numbers 1 to 5, each a different drink. With `else if` the code gets really long.</Say>
+<Say who="bit">For "which one does this value equal?" there's `switch`. Picture a drink machine: you press button 3 and it goes straight to slot 3.</Say>
+</Chat>
+
+<Scene action="think" say="Button 3? Straight to slot 3.">
+
+`switch` compares one value against several exact possibilities. It suits menu choices, day names, order statuses and anything whose values you can list one by one.
+
+</Scene>
+
+## The shape of a switch
+
+<TryIt>
+```js
+const menu = 3;
+
+switch (menu) {
+  case 1:
+    console.log("Kopi hitam");
+    break;
+  case 2:
+    console.log("Teh manis");
+    break;
+  case 3:
+    console.log("Es jeruk");
+    break;
+  default:
+    console.log("Menu tidak ada");
+}
+```
+</TryIt>
+
+<Steps>
+
+1. The value inside `switch ( )` is compared with each `case` using `===`.
+2. As soon as one matches, the code under that `case` runs.
+3. `break` means "done, leave the switch".
+4. `default` runs when no `case` matches, like `else`.
+
+</Steps>
+
+## Why break matters
+
+Without `break`, JavaScript keeps **falling** into the next `case`, even if it doesn't match. This is called *fall-through*:
+
+<TryIt>
+```js
+const level = "silver";
+
+switch (level) {
+  case "gold":
+    console.log("Diskon 20%");
+  case "silver":
+    console.log("Diskon 10%");
+  case "bronze":
+    console.log("Diskon 5%");
+  default:
+    console.log("Terima kasih sudah belanja");
+}
+```
+</TryIt>
+
+A silver member gets three messages at once! Usually that's a bug. But sometimes fall-through is useful for grouping cases with the same result:
+
+<TryIt>
+```js
+const day = "Minggu";
+
+switch (day) {
+  case "Sabtu":
+  case "Minggu":
+    console.log("Akhir pekan, warung buka siang");
+    break;
+  default:
+    console.log("Hari kerja, warung buka pagi");
+}
+```
+</TryIt>
+
+## switch or if?
+
+<Compare>
+<Side title="Use switch" tone="sky">
+
+- One value compared against many **exact** values.
+- Examples: menu numbers, day names, a status of `"dikirim"` or `"selesai"`.
+
+</Side>
+<Side title="Use if" tone="sun">
+
+- The condition is a **range** or a combination, like `score >= 85` or `age >= 17 && hasTicket`.
+- `switch` can't check ranges neatly.
+
+</Side>
+</Compare>
+
+## Tidy pattern 1: early return
+
+Inside a function (which you'll learn very soon), `return` stops the function right away. That makes `else` unnecessary:
+
+<TryIt>
+```js
+function shippingCost(city) {
+  if (city === "Jakarta") return 0;
+  if (city === "Bandung") return 10000;
+  return 25000;
+}
+
+console.log(shippingCost("Jakarta"));
+console.log(shippingCost("Bandung"));
+console.log(shippingCost("Medan"));
+```
+</TryIt>
+
+Each line stands alone and reads easily. Once one `return` runs, the lines below it are ignored.
+
+## Tidy pattern 2: a lookup table
+
+When each choice just maps one value to another, you may not need `switch` at all. Keep the values in an object, like the price list on the shop wall:
+
+<TryIt>
+```js
+const prices = {
+  kopi: 5000,
+  teh: 4000,
+  jeruk: 6000,
+};
+
+const order = "teh";
+console.log(prices[order] ?? "Menu tidak ada");
+console.log(prices["susu"] ?? "Menu tidak ada");
+```
+</TryIt>
+
+You'll learn objects properly in the Objects module. For now, just know this is a neat option.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Forgetting `break`, so several cases run.
+- `case score >= 85:` inside `switch (score)`. It ends up comparing `score === true`.
+- `switch ("3")` with `case 3:`. Different types, no match.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- End each case with `break` or `return`.
+- Use `if` for ranges.
+- Match the types: `switch (Number(input))`.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `switch` compares one value against many `case` values using `===`.
+- `break` leaves the switch. Without it, execution falls into the next case.
+- `default` runs when no case matches.
+- Use `switch` for exact values, `if` for ranges and combined conditions.
+- Early return and object lookup often make decisions tidier.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-switch-01" />
+<Exercise id="javascript-switch-02" />
+<Exercise id="javascript-switch-03" />

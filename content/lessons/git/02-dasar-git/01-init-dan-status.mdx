@@ -1,0 +1,182 @@
+---
+title: git init dan git status
+description: Mengubah folder biasa menjadi proyek Git, lalu bertanya kepada Git apa yang sedang terjadi.
+track: git
+module: Langkah Pertama
+order: 1
+duration: 12
+level: pemula
+exercises: [git-init-01, git-init-02, git-init-03]
+tags: [git, init, status, repository]
+updatedAt: 2026-12-07
+---
+
+## Membuka buku catatan baru
+
+<Chat>
+<Say who="kamu">Git sudah terpasang. Terus gimana caranya Git mulai mencatat proyekku?</Say>
+<Say who="bit">Git tidak mengawasi seluruh laptopmu. Ia hanya mencatat folder yang kamu **daftarkan**. Caranya satu perintah: `git init`. Setelah itu, `git status` adalah pertanyaan paling sering kamu ajukan: "Hei Git, ada apa sekarang?"</Say>
+</Chat>
+
+<Scene action="idle" say="Buku catatan baru, halaman masih kosong.">
+
+Bayangkan Bu Siti membuka warung dan menyiapkan **buku catatan penjualan** baru. Sebelum ada buku itu, tidak ada yang tercatat. `git init` adalah momen membuka buku catatan itu untuk satu folder proyek.
+
+</Scene>
+
+## Repository: folder yang dicatat Git
+
+<KeyTerm term="Repository (repo)">Folder proyek yang riwayatnya dicatat Git. Isinya file-file proyekmu, ditambah folder tersembunyi `.git` tempat Git menyimpan semua save point.</KeyTerm>
+
+## Langkah demi langkah
+
+Kita buat proyek website resep milik Rani. Ikuti di terminalmu:
+
+<Steps>
+
+1. Buat folder proyek dan masuk ke dalamnya.
+2. Jalankan `git init`.
+3. Lihat folder tersembunyi yang baru muncul.
+4. Tanyakan keadaan dengan `git status`.
+
+</Steps>
+
+```bash
+mkdir resep-rani
+cd resep-rani
+git init
+```
+
+<Output>
+Initialized empty Git repository in /home/rani/resep-rani/.git/
+</Output>
+
+Git berkata ia membuat repository kosong di folder `.git`. Folder ini tersembunyi karena namanya diawali titik. Lihat dengan `ls -a`:
+
+```bash
+ls -a
+```
+
+<Output>
+.  ..  .git
+</Output>
+
+```text
+resep-rani/
+├── .git/          ← "otak" Git: semua riwayat ada di sini
+└── (file proyekmu nanti di sini)
+```
+
+<Callout type="warning">
+Jangan mengubah atau menghapus isi folder `.git` dengan tangan. Kalau folder itu terhapus, seluruh riwayat proyekmu ikut hilang dan folder kembali menjadi folder biasa.
+</Callout>
+
+## git status: pertanyaan favorit
+
+Sekarang tanyakan keadaan repo yang masih kosong:
+
+```bash
+git status
+```
+
+<Output>
+On branch main
+
+No commits yet
+
+nothing to commit (create/copy files and use "git add" to track)
+</Output>
+
+Artinya: kamu ada di branch `main`, belum ada commit, dan belum ada file apa pun.
+
+## Menambah file pertama
+
+Buat file `index.html` (lewat VS Code, atau `touch index.html`), lalu tanya lagi:
+
+```bash
+touch index.html
+git status
+```
+
+```text
+On branch main
+
+No commits yet
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        index.html
+
+nothing added to commit but untracked files present
+```
+
+Git melihat file baru, tapi menandainya **untracked**: Git tahu file itu ada, tapi belum diminta mencatatnya. Di terminal, file untracked biasanya berwarna **merah**.
+
+## Membaca status seperti membaca peta
+
+`git status` selalu menjawab tiga pertanyaan:
+
+<Flow>
+<FlowStep icon="home" title="Di mana aku?">Nama branch, misalnya `main`</FlowStep>
+<FlowStep icon="search" title="Apa yang berubah?">File baru, diubah, atau dihapus</FlowStep>
+<FlowStep icon="idea" title="Apa langkah berikutnya?">Git memberi saran perintah</FlowStep>
+</Flow>
+
+Baca baris saran dalam tanda kurung. Git sangat sering memberi tahu perintah yang tepat untuk langkah berikutnya.
+
+<Callout type="tip">
+Biasakan menjalankan `git status` **sebelum dan sesudah** setiap perintah Git. Ia tidak mengubah apa pun, jadi aman dijalankan seratus kali.
+</Callout>
+
+## Versi singkat
+
+Kalau sudah terbiasa, pakai `-s` (short) untuk tampilan ringkas:
+
+```bash
+git status -s
+```
+
+<Output>
+?? index.html
+</Output>
+
+Tanda `??` berarti untracked.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin repot" tone="coral" good={false}>
+
+- Menjalankan `git init` di folder home atau Desktop, sehingga seluruh isinya ikut dicatat
+- Menjalankan `git init` di dalam folder yang sudah jadi repo
+- Menghapus `.git` karena dikira sampah
+
+</Side>
+<Side title="Kebiasaan baik" tone="teal" good>
+
+- `cd` ke folder proyek dulu, cek dengan `pwd`, baru `git init`
+- Satu proyek, satu `git init`
+- Biarkan `.git` diurus Git sendiri
+
+</Side>
+</Compare>
+
+Terlanjur menjalankan `git init` di folder yang salah? Selama belum ada commit penting, cukup hapus folder `.git` di sana dengan `rm -rf .git`. Pastikan kamu benar-benar berada di folder yang salah itu sebelum menjalankannya.
+
+## Ringkasan
+
+<Recap>
+
+- `git init` mengubah folder biasa menjadi repository dengan membuat folder tersembunyi `.git`.
+- Folder `.git` menyimpan seluruh riwayat. Jangan diubah dengan tangan.
+- `git status` menunjukkan branch, perubahan, dan saran langkah berikutnya.
+- File baru yang belum dicatat disebut untracked.
+- `git status -s` adalah versi ringkas. `??` berarti untracked.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-init-01" />
+<Exercise id="git-init-02" />
+<Exercise id="git-init-03" />

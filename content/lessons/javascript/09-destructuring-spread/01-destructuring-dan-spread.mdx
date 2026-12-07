@@ -1,0 +1,162 @@
+---
+title: Destructuring, Spread, dan Rest
+description: Membongkar array dan object ke variabel, menyalin atau menggabungkan dengan spread, dan mengumpulkan sisa dengan rest.
+track: javascript
+module: Destructuring dan Spread
+order: 1
+duration: 16
+level: menengah
+exercises: [javascript-spread-01, javascript-spread-02, javascript-spread-03]
+tags: [destructuring, spread, rest]
+updatedAt: 2026-12-07
+---
+
+## Membuka bungkusan
+
+<Chat>
+<Say who="kamu">Aku capek menulis `person.name`, `person.age`, `person.city` berulang-ulang.</Say>
+<Say who="bit">Pakai **destructuring**: membongkar isi array atau object langsung ke beberapa variabel dalam satu baris. Ada juga **spread** (`...`) untuk menebar isi dan menyalin.</Say>
+</Chat>
+
+<Scene action="carry" say="Buka kardus, taruh di rak">
+
+Destructuring seperti membuka kardus belanjaan lalu langsung menaruh tiap barang di raknya masing-masing.
+
+</Scene>
+
+## Destructuring array dan object
+
+<TryIt>
+```js
+// array: by position
+const [first, second] = ["Rani", "Budi", "Sari"];
+console.log(first, second);
+
+// object: by key name
+const person = { name: "Rani", age: 17, city: "Bandung" };
+const { name, age } = person;
+console.log(name, age);
+
+// rename and give a default
+const { city: town, job = "pelajar" } = person;
+console.log(town, job);
+
+// swap two variables
+let a = 1, b = 2;
+[a, b] = [b, a];
+console.log(a, b);
+```
+</TryIt>
+
+<MemorySteps code={`const person = { name: "Rani", age: 17 };\nconst { name, age } = person;\nconsole.log(name);`} steps={[{ line: 1, vars: { person: "{ name: Rani, age: 17 }" } }, { line: 2, vars: { name: "Rani", age: "17" }, note: "Dua variabel dibuat sekaligus dari properti yang namanya sama." }, { line: 3, out: "Rani" }]} />
+
+Destructuring juga rapi di parameter function:
+
+<TryIt>
+```js
+function intro({ name, age }) {
+  return name + " berumur " + age + " tahun";
+}
+
+console.log(intro({ name: "Budi", age: 20 }));
+```
+</TryIt>
+
+## Spread: menebar isi
+
+<TryIt>
+```js
+const a = [1, 2];
+const b = [3, 4];
+console.log([...a, ...b]);        // merge: [1, 2, 3, 4]
+console.log([0, ...a, 9]);        // insert around
+
+const copy = [...a];              // a real copy
+copy.push(99);
+console.log(a, copy);
+
+const base = { name: "Rani", city: "Bandung" };
+const updated = { ...base, city: "Jakarta", age: 17 };
+console.log(updated);             // later keys win
+console.log(Math.max(...[4, 9, 2]));
+```
+</TryIt>
+
+## Rest: mengumpulkan sisa
+
+<TryIt>
+```js
+const [head, ...others] = [1, 2, 3, 4];
+console.log(head, others);        // 1 [2, 3, 4]
+
+const { name, ...rest } = { name: "Rani", age: 17, city: "Bandung" };
+console.log(name, rest);
+
+function sum(...numbers) {        // rest parameters
+  return numbers.reduce((t, n) => t + n, 0);
+}
+console.log(sum(1, 2, 3, 4));
+```
+</TryIt>
+
+<Compare>
+<Side title="Spread" tone="sky">
+
+`...` di **sisi pemakaian**: menebar isi menjadi item terpisah. `[...a, ...b]`.
+
+</Side>
+<Side title="Rest" tone="sun">
+
+`...` di **sisi penerima**: mengumpulkan sisa menjadi satu array. `function f(...args)`.
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Bongkar array dengan `[a, b] = list` (berdasarkan urutan).
+2. Bongkar object dengan `{ x, y } = obj` (berdasarkan nama).
+3. Salin atau gabung dengan `[...a, ...b]` dan `{ ...a, ...b }`.
+4. Kumpulkan sisa dengan `...rest`.
+
+</Steps>
+
+<Callout type="warning">
+Spread hanya membuat salinan **dangkal**. Object di dalam object masih dibagi dengan aslinya.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `const { nama } = person` padahal kuncinya `name`: hasilnya `undefined`.
+- `const copy = list` lalu mengira itu salinan. Keduanya menunjuk array yang sama.
+- `[...a]` untuk object. Object memakai `{ ...a }`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `const { name } = person`, nama harus sama dengan kunci.
+- `const copy = [...list]`.
+- `const copy = { ...obj }`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Destructuring membongkar array (posisi) dan object (nama) ke variabel.
+- Bisa memberi nama baru dan nilai default.
+- Spread menebar isi untuk menyalin dan menggabungkan.
+- Rest mengumpulkan sisa isi atau argumen.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-spread-01" />
+<Exercise id="javascript-spread-02" />
+<Exercise id="javascript-spread-03" />

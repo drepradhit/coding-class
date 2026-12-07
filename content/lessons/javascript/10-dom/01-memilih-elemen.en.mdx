@@ -1,0 +1,128 @@
+---
+title: The DOM and Selecting Elements
+description: Understand the DOM as the page's tree of elements, then select elements with getElementById, querySelector and querySelectorAll.
+track: javascript
+module: DOM
+order: 1
+duration: 15
+level: pemula
+exercises: [javascript-pilih-01, javascript-pilih-02, javascript-pilih-03]
+tags: [DOM, querySelector, getElementById]
+updatedAt: 2026-12-07
+---
+
+## A page you can touch
+
+<Chat>
+<Say who="kamu">How does JavaScript change the heading on a web page?</Say>
+<Say who="bit">The browser turns your HTML into the **DOM**, a tree of objects that JavaScript can read and change. Step one: **select** the element you want to touch.</Say>
+</Chat>
+
+<Scene action="think" say="The page's family tree">
+
+The DOM is like a family tree. `html` is the grandparent, `body` is a child, and the elements inside are grandchildren. Click a node below to see its details.
+
+</Scene>
+
+<DomTree html={`<body><h1 id="title">Warung Rani</h1><ul class="menu"><li>Kopi</li><li>Teh</li></ul></body>`} />
+
+<KeyTerm term="DOM">Document Object Model: the page represented as a tree of objects that JavaScript can read and change, through the `document` object.</KeyTerm>
+
+## Selecting one element
+
+<TryIt>
+```html
+<h1 id="title">Warung Rani</h1>
+<p class="note">Open at 8 in the morning.</p>
+<p class="note">Closed at 9 at night.</p>
+
+<script>
+  // by id
+  const title = document.getElementById("title");
+  console.log(title.textContent);
+
+  // by CSS selector: first match only
+  const firstNote = document.querySelector(".note");
+  console.log(firstNote.textContent);
+
+  // nothing matches: null
+  console.log(document.querySelector(".nope"));
+</script>
+```
+</TryIt>
+
+`querySelector` uses the same CSS selectors you already know: `#id`, `.class`, `tag`, or combos like `ul li`. The console shows under the result.
+
+## Selecting many elements
+
+<TryIt>
+```html
+<ul>
+  <li class="item">Kopi</li>
+  <li class="item">Teh</li>
+  <li class="item">Susu</li>
+</ul>
+
+<script>
+  const items = document.querySelectorAll(".item");
+  console.log(items.length);          // 3
+
+  items.forEach((li, i) => {
+    li.textContent = i + 1 + ". " + li.textContent;
+  });
+</script>
+```
+</TryIt>
+
+`querySelectorAll` returns a list of every match (a NodeList), which you can `forEach` over or turn into an array with `[...items]`.
+
+<Flow>
+<FlowStep icon="search" title="Select">`document.querySelector("#title")`</FlowStep>
+<FlowStep icon="code" title="Store">Put it in a variable, such as `title`</FlowStep>
+<FlowStep icon="fix" title="Change">`title.textContent = "..."`</FlowStep>
+</Flow>
+
+<Steps>
+
+1. Give the element an `id` or `class` in HTML.
+2. Select with `getElementById("id")` or `querySelector("selector")`.
+3. For many elements, use `querySelectorAll` and loop.
+4. Make sure the `script` comes **after** the elements, or at the end of `body`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `getElementById("#title")`: no `#` allowed.
+- `querySelector("note")` for a class: without the dot it means the tag `note`.
+- Running the script before the element exists gives `null`.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `getElementById("title")` or `querySelector("#title")`.
+- `querySelector(".note")`.
+- Put the `script` at the end of `body`.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- The DOM is the page's tree of objects, reached through `document`.
+- `getElementById` and `querySelector` select one element, or `null` if none match.
+- `querySelectorAll` selects every match.
+- The script must run after the elements are created.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-pilih-01" />
+<Exercise id="javascript-pilih-02" />
+<Exercise id="javascript-pilih-03" />

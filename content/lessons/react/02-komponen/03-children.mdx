@@ -1,0 +1,224 @@
+---
+title: Children dan Komposisi
+description: Membuat komponen pembungkus yang bisa diisi apa saja lewat prop children.
+track: react
+module: Komponen
+order: 3
+duration: 13
+level: pemula
+exercises: [react-children-01, react-children-02, react-children-03]
+tags: [children, komposisi, layout, pembungkus]
+updatedAt: 2026-12-07
+---
+
+## Kotak bekal yang isinya bebas
+
+<Chat>
+<Say who="kamu">Aku punya kartu dengan bingkai dan bayangan. Kadang isinya foto, kadang form, kadang teks. Apa harus bikin prop `foto`, `form`, `teks` satu per satu?</Say>
+<Say who="bit">Tidak perlu. Jadikan kartunya **kotak bekal**: kotaknya tetap sama, isinya terserah yang memakai. Di React, isi kotak itu dikirim lewat prop khusus bernama `children`.</Say>
+</Chat>
+
+## Apa itu children?
+
+Kalau sebuah komponen dipakai dengan tag pembuka dan penutup, semua yang ada **di antara** kedua tag dikirim sebagai prop `children`.
+
+```jsx
+<Card>
+  <h2>Nasi goreng</h2>
+  <p>Rp15.000</p>
+</Card>
+```
+
+Di dalam `Card`, kedua elemen tadi tersedia sebagai `children`. Kartu tinggal menentukan **di mana** isi itu diletakkan:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .card { border: 3px solid #333; border-radius: 10px; padding: 12px; margin: 10px 0; box-shadow: 4px 4px 0 #333; max-width: 280px; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function Card({ children }) {
+    return <div className="card">{children}</div>;
+  }
+
+  function App() {
+    return (
+      <>
+        <Card>
+          <h2>Nasi goreng</h2>
+          <p>Rp15.000</p>
+        </Card>
+        <Card>
+          <img src="https://picsum.photos/id/429/240/120" alt="Sayuran segar" />
+        </Card>
+        <Card>
+          <label>Catatan: <input /></label>
+        </Card>
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+Tiga kartu, tiga isi yang berbeda, satu komponen yang sama.
+
+<Flow>
+<FlowStep icon="bag" title="Isi ditulis di antara tag">`<Card>...</Card>`</FlowStep>
+<FlowStep icon="puzzle" title="Diterima sebagai children">`function Card({ children })`</FlowStep>
+<FlowStep icon="desktop" title="Diletakkan di JSX">`<div className="card">{children}</div>`</FlowStep>
+</Flow>
+
+## Children bersama props lain
+
+`children` bisa digabung dengan props biasa. Misalnya panel dengan judul dan warna:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .panel { border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+  .panel h3 { margin: 0 0 6px; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function Panel({ title, tone = "#e0f2fe", children }) {
+    return (
+      <section className="panel" style={{ background: tone }}>
+        <h3>{title}</h3>
+        {children}
+      </section>
+    );
+  }
+
+  function App() {
+    return (
+      <>
+        <Panel title="Info">
+          <p>Warung tutup hari Jumat siang.</p>
+        </Panel>
+        <Panel title="Awas pedas!" tone="#fee2e2">
+          <p>Sambal level 5 hanya untuk yang berani.</p>
+          <p>Sediakan es teh di dekatmu.</p>
+        </Panel>
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+## Komposisi: merakit dari komponen kecil
+
+Memakai `children` untuk merakit komponen disebut **komposisi**. Ini cara React untuk membuat komponen yang fleksibel. Contoh yang sering dipakai:
+
+- `Layout` yang berisi header dan footer, dengan isi halaman sebagai `children`.
+- `Modal` dengan latar gelap, isinya bebas.
+- `Button` yang isinya bisa teks atau ikon.
+
+```jsx
+function Layout({ children }) {
+  return (
+    <>
+      <Header />
+      <main>{children}</main>
+      <Footer />
+    </>
+  );
+}
+
+function MenuPage() {
+  return (
+    <Layout>
+      <h1>Daftar Menu</h1>
+      <MenuList />
+    </Layout>
+  );
+}
+```
+
+Pohon komponennya terlihat seperti ini:
+
+<DomTree html={`<MenuPage><Layout><Header></Header><main><h1></h1><MenuList></MenuList></main><Footer></Footer></Layout></MenuPage>`} />
+
+Perhatikan: `h1` dan `MenuList` ditulis oleh `MenuPage`, tapi muncul di dalam `main` milik `Layout`. `Layout` tidak perlu tahu isinya apa.
+
+## Langkah membuat komponen pembungkus
+
+<Steps>
+
+1. Cari bagian yang punya "bingkai" sama tapi isinya berubah-ubah.
+2. Buat komponen yang menerima `{ children }`.
+3. Tulis bingkainya, lalu letakkan `{children}` di tempat isinya.
+4. Pakai dengan tag pembuka dan penutup: `<Card>...</Card>`.
+
+</Steps>
+
+<KeyTerm term="children">Prop khusus berisi semua yang ditulis di antara tag pembuka dan penutup sebuah komponen.</KeyTerm>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Isinya hilang" tone="coral" good={false}>
+
+```jsx
+function Card() {
+  return <div className="card"></div>;
+}
+// <Card><p>Halo</p></Card>
+// shows an empty card
+```
+
+Lupa menerima dan meletakkan `children`.
+
+</Side>
+<Side title="Isinya tampil" tone="teal" good>
+
+```jsx
+function Card({ children }) {
+  return <div className="card">{children}</div>;
+}
+```
+
+`children` diterima lalu diletakkan di JSX.
+
+</Side>
+</Compare>
+
+Kesalahan lain: memakai komponen pembungkus dengan tag menutup diri `<Card />`. Dengan cara itu tidak ada isi yang dikirim, jadi `children` bernilai `undefined`.
+
+## Ringkasan
+
+<Recap>
+
+- Semua yang ditulis di antara `<Card>` dan `</Card>` dikirim sebagai prop `children`.
+- Letakkan `{children}` di tempat isi harus muncul.
+- `children` bisa digabung dengan props lain, seperti `title`.
+- Merakit komponen dengan `children` disebut komposisi.
+- Layout, kartu, panel, dan modal adalah contoh komponen pembungkus.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-children-01" />
+<Exercise id="react-children-02" />
+<Exercise id="react-children-03" />

@@ -1,0 +1,124 @@
+---
+title: Reviewing and Merging a PR
+description: Giving and receiving review, updating a PR, merging it, then tidying up the branch.
+track: git
+module: Collaboration
+order: 2
+duration: 13
+level: menengah
+exercises: [git-review-01, git-review-02, git-review-03]
+tags: [github, review, merge, pull request]
+updatedAt: 2026-12-07
+---
+
+## Two pairs of eyes beat one
+
+<Chat>
+<Say who="kamu">Budi commented on my PR: "the price on line 12 is wrong". What now?</Say>
+<Say who="bit">Fix it on your laptop, commit, and push to the same branch. Your PR updates itself, no new PR needed.</Say>
+</Chat>
+
+<Scene action="think" say="One typo can slip by when only one person looks.">
+
+Like two guards checking a treasure chest before it opens. One might slip, the second catches it.
+
+</Scene>
+
+## As a reviewer
+
+On the **Files changed** tab, hover a line number and click the blue **+** to comment. When done, click **Review changes** and pick one:
+
+```text
+Comment          just a comment, no approval or rejection
+Approve          agreed, OK to merge
+Request changes  needs fixing first
+```
+
+A good comment is polite and specific: "Line 12 says 15000 but the menu says 12000. Which one is right?"
+
+## As the PR owner
+
+<Flow>
+<FlowStep icon="user" title="Read comments">Understand what the reviewer asks</FlowStep>
+<FlowStep icon="fix" title="Fix">Edit on the same branch</FlowStep>
+<FlowStep icon="check" title="Push">New commits show up in the PR</FlowStep>
+</Flow>
+
+```bash
+git switch fitur-promo
+# fix the price on line 12
+git add promo.html
+git commit -m "Fix bundle deal price"
+git push
+```
+
+No `-u` needed again, since the branch is already connected to origin.
+
+## Merging
+
+At the bottom of the PR page is a green button. There are three options:
+
+```text
+Create a merge commit   keeps every commit, plus one merge commit
+Squash and merge        squashes all commits into one commit on main
+Rebase and merge        replays commits in a straight line, no merge commit
+```
+
+For beginners **Squash and merge** is tidiest: one PR becomes one commit on main. If GitHub flags a conflict, resolve it first as in the conflicts lesson.
+
+## Tidying up after the merge
+
+GitHub offers a **Delete branch** button. Click it, then tidy your laptop:
+
+```bash
+git switch main
+git pull
+git branch -d fitur-promo
+```
+
+<Output>
+Updating c41f9a2..e9d3b07
+Fast-forward
+ promo.html | 24 ++++++++++++++++++++++++
+Deleted branch fitur-promo (was 7ac01bd).
+</Output>
+
+<Callout type="info">
+After a squash, `git branch -d` sometimes refuses and says the branch isn't merged. That's because its commits were squashed. Once you've confirmed the PR is really merged on GitHub, use `git branch -D fitur-promo`.
+</Callout>
+
+## Common mistakes
+
+<Compare>
+<Side title="Causes trouble" tone="coral" good={false}>
+
+- Opening a new PR for every comment
+- Merging your own PR without anyone looking
+- Forgetting `git pull` after a merge, so the next branch starts from an old main
+
+</Side>
+<Side title="Better" tone="teal" good>
+
+- Push new commits to the same branch
+- Ask at least one teammate to review
+- `git switch main` and `git pull` after every merge
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Reviewers comment on Files changed, then pick Comment, Approve or Request changes.
+- Fixes are just pushed to the same branch.
+- Merging can be normal, squash or rebase. Squash is tidiest for beginners.
+- After merging: delete the branch on GitHub, then `git switch main`, `git pull`, `git branch -d`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="git-review-01" />
+<Exercise id="git-review-02" />
+<Exercise id="git-review-03" />

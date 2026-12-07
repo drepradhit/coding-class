@@ -1,0 +1,196 @@
+---
+title: Apa Itu CSS?
+description: Kenalan dengan CSS, bentuk sebuah aturan CSS, dan cara menulis komentar.
+track: css
+module: Pengenalan
+order: 1
+duration: 12
+level: pemula
+exercises: [css-pengenalan-01, css-pengenalan-02, css-pengenalan-03]
+tags: [css, aturan, selektor, properti, komentar]
+updatedAt: 2026-12-07
+---
+
+## Halaman polos itu membosankan
+
+<Chat>
+<Say who="kamu">Halaman HTML-ku sudah jadi, tapi kok tampilannya kayak dokumen tahun 90-an? Hitam putih, huruf Times, semua mepet kiri.</Say>
+<Say who="bit">Itu karena kamu baru membangun **kerangkanya**. Sekarang saatnya mengecat dan menata ruangan. Alatnya bernama **CSS**.</Say>
+</Chat>
+
+**CSS** adalah singkatan dari *Cascading Style Sheets*. CSS adalah bahasa untuk mengatur **tampilan** halaman web: warna, ukuran huruf, jarak, sampai tata letak. HTML menentukan *apa* isinya, CSS menentukan *bagaimana* isinya terlihat.
+
+<Compare>
+<Side title="HTML: kerangka rumah" tone="sky">
+
+- Ada dinding, pintu, jendela, dan atap.
+- Kamu tahu mana dapur dan mana kamar.
+- Tapi semuanya masih semen abu-abu.
+
+</Side>
+<Side title="CSS: cat dan perabot" tone="sun">
+
+- Dinding dicat hijau muda.
+- Pintu diberi warna kayu.
+- Sofa ditaruh di tengah ruang tamu.
+
+</Side>
+</Compare>
+
+Satu kerangka yang sama bisa terlihat sangat berbeda tergantung CSS-nya. Coba lihat sendiri. Ubah warna `background` atau `color` di bawah, lalu lihat hasilnya:
+
+<TryIt>
+```html
+<style>
+  body {
+    background: #fdf6e3;
+    font-family: system-ui, sans-serif;
+  }
+  h1 {
+    color: #2a9d8f;
+    text-align: center;
+  }
+  p {
+    color: #555;
+    font-size: 18px;
+  }
+</style>
+
+<h1>Warung Bu Siti</h1>
+<p>Nasi uduk, gorengan, dan es teh manis setiap pagi.</p>
+```
+</TryIt>
+
+## Anatomi satu aturan CSS
+
+CSS terdiri dari kumpulan **aturan** (*rule*). Setiap aturan punya dua bagian: **siapa** yang diatur, dan **apa** yang diubah.
+
+```text
+selektor   blok deklarasi
+   │      ┌──────────────────────────┐
+   h1     {  color: tomato;  font-size: 32px;  }
+             └─┬─┘  └──┬──┘
+           properti   nilai
+             └──── deklarasi ────┘
+```
+
+<KeyTerm term="Selektor">Penunjuk elemen yang mau diberi gaya, misalnya `h1`, `p`, atau `.kartu`.</KeyTerm>
+
+<KeyTerm term="Properti">Hal yang mau diubah, misalnya `color` (warna teks) atau `font-size` (ukuran huruf).</KeyTerm>
+
+<KeyTerm term="Nilai">Pengaturan untuk properti itu, misalnya `tomato` atau `32px`.</KeyTerm>
+
+Satu **deklarasi** adalah pasangan `properti: nilai;`. Satu aturan boleh berisi banyak deklarasi, dan semuanya dibungkus kurung kurawal.
+
+<Flow>
+<FlowStep icon="search" title="Cari">Browser mencari semua elemen yang cocok dengan selektor</FlowStep>
+<FlowStep icon="list" title="Baca">Ia membaca setiap deklarasi di dalam kurung kurawal</FlowStep>
+<FlowStep icon="fix" title="Terapkan">Gaya dipasang ke setiap elemen yang cocok</FlowStep>
+</Flow>
+
+## Aturan penulisan yang wajib
+
+<Steps>
+
+1. Properti dan nilai dipisah **titik dua** `:`.
+2. Setiap deklarasi diakhiri **titik koma** `;`.
+3. Semua deklarasi berada di antara kurung kurawal buka dan tutup.
+4. Nama properti memakai huruf kecil dan tanda hubung, seperti `background-color`.
+5. Spasi dan baris baru bebas. Satu deklarasi per baris membuatnya mudah dibaca.
+
+</Steps>
+
+Kalau satu deklarasi salah tulis, browser **tidak** menampilkan error. Ia hanya melewati deklarasi itu dan lanjut ke berikutnya. Coba perhatikan contoh ini, lalu perbaiki baris yang salah:
+
+<TryIt>
+```html
+<style>
+  p {
+    color: purple;
+    font-size 24px;          /* missing colon: ignored */
+    background: lavender;
+  }
+</style>
+
+<p>Ukuran huruf paragraf ini tidak berubah. Kenapa ya?</p>
+```
+</TryIt>
+
+Tambahkan titik dua setelah `font-size`, dan hurufnya langsung membesar.
+
+## Komentar
+
+Komentar adalah catatan untuk manusia. Browser mengabaikannya. Di CSS, komentar diawali `/*` dan diakhiri `*/`, dan boleh lebih dari satu baris.
+
+<TryIt>
+```html
+<style>
+  /* Main colors for the warung menu */
+  h2 {
+    color: darkgreen;
+  }
+
+  /*
+  p {
+    color: red;
+  }
+  */
+</style>
+
+<h2>Menu Sarapan</h2>
+<p>Aturan untuk paragraf ini sedang "dimatikan" dengan komentar.</p>
+```
+</TryIt>
+
+Developer sering memakai komentar untuk mematikan sementara sebuah aturan, tanpa harus menghapusnya. Coba hapus `/*` dan `*/` di sekitar aturan `p` untuk menyalakannya lagi.
+
+<Callout type="warning">
+CSS **tidak** mengenal komentar `//` seperti JavaScript. Kalau kamu menulis `// warna utama`, browser menganggapnya kode rusak dan bisa ikut membuang aturan di bawahnya.
+</Callout>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```css
+h1 (
+  color = red
+  font-size: 32 px;
+)
+```
+
+Kurung biasa, tanda `=`, titik koma hilang, dan spasi antara angka dan satuan.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```css
+h1 {
+  color: red;
+  font-size: 32px;
+}
+```
+
+Kurung kurawal, titik dua, titik koma, dan angka menempel dengan satuannya.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- CSS mengatur tampilan, HTML mengatur struktur.
+- Satu aturan: selektor, lalu blok deklarasi di dalam kurung kurawal.
+- Deklarasi ditulis `properti: nilai;`.
+- Deklarasi yang salah tulis diam-diam dilewati browser.
+- Komentar CSS ditulis di antara `/*` dan `*/`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-pengenalan-01" />
+<Exercise id="css-pengenalan-02" />
+<Exercise id="css-pengenalan-03" />

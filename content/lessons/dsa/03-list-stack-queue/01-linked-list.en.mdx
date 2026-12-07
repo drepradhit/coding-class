@@ -1,0 +1,123 @@
+---
+title: Linked List
+description: A chain of nodes pointing at each other, and when it beats or loses to an array.
+track: dsa
+module: Linked List, Stack, Queue
+order: 1
+duration: 15
+level: pemula
+exercises: [dsa-linked-01, dsa-linked-02, dsa-linked-03]
+tags: [linked list, node, pointer]
+updatedAt: 2026-12-07
+---
+
+## A train game
+
+<Chat>
+<Say who="kamu">Arrays shift lots of items when inserting. Is there something nicer?</Say>
+<Say who="bit">Linked list! Like a train: every carriage holds cargo and knows the next carriage. Inserting just unhooks one coupling and hooks up a new one.</Say>
+</Chat>
+
+```text
+head
+  |
+  v
+[Rani|*]-->[Budi|*]-->[Sari|*]-->null
+```
+
+<KeyTerm term="Node">One box in a linked list: it holds a value and a pointer to the next node.</KeyTerm>
+
+## Building and walking
+
+<TryIt>
+```js
+class Node {
+  constructor(value) {
+    this.value = value;
+    this.next = null;
+  }
+}
+
+const a = new Node("Rani");
+const b = new Node("Budi");
+const c = new Node("Sari");
+a.next = b;
+b.next = c;
+
+let current = a; // start at head
+while (current !== null) {
+  console.log(current.value);
+  current = current.next; // follow the link
+}
+```
+</TryIt>
+
+<MemorySteps code={`let current = a;\nlog(current.value)\ncurrent = current.next;\nlog(current.value)\ncurrent = current.next;\nlog(current.value)\ncurrent = current.next;`} steps={[{ line: 1, vars: { current: "Rani" } }, { line: 2, out: "Rani" }, { line: 3, vars: { current: "Budi" }, note: "Follow the next pointer." }, { line: 4, out: "Budi" }, { line: 5, vars: { current: "Sari" } }, { line: 6, out: "Sari" }, { line: 7, vars: { current: "null" }, note: "null means the end of the chain, stop." }]} />
+
+## Inserting at the front: O(1)
+
+<TryIt>
+```js
+class Node {
+  constructor(value, next = null) {
+    this.value = value;
+    this.next = next;
+  }
+}
+
+let head = new Node("Budi", new Node("Sari"));
+head = new Node("Rani", head); // new node points to the old head
+for (let n = head; n; n = n.next) console.log(n.value);
+```
+</TryIt>
+
+No shifting. But fetching item 500 means walking 500 links: `O(n)`.
+
+<Compare>
+<Side title="Array" tone="sky">
+
+- Index access `O(1)`
+- Front insert `O(n)`
+- Contiguous memory
+
+</Side>
+<Side title="Linked list" tone="sun">
+
+- Index access `O(n)`
+- Front insert `O(1)`
+- Scattered nodes, each with a pointer
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Create the new node.
+2. Point the new node's `next` at the target node.
+3. Point the previous pointer at the new node. The order matters, reverse it and the chain breaks.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Breaking the chain" tone="coral" good={false}>
+
+`head = newNode` before `newNode.next = head`: the rest of the list is lost.
+
+</Side>
+<Side title="Connect first, move after" tone="teal" good>
+
+`newNode.next = head;` then `head = newNode;`.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Linked list: nodes with a value and a `next` pointer.
+- Insert/delete at the front `O(1)`, reaching the i-th item `O(n)`.
+- The end of the chain is `null`.
+- The order of rewiring pointers matters.
+
+</Recap>

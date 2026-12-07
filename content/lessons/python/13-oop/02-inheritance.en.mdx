@@ -1,0 +1,153 @@
+---
+title: Inheritance and Class Attributes
+description: Create child classes that inherit from a parent, override methods with super, and use attributes owned by the class.
+track: python
+module: OOP
+order: 2
+duration: 14
+level: lanjut
+exercises: [python-inherit-01, python-inherit-02, python-inherit-03]
+tags: [inheritance, super, override, class]
+updatedAt: 2026-12-07
+---
+
+## Inheriting from a parent
+
+<Chat>
+<Say who="kamu">I have an Animal class, but Cat and Dog sound different. Do I copy all the code?</Say>
+<Say who="bit">No. Make Cat and Dog children of Animal. They inherit everything in Animal automatically, and you only add or override the parts that differ.</Say>
+</Chat>
+
+Like a child who inherits a parent's eye colour but has their own talents. The parent class holds what's common, the child class holds what's special.
+
+<Flow>
+<FlowStep icon="user" title="Parent">`Animal` has `name` and `eat()`.</FlowStep>
+<FlowStep icon="puzzle" title="Child">`Cat(Animal)` inherits everything.</FlowStep>
+<FlowStep icon="fix" title="Extras">`Cat` adds or overrides methods.</FlowStep>
+</Flow>
+
+## A child class
+
+<TryIt>
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def eat(self):
+        return f"{self.name} makan"
+
+    def speak(self):
+        return "..."
+
+class Cat(Animal):
+    def speak(self):            # override the parent method
+        return "Meong"
+
+class Dog(Animal):
+    def speak(self):
+        return "Guk guk"
+
+for pet in [Cat("Mimi"), Dog("Doni")]:
+    print(pet.eat(), "dan bilang", pet.speak())
+```
+</TryIt>
+
+`Cat(Animal)` means Cat is a child of Animal. `eat` and `__init__` aren't rewritten but still work. `speak` is overridden with a special version.
+
+<MemorySteps code={`class Animal:\n    def speak(self):\n        return "..."\nclass Cat(Animal):\n    def speak(self):\n        return "Meong"\nc = Cat()\nprint(c.speak())`} steps={[{ line: 1, note: "The parent is made with a general speak." }, { line: 4, note: "Cat inherits Animal and prepares its own speak." }, { line: 7, vars: { c: "Cat()" } }, { line: 8, note: "Python looks for speak in Cat first, finds it, and uses the Cat version." }, { line: 8, out: "Meong" }]} />
+
+## super: calling the parent's version
+
+<TryIt>
+```python
+class Animal:
+    def __init__(self, name):
+        self.name = name
+
+class Cat(Animal):
+    def __init__(self, name, color):
+        super().__init__(name)   # let the parent set the name
+        self.color = color
+
+mimi = Cat("Mimi", "oranye")
+print(mimi.name, mimi.color)
+```
+</TryIt>
+
+## Class attributes
+
+An attribute written directly inside the class is shared by all objects.
+
+<TryIt>
+```python
+class Member:
+    shop = "Warung Rani"   # shared by all objects
+
+    def __init__(self, name):
+        self.name = name
+
+a = Member("Budi")
+b = Member("Sari")
+print(a.shop, b.shop)
+print(isinstance(a, Member))
+```
+</TryIt>
+
+<Callout type="info">
+`isinstance(obj, Class)` checks whether an object comes from that class, including from its children.
+</Callout>
+
+<Steps>
+
+1. Write `class Child(Parent):`.
+2. Methods you don't rewrite are used from the parent automatically.
+3. Write a method with the same name to override.
+4. Use `super()` to run the parent's version.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```python
+class Cat(Animal):
+    def __init__(self, name, color):
+        self.color = color
+```
+
+The parent's `__init__` never runs, so `self.name` never exists.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```python
+class Cat(Animal):
+    def __init__(self, name, color):
+        super().__init__(name)
+        self.color = color
+```
+
+`super().__init__` completes the parent's data.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `class Child(Parent)` inherits everything from the parent.
+- A same-named method in the child overrides the parent's.
+- `super()` calls the parent's version.
+- Class-level attributes are shared by all objects.
+
+</Recap>
+
+## Practice
+
+<Exercise id="python-inherit-01" />
+<Exercise id="python-inherit-02" />
+<Exercise id="python-inherit-03" />

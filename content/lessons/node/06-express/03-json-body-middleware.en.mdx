@@ -1,0 +1,164 @@
+---
+title: JSON Body and Middleware
+description: Receive data sent by the client through req.body and understand middleware as a chain of checkpoints before the handler.
+track: node
+module: Express
+order: 3
+duration: 15
+level: menengah
+exercises: [node-mw-01, node-mw-02, node-mw-03]
+tags: [middleware, next, express.json, req.body, POST]
+updatedAt: 2026-12-07
+---
+
+## An order sent to the kitchen
+
+<Chat>
+<Say who="kamu">To add a note, the client has to send data. Where do I read it?</Say>
+<Say who="bit">In `req.body`. But Express doesn't read it automatically; you need the `express.json()` **middleware**. And middleware is a big Express concept, so we'll cover both.</Say>
+</Chat>
+
+## Analogy: checkpoints
+
+<Flow>
+<FlowStep icon="user" title="A request comes in">From a client</FlowStep>
+<FlowStep icon="list" title="Checkpoint 1: logger">Notes who came, then `next()`</FlowStep>
+<FlowStep icon="fix" title="Checkpoint 2: JSON reader">Turns the sent content into `req.body`, then `next()`</FlowStep>
+<FlowStep icon="code" title="Route handler">Processes and answers</FlowStep>
+</Flow>
+
+<KeyTerm term="Middleware">A `(req, res, next)` function that runs between the request and the handler. It may change `req`/`res`, answer on its own, or call `next()` to continue.</KeyTerm>
+
+## Writing middleware
+
+```js
+function logger(req, res, next) {
+  console.log(new Date().toISOString(), req.method, req.url);
+  next();
+}
+
+app.use(logger);
+```
+
+<Output>
+2026-12-07T08:30:00.000Z GET /menu
+2026-12-07T08:30:04.120Z POST /notes
+</Output>
+
+`app.use` installs middleware for **every** request. If `next()` isn't called and you don't answer either, the request hangs forever.
+
+## The chain and its order
+
+Middleware runs in the order it was installed. You can imitate how it works:
+
+<TryIt>
+```js
+function run(fns, ctx) {
+  let i = 0;
+  function next() {
+    const fn = fns[i++];
+    if (fn) fn(ctx, next);
+  }
+  next();
+}
+
+const log = [];
+run(
+  [
+    (c, next) => { log.push("logger"); next(); },
+    (c, next) => { log.push("check login"); next(); },
+    (c) => { log.push("handler"); },
+  ],
+  {}
+);
+console.log(log);
+```
+</TryIt>
+
+A middleware that checks login can **stop** midway by answering 401 without calling `next()`. The handler is never touched.
+
+## Reading a JSON body
+
+```js
+app.use(express.json());
+
+app.post("/notes", (req, res) => {
+  const { title } = req.body;
+  const note = { id: Date.now(), title };
+  res.status(201).json(note);
+});
+```
+
+The client sends:
+
+```text
+POST /notes
+Content-Type: application/json
+
+body: {"title":"Buy eggs"}
+```
+
+<Output>
+201 Created
+response body: a note with an id and title "Buy eggs"
+</Output>
+
+`express.json()` must be installed **before** the routes that read `req.body`. Without it, `req.body` is `undefined`.
+
+## Middleware for a single route
+
+```js
+function requireTitle(req, res, next) {
+  if (!req.body?.title) return res.status(400).json({ error: "title is required" });
+  next();
+}
+
+app.post("/notes", requireTitle, (req, res) => {
+  res.status(201).json({ title: req.body.title });
+});
+```
+
+<Steps>
+
+1. Put `app.use(express.json())` at the top.
+2. Write middleware with three parameters `(req, res, next)`.
+3. Call `next()` to continue, or answer yourself to stop.
+4. Read the sent data through `req.body` in the handler.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Forgetting `express.json()` so `req.body` is empty
+- Forgetting `next()` in a middleware so the request hangs
+- Calling `next()` **and** answering, so it's sent twice
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `app.use(express.json())` before all routes
+- Make sure every path ends with `next()` or an answer
+- Use `return next()` or `return res...` so it stops
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Middleware is a `(req, res, next)` function between the request and the handler.
+- `next()` continues the chain, without it the request stops.
+- `express.json()` fills `req.body` from JSON data.
+- Install order decides execution order.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-mw-01" />
+<Exercise id="node-mw-02" />
+<Exercise id="node-mw-03" />

@@ -1,0 +1,144 @@
+---
+title: Membaca dan Menulis File
+description: Menyimpan teks ke file dan membacanya kembali dengan open dan with, lengkap dengan mode r, w, dan a.
+track: python
+module: File & Modul
+order: 1
+duration: 14
+level: menengah
+exercises: [python-file-01, python-file-02, python-file-03]
+tags: [file, open, with, read, write]
+updatedAt: 2026-12-07
+---
+
+## Buku catatan permanen
+
+<Chat>
+<Say who="kamu">Variabel hilang begitu program selesai. Gimana menyimpan data supaya awet?</Say>
+<Say who="bit">Tulis ke file. File itu seperti buku catatan: isinya tetap ada walau program sudah mati.</Say>
+</Chat>
+
+Memakai file mirip memakai buku catatan. Kamu **membuka** buku, **menulis** atau **membaca**, lalu **menutupnya**. Python punya `with` yang menutup buku otomatis.
+
+<Flow>
+<FlowStep icon="home" title="Buka">`open("nama.txt", mode)`</FlowStep>
+<FlowStep icon="list" title="Baca/Tulis">`read()` atau `write()`</FlowStep>
+<FlowStep icon="check" title="Tutup">`with` menutupnya otomatis.</FlowStep>
+</Flow>
+
+<Callout type="info">
+Contoh di sini berjalan di ruang file kecil dalam browser, jadi file yang kamu buat hanya hidup selama halaman terbuka. Di komputermu sendiri, kodenya sama dan filenya betulan tersimpan.
+</Callout>
+
+## Menulis file
+
+<TryIt>
+```python
+with open("notes.txt", "w") as f:
+    f.write("Beli kopi\n")
+    f.write("Beli gula\n")
+
+print("Selesai menulis")
+```
+</TryIt>
+
+Mode `"w"` membuat file baru, atau **menimpa** isi lama. Mode `"a"` menambah di akhir tanpa menghapus. Mode `"r"` hanya membaca.
+
+## Membaca file
+
+<TryIt>
+```python
+with open("notes.txt", "w") as f:
+    f.write("Beli kopi\nBeli gula\n")
+
+with open("notes.txt", "r") as f:
+    content = f.read()
+print(content)
+
+with open("notes.txt") as f:
+    for line in f:
+        print("-", line.strip())
+```
+</TryIt>
+
+<MemorySteps code={`with open("a.txt", "w") as f:\n    f.write("halo")\nwith open("a.txt") as f:\n    text = f.read()\nprint(text)`} steps={[{ line: 1, vars: { f: "file a.txt (tulis)" }, note: "Buku dibuka untuk ditulis." }, { line: 2, note: "Teks halo masuk ke file. Keluar dari with, file ditutup." }, { line: 3, vars: { f: "file a.txt (baca)" } }, { line: 4, vars: { text: "'halo'" }, note: "read() mengambil seluruh isi sebagai satu string." }, { line: 5, out: "halo" }]} />
+
+## Menambah isi dengan mode a
+
+<TryIt>
+```python
+with open("log.txt", "w") as f:
+    f.write("hari 1\n")
+
+with open("log.txt", "a") as f:
+    f.write("hari 2\n")
+
+with open("log.txt") as f:
+    print(f.read())
+```
+</TryIt>
+
+## Membaca sebagai list baris
+
+<TryIt>
+```python
+with open("menu.txt", "w") as f:
+    f.write("kopi\nteh\nroti\n")
+
+with open("menu.txt") as f:
+    lines = f.read().splitlines()
+print(lines)
+print(len(lines), "menu")
+```
+</TryIt>
+
+<Steps>
+
+1. Buka dengan `with open(nama, mode) as f:`.
+2. Tulis memakai `f.write(teks)`, ingat `\n` untuk baris baru.
+3. Baca dengan `f.read()` atau loop `for line in f`.
+4. Pilih mode: `r` baca, `w` timpa, `a` tambah.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+with open("log.txt", "w") as f:
+    f.write("hari 2")
+```
+
+Dipakai untuk menambah, tapi mode `w` menghapus semua isi lama.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+with open("log.txt", "a") as f:
+    f.write("hari 2\n")
+```
+
+Mode `a` menambah di akhir dan isi lama aman.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `with open(...) as f` membuka dan menutup file otomatis.
+- `r` membaca, `w` menimpa, `a` menambah.
+- `read()` mengambil semua isi, loop `for line in f` membaca per baris.
+- `write()` tidak menambah baris baru sendiri, tulis `\n`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-file-01" />
+<Exercise id="python-file-02" />
+<Exercise id="python-file-03" />

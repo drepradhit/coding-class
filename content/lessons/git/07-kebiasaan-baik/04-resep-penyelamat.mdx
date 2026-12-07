@@ -1,0 +1,140 @@
+---
+title: Resep Penyelamat
+description: Kumpulan jurus saat ada yang salah, dari reflog sampai password yang terlanjur ter-commit.
+track: git
+module: Kebiasaan Baik
+order: 4
+duration: 15
+level: menengah
+exercises: [git-rescue-01, git-rescue-02, git-rescue-03]
+tags: [reflog, pemulihan, amend, rahasia]
+updatedAt: 2026-12-07
+---
+
+## Tenang, hampir semuanya bisa diperbaiki
+
+<Chat>
+<Say who="kamu">Aku menjalankan `git reset --hard` dan dua commitku hilang dari log. Habis sudah?</Say>
+<Say who="bit">Belum. Git menyimpan catatan ke mana `HEAD` pernah pergi, namanya **reflog**. Selama commit-nya pernah ada di laptopmu, biasanya masih bisa ditemukan.</Say>
+</Chat>
+
+<Scene action="sad" say="Eh, save-ku mana?">
+
+Kamu salah menimpa slot save. Tetapi konsol ini punya riwayat "baru saja dimuat", jadi slot lama masih bisa dipanggil kembali. Reflog adalah riwayat itu.
+
+</Scene>
+
+## Resep 1: commit hilang setelah reset
+
+```bash
+git reflog
+```
+
+<Output>
+a1b2c3d HEAD@1: reset: moving to HEAD~2
+7ac01bd HEAD@2: commit: Tambah halaman promo
+4be90a1 HEAD@3: commit: Tambah daftar menu
+</Output>
+
+Kamu menemukan `7ac01bd`, commit terakhir sebelum reset. Buat branch yang menunjuk ke sana:
+
+```bash
+git switch -c selamat 7ac01bd
+```
+
+Atau langsung kembalikan branch sekarang:
+
+```bash
+git reset --hard 7ac01bd
+```
+
+<Callout type="warning">
+Reflog hanya ada di laptopmu dan akhirnya dibersihkan setelah beberapa minggu. Jangan menunda kalau sedang perlu menyelamatkan sesuatu.
+</Callout>
+
+## Resep 2: salah pesan atau lupa satu file
+
+```bash
+git add file-yang-lupa.html
+git commit --amend --no-edit
+```
+
+`--no-edit` mempertahankan pesan lama. Ingat, hanya untuk commit yang belum di-push.
+
+## Resep 3: salah commit di main
+
+Kamu bekerja di `main` padahal harus di branch. Belum di-push? Pindahkan:
+
+<Flow>
+<FlowStep icon="code" title="Buat branch">Dari posisi sekarang, commit ikut</FlowStep>
+<FlowStep icon="fix" title="Mundurkan main">Kembalikan main ke asalnya</FlowStep>
+<FlowStep icon="check" title="Lanjut">Kerja di branch fitur</FlowStep>
+</Flow>
+
+```bash
+git branch fitur-promo
+git reset --hard origin/main
+git switch fitur-promo
+```
+
+`git branch fitur-promo` membuat branch di posisi sekarang (commit ikut). Lalu `main` dikembalikan ke posisi yang sama dengan GitHub.
+
+## Resep 4: batalkan commit yang sudah di-push
+
+Jangan menulis ulang riwayat yang dipakai orang lain. Pakai `revert`, yang membuat commit baru berisi kebalikannya:
+
+```bash
+git revert 7ac01bd
+git push
+```
+
+## Resep 5: rahasia ter-commit
+
+Password, token, atau file `.env` terlanjur di-push? Urutan yang benar:
+
+<Steps>
+
+1. **Cabut atau ganti rahasia itu sekarang juga**, di layanan asalnya. Anggap sudah bocor.
+2. Hapus file dari repo dan tambahkan ke `.gitignore`.
+3. Commit dan push perbaikannya.
+4. Kalau repo publik atau dibagikan, bersihkan riwayat dengan alat khusus seperti `git filter-repo`, setelah belajar caranya.
+
+</Steps>
+
+Menghapus file di commit berikutnya **tidak cukup**, karena isinya tetap ada di riwayat lama.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Berbahaya" tone="coral" good={false}>
+
+- Panik lalu menghapus folder `.git`
+- `git push --force` ke branch bersama
+- Menghapus password dari file tetapi tidak menggantinya
+
+</Side>
+<Side title="Aman" tone="teal" good>
+
+- `git reflog` dulu, cari commit yang hilang
+- `git revert` untuk membatalkan yang sudah dibagikan
+- Ganti rahasia yang bocor, baru bersihkan riwayat
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `git reflog` mencatat perpindahan HEAD dan membantu menemukan commit yang tampak hilang.
+- `git switch -c nama id` menyelamatkan commit ke branch baru.
+- `--amend` untuk commit lokal terakhir, `revert` untuk yang sudah di-push.
+- Rahasia yang pernah ter-commit harus diganti, bukan sekadar dihapus.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-rescue-01" />
+<Exercise id="git-rescue-02" />
+<Exercise id="git-rescue-03" />

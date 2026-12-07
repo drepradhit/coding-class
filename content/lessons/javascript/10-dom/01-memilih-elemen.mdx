@@ -1,0 +1,128 @@
+---
+title: DOM dan Memilih Elemen
+description: Memahami DOM sebagai pohon elemen halaman, lalu memilih elemen dengan getElementById, querySelector, dan querySelectorAll.
+track: javascript
+module: DOM
+order: 1
+duration: 15
+level: pemula
+exercises: [javascript-pilih-01, javascript-pilih-02, javascript-pilih-03]
+tags: [DOM, querySelector, getElementById]
+updatedAt: 2026-12-07
+---
+
+## Halaman yang bisa disentuh
+
+<Chat>
+<Say who="kamu">Bagaimana JavaScript mengubah judul di halaman web?</Say>
+<Say who="bit">Browser mengubah HTML-mu menjadi **DOM**, yaitu pohon objek yang bisa dibaca dan diubah JavaScript. Langkah pertama: **pilih** dulu elemen yang mau disentuh.</Say>
+</Chat>
+
+<Scene action="think" say="Pohon keluarga halaman">
+
+DOM seperti pohon keluarga. `html` adalah kakek, `body` adalah anak, dan elemen di dalamnya adalah cucu. Klik node di bawah untuk melihat detailnya.
+
+</Scene>
+
+<DomTree html={`<body><h1 id="title">Warung Rani</h1><ul class="menu"><li>Kopi</li><li>Teh</li></ul></body>`} />
+
+<KeyTerm term="DOM">Document Object Model: representasi halaman sebagai pohon objek yang bisa dibaca dan diubah lewat JavaScript, lewat object `document`.</KeyTerm>
+
+## Memilih satu elemen
+
+<TryIt>
+```html
+<h1 id="title">Warung Rani</h1>
+<p class="note">Buka jam 8 pagi.</p>
+<p class="note">Tutup jam 9 malam.</p>
+
+<script>
+  // by id
+  const title = document.getElementById("title");
+  console.log(title.textContent);
+
+  // by CSS selector: first match only
+  const firstNote = document.querySelector(".note");
+  console.log(firstNote.textContent);
+
+  // nothing matches: null
+  console.log(document.querySelector(".nope"));
+</script>
+```
+</TryIt>
+
+`querySelector` memakai selector CSS yang sama dengan yang kamu kenal: `#id`, `.kelas`, `tag`, atau gabungan seperti `ul li`. Console tampil di bawah hasil.
+
+## Memilih banyak elemen
+
+<TryIt>
+```html
+<ul>
+  <li class="item">Kopi</li>
+  <li class="item">Teh</li>
+  <li class="item">Susu</li>
+</ul>
+
+<script>
+  const items = document.querySelectorAll(".item");
+  console.log(items.length);          // 3
+
+  items.forEach((li, i) => {
+    li.textContent = i + 1 + ". " + li.textContent;
+  });
+</script>
+```
+</TryIt>
+
+`querySelectorAll` mengembalikan daftar semua yang cocok (NodeList), bisa di-`forEach` atau diubah ke array dengan `[...items]`.
+
+<Flow>
+<FlowStep icon="search" title="Pilih">`document.querySelector("#title")`</FlowStep>
+<FlowStep icon="code" title="Simpan">Taruh di variabel, misalnya `title`</FlowStep>
+<FlowStep icon="fix" title="Ubah">`title.textContent = "..."`</FlowStep>
+</Flow>
+
+<Steps>
+
+1. Beri elemen `id` atau `class` di HTML.
+2. Pilih dengan `getElementById("id")` atau `querySelector("selector")`.
+3. Untuk banyak elemen, pakai `querySelectorAll` lalu lakukan loop.
+4. Pastikan `script` ada **setelah** elemennya, atau di akhir `body`.
+
+</Steps>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `getElementById("#title")`: tidak boleh pakai tanda `#`.
+- `querySelector("note")` untuk class: tanpa titik, itu dianggap tag `note`.
+- Memanggil script sebelum elemennya ada, hasilnya `null`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `getElementById("title")` atau `querySelector("#title")`.
+- `querySelector(".note")`.
+- Taruh `script` di akhir `body`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- DOM adalah pohon objek dari halaman, diakses lewat `document`.
+- `getElementById` dan `querySelector` memilih satu elemen, atau `null` kalau tidak ketemu.
+- `querySelectorAll` memilih semua yang cocok.
+- Script harus berjalan setelah elemen dibuat.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-pilih-01" />
+<Exercise id="javascript-pilih-02" />
+<Exercise id="javascript-pilih-03" />

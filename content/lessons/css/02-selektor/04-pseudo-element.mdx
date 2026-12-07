@@ -1,0 +1,199 @@
+---
+title: Pseudo-element
+description: Memberi gaya pada bagian elemen yang tidak punya tag sendiri, dan menambah hiasan dengan ::before dan ::after.
+track: css
+module: Selektor
+order: 4
+duration: 13
+level: pemula
+exercises: [css-pseudoel-01, css-pseudoel-02, css-pseudoel-03]
+tags: [pseudo-element, before, after, content, first-letter, placeholder]
+updatedAt: 2026-12-07
+---
+
+## Bagian yang tidak punya tag
+
+<Chat>
+<Say who="kamu">Aku mau huruf pertama paragraf jadi besar seperti di buku dongeng. Haruskah aku bungkus huruf itu dengan `span`?</Say>
+<Say who="bit">Nggak perlu. CSS bisa menunjuk **bagian** dari elemen, misalnya huruf pertamanya, lewat **pseudo-element**. Tandanya dua titik dua, seperti `::first-letter`.</Say>
+</Chat>
+
+<Compare>
+<Side title="Pseudo-class (satu titik dua)" tone="sky">
+
+Memilih elemen utuh dalam **keadaan** tertentu: `a:hover`, `li:first-child`.
+
+</Side>
+<Side title="Pseudo-element (dua titik dua)" tone="sun">
+
+Memilih **bagian** elemen, atau membuat bagian baru: `p::first-letter`, `h2::before`.
+
+</Side>
+</Compare>
+
+## 1. Huruf dan baris pertama
+
+<TryIt>
+```html
+<style>
+  p::first-letter {
+    font-size: 48px;
+    float: left;
+    color: firebrick;
+    margin-right: 6px;
+    line-height: 1;
+  }
+  p::first-line {
+    font-weight: bold;
+  }
+</style>
+
+<p>Pada zaman dahulu, di sebuah desa di kaki gunung, hiduplah seorang penjual kue lapis yang terkenal sampai ke kota. Setiap pagi antreannya mengular sampai ke ujung jalan, dan semua orang ingin tahu rahasia resepnya.</p>
+```
+</TryIt>
+
+Ubah lebar jendela hasil. Baris pertama yang tebal selalu menyesuaikan, karena browser yang menghitung di mana baris pertama berakhir.
+
+## 2. ::before dan ::after
+
+Dua pseudo-element ini **membuat elemen baru**: satu di awal isi, satu di akhir isi. Keduanya wajib punya properti `content`, walaupun isinya kosong.
+
+<TryIt>
+```html
+<style>
+  .baru::before {
+    content: "BARU";
+    background: crimson;
+    color: white;
+    font-size: 12px;
+    padding: 2px 6px;
+    margin-right: 6px;
+    border-radius: 4px;
+  }
+  .harga::after {
+    content: " /porsi";
+    color: gray;
+    font-size: 14px;
+  }
+</style>
+
+<p class="baru">Es kopi susu gula aren</p>
+<p class="harga">Rp18.000</p>
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="code" title="::before">Ditaruh sebelum isi pertama elemen</FlowStep>
+<FlowStep icon="list" title="Isi asli">Teks dan anak elemen dari HTML</FlowStep>
+<FlowStep icon="code" title="::after">Ditaruh setelah isi terakhir elemen</FlowStep>
+</Flow>
+
+### Hiasan tanpa teks
+
+`content: ""` (kosong) sering dipakai untuk membuat bentuk hiasan, misalnya garis bawah di bawah judul:
+
+<TryIt>
+```html
+<style>
+  h2::after {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: orange;
+    margin-top: 6px;
+  }
+</style>
+
+<h2>Menu Spesial</h2>
+<p>Garis oranye di atas bukan elemen HTML, tapi pseudo-element.</p>
+```
+</TryIt>
+
+<Callout type="warning">
+Teks di `content` tidak bisa dipilih dan sering tidak dibacakan dengan benar oleh pembaca layar. Pakai `::before` dan `::after` untuk **hiasan**, bukan untuk informasi penting seperti harga atau peringatan.
+</Callout>
+
+## 3. Pseudo-element lain yang berguna
+
+<TryIt>
+```html
+<style>
+  input::placeholder { color: #9a7; font-style: italic; }
+  ::selection { background: gold; color: black; }
+  li::marker { color: crimson; font-size: 20px; }
+</style>
+
+<input placeholder="Tulis pesananmu...">
+<p>Blok teks ini dengan mouse untuk melihat warna seleksi yang baru.</p>
+<ul>
+  <li>Sate ayam</li>
+  <li>Sate kambing</li>
+</ul>
+```
+</TryIt>
+
+- `::placeholder`: teks contoh di dalam input.
+- `::selection`: bagian teks yang sedang diblok pengguna.
+- `::marker`: titik atau angka di depan item list.
+
+## Membuat lencana dengan ::before
+
+<Steps>
+
+1. Pilih elemen yang mau diberi lencana, misalnya `.baru`.
+2. Tambahkan `::before` dan isi `content` dengan teks lencana.
+3. Beri latar, warna, padding, dan sudut membulat seperti elemen biasa.
+4. Kalau butuh lebar dan tinggi sendiri, tambahkan `display: inline-block` atau `block`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```css
+.judul::after {
+  background: orange;
+  height: 4px;
+}
+img::before { content: "★"; }
+```
+
+Tanpa `content`, pseudo-element tidak muncul. Tag kosong seperti `img` dan `input` tidak punya isi, jadi `::before` tidak bekerja di sana.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```css
+.judul::after {
+  content: "";
+  display: block;
+  background: orange;
+  height: 4px;
+}
+```
+
+`content` selalu ada, dan dipakai pada elemen yang punya isi.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Pseudo-element memakai dua titik dua dan menunjuk bagian elemen.
+- `::first-letter` dan `::first-line` untuk huruf dan baris pertama.
+- `::before` dan `::after` membuat elemen hiasan dan wajib punya `content`.
+- `::placeholder`, `::selection`, dan `::marker` mengatur bagian kecil yang sering terlupa.
+- Jangan taruh informasi penting di `content`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="css-pseudoel-01" />
+<Exercise id="css-pseudoel-02" />
+<Exercise id="css-pseudoel-03" />

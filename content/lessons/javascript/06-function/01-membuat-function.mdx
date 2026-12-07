@@ -1,0 +1,196 @@
+---
+title: Membuat Function dan Parameter
+description: Membungkus langkah-langkah menjadi function, memanggilnya berkali-kali, dan mengirim data lewat parameter.
+track: javascript
+module: Function
+order: 1
+duration: 15
+level: pemula
+exercises: [javascript-fungsi-01, javascript-fungsi-02, javascript-fungsi-03]
+tags: [function, parameter, argumen, deklarasi]
+updatedAt: 2026-12-07
+---
+
+## Resep yang bisa dipakai ulang
+
+<Chat>
+<Say who="kamu">Aku menulis kode menghitung total belanja di tiga tempat berbeda. Waktu ada yang salah, aku harus memperbaiki tiga kali.</Say>
+<Say who="bit">Bungkus kode itu menjadi **function**, beri nama, lalu panggil namanya di mana pun kamu butuh. Kalau ada salah, cukup perbaiki di satu tempat.</Say>
+</Chat>
+
+Function itu seperti **resep**. Bu Siti menulis resep nasi goreng sekali di buku. Setiap ada pesanan, ia tidak menulis ulang resepnya, ia cukup **mengikuti** resep itu. Bahan-bahannya bisa beda: kadang pakai telur, kadang pakai ayam.
+
+<Flow>
+<FlowStep icon="list" title="Tulis resep">Definisikan function sekali</FlowStep>
+<FlowStep icon="bag" title="Siapkan bahan">Kirim nilai lewat parameter</FlowStep>
+<FlowStep icon="cpu" title="Masak">Panggil function, langkahnya dijalankan</FlowStep>
+<FlowStep icon="check" title="Hidangan">Function memberi hasil</FlowStep>
+</Flow>
+
+## Menulis dan memanggil function
+
+<TryIt>
+```js
+// 1. define the function (write the recipe)
+function greet() {
+  console.log("Selamat datang di Warung Bu Siti!");
+  console.log("Mau pesan apa hari ini?");
+}
+
+// 2. call the function (follow the recipe)
+greet();
+greet();
+```
+</TryIt>
+
+<Steps>
+
+1. Kata kunci `function`, lalu nama function, lalu kurung `()`.
+2. Langkah-langkahnya ditulis di dalam kurung kurawal. Bagian ini disebut **badan** function.
+3. Menulis function **tidak** menjalankannya. Ia baru berjalan saat **dipanggil** dengan `namaFunction()`.
+4. Satu function boleh dipanggil sebanyak apa pun.
+
+</Steps>
+
+<Callout type="warning">
+Tanpa kurung, function tidak dipanggil. `greet` hanya menyebut namanya, sedangkan `greet()` menjalankannya. Seperti beda antara menunjuk buku resep dan benar-benar memasak.
+</Callout>
+
+## Parameter: bahan yang bisa diganti
+
+Function jadi jauh lebih berguna kalau bisa menerima data. Data itu dikirim lewat **parameter**, variabel khusus yang ditulis di dalam kurung:
+
+<TryIt>
+```js
+function greet(name) {
+  console.log(`Halo, ${name}! Mau pesan apa?`);
+}
+
+greet("Rani");
+greet("Budi");
+greet("Bu RT");
+```
+</TryIt>
+
+<KeyTerm term="Parameter dan argumen">Parameter adalah nama kotak di definisi function, misalnya `name`. Argumen adalah nilai yang kamu kirim saat memanggil, misalnya `"Rani"`. Saat dipanggil, argumen dimasukkan ke kotak parameter.</KeyTerm>
+
+Lihat apa yang terjadi di memori saat function dipanggil:
+
+<MemorySteps code={`function total(price, qty) {\n  const sum = price * qty;\n  console.log(sum);\n}\ntotal(5000, 3);\ntotal(7000, 2);`} steps={[{ line: 1, note: "Function didefinisikan. Belum ada yang dijalankan." }, { line: 5, vars: { price: "5000", qty: "3" }, note: "Dipanggil. Argumen 5000 masuk ke price, 3 masuk ke qty." }, { line: 2, vars: { sum: "15000" } }, { line: 3, out: "15000" }, { line: 6, vars: { price: "7000", qty: "2", sum: "-" }, note: "Panggilan baru, kotak-kotak baru. Isi lama sudah dibuang." }, { line: 2, vars: { sum: "14000" } }, { line: 3, out: "14000" }]} />
+
+## Banyak parameter
+
+Parameter dipisah dengan koma. Urutan argumen harus sama dengan urutan parameter:
+
+<TryIt>
+```js
+function receipt(item, price, qty) {
+  console.log(`${item} x${qty} = Rp${price * qty}`);
+}
+
+receipt("Kopi", 5000, 2);
+receipt("Roti", 7000, 1);
+receipt(2, "Kopi", 5000); // wrong order, odd result
+```
+</TryIt>
+
+Baris terakhir menghasilkan sesuatu yang aneh karena `item` berisi 2 dan `price` berisi "Kopi". JavaScript tidak memeriksa urutannya, jadi kamu yang harus teliti.
+
+## Argumen yang kurang
+
+Kalau kamu mengirim argumen lebih sedikit dari parameternya, parameter yang tidak kebagian berisi `undefined`:
+
+<TryIt>
+```js
+function introduce(name, city) {
+  console.log(`${name} dari ${city}`);
+}
+
+introduce("Siti", "Medan");
+introduce("Siti");          // city is undefined
+```
+</TryIt>
+
+Di materi berikutnya kamu akan belajar memberi nilai bawaan supaya ini tidak terjadi.
+
+## Function expression
+
+Ada cara lain membuat function: menyimpannya di dalam variabel. Ini disebut **function expression**.
+
+<TryIt>
+```js
+const sayBye = function (name) {
+  console.log(`Sampai jumpa, ${name}`);
+};
+
+sayBye("Rani");
+```
+</TryIt>
+
+<Compare>
+<Side title="Function declaration" tone="sky">
+
+- `function greet() { }`
+- Boleh dipanggil bahkan **sebelum** baris definisinya. JavaScript mengangkatnya ke atas lebih dulu. Ini disebut **hoisting**.
+
+</Side>
+<Side title="Function expression" tone="sun">
+
+- `const greet = function () { };`
+- Hanya bisa dipanggil **setelah** baris definisinya, sama seperti variabel `const` biasa.
+
+</Side>
+</Compare>
+
+<TryIt>
+```js
+early(); // works: declarations are hoisted
+
+function early() {
+  console.log("Aku dipanggil sebelum ditulis");
+}
+```
+</TryIt>
+
+## Menamai function
+
+Function melakukan sesuatu, jadi beri nama berupa **kata kerja**: `calculateTotal`, `showMenu`, `formatPrice`, `isAdult`. Nama yang baik membuat kode terbaca seperti kalimat.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- Menulis function tapi lupa memanggilnya.
+- `greet` tanpa kurung, berharap function berjalan.
+- Mengirim argumen dengan urutan yang tertukar.
+- Nama tidak jelas seperti `doIt` atau `f1`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Definisikan, lalu panggil dengan `greet()`.
+- Selalu pakai kurung saat memanggil.
+- Samakan urutan argumen dengan parameter.
+- Nama kata kerja yang menjelaskan: `calculateTotal`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Function membungkus langkah-langkah supaya bisa dipakai ulang dengan memanggil namanya.
+- Mendefinisikan tidak menjalankan. Function berjalan saat dipanggil dengan `nama()`.
+- Parameter adalah kotak di definisi, argumen adalah nilai yang dikirim saat memanggil.
+- Setiap panggilan membuat kotak parameter baru.
+- Function declaration di-hoist, function expression tidak.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-fungsi-01" />
+<Exercise id="javascript-fungsi-02" />
+<Exercise id="javascript-fungsi-03" />

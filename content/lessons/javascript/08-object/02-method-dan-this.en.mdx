@@ -1,0 +1,138 @@
+---
+title: Methods, this and Looping Objects
+description: Put functions inside objects, understand this, then use Object.keys, values and entries.
+track: javascript
+module: Objects
+order: 2
+duration: 16
+level: menengah
+exercises: [javascript-method-01, javascript-method-02, javascript-method-03]
+tags: [method, this, "Object.keys", "Object.entries"]
+updatedAt: 2026-12-07
+---
+
+## An object that can act
+
+<Chat>
+<Say who="kamu">If objects store data, can they store actions too?</Say>
+<Say who="bit">Yes. A function inside an object is called a **method**. Inside a method, the word `this` means "the object that is calling me".</Say>
+</Chat>
+
+<Scene action="idle" say="Who am I?">
+
+When Rani says "my name is Rani", the word "my" points to Rani. When Budi says it, "my" points to Budi. `this` works the same way.
+
+</Scene>
+
+## Methods and this
+
+<TryIt>
+```js
+const rani = {
+  name: "Rani",
+  greet() {
+    return "Hi, I am " + this.name;
+  },
+};
+
+const budi = {
+  name: "Budi",
+  greet: rani.greet,   // same function, different owner
+};
+
+console.log(rani.greet());   // this = rani
+console.log(budi.greet());   // this = budi
+```
+</TryIt>
+
+<MemorySteps code={`const cart = { total: 0, add(p) { this.total += p; } };\ncart.add(5000);\ncart.add(3000);\nconsole.log(cart.total);`} steps={[{ line: 1, vars: { cart: "{ total: 0, add }" } }, { line: 2, vars: { cart: "{ total: 5000, add }" }, note: "this is cart, so cart.total grows." }, { line: 3, vars: { cart: "{ total: 8000, add }" } }, { line: 4, out: "8000" }]} />
+
+<Callout type="warning">
+Arrow functions have no `this` of their own. For methods inside an object, use the `name() { ... }` syntax shown above, not `name: () => ...`.
+</Callout>
+
+## Looping over an object
+
+<TryIt>
+```js
+const prices = { kopi: 8000, teh: 5000, susu: 7000 };
+
+console.log(Object.keys(prices));     // ["kopi", "teh", "susu"]
+console.log(Object.values(prices));   // [8000, 5000, 7000]
+console.log(Object.entries(prices));  // [["kopi", 8000], ...]
+
+for (const [name, price] of Object.entries(prices)) {
+  console.log(name + ": Rp" + price);
+}
+
+for (const key in prices) {
+  console.log(key);
+}
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="list" title="Object.keys">A list of all keys</FlowStep>
+<FlowStep icon="bag" title="Object.values">A list of all values</FlowStep>
+<FlowStep icon="puzzle" title="Object.entries">A list of key and value pairs</FlowStep>
+</Flow>
+
+## Example: total price of a menu
+
+<TryIt>
+```js
+const menu = { kopi: 8000, teh: 5000, susu: 7000 };
+
+const total = Object.values(menu).reduce((sum, p) => sum + p, 0);
+console.log("Total of the whole menu: Rp" + total);
+
+// copy an object and change one price
+const sale = { ...menu, kopi: 6000 };
+console.log(sale.kopi, menu.kopi);
+```
+</TryIt>
+
+<Steps>
+
+1. Write a method as `name() { ... }` inside the object.
+2. Use `this.property` to read that object's own data.
+3. Turn an object into an array with `Object.keys`, `values` or `entries`.
+4. Then process it with `for...of`, `map` or `reduce`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `greet: () => this.name` inside an object: `this` is not that object.
+- `const fn = rani.greet; fn()`: `this` is lost.
+- `Object.keys(prices).length()` with parentheses. `length` is not a function.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `greet() { return this.name; }`.
+- Call it through its owner: `rani.greet()`.
+- `Object.keys(prices).length` without parentheses.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- A function inside an object is called a method.
+- `this` in a method points to the object that called it.
+- Do not use arrow functions for methods that need `this`.
+- `Object.keys`, `values` and `entries` turn an object into an array.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-method-01" />
+<Exercise id="javascript-method-02" />
+<Exercise id="javascript-method-03" />

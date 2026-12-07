@@ -1,0 +1,199 @@
+---
+title: Kenalan dengan Generics
+description: Kenapa any tidak cukup, menulis fungsi dengan parameter tipe T, dan bagaimana TypeScript menebak T sendiri.
+track: typescript
+module: Generics
+order: 1
+duration: 16
+level: menengah
+exercises: [typescript-generic-01, typescript-gen-02, typescript-gen-03]
+tags: [generics, "type parameter", T, inferensi]
+updatedAt: 2026-12-07
+---
+
+## Satu fungsi untuk semua tipe
+
+<Chat>
+<Say who="kamu">Aku bikin fungsi `first` yang mengambil elemen pertama array. Untuk array angka, array teks, array menu... masa aku tulis tiga kali?</Say>
+<Say who="bit">Jangan! Tulis sekali dengan **generic**. Generic adalah "tipe yang menjadi parameter". Seperti fungsi menerima nilai sebagai argumen, generic menerima **tipe** sebagai argumen.</Say>
+</Chat>
+
+## Masalahnya
+
+Coba tulis `first` untuk angka dan teks:
+
+```ts
+function firstNumber(items: number[]): number | undefined {
+  return items[0];
+}
+function firstString(items: string[]): string | undefined {
+  return items[0];
+}
+```
+
+Isinya sama persis, hanya tipenya yang beda. Bagaimana kalau pakai `any`?
+
+```ts
+function first(items: any[]): any {
+  return items[0];
+}
+
+const menu = first(["kopi", "teh"]);   // menu: any
+menu.toFixed(2);                        // tidak ditegur, gagal saat berjalan
+```
+
+`any` membuat fungsi bisa dipakai untuk semua tipe, tapi **informasi tipenya hilang**. TypeScript lupa bahwa hasilnya string.
+
+## Solusinya: parameter tipe
+
+```ts
+function first<T>(items: T[]): T | undefined {
+  return items[0];
+}
+
+const a = first([10, 20, 30]);        // a: number | undefined
+const b = first(["kopi", "teh"]);     // b: string | undefined
+```
+
+Cara membacanya:
+
+- `<T>` setelah nama fungsi: "fungsi ini punya satu **parameter tipe** bernama T".
+- `items: T[]`: "argumennya array berisi T".
+- `: T | undefined`: "hasilnya T, atau undefined kalau array kosong".
+
+Saat kamu memanggil `first([10, 20, 30])`, TypeScript melihat argumennya `number[]`, jadi T **diganti** number di seluruh tanda tangan fungsi.
+
+<Flow>
+<FlowStep icon="code" title="Ditulis sekali">`first<T>(items: T[]): T`</FlowStep>
+<FlowStep icon="search" title="Dipanggil">first([10, 20, 30])</FlowStep>
+<FlowStep icon="puzzle" title="T ditebak">T = number</FlowStep>
+<FlowStep icon="check" title="Hasil">number | undefined</FlowStep>
+</Flow>
+
+## Analogi: cetakan dengan bahan kosong
+
+<Compare>
+<Side title="any" tone="coral" good={false}>
+
+Kotak bekal tanpa label. Apa pun bisa masuk, tapi saat dibuka kamu tidak tahu isinya nasi atau batu.
+
+</Side>
+<Side title="Generic T" tone="teal" good>
+
+Kotak bekal dengan label kosong yang diisi saat dipakai. Diisi nasi, labelnya "nasi". Siapa pun yang membuka tahu isinya.
+
+</Side>
+</Compare>
+
+## Generic hilang saat berjalan
+
+Seperti semua tipe, `<T>` dihapus saat kompilasi. Hasilnya fungsi JavaScript biasa yang bekerja untuk apa pun:
+
+<TryIt>
+```js
+// Hasil kompilasi first<T>
+function first(items) {
+  return items[0];
+}
+
+console.log(first([10, 20, 30]));
+console.log(first(["kopi", "teh"]));
+console.log(first([]));
+```
+</TryIt>
+
+Generic tidak mengubah perilaku program. Ia hanya membuat TypeScript **mengingat** tipe yang masuk supaya bisa diperiksa di tempat yang keluar.
+
+## Mengikuti T
+
+<MemorySteps code={`function wrap<T>(value: T): T[] {\n  return [value];\n}\nconst prices = wrap(18000);\nconst names = wrap("Rani");\nconsole.log(prices, names);`} steps={[{ line: 4, vars: { T: "number", prices: "[18000] (number[])" }, note: "Argumennya 18000, jadi T = number dan hasilnya number[]." }, { line: 5, vars: { T: "string", names: "['Rani'] (string[])" }, note: "Panggilan baru, tebakan baru: T = string." }, { line: 6, out: "[ 18000 ] [ 'Rani' ]" }]} />
+
+Setiap panggilan punya T sendiri. T bukan variabel yang menyimpan nilai, melainkan "nama sementara" untuk tipe.
+
+## Menulis T sendiri
+
+Biasanya TypeScript menebak T dengan benar. Kalau perlu, tulis tipe di dalam `<>` saat memanggil:
+
+```ts
+const empty = first<string>([]);   // string | undefined, walau array kosong
+```
+
+Ini berguna saat argumennya tidak memberi petunjuk, seperti array kosong.
+
+## Banyak parameter tipe
+
+Fungsi boleh punya lebih dari satu parameter tipe:
+
+```ts
+function pair<A, B>(left: A, right: B): [A, B] {
+  return [left, right];
+}
+
+const p = pair("Rani", 17);   // p: [string, number]
+```
+
+<Callout type="info">
+Nama `T` hanya kebiasaan, singkatan dari "Type". Kamu boleh memakai nama apa pun: `Item`, `TValue`, `K`, `V`. Untuk satu parameter tipe sederhana, `T` paling umum.
+</Callout>
+
+## Generic bawaan yang sudah kamu pakai
+
+Tanpa sadar, kamu sudah memakai generic sejak modul awal:
+
+- `Array<string>` sama dengan `string[]`.
+- `Promise<number>` adalah janji yang nanti berisi number.
+- `[1, 2].map((n) => String(n))` memakai generic: `map` tahu hasilnya `string[]` dari callback-mu.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+function first(items: T[]): T { ... }
+function first<T>(items: any[]): any { ... }
+function log<T>(msg: string): void { ... }
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+function first<T>(items: T[]): T | undefined { ... }
+function first<T>(items: T[]): T | undefined { ... }
+function log(msg: string): void { ... }
+```
+
+</Side>
+</Compare>
+
+- Lupa menulis `<T>` membuat TypeScript protes `Cannot find name 'T'` (TS2304).
+- Memakai `any` di dalam generic membuang manfaatnya.
+- Kalau T hanya muncul sekali dan tidak menghubungkan apa-apa, kamu tidak butuh generic.
+
+<Steps>
+
+1. Temukan fungsi yang isinya sama untuk banyak tipe.
+2. Tambahkan `<T>` setelah nama fungsi.
+3. Ganti tipe yang berubah-ubah dengan `T` di parameter dan hasil.
+4. Panggil seperti biasa; biarkan TypeScript menebak T.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Generic adalah parameter untuk tipe, ditulis `<T>`.
+- Generic menyimpan informasi tipe, `any` membuangnya.
+- T ditebak dari argumen pada setiap panggilan.
+- Bisa ditulis manual: `first<string>([])`.
+- `Array<T>` dan `Promise<T>` adalah generic bawaan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-generic-01" />
+<Exercise id="typescript-gen-02" />
+<Exercise id="typescript-gen-03" />

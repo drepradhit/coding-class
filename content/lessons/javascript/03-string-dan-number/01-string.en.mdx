@@ -1,0 +1,197 @@
+---
+title: Strings
+description: Build text with template literals and work with it using string methods such as slice, split, includes, replace and trim.
+track: javascript
+module: Strings and Numbers
+order: 1
+duration: 15
+level: pemula
+exercises: [javascript-string-01, javascript-string-02, javascript-string-03]
+tags: [string, "template literal", slice, split, replace, trim]
+updatedAt: 2026-12-07
+---
+
+## Text is everywhere
+
+<Chat>
+<Say who="kamu">Usernames, addresses, chat messages are all text. Besides showing it, what else can I do with text?</Say>
+<Say who="bit">Lots! Cut it, search it, replace words, change case, tidy spaces. JavaScript gives you dozens of **methods** just for text.</Say>
+</Chat>
+
+A **string** is a sequence of characters. Think of a bead necklace: each bead is one character, and each bead has a position number starting from **0**.
+
+```text
+ "K  o  p  i     S  u  s  u"
+  0  1  2  3  4  5  6  7  8
+```
+
+## Three ways to write a string
+
+<TryIt>
+```js
+const a = "kutip dua";
+const b = 'kutip satu';
+const c = `backtick`;
+console.log(a, b, c);
+```
+</TryIt>
+
+All three are strings. But backticks have a special power: the **template literal**.
+
+## Template literals: text with holes
+
+Instead of joining with `+`, where spaces are easy to miss, write the text in backticks and drop values inside `${ }`:
+
+<TryIt>
+```js
+const name = "Rani";
+const item = "es teh";
+const price = 4000;
+const qty = 3;
+
+// old way: easy to miss a space
+console.log("Halo " + name + ", total " + item + " Rp" + price * qty);
+
+// template literal: reads like a sentence
+console.log(`Halo ${name}, total ${item} Rp${price * qty}`);
+```
+</TryIt>
+
+Any calculation can go inside `${ }`. Template literals can also span several lines:
+
+<TryIt>
+```js
+const shop = "Warung Bu Siti";
+const receipt = `== ${shop} ==
+Kopi   x2   Rp10000
+Roti   x1   Rp7000
+Total       Rp${10000 + 7000}`;
+console.log(receipt);
+```
+</TryIt>
+
+## Length and the nth character
+
+<TryIt>
+```js
+const word = "Kopi Susu";
+console.log(word.length);  // 9, the space counts too
+console.log(word[0]);      // "K"
+console.log(word[5]);      // "S"
+console.log(word.at(-1));  // "u", the last character
+```
+</TryIt>
+
+`.length` is a **property** (no parentheses). The rest below are **methods** (with parentheses), like commands attached to the string.
+
+## The methods you'll use most
+
+<TryIt>
+```js
+const text = "  Nasi Goreng Spesial  ";
+
+console.log(text.trim());              // remove spaces at both ends
+console.log(text.toUpperCase());       // ALL CAPS
+console.log(text.toLowerCase());       // all lowercase
+console.log(text.includes("Goreng"));  // true
+console.log(text.trim().startsWith("Nasi")); // true
+console.log(text.indexOf("Goreng"));   // position of the first match
+```
+</TryIt>
+
+### Cutting with slice
+
+`slice(start, end)` takes the piece from `start` up to **just before** `end`:
+
+<TryIt>
+```js
+const phone = "081234567890";
+console.log(phone.slice(0, 4));  // "0812"
+console.log(phone.slice(4));     // from index 4 to the end
+console.log(phone.slice(-4));    // last 4 digits
+console.log("****" + phone.slice(-4)); // hide the rest
+```
+</TryIt>
+
+### Splitting with split, replacing with replace
+
+<TryIt>
+```js
+const tags = "kopi,teh,susu";
+console.log(tags.split(","));     // ["kopi", "teh", "susu"]
+
+const full = "Budi Santoso";
+console.log(full.split(" ")[0]);  // "Budi"
+
+const msg = "Harga naik, harga turun";
+console.log(msg.replace("harga", "nilai"));    // only the first match
+console.log(msg.replaceAll("a", "4"));         // every match
+
+console.log("7".padStart(3, "0"));  // "007", handy for queue numbers
+console.log("ha".repeat(3));        // "hahaha"
+```
+</TryIt>
+
+## Strings can't be changed
+
+String methods **don't change** the original string. They always produce a **new** string. To keep the result, store it in a variable:
+
+<MemorySteps code={`let city = "bandung";\ncity.toUpperCase();\nconsole.log(city);\ncity = city.toUpperCase();\nconsole.log(city);`} steps={[{ line: 1, vars: { city: '"bandung"' } }, { line: 2, note: "BANDUNG is made, but stored nowhere, so it's lost." }, { line: 3, out: "bandung" }, { line: 4, vars: { city: '"BANDUNG"' }, note: "This time the result goes back into city." }, { line: 5, out: "BANDUNG" }]} />
+
+## Tidying user input
+
+Users often type extra spaces or random capitals. Chain a few methods together:
+
+<TryIt>
+```js
+const input = "   RaNi@MAIL.com  ";
+const email = input.trim().toLowerCase();
+console.log(email);                    // "rani@mail.com"
+console.log(email.includes("@"));      // simple check
+```
+</TryIt>
+
+<Steps>
+
+1. `trim()` removes spaces at the front and back.
+2. Its result goes straight into `toLowerCase()`.
+3. The final result is stored in a new variable.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `"Halo ${name}"` with normal quotes. `${ }` only works inside backticks.
+- `word.length()` with parentheses. length isn't a method.
+- `name.toUpperCase();` and expecting `name` to change.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `` `Halo ${name}` `` with backticks.
+- `word.length` without parentheses.
+- `name = name.toUpperCase();` or store it in a new variable.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- A string is a sequence of characters numbered from 0.
+- Template literals use backticks and `${ }` to insert values.
+- `.length` gives the length. `str[i]` or `str.at(i)` takes one character.
+- Key methods: `trim`, `toUpperCase`, `toLowerCase`, `includes`, `startsWith`, `indexOf`, `slice`, `split`, `replace`, `replaceAll`, `padStart`, `repeat`.
+- String methods always return a new string. Store the result if you need it.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-string-01" />
+<Exercise id="javascript-string-02" />
+<Exercise id="javascript-string-03" />

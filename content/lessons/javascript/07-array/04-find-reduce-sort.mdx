@@ -1,0 +1,132 @@
+---
+title: Find, Reduce, dan Sort
+description: Mencari satu isi dengan find, memeriksa dengan some dan every, menjumlahkan dengan reduce, dan mengurutkan dengan sort.
+track: javascript
+module: Array
+order: 4
+duration: 17
+level: menengah
+exercises: [javascript-reduce-01, javascript-reduce-02, javascript-reduce-03]
+tags: [find, some, every, reduce, sort]
+updatedAt: 2026-12-07
+---
+
+## Kasir yang menjumlahkan
+
+<Chat>
+<Say who="kamu">Aku mau menjumlahkan semua harga di keranjang. Map dan filter bisa?</Say>
+<Say who="bit">Tidak, keduanya menghasilkan array. Untuk meringkas banyak isi menjadi **satu nilai**, pakai `reduce`. Seperti kasir yang menambah total setiap kali barang discan.</Say>
+</Chat>
+
+## find, some, every
+
+<TryIt>
+```js
+const ages = [12, 17, 21, 30];
+
+console.log(ages.find((a) => a >= 18));      // 21 (first match only)
+console.log(ages.find((a) => a > 100));      // undefined
+console.log(ages.findIndex((a) => a >= 18)); // 2
+console.log(ages.some((a) => a >= 18));      // true: at least one
+console.log(ages.every((a) => a >= 18));     // false: not all
+```
+</TryIt>
+
+<Compare>
+<Side title="find" tone="sky" good>
+
+Mengembalikan **isi pertama** yang cocok, atau `undefined`.
+
+</Side>
+<Side title="some / every" tone="sun" good>
+
+Menjawab `true` atau `false`: ada yang cocok, atau semuanya cocok.
+
+</Side>
+</Compare>
+
+## reduce: banyak isi menjadi satu nilai
+
+`reduce` punya callback dengan dua bagian penting: **akumulator** (total berjalan) dan **isi sekarang**. Argumen kedua `reduce` adalah nilai awal akumulator.
+
+<MemorySteps code={`const prices = [5000, 8000, 3000];\nconst total = prices.reduce((sum, p) => sum + p, 0);\nconsole.log(total);`} steps={[{ line: 1, vars: { prices: "[5000, 8000, 3000]" } }, { line: 2, vars: { sum: "0", p: "5000" }, note: "Mulai dari 0. sum + p = 5000." }, { line: 2, vars: { sum: "5000", p: "8000" }, note: "Akumulator sekarang 5000. 5000 + 8000 = 13000." }, { line: 2, vars: { sum: "13000", p: "3000", total: "16000" }, note: "13000 + 3000 = 16000, nilai akhir." }, { line: 3, out: "16000" }]} />
+
+<TryIt>
+```js
+const cart = [
+  { name: "Kopi", price: 8000, qty: 2 },
+  { name: "Roti", price: 5000, qty: 3 },
+];
+
+const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+console.log("Total: Rp" + total);
+
+// find the biggest number
+const biggest = [4, 9, 2].reduce((max, n) => (n > max ? n : max), 0);
+console.log(biggest);
+```
+</TryIt>
+
+## sort: mengurutkan
+
+<TryIt>
+```js
+const nums = [10, 9, 1, 100];
+
+console.log([...nums].sort());                  // default: sorts as text!
+console.log([...nums].sort((a, b) => a - b));   // ascending
+console.log([...nums].sort((a, b) => b - a));   // descending
+
+const names = ["Sari", "Budi", "Rani"];
+console.log([...names].sort());                 // alphabetical
+```
+</TryIt>
+
+<Callout type="warning">
+`sort` tanpa callback mengurutkan sebagai **teks**, jadi 100 muncul sebelum 9. Untuk angka, selalu pakai `(a, b) => a - b`. `sort` juga mengubah array aslinya, makanya contoh di atas menyalin dulu dengan `[...nums]`.
+</Callout>
+
+<Steps>
+
+1. Cari satu isi dengan `find`, atau posisinya dengan `findIndex`.
+2. Periksa kondisi dengan `some` (ada) dan `every` (semua).
+3. Ringkas jadi satu nilai dengan `reduce((akumulator, isi) => ..., nilaiAwal)`.
+4. Urutkan angka dengan `sort((a, b) => a - b)`.
+
+</Steps>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `reduce((sum, p) => sum + p)` pada array kosong tanpa nilai awal: error.
+- `nums.sort()` untuk angka: 100 dianggap lebih kecil dari 9.
+- `reduce((sum, p) => { sum + p }, 0)` tanpa `return`.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `reduce((sum, p) => sum + p, 0)`, selalu beri nilai awal.
+- `nums.sort((a, b) => a - b)`.
+- `reduce((sum, p) => sum + p, 0)` atau `return` di dalam kurung kurawal.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `find` mengembalikan isi pertama yang cocok, `findIndex` posisinya.
+- `some` dan `every` menjawab true atau false.
+- `reduce` meringkas array menjadi satu nilai, dengan akumulator dan nilai awal.
+- `sort` tanpa callback mengurutkan sebagai teks; untuk angka pakai `a - b`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-reduce-01" />
+<Exercise id="javascript-reduce-02" />
+<Exercise id="javascript-reduce-03" />

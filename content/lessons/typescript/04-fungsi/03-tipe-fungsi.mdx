@@ -1,0 +1,147 @@
+---
+title: Tipe untuk Fungsi Itu Sendiri
+description: Menulis tipe fungsi, callback, void, dan menyimpan aturan sebagai tipe yang bisa dipakai ulang.
+track: typescript
+module: Fungsi
+order: 3
+duration: 14
+level: menengah
+exercises: [typescript-fn-01, typescript-fn-02, typescript-fn-03]
+tags: [function, callback, void, "function type"]
+updatedAt: 2026-12-07
+---
+
+## Fungsi juga punya tipe
+
+<Chat>
+<Say who="kamu">Aku bisa kasih tipe ke angka dan teks. Tapi kalau yang kukirim ke fungsi lain itu sebuah fungsi, tipenya apa?</Say>
+<Say who="bit">Fungsi juga punya tipe, dan bentuknya mirip arrow function tanpa badan: `(price: number) => number`. Artinya: "terima satu angka, kembalikan angka".</Say>
+</Chat>
+
+Bayangkan kasir yang menerima **aturan diskon** dari manajer. Kasir tidak peduli aturannya apa, asal bentuknya jelas: terima harga, beri harga baru.
+
+<Flow>
+<FlowStep icon="shop" title="Aturan diskon">`(price: number) => number`</FlowStep>
+<FlowStep icon="user" title="Kasir">menerima aturan sebagai parameter</FlowStep>
+<FlowStep icon="money" title="Hasil">harga setelah diskon</FlowStep>
+</Flow>
+
+## Menulis tipe fungsi
+
+```ts
+type Discount = (price: number) => number;
+
+const tenPercent: Discount = (price) => price * 0.9;
+const flat: Discount = (price) => price - 2000;
+```
+
+Perhatikan: parameter `price` pada `tenPercent` tidak perlu diberi tipe lagi, karena TypeScript tahu dari `Discount`. Nama parameter di tipe tidak harus sama dengan nama di fungsi.
+
+## Callback
+
+Fungsi yang dikirim ke fungsi lain disebut **callback**:
+
+```ts
+function applyDiscount(price: number, rule: Discount): number {
+  return rule(price);
+}
+
+applyDiscount(20000, tenPercent);   // 18000
+applyDiscount(20000, "gratis");
+```
+
+<Output>
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'Discount'.
+</Output>
+
+Versi JavaScript hasil kompilasi menjalankan hal yang sama, tanpa tipe:
+
+<TryIt>
+```js
+const tenPercent = (price) => price * 0.9;
+const flat = (price) => price - 2000;
+
+function applyDiscount(price, rule) {
+  return rule(price);
+}
+
+console.log(applyDiscount(20000, tenPercent));
+console.log(applyDiscount(20000, flat));
+```
+</TryIt>
+
+## void: tidak mengembalikan apa-apa
+
+Fungsi yang hanya mencetak atau mengubah sesuatu bertipe hasil `void`:
+
+```ts
+function logPrice(price: number): void {
+  console.log("Harga: Rp" + price);
+}
+
+const done: (message: string) => void = (m) => console.log(m);
+```
+
+<Callout type="info">
+Callback bertipe `=> void` boleh mengembalikan nilai, tetapi nilainya diabaikan. Itu sebabnya `[1, 2].forEach((n) => n * 2)` tidak error.
+</Callout>
+
+## Fungsi dalam objek
+
+```ts
+type Printer = {
+  name: string;
+  print: (text: string) => void;
+};
+```
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+type Discount = number => number;
+type Log = (message: string): void;
+function run(callback: Function) { ... }
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+type Discount = (price: number) => number;
+type Log = (message: string) => void;
+function run(callback: () => void) { ... }
+```
+
+</Side>
+</Compare>
+
+`Function` terlalu longgar: ia tidak memeriksa parameter maupun hasil.
+
+<Steps>
+
+1. Tentukan parameter dan hasil yang diharapkan.
+2. Tulis tipenya dengan panah: `(x: A) => B`.
+3. Beri nama dengan `type` bila dipakai berulang.
+4. Gunakan `void` bila hasilnya tidak dipakai.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Tipe fungsi ditulis seperti arrow function tanpa badan: `(x: number) => string`.
+- Callback adalah fungsi yang dikirim sebagai parameter.
+- `void` berarti hasilnya tidak dipakai.
+- Hindari tipe `Function`; tuliskan bentuk yang jelas.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-fn-01" />
+<Exercise id="typescript-fn-02" />
+<Exercise id="typescript-fn-03" />

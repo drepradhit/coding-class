@@ -1,0 +1,180 @@
+---
+title: Akun GitHub dan Remote
+description: Membuat akun GitHub, membuat repository online, dan menghubungkannya dengan proyek di laptopmu.
+track: git
+module: GitHub
+order: 1
+duration: 16
+level: pemula
+exercises: [git-remote-01, git-remote-02, git-remote-03]
+tags: [github, remote, origin, ssh, token]
+updatedAt: 2026-12-07
+---
+
+## Dari laptop ke internet
+
+<Chat>
+<Say who="kamu">Semua commit-ku masih di laptop. Kalau laptopku hilang, habis dong?</Say>
+<Say who="bit">Betul, makanya kita butuh **GitHub**. Kita buat akun gratis, buat repo kosong di sana, lalu sambungkan dengan repo di laptopmu. Sambungan itu disebut **remote**.</Say>
+</Chat>
+
+<Scene action="carry" say="Simpan ke cloud, biar aman walau konsol rusak.">
+
+Game modern menyimpan save point-mu ke **cloud**. Kalau konsolmu rusak, kamu beli yang baru, login, dan semua progres kembali. GitHub adalah cloud save untuk repository Git-mu.
+
+</Scene>
+
+## Langkah 1: Buat akun GitHub
+
+<Steps>
+
+1. Buka `github.com` dan klik **Sign up**.
+2. Pakai email yang sama dengan `git config user.email`-mu.
+3. Pilih username yang profesional, misalnya `raniputri` atau `rani-dev`. Username ini akan muncul di alamat profil dan portofoliomu.
+4. Verifikasi email, lalu pilih paket **Free**. Paket gratis sudah mencakup repo publik dan privat tanpa batas.
+5. Aktifkan **two-factor authentication** (2FA) di Settings, supaya akunmu aman.
+
+</Steps>
+
+## Langkah 2: Buat repository di GitHub
+
+Klik tombol **New** (atau ikon `+` di kanan atas, lalu **New repository**):
+
+```text
+Repository name:  resep-rani
+Description:      Website resep masakan rumahan
+○ Public   ● Private        ← Public kalau ingin dilihat orang
+☐ Add a README file         ← kosongkan, proyek kita sudah ada
+☐ Add .gitignore            ← kosongkan juga
+[ Create repository ]
+```
+
+<Callout type="important">
+Kalau proyek di laptop **sudah punya commit**, biarkan repo GitHub benar-benar kosong (tanpa README dan .gitignore). Kalau tidak, riwayat keduanya berbeda dan push pertamamu akan ditolak.
+</Callout>
+
+## Apa itu remote?
+
+<KeyTerm term="Remote">Alamat repository lain (biasanya di GitHub) yang terhubung dengan repo lokalmu. Setiap remote punya nama pendek.</KeyTerm>
+
+<KeyTerm term="origin">Nama bawaan untuk remote utama. Hanya nama kesepakatan, seperti `main` untuk branch.</KeyTerm>
+
+<Flow>
+<FlowStep icon="desktop" title="Repo lokal">Di laptopmu, folder `resep-rani`</FlowStep>
+<FlowStep icon="list" title="Remote origin">Alamat yang disimpan: `github.com/raniputri/resep-rani`</FlowStep>
+<FlowStep icon="globe" title="Repo GitHub">Salinan online yang bisa dilihat dan dibagikan</FlowStep>
+</Flow>
+
+## Langkah 3: Sambungkan
+
+Setelah repo dibuat, GitHub menampilkan perintah siap salin. Jalankan di folder proyekmu:
+
+```bash
+git remote add origin https://github.com/raniputri/resep-rani.git
+git remote -v
+```
+
+<Output>
+origin  https://github.com/raniputri/resep-rani.git (fetch)
+origin  https://github.com/raniputri/resep-rani.git (push)
+</Output>
+
+`git remote -v` menampilkan daftar remote. `fetch` adalah alamat untuk mengambil, `push` adalah alamat untuk mengirim. Biasanya keduanya sama.
+
+```text
+git remote add origin https://github.com/raniputri/resep-rani.git
+│          │   │      └─ alamat repo di GitHub
+│          │   └─ nama pendek remote-nya
+│          └─ tambah remote baru
+└─ kelola remote
+```
+
+## Langkah 4: Login dari terminal
+
+GitHub tidak menerima password akun dari terminal. Ada dua cara masuk:
+
+<Compare>
+<Side title="HTTPS + login browser" tone="sky">
+
+Paling mudah untuk pemula. Saat push pertama, Git Credential Manager (terpasang bersama Git for Windows) atau GitHub CLI (`gh auth login`) membuka browser untuk login. Setelah itu tersimpan.
+
+Alamat: `https://github.com/...`
+
+</Side>
+<Side title="SSH key" tone="sun">
+
+Buat sepasang kunci di laptop, lalu daftarkan kunci publiknya di GitHub (Settings, SSH and GPG keys). Tidak perlu login lagi.
+
+Alamat: `git@github.com:...`
+
+</Side>
+</Compare>
+
+Untuk SSH, langkah singkatnya:
+
+```bash
+ssh-keygen -t ed25519 -C "rani@contoh.com"
+cat ~/.ssh/id_ed25519.pub
+```
+
+Salin teks yang muncul (diawali `ssh-ed25519`) ke GitHub. Lalu tes:
+
+```bash
+ssh -T git@github.com
+```
+
+<Output>
+Hi raniputri! You've successfully authenticated, but GitHub does not provide shell access.
+</Output>
+
+<Callout type="warning">
+Yang boleh dibagikan hanya file berakhiran `.pub` (kunci publik). File `id_ed25519` tanpa `.pub` adalah kunci privat. Jangan pernah dikirim ke siapa pun.
+</Callout>
+
+## Mengubah atau menghapus remote
+
+```text
+git remote -v                          lihat daftar remote
+git remote set-url origin ALAMAT-BARU  ganti alamat origin
+git remote rename origin github        ganti nama remote
+git remote remove origin               hapus remote
+```
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Bikin gagal" tone="coral" good={false}>
+
+- Membuat repo GitHub dengan README padahal proyek lokal sudah ada
+- Memakai password akun GitHub di terminal
+- Salah ketik username di alamat remote
+- `git remote add origin` dua kali, lalu muncul "remote origin already exists"
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- Repo GitHub kosong untuk proyek yang sudah ada
+- Login lewat browser atau SSH key
+- Salin alamat langsung dari halaman repo GitHub
+- Sudah ada? Pakai `git remote set-url origin`
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- GitHub adalah tempat menyimpan repo Git secara online. Akun gratis sudah cukup.
+- Buat repo kosong di GitHub kalau proyek lokal sudah punya commit.
+- `git remote add origin alamat` menghubungkan repo lokal dengan repo GitHub.
+- `git remote -v` menampilkan remote yang terhubung.
+- Login dari terminal memakai login browser (HTTPS) atau SSH key, bukan password akun.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-remote-01" />
+<Exercise id="git-remote-02" />
+<Exercise id="git-remote-03" />

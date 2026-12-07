@@ -1,0 +1,132 @@
+---
+title: Map, Filter and forEach
+description: Process every item with forEach, build a new array with map, and keep matching items with filter.
+track: javascript
+module: Arrays
+order: 3
+duration: 16
+level: pemula
+exercises: [javascript-map-01, javascript-map-02, javascript-map-03]
+tags: [map, filter, forEach, callback]
+updatedAt: 2026-12-07
+---
+
+## A factory and a sieve
+
+<Chat>
+<Say who="kamu">I have a list of prices and want to raise them all by 10 percent. Do I need a for loop?</Say>
+<Say who="bit">You could, but there is a tidier way: `map`. It takes a callback, applies it to every item, and returns a **new array**.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="list" title="Original array">Holds the raw material</FlowStep>
+<FlowStep icon="cpu" title="map or filter">The callback runs for each item</FlowStep>
+<FlowStep icon="check" title="New array">The original is untouched</FlowStep>
+</Flow>
+
+## forEach: do something for each item
+
+<TryIt>
+```js
+const names = ["Rani", "Budi", "Sari"];
+
+names.forEach((name, index) => {
+  console.log(index + 1 + ". " + name);
+});
+```
+</TryIt>
+
+`forEach` just runs the callback and **returns nothing**. Good for printing or sending things out.
+
+## map: turn each item into a new item
+
+<TryIt>
+```js
+const prices = [10000, 25000, 8000];
+
+const withTax = prices.map((p) => p * 1.1);
+console.log(withTax);
+console.log(prices);   // unchanged
+
+const labels = prices.map((p) => "Rp" + p);
+console.log(labels);
+```
+</TryIt>
+
+<MemorySteps code={`const nums = [1, 2, 3];\nconst doubled = nums.map((n) => n * 2);\nconsole.log(doubled);`} steps={[{ line: 1, vars: { nums: "[1, 2, 3]" } }, { line: 2, vars: { n: "1" }, note: "The callback gets 1 and gives 2." }, { line: 2, vars: { n: "2" }, note: "Then 2, giving 4." }, { line: 2, vars: { n: "3", doubled: "[2, 4, 6]" }, note: "Then 3, giving 6. All results are collected into a new array." }, { line: 3, out: "[ 2, 4, 6 ]" }]} />
+
+## filter: keep only what passes
+
+<TryIt>
+```js
+const scores = [80, 45, 92, 60, 30];
+
+const passed = scores.filter((s) => s >= 60);
+console.log(passed);   // [80, 92, 60]
+
+const words = ["kopi", "teh", "susu"];
+console.log(words.filter((w) => w.length > 3));
+```
+</TryIt>
+
+The `filter` callback must return `true` or `false`. Items that give `true` stay, the rest are dropped.
+
+## Combining them
+
+<TryIt>
+```js
+const prices = [5000, 12000, 30000, 7000];
+
+// keep prices under 10000, then add "Rp"
+const cheap = prices
+  .filter((p) => p < 10000)
+  .map((p) => "Rp" + p);
+
+console.log(cheap);
+```
+</TryIt>
+
+<Steps>
+
+1. `forEach(callback)` to run something for each item.
+2. `map(callback)` to transform each item; the result has the same length.
+3. `filter(callback)` to select; the result can be shorter.
+4. Chain with dots: `filter(...).map(...)`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `const r = list.forEach((x) => x * 2)` and expecting results in `r`. It is `undefined`.
+- `list.map((x) => { x * 2 })` without `return`. Every item becomes `undefined`.
+- A `filter` callback that returns a number instead of a boolean.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `const r = list.map((x) => x * 2)`.
+- `list.map((x) => x * 2)` or use `return` inside the braces.
+- `filter((x) => x > 10)`, a callback that answers yes or no.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `forEach` runs a callback and gives nothing back.
+- `map` returns a new array with the same number of items.
+- `filter` returns a new array of the items that pass the test.
+- None of them change the original, and they can be chained.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-map-01" />
+<Exercise id="javascript-map-02" />
+<Exercise id="javascript-map-03" />

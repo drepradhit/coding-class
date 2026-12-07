@@ -1,0 +1,238 @@
+---
+title: Generic di Dunia Nyata
+description: Tipe dan interface generic, nilai default untuk parameter tipe, Promise, dan pola respons API yang dipakai di banyak proyek.
+track: typescript
+module: Generics
+order: 3
+duration: 16
+level: menengah
+exercises: [typescript-generic-02, typescript-praktis-02, typescript-praktis-03]
+tags: [generics, "generic type", Promise, api, fetch]
+updatedAt: 2026-12-07
+---
+
+## Generic bukan hanya untuk fungsi
+
+<Chat>
+<Say who="kamu">Semua API di aplikasiku mengembalikan bentuk yang sama: ada `ok`, ada `data`. Tapi isi `data`-nya beda-beda. Harus bikin tipe untuk setiap endpoint?</Say>
+<Say who="bit">Cukup **satu tipe generic**: `ApiResponse<T>`. Bagian yang sama ditulis sekali, dan bagian yang berubah (`data`) menjadi T. Lalu `ApiResponse<User>`, `ApiResponse<Menu[]>`, dan seterusnya tinggal dipakai.</Say>
+</Chat>
+
+## Tipe generic
+
+Parameter tipe bisa ditaruh di `type` dan `interface`, bukan hanya fungsi:
+
+```ts
+type ApiResponse<T> = {
+  ok: boolean;
+  data: T;
+  message: string;
+};
+
+type User = { id: number; name: string };
+type Menu = { id: number; name: string; price: number };
+
+const userRes: ApiResponse<User> = {
+  ok: true,
+  data: { id: 1, name: "Rani" },
+  message: "berhasil",
+};
+
+const menuRes: ApiResponse<Menu[]> = {
+  ok: true,
+  data: [{ id: 7, name: "Kopi", price: 8000 }],
+  message: "berhasil",
+};
+```
+
+Berbeda dari fungsi, T pada tipe **tidak ditebak**. Kamu yang menulisnya: `ApiResponse<User>`.
+
+<Compare>
+<Side title="Tanpa generic" tone="coral" good={false}>
+
+```ts
+type UserResponse = { ok: boolean; data: User; message: string };
+type MenuResponse = { ok: boolean; data: Menu[]; message: string };
+type OrderResponse = { ok: boolean; data: Order; message: string };
+```
+
+Menyalin bentuk yang sama berkali-kali.
+
+</Side>
+<Side title="Dengan generic" tone="teal" good>
+
+```ts
+type ApiResponse<T> = { ok: boolean; data: T; message: string };
+
+type UserResponse = ApiResponse<User>;
+type MenuResponse = ApiResponse<Menu[]>;
+```
+
+Satu cetakan, banyak pemakaian.
+
+</Side>
+</Compare>
+
+Interface juga bisa:
+
+```ts
+interface Box<T> {
+  label: string;
+  content: T;
+}
+
+const kotakKopi: Box<string[]> = { label: "Biji kopi", content: ["arabika", "robusta"] };
+```
+
+## Promise dan fetch
+
+`Promise<T>` adalah generic bawaan yang paling sering kamu temui. Fungsi `async` selalu mengembalikan `Promise<T>`, dan `await` membuka bungkusnya menjadi T:
+
+```ts
+async function getUser(id: number): Promise<User> {
+  const res = await fetch(`/api/users/${id}`);
+  return res.json();
+}
+
+const user = await getUser(1);   // user: User
+```
+
+Fungsi pembantu generic membuat semua pemanggilan API bertipe:
+
+```ts
+async function getJson<T>(url: string): Promise<T> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Gagal memuat " + url);
+  return res.json();
+}
+
+const menus = await getJson<Menu[]>("/api/menu");      // menus: Menu[]
+const promo = await getJson<{ code: string }>("/api/promo");
+```
+
+<Callout type="warning">
+`res.json()` bertipe `Promise<any>`, jadi TypeScript **percaya saja** pada T yang kamu tulis. Kalau server mengirim bentuk lain, TypeScript tidak tahu. Untuk data penting, periksa bentuknya saat program berjalan, misalnya dengan type guard atau library validasi seperti Zod.
+</Callout>
+
+Lihat bagaimana Promise dibuka dengan `await` di JavaScript:
+
+<TryIt>
+```js
+function getMenu() {
+  // pretend this is a slow server
+  return new Promise((resolve) => {
+    setTimeout(() => resolve([{ name: "Kopi", price: 8000 }]), 300);
+  });
+}
+
+async function main() {
+  const promise = getMenu();
+  console.log("Sebelum await:", promise instanceof Promise);
+  const menus = await promise;
+  console.log("Sesudah await:", menus[0].name, menus[0].price);
+}
+
+main();
+```
+</TryIt>
+
+## Nilai default untuk T
+
+Parameter tipe boleh punya nilai bawaan, seperti parameter fungsi:
+
+```ts
+type ApiResponse<T = unknown> = { ok: boolean; data: T; message: string };
+
+const r: ApiResponse = { ok: false, data: null, message: "server sibuk" };   // T = unknown
+```
+
+## Generic dengan batasan di tipe
+
+`extends` juga berlaku di tipe generic:
+
+```ts
+type Paginated<T extends { id: number }> = {
+  items: T[];
+  page: number;
+  total: number;
+};
+
+type MenuPage = Paginated<Menu>;   // boleh, Menu punya id
+type Broken = Paginated<string>;
+```
+
+<Output>
+error TS2344: Type 'string' does not satisfy the constraint `'{ id: number; }'`.
+</Output>
+
+## Fungsi generic yang mengubah bentuk
+
+Pola yang sering ada di proyek: mengelompokkan data. Lihat bagaimana T mengalir dari masukan ke keluaran:
+
+```ts
+function groupBy<T, K extends string>(items: T[], getKey: (item: T) => K): Record<K, T[]> {
+  const result = {} as Record<K, T[]>;
+  for (const item of items) {
+    const key = getKey(item);
+    (result[key] ??= []).push(item);
+  }
+  return result;
+}
+
+const byCategory = groupBy(menus, (m) => (m.price > 10000 ? "mahal" : "murah"));
+// byCategory: Record<"mahal" | "murah", Menu[]>
+```
+
+Tidak perlu menghafal fungsi ini. Yang penting: kamu bisa **membaca** tanda tangannya dan tahu bahwa hasilnya objek berisi array Menu, dengan kunci `"mahal"` atau `"murah"`. `Record` akan dibahas di modul Utility Types.
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+const r: ApiResponse = { ... };        // tanpa default: error
+async function load(): User { ... }
+const res: ApiResponse<T> = { ... };   // T dari mana?
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+const r: ApiResponse<User> = { ... };
+async function load(): Promise<User> { ... }
+const res: ApiResponse<Menu[]> = { ... };
+```
+
+</Side>
+</Compare>
+
+Kalau tipe generic tidak punya default, kamu wajib mengisi T (TS2314: `Generic type 'ApiResponse' requires 1 type argument(s)`).
+
+<Steps>
+
+1. Temukan bentuk yang sama dengan satu bagian yang berubah.
+2. Jadikan bagian itu T: `type Wrapper<T> = \{ ...; data: T \}`.
+3. Pakai dengan mengisi T: `Wrapper<User>`.
+4. Untuk fungsi async, tipe hasilnya `Promise<T>`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- `type` dan `interface` bisa punya parameter tipe: `ApiResponse<T>`.
+- Pada tipe, T ditulis sendiri; pada fungsi, T biasanya ditebak.
+- `Promise<T>` dibuka dengan `await` menjadi T.
+- T dari `res.json()` hanya dipercaya, tidak diperiksa saat berjalan.
+- Parameter tipe bisa punya default (`T = unknown`) dan batasan (`T extends ...`).
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-generic-02" />
+<Exercise id="typescript-praktis-02" />
+<Exercise id="typescript-praktis-03" />

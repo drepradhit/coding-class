@@ -1,0 +1,199 @@
+---
+title: Pseudo-elements
+description: Styling parts of an element that have no tag of their own, and adding decorations with ::before and ::after.
+track: css
+module: Selectors
+order: 4
+duration: 13
+level: pemula
+exercises: [css-pseudoel-01, css-pseudoel-02, css-pseudoel-03]
+tags: [pseudo-element, before, after, content, first-letter, placeholder]
+updatedAt: 2026-12-07
+---
+
+## Parts that have no tag
+
+<Chat>
+<Say who="kamu">I want the first letter of a paragraph to be big, like in a fairy tale book. Do I wrap that letter in a `span`?</Say>
+<Say who="bit">No need. CSS can point at a **part** of an element, like its first letter, through a **pseudo-element**. It's written with two colons, like `::first-letter`.</Say>
+</Chat>
+
+<Compare>
+<Side title="Pseudo-class (one colon)" tone="sky">
+
+Selects a whole element in a certain **state**: `a:hover`, `li:first-child`.
+
+</Side>
+<Side title="Pseudo-element (two colons)" tone="sun">
+
+Selects a **part** of an element, or creates a new part: `p::first-letter`, `h2::before`.
+
+</Side>
+</Compare>
+
+## 1. First letter and first line
+
+<TryIt>
+```html
+<style>
+  p::first-letter {
+    font-size: 48px;
+    float: left;
+    color: firebrick;
+    margin-right: 6px;
+    line-height: 1;
+  }
+  p::first-line {
+    font-weight: bold;
+  }
+</style>
+
+<p>Once upon a time, in a village at the foot of a mountain, there lived a layer cake seller who was famous all the way to the city. Every morning the queue stretched to the end of the road, and everyone wanted to know the secret of the recipe.</p>
+```
+</TryIt>
+
+Resize the result window. The bold first line always adapts, because the browser works out where the first line ends.
+
+## 2. ::before and ::after
+
+These two pseudo-elements **create new elements**: one at the start of the content, one at the end. Both must have a `content` property, even if it's empty.
+
+<TryIt>
+```html
+<style>
+  .new::before {
+    content: "NEW";
+    background: crimson;
+    color: white;
+    font-size: 12px;
+    padding: 2px 6px;
+    margin-right: 6px;
+    border-radius: 4px;
+  }
+  .price::after {
+    content: " /serving";
+    color: gray;
+    font-size: 14px;
+  }
+</style>
+
+<p class="new">Palm sugar iced coffee</p>
+<p class="price">Rp18.000</p>
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="code" title="::before">Placed before the element's first content</FlowStep>
+<FlowStep icon="list" title="Real content">Text and child elements from the HTML</FlowStep>
+<FlowStep icon="code" title="::after">Placed after the element's last content</FlowStep>
+</Flow>
+
+### Decorations without text
+
+`content: ""` (empty) is often used to draw a decorative shape, such as a line under a heading:
+
+<TryIt>
+```html
+<style>
+  h2::after {
+    content: "";
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: orange;
+    margin-top: 6px;
+  }
+</style>
+
+<h2>Special Menu</h2>
+<p>The orange line above isn't an HTML element, it's a pseudo-element.</p>
+```
+</TryIt>
+
+<Callout type="warning">
+Text in `content` can't be selected and is often not read correctly by screen readers. Use `::before` and `::after` for **decoration**, not for important information like prices or warnings.
+</Callout>
+
+## 3. Other useful pseudo-elements
+
+<TryIt>
+```html
+<style>
+  input::placeholder { color: #9a7; font-style: italic; }
+  ::selection { background: gold; color: black; }
+  li::marker { color: crimson; font-size: 20px; }
+</style>
+
+<input placeholder="Type your order...">
+<p>Highlight this text with the mouse to see the new selection color.</p>
+<ul>
+  <li>Chicken satay</li>
+  <li>Goat satay</li>
+</ul>
+```
+</TryIt>
+
+- `::placeholder`: the sample text inside an input.
+- `::selection`: the part of the text the user has highlighted.
+- `::marker`: the bullet or number in front of a list item.
+
+## Making a badge with ::before
+
+<Steps>
+
+1. Pick the element that gets the badge, for example `.new`.
+2. Add `::before` and put the badge text in `content`.
+3. Give it a background, color, padding and rounded corners like any element.
+4. If it needs its own width and height, add `display: inline-block` or `block`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```css
+.title::after {
+  background: orange;
+  height: 4px;
+}
+img::before { content: "★"; }
+```
+
+Without `content`, the pseudo-element never appears. Empty tags like `img` and `input` have no content, so `::before` doesn't work on them.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```css
+.title::after {
+  content: "";
+  display: block;
+  background: orange;
+  height: 4px;
+}
+```
+
+`content` is always there, and it's used on an element that has content.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Pseudo-elements use two colons and point at part of an element.
+- `::first-letter` and `::first-line` style the first letter and line.
+- `::before` and `::after` create decorative elements and need `content`.
+- `::placeholder`, `::selection` and `::marker` style small, often forgotten parts.
+- Don't put important information in `content`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="css-pseudoel-01" />
+<Exercise id="css-pseudoel-02" />
+<Exercise id="css-pseudoel-03" />

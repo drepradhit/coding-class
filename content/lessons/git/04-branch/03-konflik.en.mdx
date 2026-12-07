@@ -1,0 +1,217 @@
+---
+title: Resolving Merge Conflicts
+description: Understanding why conflicts happen, reading the conflict markers, and resolving them step by step.
+track: git
+module: Branches
+order: 3
+duration: 18
+level: menengah
+exercises: [git-konflik-01, git-konflik-02, git-konflik-03]
+tags: [git, merge, conflict]
+updatedAt: 2026-12-07
+---
+
+## The first boss: a merge conflict
+
+<Chat>
+<Say who="kamu">I merged, and a big CONFLICT message appeared. Did I break everything?</Say>
+<Say who="bit">Not at all! A conflict means Git **wants your opinion**. Two branches changed the same line in different ways, and Git won't just pick one at random. You're the judge.</Say>
+</Chat>
+
+<Scene action="think" say="Two cooks, one recipe. Which one wins?">
+
+Rani and Budi each hold a copy of the stall's recipe book. Rani writes "2 spoons of sugar" in the sweet tea recipe, while Budi writes "3 spoons of sugar" on **the same line**. When the two books are combined, nobody can guess which is right. Someone has to decide.
+
+</Scene>
+
+## When do conflicts happen?
+
+Git is very good at combining changes. A conflict only appears when **the same lines** in **the same file** were changed differently on both branches.
+
+<Compare>
+<Side title="No conflict" tone="teal">
+
+- Rani changes `menu.html`, Budi changes `contact.html`
+- Both change `menu.html`, but in parts far apart
+
+Git merges automatically.
+
+</Side>
+<Side title="Conflict" tone="coral">
+
+- Rani and Budi both change the fried rice price on the same line
+- One person deletes a file while the other edits it
+
+Git stops and asks.
+
+</Side>
+</Compare>
+
+```text
+A──B──C──F  main         (F: price becomes Rp17.000)
+      └──D  new-price    (D: price becomes Rp18.000)
+```
+
+## The conflict appears
+
+```bash
+git switch main
+git merge new-price
+```
+
+<Output>
+Auto-merging menu.html
+CONFLICT (content): Merge conflict in menu.html
+Automatic merge failed; fix conflicts and then commit the result.
+</Output>
+
+The merge has stopped halfway. Check the status:
+
+```bash
+git status
+```
+
+```text
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+        both modified:   menu.html
+```
+
+**both modified** means both branches changed this file. Open `menu.html` in your editor:
+
+```text
+<ul>
+<<<<<<< HEAD
+  <li>Fried rice: Rp17.000</li>
+=======
+  <li>Fried rice: Rp18.000</li>
+>>>>>>> new-price
+  <li>Chicken noodles: Rp12.000</li>
+</ul>
+```
+
+## Reading the conflict markers
+
+```text
+<<<<<<< HEAD         ← start of the version on the branch you're on (main)
+  ...main's version...
+=======              ← divider
+  ...new-price's version...
+>>>>>>> new-price    ← end of the version from the merged branch
+```
+
+Everything outside the markers (like the noodles line) was already merged automatically.
+
+## Resolving a conflict step by step
+
+<Steps>
+
+1. **Don't panic.** Nothing is lost. Both versions are in the file.
+2. Open the conflicted file. Look for `<<<<<<<`.
+3. Decide the final content: the top version, the bottom version, a mix of both, or a rewrite.
+4. **Delete all three marker lines** (`<<<<<<<`, `=======`, `>>>>>>>`).
+5. Save the file, then check in the browser that the page looks right.
+6. `git add menu.html` to mark the conflict as resolved.
+7. `git commit` to finish the merge.
+
+</Steps>
+
+Rani and Budi agree the price is Rp18.000. The file after fixing it:
+
+```text
+<ul>
+  <li>Fried rice: Rp18.000</li>
+  <li>Chicken noodles: Rp12.000</li>
+</ul>
+```
+
+```bash
+git add menu.html
+git commit -m "Merge new-price, use the Rp18.000 price"
+```
+
+<Output>
+[main 6d2e8f0] Merge new-price, use the Rp18.000 price
+</Output>
+
+```text
+A──B──C──F──M  main
+      └──D──┘
+```
+
+Done! The conflict is resolved and merge commit `M` is recorded.
+
+## Help from VS Code
+
+VS Code highlights the conflict and shows small buttons above it:
+
+```text
+Accept Current Change | Accept Incoming Change | Accept Both Changes | Compare Changes
+```
+
+- **Current** = the version on the branch you're on (HEAD).
+- **Incoming** = the version from the branch being merged.
+- **Both** = keeps both versions, one under the other.
+
+These buttons remove the markers for you. Still check the result, because "Accept Both" sometimes leaves duplicated lines.
+
+## The emergency exit
+
+The conflict is too messy and you want to go back to before the merge?
+
+```bash
+git merge --abort
+```
+
+Everything returns to how it was before `git merge`. You can talk with your team first and try again later.
+
+## Preventing conflicts
+
+- Merge `main` into your branch regularly, so the differences stay small.
+- Short-lived branches: finish a feature in days, not months.
+- Communicate: "Heads up, I'm changing `menu.html`."
+- Small commits, so any conflicts are small too.
+
+## Common mistakes
+
+<Compare>
+<Side title="Breaks things" tone="coral" good={false}>
+
+- Forgetting to delete `<<<<<<<`, so it gets committed and shows on the page
+- `git add` before actually fixing the content
+- Always picking your own version without reading your teammate's
+- Panicking and deleting the project folder
+
+</Side>
+<Side title="Calm and correct" tone="teal" good>
+
+- Search the whole project for `<<<<<<<` before committing
+- Fix, save, check in the browser, then `git add`
+- Understand both versions, ask the author if unsure
+- `git merge --abort` if you want to start over
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- A conflict happens when two branches change the same lines in different ways.
+- `git status` marks conflicted files as "both modified".
+- The `<<<<<<< HEAD` part is your version; after `=======` is the incoming branch's version.
+- Edit the content, remove every marker, then `git add` and `git commit`.
+- `git merge --abort` cancels the merge and restores the previous state.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="git-konflik-01" />
+<Exercise id="git-konflik-02" />
+<Exercise id="git-konflik-03" />

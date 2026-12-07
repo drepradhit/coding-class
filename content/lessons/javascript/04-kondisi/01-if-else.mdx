@@ -1,0 +1,187 @@
+---
+title: if, else if, else
+description: Membuat program mengambil keputusan dengan if, else if, dan else, lalu memahami nilai truthy dan falsy.
+track: javascript
+module: Kondisi
+order: 1
+duration: 14
+level: pemula
+exercises: [javascript-kondisi-01, javascript-kondisi-02, javascript-kondisi-03]
+tags: [if, else, kondisi, truthy, falsy]
+updatedAt: 2026-12-07
+---
+
+## Persimpangan jalan
+
+<Chat>
+<Say who="kamu">Aku mau program menampilkan "Lulus" kalau nilainya 75 ke atas, dan "Remedial" kalau kurang. Bagaimana caranya?</Say>
+<Say who="bit">Pakai `if`. Ia seperti persimpangan jalan: program memeriksa sebuah syarat, lalu memilih jalan yang sesuai. Jalan yang tidak dipilih dilewati begitu saja.</Say>
+</Chat>
+
+Setiap hari kamu mengambil keputusan seperti ini. **Kalau** hujan, bawa payung. **Kalau tidak**, pakai topi. Program juga begitu.
+
+<Flow>
+<FlowStep icon="search" title="Cek syarat">Apakah `score >= 75`?</FlowStep>
+<FlowStep icon="check" title="Kalau true">Jalankan blok `if`</FlowStep>
+<FlowStep icon="fix" title="Kalau false">Jalankan blok `else`</FlowStep>
+</Flow>
+
+## Bentuk dasar if
+
+<TryIt>
+```js
+const score = 82;
+
+if (score >= 75) {
+  console.log("Selamat, kamu lulus!");
+}
+
+console.log("Program selesai");
+```
+</TryIt>
+
+<Steps>
+
+1. Syarat ditulis di dalam kurung setelah `if`.
+2. Kode yang dijalankan kalau syarat `true` ditulis di dalam kurung kurawal. Bagian ini disebut **blok**.
+3. Kalau syarat `false`, seluruh blok dilewati dan program lanjut ke baris setelahnya.
+
+</Steps>
+
+Ubah `score` menjadi 60 lalu jalankan lagi. Kalimat selamat tidak muncul, tapi "Program selesai" tetap muncul.
+
+## if dan else
+
+`else` adalah jalan lain ketika syaratnya tidak terpenuhi. Salah satu dari dua blok **pasti** dijalankan, tidak pernah keduanya.
+
+<TryIt>
+```js
+const saldo = 8000;
+const price = 12000;
+
+if (saldo >= price) {
+  console.log("Pembayaran berhasil");
+} else {
+  console.log(`Saldo kurang Rp${price - saldo}`);
+}
+```
+</TryIt>
+
+## Banyak pilihan dengan else if
+
+Kalau ada lebih dari dua kemungkinan, sambungkan dengan `else if`. JavaScript memeriksa dari atas ke bawah dan **berhenti di syarat pertama yang benar**.
+
+<TryIt>
+```js
+const score = 78;
+let grade;
+
+if (score >= 85) {
+  grade = "A";
+} else if (score >= 70) {
+  grade = "B";
+} else if (score >= 55) {
+  grade = "C";
+} else {
+  grade = "D";
+}
+
+console.log("Nilai:", grade);
+```
+</TryIt>
+
+Lihat langkah demi langkah apa yang diperiksa:
+
+<MemorySteps code={`const score = 78;\nlet grade;\nif (score >= 85) {\n  grade = "A";\n} else if (score >= 70) {\n  grade = "B";\n}\nconsole.log(grade);`} steps={[{ line: 1, vars: { score: "78" } }, { line: 2, vars: { grade: "undefined" }, note: "Kotak grade dibuat, belum diisi." }, { line: 3, note: "78 >= 85? false. Blok A dilewati." }, { line: 5, note: "78 >= 70? true. Masuk ke blok ini." }, { line: 6, vars: { grade: '"B"' } }, { line: 8, out: "B", note: "Syarat-syarat di bawahnya tidak diperiksa lagi." }]} />
+
+<Callout type="important">
+Urutan itu penting. Kalau kamu menulis `score >= 55` paling atas, nilai 90 pun akan dapat C, karena 90 juga lebih dari 55 dan JavaScript berhenti di syarat pertama yang benar. Mulailah dari syarat yang paling ketat.
+</Callout>
+
+## Syarat gabungan
+
+Ingat `&&` dan `||` dari materi Operator? Mereka sering dipakai di dalam `if`:
+
+<TryIt>
+```js
+const hour = 14;
+const isWeekend = false;
+
+if (hour >= 8 && hour < 17 && !isWeekend) {
+  console.log("Toko buka, silakan datang");
+} else {
+  console.log("Toko tutup");
+}
+```
+</TryIt>
+
+## Truthy dan falsy
+
+Syarat di dalam `if` tidak harus boolean. JavaScript mengubah nilai apa pun menjadi `true` atau `false`. Hanya ada sedikit nilai yang dianggap **falsy** (dianggap false). Sisanya **truthy**.
+
+```text
+Falsy, hanya ini:
+  false   0   -0   0n   ""   null   undefined   NaN
+
+Truthy, semua yang lain, termasuk:
+  "0"   "false"   " "   []   {}   -5   "teks apa saja"
+```
+
+<TryIt>
+```js
+const name = "";
+
+if (name) {
+  console.log(`Halo, ${name}`);
+} else {
+  console.log("Nama belum diisi");
+}
+
+const cart = [];
+if (cart.length) {
+  console.log("Ada barang di keranjang");
+} else {
+  console.log("Keranjang kosong");
+}
+```
+</TryIt>
+
+`if (name)` adalah cara singkat menulis "kalau nama tidak kosong". `if (cart.length)` artinya "kalau panjangnya bukan 0".
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `if (score = 75)`: satu `=` mengisi, selalu truthy.
+- `if (score > 75)` padahal 75 juga lulus.
+- Urutan `else if` dari yang paling longgar.
+- Mengira `"0"` atau `[]` falsy.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `if (score === 75)` untuk membandingkan.
+- `if (score >= 75)` kalau batasnya ikut.
+- Mulai dari syarat paling ketat ke paling longgar.
+- Cek panjang array dengan `cart.length`.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `if (syarat) { ... }` menjalankan blok hanya kalau syaratnya truthy.
+- `else` adalah jalan lain. Tepat satu blok yang dijalankan.
+- `else if` untuk banyak pilihan, diperiksa dari atas dan berhenti di syarat pertama yang benar.
+- Falsy hanya `false`, `0`, `""`, `null`, `undefined`, `NaN` (dan `-0`, `0n`). Sisanya truthy.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-kondisi-01" />
+<Exercise id="javascript-kondisi-02" />
+<Exercise id="javascript-kondisi-03" />

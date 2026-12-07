@@ -1,0 +1,187 @@
+---
+title: if, else if, else
+description: Make your program decide with if, else if and else, then understand truthy and falsy values.
+track: javascript
+module: Conditions
+order: 1
+duration: 14
+level: pemula
+exercises: [javascript-kondisi-01, javascript-kondisi-02, javascript-kondisi-03]
+tags: [if, else, conditions, truthy, falsy]
+updatedAt: 2026-12-07
+---
+
+## A fork in the road
+
+<Chat>
+<Say who="kamu">I want the program to show "Lulus" if the score is 75 or more, and "Remedial" if it's less. How?</Say>
+<Say who="bit">Use `if`. It's like a fork in the road: the program checks a condition, then takes the matching path. The path it doesn't take is simply skipped.</Say>
+</Chat>
+
+You make decisions like this every day. **If** it rains, take an umbrella. **Otherwise**, wear a hat. Programs work the same way.
+
+<Flow>
+<FlowStep icon="search" title="Check">Is `score >= 75`?</FlowStep>
+<FlowStep icon="check" title="If true">Run the `if` block</FlowStep>
+<FlowStep icon="fix" title="If false">Run the `else` block</FlowStep>
+</Flow>
+
+## The basic if
+
+<TryIt>
+```js
+const score = 82;
+
+if (score >= 75) {
+  console.log("Selamat, kamu lulus!");
+}
+
+console.log("Program selesai");
+```
+</TryIt>
+
+<Steps>
+
+1. The condition goes in parentheses after `if`.
+2. The code to run when the condition is `true` goes in curly braces. That part is called a **block**.
+3. If the condition is `false`, the whole block is skipped and the program continues after it.
+
+</Steps>
+
+Change `score` to 60 and run it again. The congratulations line disappears, but "Program selesai" still shows.
+
+## if and else
+
+`else` is the other path when the condition isn't met. One of the two blocks **always** runs, never both.
+
+<TryIt>
+```js
+const saldo = 8000;
+const price = 12000;
+
+if (saldo >= price) {
+  console.log("Pembayaran berhasil");
+} else {
+  console.log(`Saldo kurang Rp${price - saldo}`);
+}
+```
+</TryIt>
+
+## Many choices with else if
+
+With more than two possibilities, chain them with `else if`. JavaScript checks from top to bottom and **stops at the first true condition**.
+
+<TryIt>
+```js
+const score = 78;
+let grade;
+
+if (score >= 85) {
+  grade = "A";
+} else if (score >= 70) {
+  grade = "B";
+} else if (score >= 55) {
+  grade = "C";
+} else {
+  grade = "D";
+}
+
+console.log("Nilai:", grade);
+```
+</TryIt>
+
+Step through what gets checked:
+
+<MemorySteps code={`const score = 78;\nlet grade;\nif (score >= 85) {\n  grade = "A";\n} else if (score >= 70) {\n  grade = "B";\n}\nconsole.log(grade);`} steps={[{ line: 1, vars: { score: "78" } }, { line: 2, vars: { grade: "undefined" }, note: "Box grade is created, still empty." }, { line: 3, note: "78 >= 85? false. Block A is skipped." }, { line: 5, note: "78 >= 70? true. Enter this block." }, { line: 6, vars: { grade: '"B"' } }, { line: 8, out: "B", note: "Conditions below this are never checked." }]} />
+
+<Callout type="important">
+Order matters. If you put `score >= 55` at the top, even a 90 would get C, because 90 is also more than 55 and JavaScript stops at the first true condition. Start with the strictest condition.
+</Callout>
+
+## Combined conditions
+
+Remember `&&` and `||` from the Operators lesson? They're often used inside `if`:
+
+<TryIt>
+```js
+const hour = 14;
+const isWeekend = false;
+
+if (hour >= 8 && hour < 17 && !isWeekend) {
+  console.log("Toko buka, silakan datang");
+} else {
+  console.log("Toko tutup");
+}
+```
+</TryIt>
+
+## Truthy and falsy
+
+The condition in an `if` doesn't have to be a boolean. JavaScript turns any value into `true` or `false`. Only a handful of values count as **falsy** (treated as false). Everything else is **truthy**.
+
+```text
+Falsy, only these:
+  false   0   -0   0n   ""   null   undefined   NaN
+
+Truthy, everything else, including:
+  "0"   "false"   " "   []   {}   -5   "any text"
+```
+
+<TryIt>
+```js
+const name = "";
+
+if (name) {
+  console.log(`Halo, ${name}`);
+} else {
+  console.log("Nama belum diisi");
+}
+
+const cart = [];
+if (cart.length) {
+  console.log("Ada barang di keranjang");
+} else {
+  console.log("Keranjang kosong");
+}
+```
+</TryIt>
+
+`if (name)` is a short way to say "if the name isn't empty". `if (cart.length)` means "if the length isn't 0".
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `if (score = 75)`: a single `=` assigns and is always truthy.
+- `if (score > 75)` when 75 should pass too.
+- Ordering `else if` from the loosest condition.
+- Thinking `"0"` or `[]` is falsy.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `if (score === 75)` to compare.
+- `if (score >= 75)` when the boundary counts.
+- Go from the strictest condition to the loosest.
+- Check an array's length with `cart.length`.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `if (condition) { ... }` runs the block only when the condition is truthy.
+- `else` is the other path. Exactly one block runs.
+- `else if` handles many choices, checked top down, stopping at the first true one.
+- Falsy is only `false`, `0`, `""`, `null`, `undefined`, `NaN` (plus `-0`, `0n`). Everything else is truthy.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-kondisi-01" />
+<Exercise id="javascript-kondisi-02" />
+<Exercise id="javascript-kondisi-03" />

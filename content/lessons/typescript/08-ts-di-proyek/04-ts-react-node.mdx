@@ -1,0 +1,156 @@
+---
+title: TypeScript di React dan Node
+description: Sekilas memakai TypeScript di komponen React (props, state, event) dan di proyek Node (@types/node, tipe request).
+track: typescript
+module: TypeScript di Proyek
+order: 4
+duration: 15
+level: menengah
+exercises: [typescript-react-01, typescript-react-02, typescript-react-03]
+tags: [react, node, props, useState, "@types/node", tsx]
+updatedAt: 2026-12-07
+---
+
+## Tipe di tempat kerja nyata
+
+<Chat>
+<Say who="kamu">Kebanyakan lowongan minta React atau Node dengan TypeScript. Apa yang berbeda dibanding TypeScript biasa?</Say>
+<Say who="bit">Alat tipenya sama. Bedanya hanya tempat memakainya: **props** dan **state** di React, serta **tipe bawaan** di Node. Pelajaran ini peta singkatnya, bukan kursus lengkap React atau Node.</Say>
+</Chat>
+
+Seperti memakai peralatan dapur yang sama untuk dua restoran berbeda: pisau tetap pisau, hanya menunya yang lain.
+
+Kode React dengan TypeScript berada di file `.tsx`, dan di sini ditampilkan sebagai blok biasa, karena tidak bisa dijalankan langsung di halaman ini.
+
+## Props bertipe
+
+```tsx
+type BadgeProps = {
+  label: string;
+  tone?: "ok" | "warn";
+};
+
+function Badge({ label, tone = "ok" }: BadgeProps) {
+  return <span className={tone}>{label}</span>;
+}
+
+<Badge label="Lunas" />
+<Badge label="Lunas" tone="merah" />
+<Badge label={5} />
+```
+
+<Output>
+error TS2322: Type '"merah"' is not assignable to type '"ok" | "warn"'.
+error TS2322: Type 'number' is not assignable to type 'string'.
+</Output>
+
+Props diperlakukan seperti argumen fungsi. Union literal membuat pilihan nilai muncul di autocomplete editor.
+
+## State bertipe
+
+```tsx
+import { useState } from "react";
+
+const [count, setCount] = useState(0);            // inferred: number
+const [user, setUser] = useState<User | null>(null);
+```
+
+Gunakan generic saat nilai awalnya tidak cukup menjelaskan tipenya, misalnya `null` untuk data yang belum dimuat.
+
+## Event
+
+```tsx
+function Search() {
+  const [text, setText] = useState("");
+
+  return (
+    <input
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+    />
+  );
+}
+```
+
+Di dalam JSX, tipe `e` sudah disimpulkan dari `onChange`, jadi biasanya tidak perlu ditulis.
+
+<Flow>
+<FlowStep icon="code" title="Props">`type Props = \{ ... \}`</FlowStep>
+<FlowStep icon="database" title="State">`useState<Tipe>(awal)`</FlowStep>
+<FlowStep icon="hp" title="Event">tipe ikut dari atribut seperti `onChange`</FlowStep>
+</Flow>
+
+## TypeScript di Node
+
+Node punya objek bawaan (`process`, `Buffer`, modul `fs`) yang tidak dikenal TypeScript secara otomatis. Pasang tipenya:
+
+```text
+npm install -D typescript @types/node
+```
+
+Setelah itu:
+
+```ts
+import { readFileSync } from "node:fs";
+
+const raw = readFileSync("menu.json", "utf-8");   // string
+const menus = JSON.parse(raw) as Menu[];
+const port = Number(process.env.PORT ?? 3000);
+```
+
+`JSON.parse` menghasilkan `any`, jadi `as Menu[]` hanya kepercayaan. Untuk data dari luar, periksa bentuknya dengan type guard atau library validasi.
+
+<Callout type="info">
+Framework seperti Express, Vite, dan Next.js punya paket tipe sendiri atau sudah membawanya. Cek dokumentasi masing-masing saat mulai.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```tsx
+function Badge(props: any) { ... }
+const [user, setUser] = useState(null);
+setUser({ name: "Rani" });
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```tsx
+function Badge(props: BadgeProps) { ... }
+const [user, setUser] = useState<User | null>(null);
+setUser({ name: "Rani" });
+```
+
+</Side>
+</Compare>
+
+`useState(null)` menyimpulkan tipe `null` saja, jadi `setUser` menolak objek.
+
+<Steps>
+
+1. Definisikan tipe props, lalu pakai di parameter komponen.
+2. Beri generic pada `useState` bila nilai awalnya `null` atau array kosong.
+3. Biarkan tipe event disimpulkan dari atribut JSX.
+4. Di Node, pasang `@types/node`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- React: tipe props, `useState<T>`, dan event yang disimpulkan.
+- Union literal pada props memberi autocomplete.
+- Node membutuhkan `@types/node` agar API bawaannya dikenal.
+- Data dari luar program tetap harus diperiksa saat berjalan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-react-01" />
+<Exercise id="typescript-react-02" />
+<Exercise id="typescript-react-03" />

@@ -1,0 +1,208 @@
+---
+title: Interface
+description: Cara kedua menjelaskan bentuk objek, mewarisi dengan extends, method di dalam tipe, dan kapan memilih interface atau type.
+track: typescript
+module: Tipe Dasar
+order: 4
+duration: 14
+level: pemula
+exercises: [typescript-interface-01, typescript-interface-02, typescript-interface-03]
+tags: [interface, extends, method, "type vs interface"]
+updatedAt: 2026-12-07
+---
+
+## Kontrak bentuk objek
+
+<Chat>
+<Say who="kamu">Di kode orang lain aku sering lihat `interface`, bukan `type`. Bedanya apa?</Say>
+<Say who="bit">Untuk objek, keduanya hampir sama. `interface` adalah cara lain menulis **kontrak**: "objek ini wajib punya properti ini dan method itu". Kelebihannya, interface bisa diwariskan dengan `extends` dengan cara yang enak dibaca.</Say>
+</Chat>
+
+## Menulis interface
+
+```ts
+interface User {
+  name: string;
+  email: string;
+  age?: number;          // opsional
+  readonly id: number;   // tidak boleh diubah
+}
+
+const rani: User = { id: 1, name: "Rani", email: "rani@mail.id" };
+```
+
+Bandingkan dengan `type`:
+
+<Compare>
+<Side title="interface" tone="sky">
+
+```ts
+interface User {
+  name: string;
+  email: string;
+}
+```
+
+Tanpa tanda `=`. Hanya untuk bentuk objek.
+
+</Side>
+<Side title="type" tone="sun">
+
+```ts
+type User = {
+  name: string;
+  email: string;
+};
+```
+
+Pakai `=`. Bisa untuk tipe apa pun, termasuk union.
+
+</Side>
+</Compare>
+
+Aturan `?`, `readonly`, properti wajib, dan salah ketik yang kamu pelajari di materi sebelumnya berlaku sama persis untuk interface.
+
+## Method di dalam interface
+
+Objek tidak hanya berisi data, tapi juga fungsi. Ada dua cara menulisnya:
+
+```ts
+interface Cashier {
+  name: string;
+  greet(): string;                         // gaya method
+  pay: (amount: number) => boolean;        // gaya properti berisi fungsi
+}
+
+const kasir: Cashier = {
+  name: "Budi",
+  greet() {
+    return `Halo, saya ${this.name}`;
+  },
+  pay(amount) {
+    return amount > 0;   // amount otomatis bertipe number
+  },
+};
+```
+
+Perhatikan `pay(amount)`: kamu tidak perlu menulis `amount: number` lagi, karena TypeScript sudah tahu dari interface-nya. Ini disebut **contextual typing**.
+
+## extends: mewarisi bentuk
+
+Kedai kopi punya produk umum, lalu minuman punya ukuran dan makanan punya tingkat pedas. Daripada menulis ulang `id`, `name`, `price`, kita warisi:
+
+```ts
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+}
+
+interface Drink extends Product {
+  size: "S" | "M" | "L";
+}
+
+interface Food extends Product {
+  spicyLevel: number;
+}
+
+const kopiSusu: Drink = { id: 1, name: "Kopi Susu", price: 18000, size: "M" };
+```
+
+<Flow>
+<FlowStep icon="bag" title="Product">id, name, price</FlowStep>
+<FlowStep icon="shop" title="Drink extends Product">id, name, price + size</FlowStep>
+<FlowStep icon="shop" title="Food extends Product">id, name, price + spicyLevel</FlowStep>
+</Flow>
+
+Sebuah interface bahkan bisa mewarisi beberapa sekaligus: `interface Combo extends Drink, Food {}`.
+
+Kalau `Drink` lupa salah satu properti warisan, TypeScript menegur seperti biasa:
+
+```ts
+const esTeh: Drink = { id: 2, name: "Es Teh", size: "L" };
+```
+
+<Output>
+error TS2741: Property 'price' is missing in type `{ id: number; name: string; size: "L"; }` but required in type 'Drink'.
+</Output>
+
+## Versi type: intersection dengan &
+
+`type` tidak punya `extends`, tapi bisa menggabungkan tipe dengan `&` (dibaca "dan"):
+
+```ts
+type Product = { id: number; name: string; price: number };
+type Drink = Product & { size: "S" | "M" | "L" };
+```
+
+Hasilnya sama: `Drink` wajib punya semua properti dari kedua sisi.
+
+## Interface bisa "ditambah" belakangan
+
+Ini perbedaan teknis yang jarang kamu butuhkan, tapi perlu tahu. Kalau menulis interface dengan nama sama dua kali, keduanya **digabung**:
+
+```ts
+interface Settings { theme: string }
+interface Settings { fontSize: number }
+
+const s: Settings = { theme: "terang", fontSize: 16 };   // butuh keduanya
+```
+
+Dengan `type`, nama yang sama dua kali langsung error `Duplicate identifier`. Fitur penggabungan ini dipakai library untuk menambah properti pada tipe bawaan, misalnya `Window`.
+
+## Jadi, pilih yang mana?
+
+<Steps>
+
+1. Untuk bentuk objek, keduanya boleh. Pilih satu gaya dan konsisten dalam satu proyek.
+2. Butuh union (`"a" | "b"`), tuple, atau alias tipe primitif? Harus `type`.
+3. Membuat kontrak untuk class atau ingin bisa digabung belakangan? `interface` lebih cocok.
+
+</Steps>
+
+<Callout type="tip">
+Banyak tim memakai aturan sederhana: `interface` untuk objek, `type` untuk yang lain. Coding Class memakai `type` hampir di semua tempat. Keduanya benar.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+interface Size = "S" | "M" | "L";
+interface User = { name: string }
+const u: User = { name: "Rani", }; u.nama;
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+type Size = "S" | "M" | "L";
+interface User { name: string }
+const u: User = { name: "Rani" }; u.name;
+```
+
+</Side>
+</Compare>
+
+Interface tidak bisa berisi union dan tidak memakai `=`.
+
+## Ringkasan
+
+<Recap>
+
+- `interface Nama { ... }` menjelaskan bentuk objek, tanpa `=`.
+- Method ditulis `greet(): string` atau `pay: (n: number) => boolean`.
+- `extends` mewarisi properti dari interface lain; `type` memakai `&`.
+- Interface dengan nama sama digabung; type tidak bisa.
+- Union, tuple, dan alias primitif hanya bisa dengan `type`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-interface-01" />
+<Exercise id="typescript-interface-02" />
+<Exercise id="typescript-interface-03" />

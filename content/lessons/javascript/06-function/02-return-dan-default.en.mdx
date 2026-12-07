@@ -1,0 +1,202 @@
+---
+title: return and Default Parameters
+description: Make a function hand back a result with return, use that result elsewhere, and give parameters default values.
+track: javascript
+module: Functions
+order: 2
+duration: 14
+level: pemula
+exercises: [javascript-return-01, javascript-return-02, javascript-return-03]
+tags: [function, return, "default parameter"]
+updatedAt: 2026-12-07
+---
+
+## Show it or hand it over?
+
+<Chat>
+<Say who="kamu">My `total` function shows 15000 in the console. But when I add shipping to its result, I get `NaN`.</Say>
+<Say who="bit">Because your function only **shows** the result; it doesn't **hand it over**. For the result to be usable, the function has to `return` it.</Say>
+</Chat>
+
+Think of a cook. A cook who only **displays** the dish behind glass doesn't help a hungry customer. A cook who **hands** the plate to the waiter lets the dish be carried to the table, topped with sambal, and eaten.
+
+<Compare>
+<Side title="console.log" tone="sun">
+
+- Only shows something in the console for humans.
+- The code can't use the value afterwards.
+- A function without `return` gives `undefined`.
+
+</Side>
+<Side title="return" tone="teal">
+
+- Hands the value back to where the function was called.
+- The value can be stored, calculated with, or passed to another function.
+
+</Side>
+</Compare>
+
+## Using return
+
+<TryIt>
+```js
+function total(price, qty) {
+  return price * qty;
+}
+
+const coffee = total(5000, 2);
+const bread = total(7000, 1);
+const bill = coffee + bread + 3000; // shipping
+
+console.log("Kopi:", coffee);
+console.log("Tagihan:", bill);
+```
+</TryIt>
+
+When JavaScript meets `total(5000, 2)`, it runs the function, then **replaces** that call with the returned value. So `const coffee = total(5000, 2)` becomes `const coffee = 10000`.
+
+<MemorySteps code={`function total(price, qty) {\n  return price * qty;\n}\nconst coffee = total(5000, 2);\nconst bill = coffee + 3000;\nconsole.log(bill);`} steps={[{ line: 1, note: "Only a definition, nothing runs yet." }, { line: 4, vars: { price: "5000", qty: "2" }, note: "Call total. The arguments go into the parameters." }, { line: 2, note: "5000 x 2 = 10000. return hands 10000 out." }, { line: 4, vars: { coffee: "10000" }, note: "The call total(5000, 2) is replaced by 10000, then stored." }, { line: 5, vars: { bill: "13000" } }, { line: 6, out: "13000" }]} />
+
+## A function without return
+
+<TryIt>
+```js
+function showTotal(price, qty) {
+  console.log(price * qty);  // only displays
+}
+
+const result = showTotal(5000, 2);
+console.log("Hasil:", result);      // undefined
+console.log(result + 3000);         // NaN
+```
+</TryIt>
+
+That's the `NaN` from the story. `undefined + 3000` isn't a number.
+
+## return stops the function
+
+The moment `return` runs, the function is finished. Lines after it don't run. This is used for **early return**, leaving early when data isn't valid:
+
+<TryIt>
+```js
+function discount(total) {
+  if (total < 50000) {
+    return 0;            // stop here for small orders
+  }
+  return total * 10 / 100;
+  console.log("Baris ini tidak pernah jalan");
+}
+
+console.log(discount(30000));
+console.log(discount(80000));
+```
+</TryIt>
+
+## Functions calling functions
+
+Since `return` hands back a value, one function's result can go straight into another as an argument. Like a production line:
+
+<TryIt>
+```js
+function subtotal(price, qty) {
+  return price * qty;
+}
+
+function addTax(amount) {
+  return amount + amount * 11 / 100;
+}
+
+function rupiah(amount) {
+  return "Rp" + amount.toLocaleString("id-ID");
+}
+
+console.log(rupiah(addTax(subtotal(25000, 4))));
+```
+</TryIt>
+
+<Steps>
+
+1. `subtotal(25000, 4)` runs first and gives `100000`.
+2. `addTax(100000)` runs and gives `111000`.
+3. `rupiah(111000)` runs and gives `"Rp111.000"`.
+4. Inside out, like unwrapping a parcel.
+
+</Steps>
+
+## Default parameters
+
+If an argument isn't sent, its parameter is `undefined`. You can give a **default value** with `=` in the parameter list:
+
+<TryIt>
+```js
+function order(item, qty = 1, sugar = "normal") {
+  return `${qty} ${item}, gula ${sugar}`;
+}
+
+console.log(order("es teh"));
+console.log(order("kopi", 2));
+console.log(order("kopi", 2, "sedikit"));
+```
+</TryIt>
+
+A default is only used when the argument is missing or `undefined`. If you send `0` or `""`, that value is used.
+
+## Functions that answer yes or no
+
+Functions that return a boolean are usually named with `is`, `has` or `can`. They read nicely inside `if`:
+
+<TryIt>
+```js
+function isEven(n) {
+  return n % 2 === 0;
+}
+
+function canCheckout(cart, saldo) {
+  return cart > 0 && saldo >= cart;
+}
+
+console.log(isEven(10), isEven(7));
+if (canCheckout(45000, 50000)) {
+  console.log("Silakan bayar");
+}
+```
+</TryIt>
+
+`return n % 2 === 0` already gives `true` or `false`. There's no need for `if (...) return true; else return false;`.
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Using `console.log` inside the function and expecting to store the result.
+- Writing code after `return` and wondering why it doesn't run.
+- `return` alone on a line with the value on the next. JavaScript reads it as `return;`.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `return` the value, then show it outside if needed.
+- Put `return` at the end, or inside an `if` to leave early.
+- Write the value on the same line: `return total;`.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `return` hands a value back to where the function was called. Without it you get `undefined`.
+- A function call is replaced by its returned value, so it can be stored or calculated with.
+- `return` stops the function immediately. Useful for early returns.
+- One function's result can go straight into another as an argument.
+- A default parameter like `qty = 1` is used when that argument isn't sent.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-return-01" />
+<Exercise id="javascript-return-02" />
+<Exercise id="javascript-return-03" />

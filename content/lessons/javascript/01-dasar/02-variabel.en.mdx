@@ -1,0 +1,158 @@
+---
+title: Variables
+description: Store values in variables with let and const, and watch what happens in memory as values change.
+track: javascript
+module: JavaScript Basics
+order: 2
+duration: 14
+level: pemula
+exercises: [javascript-variabel-01, javascript-variabel-02, javascript-variabel-03]
+tags: [variables, let, const, var, memory]
+updatedAt: 2026-12-07
+---
+
+## Labeled jars
+
+<Chat>
+<Say who="kamu">If I use the coffee price in lots of places, do I have to type 5000 over and over?</Say>
+<Say who="bit">No! Store it once in a **variable**, call it `price`, then use the name whenever you need it. If the price goes up, you change it in one place.</Say>
+</Chat>
+
+Picture Bu Siti's kitchen. There are lots of jars, each with a label: "sugar", "coffee", "tea". When she needs sugar she doesn't open every jar. She just looks for the "sugar" label.
+
+<Scene action="carry" say="One jar, one label, one thing inside.">
+
+A variable works exactly like a labeled jar. The **label** is the variable's name. What's **inside** the jar is its value. The jars are kept in the computer's **memory**.
+
+</Scene>
+
+<KeyTerm term="Variable">A name that points to a value in memory. With that name you can read the value again or replace it.</KeyTerm>
+
+## Making a variable with let
+
+<TryIt>
+```js
+let price = 5000;
+console.log(price);
+console.log(price * 3);
+```
+</TryIt>
+
+The line `let price = 5000;` reads: "make a variable called `price` and put 5000 in it". The `=` here is **not** equals like in math. It means "put the value on the right into the box on the left".
+
+Press the step button below to watch memory change line by line:
+
+<MemorySteps code={`let price = 5000;\nlet qty = 3;\nlet total = price * qty;\nconsole.log(total);`} steps={[{ line: 1, vars: { price: "5000" }, note: "A new box called price is created, holding 5000." }, { line: 2, vars: { qty: "3" }, note: "A second box, qty, holds 3." }, { line: 3, vars: { total: "15000" }, note: "The computer reads price and qty, multiplies them, and stores the result in the box total." }, { line: 4, out: "15000", note: "console.log reads what is in total." }]} />
+
+## Changing what's inside
+
+A variable made with `let` can be refilled. Notice: when refilling, you **don't** write `let` again, because the box already exists.
+
+<MemorySteps code={`let stock = 10;\nstock = 7;\nstock = stock - 2;\nconsole.log(stock);`} steps={[{ line: 1, vars: { stock: "10" }, note: "The box stock is created holding 10." }, { line: 2, vars: { stock: "7" }, note: "The old value is thrown away and replaced by 7. Same box." }, { line: 3, vars: { stock: "5" }, note: "The right side is worked out first: 7 - 2 = 5. The result goes back into stock." }, { line: 4, out: "5" }]} />
+
+The line `stock = stock - 2` confuses many beginners. Read it from the **right**: take what's in `stock` now, subtract 2, then store the result in `stock`.
+
+<TryIt>
+```js
+let saldo = 50000;
+console.log("Saldo awal:", saldo);
+
+saldo = saldo - 12000; // buy lunch
+console.log("Setelah makan siang:", saldo);
+
+saldo = saldo + 20000; // top up
+console.log("Setelah isi ulang:", saldo);
+```
+</TryIt>
+
+## const: a sealed box
+
+Some values must never change while the program runs, such as a tax rate or the shop's name. For those, use `const` (short for *constant*).
+
+<TryIt>
+```js
+const shopName = "Warung Bu Siti";
+const tax = 11;
+console.log(shopName, "pajak", tax, "persen");
+
+tax = 12; // this line throws an error
+console.log("Baris ini tidak pernah jalan");
+```
+</TryIt>
+
+JavaScript refuses with `TypeError: Assignment to constant variable`. A `const` box is sealed once filled.
+
+<Compare>
+<Side title="let" tone="sky">
+
+- Its value can be replaced any time.
+- Good for values that really change: score, balance, stock, counters.
+
+</Side>
+<Side title="const" tone="teal">
+
+- Its value can't be replaced.
+- Good for fixed values: shop name, rates, data you only read.
+- **Your default choice.** Use `let` only when you know the value will change.
+
+</Side>
+</Compare>
+
+## What about var?
+
+In older code you'll often see `var`. That's how variables were made before 2015. `var` has some odd behaviors that easily cause bugs, which you'll meet in the Scope lesson. For new code, `let` and `const` are all you need.
+
+## Naming rules
+
+<Steps>
+
+1. Names may contain letters, digits, `_` and `$`, but **can't start with a digit**. `price2` is fine, `2price` isn't.
+2. No spaces. Join words in **camelCase**: first word lowercase, each next word starts with a capital, like `totalPrice` and `userName`.
+3. Case matters. `price` and `Price` are two different variables.
+4. You can't use words JavaScript already uses, like `let`, `const`, `if` or `function`.
+5. Pick names that describe the content. `totalPrice` is far clearer than `x` or `tp`.
+
+</Steps>
+
+## A variable from another variable
+
+When one variable is filled from another, what gets copied is the **value at that moment**. After that, the two are independent:
+
+<MemorySteps code={`let a = 10;\nlet b = a;\na = 99;\nconsole.log(a, b);`} steps={[{ line: 1, vars: { a: "10" } }, { line: 2, vars: { b: "10" }, note: "The value of a is copied into box b. Now there are two boxes, each holding 10." }, { line: 3, vars: { a: "99" }, note: "Only box a changes. Box b stays the same." }, { line: 4, out: "99 10" }]} />
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `let score = 0;` then `let score = 5;`: creating the same box twice is an error.
+- Using a variable before it's created: `console.log(total); let total = 5;`
+- Using `const` for a counter you'll add to later.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `let score = 0;` then `score = 5;`: create once, refill without `let`.
+- Create the variable first, use it on later lines.
+- `let count = 0;` for counters, `const` for fixed values.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- A variable is a labeled box in memory: the name outside, the value inside.
+- `let` makes a variable whose value can change. `const` makes one whose value stays fixed.
+- Prefer `const`. Use `let` only for values that change. Avoid `var`.
+- `=` means "store the right-hand value in the left-hand box". The right side is always worked out first.
+- Pick clear names in camelCase.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-variabel-01" />
+<Exercise id="javascript-variabel-02" />
+<Exercise id="javascript-variabel-03" />

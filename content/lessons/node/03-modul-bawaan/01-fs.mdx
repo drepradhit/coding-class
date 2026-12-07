@@ -1,0 +1,216 @@
+---
+title: Membaca dan Menulis File (fs)
+description: Memakai modul fs untuk membaca, menulis, menambah, dan mengecek file di komputer.
+track: node
+module: Modul Bawaan
+order: 1
+duration: 16
+level: pemula
+exercises: [node-fs-01, node-fs-02, node-fs-03]
+tags: [fs, file, readFile, writeFile, json]
+updatedAt: 2026-12-07
+---
+
+## Akhirnya bisa membuka lemari
+
+<Chat>
+<Say who="kamu">Di browser aku nggak bisa membuka file di komputer sembarangan. Di Node bisa?</Say>
+<Say who="bit">Bisa, lewat modul bawaan bernama **fs** (file system). Kamu bisa membaca catatan, menulis laporan, atau menyimpan data pesanan ke file. Kekuatan yang besar, jadi pakai dengan hati-hati.</Say>
+</Chat>
+
+## Analogi: lemari arsip
+
+<Flow>
+<FlowStep icon="search" title="readFile">Mengambil map dari lemari dan membaca isinya</FlowStep>
+<FlowStep icon="code" title="writeFile">Menulis lembar baru. Kalau mapnya sudah ada, isinya diganti</FlowStep>
+<FlowStep icon="list" title="appendFile">Menambah satu baris di bagian bawah lembar yang sudah ada</FlowStep>
+<FlowStep icon="check" title="existsSync">Mengecek apakah mapnya ada di lemari</FlowStep>
+</Flow>
+
+## Membaca file
+
+Misalkan ada file `menu.txt` berisi:
+
+```text
+Nasi goreng
+Mie ayam
+Es teh
+```
+
+Cara modern adalah memakai versi Promise dari fs, yaitu `node:fs/promises`, bersama `await`:
+
+```js
+// read-menu.js
+import { readFile } from "node:fs/promises";
+
+const text = await readFile("menu.txt", "utf8");
+const items = text.trim().split("\n");
+
+console.log(`Ada ${items.length} menu:`);
+items.forEach((item, i) => console.log(`${i + 1}. ${item}`));
+```
+
+<Output>
+Ada 3 menu:
+1. Nasi goreng
+2. Mie ayam
+3. Es teh
+</Output>
+
+<Callout type="important">
+Jangan lupa argumen `"utf8"`. Tanpanya, `readFile` mengembalikan **Buffer**, yaitu deretan byte mentah seperti `<Buffer 4e 61 73 69 ...>`, bukan teks yang bisa dibaca.
+</Callout>
+
+Awalan `node:` menandakan bahwa ini modul bawaan Node, bukan paket dari npm. Tanpa awalan pun tetap jalan, tapi dengan awalan kodenya lebih jelas.
+
+Bagian setelah membaca file adalah JavaScript biasa, jadi bisa dicoba di sini:
+
+<TryIt>
+```js
+// pretend this string came from readFile("menu.txt", "utf8")
+const text = "Nasi goreng\nMie ayam\nEs teh\n";
+
+const items = text.trim().split("\n");
+console.log(items);
+console.log(`Ada ${items.length} menu`);
+```
+</TryIt>
+
+## Menulis dan menambah
+
+```js
+import { writeFile, appendFile } from "node:fs/promises";
+
+await writeFile("laporan.txt", "Laporan Warung Bu Siti\n");
+await appendFile("laporan.txt", "Senin: Rp450.000\n");
+await appendFile("laporan.txt", "Selasa: Rp520.000\n");
+
+console.log("Laporan tersimpan");
+```
+
+Isi `laporan.txt` sekarang:
+
+```text
+Laporan Warung Bu Siti
+Senin: Rp450.000
+Selasa: Rp520.000
+```
+
+<Compare>
+<Side title="writeFile" tone="coral">
+
+Menimpa. Kalau file sudah ada, isi lamanya **hilang** dan diganti isi baru. Kalau belum ada, file dibuat.
+
+</Side>
+<Side title="appendFile" tone="teal">
+
+Menambah. Isi lama tetap ada, isi baru ditempel di bagian akhir. Cocok untuk catatan harian atau log.
+
+</Side>
+</Compare>
+
+## Menyimpan data sebagai JSON
+
+File teks hanya bisa menyimpan string. Untuk menyimpan array atau object, ubah dulu menjadi teks JSON:
+
+<Flow>
+<FlowStep icon="list" title="Data di memori">Array object pesanan</FlowStep>
+<FlowStep icon="code" title="JSON.stringify">Diubah menjadi teks</FlowStep>
+<FlowStep icon="database" title="writeFile">Disimpan ke `orders.json`</FlowStep>
+<FlowStep icon="search" title="readFile + JSON.parse">Dibaca lagi dan dikembalikan menjadi data</FlowStep>
+</Flow>
+
+```js
+import { readFile, writeFile } from "node:fs/promises";
+
+const orders = [{ menu: "Bakso", qty: 2 }];
+await writeFile("orders.json", JSON.stringify(orders, null, 2));
+
+const saved = JSON.parse(await readFile("orders.json", "utf8"));
+console.log(saved[0].menu);
+```
+
+<Output>
+Bakso
+</Output>
+
+Proses bolak-balik JSON bisa kamu coba di sini:
+
+<TryIt>
+```js
+const orders = [{ menu: "Bakso", qty: 2 }, { menu: "Es jeruk", qty: 1 }];
+
+const asText = JSON.stringify(orders, null, 2);
+console.log(asText);
+
+const back = JSON.parse(asText);
+back.push({ menu: "Kerupuk", qty: 3 });
+console.log(back.length);
+```
+</TryIt>
+
+## Menangani file yang tidak ada
+
+Membaca file yang tidak ada akan melempar error dengan kode `ENOENT` ("error, no entry"). Tangkap dengan `try...catch`:
+
+```js
+import { readFile } from "node:fs/promises";
+
+try {
+  const text = await readFile("tidak-ada.txt", "utf8");
+  console.log(text);
+} catch (err) {
+  if (err.code === "ENOENT") console.log("File belum ada, pakai data kosong");
+  else throw err;
+}
+```
+
+<Output>
+File belum ada, pakai data kosong
+</Output>
+
+## Versi Sync: kapan boleh?
+
+Setiap function di fs punya kembaran yang berakhiran `Sync`, misalnya `readFileSync`. Versi ini membuat seluruh program **berhenti menunggu** sampai file selesai dibaca.
+
+- Boleh: script kecil, atau membaca konfigurasi sekali saat program baru menyala.
+- Jangan: di dalam server yang sedang melayani banyak orang, karena semua pengunjung ikut menunggu.
+
+Alasannya akan terasa jelas di modul Async.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Lupa `"utf8"`, lalu yang tercetak adalah Buffer
+- Memakai `writeFile` untuk log harian, lalu data kemarin hilang
+- Menyimpan object langsung tanpa `JSON.stringify`, hasilnya `[object Object]`
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- `readFile("menu.txt", "utf8")`
+- `appendFile` untuk menambah, `writeFile` untuk mengganti
+- `JSON.stringify` saat menyimpan, `JSON.parse` saat membaca
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Modul `node:fs/promises` membaca dan menulis file dengan `await`.
+- `readFile` butuh `"utf8"` supaya hasilnya teks.
+- `writeFile` mengganti isi, `appendFile` menambah di akhir.
+- Simpan data dengan `JSON.stringify` dan baca dengan `JSON.parse`.
+- File yang tidak ada memunculkan error `ENOENT`, tangkap dengan `try...catch`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-fs-01" />
+<Exercise id="node-fs-02" />
+<Exercise id="node-fs-03" />

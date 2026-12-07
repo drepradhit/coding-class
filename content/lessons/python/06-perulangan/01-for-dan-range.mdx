@@ -1,0 +1,174 @@
+---
+title: For dan Range
+description: Mengulang perintah dengan for, menghasilkan deretan angka dengan range, dan mengumpulkan total di dalam perulangan.
+track: python
+module: Perulangan
+order: 1
+duration: 15
+level: pemula
+exercises: [python-for-01, python-for-02, python-for-03]
+tags: [for, range, perulangan, loop]
+updatedAt: 2026-12-07
+---
+
+## Jangan menulis hal yang sama 100 kali
+
+<Chat>
+<Say who="kamu">Aku disuruh nampilin angka 1 sampai 100. Masa harus nulis `print` 100 kali?</Say>
+<Say who="bit">Tentu tidak! Pakai **perulangan** `for`. Kamu tulis perintahnya sekali, lalu bilang ke Python berapa kali mengulanginya.</Say>
+</Chat>
+
+Bayangkan kasir yang men-scan belanjaan satu per satu: ambil barang, scan, taruh di kantong, lalu ulangi sampai keranjang kosong. Langkahnya sama, hanya barangnya yang berganti. Itulah perulangan `for`.
+
+<Flow>
+<FlowStep icon="list" title="Ambil berikutnya">Barang pertama dari keranjang</FlowStep>
+<FlowStep icon="code" title="Kerjakan blok">Scan dan catat</FlowStep>
+<FlowStep icon="walk" title="Ulangi">Sampai keranjang kosong</FlowStep>
+</Flow>
+
+## For pada sebuah string
+
+`for` berjalan melewati setiap anggota sebuah deretan. String adalah deretan huruf, jadi bisa diulang huruf per huruf:
+
+<TryIt>
+```python
+for letter in "KOPI":
+    print(letter)
+print("Selesai")
+```
+</TryIt>
+
+`letter` adalah variabel yang isinya **berganti** di setiap putaran: K, lalu O, lalu P, lalu I.
+
+## Range: deretan angka
+
+`range()` menghasilkan deretan angka. Ia punya tiga bentuk:
+
+```text
+range(5)          0, 1, 2, 3, 4
+range(1, 6)       1, 2, 3, 4, 5
+range(0, 11, 2)   0, 2, 4, 6, 8, 10
+range(5, 0, -1)   5, 4, 3, 2, 1
+```
+
+Seperti slicing, angka akhir **tidak ikut**. `range(1, 6)` berhenti di 5.
+
+<TryIt>
+```python
+for i in range(5):
+    print("Putaran ke", i)
+
+for n in range(1, 11):
+    print(n, end=" ")
+print()
+
+for n in range(10, 0, -2):
+    print(n, end=" ")
+```
+</TryIt>
+
+## Melihat ke dalam perulangan
+
+Pola yang sangat sering: **akumulator**, yaitu variabel yang mengumpulkan hasil di setiap putaran. Ikuti kotak `total` di bawah:
+
+<MemorySteps code={`total = 0\nfor n in range(1, 5):\n    total += n\nprint(total)`} steps={[{ line: 1, vars: { total: "0" }, note: "Akumulator dimulai dari nol." }, { line: 2, vars: { n: "1" }, note: "Putaran 1: n berisi 1." }, { line: 3, vars: { total: "1" }, note: "0 + 1 = 1" }, { line: 2, vars: { n: "2" }, note: "Putaran 2: n berganti jadi 2." }, { line: 3, vars: { total: "3" }, note: "1 + 2 = 3" }, { line: 2, vars: { n: "3" } }, { line: 3, vars: { total: "6" }, note: "3 + 3 = 6" }, { line: 2, vars: { n: "4" } }, { line: 3, vars: { total: "10" }, note: "6 + 4 = 10. range(1, 5) berhenti sebelum 5." }, { line: 4, out: "10", note: "Perulangan selesai, baru baris di luar blok dijalankan." }]} />
+
+<TryIt>
+```python
+total = 0
+for n in range(1, 101):
+    total += n
+print("Jumlah 1 sampai 100 =", total)
+```
+</TryIt>
+
+## Tabel perkalian dan pola
+
+<TryIt>
+```python
+number = 7
+for i in range(1, 11):
+    print(f"{number} x {i} = {number * i}")
+```
+</TryIt>
+
+Perulangan di dalam perulangan disebut **nested loop**. Perulangan dalam selesai penuh untuk setiap satu putaran perulangan luar:
+
+<TryIt>
+```python
+for row in range(1, 5):
+    print("*" * row)
+
+for row in range(1, 4):
+    for col in range(1, 4):
+        print(row * col, end="\t")
+    print()
+```
+</TryIt>
+
+## Variabel yang tidak dipakai
+
+Kalau kamu hanya butuh mengulang tanpa memakai angkanya, programmer Python biasa menamai variabelnya `_`:
+
+<TryIt>
+```python
+for _ in range(3):
+    print("Hip hip hore!")
+```
+</TryIt>
+
+<Steps>
+
+1. Tulis `for nama in deretan:`, jangan lupa titik dua.
+2. Isi blok menjorok 4 spasi. Blok ini diulang untuk setiap anggota.
+3. Pakai `range(awal, akhir, langkah)` untuk deretan angka. Akhir tidak ikut.
+4. Untuk menjumlah, buat akumulator di **luar** perulangan, lalu tambah di dalamnya.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+```python
+for n in range(1, 10):
+    total = 0
+    total += n
+print(total)
+```
+
+Akumulator dibuat ulang jadi 0 di setiap putaran, jadi hasilnya hanya 9.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```python
+total = 0
+for n in range(1, 10):
+    total += n
+print(total)
+```
+
+Akumulator dibuat sekali sebelum perulangan. Hasilnya 45.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `for x in deretan:` mengulang blok untuk setiap anggota deretan.
+- `range(n)` memberi 0 sampai n-1. `range(a, b, langkah)` memberi a sampai sebelum b.
+- Variabel perulangan berganti isi di setiap putaran.
+- Pola akumulator: buat di luar, ubah di dalam, pakai setelah selesai.
+- Nested loop: perulangan dalam selesai penuh untuk setiap putaran luar.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-for-01" />
+<Exercise id="python-for-02" />
+<Exercise id="python-for-03" />

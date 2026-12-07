@@ -1,0 +1,147 @@
+---
+title: TypeScript and the DOM
+description: Grabbing page elements safely, specific element types, null checks, and event types.
+track: typescript
+module: TypeScript in Projects
+order: 2
+duration: 14
+level: menengah
+exercises: [typescript-config-01, typescript-dom-02, typescript-dom-03]
+tags: [DOM, querySelector, HTMLInputElement, event, null]
+updatedAt: 2026-12-07
+---
+
+## Web pages are full of "might not exist"
+
+<Chat>
+<Say who="kamu">I grab an input with `querySelector`, then set `input.value`, and TypeScript is angry. The input is clearly in my HTML!</Say>
+<Say who="bit">You know that, but TypeScript cannot read your HTML. To it, `querySelector` might find nothing, so the result may be `null`. And the element is only the generic `Element` type.</Say>
+</Chat>
+
+Like looking for goods in a warehouse by shelf number: the shelf could be empty, and you do not yet know what kind of item is on it.
+
+## Two things to handle
+
+```ts
+const input = document.querySelector("#qty");
+// type: Element | null
+
+input.value = "3";
+```
+
+<Output>
+error TS18047: 'input' is possibly 'null'.
+</Output>
+
+1. Make sure the element **exists** (not null).
+2. Tell it the **kind of element** so its special properties are known.
+
+```ts
+const input = document.querySelector<HTMLInputElement>("#qty");
+
+if (input !== null) {
+  input.value = "3";   // ok: HTMLInputElement
+}
+```
+
+Besides `querySelector<T>`, you can write `as HTMLInputElement`, but that is only "trust me" to TypeScript, with no check. Use it only when you are sure.
+
+<DomTree html={`<form id="order"><input id="qty"><button>Pesan</button></form>`} />
+
+## Common element types
+
+<Flow>
+<FlowStep icon="code" title="HTMLInputElement">has `value`, `checked`</FlowStep>
+<FlowStep icon="puzzle" title="HTMLButtonElement">has `disabled`</FlowStep>
+<FlowStep icon="list" title="HTMLFormElement">has `elements`, `reset()`</FlowStep>
+<FlowStep icon="desktop" title="HTMLElement">the base of all HTML elements</FlowStep>
+</Flow>
+
+## Events
+
+When you add `addEventListener`, the event type is chosen from the event name:
+
+```ts
+const form = document.querySelector<HTMLFormElement>("#order");
+
+form?.addEventListener("submit", (e) => {
+  e.preventDefault();          // e: SubmitEvent
+  console.log("Sent");
+});
+
+const qty = document.querySelector<HTMLInputElement>("#qty");
+qty?.addEventListener("input", (e) => {
+  const target = e.target as HTMLInputElement;
+  console.log(target.value);
+});
+```
+
+The `?.` skips the call if the element is `null`. The compiled result is plain JavaScript you can run here:
+
+<TryIt>
+```html
+<input id="qty" value="2">
+<button id="go">Calculate</button>
+<p id="out"></p>
+<script>
+  const input = document.querySelector("#qty");
+  const out = document.querySelector("#out");
+  document.querySelector("#go").addEventListener("click", () => {
+    if (input !== null && out !== null) {
+      out.textContent = "Total: Rp" + Number(input.value) * 8000;
+    }
+  });
+</script>
+```
+</TryIt>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+const el = document.querySelector("#qty")!;
+el.value = "1";
+const n: number = input.value;
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+const el = document.querySelector<HTMLInputElement>("#qty");
+if (el) el.value = "1";
+const n: number = Number(input.value);
+```
+
+</Side>
+</Compare>
+
+The `!` silences TypeScript, and if the element truly is missing the program still fails at runtime. And `value` is always text.
+
+<Steps>
+
+1. Grab the element with `querySelector<ElementType>`.
+2. Check it is not `null` (`if`) or use `?.`.
+3. Remember `value` is a string; convert with `Number()`.
+4. The event type follows from the event name.
+
+</Steps>
+
+## Recap
+
+<Recap>
+
+- `querySelector` returns `Element | null`.
+- Give the element type through the generic: `querySelector<HTMLInputElement>`.
+- Check `null` before using, or use `?.`.
+- The event type is inferred from the event name.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-config-01" />
+<Exercise id="typescript-dom-02" />
+<Exercise id="typescript-dom-03" />

@@ -1,0 +1,242 @@
+---
+title: Objek dan Type Alias
+description: Menjelaskan bentuk objek, memberi nama tipe dengan type, serta properti opsional dan readonly.
+track: typescript
+module: Tipe Dasar
+order: 3
+duration: 15
+level: pemula
+exercises: [typescript-objek-01, typescript-objek-02, typescript-objek-03]
+tags: [object, "type alias", optional, readonly]
+updatedAt: 2026-12-07
+---
+
+## Menjelaskan bentuk data
+
+<Chat>
+<Say who="kamu">Data menu warung kan biasanya objek: nama, harga, stok. Tipenya ditulis gimana?</Say>
+<Say who="bit">Tulis **bentuknya**: properti apa saja yang ada dan tipe masing-masing. Lalu beri nama bentuk itu dengan `type`, supaya bisa dipakai berulang kali, seperti cetakan kue.</Say>
+</Chat>
+
+## Tipe objek
+
+Tipe objek ditulis mirip objeknya sendiri, tapi berisi tipe, bukan nilai:
+
+```ts
+const menu: { name: string; price: number; stock: number } = {
+  name: "Nasi Goreng",
+  price: 18000,
+  stock: 12,
+};
+```
+
+Pemisah antarproperti boleh titik koma `;` atau koma `,`. Kebiasaan umum memakai titik koma di tipe dan koma di objek.
+
+Menulis bentuk sepanjang itu setiap kali tentu melelahkan. Di sinilah **type alias** berguna.
+
+## type: memberi nama pada bentuk
+
+```ts
+type MenuItem = {
+  name: string;
+  price: number;
+  stock: number;
+};
+
+const nasiGoreng: MenuItem = { name: "Nasi Goreng", price: 18000, stock: 12 };
+const esTeh: MenuItem = { name: "Es Teh", price: 5000, stock: 40 };
+```
+
+<Compare>
+<Side title="type MenuItem" tone="sky">
+
+**Cetakan kue.** Hanya bentuk, tidak bisa dimakan. Hilang saat kompilasi.
+
+</Side>
+<Side title="const nasiGoreng" tone="sun">
+
+**Kuenya.** Nilai sungguhan yang dibuat mengikuti cetakan, dan tetap ada saat program berjalan.
+
+</Side>
+</Compare>
+
+Nama tipe biasanya ditulis **PascalCase** (setiap kata diawali huruf besar), supaya mudah dibedakan dari variabel.
+
+`type` tidak hanya untuk objek. Ia bisa memberi nama tipe apa pun:
+
+```ts
+type Rupiah = number;
+type Point = [number, number];
+type Id = string | number;
+```
+
+## Tiga penjagaan untuk objek
+
+### 1. Properti wajib tidak boleh hilang
+
+```ts
+const mieAyam: MenuItem = { name: "Mie Ayam", price: 15000 };
+```
+
+<Output>
+error TS2741: Property 'stock' is missing in type `{ name: string; price: number; }` but required in type 'MenuItem'.
+</Output>
+
+### 2. Salah ketik nama properti ketahuan
+
+```ts
+const bakso: MenuItem = { name: "Bakso", price: 15000, stok: 8 };
+```
+
+<Output>
+error TS2561: Object literal may only specify known properties, but 'stok' does not exist in type 'MenuItem'. Did you mean to write 'stock'?
+</Output>
+
+### 3. Properti yang tidak ada tidak bisa dibaca
+
+```ts
+console.log(esTeh.size);
+```
+
+<Output>
+error TS2339: Property 'size' does not exist on type 'MenuItem'.
+</Output>
+
+Ketiganya adalah bug yang di JavaScript baru ketahuan setelah ada yang mengeluh "kok stoknya undefined".
+
+## Properti opsional dengan ?
+
+Tidak semua menu punya catatan. Tanda `?` setelah nama properti artinya "boleh ada, boleh tidak":
+
+```ts
+type MenuItem = {
+  name: string;
+  price: number;
+  note?: string;   // opsional
+};
+
+const kopi: MenuItem = { name: "Kopi", price: 8000 };   // lolos
+```
+
+Tipe `kopi.note` menjadi `string | undefined`. Jadi sebelum memakai method string, kamu perlu memastikan isinya ada:
+
+```ts
+kopi.note.toUpperCase();
+```
+
+<Output>
+error TS18048: 'kopi.note' is possibly 'undefined'.
+</Output>
+
+```ts
+console.log(kopi.note?.toUpperCase() ?? "tanpa catatan");
+```
+
+`?.` berhenti dan menghasilkan `undefined` kalau nilainya kosong, dan `??` memberi nilai cadangan. Coba lihat perilakunya di JavaScript:
+
+<TryIt>
+```js
+const kopi = { name: "Kopi", price: 8000 };
+const teh = { name: "Teh", price: 5000, note: "kurang manis" };
+
+console.log(kopi.note?.toUpperCase() ?? "tanpa catatan");
+console.log(teh.note?.toUpperCase() ?? "tanpa catatan");
+```
+</TryIt>
+
+## readonly: tidak boleh diubah
+
+Nomor pesanan tidak boleh berubah setelah dibuat:
+
+```ts
+type Order = {
+  readonly id: number;
+  total: number;
+};
+
+const order: Order = { id: 101, total: 23000 };
+order.total = 25000;   // boleh
+order.id = 102;
+```
+
+<Output>
+error TS2540: Cannot assign to 'id' because it is a read-only property.
+</Output>
+
+<Callout type="warning">
+`readonly` hanya dicek oleh TypeScript. Setelah dikompilasi menjadi JavaScript, tidak ada yang mencegah perubahan. Kalau kamu butuh kunci saat program berjalan, pakai `Object.freeze`.
+</Callout>
+
+## Objek bersarang
+
+Bentuk objek bisa berisi objek atau array lain:
+
+```ts
+type Customer = {
+  name: string;
+  address: {
+    city: string;
+    zip: string;
+  };
+  favorites: string[];
+};
+```
+
+Seringkali lebih rapi kalau bagian dalamnya diberi nama sendiri:
+
+```ts
+type Address = { city: string; zip: string };
+type Customer = { name: string; address: Address; favorites: string[] };
+```
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+type menuItem = { name: string };
+const item: MenuItem = { name = "Kopi" };
+type User = { name: "string" };
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+type MenuItem = { name: string };
+const item: MenuItem = { name: "Kopi" };
+type User = { name: string };
+```
+
+</Side>
+</Compare>
+
+Yang terakhir sering terjadi: `"string"` dengan petik adalah literal type, artinya nama harus persis berupa teks "string". Tipe ditulis tanpa petik.
+
+<Steps>
+
+1. Tulis bentuk objek dengan `type NamaTipe = { ... }`.
+2. Tandai properti yang boleh kosong dengan `?`.
+3. Tandai properti yang tidak boleh diubah dengan `readonly`.
+4. Pakai tipenya: `const x: NamaTipe = ...`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- Tipe objek menjelaskan nama dan tipe setiap properti.
+- `type` memberi nama pada tipe apa pun, ditulis PascalCase.
+- TypeScript menolak properti yang hilang, salah ketik, atau tidak ada.
+- `?` membuat properti opsional; tipenya jadi `... | undefined`.
+- `readonly` melarang perubahan, tapi hanya saat pemeriksaan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-objek-01" />
+<Exercise id="typescript-objek-02" />
+<Exercise id="typescript-objek-03" />

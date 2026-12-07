@@ -1,0 +1,140 @@
+---
+title: Rescue Recipes
+description: A set of moves for when something goes wrong, from the reflog to a password that got committed.
+track: git
+module: Good Habits
+order: 4
+duration: 15
+level: menengah
+exercises: [git-rescue-01, git-rescue-02, git-rescue-03]
+tags: [reflog, recovery, amend, secrets]
+updatedAt: 2026-12-07
+---
+
+## Stay calm, almost everything can be fixed
+
+<Chat>
+<Say who="kamu">I ran `git reset --hard` and two of my commits vanished from the log. Is that it?</Say>
+<Say who="bit">Not yet. Git keeps a record of where `HEAD` has been, called the **reflog**. As long as the commit once existed on your laptop, you can usually find it.</Say>
+</Chat>
+
+<Scene action="sad" say="Wait, where's my save?">
+
+You overwrote a save slot by mistake. But this console keeps a "recently loaded" history, so the old slot can still be called back. The reflog is that history.
+
+</Scene>
+
+## Recipe 1: commits gone after a reset
+
+```bash
+git reflog
+```
+
+<Output>
+a1b2c3d HEAD@1: reset: moving to HEAD~2
+7ac01bd HEAD@2: commit: Add promo page
+4be90a1 HEAD@3: commit: Add menu list
+</Output>
+
+You spot `7ac01bd`, the last commit before the reset. Create a branch pointing there:
+
+```bash
+git switch -c rescued 7ac01bd
+```
+
+Or move the current branch straight back:
+
+```bash
+git reset --hard 7ac01bd
+```
+
+<Callout type="warning">
+The reflog exists only on your laptop and is eventually cleaned after a few weeks. Don't delay if you need to rescue something.
+</Callout>
+
+## Recipe 2: wrong message or a forgotten file
+
+```bash
+git add forgotten-file.html
+git commit --amend --no-edit
+```
+
+`--no-edit` keeps the old message. Remember, only for commits that aren't pushed yet.
+
+## Recipe 3: committed on main by mistake
+
+You worked on `main` when you should have been on a branch. Not pushed yet? Move the work:
+
+<Flow>
+<FlowStep icon="code" title="Create a branch">From where you are, commits come along</FlowStep>
+<FlowStep icon="fix" title="Rewind main">Put main back where it was</FlowStep>
+<FlowStep icon="check" title="Continue">Work on the feature branch</FlowStep>
+</Flow>
+
+```bash
+git branch fitur-promo
+git reset --hard origin/main
+git switch fitur-promo
+```
+
+`git branch fitur-promo` creates a branch at the current position (commits included). Then `main` is set back to the same place as GitHub.
+
+## Recipe 4: undo a commit that is already pushed
+
+Don't rewrite history other people use. Use `revert`, which makes a new commit containing the opposite:
+
+```bash
+git revert 7ac01bd
+git push
+```
+
+## Recipe 5: a secret got committed
+
+A password, token or `.env` file already pushed? The right order:
+
+<Steps>
+
+1. **Revoke or change the secret right now**, at the service it belongs to. Assume it leaked.
+2. Remove the file from the repo and add it to `.gitignore`.
+3. Commit and push the fix.
+4. If the repo is public or shared, clean history with a dedicated tool such as `git filter-repo`, after learning how it works.
+
+</Steps>
+
+Deleting the file in a later commit is **not enough**, since the content stays in old history.
+
+## Common mistakes
+
+<Compare>
+<Side title="Dangerous" tone="coral" good={false}>
+
+- Panicking and deleting the `.git` folder
+- `git push --force` to a shared branch
+- Removing a password from a file but not changing it
+
+</Side>
+<Side title="Safe" tone="teal" good>
+
+- `git reflog` first, look for the lost commit
+- `git revert` to undo what's been shared
+- Change a leaked secret, then clean the history
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `git reflog` records HEAD moves and helps find commits that seem lost.
+- `git switch -c name id` rescues a commit onto a new branch.
+- `--amend` for the last local commit, `revert` for pushed ones.
+- A secret that was ever committed must be replaced, not just deleted.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="git-rescue-01" />
+<Exercise id="git-rescue-02" />
+<Exercise id="git-rescue-03" />

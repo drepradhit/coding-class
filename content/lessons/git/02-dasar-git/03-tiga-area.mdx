@@ -1,0 +1,155 @@
+---
+title: Tiga Area Git
+description: Memahami working directory, staging area, dan repository, tiga tempat yang dilewati setiap perubahan.
+track: git
+module: Langkah Pertama
+order: 3
+duration: 12
+level: pemula
+exercises: [git-area-01, git-area-02, git-area-03]
+tags: [git, "working directory", staging, repository]
+updatedAt: 2026-12-07
+---
+
+## Peta yang membuat Git masuk akal
+
+<Chat>
+<Say who="kamu">Aku sudah bisa `add` dan `commit`, tapi masih bingung sebenarnya file-ku pindah ke mana.</Say>
+<Say who="bit">Itu pertanyaan yang tepat! Setiap perubahan di Git melewati **tiga area**. Begitu kamu paham ketiganya, hampir semua perintah Git jadi masuk akal.</Say>
+</Chat>
+
+## Analogi: dapur, nampan, dan meja tamu
+
+<Scene action="carry" say="Masak di dapur, taruh di nampan, sajikan!">
+
+Bu Siti menyiapkan pesanan di warungnya:
+
+1. **Dapur**: tempat memasak. Berantakan, bisa dicicipi dan diubah kapan saja.
+2. **Nampan**: makanan yang sudah siap ditaruh di nampan. Bu Siti masih bisa menukar isinya.
+3. **Meja tamu**: nampan diantar dan disajikan. Pesanan itu tercatat di nota dan tidak bisa ditarik diam-diam.
+
+</Scene>
+
+Di Git, ketiganya bernama:
+
+<Flow>
+<FlowStep icon="code" title="Working directory">Dapur: file yang sedang kamu edit di folder proyek</FlowStep>
+<FlowStep icon="bag" title="Staging area">Nampan: perubahan yang sudah dipilih untuk commit berikutnya</FlowStep>
+<FlowStep icon="database" title="Repository">Meja tamu: commit yang tersimpan permanen di `.git`</FlowStep>
+</Flow>
+
+<KeyTerm term="Working directory">Folder proyekmu seperti yang kamu lihat di VS Code. Semua pengeditan terjadi di sini.</KeyTerm>
+
+<KeyTerm term="Staging area">Daftar perubahan yang akan masuk commit berikutnya. Disebut juga index.</KeyTerm>
+
+<KeyTerm term="Repository">Kumpulan semua commit, tersimpan di folder `.git`.</KeyTerm>
+
+## Perintah yang memindahkan perubahan
+
+```text
+ working directory        staging area          repository
+ ┌───────────────┐       ┌──────────────┐      ┌──────────────┐
+ │   (dapur)     │       │  (nampan)    │      │ (meja tamu)  │
+ │               │ ────▶ │              │ ───▶ │  ● ● ● ●     │
+ │ index.html ✎  │  git  │ index.html   │ git  │  commit      │
+ │               │  add  │              │commit│              │
+ └───────────────┘       └──────────────┘      └──────────────┘
+         ◀──────────── git restore ────────────
+```
+
+- `git add` memindahkan perubahan dari working directory ke staging area.
+- `git commit` memindahkan semua isi staging area ke repository sebagai satu commit baru.
+- `git restore` (modul berikutnya) bisa membawa perubahan kembali ke arah sebaliknya.
+
+## Melihat ketiganya di git status
+
+Rani mengubah dua file: `index.html` dan `style.css`. Ia baru menambahkan `index.html` ke staging:
+
+```bash
+git add index.html
+git status
+```
+
+```text
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        modified:   index.html          ← di nampan (hijau)
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+        modified:   style.css           ← masih di dapur (merah)
+```
+
+Kalau Rani menjalankan `git commit` sekarang, **hanya** `index.html` yang ikut. `style.css` tetap di dapur menunggu giliran.
+
+## Kenapa ada nampan?
+
+Staging area membuat commit-mu **rapi dan bermakna**. Misalnya dalam satu sore Rani:
+
+- memperbaiki typo di halaman resep, dan
+- mulai membuat halaman kontak yang belum selesai.
+
+Dengan staging area, ia bisa membuat commit "Perbaiki typo di resep" yang hanya berisi perbaikan typo. Halaman kontak yang setengah jadi tidak ikut tercampur.
+
+## Satu file, dua keadaan
+
+Ini sering membingungkan. Ikuti langkahnya:
+
+<Steps>
+
+1. Rani mengubah judul di `index.html`, lalu `git add index.html`. Judul baru ada di nampan.
+2. Ia mengubah `index.html` lagi, kali ini warna teksnya.
+3. Ia menjalankan `git status`.
+
+</Steps>
+
+```text
+Changes to be committed:
+        modified:   index.html     ← versi dengan judul baru
+Changes not staged for commit:
+        modified:   index.html     ← perubahan warna, belum di nampan
+```
+
+File yang sama muncul dua kali! Staging area menyimpan **isi file pada saat kamu menjalankan `git add`**, bukan nama filenya. Perubahan sesudahnya harus di-`add` lagi.
+
+<Callout type="tip">
+Ingat: `git add` itu seperti memotret isi file saat itu juga, lalu menaruh fotonya di nampan. Kalau kamu mengedit lagi, fotonya tidak ikut berubah.
+</Callout>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Salah paham" tone="coral" good={false}>
+
+- "`git add` sudah menyimpan pekerjaanku." Belum, itu baru di nampan.
+- "File yang sudah di-`add` otomatis ikut perubahan terbarunya."
+- "Commit menyimpan semua file yang diubah." Hanya yang ada di staging.
+
+</Side>
+<Side title="Yang benar" tone="teal" good>
+
+- Pekerjaan baru aman setelah `git commit`.
+- Edit lagi setelah `add`? Jalankan `git add` lagi.
+- Commit berisi tepat apa yang ada di staging area.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Working directory: file yang sedang kamu edit (dapur).
+- Staging area: perubahan yang dipilih untuk commit berikutnya (nampan).
+- Repository: commit yang tersimpan permanen di `.git` (meja tamu).
+- `git add` memindahkan ke staging, `git commit` memindahkan ke repository.
+- Staging menyimpan isi file saat di-`add`. Edit sesudahnya harus di-`add` lagi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="git-area-01" />
+<Exercise id="git-area-02" />
+<Exercise id="git-area-03" />

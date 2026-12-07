@@ -1,0 +1,158 @@
+---
+title: Status Codes and Error Handling
+description: Choose the right status code and handle errors with error middleware so your API answers tidily.
+track: node
+module: Express
+order: 4
+duration: 14
+level: menengah
+exercises: [node-err-01, node-err-02, node-err-03]
+tags: [status, error, "404", "500", middleware]
+updatedAt: 2026-12-07
+---
+
+## Say it like it is
+
+<Chat>
+<Say who="kamu">When something goes wrong, can I just send `res.json({ error: ... })` with status 200?</Say>
+<Say who="bit">Don't. Clients read the **status code** first to know what happened. Status 200 means "all good", so when it's wrong, say so with the right number.</Say>
+</Chat>
+
+## Analogy: traffic lights
+
+<Flow>
+<FlowStep icon="check" title="2xx green">Success: 200 OK, 201 created, 204 no content</FlowStep>
+<FlowStep icon="user" title="4xx yellow: your fault">Client mistake: 400 bad data, 401 not logged in, 403 forbidden, 404 not found</FlowStep>
+<FlowStep icon="bug" title="5xx red: my fault">Server problem: 500 internal error</FlowStep>
+</Flow>
+
+<KeyTerm term="Status code">A three-digit number on every HTTP response that briefly states the result of the request.</KeyTerm>
+
+## Using status in Express
+
+```js
+app.post("/notes", (req, res) => {
+  const { title } = req.body;
+  if (!title) {
+    return res.status(400).json({ error: "title is required" });
+  }
+  const note = { id: nextId++, title };
+  notes.push(note);
+  res.status(201).json(note);
+});
+
+app.delete("/notes/:id", (req, res) => {
+  const before = notes.length;
+  notes = notes.filter((n) => n.id !== Number(req.params.id));
+  if (notes.length === before) return res.status(404).json({ error: "Not found" });
+  res.status(204).end();
+});
+```
+
+`204` means success with no body, so use `end()` rather than `json()`.
+
+## Choosing a status with logic
+
+Choosing the status can be split into a pure function that's easy to test:
+
+<TryIt>
+```js
+function pickStatus(result) {
+  if (result.error) return 500;
+  if (result.invalid) return 400;
+  if (result.missing) return 404;
+  if (result.created) return 201;
+  return 200;
+}
+
+console.log(pickStatus({ created: true }));
+console.log(pickStatus({ missing: true }));
+console.log(pickStatus({}));
+```
+</TryIt>
+
+## Catching unexpected errors
+
+Sometimes code throws: the database is down, JSON is broken, and so on. Express has special middleware with **four** parameters, installed last:
+
+```js
+app.get("/boom", (req, res) => {
+  throw new Error("Something broke");
+});
+
+app.use((req, res) => {
+  res.status(404).json({ error: "Route not found" });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(500).json({ error: "Something went wrong on the server" });
+});
+```
+
+<Output>
+GET /boom     -> 500, "Something went wrong on the server"
+GET /kopi     -> 404, "Route not found"
+</Output>
+
+All four parameters are required, even if `next` is unused. By the parameter count, Express knows this is error handling. Don't leak error details (like stack traces) to the client; just log them on the server.
+
+## Async handlers
+
+In Express 5, errors from an `async` handler that throws or rejects are passed to the error middleware automatically. In older versions, wrap with `try/catch` and call `next(err)`.
+
+```js
+app.get("/notes/:id", async (req, res, next) => {
+  try {
+    const note = await findNote(req.params.id);
+    res.json(note);
+  } catch (err) {
+    next(err);
+  }
+});
+```
+
+<Steps>
+
+1. Validate the data, reply 400 if wrong.
+2. Look up the data, reply 404 if missing.
+3. Success: 200, 201, or 204 depending on the case.
+4. Install the 4-parameter error middleware last for everything else.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Sending errors with status 200
+- Leaking raw error messages or stack traces to the client
+- Installing the error middleware above the routes
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- Status per case: 400, 404, 500
+- A general message to the client, details only in the server log
+- Error middleware installed last
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- A status code is the short language of a request's result: 2xx, 4xx, 5xx.
+- `res.status(404).json(...)` sets status and body together.
+- Error middleware has four parameters and goes last.
+- Don't leak internal details to the client.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-err-01" />
+<Exercise id="node-err-02" />
+<Exercise id="node-err-03" />

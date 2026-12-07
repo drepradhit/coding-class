@@ -1,0 +1,178 @@
+---
+title: Arrays and Tuples
+description: Typing lists, mixed lists, lists that can't change, and tuples where every position has a meaning.
+track: typescript
+module: Basic Types
+order: 2
+duration: 13
+level: pemula
+exercises: [typescript-array-01, typescript-array-02, typescript-array-03]
+tags: [array, tuple, readonly, "union array"]
+updatedAt: 2026-12-07
+---
+
+## One shelf, one kind of item
+
+<Chat>
+<Say who="kamu">In JavaScript an array can hold a jumble of things. What about TypeScript?</Say>
+<Say who="bit">It can too, but you have to **say so**. Usually an array holds one kind of thing, like an egg tray that's only for eggs. If someone tries to put a soy sauce bottle there, TypeScript speaks up.</Say>
+</Chat>
+
+## Writing array types
+
+There are two ways to write it, and they mean exactly the same:
+
+```ts
+const prices: number[] = [5000, 12000, 3500];
+const menu: Array<string> = ["nasi goreng", "mie ayam"];
+```
+
+Most people use `number[]` because it's shorter. Read it as "an array of numbers".
+
+If the array is filled right away, TypeScript infers the type itself:
+
+```ts
+const scores = [90, 75, 82];   // inferred: number[]
+scores.push("100");
+```
+
+<Output>
+error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+</Output>
+
+The payoff shows when you use methods. The results of `map`, `filter` and `find` are typed too:
+
+```ts
+const labels = prices.map((p) => "Rp" + p);   // string[]
+const cheap = prices.filter((p) => p < 10000); // number[]
+const first = prices.find((p) => p > 4000);    // number | undefined
+```
+
+Look at `find`: its result is `number | undefined` because nothing may match. TypeScript won't let you forget that case.
+
+## Mixed arrays
+
+If the contents really may be two kinds, use parentheses and `|`:
+
+```ts
+const answers: (string | number)[] = ["Rani", 17, "Medan"];
+```
+
+<Compare>
+<Side title="(string | number)[]" tone="teal" good>
+
+One array, each item may be a string **or** a number.
+
+`["a", 1, "b"]`
+
+</Side>
+<Side title="string | number[]" tone="coral" good={false}>
+
+A string, **or** an array of numbers. Not a mixed array!
+
+`"a"` or `[1, 2]`
+
+</Side>
+</Compare>
+
+The parentheses matter. Without them, `[]` only sticks to `number`.
+
+## Arrays that can't change
+
+A coffee shop's list of cup sizes never changes. Lock it with `readonly`:
+
+```ts
+const sizes: readonly string[] = ["S", "M", "L"];
+sizes.push("XL");
+```
+
+<Output>
+error TS2339: Property 'push' does not exist on type 'readonly string[]'.
+</Output>
+
+Methods that change contents (`push`, `pop`, `splice`, `sort`) disappear from a `readonly` type. Methods that make a new array (`map`, `filter`, `slice`) are still allowed.
+
+## Tuples: every position means something
+
+A **tuple** is an array with a fixed length, where each position's type is set. It suits small bundles of data:
+
+```ts
+const player: [string, number] = ["Rani", 3];        // name, level
+const point: [number, number] = [3, 7];              // x, y
+const order: [string, number, boolean] = ["kopi", 2, true];
+```
+
+Follow how a tuple is unpacked with destructuring:
+
+<MemorySteps code={`const player: [string, number] = ["Rani", 3];\nconst [name, level] = player;\nconst next = level + 1;\nconsole.log(name + " naik ke level " + next);`} steps={[{ line: 1, vars: { player: "['Rani', 3]" }, note: "Position 0 must be a string, position 1 must be a number." }, { line: 2, vars: { name: "'Rani' (string)", level: "3 (number)" }, note: "TypeScript knows each position's type, so name and level are typed correctly right away." }, { line: 3, vars: { next: "4 (number)" } }, { line: 4, out: "Rani naik ke level 4" }]} />
+
+A tuple guards its order and length:
+
+```ts
+const wrong: [string, number] = [3, "Rani"];
+const tooLong: [string, number] = ["Rani", 3, true];
+```
+
+<Output>
+error TS2322: Type 'number' is not assignable to type 'string'.
+error TS2322: Type 'string' is not assignable to type 'number'.
+error TS2322: Type '[string, number, boolean]' is not assignable to type '[string, number]'.
+  Source has 3 element(s) but target allows only 2.
+</Output>
+
+You've already used tuples without noticing: `Object.entries` returns an array of `[string, value]` tuples, and React's `useState` returns the tuple `[value, setter]`.
+
+<Callout type="tip">
+Name the positions to make them easier to read: `type Player = [name: string, level: number];`. The names are documentation only; you use it the same way.
+</Callout>
+
+## Array or tuple?
+
+<Steps>
+
+1. Any length and every item the same kind? Use an **array**, such as a price list.
+2. A fixed length and each position meaning something different? Use a **tuple**, such as the coordinate `[x, y]`.
+3. More than three positions? Consider an **object** with property names, coming next.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```ts
+const cart = [];
+const mixed: string | number[] = ["a", 1];
+const user: [string, number, string, boolean, number] = [...];
+```
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```ts
+const cart: string[] = [];
+const mixed: (string | number)[] = ["a", 1];
+const user = { name: "Rani", age: 17, city: "Medan" };
+```
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `number[]` and `Array<number>` mean the same: an array of numbers.
+- The results of `map`, `filter` and `find` are typed; `find` may be `undefined`.
+- A mixed array is written `(string | number)[]`, with parentheses.
+- `readonly string[]` removes methods that change the contents.
+- A tuple `[string, number]` has a fixed length and a type per position.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="typescript-array-01" />
+<Exercise id="typescript-array-02" />
+<Exercise id="typescript-array-03" />

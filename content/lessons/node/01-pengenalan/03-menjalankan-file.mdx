@@ -1,0 +1,201 @@
+---
+title: Menjalankan File JavaScript
+description: Menulis program Node.js di file, menjalankannya dari terminal, dan membaca input lewat process.argv.
+track: node
+module: Pengenalan Node.js
+order: 3
+duration: 14
+level: pemula
+exercises: [node-file-01, node-file-02, node-file-03]
+tags: [terminal, "process.argv", console, script, "--watch"]
+updatedAt: 2026-12-07
+---
+
+## Dari coba-coba ke program sungguhan
+
+<Chat>
+<Say who="kamu">REPL seru, tapi semua kodeku hilang begitu aku keluar.</Say>
+<Say who="bit">Makanya program sungguhan ditulis di **file**. Simpan sebagai `.js`, lalu suruh Node menjalankannya. File bisa disimpan, diubah, dan dijalankan ulang kapan saja.</Say>
+</Chat>
+
+## Analogi: resep tertulis
+
+<Compare>
+<Side title="REPL" tone="sky">
+
+Seperti memasak sambil mengobrol dengan koki. Setiap perintah langsung dikerjakan, tapi tidak ada catatannya.
+
+</Side>
+<Side title="File .js" tone="sun">
+
+Seperti kartu resep. Ditulis sekali, bisa dimasak ulang berkali-kali, dan bisa diberikan ke orang lain.
+
+</Side>
+</Compare>
+
+## Program pertamamu
+
+<Steps>
+
+1. Buat folder baru, misalnya `belajar-node`, lalu buka di VS Code.
+2. Buat file bernama `halo.js`.
+3. Tulis kode di bawah, lalu simpan.
+4. Buka terminal di folder itu dan ketik `node halo.js`.
+
+</Steps>
+
+```js
+// halo.js
+const name = "Rani";
+const hour = new Date().getHours();
+const greeting = hour < 12 ? "Selamat pagi" : "Selamat siang";
+
+console.log(`${greeting}, ${name}!`);
+console.log("Program selesai.");
+```
+
+```bash
+node halo.js
+```
+
+<Output>
+Selamat pagi, Rani!
+Program selesai.
+</Output>
+
+Inilah yang terjadi di balik layar:
+
+<Flow>
+<FlowStep icon="terminal" title="Kamu mengetik">`node halo.js` di terminal</FlowStep>
+<FlowStep icon="search" title="Node membaca file">Isi `halo.js` dimuat dari disk</FlowStep>
+<FlowStep icon="cpu" title="V8 menjalankan">Baris demi baris, dari atas ke bawah</FlowStep>
+<FlowStep icon="check" title="Program selesai">Tidak ada tugas tersisa, Node keluar sendiri</FlowStep>
+</Flow>
+
+Node berhenti sendiri setelah tidak ada lagi pekerjaan. Nanti, saat membuat server, programnya tidak akan berhenti karena server selalu menunggu permintaan baru.
+
+## console punya banyak teman
+
+`console.log` bukan satu-satunya. Coba jalankan:
+
+<TryIt>
+```js
+console.log("Info biasa");
+console.error("Ada yang salah!");
+console.warn("Hati-hati, stok menipis");
+
+const orders = [
+  { menu: "Bakso", qty: 2 },
+  { menu: "Es jeruk", qty: 1 },
+];
+console.table(orders);
+```
+</TryIt>
+
+Di terminal, `console.error` dan `console.warn` dikirim ke saluran khusus untuk pesan kesalahan. Ini berguna saat program dijalankan oleh server sungguhan, karena log error bisa dipisah dari log biasa.
+
+## Menerima input dari terminal
+
+Program yang bagus bisa diberi input. Di Node, kata-kata yang kamu ketik setelah nama file tersimpan di `process.argv`:
+
+```js
+// sapa.js
+console.log(process.argv);
+```
+
+```bash
+node sapa.js Budi 17
+```
+
+<Output>
+[
+  '/usr/local/bin/node',
+  '/Users/budi/belajar-node/sapa.js',
+  'Budi',
+  '17'
+]
+</Output>
+
+<KeyTerm term="process.argv">Array berisi argumen command line. Isi ke-0 adalah lokasi program Node, isi ke-1 adalah lokasi file, dan input darimu dimulai dari indeks 2.</KeyTerm>
+
+Karena dua isi pertama selalu jalur file, kita biasanya memotongnya dengan `slice(2)`. Ingat juga, semua isinya berupa **string**, walaupun kamu mengetik angka.
+
+```js
+// sapa.js
+const [name, age] = process.argv.slice(2);
+const nextYear = Number(age) + 1;
+console.log(`Halo ${name}, tahun depan kamu ${nextYear} tahun.`);
+```
+
+<Output>
+Halo Budi, tahun depan kamu 18 tahun.
+</Output>
+
+Logikanya bisa kita coba di sini dengan array tiruan, karena browser tidak punya `process`:
+
+<TryIt>
+```js
+// fake argv, as Node would give it
+const argv = ["/usr/local/bin/node", "/home/budi/sapa.js", "Budi", "17"];
+
+const [name, age] = argv.slice(2);
+console.log(typeof age);
+console.log(age + 1);
+console.log(Number(age) + 1);
+```
+</TryIt>
+
+Lihat bedanya: `age + 1` menghasilkan `"171"` karena string disambung, sedangkan `Number(age) + 1` menghasilkan `18`.
+
+## Mode watch: jalan ulang otomatis
+
+Mengetik `node halo.js` setiap kali mengubah kode cukup melelahkan. Tambahkan `--watch`:
+
+```bash
+node --watch halo.js
+```
+
+<Output>
+Selamat pagi, Rani!
+Program selesai.
+Completed running 'halo.js'. Waiting for file changes before restarting...
+</Output>
+
+Sekarang setiap kali kamu menyimpan file, Node menjalankannya ulang. Tekan `Ctrl + C` untuk berhenti.
+
+## Kesalahan yang sering terjadi
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+- Menjalankan `node halo.js` dari folder yang salah, lalu muncul `Cannot find module`
+- Langsung menjumlah isi `process.argv` tanpa `Number()`
+- Mengambil input dari `process.argv[0]`
+
+</Side>
+<Side title="Tepat" tone="teal" good>
+
+- `cd` dulu ke folder tempat file berada
+- Ubah dengan `Number(age)` sebelum berhitung
+- Input pertamamu ada di indeks 2, atau pakai `slice(2)`
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Simpan kode di file `.js`, lalu jalankan dengan `node namafile.js`.
+- Node menjalankan file dari atas ke bawah, lalu berhenti saat tidak ada tugas tersisa.
+- `console.error`, `console.warn`, dan `console.table` membantu menampilkan informasi.
+- Input dari terminal ada di `process.argv`, mulai indeks 2, dan selalu berupa string.
+- `node --watch` menjalankan ulang file setiap kali disimpan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-file-01" />
+<Exercise id="node-file-02" />
+<Exercise id="node-file-03" />

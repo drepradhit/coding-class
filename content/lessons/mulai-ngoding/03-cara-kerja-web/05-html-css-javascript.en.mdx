@@ -1,0 +1,175 @@
+---
+title: HTML, CSS, and JavaScript
+description: The three layers of every web page, what each one does, and how the browser combines them.
+track: mulai-ngoding
+module: How the Web Works
+order: 5
+duration: 15
+level: pemula
+exercises: [mulai-ngoding-lapisan-01, mulai-ngoding-lapisan-02, mulai-ngoding-lapisan-03]
+tags: [html, css, javascript, dom, frontend]
+updatedAt: 2026-12-07
+---
+
+You know the browser requests HTML, CSS, and JavaScript files and then draws them. Now it's time to meet those three languages up close: what each does, and what happens when one goes missing.
+
+## One house, three layers
+
+<Chat>
+<Say who="kamu">Why does building a website take three languages? That's a lot.</Say>
+<Say who="bit">Think about building a house. A builder puts up the frame, a painter makes it pretty, and an electrician gets the lights and doorbell working. Each one is an expert in their own job.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="home" title="HTML = the frame">Walls, doors, windows. What's on the page</FlowStep>
+<FlowStep icon="idea" title="CSS = paint and decor">Colors, sizes, positions. How it looks</FlowStep>
+<FlowStep icon="cpu" title="JavaScript = wiring">Lights and doorbell. What happens on click</FlowStep>
+</Flow>
+
+This split keeps the work tidy. Want a new color? Change the CSS. Want another button? Change the HTML. Content, looks, and behavior don't get tangled up.
+
+## Layer 1: HTML, the frame
+
+**HTML** (*HyperText Markup Language*) labels page content with **tags**. Tags go between angle brackets and usually come in pairs: an opening tag and a closing tag. Click the parts below to see their names:
+
+<TagAnatomy code='<a href="menu.html">See the menu</a>' />
+
+Here's a page made of HTML only. The content is there, but it's very plain:
+
+<TryIt>
+```html
+<h1>Bu Siti's Kitchen</h1>
+<p>Home cooking since 1998.</p>
+<ul>
+  <li>Fried rice: Rp18,000</li>
+  <li>Chicken soto: Rp15,000</li>
+</ul>
+<button>Order now</button>
+```
+</TryIt>
+
+The browser reads the HTML and builds a tree called the **DOM** (*Document Object Model*). Each tag becomes one "branch". Click the branches:
+
+<DomTree html={`<body><h1>Bu Siti's Kitchen</h1><p>Home cooking</p><ul><li>Fried rice</li><li>Chicken soto</li></ul><button>Order</button></body>`} />
+
+## Layer 2: CSS, the decorator
+
+**CSS** (*Cascading Style Sheets*) controls the look. A CSS rule has a **selector** (who gets styled) and **property: value** pairs (what changes). Here's the same page with CSS added:
+
+<TryIt>
+```html
+<style>
+  body { font-family: sans-serif; background: #fff8e7; padding: 16px; }
+  h1 { color: #c0392b; }
+  li { margin-bottom: 6px; }
+  button { background: gold; border: 2px solid #333; border-radius: 8px; padding: 8px 16px; }
+</style>
+<h1>Bu Siti's Kitchen</h1>
+<p>Home cooking since 1998.</p>
+<ul>
+  <li>Fried rice: Rp18,000</li>
+  <li>Chicken soto: Rp15,000</li>
+</ul>
+<button>Order now</button>
+```
+</TryIt>
+
+Exactly the same content, but a very different feel. Swap `#c0392b` for `green` and run it again.
+
+## Layer 3: JavaScript, the electrician
+
+The button above looks nice but does nothing when clicked. **JavaScript** lets a page react: calculate, change content, and respond to clicks.
+
+<TryIt>
+```html
+<style>
+  body { font-family: sans-serif; background: #fff8e7; padding: 16px; }
+  button { background: gold; border: 2px solid #333; border-radius: 8px; padding: 8px 16px; }
+</style>
+<h1>Bu Siti's Kitchen</h1>
+<p>Fried rice: Rp18,000</p>
+<button id="order">Add 1 portion</button>
+<p id="total">Total: Rp0</p>
+<script>
+  let portions = 0;
+  document.getElementById("order").addEventListener("click", () => {
+    portions = portions + 1;
+    document.getElementById("total").textContent =
+      "Total: Rp" + portions * 18000 + " (" + portions + " portions)";
+  });
+</script>
+```
+</TryIt>
+
+Click the button a few times. JavaScript works out the total and updates the paragraph without reloading the page.
+
+## Three separate files
+
+In real projects the three layers usually live in separate files: `index.html`, `style.css`, and `script.js`. The HTML file is what ties them together. Switch between the tabs below to see each file:
+
+<TryIt files={{ "index.html": "<h1>Rani's Cake Shop</h1>\n<button id=\"like\">Like</button>\n<p id=\"count\">0 likes</p>", "style.css": "body { font-family: sans-serif; padding: 16px; }\nh1 { color: #8e44ad; }\nbutton { padding: 8px 16px; border-radius: 999px; }", "script.js": "let likes = 0;\nlike.addEventListener(\"click\", () => {\n  likes = likes + 1;\n  count.textContent = likes + \" likes\";\n});" }} />
+
+On your own computer, the HTML file connects to the other two with lines like these:
+
+```html
+<link rel="stylesheet" href="style.css" />
+<script src="script.js"></script>
+```
+
+## What if a layer goes missing?
+
+<Compare>
+<Side title="CSS fails to load" tone="sun">
+
+- The content is still there and readable
+- Plain look: default font, no colors
+- The page is still usable
+
+</Side>
+<Side title="JavaScript fails to load" tone="sky">
+
+- Content and looks are still there
+- Buttons don't react when clicked
+- Interactive features are dead
+
+</Side>
+</Compare>
+
+That's why HTML is called the foundation. Without HTML there's nothing for CSS to decorate or JavaScript to bring to life.
+
+## Common beginner mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Setting colors with HTML, like the old `<font>` tag
+- Using JavaScript for things CSS can do
+- Putting all the code in one giant file
+
+</Side>
+<Side title="Better" tone="teal" good>
+
+- HTML for content, CSS for looks, JavaScript for behavior
+- Use the simplest tool that solves the problem
+- Split into `index.html`, `style.css`, and `script.js`
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- A web page has three layers: HTML (content), CSS (looks), JavaScript (behavior).
+- HTML uses tags. The browser builds them into a DOM tree.
+- CSS uses selectors and property: value pairs.
+- JavaScript lets a page calculate and react without reloading.
+- In real projects, the three live in separate files tied together by the HTML.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="mulai-ngoding-lapisan-01" />
+<Exercise id="mulai-ngoding-lapisan-02" />
+<Exercise id="mulai-ngoding-lapisan-03" />

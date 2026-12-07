@@ -1,0 +1,154 @@
+---
+title: Getting Started with Express
+description: Install Express and build a server with tidy routes using app.get and app.listen.
+track: node
+module: Express
+order: 1
+duration: 13
+level: menengah
+exercises: [node-express-01, node-express-02, node-express-03]
+tags: [express, app.get, app.listen, res.send, res.json]
+updatedAt: 2026-12-07
+---
+
+## From a pile of ifs to a list of routes
+
+<Chat>
+<Say who="kamu">The manual routing was pretty tiring. Is there a tidier way?</Say>
+<Say who="bit">Yes: **Express**, the most popular framework for Node servers. You just say "when there's a GET to `/menu`, run this", and Express does the matching.</Say>
+</Chat>
+
+## Analogy: the menu board and the cook
+
+<Flow>
+<FlowStep icon="list" title="List of routes">`app.get("/menu", ...)`, `app.post("/order", ...)`</FlowStep>
+<FlowStep icon="search" title="Express matches">Picks the route from method and address</FlowStep>
+<FlowStep icon="code" title="The handler runs">That route's `(req, res) => ...` function</FlowStep>
+<FlowStep icon="check" title="The answer is sent">`res.send` or `res.json`</FlowStep>
+</Flow>
+
+<KeyTerm term="Express">A library on top of Node's http module that provides routing and middleware so servers are shorter and tidier.</KeyTerm>
+
+## Installing and running
+
+Express is installed through npm and recorded in `package.json`:
+
+```bash
+npm init -y
+npm install express
+```
+
+To use `import`, add `"type": "module"` to `package.json`. Then create `index.js`:
+
+```js
+import express from "express";
+
+const app = express();
+
+app.get("/", (req, res) => {
+  res.send("Welcome to Rani's warung!");
+});
+
+app.get("/menu", (req, res) => {
+  res.json([
+    { name: "Soto", price: 18000 },
+    { name: "Es Teh", price: 4000 },
+  ]);
+});
+
+app.listen(3000, () => {
+  console.log("Server running on port 3000");
+});
+```
+
+<Output>
+Server running on port 3000
+</Output>
+
+## send and json
+
+- `res.send("text")` sends text or HTML.
+- `res.json(object)` turns the object into JSON **and** sets the right `Content-Type` header. No more `JSON.stringify`.
+
+Compare with the previous lesson: the three lines of `writeHead`, `stringify`, and `end` are now a single `res.json(...)`.
+
+## One route per method
+
+Express has a method for each kind of HTTP request:
+
+```text
+app.get(path, handler)      read data
+app.post(path, handler)     create data
+app.put(path, handler)      replace data
+app.patch(path, handler)    change part of data
+app.delete(path, handler)   remove data
+```
+
+Unknown routes are answered with 404 by Express automatically, so you don't write that yourself.
+
+## Separating logic from routes
+
+Handlers should be thin. Pure logic goes into ordinary functions so it's easy to test. An example you can try:
+
+<TryIt>
+```js
+const menu = [
+  { name: "Soto", price: 18000 },
+  { name: "Es Teh", price: 4000 },
+  { name: "Bakso", price: 15000 },
+];
+
+function cheaperThan(limit) {
+  return menu.filter((m) => m.price < limit);
+}
+
+console.log(cheaperThan(16000).map((m) => m.name));
+```
+</TryIt>
+
+The `/menu` handler then just calls `res.json(cheaperThan(16000))`.
+
+<Steps>
+
+1. `npm install express` in the project folder.
+2. `import express from "express"` then `const app = express()`.
+3. Register routes with `app.get`, `app.post`, and friends.
+4. Start with `app.listen(port)`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- Forgetting `npm install express`, then seeing `Cannot find package`
+- Sending two responses in one handler
+- Using `import` without `"type": "module"`
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- Install the package first, check `package.json`
+- One handler, one response, `return` when there are branches
+- Add `"type": "module"` or use `require`
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Express tidies routing through `app.get`, `app.post`, and similar.
+- `res.json` sends JSON along with its header.
+- Missing routes are answered with 404 automatically.
+- Keep pure logic in separate functions, and handlers thin.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-express-01" />
+<Exercise id="node-express-02" />
+<Exercise id="node-express-03" />

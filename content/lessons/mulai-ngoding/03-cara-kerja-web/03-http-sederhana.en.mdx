@@ -1,0 +1,189 @@
+---
+title: HTTP Basics
+description: The rules for how clients and servers talk, with methods, status codes, headers, and bodies.
+track: mulai-ngoding
+module: How the Web Works
+order: 3
+duration: 14
+level: pemula
+exercises: [mulai-ngoding-protokol-01, mulai-ngoding-protokol-02, mulai-ngoding-protokol-03]
+tags: [http, https, method, "status code", header]
+updatedAt: 2026-12-07
+---
+
+Clients and servers need shared rules to understand each other. Those rules are called **HTTP**. In this lesson you'll see what HTTP requests and responses look like, and learn to read numbers you've surely seen before, like 404.
+
+## A protocol is etiquette
+
+<Chat>
+<Say who="kamu">Why do clients and servers need rules? Just send the thing.</Say>
+<Say who="bit">Imagine mailing a letter with no envelope, address, or stamp. The post office wouldn't know what to do. A **protocol** is an agreed format, so both sides understand every message.</Say>
+</Chat>
+
+**HTTP** (*HyperText Transfer Protocol*) is the protocol for sending pages and data on the web. **HTTPS** is the secure version: messages are encrypted, so others on the same Wi-Fi can't peek.
+
+<Compare>
+<Side title="HTTP" tone="coral" good={false}>
+
+- Messages travel like postcards anyone on the way can read
+- Dangerous for passwords and personal data
+
+</Side>
+<Side title="HTTPS" tone="teal" good>
+
+- Messages travel in a sealed (encrypted) envelope
+- Shown by a padlock icon in the address bar
+- The standard for every modern site
+
+</Side>
+</Compare>
+
+## What a request looks like
+
+An HTTP request is really just text in a particular format. A simple one looks roughly like this:
+
+```text
+GET /menu HTTP/1.1
+Host: busitistall.id
+Accept-Language: en
+```
+
+The first line holds three things: the **method** (`GET`), the **path** (`/menu`), and the protocol version. The following lines are **headers**, extra information about the request. Roughly: "Please give me the `/menu` page from `busitistall.id`, in English if you have it."
+
+## Methods: kinds of requests
+
+Every request has a **method** that states its intent. Picture four kinds of requests to a librarian:
+
+<Flow>
+<FlowStep icon="search" title="GET">Fetch data. "May I see this book?"</FlowStep>
+<FlowStep icon="bag" title="POST">Send new data. "I'd like to sign up as a member."</FlowStep>
+<FlowStep icon="fix" title="PUT / PATCH">Change data. "Please update my address."</FlowStep>
+<FlowStep icon="bug" title="DELETE">Remove data. "Cancel my membership."</FlowStep>
+</Flow>
+
+When you type an address in the browser or click a link, the browser uses `GET`. When you fill in a sign-up form and press submit, it's usually `POST`.
+
+## Status codes: the server's short answer
+
+Every response starts with a **status code**, a three-digit number summarizing the result. Just look at the first digit:
+
+```text
+2xx  success              200 OK, 201 Created
+3xx  moved                301 Moved Permanently, 302 Found
+4xx  client's mistake     400 Bad Request, 401 Unauthorized, 404 Not Found
+5xx  server's mistake     500 Internal Server Error, 503 Service Unavailable
+```
+
+<Scene action="sad" say="404... the page wasn't found.">
+The funny "404" pages on many sites appear because the server answered with status 404 and then showed a special page for that case. The mistake is on the client's side: the requested address simply doesn't exist.
+</Scene>
+
+<Callout type="tip">
+You don't need to memorize every status code. Know 200, 404, and 500 first, then remember the first-digit pattern. Look up the rest when you need them.
+</Callout>
+
+## See status codes live
+
+The code below sends two requests: one to an address that exists, one to an address that doesn't. Watch the statuses that come back:
+
+<TryIt>
+```js
+const found = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+console.log("Existing address:", found.status, found.ok);
+
+const missing = await fetch("https://jsonplaceholder.typicode.com/posts/99999");
+console.log("Missing address:", missing.status, missing.ok);
+```
+</TryIt>
+
+`ok` is `true` when the status is 2xx. Real programs always check it before using data from a server.
+
+You can also write a little program that turns a status code into a sentence. Try changing the numbers:
+
+<TryIt>
+```js
+function explainStatus(code) {
+  if (code >= 500) return "Something's wrong on the server";
+  if (code >= 400) return "Something's wrong with your request";
+  if (code >= 300) return "The page has moved";
+  if (code >= 200) return "Success!";
+  return "Unknown code";
+}
+
+console.log(200, explainStatus(200));
+console.log(404, explainStatus(404));
+console.log(503, explainStatus(503));
+```
+</TryIt>
+
+## Headers and body
+
+Besides the method and status, every HTTP message has two parts:
+
+<Compare>
+<Side title="Headers" tone="sky">
+
+- Information **about** the message, like writing on the envelope
+- Example: `Content-Type: text/html` (kind of content)
+- Example: `Accept-Language: en` (preferred language)
+
+</Side>
+<Side title="Body" tone="sun">
+
+- The **contents** of the message, like the letter inside
+- Responses: page HTML, images, or data
+- POST requests: the form data being sent
+
+</Side>
+</Compare>
+
+`GET` requests usually have no body, since they only ask. `POST` requests usually do, because they carry data, like the name and email from a sign-up form.
+
+## One complete conversation
+
+<Steps>
+
+1. The browser sends `GET /menu` to `busitistall.id`.
+2. The server looks up the menu page.
+3. The server replies `200 OK` with the header `Content-Type: text/html`.
+4. The response body holds the menu page's HTML.
+5. The browser reads the HTML, then sends more `GET` requests for CSS and images.
+
+</Steps>
+
+## Common misunderstandings
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- "Error 404 means the server is broken."
+- "HTTPS means a site is safe and trustworthy."
+- "Every request is sent with POST."
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- 404 means the address wasn't found. A broken server is usually 5xx.
+- HTTPS only guarantees an encrypted connection. Scam sites can use HTTPS too.
+- Opening a page uses GET; sending new data uses POST.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- HTTP is the protocol clients and servers use to talk. HTTPS is the encrypted version.
+- The method states the request's intent: GET fetches, POST sends, PUT/PATCH changes, DELETE removes.
+- Status codes: 2xx success, 3xx moved, 4xx client's mistake, 5xx server's mistake.
+- Headers describe the message; the body holds its contents.
+- GET usually has no body; POST usually carries data in its body.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="mulai-ngoding-protokol-01" />
+<Exercise id="mulai-ngoding-protokol-02" />
+<Exercise id="mulai-ngoding-protokol-03" />

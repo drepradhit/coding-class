@@ -1,0 +1,207 @@
+---
+title: Conditional Rendering
+description: Show different parts depending on a condition, using if, the ternary operator and &&.
+track: react
+module: Dynamic Views
+order: 1
+duration: 15
+level: pemula
+exercises: [react-kondisi-01, react-kondisi-02, react-kondisi-03]
+tags: [conditions, ternary, "&&", "early return"]
+updatedAt: 2026-12-07
+---
+
+## The "Open" and "Closed" sign
+
+<Chat>
+<Say who="kamu">My warung needs to show "Open" or "Closed". But `if` isn't allowed in JSX, right?</Say>
+<Say who="bit">Not **inside** the curly braces. But you have three tools: a plain `if` **before** the `return`, the ternary operator `? :`, and the `&&` operator. Like the sign on a shop door that you flip depending on the situation.</Say>
+</Chat>
+
+**Conditional rendering** means showing different UI depending on a condition: logged in or not, in stock or sold out, data loaded or still waiting.
+
+## Tool 1: if before return
+
+Since a component is an ordinary function, you can use `if` outside the JSX:
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function ShopSign({ isOpen }) {
+    if (isOpen) {
+      return <h2 style={{ color: "green" }}>Open, come on in!</h2>;
+    }
+    return <h2 style={{ color: "crimson" }}>Sorry, we're closed.</h2>;
+  }
+
+  function App() {
+    return (
+      <>
+        <ShopSign isOpen={true} />
+        <ShopSign isOpen={false} />
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+### Showing nothing: return null
+
+If a component shouldn't show at all in some case, return `null`. This pattern is called an **early return**:
+
+```jsx
+function PromoBanner({ promo }) {
+  if (!promo) return null;
+  return <div className="banner">{promo}</div>;
+}
+```
+
+## Tool 2: the ternary inside JSX
+
+The ternary `condition ? A : B` is an expression, so it can go straight into curly braces. Great for "pick one of two":
+
+```jsx
+<p>{stock > 0 ? "Available" : "Sold out"}</p>
+<button>{isLoggedIn ? "Log out" : "Log in"}</button>
+```
+
+## Tool 3: && for "show it or don't"
+
+When there's only one option (show it or show nothing), use `&&`. If the left side is `true`, the right side shows. If it's `false`, nothing shows.
+
+<TryIt>
+```html
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+
+<style>
+  body { font-family: sans-serif; }
+  .card { border: 2px solid #333; border-radius: 8px; padding: 8px 12px; margin: 8px 0; max-width: 260px; }
+  .tag { background: tomato; color: white; padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+
+<div id="root"></div>
+
+<script type="text/babel">
+  function ProductCard({ name, stock, isNew }) {
+    return (
+      <div className="card">
+        <h3>
+          {name} {isNew && <span className="tag">NEW</span>}
+        </h3>
+        <p>{stock > 0 ? `Stock: ${stock}` : "Sold out"}</p>
+        {stock > 0 && stock < 5 && <p>Almost gone, hurry!</p>}
+      </div>
+    );
+  }
+
+  function App() {
+    return (
+      <>
+        <ProductCard name="Banana chips" stock={12} isNew={true} />
+        <ProductCard name="Rice crackers" stock={3} isNew={false} />
+        <ProductCard name="Shrimp crackers" stock={0} isNew={false} />
+      </>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+```
+</TryIt>
+
+<Flow>
+<FlowStep icon="search" title="Check the condition">Is `isNew` true?</FlowStep>
+<FlowStep icon="check" title="Yes">`&&` returns the span element, so it shows</FlowStep>
+<FlowStep icon="bug" title="No">`&&` returns `false`, and React shows nothing</FlowStep>
+</Flow>
+
+## The zero trap
+
+Remember from the JSX lesson: `false` doesn't render, but `0` **does**. Look at this:
+
+```jsx
+const cart = [];
+return <div>{cart.length && <p>There are items in your cart</p>}</div>;
+```
+
+<Output>
+0
+</Output>
+
+Because `cart.length` is `0`, `&&` returns `0` right away, and React displays that number. The fix: make sure the left side is a real boolean:
+
+```jsx
+{cart.length > 0 && <p>There are items in your cart</p>}
+```
+
+## Picking the right tool
+
+<Steps>
+
+1. The whole component differs by condition? Use `if` before `return`.
+2. It shouldn't show at all? Use `return null`.
+3. Pick one of two small pieces inside JSX? Use the ternary `? :`.
+4. Show or don't, with no alternative? Use `&&` with a boolean on the left.
+5. More than two possibilities? Compute a variable before `return`.
+
+</Steps>
+
+An example of step 5, for a spiciness label:
+
+```jsx
+function SpicyLabel({ level }) {
+  let label;
+  if (level === 0) label = "Not spicy";
+  else if (level <= 2) label = "Medium";
+  else label = "Very spicy";
+  return <span>{label}</span>;
+}
+```
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `{if (isOpen) { ... }}`: `if` can't go inside curly braces.
+- `{items.length && <List />}`: shows `0` when empty.
+- Three levels of nested ternaries inside JSX, hard to read.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `if` above `return`, or a ternary inside JSX.
+- `{items.length > 0 && <List />}`
+- Compute the label in a variable first, then show it.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- Conditional rendering shows different UI based on a condition.
+- `if` goes outside the JSX, before `return`. `return null` means show nothing.
+- The ternary `condition ? A : B` picks one of two inside JSX.
+- `condition && A` shows A only when the condition is true.
+- Watch out for `0` on the left of `&&`. Use a comparison like `length > 0`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-kondisi-01" />
+<Exercise id="react-kondisi-02" />
+<Exercise id="react-kondisi-03" />

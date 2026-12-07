@@ -1,0 +1,183 @@
+---
+title: List Methods
+description: Add, insert, remove, sort and copy list items with append, insert, remove, pop, sort and copy.
+track: python
+module: Lists
+order: 2
+duration: 15
+level: pemula
+exercises: [python-listmethod-01, python-listmethod-02, python-listmethod-03]
+tags: [list, append, pop, sort, methods]
+updatedAt: 2026-12-07
+---
+
+## A living list
+
+<Chat>
+<Say who="kamu">The queue at a warung keeps changing. People arrive, people get served. How does a list keep up?</Say>
+<Say who="bit">Lists have methods for that. `append` adds to the back of the queue, `pop` takes someone out, `insert` slots someone into a particular position. Unlike strings, list methods **change the list itself**.</Say>
+</Chat>
+
+## Adding items
+
+<TryIt>
+```python
+queue = ["Rani", "Budi"]
+queue.append("Sari")        # add to the end
+print(queue)
+queue.insert(0, "Pak RT")   # insert at index 0
+print(queue)
+queue.extend(["Tono", "Ayu"])  # add several at once
+print(queue)
+```
+</TryIt>
+
+<MemorySteps code={`queue = ["Rani", "Budi"]\nqueue.append("Sari")\nqueue.insert(1, "Tono")\nprint(queue)`} steps={[{ line: 1, vars: { queue: "['Rani', 'Budi']" } }, { line: 2, vars: { queue: "['Rani', 'Budi', 'Sari']" }, note: "append puts Sari at the very back." }, { line: 3, vars: { queue: "['Rani', 'Tono', 'Budi', 'Sari']" }, note: "insert(1, ...) slots in at index 1. Budi and Sari shift right." }, { line: 4, out: "['Rani', 'Tono', 'Budi', 'Sari']" }]} />
+
+## Removing items
+
+There are three ways, depending on what you know:
+
+```text
+remove(value)   remove by value (the first one found)
+pop()           take out the last one, and return it
+pop(i)          take out index i, and return it
+del items[i]    delete index i without returning anything
+clear()         empty the whole list
+```
+
+<TryIt>
+```python
+queue = ["Rani", "Budi", "Sari", "Tono"]
+queue.remove("Budi")
+print(queue)
+
+served = queue.pop(0)   # first in line is served
+print("Dilayani:", served)
+print("Sisa antrean:", queue)
+
+last = queue.pop()
+print("Keluar dari belakang:", last)
+print(queue)
+```
+</TryIt>
+
+<MemorySteps code={`queue = ["Rani", "Sari", "Tono"]\nserved = queue.pop(0)\nprint(served)\nprint(queue)`} steps={[{ line: 1, vars: { queue: "['Rani', 'Sari', 'Tono']" } }, { line: 2, vars: { queue: "['Sari', 'Tono']", served: "'Rani'" }, note: "pop(0) takes Rani out of the list and hands her to the served variable." }, { line: 3, out: "Rani" }, { line: 4, out: "['Sari', 'Tono']" }]} />
+
+## Finding and counting
+
+<TryIt>
+```python
+votes = ["bakso", "soto", "bakso", "sate", "bakso"]
+print(votes.count("bakso"))   # how many times
+print(votes.index("sate"))    # where is it first
+```
+</TryIt>
+
+## Sorting and reversing
+
+<TryIt>
+```python
+prices = [18000, 5000, 32000, 12000]
+prices.sort()
+print(prices)                 # smallest first
+prices.sort(reverse=True)
+print(prices)                 # largest first
+
+names = ["sari", "Budi", "ayu"]
+names.sort(key=str.lower)     # ignore capitals
+print(names)
+
+names.reverse()
+print(names)
+```
+</TryIt>
+
+<Callout type="important">
+`sort()` changes the original list and **returns `None`**. If you want to keep the original intact, use the `sorted()` function, which builds a new list.
+</Callout>
+
+<TryIt>
+```python
+prices = [18000, 5000, 32000]
+cheap_first = sorted(prices)
+print(cheap_first)
+print(prices)   # unchanged
+
+wrong = prices.sort()
+print(wrong)    # None!
+```
+</TryIt>
+
+## Copying a list properly
+
+This is a big trap. `b = a` does **not** copy a list. Both names point to the **same** list, like two labels on one box.
+
+<TryIt>
+```python
+original = ["telur", "beras"]
+alias = original          # same list, two names
+alias.append("gula")
+print(original)           # changed too!
+
+copy = original.copy()    # a real copy
+copy.append("kopi")
+print(original)
+print(copy)
+```
+</TryIt>
+
+<Steps>
+
+1. Add one to the end: `append`. At a position: `insert`.
+2. Remove by value: `remove`. By position: `pop` or `del`.
+3. Sort the list itself: `sort`. Need a new list: `sorted`.
+4. Need a separate copy: `copy()`.
+
+</Steps>
+
+## Common mistakes
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+```python
+items = ["a", "b"]
+items = items.append("c")
+print(items)
+```
+
+`append` returns `None`, so `items` now holds `None`.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+```python
+items = ["a", "b"]
+items.append("c")
+print(items)
+```
+
+Just call the method. The list changes in place.
+
+</Side>
+</Compare>
+
+## Recap
+
+<Recap>
+
+- `append`, `insert`, `extend` add items.
+- `remove`, `pop`, `del`, `clear` remove items. `pop` returns what it took out.
+- `count` and `index` search.
+- `sort` and `reverse` change the list in place. `sorted` makes a new list.
+- List methods change the original and usually return `None`.
+- `b = a` only adds a label. Use `a.copy()` for a real copy.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="python-listmethod-01" />
+<Exercise id="python-listmethod-02" />
+<Exercise id="python-listmethod-03" />

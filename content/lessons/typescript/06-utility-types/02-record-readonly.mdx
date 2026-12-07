@@ -1,0 +1,163 @@
+---
+title: Record, Readonly, dan ReturnType
+description: Kamus bertipe dengan Record, data yang dikunci dengan Readonly, dan mengambil tipe dari fungsi.
+track: typescript
+module: Utility Types
+order: 2
+duration: 14
+level: menengah
+exercises: [typescript-record-01, typescript-record-02, typescript-record-03]
+tags: [Record, Readonly, ReturnType, typeof]
+updatedAt: 2026-12-07
+---
+
+## Kamus dan gembok
+
+<Chat>
+<Say who="kamu">Stok warungku berbentuk daftar: nama menu lalu jumlahnya. Kuncinya bisa apa saja. Tipe objeknya bagaimana?</Say>
+<Say who="bit">Pakai `Record<string, number>`: kunci teks, nilai angka. Dan kalau datanya tidak boleh diubah, bungkus dengan `Readonly`.</Say>
+</Chat>
+
+Bayangkan papan menu di dinding: setiap baris punya nama dan harga (Record). Papan itu juga bisa dilaminasi sehingga tidak bisa ditulisi lagi (Readonly).
+
+## Record
+
+```ts
+const stock: Record<string, number> = {
+  kopi: 12,
+  teh: 0,
+  roti: 5,
+};
+
+stock.susu = 8;        // ok, a new key
+stock.kopi = "banyak";
+```
+
+<Output>
+error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
+
+Kalau kuncinya terbatas, pakai gabungan literal. Kunci yang kurang akan ketahuan:
+
+```ts
+type Day = "senin" | "selasa" | "rabu";
+
+const open: Record<Day, boolean> = {
+  senin: true,
+  selasa: true,
+};
+```
+
+<Output>
+error TS2741: Property 'rabu' is missing in type '...' but required in type 'Record<Day, boolean>'.
+</Output>
+
+## Readonly
+
+```ts
+type Menu = { name: string; price: number };
+
+const base: Readonly<Menu> = { name: "Kopi", price: 8000 };
+base.price = 9000;
+```
+
+<Output>
+error TS2540: Cannot assign to 'price' because it is a read-only property.
+</Output>
+
+<Callout type="warning">
+`Readonly` hanya dicek oleh TypeScript. Saat program berjalan, JavaScript tidak melarang perubahan. Untuk membekukan sungguhan, pakai `Object.freeze`.
+</Callout>
+
+<TryIt>
+```js
+const base = Object.freeze({ name: "Kopi", price: 8000 });
+base.price = 9000;          // silently ignored
+console.log(base.price);    // still 8000
+```
+</TryIt>
+
+## typeof dan ReturnType
+
+Kadang tipenya sudah "ada" di sebuah nilai atau fungsi. `typeof` mengambil tipe dari nilai, `ReturnType` mengambil tipe hasil sebuah fungsi:
+
+```ts
+function makeOrder() {
+  return { id: 1, total: 5000 };
+}
+
+type Order = ReturnType<typeof makeOrder>;
+// { id: number; total: number }
+```
+
+Dengan begitu tipe tidak perlu ditulis dua kali dan selalu ikut berubah bersama fungsinya.
+
+<Compare>
+<Side title="Ditulis dobel" tone="coral" good={false}>
+
+```ts
+type Order = { id: number; total: number };
+function makeOrder(): Order { ... }
+```
+
+</Side>
+<Side title="Satu sumber" tone="teal" good>
+
+```ts
+function makeOrder() { return { id: 1, total: 5000 }; }
+type Order = ReturnType<typeof makeOrder>;
+```
+
+</Side>
+</Compare>
+
+## Kesalahan umum
+
+<Compare>
+<Side title="Keliru" tone="coral" good={false}>
+
+```ts
+type S = Record<string>;
+type R = ReturnType<makeOrder>;
+const m: Readonly<string[]> = ["a"]; m.push("b");
+```
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+```ts
+type S = Record<string, number>;
+type R = ReturnType<typeof makeOrder>;
+const m: readonly string[] = ["a"];
+```
+
+</Side>
+</Compare>
+
+`ReturnType` meminta tipe, jadi nilai fungsinya harus dibungkus `typeof`. Untuk array hanya-baca, `readonly string[]` tidak punya `push`.
+
+<Steps>
+
+1. Objek dengan kunci bebas? `Record<string, V>`.
+2. Kunci terbatas? `Record<LiteralUnion, V>`.
+3. Tidak boleh diubah? `Readonly<T>`.
+4. Mau tipe hasil fungsi? `ReturnType<typeof fn>`.
+
+</Steps>
+
+## Ringkasan
+
+<Recap>
+
+- `Record<K, V>` untuk objek kunci-nilai.
+- Kunci dari gabungan literal memaksa semuanya terisi.
+- `Readonly` melarang penetapan ulang, hanya di tingkat tipe.
+- `ReturnType<typeof fn>` mengambil tipe hasil fungsi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="typescript-record-01" />
+<Exercise id="typescript-record-02" />
+<Exercise id="typescript-record-03" />
