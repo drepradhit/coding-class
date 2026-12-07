@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowCounterClockwise, Shuffle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, LockSimple, Shuffle } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
@@ -11,11 +11,16 @@ import { Panel } from "@/components/ui/Panel";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { COLORS, DEFAULT_AVATAR, HAIR_COLORS, randomAvatar, SKINS, TEMPLATES, type Avatar, type TemplateId } from "@/lib/avatar";
 import { useProgress } from "@/lib/progress/store";
+import { levelFromXp } from "@/lib/progress/xp";
 import { cn } from "@/lib/utils";
 
 const MOVES: BuddyAction[] = ["wave", "ready", "happy", "sad", "victory", "carry"];
 
 const SHORT_HAIR = new Set<Avatar["hair"]>(["pendek", "jabrik"]);
+
+/** Fancy cosmetics unlock as you level up, so there is always a next thing to earn. */
+const HAT_LOCK: Partial<Record<Avatar["hat"], number>> = { wizard: 3, crown: 5 };
+const TEMPLATE_LOCK: Partial<Record<TemplateId, number>> = { hacker: 3, penyihir: 4, ratu: 5 };
 
 /** Character creator. Every change saves right away (with the rest of your progress, in this browser). */
 export function AvatarEditor() {
@@ -23,6 +28,7 @@ export function AvatarEditor() {
   const t = m.avatar;
   const avatar = useProgress((s) => s.avatar);
   const setAvatar = useProgress((s) => s.setAvatar);
+  const level = levelFromXp(useProgress((s) => s.xp));
   const name = useProgress((s) => s.displayName);
   const setName = useProgress((s) => s.setDisplayName);
   const [move, setMove] = useState<BuddyAction>("idle");
@@ -80,19 +86,24 @@ export function AvatarEditor() {
           <div role="group" aria-label={t.templatesTitle} className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-3">
             {(Object.keys(TEMPLATES) as TemplateId[]).map((id) => {
               const on = JSON.stringify(avatar) === JSON.stringify(TEMPLATES[id]);
+              const lock = TEMPLATE_LOCK[id];
+              const locked = !!lock && level < lock;
               return (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => setAvatar({ ...TEMPLATES[id] })}
+                  disabled={locked}
+                  aria-label={locked ? `${t.templates[id]} — ${t.lockedLevel(lock!)}` : t.templates[id]}
+                  onClick={() => !locked && setAvatar({ ...TEMPLATES[id] })}
                   className={cn(
-                    "pixel-btn flex cursor-pointer flex-col items-center gap-1 px-2 pt-3 pb-2 font-pixel text-small transition-colors",
-                    on ? "bg-sun-400 text-ink" : "bg-surface text-ink hover:bg-surface-muted",
+                    "pixel-btn relative flex flex-col items-center gap-1 px-2 pt-3 pb-2 font-pixel text-small transition-colors",
+                    locked ? "cursor-not-allowed bg-surface-muted text-secondary" : "cursor-pointer",
+                    on ? "bg-sun-400 text-ink" : !locked && "bg-surface text-ink hover:bg-surface-muted",
                   )}
                 >
-                  <Sprite avatar={TEMPLATES[id]} className="h-14 w-auto" />
-                  {t.templates[id]}
+                  <Sprite avatar={TEMPLATES[id]} className={cn("h-14 w-auto", locked && "opacity-40 grayscale")} />
+                  {locked ? <LockBadge level={lock!} label={t.lockedLevel(lock!)} /> : t.templates[id]}
                 </button>
               );
             })}
@@ -125,7 +136,8 @@ export function AvatarEditor() {
           />
         </Part>
         <Part id="topi" title={t.parts.hat}>
-          <Choices avatar={avatar} part="hat" onPick={(v) => set("hat", v)} />
+          <Choices avatar={avatar} part="hat" onPick={(v) => set("hat", v)} locks={HAT_LOCK} level={level} />
+
           {avatar.hat !== "none" && avatar.hat !== "crown" && <ColorRow label={t.hatColor} value={avatar.hatColor} onPick={(v) => set("hatColor", v)} />}
         </Part>
         <Part id="baju" title={t.parts.shirt}>
@@ -155,31 +167,56 @@ function Part({ id, title, children }: { id: string; title: string; children: Re
 
 type ChoicePart = "gender" | "hair" | "hat" | "shirt" | "pants" | "shoes";
 
-/** Style picker: each choice previews your own character wearing it. */
-function Choices<P extends ChoicePart>({ avatar, part, onPick }: { avatar: Avatar; part: P; onPick: (v: Avatar[P]) => void }) {
+/** Style picker: each choice previews your own character wearing it. Some may be level-locked. */
+function Choices<P extends ChoicePart>({
+  avatar,
+  part,
+  onPick,
+  locks,
+  level = 99,
+}: {
+  avatar: Avatar;
+  part: P;
+  onPick: (v: Avatar[P]) => void;
+  locks?: Partial<Record<Avatar[P], number>>;
+  level?: number;
+}) {
   const t = useMessages().avatar;
   const labels = t.options[part] as Record<Avatar[P], string>;
   return (
     <div role="group" aria-label={t.pick[part]} className="grid grid-cols-[repeat(auto-fill,minmax(92px,1fr))] gap-3">
       {(Object.keys(labels) as Avatar[P][]).map((v) => {
         const on = avatar[part] === v;
+        const lock = locks?.[v];
+        const locked = !!lock && level < lock;
         return (
           <button
             key={v}
             type="button"
             aria-pressed={on}
-            onClick={() => onPick(v)}
+            disabled={locked}
+            aria-label={locked ? `${labels[v]} — ${t.lockedLevel(lock!)}` : labels[v]}
+            onClick={() => !locked && onPick(v)}
             className={cn(
-              "pixel-btn flex cursor-pointer flex-col items-center gap-1 px-2 pt-3 pb-2 font-pixel text-body transition-colors",
-              on ? "bg-sun-400 text-ink" : "bg-surface text-ink hover:bg-surface-muted",
+              "pixel-btn relative flex flex-col items-center gap-1 px-2 pt-3 pb-2 font-pixel text-body transition-colors",
+              locked ? "cursor-not-allowed bg-surface-muted text-secondary" : "cursor-pointer",
+              on ? "bg-sun-400 text-ink" : !locked && "bg-surface text-ink hover:bg-surface-muted",
             )}
           >
-            <Sprite avatar={{ ...avatar, [part]: v }} className="h-14 w-auto" />
-            {labels[v]}
+            <Sprite avatar={{ ...avatar, [part]: v }} className={cn("h-14 w-auto", locked && "opacity-40 grayscale")} />
+            {locked ? <LockBadge level={lock!} label={t.lockedLevel(lock!)} /> : labels[v]}
           </button>
         );
       })}
     </div>
+  );
+}
+
+function LockBadge({ level, label }: { level: number; label: string }) {
+  return (
+    <span className="flex items-center gap-1 text-tiny text-secondary" title={label}>
+      <LockSimple weight="fill" size={11} aria-hidden="true" /> Lv {level}
+    </span>
   );
 }
 

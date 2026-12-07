@@ -496,6 +496,7 @@ export const id = {
     pantsColor: "Warna celana",
     shoesColor: "Warna sepatu",
     colors: { hijau: "Hijau", merah: "Merah", kuning: "Kuning", biru: "Biru", ungu: "Ungu", pink: "Pink", cokelat: "Cokelat", hitam: "Hitam", putih: "Putih", oranye: "Oranye", toska: "Toska", abu: "Abu-abu" },
+    lockedLevel: (n: number) => `Buka di Level ${n}`,
     templatesTitle: "Pilih template",
     templatesIntro: "Mager custom? Pilih salah satu karakter jadi ini, lalu ubah sedikit kalau mau.",
     templates: {
