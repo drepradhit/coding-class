@@ -1,0 +1,176 @@
+---
+title: Event Types and React Generics
+description: Writing event handlers with the right types and using React generics for flexible components.
+track: react
+module: React and TypeScript
+order: 2
+duration: 13
+level: menengah
+exercises: [react-ts-events-01, react-ts-events-02, react-ts-events-03]
+tags: [TypeScript, event types, generics, ChangeEvent, FormEvent]
+updatedAt: 2026-12-07
+---
+
+## The right event type
+
+<Chat>
+<Say who="kamu">I'm often confused about which type to use for event handlers in React. `any` seems easy but feels wrong.</Say>
+<Say who="bit">Every event has its own specific type. Using `any` is like writing "something" on a form instead of the proper name. TypeScript can't help you if you're the one hiding the type.</Say>
+</Chat>
+
+## Commonly used event types
+
+```tsx
+import { ChangeEvent, FormEvent, MouseEvent, KeyboardEvent } from "react";
+
+// Text, number inputs, etc.
+function handleChange(e: ChangeEvent<HTMLInputElement>) {
+  console.log(e.target.value);
+}
+
+// Textarea
+function handleTextareaChange(e: ChangeEvent<HTMLTextAreaElement>) {
+  console.log(e.target.value);
+}
+
+// Select
+function handleSelect(e: ChangeEvent<HTMLSelectElement>) {
+  console.log(e.target.value);
+}
+
+// Form submit
+function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  // process form data
+}
+
+// Button click
+function handleClick(e: MouseEvent<HTMLButtonElement>) {
+  console.log(e.clientX, e.clientY);
+}
+
+// Keyboard
+function handleKey(e: KeyboardEvent<HTMLInputElement>) {
+  if (e.key === "Enter") console.log("Enter pressed");
+}
+```
+
+## A complete form example
+
+```tsx
+import { useState, ChangeEvent, FormEvent } from "react";
+
+interface OrderForm {
+  name: string;
+  quantity: number;
+  notes: string;
+}
+
+function ProductOrderForm() {
+  const [form, setForm] = useState<OrderForm>({
+    name: "",
+    quantity: 1,
+    notes: "",
+  });
+
+  function handleChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    console.log("Order:", form);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="name" value={form.name} onChange={handleChange} placeholder="Product name" />
+      <input name="quantity" type="number" value={form.quantity} onChange={handleChange} />
+      <textarea name="notes" value={form.notes} onChange={handleChange} />
+      <button type="submit">Order</button>
+    </form>
+  );
+}
+```
+
+## Generic components
+
+Generics let a component work with many different data types:
+
+```tsx
+interface SelectProps<T> {
+  items: T[];
+  selected: T | null;
+  getLabel: (item: T) => string;
+  onSelect: (item: T) => void;
+}
+
+function Select<T>({ items, selected, getLabel, onSelect }: SelectProps<T>) {
+  return (
+    <ul>
+      {items.map((item, i) => (
+        <li
+          key={i}
+          onClick={() => onSelect(item)}
+          style={{ fontWeight: item === selected ? "bold" : "normal" }}
+        >
+          {getLabel(item)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Use with different types
+<Select
+  items={[{ id: 1, name: "Rice" }, { id: 2, name: "Sugar" }]}
+  selected={null}
+  getLabel={(p) => p.name}
+  onSelect={(p) => console.log(p.id)}
+/>
+```
+
+## Types for useRef with DOM
+
+```tsx
+import { useRef } from "react";
+
+function FocusInput() {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function focus() {
+    inputRef.current?.focus(); // optional chaining because it can be null
+  }
+
+  return (
+    <>
+      <input ref={inputRef} />
+      <button onClick={focus}>Focus</button>
+    </>
+  );
+}
+```
+
+The generic type parameter `useRef<HTMLInputElement>` tells TypeScript what element is in `.current`.
+
+<Callout type="tip">
+To find the right event type, hover over the handler in VS Code. TypeScript will show the inferred type. Then copy that type into your function parameter.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Use `ChangeEvent<HTMLInputElement>`, `FormEvent<HTMLFormElement>`, etc. for event handlers.
+- One handler can cover multiple element types: `ChangeEvent<HTMLInputElement | HTMLTextAreaElement>`.
+- Generic components `function Component<T>` let the component work with any type.
+- `useRef<HTMLElement>(null)` for a ref pointing to a specific DOM element.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-ts-events-01" />
+<Exercise id="react-ts-events-02" />
+<Exercise id="react-ts-events-03" />

@@ -1,0 +1,159 @@
+---
+title: Custom Form Validation
+description: Validating inputs before submit, showing accessible error messages, and giving users visual feedback.
+track: javascript
+module: Form dan Validasi
+order: 2
+duration: 14
+level: pemula
+exercises: [javascript-validasi-01, javascript-validasi-02, javascript-validasi-03]
+tags: [validation, form, error, "error message", accessible]
+updatedAt: 2026-12-07
+---
+
+## Friendly validation
+
+<Chat>
+<Say who="kamu">If my form is filled in wrong, how do I tell the user without an annoying alert?</Say>
+<Say who="bit">Show the error message **next to** the problematic input, inside a dedicated element. It's clearer, more accessible, and doesn't interrupt the user's flow.</Say>
+</Chat>
+
+Built-in HTML validation (`required`, `type="email"`) is great for simple cases. But for custom messages, special rules (minimum length, name format, etc.), you need JavaScript validation.
+
+## Basic pattern
+
+Every input gets an error span below it. When there's a mistake, we show the span. When it's correct, we hide it.
+
+<TryIt>
+```html
+<style>
+  .field { margin-bottom: 12px; }
+  .error-msg { color: #dc2626; font-size: 0.85em; display: none; }
+  input.error { border: 2px solid #dc2626; }
+</style>
+
+<form id="register">
+  <div class="field">
+    <label>Name:<br />
+      <input id="name" type="text" />
+    </label>
+    <span class="error-msg" id="err-name">Name must be at least 2 characters.</span>
+  </div>
+  <div class="field">
+    <label>Email:<br />
+      <input id="email" type="email" />
+    </label>
+    <span class="error-msg" id="err-email">Email is not valid.</span>
+  </div>
+  <button type="submit">Register</button>
+</form>
+<p id="ok"></p>
+
+<script>
+  function showError(inputId, errId) {
+    document.getElementById(inputId).classList.add("error");
+    document.getElementById(errId).style.display = "block";
+  }
+
+  function clearError(inputId, errId) {
+    document.getElementById(inputId).classList.remove("error");
+    document.getElementById(errId).style.display = "none";
+  }
+
+  document.getElementById("register").addEventListener("submit", (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    const name = document.getElementById("name").value.trim();
+    if (name.length < 2) {
+      showError("name", "err-name");
+      valid = false;
+    } else {
+      clearError("name", "err-name");
+    }
+
+    const email = document.getElementById("email").value;
+    if (!email.includes("@") || !email.includes(".")) {
+      showError("email", "err-email");
+      valid = false;
+    } else {
+      clearError("email", "err-email");
+    }
+
+    if (valid) {
+      document.getElementById("ok").textContent = "Registration successful!";
+    }
+  });
+</script>
+```
+</TryIt>
+
+## Real-time validation
+
+Show errors **when the user leaves** a field (blur), not only on submit:
+
+<TryIt>
+```html
+<input id="pw" type="password" placeholder="Password (min. 8 chars)" />
+<span id="err-pw" style="color:red;font-size:.85em"></span>
+
+<script>
+  document.getElementById("pw").addEventListener("blur", (e) => {
+    const err = document.getElementById("err-pw");
+    if (e.target.value.length < 8) {
+      err.textContent = "Password is too short.";
+    } else {
+      err.textContent = "";
+    }
+  });
+</script>
+```
+</TryIt>
+
+<Steps>
+
+1. Prepare an empty `<span>` below each input.
+2. Validate in the submit handler (and/or blur for real-time).
+3. If wrong: add `error` class to input, show the message span.
+4. If right: remove `error` class, clear the span.
+5. Only continue if all fields pass (`valid === true`).
+
+</Steps>
+
+## Common validation rules
+
+```js
+// Must not be empty
+if (!value.trim()) return "Required.";
+
+// Minimum length
+if (value.length < 8) return "At least 8 characters.";
+
+// Simple email format
+if (!value.includes("@")) return "Invalid email.";
+
+// Digits only
+if (!/^\d+$/.test(value)) return "Numbers only.";
+
+// Confirm password
+if (pw1 !== pw2) return "Passwords don't match.";
+```
+
+<Callout type="tip">
+For accessibility, add `aria-describedby="error-span-id"` on the input so screen readers announce the error message when the input is focused.
+</Callout>
+
+<Recap>
+
+- Prepare error message elements in HTML, hide them with CSS.
+- Show on validation failure, hide when correct.
+- Validate on `submit` for a final check, on `blur` for quick feedback.
+- Use a `valid` flag to ensure all fields pass before proceeding.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-validasi-01" />
+<Exercise id="javascript-validasi-02" />
+<Exercise id="javascript-validasi-03" />

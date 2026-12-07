@@ -1,0 +1,158 @@
+---
+title: Creating Custom Hooks
+description: Extracting repeated logic into a custom hook so it can be reused across many components.
+track: react
+module: Custom Hooks
+order: 1
+duration: 13
+level: menengah
+exercises: [react-custom-hook-01, react-custom-hook-02, react-custom-hook-03]
+tags: [custom hook, useLocalStorage, useWindowSize, reuse]
+updatedAt: 2026-12-07
+---
+
+## Logic used in many places
+
+<Chat>
+<Say who="kamu">I have the same fetch logic in three different components. Do I have to copy it three times?</Say>
+<Say who="bit">No. Move that logic into a custom hook. A custom hook is just a plain JavaScript function that calls built-in React hooks inside. Its name must start with `use`.</Say>
+</Chat>
+
+## Custom hook rules
+
+<Steps>
+
+1. Its name must start with `use` (e.g., `useFetch`, `useCounter`, `useLocalStorage`).
+2. It may call other hooks inside (`useState`, `useEffect`, and so on).
+3. Every component that calls the custom hook gets its **own copy of the state** — they don't share it.
+4. Store it in `src/hooks/` with a matching file name.
+
+</Steps>
+
+## Example: useCounter
+
+The simplest example: counter logic used in several places.
+
+```jsx
+// src/hooks/useCounter.js
+import { useState } from "react";
+
+function useCounter(initialValue = 0) {
+  const [count, setCount] = useState(initialValue);
+
+  function increment() { setCount((c) => c + 1); }
+  function decrement() { setCount((c) => c - 1); }
+  function reset() { setCount(initialValue); }
+
+  return { count, increment, decrement, reset };
+}
+
+export default useCounter;
+```
+
+```jsx
+// in any component
+import useCounter from "./hooks/useCounter";
+
+function VisitorCounter() {
+  const { count, increment, decrement, reset } = useCounter(0);
+
+  return (
+    <div>
+      <p>Visitors today: {count}</p>
+      <button onClick={increment}>+</button>
+      <button onClick={decrement}>-</button>
+      <button onClick={reset}>Reset</button>
+    </div>
+  );
+}
+```
+
+<Output>
+Visitors today: 0  [+] [-] [Reset]
+(after clicking + three times)
+Visitors today: 3  [+] [-] [Reset]
+</Output>
+
+## Example: useLocalStorage
+
+Saving state to localStorage so it survives a page refresh:
+
+```jsx
+// src/hooks/useLocalStorage.js
+import { useState } from "react";
+
+function useLocalStorage(key, initialValue) {
+  const [value, setValue] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      return saved ? JSON.parse(saved) : initialValue;
+    } catch {
+      return initialValue;
+    }
+  });
+
+  function save(newValue) {
+    setValue(newValue);
+    localStorage.setItem(key, JSON.stringify(newValue));
+  }
+
+  return [value, save];
+}
+
+export default useLocalStorage;
+```
+
+```jsx
+function ThemeSettings() {
+  const [theme, setTheme] = useLocalStorage("theme", "light");
+
+  return (
+    <button onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
+      Theme: {theme}
+    </button>
+  );
+}
+```
+
+<Output>
+[Theme: light]
+(after clicking and refreshing the page)
+[Theme: dark]  ← value is still saved
+</Output>
+
+## When to extract to a custom hook?
+
+<Compare>
+<Side title="Copy-paste (avoid)" tone="coral" good={false}>
+
+The same fetch logic lives in `ProductPage`, `NewsPage`, and `UserPage`. Every bug has to be fixed in three places.
+
+</Side>
+<Side title="Custom hook (recommended)" tone="teal" good>
+
+The logic lives in `useFetch`. Three components call `useFetch(url)`. Bugs are fixed in one place.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+The sign that it's time to create a custom hook: you're copying the same `useState` + `useEffect` block into a second or third component.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- A custom hook is a function starting with `use` that calls built-in React hooks inside.
+- Each component that calls the custom hook has its own state — they don't share it.
+- Use them to extract repeated logic: fetch, localStorage, window size, forms, and more.
+- Store them in `src/hooks/` so they're easy to find.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-custom-hook-01" />
+<Exercise id="react-custom-hook-02" />
+<Exercise id="react-custom-hook-03" />

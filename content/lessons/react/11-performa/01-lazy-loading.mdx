@@ -1,0 +1,149 @@
+---
+title: Lazy Loading dan Code Splitting
+description: Memuat komponen secara on-demand untuk mempercepat waktu muat pertama aplikasi React.
+track: react
+module: Performa React
+order: 1
+duration: 12
+level: menengah
+exercises: [react-lazy-01, react-lazy-02, react-lazy-03]
+tags: [lazy, Suspense, code splitting, dynamic import, React.memo]
+updatedAt: 2026-12-07
+---
+
+## Semua sekaligus vs saat dibutuhkan
+
+<Chat>
+<Say who="kamu">Aplikasiku makin besar dan lama dimuat. Halaman login kenapa harus memuat kode untuk halaman admin yang mungkin tidak pernah dibuka?</Say>
+<Say who="bit">Betul, tidak perlu. Itu namanya code splitting: memotong kode jadi potongan kecil dan memuat potongan yang dibutuhkan saja. `React.lazy` dan `Suspense` adalah alatnya.</Say>
+</Chat>
+
+## React.lazy dan Suspense
+
+```jsx
+import { lazy, Suspense } from "react";
+
+// Komponen dimuat secara async saat pertama kali dirender
+const HalamanAdmin = lazy(() => import("./pages/HalamanAdmin"));
+const HalamanLaporan = lazy(() => import("./pages/HalamanLaporan"));
+
+function App() {
+  return (
+    <Suspense fallback={<div>Memuat halaman...</div>}>
+      <Routes>
+        <Route path="/admin" element={<HalamanAdmin />} />
+        <Route path="/laporan" element={<HalamanLaporan />} />
+      </Routes>
+    </Suspense>
+  );
+}
+```
+
+<Output>
+Pertama kali buka /admin:
+  "Memuat halaman..."  (sambil mengunduh kode HalamanAdmin)
+  → Halaman Admin muncul
+
+Buka /laporan:
+  "Memuat halaman..."  (sambil mengunduh kode HalamanLaporan)
+  → Halaman Laporan muncul
+</Output>
+
+`<Suspense>` menampilkan `fallback` sementara komponen lazy sedang diunduh.
+
+## React.memo: skip render ulang komponen
+
+Kalau komponen menerima props yang sama, kenapa harus dirender ulang?
+
+```jsx
+import { memo } from "react";
+
+const KartuProduk = memo(function KartuProduk({ nama, harga }) {
+  console.log("Kartu dirender:", nama);
+  return (
+    <div>
+      <h3>{nama}</h3>
+      <p>Rp {harga}</p>
+    </div>
+  );
+});
+```
+
+```jsx
+function DaftarProduk({ produk, filter }) {
+  return (
+    <div>
+      <input value={filter} onChange={...} />
+      {produk.map((p) => (
+        <KartuProduk key={p.id} nama={p.nama} harga={p.harga} />
+      ))}
+    </div>
+  );
+}
+```
+
+<Output>
+Saat mengetik di input filter:
+  Tanpa memo: semua KartuProduk ikut render ulang
+  Dengan memo: tidak ada yang render ulang (props tidak berubah)
+</Output>
+
+`React.memo` melakukan perbandingan dangkal (`===`) antara props lama dan baru. Kalau sama, skip render.
+
+## Kapan menggunakan memo?
+
+<Compare>
+<Side title="Cocok untuk memo" tone="teal" good>
+
+- Komponen yang mahal untuk dirender (banyak kalkulasi)
+- Komponen yang sering menerima props yang sama
+- Item dalam list panjang
+
+</Side>
+<Side title="Tidak perlu memo" tone="coral" good={false}>
+
+- Komponen yang hampir selalu menerima props berbeda
+- Komponen kecil yang cepat dirender
+- Komponen yang menerima fungsi sebagai props (pakai `useCallback` juga)
+
+</Side>
+</Compare>
+
+## Tips performa lainnya
+
+```jsx
+// 1. Key yang stabil (jangan pakai index)
+produk.map((p) => <Kartu key={p.id} />)   // bagus
+produk.map((p, i) => <Kartu key={i} />)   // hindari
+
+// 2. Hindari objek/array inline di props
+// Setiap render membuat objek baru → memo tidak bekerja
+<Kartu style={{ color: "red" }} />  // objek baru tiap render!
+const style = { color: "red" };     // definisikan di luar atau pakai useMemo
+<Kartu style={style} />
+
+// 3. Virtualisasi untuk list sangat panjang
+// Pakai react-virtual atau @tanstack/react-virtual
+// untuk render hanya item yang terlihat di layar
+```
+
+<Callout type="tip">
+Ukur dulu sebelum mengoptimasi. Buka DevTools React, aktifkan "Highlight updates when components render". Kamu akan melihat komponen mana yang sering render ulang tanpa perlu.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `React.lazy(() => import("./Komponen"))` memuat komponen secara on-demand.
+- Bungkus dengan `<Suspense fallback={...}>` untuk menampilkan loading sementara.
+- `React.memo` mencegah render ulang kalau props tidak berubah.
+- Ukur performa dulu dengan DevTools React sebelum mengoptimasi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-lazy-01" />
+<Exercise id="react-lazy-02" />
+<Exercise id="react-lazy-03" />

@@ -1,0 +1,157 @@
+---
+title: Media Queries
+description: Apply different CSS rules based on screen width to make pages comfortable on every device.
+track: css
+module: Responsive Design
+order: 1
+duration: 14
+level: pemula
+exercises: [css-media-01, css-media-02, css-media-03]
+tags: [media-query, responsive, min-width, mobile-first, breakpoint]
+updatedAt: 2026-12-07
+---
+
+## One page, many screen sizes
+
+<Chat>
+<Say who="kamu">My page looks great on a laptop but falls apart on a phone. What's wrong?</Say>
+<Say who="bit">A laptop has lots of space, a phone doesn't. You need **media queries** — CSS rules that only activate at certain screen sizes. One page, many looks.</Say>
+</Chat>
+
+## A media query is a CSS condition
+
+Imagine telling CSS: "If the screen is at least 768px wide, apply this rule. Otherwise, ignore it."
+
+```css
+/* Always applied */
+.card { font-size: 14px; }
+
+/* Only applied when the screen is at least 768px wide */
+@media (min-width: 768px) {
+  .card { font-size: 16px; }
+}
+```
+
+<TryIt>
+```html
+<style>
+  body { font-family: sans-serif; padding: 16px; }
+  .hero { background: #bfdbfe; padding: 16px; border-radius: 8px; }
+  .hero h1 { font-size: 20px; margin: 0 0 8px; }
+
+  @media (min-width: 600px) {
+    .hero h1 { font-size: 32px; }
+    .hero { padding: 32px; }
+  }
+</style>
+
+<div class="hero">
+  <h1>Welcome to Warung Rani</h1>
+  <p>Delicious food delivered to your door.</p>
+</div>
+```
+</TryIt>
+
+Shrink and widen the preview window — the heading changes size as it crosses 600px.
+
+## Mobile-first: start small
+
+There are two approaches:
+
+<Compare>
+<Side title="Desktop-first" tone="coral">
+
+Write for large screens first, then use `max-width` to adjust for phones.
+
+```css
+.nav { display: flex; }
+@media (max-width: 600px) {
+  .nav { display: block; }
+}
+```
+
+</Side>
+<Side title="Mobile-first" tone="teal" good>
+
+Write for phones first, then use `min-width` to enhance for wider screens.
+
+```css
+.nav { display: block; }
+@media (min-width: 600px) {
+  .nav { display: flex; }
+}
+```
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+**Mobile-first is the recommended approach.** When a phone downloads CSS, the browser doesn't have to process wide-screen rules discarded by `max-width`. The page is lighter and faster.
+</Callout>
+
+## Common breakpoints
+
+<KeyTerm term="breakpoint">The screen width at which the design changes. Not a magic number — choose it based on your design, not a device brand.</KeyTerm>
+
+```text
+480px   → small phone to regular phone
+640px   → large phone
+768px   → tablet portrait
+1024px  → tablet landscape / small laptop
+1280px  → laptop and monitor
+```
+
+<TryIt>
+```html
+<style>
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item { background: #d1fae5; padding: 10px; border-radius: 6px; }
+
+  @media (min-width: 640px) {
+    .list { flex-direction: row; flex-wrap: wrap; }
+    .item { flex: 1 1 calc(50% - 4px); }
+  }
+
+  @media (min-width: 1024px) {
+    .item { flex: 1; }
+  }
+</style>
+
+<div class="list">
+  <div class="item">Fried Rice</div>
+  <div class="item">Chicken Noodles</div>
+  <div class="item">Betawi Soup</div>
+  <div class="item">Gado-gado</div>
+</div>
+```
+</TryIt>
+
+## Meta viewport: required on every page
+
+Without it, a phone's browser loads the page as a "zoomed-out" version of a laptop screen:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+<Callout type="important">
+The `meta viewport` tag MUST be in the `<head>` of every page. Without it, media queries won't work as expected on a real device.
+</Callout>
+
+<Steps>
+
+1. Make sure `meta viewport` is in `<head>`.
+2. Write base styles for phones (mobile-first).
+3. Add `@media (min-width: NNpx)` for wider screens.
+4. Choose breakpoints based on your content, not device names.
+
+</Steps>
+
+<Recap>
+
+- `@media (min-width: 768px) { ... }` applies only when the screen is that wide or wider.
+- Mobile-first: write for phones first, then enhance with `min-width`.
+- Common breakpoints: 480, 640, 768, 1024, 1280px.
+- The `meta viewport` tag is required for media queries to work on real phones.
+
+</Recap>

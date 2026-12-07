@@ -1,0 +1,158 @@
+---
+title: Membuat Custom Hook
+description: Mengekstrak logika yang berulang ke dalam custom hook agar bisa dipakai ulang di banyak komponen.
+track: react
+module: Custom Hooks
+order: 1
+duration: 13
+level: menengah
+exercises: [react-custom-hook-01, react-custom-hook-02, react-custom-hook-03]
+tags: [custom hook, useLocalStorage, useWindowSize, reuse]
+updatedAt: 2026-12-07
+---
+
+## Logika yang dipakai di banyak tempat
+
+<Chat>
+<Say who="kamu">Aku punya logika fetch yang sama di tiga komponen berbeda. Harus disalin tiga kali?</Say>
+<Say who="bit">Tidak. Pindahkan logika itu ke custom hook. Custom hook adalah fungsi JavaScript biasa yang di dalamnya ada hook bawaan React. Namanya harus diawali `use`.</Say>
+</Chat>
+
+## Aturan custom hook
+
+<Steps>
+
+1. Namanya harus diawali `use` (contoh: `useFetch`, `useCounter`, `useLocalStorage`).
+2. Boleh memanggil hook lain di dalamnya (`useState`, `useEffect`, dan sejenisnya).
+3. Setiap komponen yang memanggil custom hook mendapat **salinan state sendiri** — tidak berbagi.
+4. Simpan di folder `src/hooks/` dengan nama file yang sama.
+
+</Steps>
+
+## Contoh: useCounter
+
+Ini contoh paling sederhana: logika counter yang dipakai di beberapa tempat.
+
+```jsx
+// src/hooks/useCounter.js
+import { useState } from "react";
+
+function useCounter(initialValue = 0) {
+  const [count, setCount] = useState(initialValue);
+
+  function tambah() { setCount((c) => c + 1); }
+  function kurang() { setCount((c) => c - 1); }
+  function reset() { setCount(initialValue); }
+
+  return { count, tambah, kurang, reset };
+}
+
+export default useCounter;
+```
+
+```jsx
+// di komponen mana pun
+import useCounter from "./hooks/useCounter";
+
+function PenghitungPengunjung() {
+  const { count, tambah, kurang, reset } = useCounter(0);
+
+  return (
+    <div>
+      <p>Pengunjung hari ini: {count}</p>
+      <button onClick={tambah}>+</button>
+      <button onClick={kurang}>-</button>
+      <button onClick={reset}>Reset</button>
+    </div>
+  );
+}
+```
+
+<Output>
+Pengunjung hari ini: 0  [+] [-] [Reset]
+(setelah klik + tiga kali)
+Pengunjung hari ini: 3  [+] [-] [Reset]
+</Output>
+
+## Contoh: useLocalStorage
+
+Menyimpan state ke localStorage supaya bertahan saat halaman direfresh:
+
+```jsx
+// src/hooks/useLocalStorage.js
+import { useState } from "react";
+
+function useLocalStorage(key, initialValue) {
+  const [nilai, setNilai] = useState(() => {
+    try {
+      const tersimpan = localStorage.getItem(key);
+      return tersimpan ? JSON.parse(tersimpan) : initialValue;
+    } catch {
+      return initialValue;
+    }
+  });
+
+  function simpan(value) {
+    setNilai(value);
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  return [nilai, simpan];
+}
+
+export default useLocalStorage;
+```
+
+```jsx
+function PengaturanTema() {
+  const [tema, setTema] = useLocalStorage("tema", "terang");
+
+  return (
+    <button onClick={() => setTema(tema === "terang" ? "gelap" : "terang")}>
+      Tema: {tema}
+    </button>
+  );
+}
+```
+
+<Output>
+[Tema: terang]
+(setelah klik dan refresh halaman)
+[Tema: gelap]  ← nilai masih tersimpan
+</Output>
+
+## Kapan mengekstrak ke custom hook?
+
+<Compare>
+<Side title="Salin-tempel (hindari)" tone="coral" good={false}>
+
+Logika fetch yang sama ada di `HalamanProduk`, `HalamanBerita`, dan `HalamanPengguna`. Setiap bug harus diperbaiki di tiga tempat.
+
+</Side>
+<Side title="Custom hook (disarankan)" tone="teal" good>
+
+Logika ada di `useFetch`. Tiga komponen memanggil `useFetch(url)`. Bug diperbaiki di satu tempat.
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Tanda bahwa waktunya membuat custom hook: kamu menyalin blok `useState` + `useEffect` yang sama ke komponen kedua atau ketiga.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Custom hook adalah fungsi yang diawali `use` dan memanggil hook bawaan React di dalamnya.
+- Tiap komponen yang memanggil custom hook punya state sendiri, tidak berbagi.
+- Gunakan untuk mengekstrak logika berulang: fetch, localStorage, ukuran jendela, form, dan lainnya.
+- Simpan di `src/hooks/` supaya mudah ditemukan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-custom-hook-01" />
+<Exercise id="react-custom-hook-02" />
+<Exercise id="react-custom-hook-03" />

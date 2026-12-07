@@ -1,0 +1,170 @@
+---
+title: Closure and this
+description: Understanding closure as a function that remembers its creation scope, and understanding the value of this that depends on how a function is called.
+track: javascript
+module: Konsep Lanjutan
+order: 1
+duration: 15
+level: lanjut
+exercises: [javascript-closure-01, javascript-closure-02, javascript-closure-03]
+tags: [closure, this, scope, lexical, context]
+updatedAt: 2026-12-07
+---
+
+## Functions that remember
+
+<Chat>
+<Say who="kamu">I made a counter inside a function, then returned the inner function. Strangely, the counter still remembers its value even after the outer function finished. Why?</Say>
+<Say who="bit">That's a **closure**! Functions carry a reference to the scope where they were created. Even after the outer function is done, its variables stay alive as long as the inner function still holds them.</Say>
+</Chat>
+
+## Basic closure
+
+<TryIt>
+```js
+function makeCounter(start = 0) {
+  let count = start; // this variable is "closed over" by the inner functions
+
+  return {
+    increment() { count++; return count; },
+    decrement() { count--; return count; },
+    reset()     { count = start; },
+    value()     { return count; },
+  };
+}
+
+const c1 = makeCounter(10);
+const c2 = makeCounter();  // start 0
+
+console.log(c1.increment()); // 11
+console.log(c1.increment()); // 12
+console.log(c2.increment()); // 1 — separate from c1
+c1.reset();
+console.log(c1.value());     // 10
+```
+</TryIt>
+
+`count` belongs to each `makeCounter` call. Two counters have separate `count` values because each call creates a new scope.
+
+## Closure for private data
+
+<TryIt>
+```js
+function makeAccount(initial) {
+  let balance = initial; // inaccessible from outside
+
+  return {
+    deposit(amount) {
+      if (amount > 0) balance += amount;
+    },
+    withdraw(amount) {
+      if (amount > balance) throw new Error("Insufficient funds");
+      balance -= amount;
+    },
+    check() { return balance; },
+  };
+}
+
+const account = makeAccount(500000);
+account.deposit(100000);
+console.log(account.check());    // 600000
+// console.log(balance);          // ReferenceError!
+```
+</TryIt>
+
+## this — a shifting context
+
+The value of `this` depends on **how a function is called**, not where it's written:
+
+<TryIt>
+```js
+const shop = {
+  name: "Warung Bu Siti",
+  greet() {
+    console.log("Welcome to", this.name);
+  }
+};
+
+shop.greet(); // this = shop → "Warung Bu Siti"
+
+const fn = shop.greet;
+fn(); // this = undefined (strict) or window → name is undefined
+```
+</TryIt>
+
+Solution: use an **arrow function** which has no `this` of its own — it uses `this` from the outer scope:
+
+<TryIt>
+```js
+class Timer {
+  constructor() {
+    this.seconds = 0;
+  }
+
+  start() {
+    // arrow function: this refers to the Timer instance
+    this.interval = setInterval(() => {
+      this.seconds++;
+      console.log(this.seconds);
+    }, 1000);
+  }
+
+  stop() {
+    clearInterval(this.interval);
+  }
+}
+```
+</TryIt>
+
+Or use `.bind(this)` to "lock in" this:
+
+```js
+this.interval = setInterval(this.tick.bind(this), 1000);
+```
+
+<Compare>
+<Side title="Regular function (this can get lost)" tone="coral" good={false}>
+
+```js
+class A {
+  constructor() { this.x = 42; }
+  go() {
+    setTimeout(function() {
+      console.log(this.x); // undefined!
+    }, 100);
+  }
+}
+```
+
+</Side>
+<Side title="Arrow function (this is safe)" tone="teal" good>
+
+```js
+class A {
+  constructor() { this.x = 42; }
+  go() {
+    setTimeout(() => {
+      console.log(this.x); // 42
+    }, 100);
+  }
+}
+```
+
+</Side>
+</Compare>
+
+<Recap>
+
+- **Closure**: a function carries a reference to variables from its creation scope.
+- Closures are useful for private data and factory functions.
+- `this` depends on how the function is called, not where it was written.
+- Arrow functions have no `this` of their own — they use `this` from the outer scope.
+- Use arrow functions or `.bind(this)` in callbacks to keep `this` safe.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-closure-01" />
+<Exercise id="javascript-closure-02" />
+<Exercise id="javascript-closure-03" />

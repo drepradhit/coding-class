@@ -1,0 +1,143 @@
+---
+title: Error Types and Debugging
+description: Getting to know TypeError, ReferenceError, SyntaxError, and RangeError, plus how to debug with browser DevTools.
+track: javascript
+module: Error Handling
+order: 2
+duration: 12
+level: pemula
+exercises: [javascript-errortype-01, javascript-errortype-02, javascript-errortype-03]
+tags: [TypeError, ReferenceError, SyntaxError, RangeError, debugging, DevTools]
+updatedAt: 2026-12-07
+---
+
+## Know your enemy
+
+<Chat>
+<Say who="kamu">The console is full of red messages. I don't know where to start.</Say>
+<Say who="bit">Error messages are your friends! Every error has a **name** and a **message** that point exactly to the problem. Learn the patterns and you'll debug much faster.</Say>
+</Chat>
+
+The most common error types:
+
+## TypeError
+
+Occurs when you do an operation on the wrong type — like calling a method on `null` or `undefined`.
+
+<TryIt>
+```js
+// null has no methods
+try {
+  null.toString();
+} catch (err) {
+  console.log(err instanceof TypeError); // true
+  console.log(err.message);
+}
+
+// calling a non-function
+try {
+  const x = 5;
+  x();
+} catch (err) {
+  console.log(err.message); // x is not a function
+}
+```
+</TryIt>
+
+## ReferenceError
+
+Occurs when a variable or name you mentioned doesn't exist in the current scope.
+
+<TryIt>
+```js
+try {
+  console.log(undeclaredVariable);
+} catch (err) {
+  console.log(err instanceof ReferenceError); // true
+  console.log(err.message);
+}
+```
+</TryIt>
+
+## RangeError and SyntaxError
+
+`RangeError` appears for values outside an allowed range. `SyntaxError` happens when code can't be parsed at all (can't be caught with try/catch because it happens before the code runs).
+
+<TryIt>
+```js
+// RangeError: array length too large
+try {
+  new Array(-1);
+} catch (err) {
+  console.log(err instanceof RangeError); // true
+  console.log(err.message);
+}
+```
+</TryIt>
+
+```js
+// SyntaxError: can't run at all
+// const a = {;  ← parser fails immediately
+```
+
+## Distinguishing errors with instanceof
+
+<TryIt>
+```js
+function processInput(value) {
+  try {
+    if (value === null) throw new TypeError("Null not accepted");
+    if (value < 0) throw new RangeError("Value must be positive");
+    return Math.sqrt(value);
+  } catch (err) {
+    if (err instanceof TypeError) {
+      return "Wrong type: " + err.message;
+    }
+    if (err instanceof RangeError) {
+      return "Out of range: " + err.message;
+    }
+    throw err; // rethrow unknown errors
+  }
+}
+
+console.log(processInput(9));    // 3
+console.log(processInput(null)); // Wrong type...
+console.log(processInput(-1));   // Out of range...
+```
+</TryIt>
+
+## Debugging with DevTools
+
+Steps for debugging in the browser:
+
+<Steps>
+
+1. Open DevTools with `F12` or `Ctrl+Shift+I` (Windows) / `Cmd+Option+I` (Mac).
+2. Open the **Console** tab to see errors and logs.
+3. Click the filename on the right side of an error message to jump to that line.
+4. Open the **Sources** tab, click a line number to set a **breakpoint**.
+5. Reload — code pauses at the breakpoint so you can inspect variable values.
+6. Use `console.log()`, `console.warn()`, `console.table()` to print data.
+
+</Steps>
+
+<Callout type="tip">
+`console.table(array)` shows an array of objects as a table that's very easy to read in DevTools.
+</Callout>
+
+<Recap>
+
+- **TypeError**: operation on the wrong type (null, undefined, non-function).
+- **ReferenceError**: variable not found in scope.
+- **RangeError**: value outside the allowed bounds.
+- **SyntaxError**: code can't be parsed, cannot be caught.
+- Use `instanceof` to handle different error types differently.
+- DevTools console + breakpoints are your main debugging tools.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-errortype-01" />
+<Exercise id="javascript-errortype-02" />
+<Exercise id="javascript-errortype-03" />

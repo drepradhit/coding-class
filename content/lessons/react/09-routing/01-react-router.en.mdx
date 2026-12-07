@@ -1,0 +1,167 @@
+---
+title: React Router
+description: Building multi-page applications with React Router, navigating between pages without reloading.
+track: react
+module: Routing
+order: 1
+duration: 14
+level: menengah
+exercises: [react-router-01, react-router-02, react-router-03]
+tags: [routing, React Router, Link, BrowserRouter, Route]
+updatedAt: 2026-12-07
+---
+
+## Navigation without reloading
+
+<Chat>
+<Say who="kamu">My React app only has one page. How do I make multiple pages like a normal website, but without reloading?</Say>
+<Say who="bit">Use React Router. Think of a restaurant map: every table has a number, and you can move between tables without leaving and coming back in.</Say>
+</Chat>
+
+React Router is the most popular routing library for React. Routing here means displaying different components based on the current URL, without reloading the page.
+
+## Installation
+
+```bash
+npm install react-router-dom
+```
+
+## Basic setup
+
+```jsx
+// main.jsx
+import { BrowserRouter } from "react-router-dom";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+);
+```
+
+```jsx
+// App.jsx
+import { Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import About from "./pages/About";
+import NotFound from "./pages/NotFound";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/about" element={<About />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
+```
+
+<Output>
+URL: /        → shows Home
+URL: /about   → shows About
+URL: /anything → shows NotFound
+</Output>
+
+## Link: navigation without reloading
+
+Don't use `<a href>` for navigation between pages in React Router. Use `<Link>`:
+
+```jsx
+import { Link } from "react-router-dom";
+
+function NavBar() {
+  return (
+    <nav>
+      <Link to="/">Home</Link>
+      <Link to="/about">About Us</Link>
+      <Link to="/products">Products</Link>
+    </nav>
+  );
+}
+```
+
+`<a href>` reloads the whole page and destroys React state. `<Link>` only changes the URL and re-renders the components that need to change.
+
+## NavLink: a link that knows where it is
+
+`<NavLink>` is like `<Link>` but automatically adds an `active` class when the URL matches:
+
+```jsx
+import { NavLink } from "react-router-dom";
+
+function NavBar() {
+  return (
+    <nav>
+      <NavLink to="/" end style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>
+        Home
+      </NavLink>
+      <NavLink to="/about" style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>
+        About
+      </NavLink>
+    </nav>
+  );
+}
+```
+
+The `end` prop on the Home link makes it active only at exactly `/`, not at `/about` or `/products`.
+
+## Programmatic navigation
+
+To navigate from code (after a form submit, for example):
+
+```jsx
+import { useNavigate } from "react-router-dom";
+
+function LoginForm() {
+  const navigate = useNavigate();
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    // ... process login
+    navigate("/dashboard"); // go to the dashboard page
+  }
+
+  return <form onSubmit={handleSubmit}>...</form>;
+}
+```
+
+<Compare>
+<Side title="Don't use a href" tone="coral" good={false}>
+
+```jsx
+<a href="/about">About</a>
+```
+
+The page reloads. React state is lost. Like leaving and re-entering the app.
+
+</Side>
+<Side title="Use Link" tone="teal" good>
+
+```jsx
+<Link to="/about">About</Link>
+```
+
+Only the URL changes. State stays intact. Only the components that need to change re-render.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- Wrap the app with `BrowserRouter` in `main.jsx`.
+- Use `Routes` and `Route` to define pages based on URL.
+- Use `<Link to="/path">` for navigation to avoid page reloads.
+- `<NavLink>` provides `isActive` for styling the currently active link.
+- `useNavigate()` for navigating from code, like after a successful login.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-router-01" />
+<Exercise id="react-router-02" />
+<Exercise id="react-router-03" />

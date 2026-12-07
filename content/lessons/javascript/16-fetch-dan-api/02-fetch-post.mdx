@@ -1,0 +1,170 @@
+---
+title: Fetch POST dan Mengirim Data
+description: Mengirim data ke server dengan fetch POST, mengatur header Content-Type, dan menangani berbagai jenis respons API.
+track: javascript
+module: Fetch dan API
+order: 2
+duration: 13
+level: menengah
+exercises: [javascript-fetchpost-01, javascript-fetchpost-02, javascript-fetchpost-03]
+tags: [fetch, POST, JSON, "Content-Type", header, API]
+updatedAt: 2026-12-07
+---
+
+## Mengirim, bukan hanya menerima
+
+<Chat>
+<Say who="kamu">fetch GET itu untuk mengambil data. Kalau mau mengirim data ke server, misalnya register user baru?</Say>
+<Say who="bit">Gunakan **fetch POST**! Kamu tambahkan opsi `method`, `headers`, dan `body` ke konfigurasi fetch. Body harus berupa string JSON.</Say>
+</Chat>
+
+## Fetch POST dengan JSON
+
+```js
+async function daftarUser(nama, email) {
+  const res = await fetch("https://api.contoh.com/users", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ nama, email }),
+  });
+
+  if (!res.ok) {
+    throw new Error("Gagal mendaftar: " + res.status);
+  }
+
+  return res.json();
+}
+```
+
+Tiga komponen wajib untuk POST dengan JSON:
+
+- `method: "POST"` — memberitahu server ini bukan GET.
+- `headers: { "Content-Type": "application/json" }` — memberitahu server body adalah JSON.
+- `body: JSON.stringify(data)` — data harus diubah ke string JSON.
+
+## Menguji dengan JSONPlaceholder
+
+JSONPlaceholder adalah API gratis untuk testing:
+
+```js
+async function buatPost(judul, isi) {
+  const res = await fetch("https://jsonplaceholder.typicode.com/posts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: judul,
+      body: isi,
+      userId: 1,
+    }),
+  });
+
+  const data = await res.json();
+  console.log("Post dibuat, id:", data.id); // 101
+  return data;
+}
+```
+
+<Output>
+Post dibuat, id: 101
+</Output>
+
+## Metode HTTP lainnya
+
+```text
+GET    — baca data
+POST   — buat data baru
+PUT    — ganti seluruh data
+PATCH  — ubah sebagian data
+DELETE — hapus data
+```
+
+```js
+// PUT: ganti seluruh post
+await fetch("https://jsonplaceholder.typicode.com/posts/1", {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ title: "Judul baru", body: "Isi baru", userId: 1 }),
+});
+
+// DELETE: hapus post
+await fetch("https://jsonplaceholder.typicode.com/posts/1", {
+  method: "DELETE",
+});
+```
+
+## Fungsi fetch yang dapat digunakan ulang
+
+```js
+async function request(url, options = {}) {
+  const defaults = {
+    headers: { "Content-Type": "application/json" },
+  };
+  const res = await fetch(url, { ...defaults, ...options });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  // beberapa endpoint DELETE tidak kirim body
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// penggunaan
+const user = await request("/api/users/1");
+const baru = await request("/api/users", {
+  method: "POST",
+  body: JSON.stringify({ nama: "Budi" }),
+});
+```
+
+<Steps>
+
+1. Tambahkan `method: "POST"` (atau PUT, PATCH, DELETE).
+2. Tambahkan `headers: { "Content-Type": "application/json" }`.
+3. Tambahkan `body: JSON.stringify(data)`.
+4. Periksa `res.ok` dan lempar error jika gagal.
+5. Parse respons dengan `res.json()` atau `res.text()`.
+
+</Steps>
+
+<Compare>
+<Side title="Lupa Content-Type" tone="coral" good={false}>
+
+```js
+fetch("/api", {
+  method: "POST",
+  body: JSON.stringify(data),
+  // tanpa Content-Type
+});
+// server mungkin tidak bisa parse body
+```
+
+</Side>
+<Side title="Lengkap" tone="teal" good>
+
+```js
+fetch("/api", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(data),
+});
+```
+
+</Side>
+</Compare>
+
+<Recap>
+
+- POST butuh `method`, `headers` Content-Type, dan `body` JSON.stringify.
+- `JSON.stringify(obj)` mengubah objek ke string; `res.json()` sebaliknya.
+- PUT mengganti seluruh resource; PATCH mengubah sebagian.
+- Buat helper function agar tidak mengulang konfigurasi yang sama.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-fetchpost-01" />
+<Exercise id="javascript-fetchpost-02" />
+<Exercise id="javascript-fetchpost-03" />

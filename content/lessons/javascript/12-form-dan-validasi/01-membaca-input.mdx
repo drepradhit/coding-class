@@ -1,0 +1,144 @@
+---
+title: Membaca Nilai Form
+description: Mengambil nilai input teks, angka, checkbox, radio, dan select dengan JavaScript, serta menangani submit form tanpa reload halaman.
+track: javascript
+module: Form dan Validasi
+order: 1
+duration: 13
+level: pemula
+exercises: [javascript-form-01, javascript-form-02, javascript-form-03]
+tags: [form, input, value, submit, checkbox, select]
+updatedAt: 2026-12-07
+---
+
+## Form yang hidup
+
+<Chat>
+<Say who="kamu">Saya buat form HTML, tapi gimana cara JavaScript membaca apa yang diketik pengguna?</Say>
+<Say who="bit">Setiap elemen input punya properti `.value`. Kamu tinggal pilih elemennya, tangkap event submit, lalu baca `.value`-nya.</Say>
+</Chat>
+
+Bayangkan form seperti meja kasir. Pembeli mengisi data, lalu kasir (JavaScript) membacanya ketika tombol bayar ditekan. Tanpa reload halaman, pengalaman terasa lebih mulus.
+
+## Membaca nilai input teks
+
+<TryIt>
+```html
+<form id="f">
+  <label>Nama: <input id="nama" type="text" /></label><br />
+  <label>Usia: <input id="usia" type="number" /></label><br />
+  <button type="submit">Kirim</button>
+</form>
+<p id="hasil"></p>
+
+<script>
+  document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nama = document.getElementById("nama").value;
+    const usia = Number(document.getElementById("usia").value);
+    document.getElementById("hasil").textContent =
+      `Halo ${nama}, kamu berusia ${usia} tahun.`;
+  });
+</script>
+```
+</TryIt>
+
+<Callout type="tip">
+`.value` selalu mengembalikan **string**, bahkan untuk `type="number"`. Gunakan `Number(...)` atau `parseInt(...)` kalau butuh angka untuk dihitung.
+</Callout>
+
+## Checkbox dan radio
+
+<TryIt>
+```html
+<form id="g">
+  <label><input type="checkbox" id="setuju" /> Saya setuju</label><br />
+  <fieldset>
+    <legend>Metode bayar</legend>
+    <label><input type="radio" name="bayar" value="transfer" /> Transfer</label>
+    <label><input type="radio" name="bayar" value="tunai" checked /> Tunai</label>
+  </fieldset>
+  <button type="submit">Lanjut</button>
+</form>
+<p id="info"></p>
+
+<script>
+  document.getElementById("g").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const setuju = document.getElementById("setuju").checked;
+    const bayar = document.querySelector('[name="bayar"]:checked').value;
+    document.getElementById("info").textContent =
+      `Setuju: ${setuju}, Bayar: ${bayar}`;
+  });
+</script>
+```
+</TryIt>
+
+Properti untuk tiap tipe input:
+
+- `input[type="text/number/email"]` → `.value` (string)
+- `input[type="checkbox"]` → `.checked` (boolean)
+- `input[type="radio"]` → pilih yang `.checked` dengan `querySelector`
+- `select` → `.value` (nilai option yang terpilih)
+
+## Select dan multiple value
+
+<TryIt>
+```html
+<select id="kota">
+  <option value="jkt">Jakarta</option>
+  <option value="bdg">Bandung</option>
+  <option value="sby">Surabaya</option>
+</select>
+<button id="cek">Cek</button>
+<p id="out"></p>
+
+<script>
+  document.getElementById("cek").addEventListener("click", () => {
+    const kota = document.getElementById("kota").value;
+    document.getElementById("out").textContent = "Kota: " + kota;
+  });
+</script>
+```
+</TryIt>
+
+<Steps>
+
+1. Tangkap event `submit` pada `<form>` dan panggil `e.preventDefault()`.
+2. Gunakan `.value` untuk text, number, email, select.
+3. Gunakan `.checked` untuk checkbox dan radio.
+4. Konversi string ke number dengan `Number()` sebelum berhitung.
+
+</Steps>
+
+<Compare>
+<Side title="Salah" tone="coral" good={false}>
+
+- `input.textContent` — untuk input pakai `.value`.
+- Lupa `e.preventDefault()` — halaman reload dan data hilang.
+- `Number(input.value)` lupa — operasi matematika jadi string concatenation.
+
+</Side>
+<Side title="Benar" tone="teal" good>
+
+- `input.value` untuk semua input teks.
+- `e.preventDefault()` selalu di handler submit.
+- `Number(input.value)` untuk perhitungan angka.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- `.value` membaca nilai input teks, angka, email, dan select.
+- `.checked` membaca status checkbox dan radio button.
+- Tangkap `submit` di `<form>`, bukan `click` di tombol, agar Enter pun bekerja.
+- Konversi string ke number dengan `Number()` sebelum dihitung.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-form-01" />
+<Exercise id="javascript-form-02" />
+<Exercise id="javascript-form-03" />

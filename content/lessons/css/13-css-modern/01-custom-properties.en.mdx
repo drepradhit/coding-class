@@ -1,0 +1,184 @@
+---
+title: Custom Properties (CSS Variables)
+description: Store frequently used values in CSS variables and change an entire page's theme from one place.
+track: css
+module: Modern CSS
+order: 1
+duration: 13
+level: pemula
+exercises: [css-var-01, css-var-02, css-var-03]
+tags: [custom-properties, variables, var, root, theme, dark-mode]
+updatedAt: 2026-12-07
+---
+
+## Change a color in 20 places at once?
+
+<Chat>
+<Say who="kamu">The client wants the brand color changed. I'd have to ctrl+H through the whole file — is there a smarter way?</Say>
+<Say who="bit">Yes! CSS has **custom properties** — variables you define once and use anywhere. Change the value in one place and the whole page follows.</Say>
+</Chat>
+
+## Defining and using variables
+
+CSS variables are written with **two dashes** before the name. They're usually defined on `:root` so they're available everywhere:
+
+```css
+:root {
+  --brand: #0d9488;
+  --gap: 16px;
+  --radius: 8px;
+}
+
+.btn {
+  background: var(--brand);
+  padding: var(--gap);
+  border-radius: var(--radius);
+}
+```
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #7c3aed;
+    --brand-light: #ede9fe;
+    --gap: 12px;
+    --radius: 8px;
+  }
+
+  .btn {
+    background: var(--brand);
+    color: white;
+    border: none;
+    padding: var(--gap) calc(var(--gap) * 2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .card {
+    background: var(--brand-light);
+    border: 2px solid var(--brand);
+    padding: var(--gap);
+    border-radius: var(--radius);
+    max-width: 240px;
+    margin-top: 12px;
+  }
+</style>
+
+<button class="btn">Order Now</button>
+<div class="card">A product card with a consistent purple theme.</div>
+```
+</TryIt>
+
+Try changing `--brand` in `:root` to `#0d9488` — all elements change at once.
+
+## Fallback values with var()
+
+`var()` accepts a second argument as a fallback if the variable isn't defined:
+
+```css
+padding: var(--gap, 16px);    /* 16px is used if --gap doesn't exist */
+color: var(--text, #1e293b);
+```
+
+<TryIt>
+```html
+<style>
+  /* --brand is not defined here */
+  .box {
+    background: var(--brand, coral);
+    color: var(--box-text, white);
+    padding: 16px;
+    border-radius: 8px;
+  }
+</style>
+
+<div class="box">Uses the fallback color because --brand isn't defined.</div>
+```
+</TryIt>
+
+## Variables can change per component
+
+Because CSS variables follow the cascade, you can override them inside a specific component or zone:
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #0d9488;
+    --radius: 6px;
+  }
+  .btn {
+    background: var(--brand);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .danger-zone {
+    --brand: #dc2626;
+    --radius: 20px;
+    padding: 16px;
+    background: #fee2e2;
+    border-radius: 8px;
+    display: inline-flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+</style>
+
+<button class="btn">Normal Button</button>
+
+<div class="danger-zone">
+  <button class="btn">Danger!</button>
+  <button class="btn">Delete</button>
+</div>
+```
+</TryIt>
+
+Buttons inside `.danger-zone` automatically use red and large radius — with no extra classes.
+
+## Dark mode with custom properties
+
+The most concise pattern for dark mode:
+
+```css
+:root {
+  --bg: #ffffff;
+  --text: #0f172a;
+  --card: #f8fafc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --text: #f8fafc;
+    --card: #1e293b;
+  }
+}
+
+body { background: var(--bg); color: var(--text); }
+.card { background: var(--card); }
+```
+
+All components adapt automatically without rewriting a single rule.
+
+<Steps>
+
+1. Define variables on `:root` with the name `--variableName`.
+2. Use them with `var(--variableName)` or `var(--variableName, fallback)`.
+3. Override variables in specific components or zones for local theme variations.
+4. For dark mode, just change the variable values in `:root` inside a `prefers-color-scheme` media query.
+
+</Steps>
+
+<Recap>
+
+- CSS variables start with `--` and are defined on `:root` for global scope.
+- `var(--name, fallback)` reads the variable and provides a substitute if it's missing.
+- Variables follow the cascade — they can be overridden in more specific selectors.
+- Best pattern for theming: define all tokens on `:root`, then change their values for dark mode.
+
+</Recap>

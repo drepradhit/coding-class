@@ -1,0 +1,221 @@
+---
+title: "Mini Project: To-Do App"
+description: Building a complete to-do app combining useState, useReducer, useEffect, and localStorage.
+track: react
+module: Mini Projects
+order: 1
+duration: 20
+level: menengah
+exercises: [react-todo-app-01, react-todo-app-02, react-todo-app-03]
+tags: [mini project, to-do, localStorage, useReducer, filter]
+updatedAt: 2026-12-07
+---
+
+## All the concepts come together
+
+<Chat>
+<Say who="kamu">I've learned lots of hooks and React concepts. How do they all fit together in one real app?</Say>
+<Say who="bit">Let's build a to-do app! It's a classic project that touches almost every concept: state, events, useEffect, localStorage, filtering, and separate components.</Say>
+</Chat>
+
+This to-do app has:
+- Add a new task
+- Mark a task as done
+- Delete a task
+- Filter: All / Active / Completed
+- Save to localStorage
+
+## File structure
+
+```text
+src/
+  components/
+    TodoInput.jsx
+    TodoItem.jsx
+    TodoFilter.jsx
+    TodoList.jsx
+  hooks/
+    useTodos.js
+  App.jsx
+```
+
+## State with useReducer
+
+```js
+// src/hooks/useTodos.js
+import { useReducer, useEffect } from "react";
+
+const KEY = "todos";
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "ADD":
+      return [...state, { id: Date.now(), text: action.text, done: false }];
+    case "TOGGLE":
+      return state.map((t) => t.id === action.id ? { ...t, done: !t.done } : t);
+    case "DELETE":
+      return state.filter((t) => t.id !== action.id);
+    case "LOAD":
+      return action.todos;
+    default:
+      return state;
+  }
+}
+
+export function useTodos() {
+  const [todos, dispatch] = useReducer(reducer, []);
+
+  // Load from localStorage on first render
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved) dispatch({ type: "LOAD", todos: JSON.parse(saved) });
+    } catch {}
+  }, []);
+
+  // Save to localStorage on every change
+  useEffect(() => {
+    localStorage.setItem(KEY, JSON.stringify(todos));
+  }, [todos]);
+
+  return { todos, dispatch };
+}
+```
+
+## Input component
+
+```jsx
+// src/components/TodoInput.jsx
+import { useState } from "react";
+
+export function TodoInput({ onAdd }) {
+  const [text, setText] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    onAdd(text.trim());
+    setText("");
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Add a new task..."
+        aria-label="New task"
+      />
+      <button type="submit">Add</button>
+    </form>
+  );
+}
+```
+
+## Item component
+
+```jsx
+// src/components/TodoItem.jsx
+export function TodoItem({ todo, onToggle, onDelete }) {
+  return (
+    <li>
+      <input
+        type="checkbox"
+        checked={todo.done}
+        onChange={() => onToggle(todo.id)}
+        aria-label={`Mark "${todo.text}" as done`}
+      />
+      <span style={{ textDecoration: todo.done ? "line-through" : "none" }}>
+        {todo.text}
+      </span>
+      <button onClick={() => onDelete(todo.id)} aria-label={`Delete "${todo.text}"`}>
+        Delete
+      </button>
+    </li>
+  );
+}
+```
+
+## Filter and App
+
+```jsx
+// src/App.jsx
+import { useState } from "react";
+import { useTodos } from "./hooks/useTodos";
+import { TodoInput } from "./components/TodoInput";
+import { TodoItem } from "./components/TodoItem";
+
+const FILTERS = ["All", "Active", "Completed"];
+
+export default function App() {
+  const { todos, dispatch } = useTodos();
+  const [filter, setFilter] = useState("All");
+
+  const visible = todos.filter((t) => {
+    if (filter === "Active") return !t.done;
+    if (filter === "Completed") return t.done;
+    return true;
+  });
+
+  return (
+    <div>
+      <h1>Task List</h1>
+      <TodoInput onAdd={(text) => dispatch({ type: "ADD", text })} />
+
+      <nav aria-label="Task filter">
+        {FILTERS.map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            aria-pressed={filter === f}
+          >
+            {f}
+          </button>
+        ))}
+      </nav>
+
+      <ul>
+        {visible.map((todo) => (
+          <TodoItem
+            key={todo.id}
+            todo={todo}
+            onToggle={(id) => dispatch({ type: "TOGGLE", id })}
+            onDelete={(id) => dispatch({ type: "DELETE", id })}
+          />
+        ))}
+      </ul>
+
+      <p>{todos.filter((t) => !t.done).length} tasks remaining</p>
+    </div>
+  );
+}
+```
+
+<Output>
+[input: Add a new task...]  [Add]
+[All] [Active] [Completed]
+
+☐ Buy rice              [Delete]
+☑ Pay electricity bill  [Delete]
+☐ Contact customer      [Delete]
+
+2 tasks remaining
+</Output>
+
+## Concepts used
+
+<Recap>
+
+- `useReducer` for complex todo state with many actions.
+- `useEffect` twice: load from localStorage on mount, save on every change.
+- Small, focused components: `TodoInput`, `TodoItem`, `TodoFilter`.
+- Custom hook `useTodos` extracts state logic from the App component.
+- `aria-label` and `aria-pressed` for accessibility.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-todo-app-01" />
+<Exercise id="react-todo-app-02" />
+<Exercise id="react-todo-app-03" />

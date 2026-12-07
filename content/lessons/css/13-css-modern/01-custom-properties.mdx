@@ -1,0 +1,184 @@
+---
+title: Custom Properties (Variabel CSS)
+description: Simpan nilai yang sering dipakai dalam variabel CSS dan ubah tema seluruh halaman dari satu tempat.
+track: css
+module: CSS Modern
+order: 1
+duration: 13
+level: pemula
+exercises: [css-var-01, css-var-02, css-var-03]
+tags: [custom-properties, variabel, var, root, tema, dark-mode]
+updatedAt: 2026-12-07
+---
+
+## Ganti warna di 20 tempat sekaligus?
+
+<Chat>
+<Say who="kamu">Klien minta warna merek diganti. Aku harus ctrl+H di seluruh file — ada cara lebih pintar?</Say>
+<Say who="bit">Ada! CSS punya **custom properties** — variabel yang kamu definisikan sekali, lalu pakai di mana saja. Ganti nilainya di satu tempat, seluruh halaman ikut.</Say>
+</Chat>
+
+## Mendefinisikan dan memakai variabel
+
+Variabel CSS ditulis dengan **dua tanda strip** di depan nama. Biasanya didefinisikan di `:root` agar tersedia di seluruh halaman:
+
+```css
+:root {
+  --brand: #0d9488;
+  --gap: 16px;
+  --radius: 8px;
+}
+
+.btn {
+  background: var(--brand);
+  padding: var(--gap);
+  border-radius: var(--radius);
+}
+```
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #7c3aed;
+    --brand-light: #ede9fe;
+    --gap: 12px;
+    --radius: 8px;
+  }
+
+  .btn {
+    background: var(--brand);
+    color: white;
+    border: none;
+    padding: var(--gap) calc(var(--gap) * 2);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  .kartu {
+    background: var(--brand-light);
+    border: 2px solid var(--brand);
+    padding: var(--gap);
+    border-radius: var(--radius);
+    max-width: 240px;
+    margin-top: 12px;
+  }
+</style>
+
+<button class="btn">Pesan Sekarang</button>
+<div class="kartu">Kartu produk dengan tema ungu yang konsisten.</div>
+```
+</TryIt>
+
+Coba ganti nilai `--brand` di `:root` menjadi `#0d9488` — semua elemen berubah sekaligus.
+
+## Nilai cadangan dengan var()
+
+`var()` menerima argumen kedua sebagai nilai cadangan jika variabel tidak terdefinisi:
+
+```css
+padding: var(--gap, 16px);  /* 16px dipakai kalau --gap tidak ada */
+color: var(--teks, #1e293b);
+```
+
+<TryIt>
+```html
+<style>
+  /* --brand tidak didefinisikan di sini */
+  .kotak {
+    background: var(--brand, coral);
+    color: var(--teks-kotak, white);
+    padding: 16px;
+    border-radius: 8px;
+  }
+</style>
+
+<div class="kotak">Pakai warna cadangan karena --brand tidak ada.</div>
+```
+</TryIt>
+
+## Variabel bisa berubah per komponen
+
+Karena variabel CSS mengikuti cascade, kamu bisa menimpanya di komponen tertentu:
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #0d9488;
+    --radius: 6px;
+  }
+  .btn {
+    background: var(--brand);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+  .zona-merah {
+    --brand: #dc2626;
+    --radius: 20px;
+    padding: 16px;
+    background: #fee2e2;
+    border-radius: 8px;
+    display: inline-flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+</style>
+
+<button class="btn">Tombol Normal</button>
+
+<div class="zona-merah">
+  <button class="btn">Bahaya!</button>
+  <button class="btn">Hapus</button>
+</div>
+```
+</TryIt>
+
+Tombol di dalam `.zona-merah` memakai warna merah dan radius besar secara otomatis — tanpa kelas tambahan.
+
+## Dark mode dengan custom properties
+
+Pola paling ringkas untuk dark mode:
+
+```css
+:root {
+  --bg: #ffffff;
+  --teks: #0f172a;
+  --kartu: #f8fafc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --teks: #f8fafc;
+    --kartu: #1e293b;
+  }
+}
+
+body { background: var(--bg); color: var(--teks); }
+.kartu { background: var(--kartu); }
+```
+
+Semua komponen otomatis menyesuaikan tanpa menulis ulang satu aturan pun.
+
+<Steps>
+
+1. Definisikan variabel di `:root` dengan nama `--namaVariabel`.
+2. Pakai dengan `var(--namaVariabel)` atau `var(--namaVariabel, cadangan)`.
+3. Timpa variabel di komponen atau zona tertentu untuk variasi tema lokal.
+4. Untuk dark mode, cukup ubah nilai variabel di `:root` di dalam media query `prefers-color-scheme`.
+
+</Steps>
+
+<Recap>
+
+- Variabel CSS dimulai dengan `--` dan didefinisikan di `:root` untuk jangkauan global.
+- `var(--nama, cadangan)` membaca variabel dan menyediakan nilai pengganti jika tidak ada.
+- Variabel mengikuti cascade — bisa ditimpa di selektor yang lebih spesifik.
+- Pola terbaik untuk theming: definisikan semua token di `:root`, ganti nilainya untuk dark mode.
+
+</Recap>

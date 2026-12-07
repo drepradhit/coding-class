@@ -1,0 +1,270 @@
+---
+title: "Proyek Akhir: Aplikasi Toko Online"
+description: Membangun aplikasi toko online lengkap yang menggabungkan semua konsep React yang telah dipelajari.
+track: react
+module: Proyek Akhir
+order: 1
+duration: 60
+level: menengah
+exercises: [react-final-project-01, react-final-project-02, react-final-project-03]
+tags: [proyek akhir, toko online, full app, React Router, Zustand, TypeScript]
+updatedAt: 2026-12-07
+---
+
+## Semua konsep dalam satu aplikasi
+
+<Chat>
+<Say who="kamu">Sudah menguasai semua konsep React. Sekarang apa?</Say>
+<Say who="bit">Saatnya membangun sesuatu yang nyata! Kita buat aplikasi toko online sederhana. Ini akan memakai routing, state global, fetch API, TypeScript, dan semua yang sudah kamu pelajari.</Say>
+</Chat>
+
+Proyek akhir ini adalah aplikasi toko online dengan fitur:
+
+- Halaman daftar produk dengan filter kategori
+- Halaman detail produk
+- Keranjang belanja global (Zustand)
+- Proses checkout sederhana
+- Halaman konfirmasi pesanan
+- Routing lengkap (React Router)
+- TypeScript
+- Responsif
+
+## Struktur proyek
+
+```text
+src/
+  components/
+    ui/
+      Button.tsx
+      Card.tsx
+      Badge.tsx
+    layout/
+      Header.tsx
+      Footer.tsx
+      Layout.tsx
+    product/
+      ProductCard.tsx
+      ProductGrid.tsx
+      CategoryFilter.tsx
+    cart/
+      CartSidebar.tsx
+      CartItem.tsx
+  pages/
+    HomePage.tsx
+    ProductDetailPage.tsx
+    CartPage.tsx
+    CheckoutPage.tsx
+    OrderConfirmationPage.tsx
+  stores/
+    cartStore.ts
+  hooks/
+    useProducts.ts
+    useDebounce.ts
+  types/
+    index.ts
+  App.tsx
+  main.tsx
+```
+
+## Tipe data (TypeScript)
+
+```ts
+// src/types/index.ts
+export interface Produk {
+  id: number;
+  nama: string;
+  harga: number;
+  kategori: string;
+  gambar: string;
+  deskripsi: string;
+  rating: number;
+  stok: number;
+}
+
+export interface ItemKeranjang {
+  produk: Produk;
+  jumlah: number;
+}
+
+export interface Pesanan {
+  id: string;
+  items: ItemKeranjang[];
+  total: number;
+  tanggal: string;
+  status: "pending" | "diproses" | "selesai";
+}
+```
+
+## Store keranjang (Zustand + TypeScript)
+
+```ts
+// src/stores/cartStore.ts
+import { create } from "zustand";
+import type { Produk, ItemKeranjang } from "../types";
+
+interface CartStore {
+  items: ItemKeranjang[];
+  tambah: (produk: Produk) => void;
+  hapus: (id: number) => void;
+  ubahJumlah: (id: number, jumlah: number) => void;
+  kosongkan: () => void;
+  total: () => number;
+}
+
+export const useCart = create<CartStore>((set, get) => ({
+  items: [],
+
+  tambah: (produk) =>
+    set((state) => {
+      const ada = state.items.find((i) => i.produk.id === produk.id);
+      if (ada) {
+        return {
+          items: state.items.map((i) =>
+            i.produk.id === produk.id ? { ...i, jumlah: i.jumlah + 1 } : i
+          ),
+        };
+      }
+      return { items: [...state.items, { produk, jumlah: 1 }] };
+    }),
+
+  hapus: (id) =>
+    set((state) => ({ items: state.items.filter((i) => i.produk.id !== id) })),
+
+  ubahJumlah: (id, jumlah) =>
+    set((state) => ({
+      items: jumlah <= 0
+        ? state.items.filter((i) => i.produk.id !== id)
+        : state.items.map((i) => i.produk.id === id ? { ...i, jumlah } : i),
+    })),
+
+  kosongkan: () => set({ items: [] }),
+
+  total: () => get().items.reduce((acc, i) => acc + i.produk.harga * i.jumlah, 0),
+}));
+```
+
+## Routing di App.tsx
+
+```tsx
+// src/App.tsx
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import Layout from "./components/layout/Layout";
+
+const HomePage = lazy(() => import("./pages/HomePage"));
+const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
+const CartPage = lazy(() => import("./pages/CartPage"));
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
+const OrderConfirmationPage = lazy(() => import("./pages/OrderConfirmationPage"));
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<div>Memuat...</div>}>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="produk/:id" element={<ProductDetailPage />} />
+            <Route path="keranjang" element={<CartPage />} />
+            <Route path="checkout" element={<CheckoutPage />} />
+            <Route path="pesanan/:id" element={<OrderConfirmationPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
+```
+
+## Header dengan indikator keranjang
+
+```tsx
+// src/components/layout/Header.tsx
+import { Link } from "react-router-dom";
+import { useCart } from "../../stores/cartStore";
+
+export default function Header() {
+  const jumlahItem = useCart((state) =>
+    state.items.reduce((acc, i) => acc + i.jumlah, 0)
+  );
+
+  return (
+    <header>
+      <Link to="/">
+        <h1>Toko Rani</h1>
+      </Link>
+      <nav>
+        <Link to="/">Produk</Link>
+        <Link to="/keranjang" aria-label={`Keranjang, ${jumlahItem} item`}>
+          🛒 {jumlahItem > 0 && <span>{jumlahItem}</span>}
+        </Link>
+      </nav>
+    </header>
+  );
+}
+```
+
+## Langkah pengerjaan
+
+<Steps>
+
+1. Buat proyek Vite + React + TypeScript baru.
+2. Install dependency: `react-router-dom`, `zustand`.
+3. Definisikan tipe di `src/types/index.ts`.
+4. Buat store Zustand untuk keranjang.
+5. Buat komponen UI dasar (`Button`, `Card`).
+6. Buat `Layout` dengan `Header` dan `Outlet`.
+7. Buat `HomePage` dengan daftar produk dan filter.
+8. Buat `ProductDetailPage` dengan `useParams`.
+9. Buat `CartPage` dan logika checkout.
+10. Tambahkan `React.lazy` untuk code splitting.
+11. Uji semua fitur dan perbaiki bug.
+
+</Steps>
+
+## Data produk sementara
+
+Kalau belum punya API, gunakan data statis:
+
+```ts
+// src/data/produk.ts
+import type { Produk } from "../types";
+
+export const produk: Produk[] = [
+  { id: 1, nama: "Beras Premium 5kg", harga: 65000, kategori: "Sembako", gambar: "https://picsum.photos/id/292/400/300", deskripsi: "Beras putih berkualitas tinggi.", rating: 4.8, stok: 50 },
+  { id: 2, nama: "Minyak Goreng 2L", harga: 28000, kategori: "Sembako", gambar: "https://picsum.photos/id/312/400/300", deskripsi: "Minyak goreng jernih.", rating: 4.5, stok: 30 },
+  { id: 3, nama: "Gula Pasir 1kg", harga: 15000, kategori: "Sembako", gambar: "https://picsum.photos/id/431/400/300", deskripsi: "Gula pasir halus.", rating: 4.6, stok: 40 },
+  // tambahkan lebih banyak...
+];
+```
+
+## Checklist selesai
+
+<Callout type="important">
+Sebelum menganggap proyek selesai, pastikan:
+
+- Navigasi antar halaman berfungsi tanpa reload
+- Keranjang bertahan saat navigasi (tapi reset setelah checkout)
+- Semua tipe TypeScript tidak ada `any`
+- Bisa dipakai dengan keyboard saja (tab, enter, spasi)
+- Responsif di mobile dan desktop
+- Tidak ada error di console
+
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Proyek ini menggabungkan: TypeScript, React Router, Zustand, lazy loading, custom hooks, dan komponen terstruktur.
+- Mulai dari tipe data, lalu store, lalu komponen, lalu halaman.
+- Data statis dulu untuk memvalidasi UI, baru sambungkan ke API nyata.
+- Checklist aksesibilitas dan responsif sebelum selesai.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-final-project-01" />
+<Exercise id="react-final-project-02" />
+<Exercise id="react-final-project-03" />

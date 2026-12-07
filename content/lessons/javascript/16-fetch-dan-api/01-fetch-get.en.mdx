@@ -1,0 +1,133 @@
+---
+title: Fetch GET and Handling Responses
+description: Making HTTP requests with fetch, reading status and body, handling network errors, and using free public APIs.
+track: javascript
+module: Fetch dan API
+order: 1
+duration: 15
+level: menengah
+exercises: [javascript-fetch-01, javascript-fetch-02, javascript-fetch-03]
+tags: [fetch, HTTP, GET, JSON, API, response]
+updatedAt: 2026-12-07
+---
+
+## Contacting the server
+
+<Chat>
+<Say who="kamu">How does JavaScript fetch data from the internet, like weather or stock prices?</Say>
+<Say who="bit">With **fetch**! This built-in browser function makes an HTTP request and returns a Promise. You send a request, the server sends a response, and you process the result.</Say>
+</Chat>
+
+Fetch is like sending a courier. You say "please get data from this URL", the courier goes, the server replies, and the courier returns with the result. All without stopping the page.
+
+<Flow>
+<FlowStep icon="globe" title="fetch(url)">Send an HTTP GET request to the server</FlowStep>
+<FlowStep icon="list" title="Response received">Response object with status and body</FlowStep>
+<FlowStep icon="code" title="res.json()">Parse body as JSON (also returns a Promise)</FlowStep>
+<FlowStep icon="check" title="Data ready">Use the data on the page</FlowStep>
+</Flow>
+
+## Basic fetch pattern
+
+```js
+async function fetchData(url) {
+  const res = await fetch(url);
+
+  // check if the request succeeded (status 200-299)
+  if (!res.ok) {
+    throw new Error("HTTP " + res.status);
+  }
+
+  const data = await res.json();
+  return data;
+}
+```
+
+Example with a free public API (no API key needed):
+
+```js
+async function showJoke() {
+  try {
+    const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+    if (!res.ok) throw new Error("Failed: " + res.status);
+    const joke = await res.json();
+    console.log(joke.setup);
+    console.log(joke.punchline);
+  } catch (err) {
+    console.error("Error:", err.message);
+  }
+}
+```
+
+<Callout type="warning">
+The examples above use plain code (not TryIt) because fetch to external domains can't run in the sandbox. Try them directly in your DevTools console or a local project.
+</Callout>
+
+## HTTP status codes to know
+
+```text
+200 OK            — success
+201 Created       — data was created
+400 Bad Request   — your request is wrong
+401 Unauthorized  — login required
+403 Forbidden     — no access
+404 Not Found     — URL doesn't exist
+500 Server Error  — problem on the server
+```
+
+`res.ok` is `true` for status 200–299. For others, you need to check manually.
+
+## Adding headers
+
+Some APIs require special headers:
+
+```js
+const res = await fetch("https://api.example.com/data", {
+  headers: {
+    "Accept": "application/json",
+    "Authorization": "Bearer " + token,
+  },
+});
+```
+
+## Free public APIs for practice
+
+```text
+https://official-joke-api.appspot.com/random_joke
+  → {id, type, setup, punchline}
+
+https://catfact.ninja/fact
+  → {fact, length}
+
+https://api.exchangerate.host/latest?base=USD
+  → {base, date, rates: {IDR: ..., EUR: ...}}
+
+https://api.agify.io?name=rani
+  → {name, age, count}
+```
+
+<Steps>
+
+1. `const res = await fetch(url)`.
+2. Check `res.ok` — if `false`, throw an error.
+3. `const data = await res.json()` to parse the JSON body.
+4. Wrap everything in `try/catch`.
+5. Display the data in the DOM or console.
+
+</Steps>
+
+<Recap>
+
+- `fetch(url)` sends an HTTP GET and returns a Promise.
+- `res.ok` is `true` for status 200–299.
+- `await res.json()` parses the body as JSON.
+- Always catch errors with try/catch — the network can fail.
+- There are many free public APIs to practice with.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-fetch-01" />
+<Exercise id="javascript-fetch-02" />
+<Exercise id="javascript-fetch-03" />

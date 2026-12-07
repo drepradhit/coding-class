@@ -1,0 +1,155 @@
+---
+title: Teknik Desain Responsif
+description: Gambar responsif, tipografi fluida, dan container query untuk komponen yang benar-benar portabel.
+track: css
+module: Desain Responsif
+order: 2
+duration: 14
+level: menengah
+exercises: [css-resp-01, css-resp-02, css-resp-03]
+tags: [responsive, gambar-responsif, tipografi-fluida, container-query, clamp]
+updatedAt: 2026-12-07
+---
+
+## Lebih dari sekadar media query
+
+<Chat>
+<Say who="kamu">Sudah paham media query. Ada lagi yang perlu diketahui untuk desain responsif?</Say>
+<Say who="bit">Masih ada! Gambar yang tidak meluap, ukuran teks yang mengalir mulus, dan — yang terbaru — **container query** supaya komponen responsif terhadap induknya, bukan hanya layar.</Say>
+</Chat>
+
+## Gambar responsif
+
+Gambar punya ukuran piksel asli. Kalau tidak diatur, gambar lebar 1200px akan meluap keluar kontainer di HP:
+
+<Compare>
+<Side title="Meluap" tone="coral" good={false}>
+
+```css
+/* tidak ada aturan */
+```
+
+Gambar 1200px tetap 1200px di HP.
+
+</Side>
+<Side title="Responsif" tone="teal" good>
+
+```css
+img { max-width: 100%; height: auto; }
+```
+
+Gambar tidak pernah lebih lebar dari kontainernya.
+
+</Side>
+</Compare>
+
+<TryIt>
+```html
+<style>
+  .kotak { width: 300px; border: 2px solid #94a3b8; padding: 8px; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+</style>
+
+<div class="kotak">
+  <img src="https://picsum.photos/id/1015/800/400" alt="Pemandangan">
+  <p>Gambar ini selalu muat di dalam kotak.</p>
+</div>
+```
+</TryIt>
+
+## Tipografi fluida dengan clamp()
+
+Ukuran teks yang loncat secara tiba-tiba di breakpoint terasa kasar. `clamp(min, ideal, max)` membuatnya mengalir mulus:
+
+<KeyTerm term="clamp(min, ideal, max)">Fungsi CSS yang membatasi nilai antara minimum dan maksimum, menggunakan nilai ideal di antaranya. Cocok untuk ukuran teks dan spasi yang responsif.</KeyTerm>
+
+```css
+h1 {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  /* minimal 1.5rem, ideal 4% lebar viewport, maksimal 3rem */
+}
+```
+
+<TryIt>
+```html
+<style>
+  body { padding: 16px; font-family: sans-serif; }
+  h1 {
+    font-size: clamp(1.4rem, 5vw, 3rem);
+    margin: 0 0 8px;
+    color: #0f172a;
+  }
+  p {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: #475569;
+    max-width: 60ch;
+  }
+</style>
+
+<h1>Warung Koding Nusantara</h1>
+<p>Platform belajar coding gratis untuk semua orang Indonesia. Lebar halaman berubah — teks ikut menyesuaikan diri secara mulus.</p>
+```
+</TryIt>
+
+Perlebar dan persempit jendela preview — teks berubah ukuran mulus tanpa loncatan.
+
+## Container query: responsif terhadap induk
+
+Media query merespons lebar **viewport** (layar). Container query merespons lebar **kontainer** elemen itu sendiri:
+
+<TryIt>
+```html
+<style>
+  .pembungkus {
+    container-type: inline-size;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px;
+    resize: horizontal;
+    overflow: auto;
+    width: 350px;
+    max-width: 100%;
+  }
+
+  .kartu { display: flex; flex-direction: column; gap: 8px; }
+  .kartu img { width: 100%; height: 80px; object-fit: cover; border-radius: 4px; }
+
+  @container (min-width: 400px) {
+    .kartu { flex-direction: row; }
+    .kartu img { width: 120px; height: auto; }
+  }
+</style>
+
+<div class="pembungkus">
+  <div class="kartu">
+    <img src="https://picsum.photos/id/292/400/200" alt="Produk">
+    <div>
+      <strong>Kopi Sumatera</strong>
+      <p style="margin:4px 0 0;font-size:13px">Arabika pilihan dari dataran tinggi.</p>
+    </div>
+  </div>
+</div>
+```
+</TryIt>
+
+Seret sudut kanan bawah kontainer untuk melebarkannya — tata letak kartu berubah dari vertikal ke horizontal saat kontainer melewati 400px, bukan layar.
+
+<Callout type="tip">
+Container query sangat berguna untuk **komponen yang dipakai di berbagai tempat** — sidebar yang sempit maupun area konten yang lebar akan menampilkan komponen yang sama secara berbeda tanpa menulis CSS khusus dua kali.
+</Callout>
+
+<Steps>
+
+1. Selalu beri `max-width: 100%; height: auto` pada gambar.
+2. Pakai `clamp(min, ideal, max)` untuk tipografi yang mengalir mulus di semua ukuran.
+3. Tambahkan `container-type: inline-size` pada induk dan `@container (min-width: N)` untuk komponen adaptif.
+
+</Steps>
+
+<Recap>
+
+- `max-width: 100%; height: auto` mencegah gambar meluap dari kontainernya.
+- `clamp(1.5rem, 4vw, 3rem)` membuat ukuran teks mengalir mulus antara minimum dan maksimum.
+- Container query (`@container`) merespons lebar kontainer, bukan viewport — cocok untuk komponen yang dipakai ulang.
+
+</Recap>

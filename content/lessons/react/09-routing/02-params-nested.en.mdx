@@ -1,0 +1,157 @@
+---
+title: URL Parameters and Nested Routes
+description: Reading parameters from the URL and building nested routes for layouts with persistent navigation.
+track: react
+module: Routing
+order: 2
+duration: 13
+level: menengah
+exercises: [react-params-01, react-params-02, react-params-03]
+tags: [useParams, nested routes, Outlet, useSearchParams]
+updatedAt: 2026-12-07
+---
+
+## Pages that depend on the URL
+
+<Chat>
+<Say who="kamu">My product detail page needs the product ID from the URL, like `/product/42`. How do I read it?</Say>
+<Say who="bit">With `useParams`. Think of a receipt with an order number: you open `/order/123` and React Router hands you that 123.</Say>
+</Chat>
+
+## URL parameters with useParams
+
+Define a parameter in the route with a colon, like `:id`:
+
+```jsx
+// App.jsx
+import { Routes, Route } from "react-router-dom";
+import ProductsPage from "./pages/ProductsPage";
+import ProductDetail from "./pages/ProductDetail";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/products" element={<ProductsPage />} />
+      <Route path="/products/:id" element={<ProductDetail />} />
+    </Routes>
+  );
+}
+```
+
+```jsx
+// ProductDetail.jsx
+import { useParams } from "react-router-dom";
+
+function ProductDetail() {
+  const { id } = useParams(); // read the parameter from the URL
+
+  return <h1>Product Detail #{id}</h1>;
+}
+```
+
+<Output>
+URL: /products/42  → "Product Detail #42"
+URL: /products/99  → "Product Detail #99"
+</Output>
+
+Values from `useParams` are always strings. Convert with `Number(id)` if you need a number.
+
+## Query strings with useSearchParams
+
+Query strings like `/products?category=food&sort=price` are read with `useSearchParams`:
+
+```jsx
+import { useSearchParams } from "react-router-dom";
+
+function ProductsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get("category") ?? "all";
+
+  return (
+    <div>
+      <p>Category: {category}</p>
+      <button onClick={() => setSearchParams({ category: "drinks" })}>
+        View Drinks
+      </button>
+    </div>
+  );
+}
+```
+
+<Output>
+URL: /products                  → Category: all
+URL: /products?category=food    → Category: food
+(after clicking View Drinks, URL becomes /products?category=drinks)
+</Output>
+
+## Nested Routes and Outlet
+
+Nested routes allow a shared layout that stays in place while navigating between sub-pages:
+
+```jsx
+// App.jsx
+function App() {
+  return (
+    <Routes>
+      <Route path="/dashboard" element={<DashboardLayout />}>
+        <Route index element={<DashboardSummary />} />
+        <Route path="products" element={<DashboardProducts />} />
+        <Route path="orders" element={<DashboardOrders />} />
+      </Route>
+    </Routes>
+  );
+}
+```
+
+```jsx
+// DashboardLayout.jsx
+import { Outlet, NavLink } from "react-router-dom";
+
+function DashboardLayout() {
+  return (
+    <div>
+      <aside>
+        <NavLink to="/dashboard">Summary</NavLink>
+        <NavLink to="/dashboard/products">Products</NavLink>
+        <NavLink to="/dashboard/orders">Orders</NavLink>
+      </aside>
+      <main>
+        <Outlet /> {/* sub-pages render here */}
+      </main>
+    </div>
+  );
+}
+```
+
+<Output>
+URL: /dashboard          → sidebar + DashboardSummary
+URL: /dashboard/products → same sidebar + DashboardProducts
+URL: /dashboard/orders   → same sidebar + DashboardOrders
+</Output>
+
+`<Outlet />` is the "slot" in the parent layout where sub-pages appear. The sidebar and header stay in place; only the main content changes.
+
+## Index route
+
+`<Route index element={<Component />} />` is the default route when the URL exactly matches the parent. In the example above, `/dashboard` shows `DashboardSummary`.
+
+<Callout type="tip">
+Build logical URLs: `/products` for the list, `/products/:id` for the detail, `/products/:id/reviews` for a specific product's reviews. A good URL hierarchy mirrors the data hierarchy.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Define parameters with `:name` in the path; read them with `useParams()`.
+- `useSearchParams` reads and updates query strings without reloading.
+- Nested routes enable shared layouts with `<Outlet />` as the slot for sub-pages.
+- `<Route index>` is the default route for the parent path.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-params-01" />
+<Exercise id="react-params-02" />
+<Exercise id="react-params-03" />

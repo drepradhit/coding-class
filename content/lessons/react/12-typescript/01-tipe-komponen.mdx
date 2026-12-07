@@ -1,0 +1,161 @@
+---
+title: Komponen React dengan TypeScript
+description: Menambahkan tipe pada props, state, dan komponen React untuk kode yang lebih aman dan mudah dipahami.
+track: react
+module: React dan TypeScript
+order: 1
+duration: 14
+level: menengah
+exercises: [react-ts-props-01, react-ts-props-02, react-ts-props-03]
+tags: [TypeScript, props, interface, FC, React.FC]
+updatedAt: 2026-12-07
+---
+
+## Kenapa TypeScript di React?
+
+<Chat>
+<Say who="kamu">React sudah bisa jalan tanpa TypeScript. Kenapa harus repot menambahkannya?</Say>
+<Say who="bit">Bayangkan formulir pesanan dengan 10 kolom. Tanpa TypeScript, kamu bisa salah mengisi nama prop dan baru tahu saat di browser. Dengan TypeScript, editor langsung mengingatkan sebelum kamu simpan file.</Say>
+</Chat>
+
+## Setup proyek React + TypeScript
+
+```bash
+npm create vite@latest warung-app -- --template react-ts
+```
+
+File komponen menggunakan ekstensi `.tsx` (bukan `.jsx`).
+
+## Mendefinisikan tipe props
+
+Cara paling umum adalah mendefinisikan `interface` untuk props:
+
+```tsx
+interface KartuProdukProps {
+  nama: string;
+  harga: number;
+  stok: number;
+  diskon?: number;        // opsional dengan ?
+  onTambahKeranjang: () => void;
+}
+
+function KartuProduk({ nama, harga, stok, diskon = 0, onTambahKeranjang }: KartuProdukProps) {
+  const hargaFinal = harga - (harga * diskon) / 100;
+
+  return (
+    <div>
+      <h3>{nama}</h3>
+      <p>Rp {hargaFinal.toLocaleString("id-ID")}</p>
+      {stok === 0 && <p>Habis</p>}
+      <button onClick={onTambahKeranjang} disabled={stok === 0}>
+        Tambah ke Keranjang
+      </button>
+    </div>
+  );
+}
+```
+
+TypeScript akan memberikan error kalau kamu lupa mengisi props wajib atau mengisi dengan tipe yang salah.
+
+## Tipe untuk props children
+
+```tsx
+interface LayoutProps {
+  children: React.ReactNode; // apa pun yang bisa dirender React
+  judul: string;
+}
+
+function Layout({ children, judul }: LayoutProps) {
+  return (
+    <div>
+      <h1>{judul}</h1>
+      <main>{children}</main>
+    </div>
+  );
+}
+```
+
+`React.ReactNode` mencakup string, angka, JSX, array, null, dan undefined — apa pun yang bisa kamu taruh di dalam JSX.
+
+## useState dengan tipe
+
+TypeScript biasanya bisa menyimpulkan tipe dari nilai awal, tapi kadang perlu eksplisit:
+
+```tsx
+// TypeScript menyimpulkan: string
+const [nama, setNama] = useState("");
+
+// TypeScript menyimpulkan: number
+const [harga, setHarga] = useState(0);
+
+// Perlu eksplisit: null atau objek
+const [pengguna, setPengguna] = useState<{ id: number; nama: string } | null>(null);
+
+// Array dari tipe khusus
+interface Produk {
+  id: number;
+  nama: string;
+  harga: number;
+}
+const [produk, setProduk] = useState<Produk[]>([]);
+```
+
+## Tipe untuk komponen anak yang spesifik
+
+```tsx
+interface TabsProps {
+  anak: React.ReactElement<TabProps>[];  // hanya komponen Tab
+}
+
+interface TabProps {
+  label: string;
+  children: React.ReactNode;
+}
+```
+
+<Compare>
+<Side title="Tanpa TypeScript" tone="coral" good={false}>
+
+```jsx
+// Kompilasi? Ya. Benar? Tidak tahu.
+<KartuProduk
+  nama={42}
+  harga="enam puluh ribu"
+  onTambahKeranjang="klik"
+/>
+```
+
+Error hanya ketahuan saat dijalankan di browser, mungkin di tangan pengguna.
+
+</Side>
+<Side title="Dengan TypeScript" tone="teal" good>
+
+```tsx
+// Error langsung di editor dengan garis merah
+<KartuProduk
+  nama={42}          // Error: number, bukan string
+  harga="Rp 60.000"  // Error: string, bukan number
+/>
+```
+
+Error diketahui saat mengetik, bukan saat deploy.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Definisikan `interface` untuk props, lalu destrukturisasi di parameter fungsi.
+- Gunakan `?` untuk props opsional dan nilai default di destrukturisasi.
+- `React.ReactNode` untuk props children yang bisa berisi apa pun.
+- `useState` biasanya bisa menyimpulkan tipe, tapi pakai generik `useState<Tipe>()` untuk null atau array.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-ts-props-01" />
+<Exercise id="react-ts-props-02" />
+<Exercise id="react-ts-props-03" />

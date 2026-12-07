@@ -1,0 +1,173 @@
+---
+title: Perataan dan Pembungkusan
+description: Gunakan align-items untuk perataan di sumbu silang, dan flex-wrap agar item tidak tumpah keluar container.
+track: css
+module: Flexbox
+order: 2
+duration: 13
+level: pemula
+exercises: [css-flexalign-01, css-flexalign-02, css-flexalign-03]
+tags: [flexbox, align-items, align-self, flex-wrap, sumbu-silang]
+updatedAt: 2026-12-07
+---
+
+## Dua sumbu di Flexbox
+
+<Chat>
+<Say who="kamu">Sudah bisa `justify-content`. Lalu kenapa ada `align-items` lagi?</Say>
+<Say who="bit">Flexbox punya **dua sumbu**. `justify-content` bekerja di sumbu utama (arah alir), sedangkan `align-items` bekerja di sumbu **silang** — tegak lurus dari yang pertama. Keduanya kamu butuhkan untuk menempatkan item dengan tepat.</Say>
+</Chat>
+
+## Sumbu utama dan sumbu silang
+
+<Flow>
+<FlowStep icon="list" title="Sumbu utama (main axis)">Arah item mengalir. Diatur oleh `flex-direction`. Default: horizontal (kiri–kanan).</FlowStep>
+<FlowStep icon="list" title="Sumbu silang (cross axis)">Tegak lurus sumbu utama. Untuk `row`, berarti vertikal.</FlowStep>
+<FlowStep icon="check" title="justify-content">Perataan di sumbu utama.</FlowStep>
+<FlowStep icon="check" title="align-items">Perataan di sumbu silang.</FlowStep>
+</Flow>
+
+<FlexLab controls={["justify-content", "align-items", "flex-direction"]} items={3} start={{"align-items": "stretch"}} />
+
+## align-items: tinggi berbeda, posisi sama
+
+Kapan `align-items` terasa? Saat item punya tinggi berbeda-beda:
+
+<TryIt>
+```html
+<style>
+  .rak {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #e0f2fe;
+    padding: 8px;
+    height: 80px;
+  }
+  .s { background: #7dd3fc; padding: 6px; }
+  .m { background: #38bdf8; padding: 14px; }
+  .l { background: #0ea5e9; padding: 20px; color: white; }
+</style>
+
+<div class="rak">
+  <div class="s">Kecil</div>
+  <div class="m">Sedang</div>
+  <div class="l">Besar</div>
+</div>
+```
+</TryIt>
+
+Coba ganti `center` dengan `flex-start`, `flex-end`, atau `stretch` (default).
+
+```text
+stretch     → semua item setinggi container (default)
+flex-start  → rata atas
+flex-end    → rata bawah
+center      → ditengahkan secara vertikal
+baseline    → rata berdasarkan garis dasar teks
+```
+
+## Memusatkan sesuatu secara sempurna
+
+Kombinasi `justify-content: center` dan `align-items: center` adalah pola paling sering dipakai:
+
+<TryIt>
+```html
+<style>
+  .tengah {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 200px;
+    height: 120px;
+    background: #fef9c3;
+    border: 2px dashed #ca8a04;
+  }
+</style>
+
+<div class="tengah">
+  <p>Tepat tengah!</p>
+</div>
+```
+</TryIt>
+
+## align-self: satu item menyimpang
+
+<KeyTerm term="align-self">Menimpa `align-items` untuk satu item saja. Nilai yang sama: `flex-start`, `flex-end`, `center`, `stretch`.</KeyTerm>
+
+<TryIt>
+```html
+<style>
+  .rak {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: #f1f5f9;
+    padding: 8px;
+    height: 100px;
+  }
+  .item { background: #bfdbfe; padding: 8px 12px; border-radius: 4px; }
+  .istimewa { align-self: flex-end; background: #fbbf24; }
+</style>
+
+<div class="rak">
+  <div class="item">Biasa</div>
+  <div class="item istimewa">Berbeda</div>
+  <div class="item">Biasa</div>
+</div>
+```
+</TryIt>
+
+## flex-wrap: biarkan item turun baris
+
+Secara default semua item dipaksa muat dalam satu baris, sampai gepeng. `flex-wrap: wrap` memperbolehkan item turun ke baris berikutnya saat tidak muat:
+
+<TryIt>
+```html
+<style>
+  .galeri {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .kartu {
+    background: #d1fae5;
+    padding: 12px;
+    border-radius: 6px;
+    width: 120px;
+  }
+</style>
+
+<div class="galeri">
+  <div class="kartu">Nasi Goreng</div>
+  <div class="kartu">Mie Ayam</div>
+  <div class="kartu">Soto Ayam</div>
+  <div class="kartu">Gado-gado</div>
+  <div class="kartu">Rendang</div>
+  <div class="kartu">Rawon</div>
+</div>
+```
+</TryIt>
+
+Perkecil jendela preview — kartu akan turun baris dengan sendirinya.
+
+<Callout type="tip">
+`flex-wrap: wrap` bersama `gap` adalah kombinasi ringan untuk galeri atau daftar tag. Tidak perlu grid untuk ini.
+</Callout>
+
+<Steps>
+
+1. Pakai `align-items` di container untuk menyejajarkan semua anak di sumbu silang.
+2. Pakai `align-self` di item individual untuk menimpa perataan khusus itu saja.
+3. Tambahkan `flex-wrap: wrap` agar item otomatis turun baris bila tidak muat.
+
+</Steps>
+
+<Recap>
+
+- Flexbox punya dua sumbu: utama (`justify-content`) dan silang (`align-items`).
+- `align-items: center` + `justify-content: center` = vertikal-horizontal tengah secara sempurna.
+- `align-self` menimpa `align-items` untuk satu item saja.
+- `flex-wrap: wrap` mencegah item gepeng — item turun ke baris berikutnya bila perlu.
+
+</Recap>

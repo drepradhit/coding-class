@@ -1,0 +1,150 @@
+---
+title: React Testing Library
+description: Menguji komponen React dari sudut pandang pengguna dengan React Testing Library.
+track: react
+module: Testing React
+order: 2
+duration: 13
+level: menengah
+exercises: [react-rtl-01, react-rtl-02, react-rtl-03]
+tags: [RTL, React Testing Library, render, screen, userEvent]
+updatedAt: 2026-12-07
+---
+
+## Uji seperti pengguna
+
+<Chat>
+<Say who="kamu">Bagaimana cara menguji komponen React, bukan hanya fungsinya?</Say>
+<Say who="bit">Dengan React Testing Library. Prinsipnya: uji seperti pengguna menggunakan aplikasimu. Cari elemen berdasarkan teks yang terlihat, bukan berdasarkan detail implementasi.</Say>
+</Chat>
+
+**React Testing Library (RTL)** adalah library untuk menguji komponen React dengan cara mencari dan berinteraksi dengan elemen seperti yang dilakukan pengguna nyata.
+
+## Instalasi
+
+```bash
+npm install -D @testing-library/react @testing-library/user-event @testing-library/jest-dom
+```
+
+## Test pertama
+
+```tsx
+// src/components/Tombol.tsx
+interface TombolProps {
+  onClick: () => void;
+  children: React.ReactNode;
+  disabled?: boolean;
+}
+
+export function Tombol({ onClick, children, disabled }: TombolProps) {
+  return (
+    <button onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  );
+}
+```
+
+```tsx
+// src/components/Tombol.test.tsx
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { vi, it, expect } from "vitest";
+import { Tombol } from "./Tombol";
+
+it("memanggil onClick saat diklik", async () => {
+  const handleKlik = vi.fn(); // mock function
+  render(<Tombol onClick={handleKlik}>Pesan</Tombol>);
+
+  const tombol = screen.getByRole("button", { name: "Pesan" });
+  await userEvent.click(tombol);
+
+  expect(handleKlik).toHaveBeenCalledOnce();
+});
+
+it("tombol disabled tidak bisa diklik", async () => {
+  const handleKlik = vi.fn();
+  render(<Tombol onClick={handleKlik} disabled>Pesan</Tombol>);
+
+  const tombol = screen.getByRole("button", { name: "Pesan" });
+  expect(tombol).toBeDisabled();
+});
+```
+
+## Query: cara mencari elemen
+
+```tsx
+// getBy: gagal kalau tidak ada (cocok untuk yang harus ada)
+screen.getByRole("button", { name: "Kirim" });
+screen.getByText("Selamat datang");
+screen.getByLabelText("Email");
+screen.getByPlaceholderText("Masukkan nama");
+
+// queryBy: kembalikan null kalau tidak ada (cocok untuk memeriksa ketiadaan)
+screen.queryByText("Loading...");
+
+// findBy: async, menunggu elemen muncul
+await screen.findByText("Data berhasil dimuat");
+```
+
+## Menguji form
+
+```tsx
+// src/components/FormLogin.tsx
+export function FormLogin({ onLogin }: { onLogin: (data: { email: string; password: string }) => void }) {
+  // ... implementasi form
+}
+```
+
+```tsx
+// src/components/FormLogin.test.tsx
+it("mengirim data form yang benar", async () => {
+  const handleLogin = vi.fn();
+  render(<FormLogin onLogin={handleLogin} />);
+
+  await userEvent.type(screen.getByLabelText("Email"), "rani@contoh.com");
+  await userEvent.type(screen.getByLabelText("Password"), "rahasia123");
+  await userEvent.click(screen.getByRole("button", { name: "Masuk" }));
+
+  expect(handleLogin).toHaveBeenCalledWith({
+    email: "rani@contoh.com",
+    password: "rahasia123",
+  });
+});
+```
+
+## Menguji komponen async
+
+```tsx
+it("menampilkan data setelah dimuat", async () => {
+  render(<DaftarPengguna />);
+
+  // Periksa loading state
+  expect(screen.getByText("Memuat...")).toBeInTheDocument();
+
+  // Tunggu data muncul
+  const nama = await screen.findByText("Rani Susanti");
+  expect(nama).toBeInTheDocument();
+});
+```
+
+<Callout type="tip">
+Kueri yang paling disarankan: `getByRole` dan `getByLabelText`. Mereka mencerminkan bagaimana pengguna (dan pembaca layar) mengidentifikasi elemen. Hindari `getByTestId` sebisa mungkin — itu mencerminkan implementasi, bukan tampilan.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- RTL menguji komponen dari sudut pandang pengguna: cari berdasarkan teks, role, label.
+- `render` menggambar komponen, `screen` untuk menemukan elemen, `userEvent` untuk berinteraksi.
+- `getBy*` untuk elemen yang harus ada, `queryBy*` untuk yang mungkin tidak ada, `findBy*` untuk async.
+- Pakai `vi.fn()` untuk mock function dan periksa apakah dipanggil dengan `toHaveBeenCalled`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-rtl-01" />
+<Exercise id="react-rtl-02" />
+<Exercise id="react-rtl-03" />

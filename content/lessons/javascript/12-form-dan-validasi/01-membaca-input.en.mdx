@@ -1,0 +1,144 @@
+---
+title: Reading Form Values
+description: Retrieving values from text, number, checkbox, radio, and select inputs with JavaScript, and handling form submit without page reload.
+track: javascript
+module: Form dan Validasi
+order: 1
+duration: 13
+level: pemula
+exercises: [javascript-form-01, javascript-form-02, javascript-form-03]
+tags: [form, input, value, submit, checkbox, select]
+updatedAt: 2026-12-07
+---
+
+## A living form
+
+<Chat>
+<Say who="kamu">I built an HTML form, but how does JavaScript read what the user typed?</Say>
+<Say who="bit">Every input element has a `.value` property. You select the element, catch the submit event, and read `.value`.</Say>
+</Chat>
+
+Think of a form as a cashier's counter. The customer fills in details, then the cashier (JavaScript) reads them when the pay button is pressed — all without reloading the page.
+
+## Reading text input values
+
+<TryIt>
+```html
+<form id="f">
+  <label>Name: <input id="name" type="text" /></label><br />
+  <label>Age: <input id="age" type="number" /></label><br />
+  <button type="submit">Submit</button>
+</form>
+<p id="result"></p>
+
+<script>
+  document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("name").value;
+    const age = Number(document.getElementById("age").value);
+    document.getElementById("result").textContent =
+      `Hello ${name}, you are ${age} years old.`;
+  });
+</script>
+```
+</TryIt>
+
+<Callout type="tip">
+`.value` always returns a **string**, even for `type="number"`. Use `Number(...)` or `parseInt(...)` if you need a number for calculations.
+</Callout>
+
+## Checkbox and radio
+
+<TryIt>
+```html
+<form id="g">
+  <label><input type="checkbox" id="agree" /> I agree</label><br />
+  <fieldset>
+    <legend>Payment method</legend>
+    <label><input type="radio" name="pay" value="transfer" /> Transfer</label>
+    <label><input type="radio" name="pay" value="cash" checked /> Cash</label>
+  </fieldset>
+  <button type="submit">Continue</button>
+</form>
+<p id="info"></p>
+
+<script>
+  document.getElementById("g").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const agreed = document.getElementById("agree").checked;
+    const pay = document.querySelector('[name="pay"]:checked').value;
+    document.getElementById("info").textContent =
+      `Agreed: ${agreed}, Pay: ${pay}`;
+  });
+</script>
+```
+</TryIt>
+
+Properties per input type:
+
+- `input[type="text/number/email"]` → `.value` (string)
+- `input[type="checkbox"]` → `.checked` (boolean)
+- `input[type="radio"]` → select the checked one with `querySelector`
+- `select` → `.value` (the selected option's value)
+
+## Select
+
+<TryIt>
+```html
+<select id="city">
+  <option value="jkt">Jakarta</option>
+  <option value="bdg">Bandung</option>
+  <option value="sby">Surabaya</option>
+</select>
+<button id="check">Check</button>
+<p id="out"></p>
+
+<script>
+  document.getElementById("check").addEventListener("click", () => {
+    const city = document.getElementById("city").value;
+    document.getElementById("out").textContent = "City: " + city;
+  });
+</script>
+```
+</TryIt>
+
+<Steps>
+
+1. Catch the `submit` event on `<form>` and call `e.preventDefault()`.
+2. Use `.value` for text, number, email, select.
+3. Use `.checked` for checkboxes and radio buttons.
+4. Convert strings to numbers with `Number()` before calculations.
+
+</Steps>
+
+<Compare>
+<Side title="Wrong" tone="coral" good={false}>
+
+- `input.textContent` — use `.value` for inputs.
+- Forgetting `e.preventDefault()` — page reloads and data is lost.
+- Forgetting `Number(input.value)` — math operations become string concatenation.
+
+</Side>
+<Side title="Right" tone="teal" good>
+
+- `input.value` for all text inputs.
+- Always `e.preventDefault()` in submit handlers.
+- `Number(input.value)` for numeric calculations.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- `.value` reads text, number, email, and select input values.
+- `.checked` reads checkbox and radio button state.
+- Catch `submit` on `<form>`, not `click` on the button, so pressing Enter also works.
+- Convert strings to numbers with `Number()` before calculations.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-form-01" />
+<Exercise id="javascript-form-02" />
+<Exercise id="javascript-form-03" />

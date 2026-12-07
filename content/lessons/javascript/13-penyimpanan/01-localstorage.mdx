@@ -1,0 +1,147 @@
+---
+title: localStorage dan sessionStorage
+description: Menyimpan data di browser dengan localStorage (bertahan setelah ditutup) dan sessionStorage (hanya selama sesi), beserta cara menyimpan array dan objek dengan JSON.
+track: javascript
+module: Penyimpanan Browser
+order: 1
+duration: 13
+level: pemula
+exercises: [javascript-storage-01, javascript-storage-02, javascript-storage-03]
+tags: [localStorage, sessionStorage, JSON, storage, browser]
+updatedAt: 2026-12-07
+---
+
+## Memori browser
+
+<Chat>
+<Say who="kamu">Kalau saya simpan data di JavaScript, begitu di-refresh hilang semua. Ada cara supaya data bertahan?</Say>
+<Say who="bit">Pakai **localStorage**! Data tersimpan di browser pengguna dan tetap ada meski tab atau browser ditutup dan dibuka lagi.</Say>
+</Chat>
+
+Browser punya lemari kecil untuk setiap situs. Kamu bisa menaruh dan mengambil barang kapan saja—asalkan pengguna tidak menghapus data browser-nya.
+
+<Flow>
+<FlowStep icon="code" title="setItem">Simpan pasangan key-value sebagai string</FlowStep>
+<FlowStep icon="database" title="Disimpan di browser">Tetap ada meski refresh, tutup, buka lagi</FlowStep>
+<FlowStep icon="search" title="getItem">Baca nilai berdasarkan key</FlowStep>
+<FlowStep icon="fix" title="removeItem / clear">Hapus satu item atau semuanya</FlowStep>
+</Flow>
+
+<Callout type="warning">
+Contoh di bawah menggunakan kode biasa (bukan TryIt), karena sandbox TryIt tidak mengizinkan `localStorage`. Coba jalankan di DevTools console browser kamu langsung.
+</Callout>
+
+## API dasar
+
+```js
+// Simpan nilai
+localStorage.setItem("username", "Rani");
+localStorage.setItem("tema", "gelap");
+
+// Baca nilai
+const nama = localStorage.getItem("username"); // "Rani"
+const tidakAda = localStorage.getItem("xyz");  // null
+
+// Hapus satu
+localStorage.removeItem("tema");
+
+// Hapus semua
+localStorage.clear();
+```
+
+<Output>
+Rani
+null
+</Output>
+
+## Menyimpan objek dan array
+
+`localStorage` hanya menerima **string**. Untuk objek atau array, gunakan `JSON.stringify` dan `JSON.parse`:
+
+```js
+const todos = [
+  { id: 1, teks: "Beli kopi", selesai: false },
+  { id: 2, teks: "Olahraga", selesai: true },
+];
+
+// Simpan
+localStorage.setItem("todos", JSON.stringify(todos));
+
+// Baca kembali
+const tersimpan = JSON.parse(localStorage.getItem("todos") || "[]");
+console.log(tersimpan[0].teks); // "Beli kopi"
+```
+
+<Output>
+Beli kopi
+</Output>
+
+Pola aman untuk membaca data yang mungkin belum ada:
+
+```js
+function loadData(key, defaultValue) {
+  const raw = localStorage.getItem(key);
+  if (!raw) return defaultValue;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return defaultValue;
+  }
+}
+
+const todos = loadData("todos", []);
+```
+
+## sessionStorage
+
+API-nya sama persis, hanya bedanya data **dihapus saat tab atau browser ditutup**:
+
+```js
+sessionStorage.setItem("token", "abc123");
+const token = sessionStorage.getItem("token");
+```
+
+Gunakan `sessionStorage` untuk data sementara: form multi-langkah, data yang hanya berlaku satu sesi.
+
+<Compare>
+<Side title="localStorage" tone="teal">
+
+- Bertahan setelah browser ditutup
+- Cocok untuk: preferensi, to-do list, keranjang belanja
+
+</Side>
+<Side title="sessionStorage" tone="sky">
+
+- Dihapus saat tab ditutup
+- Cocok untuk: wizard form, data sementara login
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. `setItem(key, JSON.stringify(data))` — simpan string.
+2. `JSON.parse(getItem(key) || "default")` — baca dan parse.
+3. Tangkap error parse dengan `try/catch` sebagai jaring pengaman.
+4. Gunakan `removeItem` untuk logout atau reset.
+
+</Steps>
+
+<Callout type="important">
+Jangan simpan data sensitif (password, token penting) di localStorage karena bisa diakses oleh JavaScript apa pun di halaman yang sama.
+</Callout>
+
+<Recap>
+
+- `localStorage.setItem(key, value)` menyimpan; `getItem(key)` membaca; `removeItem(key)` menghapus.
+- Semua nilai harus string; gunakan `JSON.stringify`/`JSON.parse` untuk objek dan array.
+- `localStorage` bertahan setelah browser ditutup; `sessionStorage` tidak.
+- Selalu sediakan nilai default saat membaca: `getItem("x") || "[]"`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-storage-01" />
+<Exercise id="javascript-storage-02" />
+<Exercise id="javascript-storage-03" />

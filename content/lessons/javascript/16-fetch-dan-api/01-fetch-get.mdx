@@ -1,0 +1,133 @@
+---
+title: Fetch GET dan Menangani Respons
+description: Membuat HTTP request dengan fetch, membaca status dan body respons, menangani error jaringan, dan menggunakan API publik gratis.
+track: javascript
+module: Fetch dan API
+order: 1
+duration: 15
+level: menengah
+exercises: [javascript-fetch-01, javascript-fetch-02, javascript-fetch-03]
+tags: [fetch, HTTP, GET, JSON, API, response]
+updatedAt: 2026-12-07
+---
+
+## Menghubungi server
+
+<Chat>
+<Say who="kamu">Bagaimana cara JavaScript mengambil data dari internet, misalnya cuaca atau harga saham?</Say>
+<Say who="bit">Dengan **fetch**! Fungsi bawaan browser ini membuat HTTP request dan mengembalikan Promise. Kamu kirim permintaan, server kirim respons, kamu proses hasilnya.</Say>
+</Chat>
+
+Fetch seperti mengirim kurir. Kamu bilang "tolong ambilkan data dari URL ini", kurir pergi, server membalasnya, kurir kembali membawa hasilnya. Semua ini terjadi tanpa menghentikan halaman.
+
+<Flow>
+<FlowStep icon="globe" title="fetch(url)">Kirim HTTP GET request ke server</FlowStep>
+<FlowStep icon="list" title="Response diterima">Objek response dengan status dan body</FlowStep>
+<FlowStep icon="code" title="res.json()">Parse body sebagai JSON (juga mengembalikan Promise)</FlowStep>
+<FlowStep icon="check" title="Data siap">Gunakan data di halaman</FlowStep>
+</Flow>
+
+## Pola dasar fetch
+
+```js
+async function ambilData(url) {
+  const res = await fetch(url);
+
+  // cek apakah request berhasil (status 200-299)
+  if (!res.ok) {
+    throw new Error("HTTP " + res.status);
+  }
+
+  const data = await res.json();
+  return data;
+}
+```
+
+Contoh dengan API publik gratis (tidak perlu API key):
+
+```js
+async function tampilkanLelucon() {
+  try {
+    const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+    if (!res.ok) throw new Error("Gagal: " + res.status);
+    const joke = await res.json();
+    console.log(joke.setup);
+    console.log(joke.punchline);
+  } catch (err) {
+    console.error("Error:", err.message);
+  }
+}
+```
+
+<Callout type="warning">
+Contoh di atas menggunakan kode biasa (bukan TryIt) karena fetch ke domain luar tidak bisa berjalan di sandbox. Coba langsung di DevTools console atau proyek lokal kamu.
+</Callout>
+
+## Status HTTP yang perlu diketahui
+
+```text
+200 OK            — berhasil
+201 Created       — data dibuat
+400 Bad Request   — request kamu salah
+401 Unauthorized  — perlu login
+403 Forbidden     — tidak punya akses
+404 Not Found     — URL tidak ada
+500 Server Error  — masalah di server
+```
+
+`res.ok` adalah `true` untuk status 200–299. Untuk yang lain, kamu perlu cek manual.
+
+## Menambahkan header
+
+Beberapa API membutuhkan header khusus:
+
+```js
+const res = await fetch("https://api.contoh.com/data", {
+  headers: {
+    "Accept": "application/json",
+    "Authorization": "Bearer " + token,
+  },
+});
+```
+
+## API publik gratis untuk latihan
+
+```text
+https://official-joke-api.appspot.com/random_joke
+  → {id, type, setup, punchline}
+
+https://catfact.ninja/fact
+  → {fact, length}
+
+https://api.exchangerate.host/latest?base=USD
+  → {base, date, rates: {IDR: ..., EUR: ...}}
+
+https://api.agify.io?name=rani
+  → {name, age, count}
+```
+
+<Steps>
+
+1. `const res = await fetch(url)`.
+2. Periksa `res.ok` — kalau `false`, lempar error.
+3. `const data = await res.json()` untuk parse body JSON.
+4. Bungkus seluruhnya dalam `try/catch`.
+5. Tampilkan data ke DOM atau console.
+
+</Steps>
+
+<Recap>
+
+- `fetch(url)` mengirim HTTP GET dan mengembalikan Promise.
+- `res.ok` adalah `true` untuk status 200–299.
+- `await res.json()` mem-parse body sebagai JSON.
+- Selalu tangkap error dengan try/catch — jaringan bisa gagal.
+- Ada banyak API publik gratis untuk berlatih.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-fetch-01" />
+<Exercise id="javascript-fetch-02" />
+<Exercise id="javascript-fetch-03" />

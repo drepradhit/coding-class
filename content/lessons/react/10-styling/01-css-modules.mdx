@@ -1,0 +1,166 @@
+---
+title: CSS Modules
+description: Menulis CSS yang terisolasi per komponen dengan CSS Modules agar tidak ada konflik nama class.
+track: react
+module: Styling di React
+order: 1
+duration: 11
+level: pemula
+exercises: [react-css-modules-01, react-css-modules-02, react-css-modules-03]
+tags: [CSS Modules, styling, scoped CSS, className]
+updatedAt: 2026-12-07
+---
+
+## CSS yang tidak bocor
+
+<Chat>
+<Say who="kamu">Di project-ku ada dua komponen dengan class `.judul` yang berbeda. Mereka saling menimpa style satu sama lain. Bagaimana cara mencegahnya?</Say>
+<Say who="bit">Pakai CSS Modules. Bayangkan setiap komponen punya seragam sendiri dengan nama yang dicetak di dalamnya, bukan di luar. Tidak ada dua seragam yang tertukar.</Say>
+</Chat>
+
+**CSS Modules** adalah cara menulis CSS yang otomatis membuat nama class menjadi unik per file. Tersedia langsung di Vite tanpa konfigurasi tambahan.
+
+## Cara pakai
+
+Beri nama file CSS dengan `.module.css`:
+
+```css
+/* Kartu.module.css */
+.kartu {
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.judul {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.harga {
+  color: green;
+  font-size: 1.1rem;
+}
+```
+
+```jsx
+// Kartu.jsx
+import styles from "./Kartu.module.css";
+
+function Kartu({ nama, harga }) {
+  return (
+    <div className={styles.kartu}>
+      <h3 className={styles.judul}>{nama}</h3>
+      <p className={styles.harga}>Rp {harga}</p>
+    </div>
+  );
+}
+```
+
+<Output>
+HTML yang dihasilkan:
+div.Kartu_kartu__xK3f2
+  h3.Kartu_judul__mN8p1  → "Beras Premium"
+  p.Kartu_harga__qP7r4   → "Rp 60.000"
+
+Nama class diacak otomatis — tidak akan bertabrakan dengan class lain!
+</Output>
+
+## Beberapa class sekaligus
+
+```jsx
+import styles from "./Tombol.module.css";
+
+function Tombol({ variant = "primer", disabled, children }) {
+  return (
+    <button
+      className={`${styles.tombol} ${styles[variant]} ${disabled ? styles.nonaktif : ""}`}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+}
+```
+
+Atau pakai library `clsx` untuk kombinasi class yang lebih rapi:
+
+```jsx
+import clsx from "clsx";
+import styles from "./Tombol.module.css";
+
+function Tombol({ variant = "primer", disabled, children }) {
+  return (
+    <button
+      className={clsx(styles.tombol, styles[variant], disabled && styles.nonaktif)}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+}
+```
+
+## Style global di CSS Modules
+
+Kadang kamu perlu class global (tidak di-scope). Gunakan `:global`:
+
+```css
+/* Layout.module.css */
+.kontainer {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+:global(.teks-muted) {
+  color: #666;  /* class ini tidak di-scope, berlaku global */
+}
+```
+
+<Compare>
+<Side title="CSS biasa (bisa konflik)" tone="coral" good={false}>
+
+```css
+/* a.css */
+.judul { color: blue; }
+
+/* b.css */
+.judul { color: red; }  /* menimpa! */
+```
+
+Komponen mana pun bisa menimpa `.judul` dari file lain.
+
+</Side>
+<Side title="CSS Modules (terisolasi)" tone="teal" good>
+
+```css
+/* A.module.css */
+.judul { color: blue; }  /* jadi A_judul__abc */
+
+/* B.module.css */
+.judul { color: red; }   /* jadi B_judul__xyz */
+```
+
+Tidak pernah bertabrakan.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- CSS Modules membuat nama class unik per file secara otomatis, mencegah konflik.
+- Beri nama file `.module.css`, import sebagai objek, pakai `styles.namaClass`.
+- Gabungkan beberapa class dengan template literal atau library `clsx`.
+- Gunakan `:global()` untuk class yang sengaja berlaku di seluruh aplikasi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-css-modules-01" />
+<Exercise id="react-css-modules-02" />
+<Exercise id="react-css-modules-03" />

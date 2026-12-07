@@ -1,0 +1,156 @@
+---
+title: useRef
+description: Storing values that don't trigger re-renders and accessing DOM elements directly with useRef.
+track: react
+module: Advanced Hooks
+order: 1
+duration: 12
+level: menengah
+exercises: [react-useref-01, react-useref-02, react-useref-03]
+tags: [useRef, DOM, ref, mutable]
+updatedAt: 2026-12-07
+---
+
+## A hidden storage box
+
+<Chat>
+<Say who="kamu">Is there a way to store a value in a component without triggering a re-render? Like a timer ID or a previous value?</Say>
+<Say who="bit">Yes. `useRef` is like a desk drawer at your workstation. You put something in, grab it whenever you need it, but its contents don't affect what's on screen.</Say>
+</Chat>
+
+`useRef` returns an object with a single property: `.current`. Unlike `useState`, changing `.current` **does not trigger a re-render**.
+
+## Two main uses of useRef
+
+<Flow>
+<FlowStep icon="database" title="Storing values">Timer IDs, previous values, counters without re-renders</FlowStep>
+<FlowStep icon="desktop" title="Accessing the DOM">Focus an input, measure an element, play a video</FlowStep>
+</Flow>
+
+## 1. Storing a value without re-rendering
+
+```jsx
+import { useState, useRef } from "react";
+
+function CashierStopwatch() {
+  const [running, setRunning] = useState(false);
+  const intervalRef = useRef(null); // store the timer ID
+  const [seconds, setSeconds] = useState(0);
+
+  function start() {
+    if (running) return;
+    setRunning(true);
+    intervalRef.current = setInterval(() => {
+      setSeconds((s) => s + 1);
+    }, 1000);
+  }
+
+  function stop() {
+    clearInterval(intervalRef.current);
+    setRunning(false);
+  }
+
+  return (
+    <div>
+      <p>{seconds} seconds</p>
+      <button onClick={start}>Start</button>
+      <button onClick={stop}>Stop</button>
+    </div>
+  );
+}
+```
+
+<Output>
+0 seconds  [Start] [Stop]
+(after clicking Start)
+3 seconds  [Start] [Stop]
+</Output>
+
+We store the `intervalId` in a ref because it doesn't need to be displayed. Using state would trigger an unnecessary re-render every time the ID changes.
+
+## 2. Accessing a DOM element
+
+```jsx
+import { useRef } from "react";
+
+function CustomerNameForm() {
+  const inputRef = useRef(null);
+
+  function focusInput() {
+    inputRef.current.focus(); // direct DOM access
+  }
+
+  return (
+    <div>
+      <input ref={inputRef} placeholder="Customer name" />
+      <button onClick={focusInput}>Focus the name field</button>
+    </div>
+  );
+}
+```
+
+<Output>
+[customer name input]  [Focus the name field]
+(after clicking the button, the cursor appears in the input)
+</Output>
+
+Attach the `ref={inputRef}` prop to a JSX element. React will fill `inputRef.current` with the actual DOM node after the component mounts.
+
+## Storing the previous value
+
+Refs are also useful for keeping a value from the previous render:
+
+```jsx
+import { useState, useEffect, useRef } from "react";
+
+function PriceComparison({ price }) {
+  const prevPriceRef = useRef(null);
+
+  useEffect(() => {
+    prevPriceRef.current = price;
+  }); // runs after every render, saves the last value
+
+  const prevPrice = prevPriceRef.current;
+
+  return (
+    <p>
+      Now: Rp {price}.
+      {prevPrice !== null && ` Previously: Rp ${prevPrice}`}
+    </p>
+  );
+}
+```
+
+<Compare>
+<Side title="useState (triggers re-render)" tone="coral" good={false}>
+
+Storing a timer ID in state triggers a re-render every time the timer starts or stops, even though nothing on screen changes.
+
+</Side>
+<Side title="useRef (no re-render)" tone="teal" good>
+
+A ref changes silently. Perfect for values used in logic but not displayed to the user.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Don't read or write `ref.current` during rendering (outside of useEffect or an event handler). That can lead to inconsistent behavior.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `useRef` returns a `\{ current: value \}` object that persists across renders without causing re-renders.
+- Use it to store timer IDs, previous values, or references to DOM elements.
+- Attach `ref={yourRef}` to a JSX element to access the actual DOM node.
+- Don't read or write `ref.current` while rendering; do it in event handlers or useEffect.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-useref-01" />
+<Exercise id="react-useref-02" />
+<Exercise id="react-useref-03" />

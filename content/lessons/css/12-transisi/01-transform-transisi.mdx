@@ -1,0 +1,157 @@
+---
+title: Transform dan Transisi
+description: Pindahkan, putar, dan perbesar elemen dengan transform, lalu buat perubahannya mulus dengan transition.
+track: css
+module: Transisi dan Animasi
+order: 1
+duration: 14
+level: pemula
+exercises: [css-transform-01, css-transform-02, css-transform-03]
+tags: [transform, transition, translate, rotate, scale, hover]
+updatedAt: 2026-12-07
+---
+
+## Kenapa tombol hover terasa hidup?
+
+<Chat>
+<Say who="kamu">Ada tombol yang sedikit naik saat hover. Itu pakai JavaScript ya?</Say>
+<Say who="bit">Tidak perlu! CSS punya `transform` untuk mengubah posisi, ukuran, dan rotasi — dan `transition` untuk membuat perubahannya berjalan mulus. Dua properti itu sudah cukup.</Say>
+</Chat>
+
+## transform: ubah tampilan tanpa menggeser layout
+
+<KeyTerm term="transform">Properti CSS yang memindahkan, memutar, atau memperbesar tampilan elemen **tanpa** mengubah ruang yang dipesan di layout. Elemen lain tidak bergeser.</KeyTerm>
+
+Empat fungsi yang paling sering dipakai:
+
+```text
+translate(x, y)   → pindahkan ke kanan/bawah (nilai negatif: kiri/atas)
+translateY(-4px)  → naik 4px
+rotate(45deg)     → putar 45 derajat searah jarum jam
+scale(1.1)        → perbesar 10%
+scale(1.5, 2)     → perbesar horizontal 1.5x, vertikal 2x
+```
+
+<TryIt>
+```html
+<style>
+  .kotak { display: flex; gap: 16px; padding: 32px; background: #f0f9ff; }
+  .item { width: 60px; height: 60px; background: #38bdf8; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; }
+  .naik  { transform: translateY(-12px); }
+  .putar { transform: rotate(45deg); }
+  .besar { transform: scale(1.4); }
+</style>
+
+<div class="kotak">
+  <div class="item">Normal</div>
+  <div class="item naik">Naik</div>
+  <div class="item putar">Putar</div>
+  <div class="item besar">Besar</div>
+</div>
+```
+</TryIt>
+
+Perhatikan: elemen "Normal" tidak bergerak meskipun tetangganya berubah. Transform tidak mempengaruhi tata letak.
+
+## transition: perubahan yang mulus
+
+`transition` memberitahu browser: "Kalau properti ini berubah, animasikan perubahannya selama N detik."
+
+```css
+.btn {
+  transition: transform 0.2s ease;
+  /* properti  durasi  timing-function */
+}
+.btn:hover {
+  transform: translateY(-3px);
+}
+```
+
+<TryIt>
+```html
+<style>
+  .btn {
+    display: inline-block;
+    background: #0d9488;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+  .btn:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+</style>
+
+<button class="btn">Pesan Sekarang</button>
+```
+</TryIt>
+
+## Fungsi timing: kepribadian animasi
+
+```text
+ease         → mulai lambat, tengah cepat, akhir lambat (default)
+ease-in      → mulai lambat, makin cepat
+ease-out     → mulai cepat, melambat di akhir (terasa alami)
+linear       → kecepatan tetap
+ease-in-out  → lambat di awal dan akhir
+```
+
+<TryIt>
+```html
+<style>
+  .daftar { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    width: 60px;
+    height: 30px;
+    background: #818cf8;
+    border-radius: 4px;
+    transition: width 0.6s;
+  }
+  .ease        { transition-timing-function: ease; }
+  .ease-out    { transition-timing-function: ease-out; }
+  .linear      { transition-timing-function: linear; }
+  .daftar:hover .item { width: 240px; }
+</style>
+
+<div class="daftar">
+  <div class="item ease">ease</div>
+  <div class="item ease-out">ease-out</div>
+  <div class="item linear">linear</div>
+</div>
+```
+</TryIt>
+
+Hover di atas kotak untuk melihat perbedaan kepribadian animasinya.
+
+## Animasikan hanya transform dan opacity
+
+<Callout type="important">
+Hanya `transform` dan `opacity` yang dianimasi oleh GPU secara efisien. Menganimasi `width`, `height`, `top`, atau `left` memaksa browser menghitung ulang layout setiap frame — halaman jadi lambat di perangkat lemah. Gunakan `transform: translate` sebagai pengganti `top`/`left`.
+</Callout>
+
+<Steps>
+
+1. Pakai `transform` untuk memindahkan, memutar, atau memperbesar elemen — layout tidak terganggu.
+2. Tambahkan `transition: properti durasi timing` di keadaan awal (bukan di `:hover`).
+3. Ubah properti di `:hover` atau `:focus` — transisi berjalan otomatis.
+4. Animasikan hanya `transform` dan `opacity` untuk performa terbaik.
+
+</Steps>
+
+<Recap>
+
+- `transform` mengubah tampilan visual tanpa mempengaruhi posisi elemen lain di layout.
+- Fungsi utama: `translate`, `rotate`, `scale`.
+- `transition` membuat perubahan berjalan mulus dengan durasi dan timing yang kamu pilih.
+- Untuk performa, hanya animasikan `transform` dan `opacity`.
+
+</Recap>

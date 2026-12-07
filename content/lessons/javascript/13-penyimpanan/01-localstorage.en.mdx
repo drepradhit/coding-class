@@ -1,0 +1,147 @@
+---
+title: localStorage and sessionStorage
+description: Storing data in the browser with localStorage (persists after close) and sessionStorage (session only), plus saving arrays and objects with JSON.
+track: javascript
+module: Penyimpanan Browser
+order: 1
+duration: 13
+level: pemula
+exercises: [javascript-storage-01, javascript-storage-02, javascript-storage-03]
+tags: [localStorage, sessionStorage, JSON, storage, browser]
+updatedAt: 2026-12-07
+---
+
+## Browser memory
+
+<Chat>
+<Say who="kamu">When I save data in JavaScript it disappears on refresh. Is there a way to keep it?</Say>
+<Say who="bit">Use **localStorage**! Data is stored in the user's browser and stays there even when the tab or browser is closed and reopened.</Say>
+</Chat>
+
+The browser has a small cabinet for every site. You can put things in and take them out at any time — as long as the user doesn't clear their browser data.
+
+<Flow>
+<FlowStep icon="code" title="setItem">Store a key-value pair as a string</FlowStep>
+<FlowStep icon="database" title="Stored in browser">Survives refresh, close, reopen</FlowStep>
+<FlowStep icon="search" title="getItem">Read a value by its key</FlowStep>
+<FlowStep icon="fix" title="removeItem / clear">Delete one item or all of them</FlowStep>
+</Flow>
+
+<Callout type="warning">
+The examples below use plain code (not TryIt), because the TryIt sandbox does not allow `localStorage`. Try running them in your browser's DevTools console directly.
+</Callout>
+
+## Basic API
+
+```js
+// Store a value
+localStorage.setItem("username", "Rani");
+localStorage.setItem("theme", "dark");
+
+// Read a value
+const name = localStorage.getItem("username"); // "Rani"
+const missing = localStorage.getItem("xyz");   // null
+
+// Remove one
+localStorage.removeItem("theme");
+
+// Remove all
+localStorage.clear();
+```
+
+<Output>
+Rani
+null
+</Output>
+
+## Storing objects and arrays
+
+`localStorage` only accepts **strings**. For objects or arrays use `JSON.stringify` and `JSON.parse`:
+
+```js
+const todos = [
+  { id: 1, text: "Buy coffee", done: false },
+  { id: 2, text: "Exercise", done: true },
+];
+
+// Save
+localStorage.setItem("todos", JSON.stringify(todos));
+
+// Read back
+const saved = JSON.parse(localStorage.getItem("todos") || "[]");
+console.log(saved[0].text); // "Buy coffee"
+```
+
+<Output>
+Buy coffee
+</Output>
+
+Safe pattern for reading data that may not exist yet:
+
+```js
+function loadData(key, defaultValue) {
+  const raw = localStorage.getItem(key);
+  if (!raw) return defaultValue;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return defaultValue;
+  }
+}
+
+const todos = loadData("todos", []);
+```
+
+## sessionStorage
+
+The API is identical; the only difference is that data **is deleted when the tab or browser is closed**:
+
+```js
+sessionStorage.setItem("token", "abc123");
+const token = sessionStorage.getItem("token");
+```
+
+Use `sessionStorage` for temporary data: multi-step forms, data that only matters for one session.
+
+<Compare>
+<Side title="localStorage" tone="teal">
+
+- Survives browser close
+- Good for: preferences, to-do list, shopping cart
+
+</Side>
+<Side title="sessionStorage" tone="sky">
+
+- Cleared when tab closes
+- Good for: form wizards, temporary session data
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. `setItem(key, JSON.stringify(data))` — save as string.
+2. `JSON.parse(getItem(key) || "default")` — read and parse.
+3. Catch parse errors with `try/catch` as a safety net.
+4. Use `removeItem` for logout or reset.
+
+</Steps>
+
+<Callout type="important">
+Don't store sensitive data (passwords, important tokens) in localStorage because any JavaScript on the same page can access it.
+</Callout>
+
+<Recap>
+
+- `localStorage.setItem(key, value)` saves; `getItem(key)` reads; `removeItem(key)` deletes.
+- All values must be strings; use `JSON.stringify`/`JSON.parse` for objects and arrays.
+- `localStorage` survives browser close; `sessionStorage` does not.
+- Always provide a fallback when reading: `getItem("x") || "[]"`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-storage-01" />
+<Exercise id="javascript-storage-02" />
+<Exercise id="javascript-storage-03" />

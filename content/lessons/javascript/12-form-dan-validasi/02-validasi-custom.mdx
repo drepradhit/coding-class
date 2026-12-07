@@ -1,0 +1,159 @@
+---
+title: Validasi Form Custom
+description: Memvalidasi input sebelum submit, menampilkan pesan error yang aksesibel, dan memberikan umpan balik visual kepada pengguna.
+track: javascript
+module: Form dan Validasi
+order: 2
+duration: 14
+level: pemula
+exercises: [javascript-validasi-01, javascript-validasi-02, javascript-validasi-03]
+tags: [validasi, form, error, "pesan error", aksesibel]
+updatedAt: 2026-12-07
+---
+
+## Validasi yang ramah
+
+<Chat>
+<Say who="kamu">Kalau form saya salah diisi, gimana caranya kasih tahu pengguna tanpa pakai alert yang mengganggu?</Say>
+<Say who="bit">Tampilkan pesan error **di dekat** input yang bermasalah, dalam elemen khusus. Lebih jelas, lebih aksesibel, dan tidak memutus alur pengguna.</Say>
+</Chat>
+
+Validasi HTML bawaan (`required`, `type="email"`) bagus untuk kasus sederhana. Tapi untuk pesan dalam bahasa Indonesia, aturan khusus (panjang minimal, format nama, dll.), kamu butuh validasi JavaScript.
+
+## Pola dasar
+
+Setiap input punya span pesan di bawahnya. Saat ada kesalahan, kita tampilkan span itu. Saat benar, kita sembunyikan.
+
+<TryIt>
+```html
+<style>
+  .field { margin-bottom: 12px; }
+  .error-msg { color: #dc2626; font-size: 0.85em; display: none; }
+  input.error { border: 2px solid #dc2626; }
+</style>
+
+<form id="daftar">
+  <div class="field">
+    <label>Nama:<br />
+      <input id="nama" type="text" />
+    </label>
+    <span class="error-msg" id="err-nama">Nama minimal 2 karakter.</span>
+  </div>
+  <div class="field">
+    <label>Email:<br />
+      <input id="email" type="email" />
+    </label>
+    <span class="error-msg" id="err-email">Email tidak valid.</span>
+  </div>
+  <button type="submit">Daftar</button>
+</form>
+<p id="ok"></p>
+
+<script>
+  function showError(inputId, errId) {
+    document.getElementById(inputId).classList.add("error");
+    document.getElementById(errId).style.display = "block";
+  }
+
+  function clearError(inputId, errId) {
+    document.getElementById(inputId).classList.remove("error");
+    document.getElementById(errId).style.display = "none";
+  }
+
+  document.getElementById("daftar").addEventListener("submit", (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    const nama = document.getElementById("nama").value.trim();
+    if (nama.length < 2) {
+      showError("nama", "err-nama");
+      valid = false;
+    } else {
+      clearError("nama", "err-nama");
+    }
+
+    const email = document.getElementById("email").value;
+    if (!email.includes("@") || !email.includes(".")) {
+      showError("email", "err-email");
+      valid = false;
+    } else {
+      clearError("email", "err-email");
+    }
+
+    if (valid) {
+      document.getElementById("ok").textContent = "Berhasil mendaftar!";
+    }
+  });
+</script>
+```
+</TryIt>
+
+## Validasi real-time
+
+Tampilkan error **saat pengguna meninggalkan** field (blur), bukan hanya saat submit:
+
+<TryIt>
+```html
+<input id="pw" type="password" placeholder="Kata sandi (min. 8 karakter)" />
+<span id="err-pw" style="color:red;font-size:.85em"></span>
+
+<script>
+  document.getElementById("pw").addEventListener("blur", (e) => {
+    const err = document.getElementById("err-pw");
+    if (e.target.value.length < 8) {
+      err.textContent = "Kata sandi terlalu pendek.";
+    } else {
+      err.textContent = "";
+    }
+  });
+</script>
+```
+</TryIt>
+
+<Steps>
+
+1. Siapkan `<span>` kosong di bawah setiap input.
+2. Validasi di handler submit (dan/atau blur untuk real-time).
+3. Jika salah: tambahkan class `error` ke input, tampilkan span pesan.
+4. Jika benar: hapus class `error`, kosongkan span.
+5. Hanya lanjutkan jika semua field valid (`valid === true`).
+
+</Steps>
+
+## Aturan validasi umum
+
+```js
+// Tidak boleh kosong
+if (!value.trim()) return "Wajib diisi.";
+
+// Panjang minimal
+if (value.length < 8) return "Minimal 8 karakter.";
+
+// Format email sederhana
+if (!value.includes("@")) return "Email tidak valid.";
+
+// Hanya angka
+if (!/^\d+$/.test(value)) return "Hanya angka.";
+
+// Konfirmasi password
+if (pw1 !== pw2) return "Kata sandi tidak cocok.";
+```
+
+<Callout type="tip">
+Untuk aksesibilitas, tambahkan `aria-describedby="id-span-error"` di input sehingga pembaca layar mengumumkan pesan error ketika input difokuskan.
+</Callout>
+
+<Recap>
+
+- Siapkan elemen pesan error di HTML, sembunyikan dengan CSS.
+- Tampilkan saat validasi gagal, sembunyikan saat benar.
+- Validasi di `submit` untuk final check, di `blur` untuk umpan balik cepat.
+- Gunakan flag `valid` untuk memastikan semua field benar sebelum lanjut.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-validasi-01" />
+<Exercise id="javascript-validasi-02" />
+<Exercise id="javascript-validasi-03" />

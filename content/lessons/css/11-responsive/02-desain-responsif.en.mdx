@@ -1,0 +1,155 @@
+---
+title: Responsive Design Techniques
+description: Responsive images, fluid typography, and container queries for truly portable components.
+track: css
+module: Responsive Design
+order: 2
+duration: 14
+level: menengah
+exercises: [css-resp-01, css-resp-02, css-resp-03]
+tags: [responsive, responsive-images, fluid-typography, container-query, clamp]
+updatedAt: 2026-12-07
+---
+
+## More than just media queries
+
+<Chat>
+<Say who="kamu">I understand media queries now. Is there anything else I need for responsive design?</Say>
+<Say who="bit">Still more! Images that don't overflow, text sizes that flow smoothly, and — the newest tool — **container queries** so components respond to their parent rather than just the screen.</Say>
+</Chat>
+
+## Responsive images
+
+Images have a natural pixel size. Without rules, a 1200px-wide image will overflow its container on a phone:
+
+<Compare>
+<Side title="Overflows" tone="coral" good={false}>
+
+```css
+/* no rule */
+```
+
+A 1200px image stays 1200px on a phone.
+
+</Side>
+<Side title="Responsive" tone="teal" good>
+
+```css
+img { max-width: 100%; height: auto; }
+```
+
+The image is never wider than its container.
+
+</Side>
+</Compare>
+
+<TryIt>
+```html
+<style>
+  .box { width: 300px; border: 2px solid #94a3b8; padding: 8px; }
+  img { max-width: 100%; height: auto; border-radius: 6px; }
+</style>
+
+<div class="box">
+  <img src="https://picsum.photos/id/1015/800/400" alt="Landscape">
+  <p>This image always fits inside the box.</p>
+</div>
+```
+</TryIt>
+
+## Fluid typography with clamp()
+
+Text sizes that jump suddenly at a breakpoint feel jarring. `clamp(min, ideal, max)` makes them flow smoothly:
+
+<KeyTerm term="clamp(min, ideal, max)">A CSS function that constrains a value between a minimum and maximum, using an ideal value in between. Great for responsive text sizes and spacing.</KeyTerm>
+
+```css
+h1 {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  /* at least 1.5rem, ideally 4% of viewport width, at most 3rem */
+}
+```
+
+<TryIt>
+```html
+<style>
+  body { padding: 16px; font-family: sans-serif; }
+  h1 {
+    font-size: clamp(1.4rem, 5vw, 3rem);
+    margin: 0 0 8px;
+    color: #0f172a;
+  }
+  p {
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: #475569;
+    max-width: 60ch;
+  }
+</style>
+
+<h1>Warung Koding Nusantara</h1>
+<p>A free coding learning platform for everyone. Resize the page — the text adjusts smoothly without any jumps.</p>
+```
+</TryIt>
+
+Widen and narrow the preview — the text size changes smoothly without jumping.
+
+## Container queries: respond to the parent
+
+Media queries respond to the **viewport** (screen) width. Container queries respond to the **container's** own width:
+
+<TryIt>
+```html
+<style>
+  .wrapper {
+    container-type: inline-size;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px;
+    resize: horizontal;
+    overflow: auto;
+    width: 350px;
+    max-width: 100%;
+  }
+
+  .card { display: flex; flex-direction: column; gap: 8px; }
+  .card img { width: 100%; height: 80px; object-fit: cover; border-radius: 4px; }
+
+  @container (min-width: 400px) {
+    .card { flex-direction: row; }
+    .card img { width: 120px; height: auto; }
+  }
+</style>
+
+<div class="wrapper">
+  <div class="card">
+    <img src="https://picsum.photos/id/292/400/200" alt="Product">
+    <div>
+      <strong>Sumatran Coffee</strong>
+      <p style="margin:4px 0 0;font-size:13px">Arabica select from the highlands.</p>
+    </div>
+  </div>
+</div>
+```
+</TryIt>
+
+Drag the container's bottom-right corner to widen it — the card layout switches from vertical to horizontal when the container passes 400px, not the screen.
+
+<Callout type="tip">
+Container queries are most useful for **components used in multiple places** — the same component can look different in a narrow sidebar vs a wide content area, without writing duplicate CSS.
+</Callout>
+
+<Steps>
+
+1. Always give images `max-width: 100%; height: auto`.
+2. Use `clamp(min, ideal, max)` for typography that flows smoothly at every size.
+3. Add `container-type: inline-size` to the parent and `@container (min-width: N)` for adaptive components.
+
+</Steps>
+
+<Recap>
+
+- `max-width: 100%; height: auto` prevents images from overflowing their containers.
+- `clamp(1.5rem, 4vw, 3rem)` makes text size flow smoothly between a minimum and maximum.
+- Container queries (`@container`) respond to the container width, not the viewport — ideal for reusable components.
+
+</Recap>

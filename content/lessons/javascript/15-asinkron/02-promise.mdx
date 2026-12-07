@@ -1,0 +1,148 @@
+---
+title: Promise
+description: Memahami Promise sebagai nilai yang akan tersedia nanti, menggunakan .then() dan .catch(), serta menggabungkan Promise dengan Promise.all.
+track: javascript
+module: Asinkron
+order: 2
+duration: 15
+level: menengah
+exercises: [javascript-promise-01, javascript-promise-02, javascript-promise-03]
+tags: [Promise, then, catch, resolve, reject, "Promise.all"]
+updatedAt: 2026-12-07
+---
+
+## Janji yang akan ditepati
+
+<Chat>
+<Say who="kamu">Callback hell membuatku pusing. Ada cara yang lebih rapi?</Say>
+<Say who="bit">**Promise** adalah solusinya! Bayangkan kamu memesan makanan online. Kamu mendapat **struk bukti pesan** (promise)—bukan makanannya langsung, tapi jaminan akan datang nanti. Saat datang, kamu terima. Kalau gagal, kamu komplain.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="list" title="pending">Promise sedang menunggu, belum selesai</FlowStep>
+<FlowStep icon="check" title="fulfilled">Selesai berhasil — .then() dipanggil</FlowStep>
+<FlowStep icon="bug" title="rejected">Selesai dengan error — .catch() dipanggil</FlowStep>
+</Flow>
+
+## Membuat Promise
+
+```js
+const janji = new Promise((resolve, reject) => {
+  // kerjakan sesuatu yang async
+  const berhasil = true;
+  if (berhasil) {
+    resolve("Data berhasil!");
+  } else {
+    reject(new Error("Gagal mengambil data"));
+  }
+});
+```
+
+## Menggunakan .then() dan .catch()
+
+<TryIt>
+```js
+function ambilHarga(nama) {
+  return new Promise((resolve, reject) => {
+    const harga = { Kopi: 15000, Teh: 8000 };
+    if (harga[nama]) {
+      resolve(harga[nama]);
+    } else {
+      reject(new Error(nama + " tidak ada di menu"));
+    }
+  });
+}
+
+ambilHarga("Kopi")
+  .then((harga) => {
+    console.log("Harga Kopi: Rp" + harga);
+    return ambilHarga("Teh"); // rantai promise berikutnya
+  })
+  .then((harga) => {
+    console.log("Harga Teh: Rp" + harga);
+  })
+  .catch((err) => {
+    console.log("Error:", err.message);
+  });
+```
+</TryIt>
+
+Kunci penting: `.then()` mengembalikan Promise baru, sehingga bisa **dirantai**.
+
+<MemorySteps code={`ambilHarga("Kopi")\n  .then(h => { return ambilHarga("Teh"); })\n  .then(h => console.log(h))\n  .catch(err => console.log(err.message));`} steps={[{ line: 1, vars: { status: "pending" }, note: "Promise dibuat, menunggu" }, { line: 2, vars: { h: "15000", status: "fulfilled" }, note: ".then pertama: Kopi berhasil" }, { line: 3, vars: { status: "pending" }, note: "Promise kedua dimulai" }, { line: 4, vars: { h: "8000" }, note: "Teh berhasil, dicetak" }]} />
+
+## Promise.all — tunggu semua selesai
+
+<TryIt>
+```js
+function tunda(ms, nilai) {
+  return new Promise(resolve => setTimeout(() => resolve(nilai), ms));
+}
+
+Promise.all([
+  tunda(1000, "Nasi"),
+  tunda(500, "Ayam"),
+  tunda(300, "Sayur"),
+]).then((hasil) => {
+  console.log("Semua selesai:", hasil);
+  // ["Nasi", "Ayam", "Sayur"] — urutan sesuai array, bukan kecepatan
+});
+```
+</TryIt>
+
+`Promise.all` menunggu **semua** selesai. Kalau salah satu rejected, seluruhnya rejected.
+
+## Promise.race — ambil yang tercepat
+
+```js
+Promise.race([
+  tunda(1000, "Lambat"),
+  tunda(100, "Cepat"),
+]).then((pemenang) => {
+  console.log("Pemenang:", pemenang); // "Cepat"
+});
+```
+
+<Compare>
+<Side title="Callback (lama)" tone="coral" good={false}>
+
+```js
+ambil(id, (data) => {
+  proses(data, (hasil) => {
+    tampilkan(hasil, (ok) => { ... });
+  });
+});
+```
+
+Sulit dibaca, error sulit ditangkap terpusat.
+
+</Side>
+<Side title="Promise (bersih)" tone="teal" good>
+
+```js
+ambil(id)
+  .then(proses)
+  .then(tampilkan)
+  .catch(handleError);
+```
+
+Rata ke kiri, satu `.catch()` untuk semua.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- Promise mewakili nilai yang belum tersedia—bisa fulfilled atau rejected.
+- `.then(fn)` dipanggil saat berhasil, `.catch(fn)` saat gagal.
+- `.then()` bisa dirantai karena mengembalikan Promise baru.
+- `Promise.all([...])` menunggu semua selesai; satu gagal = semua gagal.
+- `Promise.race([...])` mengembalikan hasil yang paling cepat.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-promise-01" />
+<Exercise id="javascript-promise-02" />
+<Exercise id="javascript-promise-03" />

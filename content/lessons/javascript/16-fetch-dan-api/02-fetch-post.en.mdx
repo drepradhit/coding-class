@@ -1,0 +1,170 @@
+---
+title: Fetch POST and Sending Data
+description: Sending data to a server with fetch POST, setting the Content-Type header, and handling various API response types.
+track: javascript
+module: Fetch dan API
+order: 2
+duration: 13
+level: menengah
+exercises: [javascript-fetchpost-01, javascript-fetchpost-02, javascript-fetchpost-03]
+tags: [fetch, POST, JSON, "Content-Type", header, API]
+updatedAt: 2026-12-07
+---
+
+## Sending, not just receiving
+
+<Chat>
+<Say who="kamu">fetch GET is for getting data. What about sending data to the server, like registering a new user?</Say>
+<Say who="bit">Use **fetch POST**! You add `method`, `headers`, and `body` options to the fetch config. The body must be a JSON string.</Say>
+</Chat>
+
+## Fetch POST with JSON
+
+```js
+async function registerUser(name, email) {
+  const res = await fetch("https://api.example.com/users", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ name, email }),
+  });
+
+  if (!res.ok) {
+    throw new Error("Registration failed: " + res.status);
+  }
+
+  return res.json();
+}
+```
+
+Three required components for JSON POST:
+
+- `method: "POST"` — tells the server this isn't a GET.
+- `headers: { "Content-Type": "application/json" }` — tells the server the body is JSON.
+- `body: JSON.stringify(data)` — data must be converted to a JSON string.
+
+## Testing with JSONPlaceholder
+
+JSONPlaceholder is a free testing API:
+
+```js
+async function createPost(title, content) {
+  const res = await fetch("https://jsonplaceholder.typicode.com/posts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title,
+      body: content,
+      userId: 1,
+    }),
+  });
+
+  const data = await res.json();
+  console.log("Post created, id:", data.id); // 101
+  return data;
+}
+```
+
+<Output>
+Post created, id: 101
+</Output>
+
+## Other HTTP methods
+
+```text
+GET    — read data
+POST   — create new data
+PUT    — replace all of the data
+PATCH  — update part of the data
+DELETE — delete data
+```
+
+```js
+// PUT: replace entire post
+await fetch("https://jsonplaceholder.typicode.com/posts/1", {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ title: "New title", body: "New content", userId: 1 }),
+});
+
+// DELETE: remove post
+await fetch("https://jsonplaceholder.typicode.com/posts/1", {
+  method: "DELETE",
+});
+```
+
+## A reusable fetch helper
+
+```js
+async function request(url, options = {}) {
+  const defaults = {
+    headers: { "Content-Type": "application/json" },
+  };
+  const res = await fetch(url, { ...defaults, ...options });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  // some DELETE endpoints don't send a body
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// usage
+const user = await request("/api/users/1");
+const created = await request("/api/users", {
+  method: "POST",
+  body: JSON.stringify({ name: "Budi" }),
+});
+```
+
+<Steps>
+
+1. Add `method: "POST"` (or PUT, PATCH, DELETE).
+2. Add `headers: { "Content-Type": "application/json" }`.
+3. Add `body: JSON.stringify(data)`.
+4. Check `res.ok` and throw if it failed.
+5. Parse the response with `res.json()` or `res.text()`.
+
+</Steps>
+
+<Compare>
+<Side title="Missing Content-Type" tone="coral" good={false}>
+
+```js
+fetch("/api", {
+  method: "POST",
+  body: JSON.stringify(data),
+  // no Content-Type
+});
+// server may not be able to parse the body
+```
+
+</Side>
+<Side title="Complete" tone="teal" good>
+
+```js
+fetch("/api", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(data),
+});
+```
+
+</Side>
+</Compare>
+
+<Recap>
+
+- POST needs `method`, Content-Type `headers`, and `body` JSON.stringify.
+- `JSON.stringify(obj)` converts an object to a string; `res.json()` does the reverse.
+- PUT replaces the whole resource; PATCH updates part of it.
+- Create a helper function so you don't repeat the same configuration.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-fetchpost-01" />
+<Exercise id="javascript-fetchpost-02" />
+<Exercise id="javascript-fetchpost-03" />

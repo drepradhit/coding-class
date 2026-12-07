@@ -1,0 +1,164 @@
+---
+title: Testing with Vitest
+description: Writing unit tests for JavaScript functions and logic in a React application using Vitest.
+track: react
+module: Testing React
+order: 1
+duration: 13
+level: menengah
+exercises: [react-vitest-01, react-vitest-02, react-vitest-03]
+tags: [Vitest, unit test, describe, it, expect, test]
+updatedAt: 2026-12-07
+---
+
+## Why write tests?
+
+<Chat>
+<Say who="kamu">If my program works, why write tests? Isn't it a waste of time?</Say>
+<Say who="bit">Imagine changing one function and unknowingly breaking 10 other features. Tests are a safety net: you can make changes confidently because the tests will shout if something breaks.</Say>
+</Chat>
+
+**Vitest** is a test runner built for Vite. Its syntax is similar to Jest but it's faster and integrates directly with Vite projects.
+
+## Installation
+
+```bash
+npm install -D vitest
+```
+
+```js
+// vite.config.js — add the test section
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: "jsdom",
+  },
+});
+```
+
+```json
+// package.json
+{
+  "scripts": {
+    "test": "vitest"
+  }
+}
+```
+
+## Your first unit test
+
+```js
+// src/utils/price.js
+export function calculateDiscount(price, percent) {
+  if (percent < 0 || percent > 100) throw new Error("Invalid discount");
+  return price - (price * percent) / 100;
+}
+
+export function formatRupiah(amount) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(amount);
+}
+```
+
+```js
+// src/utils/price.test.js
+import { describe, it, expect } from "vitest";
+import { calculateDiscount, formatRupiah } from "./price";
+
+describe("calculateDiscount", () => {
+  it("calculates a 20% discount correctly", () => {
+    expect(calculateDiscount(100000, 20)).toBe(80000);
+  });
+
+  it("0% discount doesn't change the price", () => {
+    expect(calculateDiscount(50000, 0)).toBe(50000);
+  });
+
+  it("throws an error for an invalid discount", () => {
+    expect(() => calculateDiscount(100000, 150)).toThrow("Invalid discount");
+  });
+});
+
+describe("formatRupiah", () => {
+  it("formats a number as rupiah", () => {
+    expect(formatRupiah(60000)).toContain("60.000");
+  });
+});
+```
+
+## Run the tests
+
+```bash
+npm test
+```
+
+```text
+✓ src/utils/price.test.js (4)
+  ✓ calculateDiscount (3)
+    ✓ calculates a 20% discount correctly
+    ✓ 0% discount doesn't change the price
+    ✓ throws an error for an invalid discount
+  ✓ formatRupiah (1)
+    ✓ formats a number as rupiah
+
+Test Files  1 passed
+Tests       4 passed
+```
+
+## Commonly used matchers
+
+```js
+expect(value).toBe(2);              // strictly equal (===)
+expect(obj).toEqual({ a: 1 });      // same value (deep equal)
+expect(str).toContain("hello");     // contains substring
+expect(arr).toHaveLength(3);        // array length
+expect(fn).toThrow("message");      // throws an error
+expect(value).toBeTruthy();         // truthy
+expect(value).toBeFalsy();          // falsy
+expect(value).toBeNull();           // null
+expect(value).toBeGreaterThan(5);   // > 5
+```
+
+## Testing custom hooks
+
+```js
+import { renderHook, act } from "@testing-library/react";
+import useCounter from "./hooks/useCounter";
+
+it("counts correctly", () => {
+  const { result } = renderHook(() => useCounter(0));
+
+  act(() => result.current.increment());
+  expect(result.current.count).toBe(1);
+
+  act(() => result.current.decrement());
+  expect(result.current.count).toBe(0);
+});
+```
+
+<Callout type="tip">
+Start by testing pure functions (input → output) without components. That's the easiest and gives the most benefit. Components are tested with React Testing Library.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Vitest is a test runner for Vite with Jest-like syntax.
+- Structure: `describe` (group) → `it`/`test` (one case) → `expect` (assertion).
+- Use `.toBe` for primitive comparisons, `.toEqual` for objects and arrays.
+- Test pure functions first, then components with React Testing Library.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-vitest-01" />
+<Exercise id="react-vitest-02" />
+<Exercise id="react-vitest-03" />

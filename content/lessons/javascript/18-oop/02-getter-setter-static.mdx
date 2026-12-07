@@ -1,0 +1,162 @@
+---
+title: Getter, Setter, dan Static
+description: Mendefinisikan properti virtual dengan getter, memvalidasi nilai dengan setter, membuat method dan properti level class dengan static, serta melindungi data dengan private field.
+track: javascript
+module: OOP
+order: 2
+duration: 14
+level: menengah
+exercises: [javascript-getter-01, javascript-getter-02, javascript-getter-03]
+tags: [getter, setter, static, "private field", "#", class]
+updatedAt: 2026-12-07
+---
+
+## Properti yang lebih cerdas
+
+<Chat>
+<Say who="kamu">Gimana cara mencegah pengguna class saya mengisi properti dengan nilai yang tidak valid?</Say>
+<Say who="bit">Gunakan **setter**! Setter terlihat seperti properti biasa saat dipakai, tapi di baliknya menjalankan validasi. Pasangannya **getter** membuat properti virtual yang dihitung dari data lain.</Say>
+</Chat>
+
+## Getter — properti yang dihitung
+
+<TryIt>
+```js
+class Lingkaran {
+  constructor(jariJari) {
+    this._r = jariJari; // underscore = konvensi "privat"
+  }
+
+  get jariJari() {
+    return this._r;
+  }
+
+  get luas() {
+    return Math.PI * this._r ** 2;
+  }
+
+  get keliling() {
+    return 2 * Math.PI * this._r;
+  }
+}
+
+const c = new Lingkaran(5);
+console.log(c.jariJari); // 5 — seperti properti biasa
+console.log(c.luas.toFixed(2));     // 78.54
+console.log(c.keliling.toFixed(2)); // 31.42
+```
+</TryIt>
+
+Getter dipanggil **tanpa kurung** — seperti mengakses properti biasa, bukan memanggil fungsi.
+
+## Setter — validasi sebelum simpan
+
+<TryIt>
+```js
+class Suhu {
+  constructor(celsius) {
+    this._c = celsius;
+  }
+
+  get celsius() { return this._c; }
+
+  set celsius(nilai) {
+    if (nilai < -273.15) {
+      throw new RangeError("Lebih dingin dari nol absolut!");
+    }
+    this._c = nilai;
+  }
+
+  get fahrenheit() {
+    return (this._c * 9/5) + 32;
+  }
+}
+
+const air = new Suhu(100);
+console.log(air.fahrenheit); // 212
+
+air.celsius = 0;
+console.log(air.fahrenheit); // 32
+
+try {
+  air.celsius = -300; // Error!
+} catch (err) {
+  console.log(err.message);
+}
+```
+</TryIt>
+
+## Static — milik class, bukan instance
+
+Method atau properti `static` dipanggil pada **class-nya**, bukan pada instance:
+
+<TryIt>
+```js
+class MathHelper {
+  static tambah(a, b) { return a + b; }
+  static PI = 3.14159;
+  static lingkaran(r) { return MathHelper.PI * r * r; }
+}
+
+// Panggil langsung di class
+console.log(MathHelper.tambah(3, 4)); // 7
+console.log(MathHelper.PI);           // 3.14159
+console.log(MathHelper.lingkaran(5)); // ~78.5
+
+// const m = new MathHelper();
+// m.tambah(1, 2); // Error! tambah ada di class, bukan instance
+```
+</TryIt>
+
+## Private field dengan `#`
+
+Field yang diawali `#` **tidak bisa diakses dari luar class**:
+
+<TryIt>
+```js
+class BankAccount {
+  #saldo = 0; // private field
+
+  setor(jumlah) {
+    if (jumlah > 0) this.#saldo += jumlah;
+  }
+
+  tarik(jumlah) {
+    if (jumlah > this.#saldo) throw new Error("Saldo tidak cukup");
+    this.#saldo -= jumlah;
+  }
+
+  get saldo() { return this.#saldo; }
+}
+
+const rek = new BankAccount();
+rek.setor(500000);
+rek.tarik(200000);
+console.log(rek.saldo); // 300000
+// console.log(rek.#saldo); // SyntaxError!
+```
+</TryIt>
+
+<Steps>
+
+1. `get prop() { return ...; }` — getter, diakses tanpa kurung.
+2. `set prop(val) { ... }` — setter, dipanggil saat `obj.prop = val`.
+3. `static method() { }` — method class, dipanggil dengan `NamaClass.method()`.
+4. `#field` — private field, hanya bisa diakses dari dalam class.
+
+</Steps>
+
+<Recap>
+
+- Getter membuat properti virtual yang dihitung dari data lain.
+- Setter memvalidasi nilai sebelum disimpan ke properti internal.
+- Static method/properti milik class, bukan instance — cocok untuk utility.
+- Private field (`#`) melindungi data internal dari akses luar.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-getter-01" />
+<Exercise id="javascript-getter-02" />
+<Exercise id="javascript-getter-03" />

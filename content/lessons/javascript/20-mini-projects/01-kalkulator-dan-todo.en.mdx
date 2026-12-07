@@ -1,0 +1,188 @@
+---
+title: "Mini Project: Calculator and To-Do List"
+description: Building an interactive calculator and a to-do list with localStorage, integrating DOM, events, forms, and storage in real projects.
+track: javascript
+module: Mini Projects
+order: 1
+duration: 25
+level: menengah
+exercises: [javascript-calc-01, javascript-calc-02, javascript-calc-03]
+tags: [calculator, "to-do list", localStorage, DOM, project]
+updatedAt: 2026-12-07
+---
+
+## From concept to project
+
+<Chat>
+<Say who="kamu">I've learned a lot of concepts. How do I combine them into a real project?</Say>
+<Say who="bit">Time for mini projects! We'll build two small apps: a calculator to practice DOM + events, and a to-do list to practice storage + array manipulation.</Say>
+</Chat>
+
+## Project 1: Calculator
+
+This calculator has a display, digit buttons 0-9, operators +/-/* /=, and a clear button.
+
+<TryIt>
+```html
+<style>
+  .calc { display:grid; grid-template-columns:repeat(4,60px); gap:4px; font-family:sans-serif; }
+  .calc button { height:48px; font-size:1.1rem; cursor:pointer; border-radius:6px; border:1px solid #ccc; }
+  .calc .display { grid-column:1/-1; height:48px; font-size:1.2rem; text-align:right;
+    padding:0 10px; border:1px solid #ccc; border-radius:6px; }
+  .btn-op { background:#f3f4f6; }
+  .btn-eq { background:#3b82f6; color:white; }
+</style>
+
+<div class="calc">
+  <input class="display" id="display" readonly value="0" />
+  <button onclick="clearCalc()">C</button>
+  <button onclick="appendNum('±')">±</button>
+  <button onclick="appendNum('%')">%</button>
+  <button class="btn-op" onclick="setOp('/')">÷</button>
+  <button onclick="appendNum('7')">7</button>
+  <button onclick="appendNum('8')">8</button>
+  <button onclick="appendNum('9')">9</button>
+  <button class="btn-op" onclick="setOp('*')">×</button>
+  <button onclick="appendNum('4')">4</button>
+  <button onclick="appendNum('5')">5</button>
+  <button onclick="appendNum('6')">6</button>
+  <button class="btn-op" onclick="setOp('-')">−</button>
+  <button onclick="appendNum('1')">1</button>
+  <button onclick="appendNum('2')">2</button>
+  <button onclick="appendNum('3')">3</button>
+  <button class="btn-op" onclick="setOp('+')">+</button>
+  <button onclick="appendNum('0')" style="grid-column:span 2">0</button>
+  <button onclick="appendNum('.')">.</button>
+  <button class="btn-eq" onclick="calculate()">=</button>
+</div>
+
+<script>
+  let current = "0", prev = null, op = null, fresh = false;
+  const disp = () => document.getElementById("display");
+
+  function appendNum(n) {
+    if (fresh) { current = ""; fresh = false; }
+    if (n === "." && current.includes(".")) return;
+    current = current === "0" ? n : current + n;
+    disp().value = current;
+  }
+
+  function setOp(o) {
+    prev = parseFloat(current);
+    op = o;
+    fresh = true;
+  }
+
+  function clearCalc() {
+    current = "0"; prev = null; op = null;
+    disp().value = "0";
+  }
+
+  function calculate() {
+    if (op === null || prev === null) return;
+    const b = parseFloat(current);
+    const ops = { '+': prev+b, '-': prev-b, '*': prev*b, '/': b !== 0 ? prev/b : NaN };
+    current = String(isNaN(ops[op]) ? "Error" : +ops[op].toFixed(10));
+    disp().value = current;
+    op = null; fresh = true;
+  }
+</script>
+```
+</TryIt>
+
+## Project 2: To-Do List with localStorage
+
+<TryIt>
+```html
+<style>
+  #app { font-family:sans-serif; max-width:360px; }
+  #form { display:flex; gap:8px; margin-bottom:12px; }
+  #input { flex:1; padding:8px; border:1px solid #ccc; border-radius:6px; }
+  #list li { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #eee; }
+  #list li.done span { text-decoration:line-through; color:#999; }
+  button { padding:6px 12px; border:none; border-radius:6px; cursor:pointer; }
+  .btn-del { background:#fca5a5; }
+</style>
+
+<div id="app">
+  <form id="form">
+    <input id="input" placeholder="New task..." />
+    <button type="submit" style="background:#86efac">Add</button>
+  </form>
+  <ul id="list"></ul>
+</div>
+
+<script>
+  // shortcut: localStorage not available in sandbox, using array only
+  let todos = [];
+  let nextId = 1;
+
+  function render() {
+    const ul = document.getElementById("list");
+    ul.innerHTML = "";
+    todos.forEach(t => {
+      const li = document.createElement("li");
+      if (t.done) li.classList.add("done");
+      li.innerHTML = `
+        <input type="checkbox" ${t.done ? "checked" : ""}
+          onchange="toggle(${t.id})">
+        <span style="flex:1">${t.text}</span>
+        <button class="btn-del" onclick="remove(${t.id})">×</button>
+      `;
+      ul.appendChild(li);
+    });
+  }
+
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("input");
+    const text = inp.value.trim();
+    if (!text) return;
+    todos.push({ id: nextId++, text, done: false });
+    inp.value = "";
+    render();
+  });
+
+  function toggle(id) {
+    todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
+    render();
+  }
+
+  function remove(id) {
+    todos = todos.filter(t => t.id !== id);
+    render();
+  }
+
+  render();
+</script>
+```
+</TryIt>
+
+<Callout type="tip">
+In a real project, add `localStorage.setItem("todos", JSON.stringify(todos))` after every change, and `JSON.parse(localStorage.getItem("todos") || "[]")` at the start to load saved data.
+</Callout>
+
+<Steps>
+
+1. **Separate logic from UI**: pure functions for data (add, remove, toggle), separate render function.
+2. **Single source of truth**: one `todos` array that drives the display.
+3. **Re-render after changes**: call `render()` every time data changes.
+4. **Validate input**: check `.trim()` before adding an empty task.
+5. **Immutability**: use `map` and `filter` that return new arrays.
+
+</Steps>
+
+<Recap>
+
+- Separate data logic from DOM/UI code.
+- Single source of truth: state lives in an array/object, the UI reflects it.
+- Re-render the whole list every time data changes — simple for small projects.
+- For persistence, add `localStorage.setItem` after every mutation.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-calc-01" />
+<Exercise id="javascript-calc-02" />
+<Exercise id="javascript-calc-03" />

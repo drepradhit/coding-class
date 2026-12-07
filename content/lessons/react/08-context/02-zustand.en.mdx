@@ -1,0 +1,156 @@
+---
+title: Introduction to Zustand
+description: Managing more complex global state with Zustand, a lightweight state management library.
+track: react
+module: Context and Global State
+order: 2
+duration: 13
+level: menengah
+exercises: [react-zustand-01, react-zustand-02, react-zustand-03]
+tags: [zustand, state management, store, global state]
+updatedAt: 2026-12-07
+---
+
+## When Context isn't enough
+
+<Chat>
+<Say who="kamu">Context is nice, but my global state is getting complex. I keep triggering re-renders in components that don't need them. Is there something better?</Say>
+<Say who="bit">Try Zustand. Think of a big whiteboard in an office: anyone can read and write on it, but only the people affected need to know when something changes.</Say>
+</Chat>
+
+**Zustand** is a small, fast state management library. Unlike Context, components only re-render when the slice of state they **subscribe to** changes.
+
+## Installation
+
+```bash
+npm install zustand
+```
+
+## Creating a store
+
+```jsx
+// src/stores/cartStore.js
+import { create } from "zustand";
+
+const useCart = create((set) => ({
+  items: [],
+  total: 0,
+
+  addItem: (item) =>
+    set((state) => ({
+      items: [...state.items, item],
+      total: state.total + item.price,
+    })),
+
+  removeItem: (id) =>
+    set((state) => {
+      const item = state.items.find((i) => i.id === id);
+      return {
+        items: state.items.filter((i) => i.id !== id),
+        total: state.total - (item ? item.price : 0),
+      };
+    }),
+
+  clear: () => set({ items: [], total: 0 }),
+}));
+
+export default useCart;
+```
+
+## Using the store in components
+
+```jsx
+// AddButton.jsx — only needs addItem
+import useCart from "./stores/cartStore";
+
+function AddButton({ product }) {
+  const addItem = useCart((state) => state.addItem);
+  return (
+    <button onClick={() => addItem(product)}>
+      Add to cart
+    </button>
+  );
+}
+```
+
+```jsx
+// CartSummary.jsx — only needs items and total
+import useCart from "./stores/cartStore";
+
+function CartSummary() {
+  const items = useCart((state) => state.items);
+  const total = useCart((state) => state.total);
+
+  return (
+    <div>
+      <p>{items.length} items · Total: Rp {total}</p>
+    </div>
+  );
+}
+```
+
+<Output>
+[Add to cart]
+
+(in the summary component)
+2 items · Total: Rp 95000
+</Output>
+
+Notice the selector `(state) => state.items`. The component only re-renders when `items` changes, not when other parts of the store change.
+
+## Context vs Zustand
+
+<Compare>
+<Side title="Context API" tone="sky" good>
+
+- Built into React, nothing to install
+- Good for data that rarely changes
+- All consumers re-render when the value changes
+
+</Side>
+<Side title="Zustand" tone="teal" good>
+
+- Needs installing (`npm install zustand`)
+- Good for state that changes frequently
+- Only components subscribed to the changed slice re-render
+
+</Side>
+</Compare>
+
+## Common Zustand patterns
+
+```jsx
+// Selector for optimal performance
+const count = useStore((state) => state.count);
+
+// Get multiple values at once
+const { count, increment } = useStore(
+  (state) => ({ count: state.count, increment: state.increment })
+);
+
+// Nested update
+set((state) => ({
+  profile: { ...state.profile, name: "New Budi" },
+}));
+```
+
+<Callout type="tip">
+For small to medium projects, Context is fine. Reach for Zustand when you feel real re-render performance problems, or when your store needs complex logic.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Zustand is a lightweight state management library for more complex global state.
+- Create a store with `create((set) => (\{ state, actions \}))`.
+- Use a selector `(state) => state.value` so components only re-render when that value changes.
+- Choose Context for rarely-changing data, Zustand for frequently-changing and complex state.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-zustand-01" />
+<Exercise id="react-zustand-02" />
+<Exercise id="react-zustand-03" />

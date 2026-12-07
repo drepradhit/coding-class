@@ -1,0 +1,148 @@
+---
+title: Promise
+description: Understanding Promise as a value available later, using .then() and .catch(), and combining Promises with Promise.all.
+track: javascript
+module: Asinkron
+order: 2
+duration: 15
+level: menengah
+exercises: [javascript-promise-01, javascript-promise-02, javascript-promise-03]
+tags: [Promise, then, catch, resolve, reject, "Promise.all"]
+updatedAt: 2026-12-07
+---
+
+## A promise that will be kept
+
+<Chat>
+<Say who="kamu">Callback hell makes my head spin. Is there a cleaner way?</Say>
+<Say who="bit">**Promise** is the answer! Think of ordering food online. You get a **receipt** (the promise) — not the food right away, but a guarantee it's coming. When it arrives, you accept it. If it fails, you complain.</Say>
+</Chat>
+
+<Flow>
+<FlowStep icon="list" title="pending">Promise is waiting, not done yet</FlowStep>
+<FlowStep icon="check" title="fulfilled">Finished successfully — .then() is called</FlowStep>
+<FlowStep icon="bug" title="rejected">Finished with an error — .catch() is called</FlowStep>
+</Flow>
+
+## Creating a Promise
+
+```js
+const promise = new Promise((resolve, reject) => {
+  // do something async
+  const success = true;
+  if (success) {
+    resolve("Data loaded!");
+  } else {
+    reject(new Error("Failed to load data"));
+  }
+});
+```
+
+## Using .then() and .catch()
+
+<TryIt>
+```js
+function getPrice(name) {
+  return new Promise((resolve, reject) => {
+    const prices = { Coffee: 15000, Tea: 8000 };
+    if (prices[name]) {
+      resolve(prices[name]);
+    } else {
+      reject(new Error(name + " is not on the menu"));
+    }
+  });
+}
+
+getPrice("Coffee")
+  .then((price) => {
+    console.log("Coffee price: Rp" + price);
+    return getPrice("Tea"); // chain the next promise
+  })
+  .then((price) => {
+    console.log("Tea price: Rp" + price);
+  })
+  .catch((err) => {
+    console.log("Error:", err.message);
+  });
+```
+</TryIt>
+
+Key point: `.then()` returns a new Promise, so it can be **chained**.
+
+<MemorySteps code={`getPrice("Coffee")\n  .then(p => { return getPrice("Tea"); })\n  .then(p => console.log(p))\n  .catch(err => console.log(err.message));`} steps={[{ line: 1, vars: { status: "pending" }, note: "Promise created, waiting" }, { line: 2, vars: { p: "15000", status: "fulfilled" }, note: "First .then: Coffee succeeded" }, { line: 3, vars: { status: "pending" }, note: "Second Promise starts" }, { line: 4, vars: { p: "8000" }, note: "Tea succeeded, printed" }]} />
+
+## Promise.all — wait for all to finish
+
+<TryIt>
+```js
+function delay(ms, value) {
+  return new Promise(resolve => setTimeout(() => resolve(value), ms));
+}
+
+Promise.all([
+  delay(1000, "Rice"),
+  delay(500, "Chicken"),
+  delay(300, "Vegetable"),
+]).then((results) => {
+  console.log("All done:", results);
+  // ["Rice", "Chicken", "Vegetable"] — order matches array, not speed
+});
+```
+</TryIt>
+
+`Promise.all` waits for **all** to finish. If one rejects, all reject.
+
+## Promise.race — take the fastest
+
+```js
+Promise.race([
+  delay(1000, "Slow"),
+  delay(100, "Fast"),
+]).then((winner) => {
+  console.log("Winner:", winner); // "Fast"
+});
+```
+
+<Compare>
+<Side title="Callback (old)" tone="coral" good={false}>
+
+```js
+get(id, (data) => {
+  process(data, (result) => {
+    show(result, (ok) => { ... });
+  });
+});
+```
+
+Hard to read, errors are hard to catch centrally.
+
+</Side>
+<Side title="Promise (clean)" tone="teal" good>
+
+```js
+get(id)
+  .then(process)
+  .then(show)
+  .catch(handleError);
+```
+
+Flat indentation, one `.catch()` for everything.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- A Promise represents a value not yet available — it can be fulfilled or rejected.
+- `.then(fn)` is called on success, `.catch(fn)` on failure.
+- `.then()` can be chained because it returns a new Promise.
+- `Promise.all([...])` waits for all to finish; one fails = all fail.
+- `Promise.race([...])` returns the first result to arrive.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-promise-01" />
+<Exercise id="javascript-promise-02" />
+<Exercise id="javascript-promise-03" />

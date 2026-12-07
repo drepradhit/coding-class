@@ -1,0 +1,157 @@
+---
+title: Parameter URL dan Nested Routes
+description: Membaca parameter dari URL dan membuat rute bersarang untuk layout dengan navigasi tetap.
+track: react
+module: Routing
+order: 2
+duration: 13
+level: menengah
+exercises: [react-params-01, react-params-02, react-params-03]
+tags: [useParams, nested routes, Outlet, useSearchParams]
+updatedAt: 2026-12-07
+---
+
+## Halaman yang bergantung pada URL
+
+<Chat>
+<Say who="kamu">Halaman detail produk butuh ID produk dari URL, misalnya `/produk/42`. Bagaimana cara membacanya?</Say>
+<Say who="bit">Dengan `useParams`. Seperti struk belanja yang punya nomor order: kamu buka `/order/123` dan React Router memberikan angka 123 itu kepadamu.</Say>
+</Chat>
+
+## Parameter URL dengan useParams
+
+Definisikan parameter di route dengan titik dua, misalnya `:id`:
+
+```jsx
+// App.jsx
+import { Routes, Route } from "react-router-dom";
+import HalamanProduk from "./pages/HalamanProduk";
+import DetailProduk from "./pages/DetailProduk";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/produk" element={<HalamanProduk />} />
+      <Route path="/produk/:id" element={<DetailProduk />} />
+    </Routes>
+  );
+}
+```
+
+```jsx
+// DetailProduk.jsx
+import { useParams } from "react-router-dom";
+
+function DetailProduk() {
+  const { id } = useParams(); // ambil parameter dari URL
+
+  return <h1>Detail Produk #{id}</h1>;
+}
+```
+
+<Output>
+URL: /produk/42  → "Detail Produk #42"
+URL: /produk/99  → "Detail Produk #99"
+</Output>
+
+Nilai dari `useParams` selalu string. Konversi dengan `Number(id)` kalau butuh angka.
+
+## Query string dengan useSearchParams
+
+Query string seperti `/produk?kategori=makanan&urut=harga` dibaca dengan `useSearchParams`:
+
+```jsx
+import { useSearchParams } from "react-router-dom";
+
+function HalamanProduk() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const kategori = searchParams.get("kategori") ?? "semua";
+
+  return (
+    <div>
+      <p>Kategori: {kategori}</p>
+      <button onClick={() => setSearchParams({ kategori: "minuman" })}>
+        Lihat Minuman
+      </button>
+    </div>
+  );
+}
+```
+
+<Output>
+URL: /produk                → Kategori: semua
+URL: /produk?kategori=makanan → Kategori: makanan
+(setelah klik Lihat Minuman, URL jadi /produk?kategori=minuman)
+</Output>
+
+## Nested Routes dan Outlet
+
+Nested routes memungkinkan layout bersama yang tetap ada saat navigasi antar sub-halaman:
+
+```jsx
+// App.jsx
+function App() {
+  return (
+    <Routes>
+      <Route path="/dasbor" element={<LayoutDasbor />}>
+        <Route index element={<RingkasanDasbor />} />
+        <Route path="produk" element={<ProdukDasbor />} />
+        <Route path="pesanan" element={<PesananDasbor />} />
+      </Route>
+    </Routes>
+  );
+}
+```
+
+```jsx
+// LayoutDasbor.jsx
+import { Outlet, NavLink } from "react-router-dom";
+
+function LayoutDasbor() {
+  return (
+    <div>
+      <aside>
+        <NavLink to="/dasbor">Ringkasan</NavLink>
+        <NavLink to="/dasbor/produk">Produk</NavLink>
+        <NavLink to="/dasbor/pesanan">Pesanan</NavLink>
+      </aside>
+      <main>
+        <Outlet /> {/* sub-halaman tampil di sini */}
+      </main>
+    </div>
+  );
+}
+```
+
+<Output>
+URL: /dasbor         → sidebar + RingkasanDasbor
+URL: /dasbor/produk  → sidebar yang sama + ProdukDasbor
+URL: /dasbor/pesanan → sidebar yang sama + PesananDasbor
+</Output>
+
+`<Outlet />` adalah "lubang" di layout induk tempat sub-halaman tampil. Sidebar dan header tetap ada, hanya konten utama yang berganti.
+
+## Route index
+
+`<Route index element={<Komponen />} />` adalah rute default saat URL persis cocok dengan induk. Di contoh di atas, `/dasbor` menampilkan `RingkasanDasbor`.
+
+<Callout type="tip">
+Susun URL yang logis: `/produk` untuk daftar, `/produk/:id` untuk detail, `/produk/:id/ulasan` untuk ulasan produk tertentu. Hierarki URL yang baik mencerminkan hierarki data.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Definisikan parameter dengan `:nama` di path, baca dengan `useParams()`.
+- `useSearchParams` membaca dan mengubah query string tanpa reload.
+- Nested routes memungkinkan layout bersama dengan `<Outlet />` sebagai tempat sub-halaman.
+- `<Route index>` adalah rute default untuk path induk.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-params-01" />
+<Exercise id="react-params-02" />
+<Exercise id="react-params-03" />

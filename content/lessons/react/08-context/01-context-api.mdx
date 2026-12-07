@@ -1,0 +1,172 @@
+---
+title: Context API
+description: Berbagi data ke seluruh pohon komponen tanpa mengoper props berlapis-lapis.
+track: react
+module: Context dan State Global
+order: 1
+duration: 14
+level: menengah
+exercises: [react-context-01, react-context-02, react-context-03]
+tags: [context, createContext, useContext, prop drilling]
+updatedAt: 2026-12-07
+---
+
+## Masalah prop drilling
+
+<Chat>
+<Say who="kamu">Data user sudah di komponen paling atas, tapi dibutuhkan di komponen paling bawah. Harus dioper lewat 5 komponen di antaranya. Ada cara lebih baik?</Say>
+<Say who="bit">Itulah prop drilling, dan solusinya Context. Bayangkan radio warung yang bisa didengar semua orang di dalam, tanpa harus berbisik dari orang ke orang.</Say>
+</Chat>
+
+**Prop drilling** terjadi saat kamu mengoper props melewati komponen-komponen yang sebenarnya tidak membutuhkannya, hanya supaya komponen di ujung bisa mendapatkannya.
+
+## Tiga langkah Context
+
+<Flow>
+<FlowStep icon="code" title="1. Buat context">createContext() — buat "saluran radio"</FlowStep>
+<FlowStep icon="globe" title="2. Sediakan nilai">Provider — "siaran" data ke bawah</FlowStep>
+<FlowStep icon="hp" title="3. Konsumsi nilai">useContext() — "dengarkan" di komponen mana pun</FlowStep>
+</Flow>
+
+## Contoh: tema aplikasi
+
+```jsx
+// src/contexts/TemaContext.js
+import { createContext, useContext, useState } from "react";
+
+const TemaContext = createContext("terang"); // nilai default
+
+function TemaProvider({ children }) {
+  const [tema, setTema] = useState("terang");
+
+  function toggleTema() {
+    setTema((t) => (t === "terang" ? "gelap" : "terang"));
+  }
+
+  return (
+    <TemaContext.Provider value={{ tema, toggleTema }}>
+      {children}
+    </TemaContext.Provider>
+  );
+}
+
+function useTema() {
+  return useContext(TemaContext);
+}
+
+export { TemaProvider, useTema };
+```
+
+```jsx
+// App.jsx
+import { TemaProvider } from "./contexts/TemaContext";
+import Halaman from "./Halaman";
+
+function App() {
+  return (
+    <TemaProvider>
+      <Halaman />
+    </TemaProvider>
+  );
+}
+```
+
+```jsx
+// Halaman.jsx — tidak perlu props tema
+import TombolTema from "./TombolTema";
+
+function Halaman() {
+  return (
+    <div>
+      <h1>Warung Online Rani</h1>
+      <TombolTema />
+    </div>
+  );
+}
+```
+
+```jsx
+// TombolTema.jsx — langsung ambil dari context
+import { useTema } from "./contexts/TemaContext";
+
+function TombolTema() {
+  const { tema, toggleTema } = useTema();
+  return (
+    <button onClick={toggleTema}>
+      Mode: {tema}
+    </button>
+  );
+}
+```
+
+<Output>
+Warung Online Rani
+[Mode: terang]
+
+(setelah klik)
+[Mode: gelap]
+</Output>
+
+## Contoh: data pengguna yang login
+
+```jsx
+import { createContext, useContext } from "react";
+
+const UserContext = createContext(null);
+
+function UserProvider({ children }) {
+  const user = { nama: "Rani", peran: "admin" }; // biasanya dari fetch/auth
+  return <UserContext.Provider value={user}>{children}</UserContext.Provider>;
+}
+
+function useUser() {
+  const user = useContext(UserContext);
+  if (!user) throw new Error("useUser harus di dalam UserProvider");
+  return user;
+}
+```
+
+<Callout type="tip">
+Pola `useUser()` yang melempar error membantumu menemukan komponen yang lupa dibungkus Provider.
+</Callout>
+
+## Kapan memakai Context?
+
+<Compare>
+<Side title="Cocok untuk Context" tone="teal" good>
+
+- Tema (gelap/terang)
+- Data pengguna yang sedang login
+- Bahasa (i18n)
+- Preferensi yang dibutuhkan banyak komponen
+
+</Side>
+<Side title="Tidak cocok untuk Context" tone="coral" good={false}>
+
+- State lokal yang hanya dibutuhkan satu atau dua komponen
+- Data yang berubah sangat sering (tiap ketikan)
+- State server seperti hasil fetch — pakai library khusus
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Context bukan pengganti state management penuh. Setiap perubahan nilai context memicu render ulang **semua** komponen yang mengonsumsinya. Untuk state yang kompleks dan sering berubah, pertimbangkan Zustand atau Jotai.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Context memungkinkan berbagi data ke seluruh pohon komponen tanpa prop drilling.
+- `createContext` membuat salurannya, `Provider` menyiarkan nilai, `useContext` membacanya.
+- Buat custom hook (`useNamaContext`) untuk membungkus `useContext` dan melempar error jika tidak ada Provider.
+- Gunakan untuk data global yang jarang berubah seperti tema, bahasa, atau info pengguna.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-context-01" />
+<Exercise id="react-context-02" />
+<Exercise id="react-context-03" />

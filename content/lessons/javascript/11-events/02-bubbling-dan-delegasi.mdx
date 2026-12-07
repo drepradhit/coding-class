@@ -1,0 +1,170 @@
+---
+title: Bubbling dan Delegasi Event
+description: Memahami bagaimana event naik ke parent (bubbling), menghentikannya dengan stopPropagation, menghindari perilaku default dengan preventDefault, dan memakai delegasi untuk mengelola banyak elemen.
+track: javascript
+module: Events
+order: 2
+duration: 14
+level: pemula
+exercises: [javascript-delegate-01, javascript-delegate-02, javascript-delegate-03]
+tags: [bubbling, delegation, preventDefault, stopPropagation]
+updatedAt: 2026-12-07
+---
+
+## Event naik seperti gelembung
+
+<Chat>
+<Say who="kamu">Saya pasang listener di div luar, tapi kok terpicu juga saat saya klik tombol di dalamnya?</Say>
+<Say who="bit">Itulah **bubbling**! Event mulai dari elemen yang diklik, lalu naik ke parent, grandparent, terus sampai `document`. Seperti gelembung udara di air—naik terus ke atas.</Say>
+</Chat>
+
+<TryIt>
+```html
+<div id="luar" style="padding:20px;background:#fef3c7">
+  Div luar
+  <button id="dalam">Tombol dalam</button>
+</div>
+<p id="log"></p>
+
+<script>
+  const log = document.getElementById("log");
+
+  document.getElementById("luar").addEventListener("click", () => {
+    log.textContent += " → DIV";
+  });
+  document.getElementById("dalam").addEventListener("click", () => {
+    log.textContent += " → BUTTON";
+  });
+</script>
+```
+</TryIt>
+
+Klik tombol: kamu akan melihat `→ BUTTON → DIV` karena event naik ke div setelah ditangani tombol.
+
+## Menghentikan bubbling
+
+Gunakan `e.stopPropagation()` jika kamu tidak ingin event naik ke parent.
+
+<TryIt>
+```html
+<div id="kotak" style="padding:20px;background:#dbeafe">
+  Klik kotak
+  <button id="btn">Klik saya (tidak naik)</button>
+</div>
+<p id="info"></p>
+
+<script>
+  document.getElementById("kotak").addEventListener("click", () => {
+    document.getElementById("info").textContent = "Kotak diklik";
+  });
+  document.getElementById("btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.getElementById("info").textContent = "Hanya tombol";
+  });
+</script>
+```
+</TryIt>
+
+## preventDefault: hentikan perilaku bawaan
+
+Beberapa elemen punya perilaku bawaan browser yang bisa dihentikan dengan `e.preventDefault()`:
+
+- `<a href>` — pindah halaman
+- `<form>` — reload/submit halaman
+- `<input type="checkbox">` — centang/uncentang
+
+<TryIt>
+```html
+<form id="f">
+  <input id="nama" placeholder="Nama kamu" />
+  <button type="submit">Kirim</button>
+</form>
+<p id="hasil"></p>
+
+<script>
+  document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault(); // cegah reload halaman
+    const nama = document.getElementById("nama").value;
+    document.getElementById("hasil").textContent = "Halo, " + nama + "!";
+  });
+</script>
+```
+</TryIt>
+
+## Delegasi event
+
+Alih-alih memasang listener di setiap item daftar, pasang **satu listener** di parent. Manfaatkan bubbling!
+
+<Compare>
+<Side title="Tanpa delegasi" tone="coral" good={false}>
+
+```js
+// 100 tombol = 100 listener
+buttons.forEach(btn => {
+  btn.addEventListener("click", fn);
+});
+```
+
+Boros memori dan tidak bekerja untuk elemen yang ditambahkan kemudian.
+
+</Side>
+<Side title="Dengan delegasi" tone="teal" good>
+
+```js
+// 1 listener di parent
+list.addEventListener("click", (e) => {
+  if (e.target.tagName === "BUTTON") {
+    fn(e.target);
+  }
+});
+```
+
+Efisien, dan bekerja untuk elemen baru yang ditambahkan nanti.
+
+</Side>
+</Compare>
+
+<TryIt>
+```html
+<ul id="daftar">
+  <li>Kopi <button data-item="Kopi">Hapus</button></li>
+  <li>Teh <button data-item="Teh">Hapus</button></li>
+  <li>Susu <button data-item="Susu">Hapus</button></li>
+</ul>
+<p id="aksi"></p>
+
+<script>
+  document.getElementById("daftar").addEventListener("click", (e) => {
+    if (e.target.tagName === "BUTTON") {
+      const item = e.target.dataset.item;
+      document.getElementById("aksi").textContent = item + " dihapus";
+      e.target.closest("li").remove();
+    }
+  });
+</script>
+```
+</TryIt>
+
+<Steps>
+
+1. Pasang listener di **parent** container, bukan di setiap child.
+2. Di dalam handler, cek `e.target.tagName` atau `e.target.matches("selector")`.
+3. Ambil data dari atribut `data-*` dengan `e.target.dataset.namaData`.
+4. Ini bekerja bahkan untuk elemen yang dibuat belakangan.
+
+</Steps>
+
+<Recap>
+
+- Event **bubbles** dari target ke parent sampai `document`.
+- `e.stopPropagation()` menghentikan bubble ke atas.
+- `e.preventDefault()` mencegah perilaku bawaan browser (reload, navigasi).
+- **Delegasi** memasang satu listener di parent dan memeriksa `e.target`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-delegate-01" />
+<Exercise id="javascript-delegate-02" />
+<Exercise id="javascript-delegate-03" />

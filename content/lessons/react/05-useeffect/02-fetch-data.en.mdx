@@ -1,0 +1,191 @@
+---
+title: Fetching Data with useEffect
+description: Fetching data from an API inside a React component and displaying it with loading and error states.
+track: react
+module: useEffect and Fetching Data
+order: 2
+duration: 15
+level: pemula
+exercises: [react-fetch-01, react-fetch-02, react-fetch-03]
+tags: [fetch, API, loading, useEffect, async]
+updatedAt: 2026-12-07
+---
+
+## Pulling in outside data
+
+<Chat>
+<Say who="kamu">How do I fetch data from an API in React? Directly in the component or somewhere else?</Say>
+<Say who="bit">Inside `useEffect` with an empty array. Think of opening a shop and immediately calling your supplier to get the stock list. You do that once, when you open up.</Say>
+</Chat>
+
+The basic pattern: **state for data, loading, and error**, then `useEffect` to call fetch.
+
+## The full fetch pattern
+
+```jsx
+import { useState, useEffect } from "react";
+
+function UserList() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch");
+        return res.json();
+      })
+      .then((data) => {
+        setUsers(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []); // empty array: fetch once on mount
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error}</p>;
+
+  return (
+    <ul>
+      {users.map((u) => (
+        <li key={u.id}>{u.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+<Output>
+Loading...
+(after data arrives)
+- Leanne Graham
+- Ervin Howell
+- Clementine Bauch
+...
+</Output>
+
+## Three states you always need
+
+<Flow>
+<FlowStep icon="list" title="data">The result from the API (initial: null or [])</FlowStep>
+<FlowStep icon="walk" title="loading">Are we still fetching? (initial: true)</FlowStep>
+<FlowStep icon="bug" title="error">Error message if it fails (initial: null)</FlowStep>
+</Flow>
+
+## Using async/await inside useEffect
+
+You can't make the effect function directly `async`. But you can define an async function inside it:
+
+```jsx
+useEffect(() => {
+  async function loadData() {
+    try {
+      setLoading(true);
+      const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+      if (!res.ok) throw new Error("Failed");
+      const data = await res.json();
+      setPost(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  loadData();
+}, []);
+```
+
+<Compare>
+<Side title="Direct async (error)" tone="coral" good={false}>
+
+```jsx
+// DON'T — this causes a warning
+useEffect(async () => {
+  const data = await fetch(url);
+});
+```
+
+An async function returns a Promise. React thinks that's a cleanup function.
+
+</Side>
+<Side title="Async function inside" tone="teal" good>
+
+```jsx
+useEffect(() => {
+  async function load() {
+    const data = await fetch(url);
+    // ...
+  }
+  load();
+}, []);
+```
+
+The effect function stays synchronous; async lives inside it.
+
+</Side>
+</Compare>
+
+## Re-fetching when a parameter changes
+
+If the URL changes based on state, put that state in the dependency array:
+
+```jsx
+function UserProfile({ userId }) {
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    fetch(`https://jsonplaceholder.typicode.com/users/${userId}`)
+      .then((res) => res.json())
+      .then((data) => setProfile(data));
+  }, [userId]); // re-fetch when userId changes
+
+  if (!profile) return <p>Loading profile...</p>;
+  return <h2>{profile.name}</h2>;
+}
+```
+
+## Cancelling a fetch (advanced)
+
+If the component unmounts before the fetch finishes, cancel it with `AbortController`:
+
+```jsx
+useEffect(() => {
+  const controller = new AbortController();
+
+  fetch(url, { signal: controller.signal })
+    .then((res) => res.json())
+    .then((data) => setData(data))
+    .catch((err) => {
+      if (err.name !== "AbortError") setError(err.message);
+    });
+
+  return () => controller.abort(); // cleanup: cancel on unmount
+}, [url]);
+```
+
+<Callout type="info">
+`AbortController` prevents the "Can't perform a React state update on an unmounted component" warning that often appears in real applications.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Fetch data inside `useEffect` with an empty `[]` to call it once when the component mounts.
+- Keep data, loading, and error in separate state variables.
+- Don't make the effect function directly `async`; define an async function inside it and call it.
+- Put the URL or parameters in the dependency array so it re-fetches when they change.
+- Use `AbortController` to cancel a fetch when the component unmounts.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-fetch-01" />
+<Exercise id="react-fetch-02" />
+<Exercise id="react-fetch-03" />

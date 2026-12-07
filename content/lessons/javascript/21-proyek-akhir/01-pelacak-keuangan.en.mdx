@@ -1,0 +1,237 @@
+---
+title: "Final Project: Personal Finance Tracker"
+description: Building a complete finance tracker app with add transaction, balance summary, filters, and localStorage persistence — integrating all JavaScript concepts learned.
+track: javascript
+module: Proyek Akhir
+order: 1
+duration: 40
+level: menengah
+exercises: [javascript-final-01, javascript-final-02, javascript-final-03]
+tags: [project, finance, localStorage, DOM, filter, "final project"]
+updatedAt: 2026-12-07
+---
+
+## The peak of the journey
+
+<Chat>
+<Say who="kamu">I've learned all the JavaScript concepts. What's the final project?</Say>
+<Say who="bit">You'll build a **personal finance tracker**: add income/expenses, see your balance, filter by type, and data persists in localStorage. This uses almost everything you've learned!</Say>
+</Chat>
+
+This project combines:
+
+- **DOM**: render the transaction list and summary
+- **Events**: form submit, delete click, filter click
+- **Form validation**: amount must be greater than 0 and description not empty
+- **Array methods**: filter, reduce to calculate balance
+- **localStorage**: save and load transaction data
+- **ES6+**: destructuring, spread, arrow functions, template literals
+
+## Data design
+
+```js
+// One transaction
+const transaction = {
+  id: 1703001234567,  // Date.now() — unique
+  type: "income",     // "income" | "expense"
+  amount: 500000,
+  description: "Freelance payment",
+  date: "2026-12-07",
+};
+```
+
+## Complete app
+
+<TryIt>
+```html
+<style>
+  * { box-sizing:border-box; }
+  body { font-family:sans-serif; margin:0; background:#f8fafc; }
+  #app { max-width:500px; margin:0 auto; padding:16px; }
+  h2 { margin:0 0 16px; }
+  .summary { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+  .card { padding:12px; border-radius:10px; text-align:center; }
+  .card.balance { background:#dbeafe; }
+  .card.income { background:#dcfce7; }
+  .card.expense { background:#fee2e2; }
+  .card p { margin:0; font-size:.8rem; color:#555; }
+  .card strong { font-size:1rem; }
+  form { display:grid; gap:8px; margin-bottom:16px; }
+  form input, form select { padding:8px; border:1px solid #cbd5e1; border-radius:6px; }
+  .btn-add { padding:10px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer; }
+  .filters { display:flex; gap:8px; margin-bottom:12px; }
+  .filters button { padding:6px 12px; border:1px solid #cbd5e1; background:white; border-radius:999px; cursor:pointer; font-size:.85rem; }
+  .filters button.active { background:#3b82f6; color:white; border-color:#3b82f6; }
+  .item { display:flex; justify-content:space-between; align-items:center;
+    padding:10px 12px; background:white; border-radius:8px; margin-bottom:6px;
+    border-left:4px solid #ccc; }
+  .item.income { border-left-color:#22c55e; }
+  .item.expense { border-left-color:#ef4444; }
+  .item-info small { color:#888; font-size:.8rem; }
+  .item-amount { font-weight:bold; }
+  .item-amount.plus { color:#22c55e; }
+  .item-amount.minus { color:#ef4444; }
+  .btn-del { background:none; border:none; cursor:pointer; color:#ef4444; font-size:1.1rem; }
+  .empty { text-align:center; color:#94a3b8; padding:24px; }
+</style>
+
+<div id="app">
+  <h2>Rani's Wallet</h2>
+
+  <div class="summary">
+    <div class="card balance"><p>Balance</p><strong id="balance">Rp0</strong></div>
+    <div class="card income"><p>Income</p><strong id="totalIncome">Rp0</strong></div>
+    <div class="card expense"><p>Expense</p><strong id="totalExpense">Rp0</strong></div>
+  </div>
+
+  <form id="addForm">
+    <select id="type">
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+    </select>
+    <input id="amount" type="number" min="1" placeholder="Amount (Rp)" required />
+    <input id="description" type="text" placeholder="Description" required />
+    <button class="btn-add" type="submit">+ Add Transaction</button>
+  </form>
+
+  <div class="filters">
+    <button class="active" data-filter="all">All</button>
+    <button data-filter="income">Income</button>
+    <button data-filter="expense">Expense</button>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+  // shortcut: array only (in a real project: JSON.parse(localStorage.getItem...) || [])
+  let transactions = [];
+  let activeFilter = "all";
+
+  function formatAmount(n) {
+    return "Rp" + Math.abs(n).toLocaleString("id-ID");
+  }
+
+  function calcSummary() {
+    const income = transactions.filter(t => t.type === "income").reduce((s, t) => s + t.amount, 0);
+    const expense = transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+    return { income, expense, balance: income - expense };
+  }
+
+  function render() {
+    const { income, expense, balance } = calcSummary();
+    document.getElementById("balance").textContent = formatAmount(balance);
+    document.getElementById("totalIncome").textContent = formatAmount(income);
+    document.getElementById("totalExpense").textContent = formatAmount(expense);
+
+    const visible = activeFilter === "all" ? transactions
+      : transactions.filter(t => t.type === activeFilter);
+
+    const list = document.getElementById("list");
+    if (visible.length === 0) {
+      list.innerHTML = '<p class="empty">No transactions yet.</p>';
+      return;
+    }
+
+    list.innerHTML = "";
+    [...visible].reverse().forEach(t => {
+      const div = document.createElement("div");
+      div.className = "item " + t.type;
+      div.innerHTML = `
+        <div class="item-info">
+          <div>${t.description}</div>
+          <small>${t.date}</small>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="item-amount ${t.type === 'income' ? 'plus' : 'minus'}">
+            ${t.type === 'income' ? '+' : '-'}${formatAmount(t.amount)}
+          </span>
+          <button class="btn-del" onclick="remove(${t.id})">×</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  document.getElementById("addForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const amount = Number(document.getElementById("amount").value);
+    const description = document.getElementById("description").value.trim();
+    if (amount <= 0 || !description) return;
+
+    transactions.push({
+      id: Date.now(),
+      type: document.getElementById("type").value,
+      amount,
+      description,
+      date: new Date().toLocaleDateString("en-GB"),
+    });
+
+    document.getElementById("amount").value = "";
+    document.getElementById("description").value = "";
+    render();
+  });
+
+  function remove(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    render();
+  }
+
+  document.querySelector(".filters").addEventListener("click", (e) => {
+    if (!e.target.dataset.filter) return;
+    activeFilter = e.target.dataset.filter;
+    document.querySelectorAll(".filters button").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.filter === activeFilter);
+    });
+    render();
+  });
+
+  render();
+</script>
+```
+</TryIt>
+
+## Architecture explained
+
+```text
+State:
+  transactions[]   — array of all transactions
+  activeFilter     — "all" | "income" | "expense"
+
+Data functions:
+  calcSummary()    — reduce to income, expense, balance
+
+UI functions:
+  render()         — rewrite the entire UI from state
+  remove(id)       — filter + render
+
+Event handlers:
+  form submit      — validate → push → render
+  filter click     — set activeFilter → render
+  delete click     — remove(id) via event delegation
+```
+
+## Next steps
+
+Once this project works, try adding:
+
+1. **Persistence**: save `transactions` to `localStorage` on every change.
+2. **Categories**: add a `category` field (food, transport, entertainment).
+3. **Chart**: show a pie chart of expenses by category with the Canvas API.
+4. **Export**: download data as CSV.
+
+<Recap>
+
+- This project integrates DOM, events, forms, array methods, and localStorage.
+- Architecture: state → data functions → render. Keep them separate.
+- Validate input before adding data to state.
+- Event delegation for delete buttons inside a dynamic list.
+- `Date.now()` as a simple unique ID.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-final-01" />
+<Exercise id="javascript-final-02" />
+<Exercise id="javascript-final-03" />

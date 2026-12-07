@@ -1,0 +1,235 @@
+---
+title: "Mini Project: Pencarian Film"
+description: Membangun aplikasi pencarian film menggunakan API publik gratis dengan fitur debounce dan keranjang tonton.
+track: react
+module: Mini Projects
+order: 2
+duration: 20
+level: menengah
+exercises: [react-movie-search-01, react-movie-search-02, react-movie-search-03]
+tags: [mini project, fetch, API, debounce, keranjang, useCallback]
+updatedAt: 2026-12-07
+---
+
+## Mencari film dengan API nyata
+
+<Chat>
+<Say who="kamu">Bagaimana cara mengambil data dari API nyata dan langsung menampilkannya saat pengguna mengetik?</Say>
+<Say who="bit">Itulah proyek ini! Kita pakai The Movie Database API (TMDB) yang gratis, tambahkan debounce supaya tidak spam request, dan buat daftar tonton dengan Zustand.</Say>
+</Chat>
+
+## Fitur yang akan dibangun
+
+- Kotak pencarian dengan debounce (tunda 500ms)
+- Daftar film dari API TMDB
+- Kartu film dengan poster, judul, rating
+- Tambah/hapus film ke daftar tonton
+- Daftar tonton tersimpan di localStorage
+
+## Mendapatkan API key
+
+Daftar gratis di [themoviedb.org](https://www.themoviedb.org/), buka Settings → API, dan salin API key.
+
+Simpan di file `.env`:
+
+```text
+VITE_TMDB_KEY=api_key_kamu_di_sini
+```
+
+## Custom hook: useDebounce
+
+```js
+// src/hooks/useDebounce.js
+import { useState, useEffect } from "react";
+
+export function useDebounce(nilai, tunda = 500) {
+  const [nilaiTerlambat, setNilaiTerlambat] = useState(nilai);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setNilaiTerlambat(nilai), tunda);
+    return () => clearTimeout(timer);
+  }, [nilai, tunda]);
+
+  return nilaiTerlambat;
+}
+```
+
+## Custom hook: useCariFilm
+
+```js
+// src/hooks/useCariFilm.js
+import { useState, useEffect } from "react";
+import { useDebounce } from "./useDebounce";
+
+const BASE = "https://api.themoviedb.org/3";
+const KUNCI = import.meta.env.VITE_TMDB_KEY;
+
+export function useCariFilm(query) {
+  const [film, setFilm] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const queryTerlambat = useDebounce(query);
+
+  useEffect(() => {
+    if (!queryTerlambat.trim()) {
+      setFilm([]);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function cari() {
+      try {
+        setLoading(true);
+        const res = await fetch(
+          `${BASE}/search/movie?api_key=${KUNCI}&query=${encodeURIComponent(queryTerlambat)}&language=id-ID`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) throw new Error("Gagal mengambil data film");
+        const data = await res.json();
+        setFilm(data.results ?? []);
+      } catch (err) {
+        if (err.name !== "AbortError") setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    cari();
+    return () => controller.abort();
+  }, [queryTerlambat]);
+
+  return { film, loading, error };
+}
+```
+
+## Store Zustand untuk daftar tonton
+
+```js
+// src/stores/daftarTontonStore.js
+import { create } from "zustand";
+
+const simpanLS = (items) => localStorage.setItem("daftar-tonton", JSON.stringify(items));
+const muatLS = () => {
+  try { return JSON.parse(localStorage.getItem("daftar-tonton") ?? "[]"); }
+  catch { return []; }
+};
+
+export const useDaftarTonton = create((set) => ({
+  items: muatLS(),
+
+  tambah: (film) =>
+    set((state) => {
+      if (state.items.find((f) => f.id === film.id)) return state;
+      const baru = [...state.items, film];
+      simpanLS(baru);
+      return { items: baru };
+    }),
+
+  hapus: (id) =>
+    set((state) => {
+      const baru = state.items.filter((f) => f.id !== id);
+      simpanLS(baru);
+      return { items: baru };
+    }),
+}));
+```
+
+## Komponen KartuFilm
+
+```jsx
+// src/components/KartuFilm.jsx
+import { useDaftarTonton } from "../stores/daftarTontonStore";
+
+const IMG = "https://image.tmdb.org/t/p/w200";
+
+export function KartuFilm({ film }) {
+  const { items, tambah, hapus } = useDaftarTonton();
+  const sudahAda = items.some((f) => f.id === film.id);
+
+  return (
+    <div>
+      {film.poster_path ? (
+        <img src={`${IMG}${film.poster_path}`} alt={film.title} width={120} />
+      ) : (
+        <div aria-label="Tidak ada poster">?</div>
+      )}
+      <h3>{film.title}</h3>
+      <p>⭐ {film.vote_average?.toFixed(1) ?? "N/A"}</p>
+      <p>{film.release_date?.slice(0, 4) ?? ""}</p>
+      <button onClick={() => sudahAda ? hapus(film.id) : tambah(film)}>
+        {sudahAda ? "✓ Di daftar" : "+ Tonton nanti"}
+      </button>
+    </div>
+  );
+}
+```
+
+## App utama
+
+```jsx
+// src/App.jsx
+import { useState } from "react";
+import { useCariFilm } from "./hooks/useCariFilm";
+import { useDaftarTonton } from "./stores/daftarTontonStore";
+import { KartuFilm } from "./components/KartuFilm";
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const { film, loading, error } = useCariFilm(query);
+  const { items } = useDaftarTonton();
+
+  return (
+    <div>
+      <h1>Pencarian Film</h1>
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Cari film..."
+        aria-label="Cari film"
+      />
+      {loading && <p>Mencari...</p>}
+      {error && <p>Error: {error}</p>}
+      <div>
+        {film.map((f) => <KartuFilm key={f.id} film={f} />)}
+      </div>
+      {items.length > 0 && (
+        <aside>
+          <h2>Daftar Tonton ({items.length})</h2>
+          <ul>{items.map((f) => <li key={f.id}>{f.title}</li>)}</ul>
+        </aside>
+      )}
+    </div>
+  );
+}
+```
+
+<Output>
+[Cari film...]
+
+(setelah ketik "Avengers", 500ms kemudian)
+Hasil untuk "Avengers":
+[Poster] Avengers: Endgame ⭐ 8.4 (2019) [+ Tonton nanti]
+[Poster] The Avengers ⭐ 7.9 (2012) [+ Tonton nanti]
+...
+
+Daftar Tonton (1):
+- Avengers: Endgame
+</Output>
+
+## Konsep yang dipakai
+
+<Recap>
+
+- Custom hook `useDebounce` menunda request API supaya tidak spam.
+- `AbortController` membatalkan request lama saat query berubah.
+- Zustand untuk daftar tonton global yang persisten di localStorage.
+- Komponen terpisah yang kecil dan fokus.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-movie-search-01" />
+<Exercise id="react-movie-search-02" />
+<Exercise id="react-movie-search-03" />

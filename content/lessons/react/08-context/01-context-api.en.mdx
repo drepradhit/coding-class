@@ -1,0 +1,158 @@
+---
+title: Context API
+description: Sharing data across the component tree without passing props through every layer.
+track: react
+module: Context and Global State
+order: 1
+duration: 14
+level: menengah
+exercises: [react-context-01, react-context-02, react-context-03]
+tags: [context, createContext, useContext, prop drilling]
+updatedAt: 2026-12-07
+---
+
+## The prop drilling problem
+
+<Chat>
+<Say who="kamu">The user data is at the top component, but it's needed at the bottom. I'd have to pass it through 5 components in between. Is there a better way?</Say>
+<Say who="bit">That's prop drilling, and Context is the solution. Think of a radio in a shop that everyone inside can hear, without having to whisper from person to person.</Say>
+</Chat>
+
+**Prop drilling** happens when you pass props through components that don't actually need them, just so a component deep in the tree can get the value.
+
+## Three steps of Context
+
+<Flow>
+<FlowStep icon="code" title="1. Create context">createContext() — create the "radio channel"</FlowStep>
+<FlowStep icon="globe" title="2. Provide a value">Provider — "broadcast" data downward</FlowStep>
+<FlowStep icon="hp" title="3. Consume the value">useContext() — "tune in" from any component</FlowStep>
+</Flow>
+
+## Example: app theme
+
+```jsx
+// src/contexts/ThemeContext.js
+import { createContext, useContext, useState } from "react";
+
+const ThemeContext = createContext("light"); // default value
+
+function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState("light");
+
+  function toggleTheme() {
+    setTheme((t) => (t === "light" ? "dark" : "light"));
+  }
+
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+}
+
+function useTheme() {
+  return useContext(ThemeContext);
+}
+
+export { ThemeProvider, useTheme };
+```
+
+```jsx
+// App.jsx
+import { ThemeProvider } from "./contexts/ThemeContext";
+import Page from "./Page";
+
+function App() {
+  return (
+    <ThemeProvider>
+      <Page />
+    </ThemeProvider>
+  );
+}
+```
+
+```jsx
+// ThemeButton.jsx — reads from context directly
+import { useTheme } from "./contexts/ThemeContext";
+
+function ThemeButton() {
+  const { theme, toggleTheme } = useTheme();
+  return (
+    <button onClick={toggleTheme}>
+      Mode: {theme}
+    </button>
+  );
+}
+```
+
+<Output>
+Rani's Online Shop
+[Mode: light]
+
+(after clicking)
+[Mode: dark]
+</Output>
+
+## Logged-in user data example
+
+```jsx
+import { createContext, useContext } from "react";
+
+const UserContext = createContext(null);
+
+function UserProvider({ children }) {
+  const user = { name: "Rani", role: "admin" }; // usually from fetch/auth
+  return <UserContext.Provider value={user}>{children}</UserContext.Provider>;
+}
+
+function useUser() {
+  const user = useContext(UserContext);
+  if (!user) throw new Error("useUser must be inside UserProvider");
+  return user;
+}
+```
+
+<Callout type="tip">
+The `useUser()` pattern that throws an error helps you catch components that forgot to be wrapped in a Provider.
+</Callout>
+
+## When to use Context?
+
+<Compare>
+<Side title="Good fit for Context" tone="teal" good>
+
+- Theme (dark/light)
+- Currently logged-in user data
+- Language (i18n)
+- Preferences needed by many components
+
+</Side>
+<Side title="Not a good fit for Context" tone="coral" good={false}>
+
+- Local state only needed by one or two components
+- Data that changes very frequently (on every keystroke)
+- Server state like fetch results — use a dedicated library
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Context is not a full state management replacement. Every change to a context value triggers a re-render in **every** component consuming it. For complex, frequently-changing state, consider Zustand or Jotai.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Context lets you share data across the component tree without prop drilling.
+- `createContext` creates the channel, `Provider` broadcasts the value, `useContext` reads it.
+- Create a custom hook (`useContextName`) to wrap `useContext` and throw if there's no Provider.
+- Use it for global data that rarely changes, like theme, language, or user info.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-context-01" />
+<Exercise id="react-context-02" />
+<Exercise id="react-context-03" />

@@ -1,0 +1,323 @@
+---
+title: "Proyek: Website Portofolio"
+description: Bangun website portofolio responsif dari nol menggunakan semua teknik CSS yang sudah dipelajari.
+track: css
+module: Proyek Akhir
+order: 1
+duration: 30
+level: menengah
+exercises: [css-portofolio-01, css-portofolio-02, css-portofolio-03]
+tags: [proyek, portofolio, responsif, grid, flexbox, custom-properties]
+updatedAt: 2026-12-07
+---
+
+## Saatnya membangun sesuatu yang nyata
+
+<Chat>
+<Say who="kamu">Sudah belajar banyak. Sekarang mau buat portofolio untuk pamer proyek ke calon klien.</Say>
+<Say who="bit">Sempurna! Kita bangun bersama: variabel CSS dulu, lalu header, section proyek dengan Grid, lalu form kontak. Di akhir kamu punya halaman yang bisa langsung dipajang.</Say>
+</Chat>
+
+## Rencana halaman
+
+<Flow>
+<FlowStep icon="list" title="Variabel dan reset">Token warna, tipografi, dan spasi di :root.</FlowStep>
+<FlowStep icon="user" title="Header / hero">Nama, deskripsi, foto, tombol kontak.</FlowStep>
+<FlowStep icon="bag" title="Proyek">Grid kartu responsif dengan gambar dan deskripsi.</FlowStep>
+<FlowStep icon="terminal" title="Keahlian">Daftar ikon atau chip keahlian.</FlowStep>
+<FlowStep icon="home" title="Form kontak">Input nama, email, pesan, tombol kirim.</FlowStep>
+<FlowStep icon="check" title="Footer">Hak cipta dan link sosial.</FlowStep>
+</Flow>
+
+## Langkah 1: Variabel dan reset
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #0d9488;
+    --brand-light: #ccfbf1;
+    --teks: #0f172a;
+    --teks-muted: #64748b;
+    --bg: #ffffff;
+    --bg-muted: #f8fafc;
+    --border: #e2e8f0;
+    --radius: 10px;
+    --gap: 16px;
+    --max-w: 900px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: var(--teks);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+  img { max-width: 100%; height: auto; }
+  h1, h2, h3 { line-height: 1.2; }
+
+  .container {
+    max-width: var(--max-w);
+    margin-inline: auto;
+    padding-inline: var(--gap);
+  }
+</style>
+
+<div class="container">
+  <p>Variabel dan reset siap. Konten akan muncul di sini.</p>
+</div>
+```
+</TryIt>
+
+## Langkah 2: Header dan hero
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #0d9488; --brand-light: #ccfbf1;
+    --teks: #0f172a; --teks-muted: #64748b;
+    --bg: #ffffff; --bg-muted: #f8fafc;
+    --border: #e2e8f0; --radius: 10px; --gap: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: var(--teks); }
+  img { max-width: 100%; height: auto; }
+
+  .hero {
+    background: var(--bg-muted);
+    padding: 48px var(--gap);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .foto {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--brand);
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+  }
+
+  .hero p {
+    margin: 0;
+    color: var(--teks-muted);
+    max-width: 480px;
+    font-size: 1rem;
+  }
+
+  .btn-utama {
+    background: var(--brand);
+    color: white;
+    text-decoration: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .btn-utama:hover { background: #0f766e; }
+</style>
+
+<section class="hero">
+  <img class="foto" src="https://picsum.photos/id/64/200/200" alt="Foto Rani">
+  <h1>Rani Dewi Kusuma</h1>
+  <p>Frontend developer yang suka membangun tampilan web yang bersih dan responsif. Tersedia untuk proyek freelance.</p>
+  <a class="btn-utama" href="#kontak">Hubungi Saya</a>
+</section>
+```
+</TryIt>
+
+## Langkah 3: Grid proyek
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #0d9488; --teks: #0f172a; --teks-muted: #64748b;
+    --bg: #fff; --bg-muted: #f8fafc; --border: #e2e8f0;
+    --radius: 10px; --gap: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: var(--teks); padding: 24px; }
+  img { max-width: 100%; height: auto; display: block; }
+
+  .bagian-judul {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 20px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--brand);
+    display: inline-block;
+  }
+
+  .grid-proyek {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--gap);
+  }
+
+  .kartu-proyek {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .kartu-proyek:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+  }
+
+  .kartu-proyek img { height: 140px; object-fit: cover; width: 100%; }
+
+  .kartu-isi {
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kartu-isi h3 { margin: 0 0 6px; font-size: 15px; }
+  .kartu-isi p  { margin: 0; font-size: 13px; color: var(--teks-muted); flex: 1; }
+
+  .kartu-isi a {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .kartu-isi a:hover { text-decoration: underline; }
+</style>
+
+<section>
+  <h2 class="bagian-judul">Proyek</h2>
+  <div class="grid-proyek">
+    <div class="kartu-proyek">
+      <img src="https://picsum.photos/id/180/400/200" alt="Warung Online">
+      <div class="kartu-isi">
+        <h3>Warung Online</h3>
+        <p>Toko makanan dengan fitur keranjang belanja dan checkout responsif.</p>
+        <a href="#">Lihat proyek &rarr;</a>
+      </div>
+    </div>
+    <div class="kartu-proyek">
+      <img src="https://picsum.photos/id/160/400/200" alt="Catatan Harian">
+      <div class="kartu-isi">
+        <h3>Catatan Harian</h3>
+        <p>Aplikasi jurnal dengan fitur pencarian dan kategori warna.</p>
+        <a href="#">Lihat proyek &rarr;</a>
+      </div>
+    </div>
+    <div class="kartu-proyek">
+      <img src="https://picsum.photos/id/119/400/200" alt="Jadwal Belajar">
+      <div class="kartu-isi">
+        <h3>Jadwal Belajar</h3>
+        <p>Kalender mingguan dengan fitur drag-and-drop untuk siswa SMA.</p>
+        <a href="#">Lihat proyek &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+```
+</TryIt>
+
+## Langkah 4: Form kontak
+
+<TryIt>
+```html
+<style>
+  :root { --brand: #0d9488; --border: #e2e8f0; --radius: 10px; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; padding: 24px; }
+
+  .form-kontak {
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .kolom label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px; }
+
+  .kolom input, .kolom textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .kolom input:focus, .kolom textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(13,148,136,.15);
+  }
+
+  .kirim {
+    padding: 10px 24px;
+    background: var(--brand);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: 600;
+    align-self: flex-start;
+    transition: background 0.2s;
+  }
+  .kirim:hover { background: #0f766e; }
+</style>
+
+<form class="form-kontak" id="kontak">
+  <div class="kolom">
+    <label for="nama">Nama</label>
+    <input type="text" id="nama" placeholder="Nama kamu">
+  </div>
+  <div class="kolom">
+    <label for="email">Email</label>
+    <input type="email" id="email" placeholder="email@contoh.com">
+  </div>
+  <div class="kolom">
+    <label for="pesan">Pesan</label>
+    <textarea id="pesan" rows="4" placeholder="Ceritakan proyekmu..."></textarea>
+  </div>
+  <button class="kirim" type="submit">Kirim Pesan</button>
+</form>
+```
+</TryIt>
+
+<Callout type="tip">
+Semua bagian ini bisa digabung menjadi satu file HTML. Tambahkan `meta viewport` di `<head>`, gabungkan semua CSS ke dalam satu blok `<style>`, dan susun seksi-seksi di dalam `<main>`.
+</Callout>
+
+<Scene action="victory" say="Portofolio kamu sudah siap! Simpan hasilnya di GitHub Pages untuk pamer ke dunia.">
+
+Selamat! Kamu sudah menyelesaikan seluruh kursus CSS. Kamu kini tahu cara memilih warna, menata teks, mengatur layout dengan Flexbox dan Grid, membuat halaman responsif, menambahkan animasi, dan memakai fitur CSS modern.
+
+Langkah selanjutnya: pelajari JavaScript untuk membuat halaman ini interaktif!
+
+</Scene>
+
+<Recap>
+
+- Mulailah selalu dengan variabel CSS di `:root` agar tema mudah diubah.
+- Gunakan `grid-template-columns: repeat(auto-fit, minmax(...))` untuk kartu responsif tanpa media query.
+- Kartu setinggi sama: `flex-direction: column` di kartu + `flex: 1` pada deskripsi.
+- Form aksesibel: ganti `outline` dengan `border-color` + `box-shadow` ring saat fokus.
+- `transform: translateY` + `transition` membuat hover kartu terasa hidup tanpa memengaruhi layout.
+
+</Recap>
