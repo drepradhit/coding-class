@@ -8,6 +8,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { TrackCard } from "@/components/lesson/TrackCard";
 import { WorldSelectHero } from "@/components/lesson/WorldSelectHero";
+import { WorldMap } from "@/components/map/WorldMap";
 import { Reveal } from "@/components/ui/Reveal";
 import { allTracks, lessonId, lessonUrl, trackLessons } from "@/lib/content";
 import { getLocale, getMessages } from "@/lib/i18n/server";
@@ -31,9 +32,26 @@ export default async function BelajarPage() {
   const m = await getMessages();
   const tracks = allTracks(locale);
   const slugs = Object.keys(TRACKS);
+  const stops = slugs.map((slug) => {
+    const lessons = trackLessons(slug, locale);
+    return {
+      slug,
+      title: trackMeta(slug, locale).title,
+      href: lessons[0] ? lessonUrl(lessons[0]) : `/belajar/${slug}`,
+      lessonIds: lessons.map(lessonId),
+      total: lessons.length,
+    };
+  });
   return (
     <div className="flex flex-col gap-12">
       <WorldSelectHero />
+      <section aria-labelledby="peta" className="flex flex-col gap-4">
+        <div className="flex max-w-[52ch] flex-col gap-1">
+          <h2 id="peta" className="text-h2">{m.worldMap.title}</h2>
+          <p className="text-secondary">{m.worldMap.intro}</p>
+        </div>
+        <WorldMap stops={stops} />
+      </section>
       {CATEGORIES.map((cat) => {
         const Icon = CATEGORY_ICON[cat];
         const count = slugs.filter(

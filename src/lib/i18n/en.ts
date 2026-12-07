@@ -122,6 +122,14 @@ export const en: Messages = {
     go: "Let's go!",
     start: "Let's start!",
   },
+  worldMap: {
+    title: "Adventure map",
+    intro: "Explore every course. Your character stands where you last left off.",
+    here: ", you are here",
+    done: ", done",
+    soon: ", soon",
+    levels: (n: number) => `${n} levels`,
+  },
   lesson: {
     breadcrumb: "Breadcrumb",
     learn: "Learn",
