@@ -1,4 +1,3 @@
-import { LockSimple } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExerciseView } from "@/components/exercise/ExerciseView";
@@ -6,15 +5,18 @@ import { Buddy } from "@/components/illustrations/Buddy";
 import { Footer } from "@/components/marketing/Footer";
 import { LiveDemo } from "@/components/marketing/LiveDemo";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
+import { PlayableHero } from "@/components/marketing/PlayableHero";
 import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { PixelIcon } from "@/components/ui/PixelIcon";
 import { TrackTile } from "@/components/ui/TrackTile";
 import { allTracks, lessonUrl, trackLessons } from "@/lib/content";
 import { getExercise } from "@/lib/exercises";
 import { getLocale, getMessages } from "@/lib/i18n/server";
-import { trackMeta } from "@/lib/tracks";
+import { CATEGORIES, trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
+
+/** Courses to feature on the landing, grouped by category. A few per section; the rest live on /belajar. */
+const FEATURED_PER_CATEGORY = 4;
 
 export async function generateMetadata(): Promise<Metadata> {
   const m = await getMessages();
@@ -23,66 +25,49 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function LandingPage() {
   const locale = await getLocale();
-  const t = (await getMessages()).landing;
+  const m = await getMessages();
+  const t = m.landing;
   const tracks = allTracks(locale).map((tr) => ({ ...tr, lessons: trackLessons(tr.slug, locale) }));
   const first = tracks.find((t) => t.lessons.length)?.lessons[0];
   const firstHref = first ? lessonUrl(first) : "/belajar";
   const demoExercise = getExercise("mulai-ngoding-programming-01", locale);
 
+  // Group courses by region, keep only the first few of each for the landing showcase.
+  const sections = CATEGORIES.map((cat) => {
+    const inCat = tracks.filter((tr) => trackMeta(tr.slug).category === cat);
+    return { cat, shown: inCat.slice(0, FEATURED_PER_CATEGORY), extra: Math.max(0, inCat.length - FEATURED_PER_CATEGORY) };
+  }).filter((s) => s.shown.length);
+
   return (
     <div className="mx-auto max-w-[1280px] px-5 lg:px-10">
       <MarketingNav />
       <main className="flex flex-col gap-24 pb-16 lg:gap-36">
-        {/* Hero: a small sky world. Clouds drift and coins bob; the buddy waves and speaks real code. */}
-        <section className="pixel relative mt-2 overflow-hidden bg-gradient-to-b from-sky-50 to-page">
-          <PixelIcon name="cloud" size={96} className="animate-drift absolute top-8 left-[46%] hidden opacity-90 md:block" />
-          <PixelIcon name="cloud" size={64} className="animate-drift absolute top-24 right-8 [animation-delay:1.5s]" />
-          <PixelIcon name="cloud" size={48} className="animate-drift absolute bottom-28 left-6 opacity-80 [animation-delay:3s]" />
-          <PixelIcon name="star" size={28} className="animate-bob absolute top-14 right-[34%] hidden lg:block" />
-          <div className="relative grid items-end gap-10 px-6 pt-12 pb-0 md:px-12 lg:grid-cols-[1.25fr_1fr] lg:pt-16">
-            <div className="flex flex-col gap-6 pb-14">
-              <p className="pixel w-fit bg-sun-400 px-3 py-1 font-pixel text-small font-bold text-ink">{t.badge}</p>
-              <h1 className="text-display [text-shadow:3px_3px_0_var(--sun-400)]">{t.title}</h1>
-              <p className="max-w-[48ch] text-body-lg text-secondary">
-                {t.lead}
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Link href={firstHref} className={buttonClasses("primary", "lg")}>
-                  <span aria-hidden="true">▶</span> {t.startLevel}
-                </Link>
-                <Link href="/belajar" className={buttonClasses("secondary", "lg")}>
-                  {t.seeMap}
-                </Link>
-              </div>
-              <ul className="flex flex-wrap gap-3">
-                {t.facts.map((f) => (
-                  <li key={f} className="pixel bg-surface/80 px-2.5 py-1 font-pixel text-small text-ink">
-                    {f}
-                  </li>
-                ))}
-              </ul>
+        {/* Hero: a game screen you can actually play. Headline on top, a playable stage below. */}
+        <section className="flex flex-col gap-8 pt-6 lg:pt-10">
+          <div className="flex max-w-[52ch] flex-col gap-5">
+            <h1 className="text-display [text-shadow:3px_3px_0_var(--sun-400)]">{t.title}</h1>
+            <p className="text-body-lg text-secondary">{t.lead}</p>
+            <div className="flex flex-wrap gap-4">
+              <Link href={firstHref} className={buttonClasses("primary", "lg")}>
+                <span aria-hidden="true">▶</span> {t.startLevel}
+              </Link>
+              <Link href="/belajar" className={buttonClasses("secondary", "lg")}>
+                {t.seeMap}
+              </Link>
             </div>
-            <div aria-hidden="true" className="relative flex items-end justify-center gap-4">
-              <div className="mb-56 flex gap-2">
-                <PixelIcon name="coin" size={22} className="animate-bob" />
-                <PixelIcon name="coin" size={22} className="animate-bob [animation-delay:0.3s]" />
-                <PixelIcon name="coin" size={22} className="animate-bob [animation-delay:0.6s]" />
-              </div>
-              <div className="relative flex flex-col items-center">
-                <p className="pixel relative mb-4 bg-surface px-4 py-3 font-mono text-small whitespace-nowrap text-ink after:absolute after:-bottom-[9px] after:left-1/2 after:size-3 after:-translate-x-1/2 after:bg-ink">
-                  console.log(<span className="text-teal-700">&quot;Halo!&quot;</span>)
-                </p>
-                <Buddy action="wave" interactive className="h-48 md:h-56" />
-              </div>
-            </div>
+            <ul className="flex flex-wrap gap-3">
+              {t.facts.map((f) => (
+                <li key={f} className="pixel bg-surface px-2.5 py-1 font-pixel text-small text-ink">
+                  {f}
+                </li>
+              ))}
+            </ul>
           </div>
-          {/* Ground the scene stands on, with a buddy walking across it. */}
-          <div aria-hidden="true" className="relative h-14 border-t-[3px] border-ink bg-dirt shadow-[inset_0_12px_0_var(--teal-400)]">
-            <Buddy action="walk" className="absolute bottom-full left-8 h-12 md:left-16" />
-          </div>
+
+          <PlayableHero />
         </section>
 
-        <section aria-labelledby="jalur" className="flex flex-col gap-8">
+        <section aria-labelledby="jalur" className="flex flex-col gap-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex max-w-[52ch] flex-col gap-2">
               <h2 id="jalur" className="text-h1">
@@ -94,31 +79,43 @@ export default async function LandingPage() {
               {t.allCourses}
             </Link>
           </div>
-          <ol className="grid gap-6 md:grid-cols-2">
-            {tracks.map((tr, i) => (
-              <li key={tr.slug} className="grid">
-                <Card tone={trackMeta(tr.slug).tone} hover className="flex items-start gap-4">
-                  <TrackTile track={tr.slug} size={52} className="pixel" />
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="font-pixel text-small font-bold text-secondary">{t.world(i + 1)}</span>
-                    <Link href={`/belajar/${tr.slug}`} className="text-h3 font-pixel font-bold after:absolute after:inset-0">
-                      {tr.title}
-                    </Link>
-                    <span className="text-small text-secondary">{tr.description}</span>
-                    <span className="mt-2 flex items-center gap-1.5 font-pixel text-body font-bold">
-                      {tr.lessons.length ? (
-                        t.levels(tr.lessons.length)
-                      ) : (
-                        <>
-                          <LockSimple weight="fill" size={16} aria-hidden="true" /> {t.soon}
-                        </>
-                      )}
-                    </span>
-                  </span>
-                </Card>
-              </li>
+
+          <div className="flex flex-col gap-8">
+            {sections.map(({ cat, shown, extra }) => (
+              <div key={cat} className="flex flex-col gap-4">
+                <h3 className="flex w-fit items-center gap-2 bg-ink py-1 pr-4 pl-3 font-pixel text-body-lg text-on-dark [clip-path:polygon(0_0,100%_0,calc(100%-8px)_50%,100%_100%,0_100%)]">
+                  {m.learn.categories[cat]}
+                </h3>
+                <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                  {shown.map((tr) => (
+                    <li key={tr.slug} className="grid">
+                      <Card tone={trackMeta(tr.slug).tone} hover className="flex items-center gap-3">
+                        <TrackTile track={tr.slug} size={44} className="pixel shrink-0" />
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <Link href={`/belajar/${tr.slug}`} className="font-pixel text-body-lg font-bold after:absolute after:inset-0">
+                            {tr.title}
+                          </Link>
+                          <span className="font-pixel text-small text-secondary">
+                            {tr.lessons.length ? t.levels(tr.lessons.length) : t.soon}
+                          </span>
+                        </span>
+                      </Card>
+                    </li>
+                  ))}
+                  {extra > 0 && (
+                    <li className="grid">
+                      <Link
+                        href="/belajar"
+                        className="pixel flex items-center justify-center gap-2 bg-surface-muted px-3 font-pixel text-body-lg text-ink transition-colors hover:bg-sun-50"
+                      >
+                        {t.more(extra)}
+                      </Link>
+                    </li>
+                  )}
+                </ol>
+              </div>
             ))}
-          </ol>
+          </div>
         </section>
 
         <section aria-labelledby="coba" className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
