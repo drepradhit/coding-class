@@ -1,12 +1,13 @@
 "use client";
 
-import { Basketball, Clock, DiceFive, DownloadSimple, GameController, Lightning, ListChecks, MagicWand, ShareNetwork, UserCircle } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Basketball, Clock, DiceFive, DownloadSimple, Lightning, ListChecks, MagicWand, ShareNetwork, UserCircle } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Workspace } from "@/components/code/Workspace";
+import { Rich } from "@/components/exercise/Rich";
 import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
-import { Buddy } from "@/components/illustrations/Buddy";
+import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Button } from "@/components/ui/Button";
+import { useTypewriter } from "@/components/ui/useTypewriter";
 import { useToast } from "@/components/ui/Toast";
 import { buildSrcdoc } from "@/lib/runners/html";
 import type { Files } from "@/lib/runners/types";
@@ -68,7 +69,6 @@ export default function PlaygroundApp() {
   const m = useMessages();
   const t = m.playground;
   const locale = useLocale();
-  const reduce = useReducedMotion();
   const [project, setProject] = useState<Template | undefined>(() => (init.shared ? undefined : TEMPLATES.find((p) => p.id === (read(PROJECT_KEY) ?? "sapa"))));
   const [auto, setAuto] = useState(() => read(AUTO_KEY) === "1");
   // Replacing changed code takes a second click on the same project.
@@ -122,22 +122,17 @@ export default function PlaygroundApp() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="pixel flex items-center gap-3 bg-sky-50 px-3 py-3 sm:gap-4 sm:px-5">
-        <span className="pixel grid size-11 shrink-0 place-items-center bg-sun-400 sm:size-12" aria-hidden="true">
-          <GameController weight="fill" size={26} />
-        </span>
-        <div className="min-w-0">
-          <h1 className="font-pixel text-h3 leading-none sm:text-h2">Playground</h1>
-          <p className="mt-1 text-small text-secondary">{t.intro}</p>
-        </div>
-      </header>
+    <div className="flex h-[calc(100dvh-200px)] flex-col gap-2.5 overflow-hidden md:h-[calc(100dvh-152px)] lg:h-[calc(100dvh-160px)]">
+      <Mission
+        key={project?.id ?? "welcome"}
+        label={project ? t.mission : "Playground"}
+        text={project ? project.mission[locale] : t.welcome}
+        startAction={project ? "happy" : "wave"}
+      />
 
-      <section aria-labelledby="projects" className="flex flex-col gap-2">
-        <h2 id="projects" className="flex flex-wrap items-baseline gap-x-2 font-pixel text-h3">
-          {t.projects} <span className="font-sans text-small font-normal text-secondary">{t.projectsLead}</span>
-        </h2>
-        <ul className="-mx-1 flex gap-3 overflow-x-auto px-1 pt-1 pb-2">
+      <section aria-labelledby="projects" className="flex shrink-0 flex-col gap-1.5">
+        <h2 id="projects" className="font-pixel text-body-lg">{t.projects}</h2>
+        <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1.5">
           {TEMPLATES.map((p, i) => {
             const Icon = ICON[p.icon];
             const on = project?.id === p.id;
@@ -148,41 +143,24 @@ export default function PlaygroundApp() {
                   onClick={() => load(p)}
                   aria-pressed={on}
                   className={cn(
-                    "pixel-btn group flex w-36 cursor-pointer flex-col items-start gap-2 p-3 text-left transition-transform hover:-translate-y-1",
+                    "pixel-btn group flex w-[7.5rem] cursor-pointer items-center gap-2 p-2 text-left transition-transform hover:-translate-y-0.5",
                     on ? "bg-sun-400" : "bg-surface hover:bg-surface-muted",
                   )}
                 >
-                  <span className={cn("pixel grid size-10 place-items-center transition-transform group-hover:-rotate-6", TONES[i % TONES.length])}>
-                    <Icon weight="duotone" size={22} aria-hidden="true" />
+                  <span className={cn("pixel grid size-8 shrink-0 place-items-center transition-transform group-hover:-rotate-6", TONES[i % TONES.length])}>
+                    <Icon weight="duotone" size={18} aria-hidden="true" />
                   </span>
-                  <span className="font-pixel text-body-lg leading-tight">{p.title[locale]}</span>
-                  {armed === p.id && <span className="text-tiny leading-tight font-semibold text-coral-700">{t.replace}</span>}
+                  <span className="min-w-0 font-pixel text-small leading-tight">{p.title[locale]}</span>
                 </button>
+                {armed === p.id && <span className="mt-0.5 block text-tiny leading-tight font-semibold text-coral-700">{t.replace}</span>}
               </li>
             );
           })}
         </ul>
       </section>
 
-      <AnimatePresence mode="wait">
-        {project && (
-          <motion.div
-            key={project.id}
-            initial={reduce ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="pixel flex items-center gap-3 bg-sun-50 px-4 py-2"
-          >
-            <Buddy action="carry" className="h-10 shrink-0" />
-            <p className="min-w-0 text-small">
-              <strong className="mr-2 bg-ink px-1.5 font-pixel text-on-dark">{t.mission}</strong>
-              {project.mission[locale]}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <Workspace
+        fill
         key={gen}
         files={files}
         onFilesChange={setFiles}
@@ -192,7 +170,7 @@ export default function PlaygroundApp() {
         runOnMount={!init.shared || gen > 0}
         autoRun={auto}
         devices
-        className="h-[calc(100dvh-15rem)] min-h-[520px] md:h-[calc(100dvh-14rem)]"
+        className="min-h-0 flex-1"
         extra={
           <>
             <Button
@@ -219,6 +197,25 @@ export default function PlaygroundApp() {
           </>
         }
       />
+    </div>
+  );
+}
+
+/** Buddy "speaks" the mission: it types out like a game NPC, and Buddy animates while talking. Remount (key) to restart. */
+function Mission({ label, text, startAction }: { label: string; text: string; startAction: BuddyAction }) {
+  const { typed, done } = useTypewriter(text);
+  return (
+    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+      <Buddy action={done ? "idle" : startAction} interactive className="h-14 shrink-0 sm:h-16" />
+      <div className="pixel relative min-w-0 flex-1 bg-surface px-3 py-2">
+        {/* little speech-bubble tail pointing at Buddy */}
+        <span aria-hidden="true" className="absolute top-1/2 -left-[9px] size-3 -translate-y-1/2 rotate-45 border-b-[3px] border-l-[3px] border-ink bg-surface" />
+        <p className="text-small leading-snug sm:text-body">
+          <strong className="mr-2 inline-block bg-ink px-1.5 py-0.5 align-middle font-pixel text-tiny text-on-dark">{label}</strong>
+          <Rich text={typed} />
+          {!done && <span aria-hidden="true" className="ml-0.5 inline-block h-[1em] w-[0.5ch] translate-y-[0.15em] animate-pulse bg-ink" />}
+        </p>
+      </div>
     </div>
   );
 }

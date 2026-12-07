@@ -424,6 +424,7 @@ export const id = {
     replace: "Klik lagi untuk mengganti kodemu",
     loaded: (title: string) => `Proyek ${title} dimuat`,
     mission: "Misi",
+    welcome: "Halo! Pilih sebuah proyek di bawah untuk memulai petualanganmu, atau langsung tulis kodemu sendiri.",
     auto: "Auto",
     autoHint: "Jalankan otomatis setiap kode berubah",
     download: "Unduh",
