@@ -1,0 +1,147 @@
+---
+title: Generators, Regex, and Immutability
+description: Creating custom iterators with generator functions, matching text patterns with regex, and keeping data immutable with spread and Object.freeze.
+track: javascript
+module: Konsep Lanjutan
+order: 3
+duration: 15
+level: lanjut
+exercises: [javascript-generator-01, javascript-generator-02, javascript-generator-03]
+tags: [generator, regex, immutability, spread, freeze, iterator]
+updatedAt: 2026-12-07
+---
+
+## Generators — iteration on your terms
+
+<Chat>
+<Say who="kamu">I keep hearing about generators. What are they for?</Say>
+<Say who="bit">A **generator** is a function that can be paused and resumed. Think of a water tap: you can open it a little (yield one value), close it, then open it again later. Useful for large or infinite data sequences.</Say>
+</Chat>
+
+<TryIt>
+```js
+function* countdown(from) {
+  while (from > 0) {
+    yield from;
+    from--;
+  }
+  return "Done!";
+}
+
+const gen = countdown(5);
+console.log(gen.next()); // {value: 5, done: false}
+console.log(gen.next()); // {value: 4, done: false}
+console.log([...countdown(3)]); // [3, 2, 1]
+```
+</TryIt>
+
+`function*` (with an asterisk). `yield` sends a value and pauses. `next()` resumes.
+
+## Generator for infinite sequences
+
+```js
+function* idGenerator() {
+  let id = 1;
+  while (true) {
+    yield id++;  // infinite, but taken one at a time
+  }
+}
+
+const nextId = idGenerator();
+console.log(nextId.next().value); // 1
+console.log(nextId.next().value); // 2
+console.log(nextId.next().value); // 3
+```
+
+## Regex — matching text patterns
+
+<TryIt>
+```js
+// Check if text matches a pattern
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+console.log(emailRegex.test("rani@example.com")); // true
+console.log(emailRegex.test("notAnEmail"));        // false
+
+// Extract matching parts
+const text = "Price: Rp15.000, discount Rp3.000";
+const prices = text.match(/Rp[\d.]+/g);
+console.log(prices); // ["Rp15.000", "Rp3.000"]
+
+// Replace a pattern
+const clean = "  your name  ".replace(/^\s+|\s+$/g, "");
+console.log(clean); // "your name"
+```
+</TryIt>
+
+Commonly used regex patterns:
+
+```text
+\d        digit (0-9)
+\w        letter, digit, _
+\s        whitespace, tab, newline
+.         any character
+^         start of string
+$         end of string
+*         0 or more
++         1 or more
+?         0 or 1
+{n,m}     n to m times
+[abc]     one of a, b, c
+[^abc]    not a, b, c
+(x|y)     x or y
+```
+
+## Immutability — data that doesn't change
+
+Instead of mutating existing data, create a new copy:
+
+<TryIt>
+```js
+// Object: spread for a copy
+const user = { name: "Rani", age: 20, city: "Jakarta" };
+const updatedUser = { ...user, age: 21 }; // copy + change age
+console.log(user.age);        // 20 — unchanged
+console.log(updatedUser.age); // 21
+
+// Array: map/filter/spread
+const numbers = [1, 2, 3, 4, 5];
+const evensOnly = numbers.filter(n => n % 2 === 0);
+console.log(numbers);  // [1, 2, 3, 4, 5] — unchanged
+console.log(evensOnly); // [2, 4]
+
+// Object.freeze to prevent mutation
+const CONSTANTS = Object.freeze({ pi: 3.14159, e: 2.71828 });
+CONSTANTS.pi = 99; // silently ignored (strict mode: TypeError)
+console.log(CONSTANTS.pi); // 3.14159
+```
+</TryIt>
+
+<Callout type="tip">
+Immutability makes code easier to debug and test because data passed into functions doesn't change unexpectedly.
+</Callout>
+
+<Steps>
+
+1. Generator: `function*` + `yield` to create a custom iterator.
+2. Call `.next()` to advance or use `for...of` / spread.
+3. Regex: `/pattern/flags` to match, `test()` to check, `match()` to extract.
+4. Immutability: use spread (`...`) and `map/filter` instead of direct mutation.
+5. `Object.freeze()` prevents any changes to an object.
+
+</Steps>
+
+<Recap>
+
+- Generators (`function*`) create functions that pause with `yield`.
+- Use generators for large sequences, pagination, or ID generation.
+- Regex is a mini-language for matching and manipulating text.
+- Immutability: create new copies instead of mutating existing data.
+- `Object.freeze()` prevents all mutations on an object.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-generator-01" />
+<Exercise id="javascript-generator-02" />
+<Exercise id="javascript-generator-03" />

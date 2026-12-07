@@ -1,0 +1,149 @@
+---
+title: Lazy Loading and Code Splitting
+description: Loading components on-demand to speed up the initial load time of a React app.
+track: react
+module: React Performance
+order: 1
+duration: 12
+level: menengah
+exercises: [react-lazy-01, react-lazy-02, react-lazy-03]
+tags: [lazy, Suspense, code splitting, dynamic import, React.memo]
+updatedAt: 2026-12-07
+---
+
+## All at once vs. on demand
+
+<Chat>
+<Say who="kamu">My app is getting big and slow to load. Why does the login page have to load the code for the admin page that might never be opened?</Say>
+<Say who="bit">Exactly, it doesn't need to. That's code splitting: breaking code into small pieces and only loading the pieces you need. `React.lazy` and `Suspense` are the tools for it.</Say>
+</Chat>
+
+## React.lazy and Suspense
+
+```jsx
+import { lazy, Suspense } from "react";
+
+// Component is loaded asynchronously the first time it renders
+const AdminPage = lazy(() => import("./pages/AdminPage"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+
+function App() {
+  return (
+    <Suspense fallback={<div>Loading page...</div>}>
+      <Routes>
+        <Route path="/admin" element={<AdminPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
+      </Routes>
+    </Suspense>
+  );
+}
+```
+
+<Output>
+First visit to /admin:
+  "Loading page..."  (while downloading AdminPage code)
+  → Admin Page appears
+
+Visit /reports:
+  "Loading page..."  (while downloading ReportsPage code)
+  → Reports Page appears
+</Output>
+
+`<Suspense>` shows the `fallback` while the lazy component is downloading.
+
+## React.memo: skip re-rendering a component
+
+If a component receives the same props, why re-render it?
+
+```jsx
+import { memo } from "react";
+
+const ProductCard = memo(function ProductCard({ name, price }) {
+  console.log("Card rendered:", name);
+  return (
+    <div>
+      <h3>{name}</h3>
+      <p>Rp {price}</p>
+    </div>
+  );
+});
+```
+
+```jsx
+function ProductList({ products, filter }) {
+  return (
+    <div>
+      <input value={filter} onChange={...} />
+      {products.map((p) => (
+        <ProductCard key={p.id} name={p.name} price={p.price} />
+      ))}
+    </div>
+  );
+}
+```
+
+<Output>
+When typing in the filter input:
+  Without memo: all ProductCards re-render
+  With memo: none re-render (props haven't changed)
+</Output>
+
+`React.memo` does a shallow (`===`) comparison of old and new props. If they're the same, it skips the render.
+
+## When to use memo?
+
+<Compare>
+<Side title="Good fit for memo" tone="teal" good>
+
+- Components that are expensive to render (lots of computation)
+- Components that often receive the same props
+- Items in a long list
+
+</Side>
+<Side title="Not worth it" tone="coral" good={false}>
+
+- Components that almost always receive different props
+- Small, fast-rendering components
+- Components that receive functions as props (also use `useCallback`)
+
+</Side>
+</Compare>
+
+## Other performance tips
+
+```jsx
+// 1. Stable keys (don't use index)
+products.map((p) => <Card key={p.id} />)   // good
+products.map((p, i) => <Card key={i} />)   // avoid
+
+// 2. Avoid inline objects/arrays in props
+// Every render creates a new object → memo won't work
+<Card style={{ color: "red" }} />  // new object every render!
+const style = { color: "red" };    // define outside or use useMemo
+<Card style={style} />
+
+// 3. Virtualize very long lists
+// Use react-virtual or @tanstack/react-virtual
+// to render only the items visible on screen
+```
+
+<Callout type="tip">
+Measure before you optimize. Open React DevTools, enable "Highlight updates when components render". You'll see which components re-render unnecessarily.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- `React.lazy(() => import("./Component"))` loads a component on demand.
+- Wrap it with `<Suspense fallback={...}>` to show a loading state while it loads.
+- `React.memo` prevents re-renders when props haven't changed.
+- Measure performance first with React DevTools before optimizing.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-lazy-01" />
+<Exercise id="react-lazy-02" />
+<Exercise id="react-lazy-03" />

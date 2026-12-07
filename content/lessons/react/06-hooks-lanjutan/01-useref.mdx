@@ -1,0 +1,156 @@
+---
+title: useRef
+description: Menyimpan nilai yang tidak memicu render ulang dan mengakses elemen DOM langsung dengan useRef.
+track: react
+module: Hooks Lanjutan
+order: 1
+duration: 12
+level: menengah
+exercises: [react-useref-01, react-useref-02, react-useref-03]
+tags: [useRef, DOM, ref, mutable]
+updatedAt: 2026-12-07
+---
+
+## Kotak penyimpanan tersembunyi
+
+<Chat>
+<Say who="kamu">Ada nggak cara menyimpan nilai di komponen tanpa memicu render ulang? Kayak timer ID atau nilai sebelumnya?</Say>
+<Say who="bit">Ada. `useRef` seperti laci meja di tempat kerja. Kamu simpan sesuatu di sana, bisa diambil kapan saja, tapi isinya tidak mempengaruhi tampilan layar.</Say>
+</Chat>
+
+`useRef` mengembalikan objek dengan satu properti: `.current`. Berbeda dari `useState`, mengubah `.current` **tidak memicu render ulang**.
+
+## Dua kegunaan utama useRef
+
+<Flow>
+<FlowStep icon="database" title="Menyimpan nilai">ID timer, nilai sebelumnya, counter tanpa render</FlowStep>
+<FlowStep icon="desktop" title="Mengakses DOM">Fokuskan input, ukur elemen, putar video</FlowStep>
+</Flow>
+
+## 1. Menyimpan nilai tanpa render
+
+```jsx
+import { useState, useRef } from "react";
+
+function StopwatchKasir() {
+  const [berjalan, setBerjalan] = useState(false);
+  const intervalRef = useRef(null); // simpan ID timer
+  const [detik, setDetik] = useState(0);
+
+  function mulai() {
+    if (berjalan) return;
+    setBerjalan(true);
+    intervalRef.current = setInterval(() => {
+      setDetik((s) => s + 1);
+    }, 1000);
+  }
+
+  function berhenti() {
+    clearInterval(intervalRef.current);
+    setBerjalan(false);
+  }
+
+  return (
+    <div>
+      <p>{detik} detik</p>
+      <button onClick={mulai}>Mulai</button>
+      <button onClick={berhenti}>Berhenti</button>
+    </div>
+  );
+}
+```
+
+<Output>
+0 detik  [Mulai] [Berhenti]
+(setelah klik Mulai)
+3 detik  [Mulai] [Berhenti]
+</Output>
+
+Kita menyimpan `intervalId` di ref karena tidak perlu ditampilkan. Kalau pakai state, setiap perubahan ID akan memicu render ulang yang tidak perlu.
+
+## 2. Mengakses elemen DOM
+
+```jsx
+import { useRef } from "react";
+
+function FormNamaPelanggan() {
+  const inputRef = useRef(null);
+
+  function fokusInput() {
+    inputRef.current.focus(); // akses langsung DOM node
+  }
+
+  return (
+    <div>
+      <input ref={inputRef} placeholder="Nama pelanggan" />
+      <button onClick={fokusInput}>Fokus ke kolom nama</button>
+    </div>
+  );
+}
+```
+
+<Output>
+[input nama pelanggan]  [Fokus ke kolom nama]
+(setelah klik tombol, kursor muncul di input)
+</Output>
+
+Pasang prop `ref={inputRef}` di elemen JSX. React akan mengisi `inputRef.current` dengan DOM node aslinya setelah komponen muncul.
+
+## Menyimpan nilai sebelumnya
+
+Ref juga berguna untuk menyimpan nilai dari render sebelumnya:
+
+```jsx
+import { useState, useEffect, useRef } from "react";
+
+function PerbandinganHarga({ harga }) {
+  const hargaSebelumRef = useRef(null);
+
+  useEffect(() => {
+    hargaSebelumRef.current = harga;
+  }); // jalan setelah setiap render, menyimpan nilai terakhir
+
+  const hargaSebelum = hargaSebelumRef.current;
+
+  return (
+    <p>
+      Sekarang: Rp {harga}.
+      {hargaSebelum !== null && ` Sebelumnya: Rp ${hargaSebelum}`}
+    </p>
+  );
+}
+```
+
+<Compare>
+<Side title="useState (render ulang)" tone="coral" good={false}>
+
+Menyimpan ID timer di state memicu render ulang setiap kali timer dipasang atau dimatikan, padahal tampilan tidak berubah.
+
+</Side>
+<Side title="useRef (tanpa render ulang)" tone="teal" good>
+
+Ref berubah diam-diam. Cocok untuk nilai yang dipakai di dalam logika tapi tidak perlu ditampilkan ke pengguna.
+
+</Side>
+</Compare>
+
+<Callout type="warning">
+Jangan baca atau tulis `ref.current` selama render (di luar useEffect atau handler). Itu bisa menyebabkan perilaku tidak konsisten.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- `useRef` mengembalikan objek `\{ current: nilai \}` yang bertahan antar render tanpa memicu render ulang.
+- Gunakan untuk menyimpan ID timer, nilai sebelumnya, atau referensi ke elemen DOM.
+- Pasang `ref={refKamu}` di elemen JSX untuk mengakses DOM node aslinya.
+- Jangan baca atau tulis `ref.current` saat render; lakukan di event handler atau useEffect.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-useref-01" />
+<Exercise id="react-useref-02" />
+<Exercise id="react-useref-03" />

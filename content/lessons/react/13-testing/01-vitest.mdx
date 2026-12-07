@@ -1,0 +1,164 @@
+---
+title: Testing dengan Vitest
+description: Menulis unit test untuk fungsi dan logika JavaScript di dalam aplikasi React menggunakan Vitest.
+track: react
+module: Testing React
+order: 1
+duration: 13
+level: menengah
+exercises: [react-vitest-01, react-vitest-02, react-vitest-03]
+tags: [Vitest, unit test, describe, it, expect, test]
+updatedAt: 2026-12-07
+---
+
+## Kenapa menulis test?
+
+<Chat>
+<Say who="kamu">Kalau programku jalan, kenapa harus menulis test? Bukannya buang-buang waktu?</Say>
+<Say who="bit">Bayangkan kamu mengubah satu fungsi dan tanpa sadar merusak 10 fitur lain. Test adalah jaring pengaman: kamu bisa berubah dengan percaya diri karena test akan berteriak kalau ada yang rusak.</Say>
+</Chat>
+
+**Vitest** adalah test runner yang dibangun untuk Vite. Sintaksnya mirip Jest tapi lebih cepat dan terintegrasi langsung dengan proyek Vite.
+
+## Instalasi
+
+```bash
+npm install -D vitest
+```
+
+```js
+// vite.config.js — tambahkan bagian test
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: "jsdom",
+  },
+});
+```
+
+```json
+// package.json
+{
+  "scripts": {
+    "test": "vitest"
+  }
+}
+```
+
+## Unit test pertama
+
+```js
+// src/utils/harga.js
+export function hitungDiskon(harga, persen) {
+  if (persen < 0 || persen > 100) throw new Error("Diskon tidak valid");
+  return harga - (harga * persen) / 100;
+}
+
+export function formatRupiah(angka) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(angka);
+}
+```
+
+```js
+// src/utils/harga.test.js
+import { describe, it, expect } from "vitest";
+import { hitungDiskon, formatRupiah } from "./harga";
+
+describe("hitungDiskon", () => {
+  it("menghitung diskon 20% dengan benar", () => {
+    expect(hitungDiskon(100000, 20)).toBe(80000);
+  });
+
+  it("diskon 0% tidak mengubah harga", () => {
+    expect(hitungDiskon(50000, 0)).toBe(50000);
+  });
+
+  it("melempar error untuk diskon tidak valid", () => {
+    expect(() => hitungDiskon(100000, 150)).toThrow("Diskon tidak valid");
+  });
+});
+
+describe("formatRupiah", () => {
+  it("memformat angka sebagai rupiah", () => {
+    expect(formatRupiah(60000)).toContain("60.000");
+  });
+});
+```
+
+## Jalankan test
+
+```bash
+npm test
+```
+
+```text
+✓ src/utils/harga.test.js (4)
+  ✓ hitungDiskon (3)
+    ✓ menghitung diskon 20% dengan benar
+    ✓ diskon 0% tidak mengubah harga
+    ✓ melempar error untuk diskon tidak valid
+  ✓ formatRupiah (1)
+    ✓ memformat angka sebagai rupiah
+
+Test Files  1 passed
+Tests       4 passed
+```
+
+## Matcher yang sering dipakai
+
+```js
+expect(nilai).toBe(2);              // sama persis (===)
+expect(obj).toEqual({ a: 1 });      // nilai yang sama (deep equal)
+expect(str).toContain("halo");      // mengandung substring
+expect(arr).toHaveLength(3);        // panjang array
+expect(fn).toThrow("pesan");        // melempar error
+expect(nilai).toBeTruthy();         // truthy
+expect(nilai).toBeFalsy();          // falsy
+expect(nilai).toBeNull();           // null
+expect(nilai).toBeGreaterThan(5);   // > 5
+```
+
+## Test untuk custom hooks
+
+```js
+import { renderHook, act } from "@testing-library/react";
+import useCounter from "./hooks/useCounter";
+
+it("menghitung dengan benar", () => {
+  const { result } = renderHook(() => useCounter(0));
+
+  act(() => result.current.tambah());
+  expect(result.current.count).toBe(1);
+
+  act(() => result.current.kurang());
+  expect(result.current.count).toBe(0);
+});
+```
+
+<Callout type="tip">
+Mulai dengan menguji fungsi murni (input → output) tanpa komponen. Itu paling mudah dan memberi manfaat terbesar. Komponen diuji dengan React Testing Library.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Vitest adalah test runner untuk Vite dengan sintaks mirip Jest.
+- Struktur: `describe` (kelompok) → `it`/`test` (satu kasus) → `expect` (pernyataan).
+- Gunakan `.toBe` untuk perbandingan nilai primitif, `.toEqual` untuk objek dan array.
+- Uji fungsi murni dulu, baru komponen dengan React Testing Library.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-vitest-01" />
+<Exercise id="react-vitest-02" />
+<Exercise id="react-vitest-03" />

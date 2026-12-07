@@ -1,0 +1,269 @@
+---
+title: "Final Project: Online Store App"
+description: Building a complete online store app combining all React concepts learned in this course.
+track: react
+module: Final Project
+order: 1
+duration: 60
+level: menengah
+exercises: [react-final-project-01, react-final-project-02, react-final-project-03]
+tags: [final project, online store, full app, React Router, Zustand, TypeScript]
+updatedAt: 2026-12-07
+---
+
+## All concepts in one app
+
+<Chat>
+<Say who="kamu">I've mastered all the React concepts. What now?</Say>
+<Say who="bit">Time to build something real! We'll make a simple online store. It will use routing, global state, API fetching, TypeScript, and everything you've learned.</Say>
+</Chat>
+
+This final project is an online store with:
+
+- Product list page with category filtering
+- Product detail page
+- Global shopping cart (Zustand)
+- Simple checkout flow
+- Order confirmation page
+- Full routing (React Router)
+- TypeScript
+- Responsive layout
+
+## Project structure
+
+```text
+src/
+  components/
+    ui/
+      Button.tsx
+      Card.tsx
+      Badge.tsx
+    layout/
+      Header.tsx
+      Footer.tsx
+      Layout.tsx
+    product/
+      ProductCard.tsx
+      ProductGrid.tsx
+      CategoryFilter.tsx
+    cart/
+      CartSidebar.tsx
+      CartItem.tsx
+  pages/
+    HomePage.tsx
+    ProductDetailPage.tsx
+    CartPage.tsx
+    CheckoutPage.tsx
+    OrderConfirmationPage.tsx
+  stores/
+    cartStore.ts
+  hooks/
+    useProducts.ts
+    useDebounce.ts
+  types/
+    index.ts
+  App.tsx
+  main.tsx
+```
+
+## Data types (TypeScript)
+
+```ts
+// src/types/index.ts
+export interface Product {
+  id: number;
+  name: string;
+  price: number;
+  category: string;
+  image: string;
+  description: string;
+  rating: number;
+  stock: number;
+}
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  items: CartItem[];
+  total: number;
+  date: string;
+  status: "pending" | "processing" | "completed";
+}
+```
+
+## Cart store (Zustand + TypeScript)
+
+```ts
+// src/stores/cartStore.ts
+import { create } from "zustand";
+import type { Product, CartItem } from "../types";
+
+interface CartStore {
+  items: CartItem[];
+  add: (product: Product) => void;
+  remove: (id: number) => void;
+  updateQuantity: (id: number, quantity: number) => void;
+  clear: () => void;
+  total: () => number;
+}
+
+export const useCart = create<CartStore>((set, get) => ({
+  items: [],
+
+  add: (product) =>
+    set((state) => {
+      const existing = state.items.find((i) => i.product.id === product.id);
+      if (existing) {
+        return {
+          items: state.items.map((i) =>
+            i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
+          ),
+        };
+      }
+      return { items: [...state.items, { product, quantity: 1 }] };
+    }),
+
+  remove: (id) =>
+    set((state) => ({ items: state.items.filter((i) => i.product.id !== id) })),
+
+  updateQuantity: (id, quantity) =>
+    set((state) => ({
+      items: quantity <= 0
+        ? state.items.filter((i) => i.product.id !== id)
+        : state.items.map((i) => i.product.id === id ? { ...i, quantity } : i),
+    })),
+
+  clear: () => set({ items: [] }),
+
+  total: () => get().items.reduce((acc, i) => acc + i.product.price * i.quantity, 0),
+}));
+```
+
+## Routing in App.tsx
+
+```tsx
+// src/App.tsx
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import Layout from "./components/layout/Layout";
+
+const HomePage = lazy(() => import("./pages/HomePage"));
+const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
+const CartPage = lazy(() => import("./pages/CartPage"));
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
+const OrderConfirmationPage = lazy(() => import("./pages/OrderConfirmationPage"));
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Suspense fallback={<div>Loading...</div>}>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="products/:id" element={<ProductDetailPage />} />
+            <Route path="cart" element={<CartPage />} />
+            <Route path="checkout" element={<CheckoutPage />} />
+            <Route path="orders/:id" element={<OrderConfirmationPage />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  );
+}
+```
+
+## Header with cart indicator
+
+```tsx
+// src/components/layout/Header.tsx
+import { Link } from "react-router-dom";
+import { useCart } from "../../stores/cartStore";
+
+export default function Header() {
+  const itemCount = useCart((state) =>
+    state.items.reduce((acc, i) => acc + i.quantity, 0)
+  );
+
+  return (
+    <header>
+      <Link to="/">
+        <h1>Rani's Shop</h1>
+      </Link>
+      <nav>
+        <Link to="/">Products</Link>
+        <Link to="/cart" aria-label={`Cart, ${itemCount} items`}>
+          🛒 {itemCount > 0 && <span>{itemCount}</span>}
+        </Link>
+      </nav>
+    </header>
+  );
+}
+```
+
+## Build steps
+
+<Steps>
+
+1. Create a new Vite + React + TypeScript project.
+2. Install dependencies: `react-router-dom`, `zustand`.
+3. Define types in `src/types/index.ts`.
+4. Build the Zustand cart store.
+5. Build base UI components (`Button`, `Card`).
+6. Build `Layout` with `Header` and `Outlet`.
+7. Build `HomePage` with product list and filters.
+8. Build `ProductDetailPage` with `useParams`.
+9. Build `CartPage` and checkout logic.
+10. Add `React.lazy` for code splitting.
+11. Test all features and fix bugs.
+
+</Steps>
+
+## Temporary product data
+
+If you don't have an API yet, use static data:
+
+```ts
+// src/data/products.ts
+import type { Product } from "../types";
+
+export const products: Product[] = [
+  { id: 1, name: "Premium Rice 5kg", price: 65000, category: "Staples", image: "https://picsum.photos/id/292/400/300", description: "High-quality white rice.", rating: 4.8, stock: 50 },
+  { id: 2, name: "Cooking Oil 2L", price: 28000, category: "Staples", image: "https://picsum.photos/id/312/400/300", description: "Clear cooking oil.", rating: 4.5, stock: 30 },
+  // add more...
+];
+```
+
+## Done checklist
+
+<Callout type="important">
+Before considering the project done, make sure:
+
+- Navigation between pages works without reloading
+- The cart persists while navigating (but resets after checkout)
+- No `any` types in TypeScript
+- Works with keyboard only (tab, enter, space)
+- Responsive on mobile and desktop
+- No errors in the console
+
+</Callout>
+
+## Summary
+
+<Recap>
+
+- This project combines: TypeScript, React Router, Zustand, lazy loading, custom hooks, and structured components.
+- Start with data types, then the store, then components, then pages.
+- Use static data first to validate the UI, then connect to a real API.
+- Run through the accessibility and responsiveness checklist before finishing.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-final-project-01" />
+<Exercise id="react-final-project-02" />
+<Exercise id="react-final-project-03" />

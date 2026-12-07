@@ -1,0 +1,166 @@
+---
+title: CSS Grid Dasar
+description: Buat layout dua dimensi dengan baris dan kolom menggunakan CSS Grid.
+track: css
+module: CSS Grid
+order: 1
+duration: 15
+level: pemula
+exercises: [css-grid-01, css-grid-02, css-grid-03]
+tags: [grid, display, grid-template-columns, fr, gap, repeat]
+updatedAt: 2026-12-07
+---
+
+## Flexbox sudah ada, kenapa perlu Grid?
+
+<Chat>
+<Say who="kamu">Flexbox sudah bisa layout. Kenapa belajar Grid juga?</Say>
+<Say who="bit">Flexbox bekerja dalam **satu arah** — baris atau kolom. Grid bekerja dalam **dua arah** sekaligus — baris dan kolom. Untuk layout halaman utuh seperti kartu bertingkat atau dashboard, Grid jauh lebih mudah.</Say>
+</Chat>
+
+## Grid seperti meja
+
+Bayangkan kertas berpetak. Kamu tentukan berapa kolom dan berapa baris, lalu setiap item otomatis masuk ke kotak-kotaknya:
+
+<Flow>
+<FlowStep icon="list" title="Tentukan kolom">Berapa kolom dan seberapa lebar masing-masing.</FlowStep>
+<FlowStep icon="list" title="Item mengalir">Item mengisi kotak dari kiri ke kanan, baris demi baris.</FlowStep>
+<FlowStep icon="check" title="Atur jarak">Properti `gap` memberi celah antarkotak.</FlowStep>
+</Flow>
+
+## display: grid dan grid-template-columns
+
+<TryIt>
+```html
+<style>
+  .galeri {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .kartu {
+    background: #bfdbfe;
+    padding: 16px;
+    border-radius: 6px;
+    text-align: center;
+  }
+</style>
+
+<div class="galeri">
+  <div class="kartu">Nasi Goreng</div>
+  <div class="kartu">Mie Ayam</div>
+  <div class="kartu">Soto Betawi</div>
+  <div class="kartu">Gado-gado</div>
+  <div class="kartu">Rendang</div>
+  <div class="kartu">Rawon</div>
+</div>
+```
+</TryIt>
+
+## Satuan fr: berbagi ruang
+
+<KeyTerm term="fr">Singkatan dari *fraction* (pecahan). `1fr` berarti "satu bagian dari ruang yang tersedia". Seperti `flex-grow` tapi untuk kolom atau baris grid.</KeyTerm>
+
+```text
+grid-template-columns: 1fr 1fr 1fr  → tiga kolom sama lebar
+grid-template-columns: 1fr 2fr      → kolom kiri 1 bagian, kanan 2 bagian
+grid-template-columns: 200px 1fr    → kiri tetap 200px, kanan mengisi sisa
+```
+
+<TryIt>
+```html
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+  }
+  .sidebar { background: #ede9fe; padding: 12px; border-radius: 6px; }
+  .konten  { background: #f0fdf4; padding: 12px; border-radius: 6px; }
+</style>
+
+<div class="layout">
+  <aside class="sidebar">Menu Kiri</aside>
+  <main class="konten">Area Konten yang Luas</main>
+</div>
+```
+</TryIt>
+
+## repeat(): jangan tulis kolom berulang
+
+`repeat(n, ukuran)` adalah cara singkat menulis kolom yang sama berkali-kali:
+
+```css
+grid-template-columns: repeat(4, 1fr); /* sama dengan 1fr 1fr 1fr 1fr */
+grid-template-columns: repeat(3, 200px);
+```
+
+<TryIt>
+```html
+<style>
+  .produk {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .item { background: #fef9c3; padding: 10px; border-radius: 6px; text-align: center; font-size: 13px; }
+</style>
+
+<div class="produk">
+  <div class="item">Kopi<br>Rp 15.000</div>
+  <div class="item">Teh<br>Rp 10.000</div>
+  <div class="item">Susu<br>Rp 12.000</div>
+  <div class="item">Jus<br>Rp 18.000</div>
+  <div class="item">Es Cendol<br>Rp 14.000</div>
+  <div class="item">Kelapa<br>Rp 16.000</div>
+  <div class="item">Lemon Tea<br>Rp 13.000</div>
+  <div class="item">Cappuccino<br>Rp 22.000</div>
+</div>
+```
+</TryIt>
+
+## grid-template-rows: tinggi baris
+
+Umumnya baris menyesuaikan isinya secara otomatis. Tapi kamu bisa mengaturnya secara eksplisit:
+
+```css
+.kotak {
+  display: grid;
+  grid-template-rows: 60px auto 40px; /* header, isi, footer */
+}
+```
+
+<Compare>
+<Side title="Tanpa ukuran baris" tone="sky">
+
+Tiap baris setinggi isi terbesarnya. Fleksibel dan aman untuk konten yang tidak pasti panjangnya.
+
+</Side>
+<Side title="Dengan ukuran baris" tone="teal">
+
+Tinggi tetap — cocok untuk layout app yang ukurannya diketahui, seperti header + scrollable content + footer.
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Tambahkan `display: grid` ke container.
+2. Tentukan kolom dengan `grid-template-columns`. Pakai `fr` untuk kolom proporsional, `px` untuk ukuran tetap.
+3. Gunakan `repeat(n, ukuran)` agar tidak menulis ulang.
+4. Beri jarak dengan `gap`.
+
+</Steps>
+
+<Callout type="tip">
+Mau kolom otomatis menyesuaikan lebar layar? Di pelajaran Grid Area kamu akan belajar `repeat(auto-fit, minmax(...))` — kekuatan tersembunyi Grid.
+</Callout>
+
+<Recap>
+
+- `display: grid` mengaktifkan CSS Grid. Item mengalir ke kotak-kotak secara otomatis.
+- `grid-template-columns` menentukan jumlah dan lebar kolom. Pakai `fr` untuk lebar proporsional.
+- `repeat(3, 1fr)` adalah cara ringkas menulis `1fr 1fr 1fr`.
+- `gap` memberi jarak di antara semua baris dan kolom.
+
+</Recap>

@@ -1,0 +1,123 @@
+---
+title: Callbacks, setTimeout, and setInterval
+description: Understanding the difference between synchronous and asynchronous code, scheduling code with setTimeout and setInterval, and recognizing the callback hell problem.
+track: javascript
+module: Asinkron
+order: 1
+duration: 14
+level: menengah
+exercises: [javascript-timeout-01, javascript-timeout-02, javascript-timeout-03]
+tags: [async, setTimeout, setInterval, callback, "callback hell"]
+updatedAt: 2026-12-07
+---
+
+## A world that doesn't always wait
+
+<Chat>
+<Say who="kamu">When JavaScript fetches data from a server, why doesn't the page freeze while waiting?</Say>
+<Say who="bit">Because JavaScript has an **asynchronous** way of working: it can start a slow task, keep doing other things, and come back to finish that task later.</Say>
+</Chat>
+
+Think of a coffee shop. The barista doesn't stand still waiting for the coffee to brew — they note the order (start async task), serve other customers (keep working), then bring the coffee when it's ready (callback called).
+
+<Flow>
+<FlowStep icon="list" title="Synchronous (sync)">Code runs in order — one line finishes before the next starts</FlowStep>
+<FlowStep icon="code" title="Asynchronous (async)">Slow tasks start, code continues, callback is called later</FlowStep>
+<FlowStep icon="terminal" title="Event loop">The browser mechanism that manages the async task queue</FlowStep>
+</Flow>
+
+## setTimeout
+
+Schedule a function to run **once** after a delay (in milliseconds):
+
+<TryIt>
+```js
+console.log("1. Before timeout");
+
+setTimeout(() => {
+  console.log("3. This runs after 1 second");
+}, 1000);
+
+console.log("2. After timeout (immediate)");
+```
+</TryIt>
+
+Notice the order: 1 → 2 → 3. Number 2 runs immediately before the 1-second delay completes.
+
+Cancel an unrun `setTimeout` with `clearTimeout`:
+
+```js
+const id = setTimeout(() => console.log("Not printed"), 5000);
+clearTimeout(id); // cancelled before 5 seconds
+```
+
+## setInterval
+
+Run a function **repeatedly** every interval:
+
+<TryIt>
+```html
+<button id="start">Start countdown</button>
+<p id="display">10</p>
+
+<script>
+  let count = 10;
+  let intervalId;
+
+  document.getElementById("start").addEventListener("click", () => {
+    intervalId = setInterval(() => {
+      count--;
+      document.getElementById("display").textContent = count;
+      if (count <= 0) {
+        clearInterval(intervalId);
+        document.getElementById("display").textContent = "Done!";
+      }
+    }, 500);
+  });
+</script>
+```
+</TryIt>
+
+Always save the ID and call `clearInterval(id)` when done, or the interval runs forever.
+
+## Callback hell
+
+Callbacks are very useful, but deeply nested code becomes hard to read:
+
+```js
+getUser(id, (user) => {
+  getPosts(user.id, (posts) => {
+    getComments(posts[0].id, (comments) => {
+      show(comments); // 3 levels deep!
+    });
+  });
+});
+```
+
+This is called **callback hell** or the "pyramid of doom". The solution: **Promise** and **async/await** (next lessons).
+
+<Steps>
+
+1. Synchronous code runs top to bottom in order.
+2. `setTimeout(fn, ms)` schedules `fn` to run once after `ms` milliseconds.
+3. `setInterval(fn, ms)` schedules `fn` to repeat every `ms` milliseconds.
+4. Store the ID and use `clearTimeout`/`clearInterval` to cancel.
+5. Callbacks can nest, but not too deep — use Promise or async/await.
+
+</Steps>
+
+<Recap>
+
+- Asynchronous JavaScript lets other code run while waiting for slow tasks.
+- `setTimeout(fn, ms)` runs `fn` once after a delay.
+- `setInterval(fn, ms)` runs `fn` repeatedly every interval.
+- Store and cancel with `clearTimeout`/`clearInterval`.
+- Callback hell happens when too many callbacks are nested.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-timeout-01" />
+<Exercise id="javascript-timeout-02" />
+<Exercise id="javascript-timeout-03" />

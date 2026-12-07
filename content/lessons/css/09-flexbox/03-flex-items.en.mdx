@@ -1,0 +1,179 @@
+---
+title: Flex Items
+description: Control how each item grows, shrinks and sets its base size with flex-grow, flex-shrink, flex-basis and order.
+track: css
+module: Flexbox
+order: 3
+duration: 14
+level: pemula
+exercises: [css-flexitem-01, css-flexitem-02, css-flexitem-03]
+tags: [flexbox, flex-grow, flex-shrink, flex-basis, order, flex]
+updatedAt: 2026-12-07
+---
+
+## Who gets the extra space?
+
+<Chat>
+<Say who="kamu">I have a left sidebar and a right content area. I want the sidebar to stay 200px and the content to fill the rest. How?</Say>
+<Say who="bit">That's what `flex-grow`, `flex-shrink` and `flex-basis` are for. Put simply, you set each item's **share** of the available space.</Say>
+</Chat>
+
+## Three properties, one shorthand
+
+<KeyTerm term="flex-grow">The share of leftover space this item receives. `0` = don't grow. `1` = take an equal share. `2` = take twice the share.</KeyTerm>
+
+<KeyTerm term="flex-shrink">How fast this item shrinks when space is tight. `0` = never shrink. Default `1`.</KeyTerm>
+
+<KeyTerm term="flex-basis">The base size of an item before leftover space is distributed. Can be `auto`, a px value, or `%`.</KeyTerm>
+
+All three can be written as a shorthand: `flex: grow shrink basis`.
+
+```css
+.item { flex: 1; }         /* grow:1 shrink:1 basis:0 */
+.item { flex: 0 0 200px; } /* no grow, no shrink, 200px */
+```
+
+## flex-grow: dividing leftover space
+
+<TryIt>
+```html
+<style>
+  .row { display: flex; gap: 8px; background: #f0fdf4; padding: 8px; }
+  .a { flex: 1; background: #bbf7d0; padding: 10px; }
+  .b { flex: 2; background: #4ade80; padding: 10px; }
+  .c { flex: 1; background: #bbf7d0; padding: 10px; }
+</style>
+
+<div class="row">
+  <div class="a">flex: 1</div>
+  <div class="b">flex: 2</div>
+  <div class="c">flex: 1</div>
+</div>
+```
+</TryIt>
+
+The leftover space is split 4 ways (1+2+1). `.b` gets 2 shares, `.a` and `.c` each get 1.
+
+## Sidebar + content layout
+
+The most common layout pattern in real apps:
+
+<TryIt>
+```html
+<style>
+  .layout {
+    display: flex;
+    gap: 16px;
+  }
+  .sidebar {
+    flex: 0 0 180px;   /* no grow, no shrink, 180px */
+    background: #ede9fe;
+    padding: 12px;
+    border-radius: 6px;
+  }
+  .content {
+    flex: 1;           /* take all the rest */
+    background: #f8fafc;
+    padding: 12px;
+    border-radius: 6px;
+  }
+</style>
+
+<div class="layout">
+  <aside class="sidebar">
+    <p><b>Menu</b></p>
+    <p>Home</p>
+    <p>Products</p>
+    <p>Contact</p>
+  </aside>
+  <main class="content">
+    <h2>Welcome to Warung Koding!</h2>
+    <p>The main content fills all remaining space here.</p>
+  </main>
+</div>
+```
+</TryIt>
+
+## order: change display order without touching HTML
+
+<KeyTerm term="order">The display order of an item. All items default to `0`. Items with a smaller value appear first. Negative values are allowed.</KeyTerm>
+
+<TryIt>
+```html
+<style>
+  .shelf { display: flex; gap: 8px; }
+  .item { background: #fde68a; padding: 8px 14px; border-radius: 4px; }
+  .featured { order: -1; background: #fbbf24; font-weight: bold; }
+</style>
+
+<div class="shelf">
+  <div class="item">One</div>
+  <div class="item">Two</div>
+  <div class="item featured">Promo!</div>
+  <div class="item">Three</div>
+</div>
+```
+</TryIt>
+
+"Promo!" is third in the HTML, but `order: -1` makes it appear first visually.
+
+<Callout type="warning">
+`order` only changes the visual order, not the DOM order. Screen readers and keyboard navigation still follow the HTML order. Don't use `order` for content where sequence matters semantically.
+</Callout>
+
+## Making cards the same height
+
+A common problem: cards have different heights. Flexbox + `flex-grow` on the card's inner content solves it:
+
+<TryIt>
+```html
+<style>
+  .list { display: flex; gap: 12px; align-items: stretch; }
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    width: 140px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 14px; }
+  .card p  { margin: 0; font-size: 12px; flex: 1; } /* fills the rest */
+  .card a  { background: #0d9488; color: white; text-decoration: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; text-align: center; margin-top: 8px; }
+</style>
+
+<div class="list">
+  <div class="card">
+    <h3>Black Coffee</h3>
+    <p>Select Robusta.</p>
+    <a href="#">Order</a>
+  </div>
+  <div class="card">
+    <h3>Pulled Tea</h3>
+    <p>Fresh milk blended with fragrant Malay-style tea, served warm.</p>
+    <a href="#">Order</a>
+  </div>
+</div>
+```
+</TryIt>
+
+`flex: 1` on `<p>` makes the description fill the leftover space, so the button is always at the bottom.
+
+<Steps>
+
+1. Use `flex: 0 0 <size>` for items that must stay a fixed size.
+2. Use `flex: 1` for items that should fill the remaining space.
+3. Use `order` to change display order without changing HTML.
+4. Make equal-height cards with `align-items: stretch` on the container and `flex: 1` on the inner content.
+
+</Steps>
+
+<Recap>
+
+- `flex-grow` sets the share of leftover space; `flex-shrink` controls shrinking; `flex-basis` is the starting size.
+- The shorthand `flex: 1` means grow=1 shrink=1 basis=0.
+- `flex: 0 0 200px` locks an item to 200px.
+- `order` changes the visual order without touching HTML — but don't use it for semantically ordered content.
+
+</Recap>

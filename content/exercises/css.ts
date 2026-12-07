@@ -1644,5 +1644,60 @@ const pack = [
     hint: "`grid-template-columns: 200px 200px`, then `var(--brand)` for the color.",
     tests: ["Projects are a two-column grid", "Cards have corners and padding", "The button uses the brand color"],
   }),
+
+  // 13 CSS Modern — fitur-modern lesson
+  quiz("css-modern-01", 1, {
+    title: "CSS nesting",
+    prompt: "Dalam CSS nesting, apa arti `&` di dalam blok selektor?",
+    hint: "Bayangkan `&` sebagai pengganti selektor yang sedang dibuka.",
+    options: [
+      ["Selektor anak langsung", "`>` yang berfungsi sebagai anak langsung."],
+      ["Selektor induk saat ini", "Betul. `&:hover` sama dengan menulis `.induk:hover` di luar."],
+      ["Semua elemen", "Itu `*`."],
+      ["Selektor sibling", "Itu `+` atau `~`."],
+    ],
+  }, {
+    title: "CSS nesting",
+    prompt: "In CSS nesting, what does `&` mean inside a selector block?",
+    hint: "Think of `&` as a stand-in for the selector being opened.",
+    options: [
+      ["The direct child selector", "`>` selects direct children."],
+      ["The current parent selector", "Right. `&:hover` is the same as writing `.parent:hover` outside."],
+      ["All elements", "That's `*`."],
+      ["The sibling selector", "That's `+` or `~`."],
+    ],
+  }),
+
+  blank("css-modern-02", ".kartu {\n  background: white;\n  [[0]] {\n    font-size: 18px;\n  }\n  [[1]]:hover {\n    box-shadow: 0 4px 8px rgba(0,0,0,.1);\n  }\n}", [["h2", "h3"], ["&"]], {
+    title: "Nesting elemen dan pseudo",
+    prompt: "Tulis `h2` anak di dalam `.kartu`, dan beri shadow saat `.kartu` di-hover dengan `&`.",
+    hint: "Elemen anak ditulis langsung. Pseudo-class induk butuh `&`.",
+    explain: "Tanpa `&`, nama tag diasumsikan sebagai keturunan. Dengan `&`, pseudo-class ditempel ke selektor induk.",
+  }, {
+    title: "Nesting elements and pseudo",
+    prompt: "Write a child `h2` inside `.card`, and add a shadow when `.card` is hovered using `&`.",
+    hint: "Child elements are written directly. The parent's pseudo-class needs `&`.",
+    explain: "Without `&`, a tag name is treated as a descendant. With `&`, the pseudo-class attaches to the parent selector.",
+  }),
+
+  challenge("css-modern-03", "html", {
+    starter: "<style>\n  :root { --brand: #7c3aed; }\n  /* Use aspect-ratio to give .video a 16/9 ratio and --brand for its background */\n</style>\n\n<div class=\"video\">16:9</div>\n",
+    solution: "<style>\n  :root { --brand: #7c3aed; }\n  .video { aspect-ratio: 16 / 9; background: var(--brand); display: flex; align-items: center; justify-content: center; color: white; border-radius: 8px; }\n</style>\n\n<div class=\"video\">16:9</div>\n",
+    checks: [
+      { dom: { selector: ".video", style: { "aspect-ratio": "16 / 9" } } },
+      { dom: { selector: ".video", style: { "background-color": "rgb(124, 58, 237)" } } },
+      { dom: { selector: ".video", style: { display: "flex" } } },
+    ],
+  }, {
+    title: "Rasio aspek dan variabel",
+    prompt: "`.video` harus punya `aspect-ratio: 16 / 9` dan latar `var(--brand)` (ungu dari `:root`). Beri juga `display: flex`.",
+    hint: "`aspect-ratio: 16 / 9` dan `background: var(--brand)`.",
+    tests: ["Rasio aspek 16/9", "Latar berwarna ungu dari variabel", "Display flex"],
+  }, {
+    title: "Aspect ratio and variables",
+    prompt: "`.video` must have `aspect-ratio: 16 / 9` and a `var(--brand)` background (purple from `:root`). Also give it `display: flex`.",
+    hint: "`aspect-ratio: 16 / 9` and `background: var(--brand)`.",
+    tests: ["16/9 aspect ratio", "Purple background from variable", "Display flex"],
+  }),
 ];
 export default pack;

@@ -1,0 +1,167 @@
+---
+title: React Router
+description: Membuat aplikasi multi-halaman dengan React Router, navigasi antara halaman tanpa reload.
+track: react
+module: Routing
+order: 1
+duration: 14
+level: menengah
+exercises: [react-router-01, react-router-02, react-router-03]
+tags: [routing, React Router, Link, BrowserRouter, Route]
+updatedAt: 2026-12-07
+---
+
+## Navigasi tanpa reload
+
+<Chat>
+<Say who="kamu">Aplikasi React-ku hanya punya satu halaman. Bagaimana cara membuat banyak halaman seperti website biasa, tapi tanpa reload?</Say>
+<Say who="bit">Pakai React Router. Bayangkan peta warung makan: setiap meja punya nomor, dan kamu bisa berpindah meja tanpa keluar dan masuk lagi ke warung.</Say>
+</Chat>
+
+React Router adalah library paling populer untuk routing di React. Routing di sini berarti menampilkan komponen yang berbeda berdasarkan URL saat ini, tanpa reload halaman.
+
+## Instalasi
+
+```bash
+npm install react-router-dom
+```
+
+## Setup dasar
+
+```jsx
+// main.jsx
+import { BrowserRouter } from "react-router-dom";
+import App from "./App";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>
+);
+```
+
+```jsx
+// App.jsx
+import { Routes, Route } from "react-router-dom";
+import Beranda from "./pages/Beranda";
+import TentangKami from "./pages/TentangKami";
+import TidakDitemukan from "./pages/TidakDitemukan";
+
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Beranda />} />
+      <Route path="/tentang" element={<TentangKami />} />
+      <Route path="*" element={<TidakDitemukan />} />
+    </Routes>
+  );
+}
+```
+
+<Output>
+URL: /          → menampilkan Beranda
+URL: /tentang   → menampilkan TentangKami
+URL: /apa-saja  → menampilkan TidakDitemukan
+</Output>
+
+## Link: navigasi tanpa reload
+
+Jangan pakai `<a href>` untuk navigasi antar halaman di React Router. Pakai `<Link>`:
+
+```jsx
+import { Link } from "react-router-dom";
+
+function NavBar() {
+  return (
+    <nav>
+      <Link to="/">Beranda</Link>
+      <Link to="/tentang">Tentang Kami</Link>
+      <Link to="/produk">Produk</Link>
+    </nav>
+  );
+}
+```
+
+`<a href>` akan me-reload seluruh halaman dan menghancurkan state React. `<Link>` hanya mengubah URL dan merender ulang komponen yang berubah.
+
+## NavLink: link yang tahu posisinya
+
+`<NavLink>` seperti `<Link>` tapi otomatis menambahkan class `active` saat URL cocok:
+
+```jsx
+import { NavLink } from "react-router-dom";
+
+function NavBar() {
+  return (
+    <nav>
+      <NavLink to="/" end style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>
+        Beranda
+      </NavLink>
+      <NavLink to="/tentang" style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>
+        Tentang
+      </NavLink>
+    </nav>
+  );
+}
+```
+
+Prop `end` di link Beranda memastikan ia hanya aktif di `/` persis, bukan di `/tentang` atau `/produk`.
+
+## Navigasi programatik
+
+Untuk berpindah halaman dari kode (setelah submit form, misalnya):
+
+```jsx
+import { useNavigate } from "react-router-dom";
+
+function FormLogin() {
+  const navigate = useNavigate();
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    // ... proses login
+    navigate("/dasbor"); // pindah ke halaman dasbor
+  }
+
+  return <form onSubmit={handleSubmit}>...</form>;
+}
+```
+
+<Compare>
+<Side title="Jangan pakai a href" tone="coral" good={false}>
+
+```jsx
+<a href="/tentang">Tentang</a>
+```
+
+Halaman dimuat ulang. State React hilang. Seperti keluar dan masuk lagi ke aplikasi.
+
+</Side>
+<Side title="Pakai Link" tone="teal" good>
+
+```jsx
+<Link to="/tentang">Tentang</Link>
+```
+
+Hanya URL yang berubah. State tetap ada. Komponen yang perlu saja yang render ulang.
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- Bungkus aplikasi dengan `BrowserRouter` di `main.jsx`.
+- Gunakan `Routes` dan `Route` untuk mendefinisikan halaman berdasarkan URL.
+- Pakai `<Link to="/path">` untuk navigasi supaya tidak ada reload.
+- `<NavLink>` menambahkan `isActive` untuk styling link yang sedang aktif.
+- `useNavigate()` untuk navigasi dari kode, misalnya setelah login berhasil.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-router-01" />
+<Exercise id="react-router-02" />
+<Exercise id="react-router-03" />

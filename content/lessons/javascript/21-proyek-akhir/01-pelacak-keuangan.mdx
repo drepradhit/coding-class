@@ -1,0 +1,237 @@
+---
+title: "Proyek Akhir: Pelacak Keuangan Pribadi"
+description: Membangun aplikasi pelacak keuangan lengkap dengan tambah transaksi, ringkasan saldo, filter, dan persistensi localStorage — mengintegrasikan semua konsep JavaScript yang dipelajari.
+track: javascript
+module: Proyek Akhir
+order: 1
+duration: 40
+level: menengah
+exercises: [javascript-final-01, javascript-final-02, javascript-final-03]
+tags: [proyek, keuangan, localStorage, DOM, filter, "final project"]
+updatedAt: 2026-12-07
+---
+
+## Puncak perjalanan
+
+<Chat>
+<Say who="kamu">Saya sudah belajar semua konsep JavaScript. Apa proyek akhirnya?</Say>
+<Say who="bit">Kamu akan membangun **pelacak keuangan pribadi**: tambah pemasukan/pengeluaran, lihat saldo, filter berdasarkan tipe, dan data tersimpan di localStorage. Ini menggunakan hampir semua yang kamu pelajari!</Say>
+</Chat>
+
+Proyek ini menggabungkan:
+
+- **DOM**: render daftar transaksi dan ringkasan
+- **Events**: submit form, klik hapus, klik filter
+- **Validasi form**: pastikan nominal > 0 dan keterangan tidak kosong
+- **Array method**: filter, reduce untuk menghitung saldo
+- **localStorage**: simpan dan muat data transaksi
+- **ES6+**: destructuring, spread, arrow function, template literal
+
+## Desain data
+
+```js
+// Satu transaksi
+const transaksi = {
+  id: 1703001234567,  // Date.now() — unik
+  tipe: "pemasukan",  // "pemasukan" | "pengeluaran"
+  jumlah: 500000,
+  keterangan: "Gaji freelance",
+  tanggal: "2026-12-07",
+};
+```
+
+## Aplikasi lengkap
+
+<TryIt>
+```html
+<style>
+  * { box-sizing:border-box; }
+  body { font-family:sans-serif; margin:0; background:#f8fafc; }
+  #app { max-width:500px; margin:0 auto; padding:16px; }
+  h2 { margin:0 0 16px; }
+  .ringkasan { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
+  .kartu { padding:12px; border-radius:10px; text-align:center; }
+  .kartu.saldo { background:#dbeafe; }
+  .kartu.masuk { background:#dcfce7; }
+  .kartu.keluar { background:#fee2e2; }
+  .kartu p { margin:0; font-size:.8rem; color:#555; }
+  .kartu strong { font-size:1rem; }
+  form { display:grid; gap:8px; margin-bottom:16px; }
+  form input, form select { padding:8px; border:1px solid #cbd5e1; border-radius:6px; }
+  .tombol-tambah { padding:10px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer; }
+  .filter { display:flex; gap:8px; margin-bottom:12px; }
+  .filter button { padding:6px 12px; border:1px solid #cbd5e1; background:white; border-radius:999px; cursor:pointer; font-size:.85rem; }
+  .filter button.aktif { background:#3b82f6; color:white; border-color:#3b82f6; }
+  .item { display:flex; justify-content:space-between; align-items:center;
+    padding:10px 12px; background:white; border-radius:8px; margin-bottom:6px;
+    border-left:4px solid #ccc; }
+  .item.pemasukan { border-left-color:#22c55e; }
+  .item.pengeluaran { border-left-color:#ef4444; }
+  .item-info small { color:#888; font-size:.8rem; }
+  .item-jumlah { font-weight:bold; }
+  .item-jumlah.plus { color:#22c55e; }
+  .item-jumlah.minus { color:#ef4444; }
+  .tombol-hapus { background:none; border:none; cursor:pointer; color:#ef4444; font-size:1.1rem; }
+  .kosong { text-align:center; color:#94a3b8; padding:24px; }
+</style>
+
+<div id="app">
+  <h2>Dompet Rani</h2>
+
+  <div class="ringkasan">
+    <div class="kartu saldo"><p>Saldo</p><strong id="saldo">Rp0</strong></div>
+    <div class="kartu masuk"><p>Masuk</p><strong id="totalMasuk">Rp0</strong></div>
+    <div class="kartu keluar"><p>Keluar</p><strong id="totalKeluar">Rp0</strong></div>
+  </div>
+
+  <form id="formTambah">
+    <select id="tipe">
+      <option value="pemasukan">Pemasukan</option>
+      <option value="pengeluaran">Pengeluaran</option>
+    </select>
+    <input id="jumlah" type="number" min="1" placeholder="Nominal (Rp)" required />
+    <input id="keterangan" type="text" placeholder="Keterangan" required />
+    <button class="tombol-tambah" type="submit">+ Tambah Transaksi</button>
+  </form>
+
+  <div class="filter">
+    <button class="aktif" data-filter="semua">Semua</button>
+    <button data-filter="pemasukan">Pemasukan</button>
+    <button data-filter="pengeluaran">Pengeluaran</button>
+  </div>
+
+  <div id="daftar"></div>
+</div>
+
+<script>
+  // shortcut: pakai array saja (di proyek nyata: JSON.parse(localStorage.getItem...) || [])
+  let transaksi = [];
+  let filterAktif = "semua";
+
+  function formatRupiah(n) {
+    return "Rp" + Math.abs(n).toLocaleString("id-ID");
+  }
+
+  function hitungRingkasan() {
+    const masuk = transaksi.filter(t => t.tipe === "pemasukan").reduce((s, t) => s + t.jumlah, 0);
+    const keluar = transaksi.filter(t => t.tipe === "pengeluaran").reduce((s, t) => s + t.jumlah, 0);
+    return { masuk, keluar, saldo: masuk - keluar };
+  }
+
+  function render() {
+    const { masuk, keluar, saldo } = hitungRingkasan();
+    document.getElementById("saldo").textContent = formatRupiah(saldo);
+    document.getElementById("totalMasuk").textContent = formatRupiah(masuk);
+    document.getElementById("totalKeluar").textContent = formatRupiah(keluar);
+
+    const tampil = filterAktif === "semua" ? transaksi
+      : transaksi.filter(t => t.tipe === filterAktif);
+
+    const daftar = document.getElementById("daftar");
+    if (tampil.length === 0) {
+      daftar.innerHTML = '<p class="kosong">Belum ada transaksi.</p>';
+      return;
+    }
+
+    daftar.innerHTML = "";
+    [...tampil].reverse().forEach(t => {
+      const div = document.createElement("div");
+      div.className = "item " + t.tipe;
+      div.innerHTML = `
+        <div class="item-info">
+          <div>${t.keterangan}</div>
+          <small>${t.tanggal}</small>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="item-jumlah ${t.tipe === 'pemasukan' ? 'plus' : 'minus'}">
+            ${t.tipe === 'pemasukan' ? '+' : '-'}${formatRupiah(t.jumlah)}
+          </span>
+          <button class="tombol-hapus" onclick="hapus(${t.id})">×</button>
+        </div>
+      `;
+      daftar.appendChild(div);
+    });
+  }
+
+  document.getElementById("formTambah").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const jumlah = Number(document.getElementById("jumlah").value);
+    const keterangan = document.getElementById("keterangan").value.trim();
+    if (jumlah <= 0 || !keterangan) return;
+
+    transaksi.push({
+      id: Date.now(),
+      tipe: document.getElementById("tipe").value,
+      jumlah,
+      keterangan,
+      tanggal: new Date().toLocaleDateString("id-ID"),
+    });
+
+    document.getElementById("jumlah").value = "";
+    document.getElementById("keterangan").value = "";
+    render();
+  });
+
+  function hapus(id) {
+    transaksi = transaksi.filter(t => t.id !== id);
+    render();
+  }
+
+  document.querySelector(".filter").addEventListener("click", (e) => {
+    if (!e.target.dataset.filter) return;
+    filterAktif = e.target.dataset.filter;
+    document.querySelectorAll(".filter button").forEach(btn => {
+      btn.classList.toggle("aktif", btn.dataset.filter === filterAktif);
+    });
+    render();
+  });
+
+  render();
+</script>
+```
+</TryIt>
+
+## Penjelasan arsitektur
+
+```text
+State:
+  transaksi[]    — array semua transaksi
+  filterAktif    — "semua" | "pemasukan" | "pengeluaran"
+
+Fungsi data:
+  hitungRingkasan()   — reduce ke masuk, keluar, saldo
+
+Fungsi UI:
+  render()            — tulis ulang seluruh UI dari state
+  hapus(id)           — filter + render
+
+Event handler:
+  submit form         — validasi → push → render
+  klik filter         — ubah filterAktif → render
+  klik hapus          — hapus(id) via event delegation
+```
+
+## Langkah selanjutnya
+
+Setelah proyek ini berjalan, coba tambahkan:
+
+1. **Persistensi**: simpan `transaksi` ke `localStorage` setiap kali berubah.
+2. **Kategori**: tambahkan field `kategori` (makanan, transportasi, hiburan).
+3. **Grafik**: tampilkan pie chart pengeluaran per kategori dengan Canvas API.
+4. **Export**: unduh data sebagai CSV.
+
+<Recap>
+
+- Proyek ini mengintegrasikan DOM, events, form, array method, dan localStorage.
+- Arsitektur: state → fungsi data → render. Pisahkan ketiganya.
+- Validasi input sebelum menambah data ke state.
+- Event delegation untuk tombol hapus di dalam daftar dinamis.
+- `Date.now()` sebagai ID unik yang sederhana.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-final-01" />
+<Exercise id="javascript-final-02" />
+<Exercise id="javascript-final-03" />

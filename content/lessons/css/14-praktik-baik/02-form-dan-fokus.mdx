@@ -1,0 +1,208 @@
+---
+title: Menata Form dan Fokus
+description: Buat form yang nyaman diisi, perhatikan aksesibilitas keyboard, dan jaga kontras warna yang cukup.
+track: css
+module: Praktik Baik
+order: 2
+duration: 14
+level: pemula
+exercises: [css-form-01, css-form-02, css-form-03]
+tags: [form, input, focus, aksesibilitas, kontras, outline, praktik-baik]
+updatedAt: 2026-12-07
+---
+
+## Form yang membuat pengguna frustrasi
+
+<Chat>
+<Say who="kamu">Form ku sudah cantik setelah dihilangkan semua garis bawaannya. Tapi reviewer bilang ada masalah aksesibilitas?</Say>
+<Say who="bit">Saat kamu menghilangkan `outline`, pengguna keyboard tidak bisa tahu sedang fokus di input mana. Itu masalah serius. Mari buat form yang cantik sekaligus bisa dipakai semua orang.</Say>
+</Chat>
+
+## Reset dan gaya dasar form
+
+Elemen form punya gaya bawaan yang berbeda di setiap browser. Reset dulu, lalu bangun tampilan sendiri:
+
+<TryIt>
+```html
+<style>
+  .form { max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
+
+  .form label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .form input,
+  .form textarea,
+  .form select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: white;
+    color: #111827;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .form input:focus,
+  .form textarea:focus,
+  .form select:focus {
+    outline: none;
+    border-color: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+  }
+
+  .form button {
+    padding: 9px 20px;
+    background: #0d9488;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .form button:hover { background: #0f766e; }
+</style>
+
+<form class="form">
+  <div>
+    <label for="nama">Nama</label>
+    <input type="text" id="nama" placeholder="Budi Santoso">
+  </div>
+  <div>
+    <label for="email">Email</label>
+    <input type="email" id="email" placeholder="budi@email.com">
+  </div>
+  <div>
+    <label for="pesan">Pesan</label>
+    <textarea id="pesan" rows="3" placeholder="Tuliskan pesanmu..."></textarea>
+  </div>
+  <button type="submit">Kirim</button>
+</form>
+```
+</TryIt>
+
+## Jangan hapus outline — ganti saja!
+
+<Compare>
+<Side title="Berbahaya" tone="coral" good={false}>
+
+```css
+input:focus { outline: none; }
+/* Pengguna keyboard tidak tahu sedang di mana */
+```
+
+</Side>
+<Side title="Aman dan cantik" tone="teal" good>
+
+```css
+input:focus {
+  outline: none;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13,148,136,.15);
+}
+/* Tetap terlihat jelas bagi pengguna keyboard */
+```
+
+</Side>
+</Compare>
+
+<Callout type="important">
+**Jangan pernah menghapus fokus tanpa menggantinya.** Ini melanggar aturan aksesibilitas WCAG dan membuat halaman tidak bisa dipakai hanya dengan keyboard.
+</Callout>
+
+## Validasi visual: warna merah untuk error
+
+<TryIt>
+```html
+<style>
+  .kolom { margin-bottom: 12px; }
+  label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+
+  input:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13,148,136,.15); }
+
+  .error input { border-color: #dc2626; }
+  .error input:focus { box-shadow: 0 0 0 3px rgba(220,38,38,.15); }
+  .pesan-error { color: #dc2626; font-size: 12px; margin-top: 4px; }
+</style>
+
+<div class="kolom">
+  <label>Nama</label>
+  <input type="text" value="Rani Dewi">
+</div>
+<div class="kolom error">
+  <label>Email</label>
+  <input type="email" value="bukan-email">
+  <p class="pesan-error">Format email tidak valid.</p>
+</div>
+```
+</TryIt>
+
+## Kontras warna: minimal 4.5:1
+
+Teks yang sulit dibaca bukan hanya masalah estetika — ini membuatnya tidak bisa dipakai oleh pengguna dengan penglihatan terbatas:
+
+```text
+Kontras minimum WCAG AA:
+- Teks normal: 4.5:1
+- Teks besar (18px+ atau 14px bold): 3:1
+- Komponen UI (border, ikon): 3:1
+```
+
+<Compare>
+<Side title="Gagal kontras" tone="coral" good={false}>
+
+```css
+color: #9ca3af;      /* abu-abu terang di atas putih */
+/* rasio ~ 2.8:1 — gagal */
+```
+
+</Side>
+<Side title="Lulus kontras" tone="teal" good>
+
+```css
+color: #374151;      /* abu-abu gelap di atas putih */
+/* rasio ~ 10:1 — lulus */
+```
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+Alat cek kontras gratis: **WebAIM Contrast Checker** (webaim.org/resources/contrastchecker). Gunakan sebelum menetapkan warna teks dalam desain.
+</Callout>
+
+<Steps>
+
+1. Set `width: 100%` dan `box-sizing: border-box` pada semua input.
+2. Jangan hapus `outline` — ganti dengan border berwarna dan `box-shadow` ring.
+3. Pakai warna merah (`#dc2626`) untuk state error dan hijau untuk sukses.
+4. Pastikan kontras teks minimal 4.5:1 dengan alat cek warna.
+
+</Steps>
+
+<Recap>
+
+- Reset gaya bawaan form dengan `border`, `padding`, `font-family: inherit`, dan `box-sizing: border-box`.
+- Ganti `outline` dengan `border-color` + `box-shadow` agar fokus tetap terlihat.
+- Validasi visual: warna merah untuk error, label deskriptif, pesan error di bawah input.
+- Kontras teks minimal 4.5:1 untuk aksesibilitas penglihatan.
+
+</Recap>

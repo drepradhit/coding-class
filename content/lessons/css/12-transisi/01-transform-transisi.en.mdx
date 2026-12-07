@@ -1,0 +1,157 @@
+---
+title: Transform and Transitions
+description: Move, rotate and scale elements with transform, then make the changes smooth with transition.
+track: css
+module: Transitions and Animations
+order: 1
+duration: 14
+level: pemula
+exercises: [css-transform-01, css-transform-02, css-transform-03]
+tags: [transform, transition, translate, rotate, scale, hover]
+updatedAt: 2026-12-07
+---
+
+## Why does that button feel alive on hover?
+
+<Chat>
+<Say who="kamu">There's a button that lifts slightly on hover. Is that JavaScript?</Say>
+<Say who="bit">No need! CSS has `transform` for changing position, size and rotation — and `transition` to make those changes run smoothly. Two properties are all it takes.</Say>
+</Chat>
+
+## transform: change appearance without shifting layout
+
+<KeyTerm term="transform">A CSS property that moves, rotates or scales an element's appearance **without** changing the space it occupies in the layout. Other elements don't shift.</KeyTerm>
+
+The four most commonly used functions:
+
+```text
+translate(x, y)   → move right/down (negative: left/up)
+translateY(-4px)  → lift up by 4px
+rotate(45deg)     → rotate 45 degrees clockwise
+scale(1.1)        → enlarge by 10%
+scale(1.5, 2)     → 1.5x horizontal, 2x vertical
+```
+
+<TryIt>
+```html
+<style>
+  .row { display: flex; gap: 16px; padding: 32px; background: #f0f9ff; }
+  .box { width: 60px; height: 60px; background: #38bdf8; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: white; font-size: 11px; }
+  .up     { transform: translateY(-12px); }
+  .spin   { transform: rotate(45deg); }
+  .big    { transform: scale(1.4); }
+</style>
+
+<div class="row">
+  <div class="box">Normal</div>
+  <div class="box up">Up</div>
+  <div class="box spin">Spin</div>
+  <div class="box big">Big</div>
+</div>
+```
+</TryIt>
+
+Notice: the "Normal" box doesn't move even though its neighbors change. Transform doesn't affect layout.
+
+## transition: smooth changes
+
+`transition` tells the browser: "If this property changes, animate that change over N seconds."
+
+```css
+.btn {
+  transition: transform 0.2s ease;
+  /* property  duration  timing-function */
+}
+.btn:hover {
+  transform: translateY(-3px);
+}
+```
+
+<TryIt>
+```html
+<style>
+  .btn {
+    display: inline-block;
+    background: #0d9488;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+  }
+  .btn:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+</style>
+
+<button class="btn">Order Now</button>
+```
+</TryIt>
+
+## Timing functions: animation personality
+
+```text
+ease         → starts slow, speeds up, slows down at end (default)
+ease-in      → starts slow, gets faster
+ease-out     → starts fast, slows at end (feels natural)
+linear       → constant speed
+ease-in-out  → slow at both start and end
+```
+
+<TryIt>
+```html
+<style>
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    width: 60px;
+    height: 30px;
+    background: #818cf8;
+    border-radius: 4px;
+    transition: width 0.6s;
+  }
+  .ease     { transition-timing-function: ease; }
+  .ease-out { transition-timing-function: ease-out; }
+  .linear   { transition-timing-function: linear; }
+  .list:hover .item { width: 240px; }
+</style>
+
+<div class="list">
+  <div class="item ease">ease</div>
+  <div class="item ease-out">ease-out</div>
+  <div class="item linear">linear</div>
+</div>
+```
+</TryIt>
+
+Hover over the boxes to see the different animation personalities.
+
+## Animate only transform and opacity
+
+<Callout type="important">
+Only `transform` and `opacity` are animated efficiently by the GPU. Animating `width`, `height`, `top` or `left` forces the browser to recalculate layout on every frame — the page becomes slow on weaker devices. Use `transform: translate` instead of `top`/`left`.
+</Callout>
+
+<Steps>
+
+1. Use `transform` to move, rotate or scale elements — layout is not disturbed.
+2. Add `transition: property duration timing` on the initial state (not on `:hover`).
+3. Change the property in `:hover` or `:focus` — the transition runs automatically.
+4. Animate only `transform` and `opacity` for best performance.
+
+</Steps>
+
+<Recap>
+
+- `transform` changes the visual appearance without affecting other elements' positions.
+- Main functions: `translate`, `rotate`, `scale`.
+- `transition` makes changes run smoothly with your chosen duration and timing.
+- For performance, only animate `transform` and `opacity`.
+
+</Recap>

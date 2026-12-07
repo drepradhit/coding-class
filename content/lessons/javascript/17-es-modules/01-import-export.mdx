@@ -1,0 +1,157 @@
+---
+title: ES Modules — import dan export
+description: Membagi kode ke banyak file dengan export dan import, memahami perbedaan named dan default export, dan mengatur struktur folder proyek JavaScript.
+track: javascript
+module: ES Modules
+order: 1
+duration: 13
+level: menengah
+exercises: [javascript-module-01, javascript-module-02, javascript-module-03]
+tags: [modules, import, export, "named export", "default export", ESM]
+updatedAt: 2026-12-07
+---
+
+## Kode yang terbagi rapi
+
+<Chat>
+<Say who="kamu">Semakin banyak kode, file JavaScript saya makin panjang dan susah dibaca. Harus gimana?</Say>
+<Say who="bit">Pecah kode ke banyak file, lalu sambungkan dengan **ES Modules**. Satu file = satu tanggung jawab. Lebih mudah dibaca, ditest, dan dipakai ulang.</Say>
+</Chat>
+
+Bayangkan dapur restoran. Ada chef khusus pasta, chef khusus grill, dan chef khusus dessert. Setiap chef (file) fokus pada bidangnya. Manajer (file utama) mengkoordinasi semuanya. Itulah pola modules.
+
+## Named export
+
+Ekspor berdasarkan nama — bisa banyak per file:
+
+```js
+// utils.js
+export function tambah(a, b) {
+  return a + b;
+}
+
+export function kurang(a, b) {
+  return a - b;
+}
+
+export const TAX_RATE = 0.11;
+```
+
+```js
+// main.js
+import { tambah, kurang, TAX_RATE } from "./utils.js";
+
+console.log(tambah(10, 5)); // 15
+console.log(TAX_RATE);       // 0.11
+```
+
+Atau import semuanya sekaligus dengan alias:
+
+```js
+import * as utils from "./utils.js";
+console.log(utils.tambah(2, 3)); // 5
+```
+
+## Default export
+
+Setiap file hanya boleh punya **satu** default export. Biasanya untuk ekspor utama file tersebut:
+
+```js
+// kasir.js
+export default class Kasir {
+  constructor() { this.total = 0; }
+  tambah(harga) { this.total += harga; }
+}
+```
+
+```js
+// main.js — nama bebas saat import
+import Kasir from "./kasir.js";
+import MyKasir from "./kasir.js"; // nama boleh berbeda
+```
+
+## Named vs default
+
+```text
+Named export:
+  export function fn() {}      → import { fn } from "./file.js"
+
+Default export:
+  export default function fn() {}  → import fn from "./file.js"
+```
+
+<Compare>
+<Side title="Named — gunakan untuk" tone="teal">
+
+- Banyak fungsi/konstanta dari satu file (utils, helpers)
+- Nama harus sama antara export dan import (atau pakai `as`)
+
+</Side>
+<Side title="Default — gunakan untuk" tone="sky">
+
+- Satu class, komponen, atau fungsi utama per file
+- Nama bebas saat import
+
+</Side>
+</Compare>
+
+## Struktur folder proyek
+
+```text
+src/
+  index.js         ← entry point
+  utils/
+    math.js        ← export tambah, kurang, kali
+    format.js      ← export formatRupiah, formatTanggal
+  models/
+    user.js        ← export default class User
+    product.js     ← export default class Product
+  services/
+    api.js         ← export fetchUser, fetchProducts
+```
+
+```js
+// format.js
+export function formatRupiah(angka) {
+  return "Rp" + angka.toLocaleString("id-ID");
+}
+
+export function formatTanggal(date) {
+  return new Intl.DateTimeFormat("id-ID").format(date);
+}
+```
+
+```js
+// index.js
+import { formatRupiah } from "./utils/format.js";
+import User from "./models/user.js";
+```
+
+<Callout type="tip">
+Di browser, tambahkan `type="module"` pada tag script: `<script type="module" src="main.js">`. Di Node.js, namakan file `.mjs` atau tambahkan `"type": "module"` di `package.json`.
+</Callout>
+
+<Steps>
+
+1. Buat file terpisah untuk setiap grup tanggung jawab.
+2. Gunakan `export` di depan fungsi, kelas, atau variabel yang ingin dibagi.
+3. Gunakan `import { ... } from "./file.js"` di file yang membutuhkan.
+4. Satu file = satu default export maksimal; named export boleh banyak.
+5. Path import harus dimulai dengan `./` atau `../` untuk file lokal.
+
+</Steps>
+
+<Recap>
+
+- Named export: `export function fn` → `import { fn }` — bisa banyak per file.
+- Default export: `export default fn` → `import fn` — satu per file, nama bebas.
+- Modules membuat kode lebih mudah diuji, dibaca, dan digunakan ulang.
+- Di browser gunakan `<script type="module">`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-module-01" />
+<Exercise id="javascript-module-02" />
+<Exercise id="javascript-module-03" />

@@ -1,0 +1,143 @@
+---
+title: Jenis Error dan Debugging
+description: Mengenal TypeError, ReferenceError, SyntaxError, dan RangeError, serta cara men-debug dengan DevTools browser.
+track: javascript
+module: Error Handling
+order: 2
+duration: 12
+level: pemula
+exercises: [javascript-errortype-01, javascript-errortype-02, javascript-errortype-03]
+tags: [TypeError, ReferenceError, SyntaxError, RangeError, debugging, DevTools]
+updatedAt: 2026-12-07
+---
+
+## Kenali musuhmu
+
+<Chat>
+<Say who="kamu">Console penuh pesan merah. Saya bingung harus mulai dari mana.</Say>
+<Say who="bit">Pesan error itu temanmu! Setiap error punya **nama** dan **pesan** yang menunjukkan persis di mana masalahnya. Pelajari polanya dan kamu bisa debug lebih cepat.</Say>
+</Chat>
+
+Jenis error yang paling sering ditemui:
+
+## TypeError
+
+Terjadi saat kamu melakukan operasi pada tipe yang salah — seperti memanggil method pada `null` atau `undefined`.
+
+<TryIt>
+```js
+// null tidak punya method
+try {
+  null.toString();
+} catch (err) {
+  console.log(err instanceof TypeError); // true
+  console.log(err.message);
+}
+
+// memanggil bukan-fungsi
+try {
+  const x = 5;
+  x();
+} catch (err) {
+  console.log(err.message); // x is not a function
+}
+```
+</TryIt>
+
+## ReferenceError
+
+Terjadi saat variabel atau nama yang disebutkan tidak ada di scope saat ini.
+
+<TryIt>
+```js
+try {
+  console.log(variabelTidakAda);
+} catch (err) {
+  console.log(err instanceof ReferenceError); // true
+  console.log(err.message);
+}
+```
+</TryIt>
+
+## RangeError dan SyntaxError
+
+`RangeError` muncul untuk nilai di luar jangkauan. `SyntaxError` terjadi kalau kode tidak bisa diparsing sama sekali (tidak bisa ditangkap dengan try/catch karena terjadi sebelum kode berjalan).
+
+<TryIt>
+```js
+// RangeError: array terlalu panjang
+try {
+  new Array(-1);
+} catch (err) {
+  console.log(err instanceof RangeError); // true
+  console.log(err.message);
+}
+```
+</TryIt>
+
+```js
+// SyntaxError: tidak bisa dijalankan sama sekali
+// const a = {;  ← parser langsung gagal
+```
+
+## Membedakan error dengan instanceof
+
+<TryIt>
+```js
+function prosesInput(nilai) {
+  try {
+    if (nilai === null) throw new TypeError("Null tidak diterima");
+    if (nilai < 0) throw new RangeError("Nilai harus positif");
+    return Math.sqrt(nilai);
+  } catch (err) {
+    if (err instanceof TypeError) {
+      return "Tipe salah: " + err.message;
+    }
+    if (err instanceof RangeError) {
+      return "Jangkauan salah: " + err.message;
+    }
+    throw err; // lempar ulang error yang tidak dikenal
+  }
+}
+
+console.log(prosesInput(9));    // 3
+console.log(prosesInput(null)); // Tipe salah...
+console.log(prosesInput(-1));   // Jangkauan salah...
+```
+</TryIt>
+
+## Debugging dengan DevTools
+
+Langkah debug di browser:
+
+<Steps>
+
+1. Buka DevTools dengan `F12` atau `Ctrl+Shift+I` (Windows) / `Cmd+Option+I` (Mac).
+2. Buka tab **Console** untuk melihat error dan log.
+3. Klik nama file di sebelah kanan pesan error untuk pergi ke baris yang error.
+4. Buka tab **Sources**, klik nomor baris untuk pasang **breakpoint** (titik henti).
+5. Reload halaman — kode berhenti di breakpoint, kamu bisa lihat nilai variabel.
+6. Pakai `console.log()`, `console.warn()`, `console.table()` untuk mencetak data.
+
+</Steps>
+
+<Callout type="tip">
+`console.table(array)` menampilkan array objek sebagai tabel yang sangat mudah dibaca di DevTools.
+</Callout>
+
+<Recap>
+
+- **TypeError**: operasi pada tipe yang salah (null, undefined, bukan-fungsi).
+- **ReferenceError**: variabel tidak ditemukan di scope.
+- **RangeError**: nilai di luar batas yang diizinkan.
+- **SyntaxError**: kode tidak bisa diparsing, tidak bisa ditangkap.
+- Gunakan `instanceof` untuk menangani jenis error berbeda secara berbeda.
+- DevTools console + breakpoint adalah alat debug utama.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-errortype-01" />
+<Exercise id="javascript-errortype-02" />
+<Exercise id="javascript-errortype-03" />

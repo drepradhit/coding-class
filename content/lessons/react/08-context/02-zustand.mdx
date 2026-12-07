@@ -1,0 +1,156 @@
+---
+title: Pengantar Zustand
+description: Mengelola state global yang lebih kompleks dengan Zustand, library state management yang ringan.
+track: react
+module: Context dan State Global
+order: 2
+duration: 13
+level: menengah
+exercises: [react-zustand-01, react-zustand-02, react-zustand-03]
+tags: [zustand, state management, store, global state]
+updatedAt: 2026-12-07
+---
+
+## Ketika Context tidak cukup
+
+<Chat>
+<Say who="kamu">Context sudah bagus, tapi state globalku makin kompleks. Sering harus me-render ulang banyak komponen padahal tidak perlu. Ada yang lebih baik?</Say>
+<Say who="bit">Coba Zustand. Bayangkan sebuah papan tulis besar di kantor: siapa pun bisa membaca dan menulis, tapi hanya yang terpengaruh yang perlu tahu kalau ada perubahan.</Say>
+</Chat>
+
+**Zustand** adalah library state management yang kecil dan cepat. Berbeda dari Context, komponen hanya render ulang saat bagian state yang mereka **berlangganan** berubah.
+
+## Instalasi
+
+```bash
+npm install zustand
+```
+
+## Membuat store
+
+```jsx
+// src/stores/keranjangStore.js
+import { create } from "zustand";
+
+const useKeranjang = create((set) => ({
+  items: [],
+  total: 0,
+
+  tambahItem: (item) =>
+    set((state) => ({
+      items: [...state.items, item],
+      total: state.total + item.harga,
+    })),
+
+  hapusItem: (id) =>
+    set((state) => {
+      const item = state.items.find((i) => i.id === id);
+      return {
+        items: state.items.filter((i) => i.id !== id),
+        total: state.total - (item ? item.harga : 0),
+      };
+    }),
+
+  kosongkan: () => set({ items: [], total: 0 }),
+}));
+
+export default useKeranjang;
+```
+
+## Menggunakan store di komponen
+
+```jsx
+// TombolTambah.jsx — hanya butuh tambahItem
+import useKeranjang from "./stores/keranjangStore";
+
+function TombolTambah({ produk }) {
+  const tambahItem = useKeranjang((state) => state.tambahItem);
+  return (
+    <button onClick={() => tambahItem(produk)}>
+      Tambah ke keranjang
+    </button>
+  );
+}
+```
+
+```jsx
+// RingkasanKeranjang.jsx — hanya butuh items dan total
+import useKeranjang from "./stores/keranjangStore";
+
+function RingkasanKeranjang() {
+  const items = useKeranjang((state) => state.items);
+  const total = useKeranjang((state) => state.total);
+
+  return (
+    <div>
+      <p>{items.length} item · Total: Rp {total}</p>
+    </div>
+  );
+}
+```
+
+<Output>
+[Tambah ke keranjang]
+
+(di komponen ringkasan)
+2 item · Total: Rp 95000
+</Output>
+
+Perhatikan selector `(state) => state.items`. Komponen hanya render ulang saat `items` berubah, bukan saat bagian store lain berubah.
+
+## Context vs Zustand
+
+<Compare>
+<Side title="Context API" tone="sky" good>
+
+- Sudah bawaan React, tidak perlu install
+- Cocok untuk data yang jarang berubah
+- Semua consumer render ulang saat nilai berubah
+
+</Side>
+<Side title="Zustand" tone="teal" good>
+
+- Perlu install (`npm install zustand`)
+- Cocok untuk state yang sering berubah
+- Hanya komponen yang berlangganan bagian yang berubah yang render ulang
+
+</Side>
+</Compare>
+
+## Pola umum Zustand
+
+```jsx
+// Selector untuk performa optimal
+const count = useStore((state) => state.count);
+
+// Ambil beberapa nilai sekaligus
+const { count, increment } = useStore(
+  (state) => ({ count: state.count, increment: state.increment })
+);
+
+// Update bersarang
+set((state) => ({
+  profil: { ...state.profil, nama: "Budi baru" },
+}));
+```
+
+<Callout type="tip">
+Untuk proyek kecil hingga menengah, Context sudah cukup. Pakai Zustand saat kamu merasakan masalah performa render ulang yang nyata, atau saat store-mu perlu logika yang kompleks.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Zustand adalah library state management yang ringan untuk state global yang lebih kompleks.
+- Buat store dengan `create((set) => (\{ state, actions \}))`.
+- Pakai selector `(state) => state.nilai` supaya komponen hanya render ulang saat nilai itu berubah.
+- Pilih Context untuk data yang jarang berubah, Zustand untuk state yang sering berubah dan kompleks.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-zustand-01" />
+<Exercise id="react-zustand-02" />
+<Exercise id="react-zustand-03" />

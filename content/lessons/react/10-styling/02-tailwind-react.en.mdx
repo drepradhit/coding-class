@@ -1,0 +1,148 @@
+---
+title: Tailwind CSS in React
+description: Using Tailwind CSS inside React components for fast, consistent styling.
+track: react
+module: Styling in React
+order: 2
+duration: 11
+level: pemula
+exercises: [react-tailwind-01, react-tailwind-02, react-tailwind-03]
+tags: [Tailwind, utility-first, className, cn, conditional]
+updatedAt: 2026-12-07
+---
+
+## Utilities inside JSX
+
+<Chat>
+<Say who="kamu">I already learned Tailwind in the CSS track. How do I use it in React? Is it the same or different?</Say>
+<Say who="bit">Almost the same. The difference is you use `className` instead of `class`, and you can combine classes conditionally using JavaScript.</Say>
+</Chat>
+
+Tailwind works great with React because JavaScript logic can dynamically determine which classes are active.
+
+## Setup in Vite
+
+```bash
+npm install tailwindcss @tailwindcss/vite
+```
+
+```js
+// vite.config.js
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+});
+```
+
+```css
+/* src/index.css */
+@import "tailwindcss";
+```
+
+## Using it in a component
+
+```jsx
+function ProductCard({ name, price, stock }) {
+  return (
+    <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
+      <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
+      <p className="text-green-600 font-bold mt-2">Rp {price}</p>
+      <span className={`text-sm mt-1 ${stock > 0 ? "text-blue-500" : "text-red-500"}`}>
+        {stock > 0 ? `Stock: ${stock}` : "Out of stock"}
+      </span>
+    </div>
+  );
+}
+```
+
+<Output>
+[White card with rounded corners]
+Premium Rice
+Rp 60,000
+Stock: 15     (blue) or Out of stock (red)
+</Output>
+
+## Conditional classes with clsx / cn
+
+The `clsx` or `cn` library (from shadcn/ui) makes conditional classes cleaner:
+
+```jsx
+import { clsx } from "clsx";
+
+function Button({ variant = "primary", disabled, children }) {
+  return (
+    <button
+      disabled={disabled}
+      className={clsx(
+        "px-4 py-2 rounded-lg font-medium transition-colors",
+        variant === "primary" && "bg-blue-600 text-white hover:bg-blue-700",
+        variant === "secondary" && "bg-gray-100 text-gray-800 hover:bg-gray-200",
+        disabled && "opacity-50 cursor-not-allowed"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+```
+
+<Output>
+[Blue button]   variant="primary"
+[Gray button]   variant="secondary"
+[Faded button]  disabled={true}
+</Output>
+
+## Avoid dynamic class strings
+
+```jsx
+// DON'T — Tailwind won't find this class at build time
+const color = isDanger ? "red" : "green";
+<p className={`text-${color}-500`}>Text</p>
+
+// DO — full class names always present in code
+<p className={isDanger ? "text-red-500" : "text-green-500"}>Text</p>
+```
+
+Tailwind scans static text to find classes in use. If a class is built from string pieces, Tailwind can't find it and won't generate its CSS.
+
+## Reusable components with variants
+
+```jsx
+function Badge({ status }) {
+  const classes = {
+    active: "bg-green-100 text-green-800",
+    inactive: "bg-gray-100 text-gray-600",
+    pending: "bg-yellow-100 text-yellow-800",
+  };
+
+  return (
+    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${classes[status] ?? classes.inactive}`}>
+      {status}
+    </span>
+  );
+}
+```
+
+<Callout type="tip">
+For a serious project, build base UI components (`Button`, `Card`, `Badge`) once and reuse them everywhere. Don't copy-paste the same Tailwind classes in many places.
+</Callout>
+
+## Summary
+
+<Recap>
+
+- Use `className` (not `class`) in JSX for Tailwind.
+- Use JavaScript expressions for conditional classes, but make sure the full class name is in the code.
+- The `clsx` or `cn` library makes combining conditional classes cleaner.
+- Build reusable components for class patterns you use repeatedly.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-tailwind-01" />
+<Exercise id="react-tailwind-02" />
+<Exercise id="react-tailwind-03" />

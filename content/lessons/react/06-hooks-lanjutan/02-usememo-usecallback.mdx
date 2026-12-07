@@ -1,0 +1,144 @@
+---
+title: useMemo dan useCallback
+description: Mengoptimasi performa dengan menghindari perhitungan dan pembuatan fungsi yang berulang.
+track: react
+module: Hooks Lanjutan
+order: 2
+duration: 13
+level: menengah
+exercises: [react-usememo-01, react-usememo-02, react-usememo-03]
+tags: [useMemo, useCallback, performa, memoization]
+updatedAt: 2026-12-07
+---
+
+## Kapan harus dihitung ulang?
+
+<Chat>
+<Say who="kamu">Ada komponen yang menghitung total dari ribuan item setiap kali ada yang klik. Itu lambat banget. Bagaimana cara mengatasinya?</Say>
+<Say who="bit">Pakai `useMemo`. Bayangkan kasir yang sudah menghitung total belanja. Kalau isi keranjang tidak berubah, dia tidak menghitung ulang, cukup mengambil hasil sebelumnya dari catatannya.</Say>
+</Chat>
+
+## useMemo: memo hasil perhitungan
+
+`useMemo` menyimpan hasil perhitungan dan hanya menghitungnya ulang saat dependensinya berubah.
+
+```jsx
+import { useState, useMemo } from "react";
+
+function RangkumanBelanja({ produk }) {
+  const [filter, setFilter] = useState("");
+
+  const totalHarga = useMemo(() => {
+    // perhitungan berat — hanya jalan saat `produk` berubah
+    return produk.reduce((acc, p) => acc + p.harga, 0);
+  }, [produk]);
+
+  const produkTampil = useMemo(() => {
+    return produk.filter((p) =>
+      p.nama.toLowerCase().includes(filter.toLowerCase())
+    );
+  }, [produk, filter]);
+
+  return (
+    <div>
+      <p>Total: Rp {totalHarga}</p>
+      <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Cari produk..." />
+      <ul>{produkTampil.map((p) => <li key={p.id}>{p.nama}</li>)}</ul>
+    </div>
+  );
+}
+```
+
+<Output>
+Total: Rp 450000
+[Cari produk...]
+- Beras 5kg
+- Minyak Goreng
+- Gula Pasir
+</Output>
+
+Saat pengguna mengetik di kotak pencarian, `totalHarga` tidak dihitung ulang karena `produk` tidak berubah.
+
+## useCallback: memo fungsi
+
+`useCallback` menyimpan definisi fungsi supaya referensinya tidak berubah setiap render.
+
+```jsx
+import { useState, useCallback } from "react";
+
+function FormPesan({ onKirim }) {
+  const [isi, setIsi] = useState("");
+
+  const handleSubmit = useCallback(() => {
+    if (!isi.trim()) return;
+    onKirim(isi);
+    setIsi("");
+  }, [isi, onKirim]); // fungsi baru hanya saat isi atau onKirim berubah
+
+  return (
+    <div>
+      <textarea value={isi} onChange={(e) => setIsi(e.target.value)} />
+      <button onClick={handleSubmit}>Kirim</button>
+    </div>
+  );
+}
+```
+
+## Mengapa referensi fungsi penting?
+
+Di React, setiap render membuat **fungsi baru** meski isinya sama. Ini masalah saat fungsi dikirim ke komponen anak yang di-memo:
+
+```jsx
+// Tanpa useCallback: handleKlik baru setiap render
+// Komponen Anak selalu render ulang meski tidak perlu
+function Induk() {
+  const handleKlik = () => console.log("klik");
+  return <Anak onClick={handleKlik} />;
+}
+
+// Dengan useCallback: handleKlik tetap sama selama dependensi tidak berubah
+function Induk() {
+  const handleKlik = useCallback(() => console.log("klik"), []);
+  return <Anak onClick={handleKlik} />;
+}
+```
+
+## Kapan menggunakannya?
+
+<Callout type="tip">
+Jangan langsung memasang `useMemo` dan `useCallback` di mana-mana. Gunakan hanya saat ada masalah performa yang nyata. Memoization punya biaya sendiri: memori dan perbandingan dependensi.
+</Callout>
+
+<Compare>
+<Side title="Gunakan useMemo/useCallback" tone="teal" good>
+
+- Perhitungan berat (sort/filter ribuan item)
+- Fungsi yang dikirim ke komponen anak yang di-memo (`React.memo`)
+- Objek atau array yang dipakai sebagai dependency useEffect
+
+</Side>
+<Side title="Tidak perlu" tone="sun" good={false}>
+
+- Perhitungan sederhana (penjumlahan, concat string)
+- Fungsi yang tidak dikirim ke mana-mana
+- Komponen yang tetap cepat tanpanya
+
+</Side>
+</Compare>
+
+## Ringkasan
+
+<Recap>
+
+- `useMemo` menyimpan hasil perhitungan dan hanya menghitung ulang saat dependensi berubah.
+- `useCallback` menyimpan definisi fungsi supaya referensinya stabil antar render.
+- Gunakan keduanya saat ada masalah performa yang bisa diukur, bukan secara preventif.
+- Dependensi array bekerja sama seperti di `useEffect`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-usememo-01" />
+<Exercise id="react-usememo-02" />
+<Exercise id="react-usememo-03" />

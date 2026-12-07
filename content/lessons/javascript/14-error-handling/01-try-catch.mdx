@@ -1,0 +1,140 @@
+---
+title: try, catch, dan finally
+description: Menangkap error dengan try/catch/finally, melempar error dengan throw, dan memahami kapan menggunakan masing-masing.
+track: javascript
+module: Error Handling
+order: 1
+duration: 13
+level: pemula
+exercises: [javascript-trycatch-01, javascript-trycatch-02, javascript-trycatch-03]
+tags: [try, catch, finally, throw, error]
+updatedAt: 2026-12-07
+---
+
+## Program yang bisa jatuh
+
+<Chat>
+<Say who="kamu">Kalau ada error, program saya langsung berhenti. Gimana supaya program tetap jalan meski ada yang salah?</Say>
+<Say who="bit">Gunakan **try/catch**! Bungkus kode yang mungkin gagal di dalam `try`, lalu tangkap errornya di `catch`. Program tidak berhenti—kamu yang menentukan apa yang terjadi kalau ada masalah.</Say>
+</Chat>
+
+Bayangkan kamu memasak. Kalau api kompor terlalu besar, kamu tidak langsung kabur—kamu kecilkan api (tangkap masalah) lalu lanjut memasak (kode setelah catch). `try/catch` bekerja persis seperti itu.
+
+## Sintaks try/catch
+
+<TryIt>
+```js
+try {
+  const hasil = 10 / 0;      // Ini tidak error (Infinity)
+  const teks = null;
+  console.log(teks.length);  // Error! null tidak punya .length
+  console.log("Ini tidak tercetak");
+} catch (err) {
+  console.log("Tertangkap:", err.message);
+}
+console.log("Program terus jalan");
+```
+</TryIt>
+
+Setelah baris yang error, kode di dalam `try` berhenti. Tapi kode **setelah** blok `try/catch` tetap berjalan.
+
+## Blok finally
+
+`finally` selalu dijalankan, baik ada error maupun tidak. Cocok untuk membersihkan resource:
+
+<TryIt>
+```js
+function bagi(a, b) {
+  try {
+    if (b === 0) throw new Error("Pembagi tidak boleh nol!");
+    return a / b;
+  } catch (err) {
+    console.log("Error:", err.message);
+    return null;
+  } finally {
+    console.log("Fungsi bagi selesai dipanggil");
+  }
+}
+
+console.log(bagi(10, 2));  // 5
+console.log(bagi(10, 0));  // null
+```
+</TryIt>
+
+## Melempar error sendiri (throw)
+
+Kamu bisa melempar error sendiri dengan `throw`:
+
+<TryIt>
+```js
+function bacaUmur(umur) {
+  if (typeof umur !== "number") {
+    throw new TypeError("Umur harus berupa angka");
+  }
+  if (umur < 0 || umur > 150) {
+    throw new RangeError("Umur tidak masuk akal: " + umur);
+  }
+  return "Umur valid: " + umur;
+}
+
+try {
+  console.log(bacaUmur(25));
+  console.log(bacaUmur("dua puluh"));
+} catch (err) {
+  console.log(err.constructor.name + ":", err.message);
+}
+```
+</TryIt>
+
+<MemorySteps code={`try {\n  riskyCode();\n} catch (err) {\n  handleError(err);\n} finally {\n  cleanup();\n}`} steps={[{ line: 1, vars: {}, note: "Masuk blok try" }, { line: 2, vars: {}, note: "Jalankan kode berisiko — kalau error, lompat ke catch" }, { line: 3, vars: {}, note: "Error tertangkap, err berisi objek Error" }, { line: 4, vars: {}, note: "Tangani error (log, fallback)" }, { line: 5, vars: {}, note: "finally selalu jalan, error atau tidak" }, { line: 6, vars: {}, note: "Bersihkan resource" }]} />
+
+<Steps>
+
+1. Bungkus kode yang mungkin gagal di dalam `try { }`.
+2. Tangkap error di `catch (err) { }`.
+3. `err.message` berisi pesan, `err.name` berisi jenis error.
+4. `finally { }` untuk kode yang harus jalan terlepas ada error atau tidak.
+5. `throw new Error("pesan")` untuk membuat dan melempar error sendiri.
+
+</Steps>
+
+<Compare>
+<Side title="Tanpa try/catch" tone="coral" good={false}>
+
+```js
+const data = JSON.parse(input); // crash kalau input bukan JSON
+```
+
+Satu baris error membuat seluruh program berhenti.
+
+</Side>
+<Side title="Dengan try/catch" tone="teal" good>
+
+```js
+let data = [];
+try {
+  data = JSON.parse(input);
+} catch {
+  console.warn("Input bukan JSON valid");
+}
+```
+
+Error ditangkap, program melanjutkan dengan nilai default.
+
+</Side>
+</Compare>
+
+<Recap>
+
+- `try { }` bungkus kode berisiko.
+- `catch (err) { }` tangkap dan tangani error; `err.message` berisi penjelasan.
+- `finally { }` jalan selalu — cocok untuk tutup koneksi, bersihkan resource.
+- `throw new Error("pesan")` melempar error dari dalam kode kamu.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-trycatch-01" />
+<Exercise id="javascript-trycatch-02" />
+<Exercise id="javascript-trycatch-03" />

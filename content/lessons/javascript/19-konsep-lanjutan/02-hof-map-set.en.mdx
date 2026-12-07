@@ -1,0 +1,144 @@
+---
+title: Higher-Order Functions, Map, and Set
+description: Writing and using higher-order functions, building data transformation pipelines, and using Map and Set for more precise collections.
+track: javascript
+module: Konsep Lanjutan
+order: 2
+duration: 14
+level: lanjut
+exercises: [javascript-hof-01, javascript-hof-02, javascript-hof-03]
+tags: [HOF, "higher-order function", Map, Set, pipeline, compose]
+updatedAt: 2026-12-07
+---
+
+## Functions as data
+
+<Chat>
+<Say who="kamu">I keep writing the same patterns over and over. Is there a way to abstract them?</Say>
+<Say who="bit">**Higher-order functions** (HOF) are functions that receive or return other functions. With HOFs you can abstract patterns and make flexible, reusable code.</Say>
+</Chat>
+
+## Writing your own HOF
+
+<TryIt>
+```js
+// HOF: takes a function as argument
+function repeat(n, fn) {
+  for (let i = 0; i < n; i++) fn(i);
+}
+
+repeat(3, (i) => console.log("Iteration " + i));
+
+// HOF: returns a function
+function makeMultiplier(factor) {
+  return (number) => number * factor;
+}
+
+const double = makeMultiplier(2);
+const timesTen = makeMultiplier(10);
+console.log(double(5));   // 10
+console.log(timesTen(5)); // 50
+```
+</TryIt>
+
+## Data transformation pipeline
+
+<TryIt>
+```js
+const products = [
+  { name: "Coffee", price: 15000, stock: 50 },
+  { name: "Tea",    price: 8000,  stock: 0  },
+  { name: "Milk",   price: 12000, stock: 30 },
+  { name: "Juice",  price: 20000, stock: 10 },
+];
+
+// pipeline: filter in-stock → add tax → get name + price
+const result = products
+  .filter(p => p.stock > 0)
+  .map(p => ({ ...p, taxPrice: p.price * 1.11 }))
+  .map(p => `${p.name}: Rp${p.taxPrice.toFixed(0)}`);
+
+console.log(result);
+```
+</TryIt>
+
+## Map — flexible key-value
+
+`Map` is like an object but keys can be anything (not just strings):
+
+<TryIt>
+```js
+const menuPrices = new Map();
+menuPrices.set("Coffee", 15000);
+menuPrices.set("Tea", 8000);
+menuPrices.set("Milk", 12000);
+
+console.log(menuPrices.get("Coffee")); // 15000
+console.log(menuPrices.has("Ice"));    // false
+console.log(menuPrices.size);          // 3
+
+// Iterate
+for (const [name, price] of menuPrices) {
+  console.log(`${name}: Rp${price}`);
+}
+```
+</TryIt>
+
+When to use `Map` vs a plain object:
+
+```text
+Plain object:
+  - Keys are strings/symbols only
+  - More concise for known data
+  - Good for data records (user, product)
+
+Map:
+  - Keys can be anything (number, object, function)
+  - .size for item count
+  - Insertion order preserved
+  - Good for lookup tables that change often
+```
+
+## Set — unique collection
+
+<TryIt>
+```js
+const tags = new Set(["js", "web", "js", "css", "web"]);
+console.log(tags.size);         // 3 — duplicates removed automatically
+console.log([...tags]);         // ["js", "web", "css"]
+
+tags.add("html");
+tags.delete("css");
+console.log(tags.has("html")); // true
+
+// Remove duplicates from an array
+const numbers = [1, 2, 2, 3, 3, 3];
+const unique = [...new Set(numbers)];
+console.log(unique); // [1, 2, 3]
+```
+</TryIt>
+
+<Steps>
+
+1. **HOF** takes a function (`map`, `filter`, `reduce`, or your own).
+2. Chain HOFs with `.` for a clean pipeline.
+3. Use `Map` when you need non-string keys or need `.size`.
+4. Use `Set` when you need a collection that is automatically unique.
+5. `[...map]` or `[...set]` converts to an array.
+
+</Steps>
+
+<Recap>
+
+- HOF takes or returns a function — the basis of `map`, `filter`, `reduce`.
+- Pipeline `.filter().map().reduce()` processes data cleanly.
+- `Map` is a key-value store with any key type, with `.size`.
+- `Set` is a collection of unique values, automatically removes duplicates.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-hof-01" />
+<Exercise id="javascript-hof-02" />
+<Exercise id="javascript-hof-03" />

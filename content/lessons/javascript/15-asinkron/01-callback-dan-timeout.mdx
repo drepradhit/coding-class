@@ -1,0 +1,123 @@
+---
+title: Callback, setTimeout, dan setInterval
+description: Memahami perbedaan kode sinkron dan asinkron, menjadwalkan kode dengan setTimeout dan setInterval, serta mengenal masalah callback hell.
+track: javascript
+module: Asinkron
+order: 1
+duration: 14
+level: menengah
+exercises: [javascript-timeout-01, javascript-timeout-02, javascript-timeout-03]
+tags: [async, setTimeout, setInterval, callback, "callback hell"]
+updatedAt: 2026-12-07
+---
+
+## Dunia yang tidak selalu menunggu
+
+<Chat>
+<Say who="kamu">Kalau JavaScript mengambil data dari server, kenapa halaman tidak membeku sementara menunggu?</Say>
+<Say who="bit">Karena JavaScript punya cara kerja **asinkron**: ia bisa memulai tugas yang butuh waktu lama, lanjut mengerjakan hal lain, lalu kembali menyelesaikan tugas itu nanti.</Say>
+</Chat>
+
+Bayangkan warung kopi. Pelayan tidak berdiri diam menunggu kopi jadi — ia mencatat pesanan (mulai tugas async), melayani pelanggan lain (lanjut bekerja), lalu mengantarkan kopi saat sudah siap (callback dipanggil).
+
+<Flow>
+<FlowStep icon="list" title="Sinkron (sync)">Kode berjalan berurutan — satu baris selesai, baru lanjut</FlowStep>
+<FlowStep icon="code" title="Asinkron (async)">Tugas lambat dimulai, kode lanjut, callback dipanggil nanti</FlowStep>
+<FlowStep icon="terminal" title="Event loop">Mekanisme browser yang mengatur antrian tugas async</FlowStep>
+</Flow>
+
+## setTimeout
+
+Jadwalkan fungsi untuk berjalan **sekali** setelah jeda tertentu (dalam milidetik):
+
+<TryIt>
+```js
+console.log("1. Sebelum timeout");
+
+setTimeout(() => {
+  console.log("3. Ini berjalan setelah 1 detik");
+}, 1000);
+
+console.log("2. Setelah timeout (langsung)");
+```
+</TryIt>
+
+Perhatikan urutannya: 1 → 2 → 3. Nomor 2 dijalankan langsung sebelum jeda 1 detik selesai.
+
+Batalkan `setTimeout` yang belum jalan dengan `clearTimeout`:
+
+```js
+const id = setTimeout(() => console.log("Ini tidak tercetak"), 5000);
+clearTimeout(id); // dibatalkan sebelum 5 detik
+```
+
+## setInterval
+
+Jalankan fungsi **berulang** setiap interval:
+
+<TryIt>
+```html
+<button id="mulai">Mulai hitung mundur</button>
+<p id="layar">10</p>
+
+<script>
+  let hitung = 10;
+  let intervalId;
+
+  document.getElementById("mulai").addEventListener("click", () => {
+    intervalId = setInterval(() => {
+      hitung--;
+      document.getElementById("layar").textContent = hitung;
+      if (hitung <= 0) {
+        clearInterval(intervalId);
+        document.getElementById("layar").textContent = "Selesai!";
+      }
+    }, 500);
+  });
+</script>
+```
+</TryIt>
+
+Selalu simpan ID dan panggil `clearInterval(id)` saat selesai, atau interval akan berjalan selamanya.
+
+## Callback hell
+
+Callback sangat berguna, tapi kode yang bersarang dalam-dalam menjadi sulit dibaca:
+
+```js
+ambilUser(id, (user) => {
+  ambilPosts(user.id, (posts) => {
+    ambilKomentar(posts[0].id, (komentar) => {
+      tampilkan(komentar); // 3 level dalam!
+    });
+  });
+});
+```
+
+Ini disebut **callback hell** atau "pyramid of doom". Solusinya: **Promise** dan **async/await** (pelajaran berikutnya).
+
+<Steps>
+
+1. Kode sinkron berjalan berurutan dari atas ke bawah.
+2. `setTimeout(fn, ms)` jadwalkan `fn` berjalan sekali setelah `ms` milidetik.
+3. `setInterval(fn, ms)` jadwalkan `fn` berulang setiap `ms` milidetik.
+4. Simpan ID dan gunakan `clearTimeout`/`clearInterval` untuk membatalkan.
+5. Callback bisa bersarang, tapi jangan terlalu dalam — gunakan Promise atau async/await.
+
+</Steps>
+
+<Recap>
+
+- JavaScript asinkron memungkinkan kode lain berjalan selagi menunggu tugas lambat.
+- `setTimeout(fn, ms)` menjalankan `fn` sekali setelah jeda.
+- `setInterval(fn, ms)` menjalankan `fn` berulang setiap interval.
+- Simpan dan batalkan dengan `clearTimeout`/`clearInterval`.
+- Callback hell terjadi saat terlalu banyak callback bersarang.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-timeout-01" />
+<Exercise id="javascript-timeout-02" />
+<Exercise id="javascript-timeout-03" />

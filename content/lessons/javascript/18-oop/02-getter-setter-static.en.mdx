@@ -1,0 +1,162 @@
+---
+title: Getter, Setter, and Static
+description: Defining virtual properties with getter, validating values with setter, creating class-level methods and properties with static, and protecting data with private fields.
+track: javascript
+module: OOP
+order: 2
+duration: 14
+level: menengah
+exercises: [javascript-getter-01, javascript-getter-02, javascript-getter-03]
+tags: [getter, setter, static, "private field", "#", class]
+updatedAt: 2026-12-07
+---
+
+## Smarter properties
+
+<Chat>
+<Say who="kamu">How do I stop users of my class from setting a property to an invalid value?</Say>
+<Say who="bit">Use a **setter**! A setter looks like a regular property when used, but behind the scenes it runs validation. Its partner the **getter** creates a virtual property calculated from other data.</Say>
+</Chat>
+
+## Getter — computed property
+
+<TryIt>
+```js
+class Circle {
+  constructor(radius) {
+    this._r = radius; // underscore = "private" convention
+  }
+
+  get radius() {
+    return this._r;
+  }
+
+  get area() {
+    return Math.PI * this._r ** 2;
+  }
+
+  get perimeter() {
+    return 2 * Math.PI * this._r;
+  }
+}
+
+const c = new Circle(5);
+console.log(c.radius);              // 5 — like a regular property
+console.log(c.area.toFixed(2));      // 78.54
+console.log(c.perimeter.toFixed(2)); // 31.42
+```
+</TryIt>
+
+Getters are called **without parentheses** — like accessing a property, not calling a function.
+
+## Setter — validate before saving
+
+<TryIt>
+```js
+class Temperature {
+  constructor(celsius) {
+    this._c = celsius;
+  }
+
+  get celsius() { return this._c; }
+
+  set celsius(value) {
+    if (value < -273.15) {
+      throw new RangeError("Colder than absolute zero!");
+    }
+    this._c = value;
+  }
+
+  get fahrenheit() {
+    return (this._c * 9/5) + 32;
+  }
+}
+
+const water = new Temperature(100);
+console.log(water.fahrenheit); // 212
+
+water.celsius = 0;
+console.log(water.fahrenheit); // 32
+
+try {
+  water.celsius = -300; // Error!
+} catch (err) {
+  console.log(err.message);
+}
+```
+</TryIt>
+
+## Static — belongs to the class, not instances
+
+A `static` method or property is called on the **class itself**, not on an instance:
+
+<TryIt>
+```js
+class MathHelper {
+  static add(a, b) { return a + b; }
+  static PI = 3.14159;
+  static circleArea(r) { return MathHelper.PI * r * r; }
+}
+
+// Called directly on the class
+console.log(MathHelper.add(3, 4));      // 7
+console.log(MathHelper.PI);              // 3.14159
+console.log(MathHelper.circleArea(5));   // ~78.5
+
+// const m = new MathHelper();
+// m.add(1, 2); // Error! add is on the class, not the instance
+```
+</TryIt>
+
+## Private fields with `#`
+
+Fields prefixed with `#` **cannot be accessed from outside the class**:
+
+<TryIt>
+```js
+class BankAccount {
+  #balance = 0; // private field
+
+  deposit(amount) {
+    if (amount > 0) this.#balance += amount;
+  }
+
+  withdraw(amount) {
+    if (amount > this.#balance) throw new Error("Insufficient funds");
+    this.#balance -= amount;
+  }
+
+  get balance() { return this.#balance; }
+}
+
+const account = new BankAccount();
+account.deposit(500000);
+account.withdraw(200000);
+console.log(account.balance); // 300000
+// console.log(account.#balance); // SyntaxError!
+```
+</TryIt>
+
+<Steps>
+
+1. `get prop() { return ...; }` — getter, accessed without parentheses.
+2. `set prop(val) { ... }` — setter, called when `obj.prop = val`.
+3. `static method() { }` — class method, called with `ClassName.method()`.
+4. `#field` — private field, only accessible from inside the class.
+
+</Steps>
+
+<Recap>
+
+- Getters create virtual properties calculated from other data.
+- Setters validate values before storing them in the internal property.
+- Static methods/properties belong to the class, not instances — good for utilities.
+- Private fields (`#`) protect internal data from outside access.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-getter-01" />
+<Exercise id="javascript-getter-02" />
+<Exercise id="javascript-getter-03" />

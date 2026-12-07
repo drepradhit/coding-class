@@ -1,0 +1,167 @@
+---
+title: Inheritance — Class Inheritance
+description: Creating child classes that inherit properties and methods from a parent class with extends, calling the parent constructor with super, and overriding methods.
+track: javascript
+module: OOP
+order: 3
+duration: 14
+level: menengah
+exercises: [javascript-inherit-01, javascript-inherit-02, javascript-inherit-03]
+tags: [inheritance, extends, super, override, OOP]
+updatedAt: 2026-12-07
+---
+
+## Inherited traits
+
+<Chat>
+<Say who="kamu">I have an Animal class with name and age. I need a Cat class with all that plus its sound. Do I have to rewrite everything?</Say>
+<Say who="bit">No! Use **inheritance**. The Cat class can *inherit* everything from Animal, then add or change what it needs. No rewriting required.</Say>
+</Chat>
+
+Inheritance is like a child inheriting traits from their parents. Rani's child inherits the family name and cooking skill, then adds their own skill — playing guitar. `extends` makes this happen in JavaScript.
+
+## extends and super syntax
+
+<TryIt>
+```js
+class Animal {
+  constructor(name, age) {
+    this.name = name;
+    this.age = age;
+  }
+
+  introduce() {
+    return `${this.name} is ${this.age} years old`;
+  }
+
+  sound() {
+    return "...";
+  }
+}
+
+class Cat extends Animal {
+  constructor(name, age, color) {
+    super(name, age); // call Animal constructor first!
+    this.color = color;
+  }
+
+  sound() {           // override parent method
+    return "Meow";
+  }
+
+  info() {
+    return `${super.introduce()}, colored ${this.color}`;
+  }
+}
+
+const mochi = new Cat("Mochi", 2, "orange");
+console.log(mochi.introduce()); // from Animal
+console.log(mochi.sound());     // override: Meow
+console.log(mochi.info());
+```
+</TryIt>
+
+`super` rules:
+
+- In a subclass constructor, **must** call `super(...)` before accessing `this`.
+- In a method, `super.parentMethod()` calls the parent's version without overriding.
+
+## Class hierarchy
+
+<TryIt>
+```js
+class Vehicle {
+  constructor(brand, speed) {
+    this.brand = brand;
+    this.speed = speed;
+  }
+
+  describe() {
+    return `${this.brand} - ${this.speed} km/h`;
+  }
+}
+
+class Car extends Vehicle {
+  constructor(brand, speed, doors) {
+    super(brand, speed);
+    this.doors = doors;
+  }
+
+  describe() {
+    return super.describe() + ` (${this.doors} doors)`;
+  }
+}
+
+class ElectricCar extends Car {
+  constructor(brand, speed, doors, battery) {
+    super(brand, speed, doors);
+    this.battery = battery; // kWh capacity
+  }
+
+  describe() {
+    return super.describe() + ` [${this.battery} kWh]`;
+  }
+}
+
+const tesla = new ElectricCar("Tesla", 250, 4, 100);
+console.log(tesla.describe());
+console.log(tesla instanceof Car);     // true
+console.log(tesla instanceof Vehicle); // true
+```
+</TryIt>
+
+## instanceof checks the type
+
+`instanceof` returns `true` if the object is an instance of that class or its descendants:
+
+```js
+console.log(mochi instanceof Cat);    // true
+console.log(mochi instanceof Animal); // true (because of inheritance)
+console.log(mochi instanceof Array);  // false
+```
+
+<Compare>
+<Side title="Duplicated code (no extends)" tone="coral" good={false}>
+
+```js
+class Cat {
+  constructor(name, age, color) {
+    this.name = name;    // duplicate from Animal
+    this.age = age;      // duplicate from Animal
+    this.color = color;
+  }
+  introduce() { ... }   // duplicate from Animal
+}
+```
+
+</Side>
+<Side title="Inheritance (with extends)" tone="teal" good>
+
+```js
+class Cat extends Animal {
+  constructor(name, age, color) {
+    super(name, age); // delegate to Animal
+    this.color = color;
+  }
+  // introduce() is inherited automatically
+}
+```
+
+</Side>
+</Compare>
+
+<Recap>
+
+- `extends` creates a subclass that inherits properties and methods from the parent.
+- `super(...)` in the constructor calls the parent constructor — required before `this`.
+- `super.method()` in a method calls the parent's version of that method.
+- A subclass can **override** a method by defining one with the same name.
+- `instanceof` checks if an object is an instance of a class or its parents.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-inherit-01" />
+<Exercise id="javascript-inherit-02" />
+<Exercise id="javascript-inherit-03" />

@@ -1,0 +1,132 @@
+---
+title: async/await dan Event Loop
+description: Menulis kode asinkron yang terasa sinkron dengan async/await, menangani error dengan try/catch, serta memahami cara kerja event loop JavaScript.
+track: javascript
+module: Asinkron
+order: 3
+duration: 16
+level: menengah
+exercises: [javascript-asyncawait-01, javascript-asyncawait-02, javascript-asyncawait-03]
+tags: [async, await, "event loop", try, catch, Promise]
+updatedAt: 2026-12-07
+---
+
+## Kode async yang terasa sync
+
+<Chat>
+<Say who="kamu">Promise .then().then() masih terasa seperti rantai yang membingungkan. Ada cara yang lebih seperti kode biasa?</Say>
+<Say who="bit">Ada! **async/await** adalah cara menulis Promise yang terasa seperti kode sinkron biasa. Di balik layar, ia tetap menggunakan Promise.</Say>
+</Chat>
+
+Bayangkan kamu menelepon pihak bank. Tanpa async/await, kamu terus menelepon ulang ("sudah selesai belum?"). Dengan async/await, kamu bilang "hubungi balik waktu selesai" lalu melanjutkan aktivitas—dan saat ada telepon masuk, kamu langsung tangani.
+
+## Sintaks async/await
+
+<TryIt>
+```js
+// simulasi pengambilan data
+function ambilData(id) {
+  return new Promise((resolve) =>
+    setTimeout(() => resolve({ id, nama: "Rani" }), 500)
+  );
+}
+
+async function tampilkanUser(id) {
+  const user = await ambilData(id); // tunggu promise selesai
+  console.log("Nama:", user.nama);
+  return user;
+}
+
+tampilkanUser(1);
+console.log("Ini dicetak sebelum data siap");
+```
+</TryIt>
+
+`await` **hanya boleh dipakai di dalam `async function`**. Ia menjeda fungsi itu saja—kode di luar tetap jalan.
+
+## Menangani error dengan try/catch
+
+<TryIt>
+```js
+function ambilHarga(nama) {
+  return new Promise((resolve, reject) => {
+    const menu = { Kopi: 15000 };
+    if (menu[nama]) resolve(menu[nama]);
+    else reject(new Error(nama + " tidak tersedia"));
+  });
+}
+
+async function pesan(nama) {
+  try {
+    const harga = await ambilHarga(nama);
+    console.log(`${nama}: Rp${harga}`);
+  } catch (err) {
+    console.log("Gagal:", err.message);
+  }
+}
+
+pesan("Kopi");
+pesan("Jus");
+```
+</TryIt>
+
+## Menggabungkan banyak await
+
+```js
+async function ringkasanPesanan(ids) {
+  // jalankan bersamaan, lebih cepat dari await berurutan
+  const harga = await Promise.all(ids.map(id => ambilData(id)));
+  return harga;
+}
+```
+
+<Callout type="tip">
+Jangan `await` satu per satu kalau tidak saling bergantung — gunakan `Promise.all` agar semua berjalan bersamaan.
+</Callout>
+
+## Event loop — cara kerja di balik layar
+
+JavaScript berjalan di **satu thread**. Event loop-lah yang memungkinkannya terasa multitasking:
+
+<Flow>
+<FlowStep icon="code" title="Call Stack">Kode sinkron berjalan satu per satu di sini</FlowStep>
+<FlowStep icon="list" title="Web APIs">setTimeout, fetch, dll. dikerjakan di luar call stack</FlowStep>
+<FlowStep icon="terminal" title="Task Queue">Callback yang sudah selesai menunggu di sini</FlowStep>
+<FlowStep icon="check" title="Event Loop">Kalau call stack kosong, pindahkan task ke call stack</FlowStep>
+</Flow>
+
+```js
+console.log("A");
+setTimeout(() => console.log("B"), 0); // 0ms pun tetap async
+Promise.resolve().then(() => console.log("C")); // microtask
+console.log("D");
+// Output: A D C B
+```
+
+Microtask (Promise) didahulukan sebelum task biasa (setTimeout).
+
+<Steps>
+
+1. Tandai function dengan `async`.
+2. Gunakan `await` di depan ekspresi yang menghasilkan Promise.
+3. Bungkus dengan `try/catch` untuk menangkap error.
+4. Untuk banyak operasi paralel, pakai `Promise.all([...])` lalu `await`.
+5. Ingat: `await` hanya menjeda fungsi async-nya, bukan seluruh program.
+
+</Steps>
+
+<Recap>
+
+- `async function` selalu mengembalikan Promise.
+- `await` menunggu Promise selesai, membuat kode terasa sinkron.
+- Error dari `await` bisa ditangkap dengan `try/catch`.
+- Untuk operasi paralel, pakai `Promise.all` bukan `await` berurutan.
+- Event loop: call stack kosong → ambil microtask (Promise) → ambil macrotask (setTimeout).
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-asyncawait-01" />
+<Exercise id="javascript-asyncawait-02" />
+<Exercise id="javascript-asyncawait-03" />

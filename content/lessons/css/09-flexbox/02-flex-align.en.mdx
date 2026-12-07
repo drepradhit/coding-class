@@ -1,0 +1,173 @@
+---
+title: Alignment and Wrapping
+description: Use align-items for cross-axis alignment, and flex-wrap so items don't overflow the container.
+track: css
+module: Flexbox
+order: 2
+duration: 13
+level: pemula
+exercises: [css-flexalign-01, css-flexalign-02, css-flexalign-03]
+tags: [flexbox, align-items, align-self, flex-wrap, cross-axis]
+updatedAt: 2026-12-07
+---
+
+## Two axes in Flexbox
+
+<Chat>
+<Say who="kamu">I already understand `justify-content`. Why is there `align-items` as well?</Say>
+<Say who="bit">Flexbox has **two axes**. `justify-content` works on the main axis (the flow direction), while `align-items` works on the **cross axis** — perpendicular to the first. You need both to position items precisely.</Say>
+</Chat>
+
+## Main axis and cross axis
+
+<Flow>
+<FlowStep icon="list" title="Main axis">The direction items flow. Set by `flex-direction`. Default: horizontal (left–right).</FlowStep>
+<FlowStep icon="list" title="Cross axis">Perpendicular to the main axis. For `row`, this means vertical.</FlowStep>
+<FlowStep icon="check" title="justify-content">Alignment on the main axis.</FlowStep>
+<FlowStep icon="check" title="align-items">Alignment on the cross axis.</FlowStep>
+</Flow>
+
+<FlexLab controls={["justify-content", "align-items", "flex-direction"]} items={3} start={{"align-items": "stretch"}} />
+
+## align-items: different heights, same position
+
+When does `align-items` matter? When items have different heights:
+
+<TryIt>
+```html
+<style>
+  .shelf {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #e0f2fe;
+    padding: 8px;
+    height: 80px;
+  }
+  .s { background: #7dd3fc; padding: 6px; }
+  .m { background: #38bdf8; padding: 14px; }
+  .l { background: #0ea5e9; padding: 20px; color: white; }
+</style>
+
+<div class="shelf">
+  <div class="s">Small</div>
+  <div class="m">Medium</div>
+  <div class="l">Large</div>
+</div>
+```
+</TryIt>
+
+Try replacing `center` with `flex-start`, `flex-end`, or `stretch` (the default).
+
+```text
+stretch     → all items match the container height (default)
+flex-start  → aligned to the top
+flex-end    → aligned to the bottom
+center      → vertically centered
+baseline    → aligned along the text baseline
+```
+
+## Perfectly centering something
+
+The combination of `justify-content: center` and `align-items: center` is the most commonly used pattern:
+
+<TryIt>
+```html
+<style>
+  .centered {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 200px;
+    height: 120px;
+    background: #fef9c3;
+    border: 2px dashed #ca8a04;
+  }
+</style>
+
+<div class="centered">
+  <p>Perfectly centered!</p>
+</div>
+```
+</TryIt>
+
+## align-self: one item goes its own way
+
+<KeyTerm term="align-self">Overrides `align-items` for a single item. Same values: `flex-start`, `flex-end`, `center`, `stretch`.</KeyTerm>
+
+<TryIt>
+```html
+<style>
+  .shelf {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: #f1f5f9;
+    padding: 8px;
+    height: 100px;
+  }
+  .item { background: #bfdbfe; padding: 8px 12px; border-radius: 4px; }
+  .special { align-self: flex-end; background: #fbbf24; }
+</style>
+
+<div class="shelf">
+  <div class="item">Normal</div>
+  <div class="item special">Different</div>
+  <div class="item">Normal</div>
+</div>
+```
+</TryIt>
+
+## flex-wrap: let items drop to the next line
+
+By default all items are squeezed into one row. `flex-wrap: wrap` allows items to drop to the next line when there is no more room:
+
+<TryIt>
+```html
+<style>
+  .gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card {
+    background: #d1fae5;
+    padding: 12px;
+    border-radius: 6px;
+    width: 120px;
+  }
+</style>
+
+<div class="gallery">
+  <div class="card">Fried Rice</div>
+  <div class="card">Chicken Noodles</div>
+  <div class="card">Chicken Soup</div>
+  <div class="card">Gado-gado</div>
+  <div class="card">Rendang</div>
+  <div class="card">Rawon</div>
+</div>
+```
+</TryIt>
+
+Shrink the preview — the cards will wrap to the next row on their own.
+
+<Callout type="tip">
+`flex-wrap: wrap` together with `gap` is a lightweight combo for galleries or tag lists. You don't need grid for this.
+</Callout>
+
+<Steps>
+
+1. Use `align-items` on the container to align all children on the cross axis.
+2. Use `align-self` on individual items to override their alignment individually.
+3. Add `flex-wrap: wrap` so items drop to the next line instead of getting squashed.
+
+</Steps>
+
+<Recap>
+
+- Flexbox has two axes: main (`justify-content`) and cross (`align-items`).
+- `align-items: center` + `justify-content: center` = perfectly centered in both directions.
+- `align-self` overrides `align-items` for one item only.
+- `flex-wrap: wrap` prevents items from being squashed — they wrap to the next row when needed.
+
+</Recap>

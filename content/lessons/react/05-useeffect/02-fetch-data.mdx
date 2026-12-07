@@ -1,0 +1,191 @@
+---
+title: Fetch Data dengan useEffect
+description: Mengambil data dari API di dalam komponen React dan menampilkannya dengan loading dan error state.
+track: react
+module: useEffect dan Fetch Data
+order: 2
+duration: 15
+level: pemula
+exercises: [react-fetch-01, react-fetch-02, react-fetch-03]
+tags: [fetch, API, loading, useEffect, async]
+updatedAt: 2026-12-07
+---
+
+## Mengambil data dari luar
+
+<Chat>
+<Say who="kamu">Bagaimana cara mengambil data dari API di React? Langsung di komponen atau di mana?</Say>
+<Say who="bit">Di dalam `useEffect` dengan array kosong. Bayangkan kamu membuka warung dan langsung menelepon pemasok untuk minta daftar stok. Kamu melakukan itu sekali, saat buka.</Say>
+</Chat>
+
+Pola dasarnya: **state untuk data, loading, dan error**, lalu `useEffect` untuk memanggil fetch.
+
+## Pola fetch lengkap
+
+```jsx
+import { useState, useEffect } from "react";
+
+function DaftarPengguna() {
+  const [pengguna, setPengguna] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch("https://jsonplaceholder.typicode.com/users")
+      .then((res) => {
+        if (!res.ok) throw new Error("Gagal mengambil data");
+        return res.json();
+      })
+      .then((data) => {
+        setPengguna(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []); // array kosong: fetch sekali saat mount
+
+  if (loading) return <p>Memuat...</p>;
+  if (error) return <p>Error: {error}</p>;
+
+  return (
+    <ul>
+      {pengguna.map((p) => (
+        <li key={p.id}>{p.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+<Output>
+Memuat...
+(setelah data tiba)
+- Leanne Graham
+- Ervin Howell
+- Clementine Bauch
+...
+</Output>
+
+## Tiga state yang selalu dibutuhkan
+
+<Flow>
+<FlowStep icon="list" title="data">Hasil dari API (awal: null atau [])</FlowStep>
+<FlowStep icon="walk" title="loading">Apakah sedang mengambil? (awal: true)</FlowStep>
+<FlowStep icon="bug" title="error">Pesan kesalahan jika gagal (awal: null)</FlowStep>
+</Flow>
+
+## Pakai async/await di dalam useEffect
+
+Kamu tidak bisa membuat fungsi efek langsung `async`. Tapi bisa mendefinisikan fungsi async di dalamnya:
+
+```jsx
+useEffect(() => {
+  async function ambilData() {
+    try {
+      setLoading(true);
+      const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");
+      if (!res.ok) throw new Error("Gagal");
+      const data = await res.json();
+      setPost(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  ambilData();
+}, []);
+```
+
+<Compare>
+<Side title="Langsung async (error)" tone="coral" good={false}>
+
+```jsx
+// JANGAN — ini menyebabkan warning
+useEffect(async () => {
+  const data = await fetch(url);
+});
+```
+
+Fungsi async mengembalikan Promise. React mengira itu fungsi cleanup.
+
+</Side>
+<Side title="Fungsi async di dalam" tone="teal" good>
+
+```jsx
+useEffect(() => {
+  async function load() {
+    const data = await fetch(url);
+    // ...
+  }
+  load();
+}, []);
+```
+
+Fungsi efek tetap synchronous, async ada di dalam.
+
+</Side>
+</Compare>
+
+## Fetch ulang saat parameter berubah
+
+Kalau URL berubah berdasarkan state, masukkan state itu ke dependency array:
+
+```jsx
+function ProfilPengguna({ userId }) {
+  const [profil, setProfil] = useState(null);
+
+  useEffect(() => {
+    fetch(`https://jsonplaceholder.typicode.com/users/${userId}`)
+      .then((res) => res.json())
+      .then((data) => setProfil(data));
+  }, [userId]); // fetch ulang setiap userId berubah
+
+  if (!profil) return <p>Memuat profil...</p>;
+  return <h2>{profil.name}</h2>;
+}
+```
+
+## Membatalkan fetch (opsional lanjut)
+
+Kalau komponen hilang sebelum fetch selesai, kita bisa membatalkan permintaan dengan `AbortController`:
+
+```jsx
+useEffect(() => {
+  const controller = new AbortController();
+
+  fetch(url, { signal: controller.signal })
+    .then((res) => res.json())
+    .then((data) => setData(data))
+    .catch((err) => {
+      if (err.name !== "AbortError") setError(err.message);
+    });
+
+  return () => controller.abort(); // cleanup: batalkan saat unmount
+}, [url]);
+```
+
+<Callout type="info">
+`AbortController` mencegah warning "Can't perform a React state update on an unmounted component" yang sering muncul di aplikasi nyata.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Fetch data di dalam `useEffect` dengan array kosong `[]` untuk memanggil sekali saat komponen muncul.
+- Simpan data, loading, dan error di state terpisah.
+- Jangan buat fungsi efek `async` langsung; buat fungsi async di dalamnya lalu panggil.
+- Masukkan URL atau parameter ke dependency array supaya fetch ulang saat berubah.
+- Gunakan `AbortController` untuk membatalkan fetch saat komponen hilang.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-fetch-01" />
+<Exercise id="react-fetch-02" />
+<Exercise id="react-fetch-03" />

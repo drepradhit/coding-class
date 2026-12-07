@@ -1,0 +1,166 @@
+---
+title: CSS Grid Basics
+description: Build two-dimensional layouts with rows and columns using CSS Grid.
+track: css
+module: CSS Grid
+order: 1
+duration: 15
+level: pemula
+exercises: [css-grid-01, css-grid-02, css-grid-03]
+tags: [grid, display, grid-template-columns, fr, gap, repeat]
+updatedAt: 2026-12-07
+---
+
+## Flexbox works, so why learn Grid?
+
+<Chat>
+<Say who="kamu">Flexbox can already do layouts. Why do I need Grid too?</Say>
+<Say who="bit">Flexbox works in **one direction** — either a row or a column. Grid works in **two directions** at once — rows and columns together. For full page layouts like card grids or dashboards, Grid is much simpler.</Say>
+</Chat>
+
+## Grid is like graph paper
+
+Imagine squared paper. You decide how many columns and rows there are, and each item automatically fills the boxes:
+
+<Flow>
+<FlowStep icon="list" title="Define columns">How many columns and how wide each one is.</FlowStep>
+<FlowStep icon="list" title="Items flow in">Items fill boxes left to right, row by row.</FlowStep>
+<FlowStep icon="check" title="Set spacing">The `gap` property adds space between boxes.</FlowStep>
+</Flow>
+
+## display: grid and grid-template-columns
+
+<TryIt>
+```html
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .card {
+    background: #bfdbfe;
+    padding: 16px;
+    border-radius: 6px;
+    text-align: center;
+  }
+</style>
+
+<div class="gallery">
+  <div class="card">Fried Rice</div>
+  <div class="card">Chicken Noodles</div>
+  <div class="card">Betawi Soup</div>
+  <div class="card">Gado-gado</div>
+  <div class="card">Rendang</div>
+  <div class="card">Rawon</div>
+</div>
+```
+</TryIt>
+
+## The fr unit: sharing space
+
+<KeyTerm term="fr">Short for *fraction*. `1fr` means "one share of the available space". Like `flex-grow` but for grid columns or rows.</KeyTerm>
+
+```text
+grid-template-columns: 1fr 1fr 1fr  → three equal columns
+grid-template-columns: 1fr 2fr      → left gets one share, right gets two
+grid-template-columns: 200px 1fr    → left is fixed 200px, right fills the rest
+```
+
+<TryIt>
+```html
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+  }
+  .sidebar { background: #ede9fe; padding: 12px; border-radius: 6px; }
+  .content  { background: #f0fdf4; padding: 12px; border-radius: 6px; }
+</style>
+
+<div class="layout">
+  <aside class="sidebar">Left Menu</aside>
+  <main class="content">Wide Content Area</main>
+</div>
+```
+</TryIt>
+
+## repeat(): don't write columns over and over
+
+`repeat(n, size)` is shorthand for writing the same column size multiple times:
+
+```css
+grid-template-columns: repeat(4, 1fr); /* same as 1fr 1fr 1fr 1fr */
+grid-template-columns: repeat(3, 200px);
+```
+
+<TryIt>
+```html
+<style>
+  .products {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .item { background: #fef9c3; padding: 10px; border-radius: 6px; text-align: center; font-size: 13px; }
+</style>
+
+<div class="products">
+  <div class="item">Coffee<br>Rp 15,000</div>
+  <div class="item">Tea<br>Rp 10,000</div>
+  <div class="item">Milk<br>Rp 12,000</div>
+  <div class="item">Juice<br>Rp 18,000</div>
+  <div class="item">Cendol<br>Rp 14,000</div>
+  <div class="item">Coconut<br>Rp 16,000</div>
+  <div class="item">Lemon Tea<br>Rp 13,000</div>
+  <div class="item">Cappuccino<br>Rp 22,000</div>
+</div>
+```
+</TryIt>
+
+## grid-template-rows: row heights
+
+Row heights adapt to their content automatically. But you can set them explicitly:
+
+```css
+.box {
+  display: grid;
+  grid-template-rows: 60px auto 40px; /* header, content, footer */
+}
+```
+
+<Compare>
+<Side title="Without row sizes" tone="sky">
+
+Each row is as tall as its tallest content. Flexible and safe for content of unknown length.
+
+</Side>
+<Side title="With row sizes" tone="teal">
+
+Fixed heights — good for app layouts with known sizes, like header + scrollable content + footer.
+
+</Side>
+</Compare>
+
+<Steps>
+
+1. Add `display: grid` to the container.
+2. Define columns with `grid-template-columns`. Use `fr` for proportional columns, `px` for fixed sizes.
+3. Use `repeat(n, size)` to avoid writing the same value repeatedly.
+4. Add spacing with `gap`.
+
+</Steps>
+
+<Callout type="tip">
+Want columns that automatically adapt to the screen width? In the Grid Areas lesson you'll learn `repeat(auto-fit, minmax(...))` — Grid's hidden superpower.
+</Callout>
+
+<Recap>
+
+- `display: grid` activates CSS Grid. Items flow into boxes automatically.
+- `grid-template-columns` sets the number and width of columns. Use `fr` for proportional widths.
+- `repeat(3, 1fr)` is shorthand for `1fr 1fr 1fr`.
+- `gap` adds space between all rows and columns.
+
+</Recap>

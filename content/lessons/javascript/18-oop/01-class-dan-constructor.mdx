@@ -1,0 +1,130 @@
+---
+title: Class dan Constructor
+description: Membuat blueprint objek dengan class, menginisialisasi properti dengan constructor, menulis method, dan membuat banyak instance dari satu class.
+track: javascript
+module: OOP
+order: 1
+duration: 15
+level: menengah
+exercises: [javascript-class-01, javascript-class-02, javascript-class-03]
+tags: [class, constructor, method, instance, OOP, "object-oriented"]
+updatedAt: 2026-12-07
+---
+
+## Blueprint untuk banyak objek
+
+<Chat>
+<Say who="kamu">Saya perlu membuat banyak objek produk dengan struktur yang sama. Harus bikin satu per satu?</Say>
+<Say who="bit">Tidak! Gunakan **class** sebagai cetakan (blueprint). Definisikan sekali, buat sebanyak yang kamu mau dengan kata kunci `new`.</Say>
+</Chat>
+
+Bayangkan mencetak kue dengan cetakan. Cetakannya adalah `class`—bentuknya sama, tapi isinya bisa berbeda. Setiap kue yang dicetak adalah **instance**: satu objek nyata dari cetakan itu.
+
+## Sintaks class dasar
+
+<TryIt>
+```js
+class Produk {
+  constructor(nama, harga) {
+    this.nama = nama;
+    this.harga = harga;
+    this.stok = 0; // nilai default
+  }
+
+  info() {
+    return `${this.nama} - Rp${this.harga.toLocaleString("id-ID")}`;
+  }
+
+  tambahStok(jumlah) {
+    this.stok += jumlah;
+    return this;  // untuk method chaining
+  }
+}
+
+const kopi = new Produk("Kopi Arabika", 45000);
+const teh = new Produk("Teh Hijau", 25000);
+
+console.log(kopi.info());
+kopi.tambahStok(50);
+console.log("Stok kopi:", kopi.stok);
+console.log("Stok teh:", teh.stok); // terpisah dari kopi
+```
+</TryIt>
+
+Hal-hal penting:
+
+- `constructor` dipanggil otomatis saat `new`.
+- `this` di dalam class merujuk ke instance yang dibuat.
+- Setiap instance punya **salinan properti** sendiri, tapi **berbagi method**.
+
+## Method dapat dipanggil seperti fungsi
+
+<TryIt>
+```js
+class Keranjang {
+  constructor() {
+    this.items = [];
+    this.diskon = 0;
+  }
+
+  tambah(item, harga) {
+    this.items.push({ item, harga });
+  }
+
+  total() {
+    const subtotal = this.items.reduce((sum, i) => sum + i.harga, 0);
+    return subtotal * (1 - this.diskon);
+  }
+
+  setDiskon(persen) {
+    this.diskon = persen / 100;
+  }
+}
+
+const keranjang = new Keranjang();
+keranjang.tambah("Kopi", 15000);
+keranjang.tambah("Roti", 8000);
+keranjang.setDiskon(10);
+console.log("Total:", keranjang.total()); // 20700
+```
+</TryIt>
+
+<MemorySteps code={`class Produk {\n  constructor(nama, harga) {\n    this.nama = nama;\n    this.harga = harga;\n  }\n}\nconst kopi = new Produk("Kopi", 15000);\nconst teh  = new Produk("Teh",  8000);`} steps={[{ line: 1, vars: {}, note: "Class Produk didefinisikan" }, { line: 7, vars: { kopi: "Produk {nama:'Kopi',harga:15000}" }, note: "new Produk(...) membuat instance pertama" }, { line: 8, vars: { teh: "Produk {nama:'Teh',harga:8000}" }, note: "Instance kedua, terpisah dari kopi" }]} />
+
+## Perbedaan class dan object literal
+
+```js
+// Object literal: satu objek, sekali pakai
+const kopi = { nama: "Kopi", harga: 15000 };
+
+// Class: bisa dibuat berkali-kali dengan new
+class Produk { ... }
+const kopi = new Produk("Kopi", 15000);
+const teh  = new Produk("Teh", 8000);
+```
+
+<Steps>
+
+1. Definisikan class dengan `class NamaClass { }`.
+2. Tambahkan `constructor(param)` untuk menyimpan data awal.
+3. Gunakan `this.properti = nilai` di dalam constructor.
+4. Tambahkan method (fungsi di dalam class) untuk perilaku.
+5. Buat instance dengan `const obj = new NamaClass(arg)`.
+
+</Steps>
+
+<Recap>
+
+- `class` adalah cetakan untuk membuat banyak objek serupa.
+- `constructor(...)` berjalan otomatis saat `new`, menyimpan data awal.
+- `this` di dalam class merujuk ke instance yang sedang dibuat/dipakai.
+- Method adalah fungsi di dalam class yang bisa dipanggil pada setiap instance.
+- Setiap instance punya properti sendiri; method dibagi antar instance.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-class-01" />
+<Exercise id="javascript-class-02" />
+<Exercise id="javascript-class-03" />

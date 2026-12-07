@@ -1,0 +1,144 @@
+---
+title: useMemo and useCallback
+description: Optimizing performance by avoiding repeated calculations and function creation.
+track: react
+module: Advanced Hooks
+order: 2
+duration: 13
+level: menengah
+exercises: [react-usememo-01, react-usememo-02, react-usememo-03]
+tags: [useMemo, useCallback, performance, memoization]
+updatedAt: 2026-12-07
+---
+
+## When should we recalculate?
+
+<Chat>
+<Say who="kamu">I have a component that recalculates a total from thousands of items on every click. It's really slow. How do I fix that?</Say>
+<Say who="bit">Use `useMemo`. Think of a cashier who already tallied up a shopping cart. If the cart hasn't changed, they don't recalculate — they just look at their notes from before.</Say>
+</Chat>
+
+## useMemo: memoize a computed result
+
+`useMemo` stores a computed result and only recalculates when its dependencies change.
+
+```jsx
+import { useState, useMemo } from "react";
+
+function ShoppingSummary({ products }) {
+  const [filter, setFilter] = useState("");
+
+  const totalPrice = useMemo(() => {
+    // heavy computation — only runs when `products` changes
+    return products.reduce((acc, p) => acc + p.price, 0);
+  }, [products]);
+
+  const visibleProducts = useMemo(() => {
+    return products.filter((p) =>
+      p.name.toLowerCase().includes(filter.toLowerCase())
+    );
+  }, [products, filter]);
+
+  return (
+    <div>
+      <p>Total: Rp {totalPrice}</p>
+      <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search products..." />
+      <ul>{visibleProducts.map((p) => <li key={p.id}>{p.name}</li>)}</ul>
+    </div>
+  );
+}
+```
+
+<Output>
+Total: Rp 450000
+[Search products...]
+- Rice 5kg
+- Cooking Oil
+- Sugar
+</Output>
+
+When the user types in the search box, `totalPrice` is not recalculated because `products` hasn't changed.
+
+## useCallback: memoize a function
+
+`useCallback` stores a function definition so its reference doesn't change on every render.
+
+```jsx
+import { useState, useCallback } from "react";
+
+function MessageForm({ onSend }) {
+  const [text, setText] = useState("");
+
+  const handleSubmit = useCallback(() => {
+    if (!text.trim()) return;
+    onSend(text);
+    setText("");
+  }, [text, onSend]); // new function only when text or onSend changes
+
+  return (
+    <div>
+      <textarea value={text} onChange={(e) => setText(e.target.value)} />
+      <button onClick={handleSubmit}>Send</button>
+    </div>
+  );
+}
+```
+
+## Why function references matter
+
+In React, every render creates a **new function** even if its body is the same. This is a problem when the function is passed to a memoized child component:
+
+```jsx
+// Without useCallback: handleClick is new every render
+// Child always re-renders even when it doesn't need to
+function Parent() {
+  const handleClick = () => console.log("click");
+  return <Child onClick={handleClick} />;
+}
+
+// With useCallback: handleClick stays the same while dependencies don't change
+function Parent() {
+  const handleClick = useCallback(() => console.log("click"), []);
+  return <Child onClick={handleClick} />;
+}
+```
+
+## When to use them
+
+<Callout type="tip">
+Don't sprinkle `useMemo` and `useCallback` everywhere. Use them only when you have a real, measurable performance problem. Memoization has its own cost: memory and dependency comparisons.
+</Callout>
+
+<Compare>
+<Side title="Use useMemo/useCallback" tone="teal" good>
+
+- Heavy computations (sorting/filtering thousands of items)
+- Functions passed to memoized child components (`React.memo`)
+- Objects or arrays used as useEffect dependencies
+
+</Side>
+<Side title="Not needed" tone="sun" good={false}>
+
+- Simple computations (addition, string concatenation)
+- Functions that aren't passed anywhere
+- Components that are fast enough without it
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- `useMemo` stores a computed result and only recalculates when dependencies change.
+- `useCallback` stores a function definition so its reference is stable across renders.
+- Use both only when you have a measurable performance problem, not preemptively.
+- The dependency array works the same way as in `useEffect`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-usememo-01" />
+<Exercise id="react-usememo-02" />
+<Exercise id="react-usememo-03" />

@@ -1,0 +1,157 @@
+---
+title: Media Query
+description: Terapkan aturan CSS yang berbeda berdasarkan lebar layar untuk membuat halaman yang nyaman di semua perangkat.
+track: css
+module: Desain Responsif
+order: 1
+duration: 14
+level: pemula
+exercises: [css-media-01, css-media-02, css-media-03]
+tags: [media-query, responsive, min-width, mobile-first, breakpoint]
+updatedAt: 2026-12-07
+---
+
+## Satu halaman, banyak ukuran layar
+
+<Chat>
+<Say who="kamu">Halaman ku bagus di laptop tapi berantakan di HP. Apa yang salah?</Say>
+<Say who="bit">Di laptop ada ruang lebar, di HP tidak. Kamu perlu **media query** — aturan CSS yang hanya aktif pada ukuran layar tertentu. Satu halaman, banyak tampilan.</Say>
+</Chat>
+
+## Media query adalah kondisi CSS
+
+Bayangkan kamu bilang ke CSS: "Kalau lebar layar minimal 768px, terapkan aturan ini. Kalau tidak, abaikan."
+
+```css
+/* Selalu berlaku */
+.kartu { font-size: 14px; }
+
+/* Hanya berlaku saat layar minimal 768px */
+@media (min-width: 768px) {
+  .kartu { font-size: 16px; }
+}
+```
+
+<TryIt>
+```html
+<style>
+  body { font-family: sans-serif; padding: 16px; }
+  .hero { background: #bfdbfe; padding: 16px; border-radius: 8px; }
+  .hero h1 { font-size: 20px; margin: 0 0 8px; }
+
+  @media (min-width: 600px) {
+    .hero h1 { font-size: 32px; }
+    .hero { padding: 32px; }
+  }
+</style>
+
+<div class="hero">
+  <h1>Selamat datang di Warung Rani</h1>
+  <p>Makanan lezat siap diantar ke rumahmu.</p>
+</div>
+```
+</TryIt>
+
+Perkecil dan perbesar jendela preview — judul berubah ukuran saat melewati 600px.
+
+## Mobile-first: mulai dari kecil
+
+Ada dua pendekatan:
+
+<Compare>
+<Side title="Desktop-first" tone="coral">
+
+Tulis untuk layar besar dulu, lalu pakai `max-width` untuk mengecilkan di HP.
+
+```css
+.nav { display: flex; }
+@media (max-width: 600px) {
+  .nav { display: block; }
+}
+```
+
+</Side>
+<Side title="Mobile-first" tone="teal" good>
+
+Tulis untuk HP dulu, lalu pakai `min-width` untuk meningkatkan di layar lebar.
+
+```css
+.nav { display: block; }
+@media (min-width: 600px) {
+  .nav { display: flex; }
+}
+```
+
+</Side>
+</Compare>
+
+<Callout type="tip">
+**Mobile-first lebih dianjurkan.** Saat CSS diunduh di HP, browser tidak perlu memproses aturan layar lebar yang dibuang oleh `max-width`. Halaman jadi lebih ringan dan cepat.
+</Callout>
+
+## Breakpoint umum
+
+<KeyTerm term="breakpoint">Titik lebar layar tempat desain berubah. Bukan nilai ajaib — pilih berdasarkan desainmu, bukan merek perangkat.</KeyTerm>
+
+```text
+480px   → HP kecil ke HP biasa
+640px   → HP besar
+768px   → tablet portrait
+1024px  → tablet landscape / laptop kecil
+1280px  → laptop dan monitor
+```
+
+<TryIt>
+```html
+<style>
+  .daftar { display: flex; flex-direction: column; gap: 8px; }
+  .item { background: #d1fae5; padding: 10px; border-radius: 6px; }
+
+  @media (min-width: 640px) {
+    .daftar { flex-direction: row; flex-wrap: wrap; }
+    .item { flex: 1 1 calc(50% - 4px); }
+  }
+
+  @media (min-width: 1024px) {
+    .item { flex: 1; }
+  }
+</style>
+
+<div class="daftar">
+  <div class="item">Nasi Goreng</div>
+  <div class="item">Mie Ayam</div>
+  <div class="item">Soto Betawi</div>
+  <div class="item">Gado-gado</div>
+</div>
+```
+</TryIt>
+
+## Meta viewport: wajib ada di setiap halaman
+
+Tanpa ini, browser HP akan memuat halaman sebagai versi "zoom keluar" dari layar laptop:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1">
+```
+
+<Callout type="important">
+Tag `meta viewport` WAJIB ada di `<head>` setiap halaman. Tanpa ini media query kamu tidak akan bekerja seperti yang diharapkan di perangkat nyata.
+</Callout>
+
+<Steps>
+
+1. Pastikan `meta viewport` ada di `<head>`.
+2. Tulis gaya dasar untuk HP (mobile-first).
+3. Tambahkan `@media (min-width: NNpx)` untuk layar yang lebih lebar.
+4. Pilih breakpoint berdasarkan kontenmu, bukan nama perangkat.
+
+</Steps>
+
+<Recap>
+
+- `@media (min-width: 768px) { ... }` berlaku hanya saat layar selebar itu atau lebih.
+- Mobile-first: tulis untuk HP dulu, tingkatkan dengan `min-width`.
+- Breakpoint umum: 480, 640, 768, 1024, 1280px.
+- Tag `meta viewport` wajib ada agar media query bekerja di HP nyata.
+
+</Recap>

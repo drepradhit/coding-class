@@ -1,0 +1,167 @@
+---
+title: Inheritance — Pewarisan Class
+description: Membuat class anak yang mewarisi properti dan method dari class induk dengan extends, memanggil constructor induk dengan super, dan meng-override method.
+track: javascript
+module: OOP
+order: 3
+duration: 14
+level: menengah
+exercises: [javascript-inherit-01, javascript-inherit-02, javascript-inherit-03]
+tags: [inheritance, extends, super, override, OOP]
+updatedAt: 2026-12-07
+---
+
+## Warisan sifat
+
+<Chat>
+<Say who="kamu">Saya punya class Hewan dengan nama dan umur. Lalu saya butuh class Kucing dengan semua itu plus suaranya. Harus tulis ulang semuanya?</Say>
+<Say who="bit">Tidak! Gunakan **inheritance**. Class Kucing bisa *mewarisi* semua dari Hewan, lalu menambahkan atau mengubah apa yang perlu. Kamu tidak perlu menulis ulang.</Say>
+</Chat>
+
+Pewarisan seperti anak yang mewarisi sifat orang tua. Anak Rani mewarisi nama keluarga dan keahlian memasak, lalu menambahkan keahlian sendiri—bermain gitar. `extends` membuat pewarisan ini terjadi di JavaScript.
+
+## Sintaks extends dan super
+
+<TryIt>
+```js
+class Hewan {
+  constructor(nama, umur) {
+    this.nama = nama;
+    this.umur = umur;
+  }
+
+  perkenalan() {
+    return `${this.nama} berusia ${this.umur} tahun`;
+  }
+
+  suara() {
+    return "...";
+  }
+}
+
+class Kucing extends Hewan {
+  constructor(nama, umur, warna) {
+    super(nama, umur); // panggil constructor Hewan dulu!
+    this.warna = warna;
+  }
+
+  suara() {         // override method induk
+    return "Meow";
+  }
+
+  info() {
+    return `${super.perkenalan()}, berwarna ${this.warna}`;
+  }
+}
+
+const mochi = new Kucing("Mochi", 2, "oranye");
+console.log(mochi.perkenalan()); // dari Hewan
+console.log(mochi.suara());      // override: Meow
+console.log(mochi.info());
+```
+</TryIt>
+
+Aturan `super`:
+
+- Di constructor subclass, **harus** panggil `super(...)` sebelum mengakses `this`.
+- Di method, `super.metodInduk()` memanggil versi induk tanpa menimpa override.
+
+## Hierarki class
+
+<TryIt>
+```js
+class Kendaraan {
+  constructor(merk, kecepatan) {
+    this.merk = merk;
+    this.kecepatan = kecepatan;
+  }
+
+  deskripsi() {
+    return `${this.merk} - ${this.kecepatan} km/h`;
+  }
+}
+
+class Mobil extends Kendaraan {
+  constructor(merk, kecepatan, pintu) {
+    super(merk, kecepatan);
+    this.pintu = pintu;
+  }
+
+  deskripsi() {
+    return super.deskripsi() + ` (${this.pintu} pintu)`;
+  }
+}
+
+class MobilListrik extends Mobil {
+  constructor(merk, kecepatan, pintu, baterai) {
+    super(merk, kecepatan, pintu);
+    this.baterai = baterai; // kapasitas kWh
+  }
+
+  deskripsi() {
+    return super.deskripsi() + ` [${this.baterai} kWh]`;
+  }
+}
+
+const tesla = new MobilListrik("Tesla", 250, 4, 100);
+console.log(tesla.deskripsi());
+console.log(tesla instanceof Mobil);     // true
+console.log(tesla instanceof Kendaraan); // true
+```
+</TryIt>
+
+## instanceof memeriksa jenis
+
+`instanceof` mengembalikan `true` jika objek adalah instance dari class itu atau turunannya:
+
+```js
+console.log(mochi instanceof Kucing);  // true
+console.log(mochi instanceof Hewan);   // true (karena inheritance)
+console.log(mochi instanceof Array);   // false
+```
+
+<Compare>
+<Side title="Duplikasi kode (tanpa extends)" tone="coral" good={false}>
+
+```js
+class Kucing {
+  constructor(nama, umur, warna) {
+    this.nama = nama;      // duplikat dari Hewan
+    this.umur = umur;      // duplikat dari Hewan
+    this.warna = warna;
+  }
+  perkenalan() { ... }     // duplikat dari Hewan
+}
+```
+
+</Side>
+<Side title="Inheritance (dengan extends)" tone="teal" good>
+
+```js
+class Kucing extends Hewan {
+  constructor(nama, umur, warna) {
+    super(nama, umur); // delegasi ke Hewan
+    this.warna = warna;
+  }
+  // perkenalan() diwarisi otomatis
+}
+```
+
+</Side>
+</Compare>
+
+<Recap>
+
+- `extends` membuat subclass yang mewarisi properti dan method dari parent.
+- `super(...)` di constructor memanggil constructor parent — wajib sebelum `this`.
+- `super.method()` di method memanggil versi parent dari method tersebut.
+- Subclass bisa **override** method dengan mendefinisikan method yang sama.
+- `instanceof` cek apakah objek adalah instance dari class atau parent-nya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-inherit-01" />
+<Exercise id="javascript-inherit-02" />
+<Exercise id="javascript-inherit-03" />

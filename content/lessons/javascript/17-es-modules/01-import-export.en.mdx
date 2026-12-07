@@ -1,0 +1,157 @@
+---
+title: ES Modules — import and export
+description: Splitting code across files with export and import, understanding named vs default exports, and organizing a JavaScript project's folder structure.
+track: javascript
+module: ES Modules
+order: 1
+duration: 13
+level: menengah
+exercises: [javascript-module-01, javascript-module-02, javascript-module-03]
+tags: [modules, import, export, "named export", "default export", ESM]
+updatedAt: 2026-12-07
+---
+
+## Code that's neatly divided
+
+<Chat>
+<Say who="kamu">The more code I write, the longer my JavaScript file gets and the harder it is to read. What do I do?</Say>
+<Say who="bit">Split the code across multiple files, then connect them with **ES Modules**. One file = one responsibility. Easier to read, test, and reuse.</Say>
+</Chat>
+
+Think of a restaurant kitchen. There's a pasta chef, a grill chef, and a dessert chef. Each chef (file) focuses on their area. The manager (main file) coordinates everyone. That's the module pattern.
+
+## Named export
+
+Export by name — many per file:
+
+```js
+// utils.js
+export function add(a, b) {
+  return a + b;
+}
+
+export function subtract(a, b) {
+  return a - b;
+}
+
+export const TAX_RATE = 0.11;
+```
+
+```js
+// main.js
+import { add, subtract, TAX_RATE } from "./utils.js";
+
+console.log(add(10, 5)); // 15
+console.log(TAX_RATE);    // 0.11
+```
+
+Or import everything at once with an alias:
+
+```js
+import * as utils from "./utils.js";
+console.log(utils.add(2, 3)); // 5
+```
+
+## Default export
+
+Each file can only have **one** default export. Usually for the file's main export:
+
+```js
+// cashier.js
+export default class Cashier {
+  constructor() { this.total = 0; }
+  add(price) { this.total += price; }
+}
+```
+
+```js
+// main.js — any name when importing
+import Cashier from "./cashier.js";
+import MyCashier from "./cashier.js"; // name can differ
+```
+
+## Named vs default
+
+```text
+Named export:
+  export function fn() {}      → import { fn } from "./file.js"
+
+Default export:
+  export default function fn() {}  → import fn from "./file.js"
+```
+
+<Compare>
+<Side title="Named — use for" tone="teal">
+
+- Many functions/constants from one file (utils, helpers)
+- Name must match between export and import (or use `as`)
+
+</Side>
+<Side title="Default — use for" tone="sky">
+
+- One main class, component, or function per file
+- Any name when importing
+
+</Side>
+</Compare>
+
+## Project folder structure
+
+```text
+src/
+  index.js         ← entry point
+  utils/
+    math.js        ← export add, subtract, multiply
+    format.js      ← export formatCurrency, formatDate
+  models/
+    user.js        ← export default class User
+    product.js     ← export default class Product
+  services/
+    api.js         ← export fetchUser, fetchProducts
+```
+
+```js
+// format.js
+export function formatCurrency(amount) {
+  return "Rp" + amount.toLocaleString("id-ID");
+}
+
+export function formatDate(date) {
+  return new Intl.DateTimeFormat("id-ID").format(date);
+}
+```
+
+```js
+// index.js
+import { formatCurrency } from "./utils/format.js";
+import User from "./models/user.js";
+```
+
+<Callout type="tip">
+In the browser, add `type="module"` to the script tag: `<script type="module" src="main.js">`. In Node.js, name the file `.mjs` or add `"type": "module"` to `package.json`.
+</Callout>
+
+<Steps>
+
+1. Create a separate file for each group of responsibilities.
+2. Use `export` before functions, classes, or variables to share.
+3. Use `import { ... } from "./file.js"` in files that need them.
+4. One file = at most one default export; named exports can be many.
+5. Import paths must start with `./` or `../` for local files.
+
+</Steps>
+
+<Recap>
+
+- Named export: `export function fn` → `import { fn }` — many per file.
+- Default export: `export default fn` → `import fn` — one per file, any name.
+- Modules make code easier to test, read, and reuse.
+- In the browser use `<script type="module">`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="javascript-module-01" />
+<Exercise id="javascript-module-02" />
+<Exercise id="javascript-module-03" />

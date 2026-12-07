@@ -1,0 +1,148 @@
+---
+title: React Components with TypeScript
+description: Adding types to props, state, and React components for safer, more understandable code.
+track: react
+module: React and TypeScript
+order: 1
+duration: 14
+level: menengah
+exercises: [react-ts-props-01, react-ts-props-02, react-ts-props-03]
+tags: [TypeScript, props, interface, FC, React.FC]
+updatedAt: 2026-12-07
+---
+
+## Why TypeScript in React?
+
+<Chat>
+<Say who="kamu">React works fine without TypeScript. Why bother adding it?</Say>
+<Say who="bit">Imagine an order form with 10 fields. Without TypeScript, you can misspell a prop name and only find out in the browser. With TypeScript, the editor warns you before you even save the file.</Say>
+</Chat>
+
+## Setting up a React + TypeScript project
+
+```bash
+npm create vite@latest shop-app -- --template react-ts
+```
+
+Component files use the `.tsx` extension (not `.jsx`).
+
+## Defining prop types
+
+The most common approach is to define an `interface` for props:
+
+```tsx
+interface ProductCardProps {
+  name: string;
+  price: number;
+  stock: number;
+  discount?: number;        // optional with ?
+  onAddToCart: () => void;
+}
+
+function ProductCard({ name, price, stock, discount = 0, onAddToCart }: ProductCardProps) {
+  const finalPrice = price - (price * discount) / 100;
+
+  return (
+    <div>
+      <h3>{name}</h3>
+      <p>Rp {finalPrice.toLocaleString("id-ID")}</p>
+      {stock === 0 && <p>Out of stock</p>}
+      <button onClick={onAddToCart} disabled={stock === 0}>
+        Add to Cart
+      </button>
+    </div>
+  );
+}
+```
+
+TypeScript will give you an error if you forget a required prop or pass one with the wrong type.
+
+## Type for children props
+
+```tsx
+interface LayoutProps {
+  children: React.ReactNode; // anything React can render
+  title: string;
+}
+
+function Layout({ children, title }: LayoutProps) {
+  return (
+    <div>
+      <h1>{title}</h1>
+      <main>{children}</main>
+    </div>
+  );
+}
+```
+
+`React.ReactNode` covers strings, numbers, JSX, arrays, null, and undefined — anything you can put inside JSX.
+
+## useState with types
+
+TypeScript can usually infer the type from the initial value, but sometimes you need to be explicit:
+
+```tsx
+// TypeScript infers: string
+const [name, setName] = useState("");
+
+// TypeScript infers: number
+const [price, setPrice] = useState(0);
+
+// Needs to be explicit: null or an object
+const [user, setUser] = useState<{ id: number; name: string } | null>(null);
+
+// Array of a specific type
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+}
+const [products, setProducts] = useState<Product[]>([]);
+```
+
+<Compare>
+<Side title="Without TypeScript" tone="coral" good={false}>
+
+```jsx
+// Does it compile? Yes. Is it correct? Who knows.
+<ProductCard
+  name={42}
+  price="sixty thousand"
+  onAddToCart="click"
+/>
+```
+
+Errors only surface at runtime in the browser, possibly on a user's device.
+
+</Side>
+<Side title="With TypeScript" tone="teal" good>
+
+```tsx
+// Error immediately in the editor with red underline
+<ProductCard
+  name={42}           // Error: number, not string
+  price="Rp 60,000"   // Error: string, not number
+/>
+```
+
+Errors are caught while typing, not at deploy time.
+
+</Side>
+</Compare>
+
+## Summary
+
+<Recap>
+
+- Define an `interface` for props, then destructure it in the function parameter.
+- Use `?` for optional props and default values in destructuring.
+- `React.ReactNode` for children props that can hold anything.
+- `useState` usually infers types, but use `useState<Type>()` for null or arrays.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-ts-props-01" />
+<Exercise id="react-ts-props-02" />
+<Exercise id="react-ts-props-03" />

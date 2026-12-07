@@ -1,0 +1,165 @@
+---
+title: useReducer
+description: Managing complex state with a reducer, an alternative to useState for branching state logic.
+track: react
+module: Advanced Hooks
+order: 3
+duration: 13
+level: menengah
+exercises: [react-usereducer-01, react-usereducer-02, react-usereducer-03]
+tags: [useReducer, reducer, dispatch, action, state]
+updatedAt: 2026-12-07
+---
+
+## State getting complicated
+
+<Chat>
+<Say who="kamu">My state now has many interconnected parts. When one changes, others change too. `useState` is starting to feel messy.</Say>
+<Say who="bit">That's the moment for `useReducer`. Think of a shop cashier taking commands: "add item", "remove item", "clear cart". One function that takes a command and updates the state.</Say>
+</Chat>
+
+## Anatomy of useReducer
+
+```jsx
+const [state, dispatch] = useReducer(reducer, initialState);
+```
+
+<Flow>
+<FlowStep icon="list" title="state">The current state value</FlowStep>
+<FlowStep icon="terminal" title="dispatch">Function to send an action</FlowStep>
+<FlowStep icon="code" title="reducer">Pure function: (state, action) => new state</FlowStep>
+<FlowStep icon="database" title="initialState">The starting value of state</FlowStep>
+</Flow>
+
+## Example: a shopping cart
+
+```jsx
+import { useReducer } from "react";
+
+const initialState = { items: [], total: 0 };
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "ADD_ITEM":
+      return {
+        items: [...state.items, action.item],
+        total: state.total + action.item.price,
+      };
+    case "REMOVE_ITEM":
+      return {
+        items: state.items.filter((i) => i.id !== action.id),
+        total: state.total - state.items.find((i) => i.id === action.id).price,
+      };
+    case "CLEAR":
+      return initialState;
+    default:
+      return state;
+  }
+}
+
+function ShoppingCart() {
+  const [state, dispatch] = useReducer(reducer, initialState);
+
+  function addItem(item) {
+    dispatch({ type: "ADD_ITEM", item });
+  }
+
+  return (
+    <div>
+      <button onClick={() => addItem({ id: 1, name: "Rice", price: 60000 })}>
+        + Rice
+      </button>
+      <button onClick={() => dispatch({ type: "CLEAR" })}>
+        Clear
+      </button>
+      <p>Total: Rp {state.total}</p>
+      <ul>
+        {state.items.map((item) => (
+          <li key={item.id}>{item.name}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+<Output>
+[+ Rice] [Clear]
+Total: Rp 0
+
+(after clicking + Rice)
+Total: Rp 60000
+- Rice
+</Output>
+
+## useState vs useReducer
+
+<Compare>
+<Side title="useState" tone="sky" good>
+
+```jsx
+const [count, setCount] = useState(0);
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState(null);
+// 3 separate variables, can get messy
+```
+
+Good for independent, simple state.
+
+</Side>
+<Side title="useReducer" tone="teal" good>
+
+```jsx
+const [state, dispatch] = useReducer(reducer, {
+  count: 0,
+  loading: false,
+  error: null,
+});
+// one place, one set of rules
+```
+
+Good when many parts of state change together.
+
+</Side>
+</Compare>
+
+## Reducer rules
+
+<Steps>
+
+1. Reducer must be **pure**: no side effects, no fetch calls, no mutation of the original state.
+2. Always return a new state; never mutate the existing `state`.
+3. `action` usually has a `type` (string) and a `payload` (extra data).
+4. Add `default: return state` so the reducer is safe from unknown actions.
+
+</Steps>
+
+```jsx
+// DON'T — mutating state
+function reducer(state, action) {
+  state.items.push(action.item); // wrong!
+  return state;
+}
+
+// DO — return new state
+function reducer(state, action) {
+  return { ...state, items: [...state.items, action.item] };
+}
+```
+
+## Summary
+
+<Recap>
+
+- `useReducer` is ideal for complex state or many parts that change together.
+- A reducer is a pure function `(state, action) => newState` with no side effects.
+- Send commands with `dispatch(\{ type: "ACTION_NAME", ...data \})`.
+- The reducer must always return new state; it must never mutate the old state.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="react-usereducer-01" />
+<Exercise id="react-usereducer-02" />
+<Exercise id="react-usereducer-03" />

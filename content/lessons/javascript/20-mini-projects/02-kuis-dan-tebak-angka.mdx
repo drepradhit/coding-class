@@ -1,0 +1,180 @@
+---
+title: "Mini Project: Kuis Interaktif dan Tebak Angka"
+description: Membangun kuis multiple choice dengan skor dan timer, serta game tebak angka sebagai latihan logika kondisi dan loop.
+track: javascript
+module: Mini Projects
+order: 2
+duration: 20
+level: menengah
+exercises: [javascript-todo-01, javascript-todo-02, javascript-todo-03]
+tags: [kuis, game, "tebak angka", timer, project]
+updatedAt: 2026-12-07
+---
+
+## Dua game dalam satu pelajaran
+
+<Chat>
+<Say who="kamu">Bisa kasih contoh proyek yang lebih seru dari kalkulator?</Say>
+<Say who="bit">Yuk buat kuis interaktif dan game tebak angka! Keduanya melatih kondisi, loop, event, dan manipulasi DOM dalam konteks yang menyenangkan.</Say>
+</Chat>
+
+## Proyek 1: Kuis Interaktif
+
+<TryIt>
+```html
+<style>
+  #kuis { font-family:sans-serif; max-width:400px; }
+  .soal { font-weight:bold; margin-bottom:12px; }
+  .opsi { display:block; width:100%; padding:10px; margin:4px 0;
+    background:#f3f4f6; border:none; border-radius:8px; cursor:pointer; text-align:left; }
+  .opsi.benar { background:#bbf7d0; }
+  .opsi.salah { background:#fecaca; }
+  #skor { font-size:1.1rem; margin-top:16px; }
+</style>
+
+<div id="kuis">
+  <div class="soal" id="pertanyaan"></div>
+  <div id="opsi-container"></div>
+  <div id="skor"></div>
+  <button id="btn-lanjut" style="display:none;margin-top:12px;padding:8px 16px;background:#3b82f6;color:white;border:none;border-radius:6px;cursor:pointer">Lanjut</button>
+</div>
+
+<script>
+  const soalList = [
+    { p: "Apa singkatan HTML?", j: 0, opsi: ["HyperText Markup Language", "High Text Machine Language", "HyperTransfer Markup Logic", "Hyper Tool Mark Language"] },
+    { p: "typeof null menghasilkan?", j: 2, opsi: ["null", "undefined", "object", "string"] },
+    { p: "Metode array untuk ubah setiap item?", j: 1, opsi: ["filter", "map", "reduce", "find"] },
+  ];
+
+  let idx = 0, skor = 0;
+
+  function tampilSoal() {
+    const s = soalList[idx];
+    document.getElementById("pertanyaan").textContent = `${idx+1}. ${s.p}`;
+    const container = document.getElementById("opsi-container");
+    container.innerHTML = "";
+    s.opsi.forEach((o, i) => {
+      const btn = document.createElement("button");
+      btn.className = "opsi";
+      btn.textContent = o;
+      btn.onclick = () => pilih(i, btn, s.j);
+      container.appendChild(btn);
+    });
+    document.getElementById("btn-lanjut").style.display = "none";
+    document.getElementById("skor").textContent = `Skor: ${skor}/${soalList.length}`;
+  }
+
+  function pilih(i, btn, jawaban) {
+    document.querySelectorAll(".opsi").forEach(b => b.disabled = true);
+    btn.classList.add(i === jawaban ? "benar" : "salah");
+    if (i === jawaban) skor++;
+    document.getElementById("skor").textContent = `Skor: ${skor}/${soalList.length}`;
+    document.getElementById("btn-lanjut").style.display = "block";
+  }
+
+  document.getElementById("btn-lanjut").addEventListener("click", () => {
+    idx++;
+    if (idx < soalList.length) tampilSoal();
+    else {
+      document.getElementById("pertanyaan").textContent = `Selesai! Skor akhir: ${skor}/${soalList.length}`;
+      document.getElementById("opsi-container").innerHTML = "";
+      document.getElementById("btn-lanjut").style.display = "none";
+    }
+  });
+
+  tampilSoal();
+</script>
+```
+</TryIt>
+
+## Proyek 2: Game Tebak Angka
+
+<TryIt>
+```html
+<style>
+  #game { font-family:sans-serif; max-width:300px; }
+  #input-tebak { width:100%; padding:8px; font-size:1rem; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; }
+  #petunjuk { margin:12px 0; font-weight:bold; min-height:1.5em; }
+  #riwayat { list-style:none; padding:0; }
+  #riwayat li { font-size:.9rem; color:#666; }
+</style>
+
+<div id="game">
+  <h3>Tebak Angka 1–100</h3>
+  <input id="input-tebak" type="number" min="1" max="100" placeholder="Masukkan tebakan..." />
+  <button id="btn-tebak" style="margin-top:8px;padding:8px 16px;background:#3b82f6;color:white;border:none;border-radius:6px;cursor:pointer">Tebak</button>
+  <p id="petunjuk"></p>
+  <p id="percobaan"></p>
+  <ul id="riwayat"></ul>
+  <button id="btn-ulang" style="display:none;padding:6px 12px;background:#86efac;border:none;border-radius:6px;cursor:pointer">Main Lagi</button>
+</div>
+
+<script>
+  let rahasia, percobaan, selesai;
+
+  function mulai() {
+    rahasia = Math.floor(Math.random() * 100) + 1;
+    percobaan = 0;
+    selesai = false;
+    document.getElementById("petunjuk").textContent = "Tebak angka antara 1 dan 100!";
+    document.getElementById("percobaan").textContent = "";
+    document.getElementById("riwayat").innerHTML = "";
+    document.getElementById("input-tebak").value = "";
+    document.getElementById("btn-ulang").style.display = "none";
+    document.getElementById("btn-tebak").disabled = false;
+  }
+
+  document.getElementById("btn-tebak").addEventListener("click", () => {
+    if (selesai) return;
+    const tebak = Number(document.getElementById("input-tebak").value);
+    if (!tebak || tebak < 1 || tebak > 100) {
+      document.getElementById("petunjuk").textContent = "Masukkan angka 1-100!";
+      return;
+    }
+    percobaan++;
+    const li = document.createElement("li");
+    li.textContent = `Percobaan ${percobaan}: ${tebak}`;
+    document.getElementById("riwayat").prepend(li);
+
+    if (tebak === rahasia) {
+      document.getElementById("petunjuk").textContent = `Benar! Butuh ${percobaan} percobaan.`;
+      selesai = true;
+      document.getElementById("btn-tebak").disabled = true;
+      document.getElementById("btn-ulang").style.display = "inline-block";
+    } else {
+      document.getElementById("petunjuk").textContent =
+        tebak < rahasia ? "Terlalu kecil! Coba lebih besar." : "Terlalu besar! Coba lebih kecil.";
+    }
+    document.getElementById("percobaan").textContent = `Percobaan ke-${percobaan}`;
+  });
+
+  document.getElementById("btn-ulang").addEventListener("click", mulai);
+  mulai();
+</script>
+```
+</TryIt>
+
+<Steps>
+
+1. Simpan soal/state dalam array/variabel—bukan di DOM.
+2. Fungsi `render()` / `tampilSoal()` yang menulis ulang DOM dari state.
+3. Tombol dinonaktifkan (`disabled = true`) setelah dipilih untuk mencegah double-submit.
+4. Angka acak: `Math.floor(Math.random() * 100) + 1`.
+5. `Math.floor(Math.random() * N) + min` untuk range `min` sampai `min+N-1`.
+
+</Steps>
+
+<Recap>
+
+- State disimpan di variabel JavaScript, bukan di atribut DOM.
+- Render ulang DOM dari state setelah setiap perubahan.
+- Event delegation atau event listener per elemen, tergantung jumlahnya.
+- Validasi input sebelum memproses: angka harus dalam range yang valid.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-todo-01" />
+<Exercise id="javascript-todo-02" />
+<Exercise id="javascript-todo-03" />

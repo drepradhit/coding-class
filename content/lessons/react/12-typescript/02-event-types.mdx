@@ -1,0 +1,176 @@
+---
+title: Tipe Event dan Generik React
+description: Menulis handler event dengan tipe yang tepat dan memanfaatkan generik React untuk komponen yang fleksibel.
+track: react
+module: React dan TypeScript
+order: 2
+duration: 13
+level: menengah
+exercises: [react-ts-events-01, react-ts-events-02, react-ts-events-03]
+tags: [TypeScript, event types, generics, ChangeEvent, FormEvent]
+updatedAt: 2026-12-07
+---
+
+## Tipe event yang tepat
+
+<Chat>
+<Say who="kamu">Sering bingung harus pakai tipe apa untuk event handler di React. `any` nampaknya mudah tapi kurang tepat.</Say>
+<Say who="bit">Setiap event punya tipe spesifiknya. Pakai `any` seperti menulis "sesuatu" di formulir alih-alih nama yang tepat. TypeScript tidak bisa membantumu kalau kamu sendiri yang menyembunyikan tipenya.</Say>
+</Chat>
+
+## Tipe event yang sering dipakai
+
+```tsx
+import { ChangeEvent, FormEvent, MouseEvent, KeyboardEvent } from "react";
+
+// Input teks, angka, dsb.
+function handleUbah(e: ChangeEvent<HTMLInputElement>) {
+  console.log(e.target.value);
+}
+
+// Textarea
+function handleUbahArea(e: ChangeEvent<HTMLTextAreaElement>) {
+  console.log(e.target.value);
+}
+
+// Select
+function handlePilih(e: ChangeEvent<HTMLSelectElement>) {
+  console.log(e.target.value);
+}
+
+// Form submit
+function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  e.preventDefault();
+  // proses data form
+}
+
+// Klik tombol
+function handleKlik(e: MouseEvent<HTMLButtonElement>) {
+  console.log(e.clientX, e.clientY);
+}
+
+// Keyboard
+function handleTombol(e: KeyboardEvent<HTMLInputElement>) {
+  if (e.key === "Enter") console.log("Enter ditekan");
+}
+```
+
+## Contoh form lengkap
+
+```tsx
+import { useState, ChangeEvent, FormEvent } from "react";
+
+interface FormPesanan {
+  nama: string;
+  jumlah: number;
+  catatan: string;
+}
+
+function FormPesananProduk() {
+  const [form, setForm] = useState<FormPesanan>({
+    nama: "",
+    jumlah: 1,
+    catatan: "",
+  });
+
+  function handleUbah(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    console.log("Pesanan:", form);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <input name="nama" value={form.nama} onChange={handleUbah} placeholder="Nama produk" />
+      <input name="jumlah" type="number" value={form.jumlah} onChange={handleUbah} />
+      <textarea name="catatan" value={form.catatan} onChange={handleUbah} />
+      <button type="submit">Pesan</button>
+    </form>
+  );
+}
+```
+
+## Komponen generik
+
+Generik memungkinkan komponen yang bekerja dengan berbagai tipe data:
+
+```tsx
+interface PilihanProps<T> {
+  items: T[];
+  dipilih: T | null;
+  getLabel: (item: T) => string;
+  onPilih: (item: T) => void;
+}
+
+function Pilihan<T>({ items, dipilih, getLabel, onPilih }: PilihanProps<T>) {
+  return (
+    <ul>
+      {items.map((item, i) => (
+        <li
+          key={i}
+          onClick={() => onPilih(item)}
+          style={{ fontWeight: item === dipilih ? "bold" : "normal" }}
+        >
+          {getLabel(item)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Pakai dengan tipe berbeda
+<Pilihan
+  items={[{ id: 1, nama: "Beras" }, { id: 2, nama: "Gula" }]}
+  dipilih={null}
+  getLabel={(p) => p.nama}
+  onPilih={(p) => console.log(p.id)}
+/>
+```
+
+## Tipe untuk useRef dengan DOM
+
+```tsx
+import { useRef } from "react";
+
+function InputFokus() {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function fokus() {
+    inputRef.current?.focus(); // optional chaining karena bisa null
+  }
+
+  return (
+    <>
+      <input ref={inputRef} />
+      <button onClick={fokus}>Fokus</button>
+    </>
+  );
+}
+```
+
+Tipe parameter generik `useRef<HTMLInputElement>` memberi tahu TypeScript elemen apa yang ada di `.current`.
+
+<Callout type="tip">
+Untuk menemukan tipe event yang tepat, hover kursor di atas handler di VS Code. TypeScript akan menampilkan tipe yang disimpulkan. Lalu copy tipe itu ke parameter fungsimu.
+</Callout>
+
+## Ringkasan
+
+<Recap>
+
+- Gunakan `ChangeEvent<HTMLInputElement>`, `FormEvent<HTMLFormElement>`, dll. untuk handler event.
+- Satu handler bisa menangani beberapa jenis elemen: `ChangeEvent<HTMLInputElement | HTMLTextAreaElement>`.
+- Komponen generik `function Komponen<T>` membuat komponen yang bisa bekerja dengan tipe apa pun.
+- `useRef<HTMLElemen>(null)` untuk ref yang menunjuk ke elemen DOM tertentu.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="react-ts-events-01" />
+<Exercise id="react-ts-events-02" />
+<Exercise id="react-ts-events-03" />

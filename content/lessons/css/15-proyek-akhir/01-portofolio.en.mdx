@@ -1,0 +1,323 @@
+---
+title: "Project: Portfolio Website"
+description: Build a responsive portfolio website from scratch using all the CSS techniques learned in this course.
+track: css
+module: Final Project
+order: 1
+duration: 30
+level: menengah
+exercises: [css-portofolio-01, css-portofolio-02, css-portofolio-03]
+tags: [project, portfolio, responsive, grid, flexbox, custom-properties]
+updatedAt: 2026-12-07
+---
+
+## Time to build something real
+
+<Chat>
+<Say who="kamu">I've learned so much. Now I want to build a portfolio to show my projects to potential clients.</Say>
+<Say who="bit">Perfect! Let's build it together: CSS variables first, then a header, a project section with Grid, then a contact form. By the end you'll have a page ready to share.</Say>
+</Chat>
+
+## Page plan
+
+<Flow>
+<FlowStep icon="list" title="Variables and reset">Color, typography and spacing tokens on :root.</FlowStep>
+<FlowStep icon="user" title="Header / hero">Name, description, photo, contact button.</FlowStep>
+<FlowStep icon="bag" title="Projects">Responsive card grid with images and descriptions.</FlowStep>
+<FlowStep icon="terminal" title="Skills">Icon list or skill chips.</FlowStep>
+<FlowStep icon="home" title="Contact form">Name, email, message inputs and a send button.</FlowStep>
+<FlowStep icon="check" title="Footer">Copyright and social links.</FlowStep>
+</Flow>
+
+## Step 1: Variables and reset
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #0d9488;
+    --brand-light: #ccfbf1;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --bg: #ffffff;
+    --bg-muted: #f8fafc;
+    --border: #e2e8f0;
+    --radius: 10px;
+    --gap: 16px;
+    --max-w: 900px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+  img { max-width: 100%; height: auto; }
+  h1, h2, h3 { line-height: 1.2; }
+
+  .container {
+    max-width: var(--max-w);
+    margin-inline: auto;
+    padding-inline: var(--gap);
+  }
+</style>
+
+<div class="container">
+  <p>Variables and reset ready. Content will appear here.</p>
+</div>
+```
+</TryIt>
+
+## Step 2: Header and hero
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #0d9488; --brand-light: #ccfbf1;
+    --text: #0f172a; --text-muted: #64748b;
+    --bg: #ffffff; --bg-muted: #f8fafc;
+    --border: #e2e8f0; --radius: 10px; --gap: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); }
+  img { max-width: 100%; height: auto; }
+
+  .hero {
+    background: var(--bg-muted);
+    padding: 48px var(--gap);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--brand);
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+  }
+
+  .hero p {
+    margin: 0;
+    color: var(--text-muted);
+    max-width: 480px;
+    font-size: 1rem;
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    color: white;
+    text-decoration: none;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #0f766e; }
+</style>
+
+<section class="hero">
+  <img class="photo" src="https://picsum.photos/id/64/200/200" alt="Photo of Rani">
+  <h1>Rani Dewi Kusuma</h1>
+  <p>Frontend developer who loves building clean, responsive web interfaces. Available for freelance projects.</p>
+  <a class="btn-primary" href="#contact">Contact Me</a>
+</section>
+```
+</TryIt>
+
+## Step 3: Project grid
+
+<TryIt>
+```html
+<style>
+  :root {
+    --brand: #0d9488; --text: #0f172a; --text-muted: #64748b;
+    --bg: #fff; --bg-muted: #f8fafc; --border: #e2e8f0;
+    --radius: 10px; --gap: 16px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); padding: 24px; }
+  img { max-width: 100%; height: auto; display: block; }
+
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0 0 20px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--brand);
+    display: inline-block;
+  }
+
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--gap);
+  }
+
+  .project-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .project-card:hover {
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+  }
+
+  .project-card img { height: 140px; object-fit: cover; width: 100%; }
+
+  .card-body {
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-body h3 { margin: 0 0 6px; font-size: 15px; }
+  .card-body p  { margin: 0; font-size: 13px; color: var(--text-muted); flex: 1; }
+
+  .card-body a {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--brand);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .card-body a:hover { text-decoration: underline; }
+</style>
+
+<section>
+  <h2 class="section-title">Projects</h2>
+  <div class="project-grid">
+    <div class="project-card">
+      <img src="https://picsum.photos/id/180/400/200" alt="Online Warung">
+      <div class="card-body">
+        <h3>Online Warung</h3>
+        <p>A food store with a shopping cart and responsive checkout.</p>
+        <a href="#">View project &rarr;</a>
+      </div>
+    </div>
+    <div class="project-card">
+      <img src="https://picsum.photos/id/160/400/200" alt="Daily Notes">
+      <div class="card-body">
+        <h3>Daily Notes</h3>
+        <p>A journal app with search and color category features.</p>
+        <a href="#">View project &rarr;</a>
+      </div>
+    </div>
+    <div class="project-card">
+      <img src="https://picsum.photos/id/119/400/200" alt="Study Planner">
+      <div class="card-body">
+        <h3>Study Planner</h3>
+        <p>A weekly calendar with drag-and-drop for high school students.</p>
+        <a href="#">View project &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+```
+</TryIt>
+
+## Step 4: Contact form
+
+<TryIt>
+```html
+<style>
+  :root { --brand: #0d9488; --border: #e2e8f0; --radius: 10px; }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; padding: 24px; }
+
+  .contact-form {
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px; }
+
+  .field input, .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(13,148,136,.15);
+  }
+
+  .send-btn {
+    padding: 10px 24px;
+    background: var(--brand);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: 600;
+    align-self: flex-start;
+    transition: background 0.2s;
+  }
+  .send-btn:hover { background: #0f766e; }
+</style>
+
+<form class="contact-form" id="contact">
+  <div class="field">
+    <label for="name">Name</label>
+    <input type="text" id="name" placeholder="Your name">
+  </div>
+  <div class="field">
+    <label for="email">Email</label>
+    <input type="email" id="email" placeholder="email@example.com">
+  </div>
+  <div class="field">
+    <label for="message">Message</label>
+    <textarea id="message" rows="4" placeholder="Tell me about your project..."></textarea>
+  </div>
+  <button class="send-btn" type="submit">Send Message</button>
+</form>
+```
+</TryIt>
+
+<Callout type="tip">
+All these sections can be combined into a single HTML file. Add `meta viewport` in `<head>`, merge all CSS into one `<style>` block, and arrange the sections inside `<main>`.
+</Callout>
+
+<Scene action="victory" say="Your portfolio is ready! Save it on GitHub Pages to show the world.">
+
+Congratulations! You've completed the entire CSS course. You now know how to choose colors, style text, arrange layouts with Flexbox and Grid, make pages responsive, add animations, and use modern CSS features.
+
+Next step: learn JavaScript to make this page interactive!
+
+</Scene>
+
+<Recap>
+
+- Always start with CSS variables on `:root` so the theme is easy to change.
+- Use `grid-template-columns: repeat(auto-fit, minmax(...))` for responsive cards without media queries.
+- Equal-height cards: `flex-direction: column` on the card + `flex: 1` on the description.
+- Accessible forms: replace `outline` with `border-color` + `box-shadow` ring on focus.
+- `transform: translateY` + `transition` makes card hover feel alive without affecting layout.
+
+</Recap>

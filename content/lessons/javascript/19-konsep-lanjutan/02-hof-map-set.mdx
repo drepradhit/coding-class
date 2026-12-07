@@ -1,0 +1,144 @@
+---
+title: Higher-Order Function, Map, dan Set
+description: Menulis dan menggunakan higher-order function, membuat pipeline transformasi data, serta memanfaatkan Map dan Set untuk koleksi yang lebih tepat.
+track: javascript
+module: Konsep Lanjutan
+order: 2
+duration: 14
+level: lanjut
+exercises: [javascript-hof-01, javascript-hof-02, javascript-hof-03]
+tags: [HOF, "higher-order function", Map, Set, pipeline, compose]
+updatedAt: 2026-12-07
+---
+
+## Fungsi sebagai data
+
+<Chat>
+<Say who="kamu">Saya sering menulis pola yang sama berulang-ulang. Ada cara mengabstraksinya?</Say>
+<Say who="bit">**Higher-order function** (HOF) adalah fungsi yang menerima atau mengembalikan fungsi lain. Dengan HOF kamu bisa mengabstraksi pola, membuat kode yang fleksibel dan dapat digunakan ulang.</Say>
+</Chat>
+
+## Menulis HOF sendiri
+
+<TryIt>
+```js
+// HOF: menerima fungsi sebagai argumen
+function ulangi(n, fn) {
+  for (let i = 0; i < n; i++) fn(i);
+}
+
+ulangi(3, (i) => console.log("Iterasi ke-" + i));
+
+// HOF: mengembalikan fungsi
+function buatPengali(faktor) {
+  return (angka) => angka * faktor;
+}
+
+const kali2 = buatPengali(2);
+const kali10 = buatPengali(10);
+console.log(kali2(5));   // 10
+console.log(kali10(5));  // 50
+```
+</TryIt>
+
+## Pipeline transformasi data
+
+<TryIt>
+```js
+const produk = [
+  { nama: "Kopi", harga: 15000, stok: 50 },
+  { nama: "Teh", harga: 8000, stok: 0 },
+  { nama: "Susu", harga: 12000, stok: 30 },
+  { nama: "Jus", harga: 20000, stok: 10 },
+];
+
+// pipeline: filter ada stok → tambah pajak → ambil nama + harga
+const hasil = produk
+  .filter(p => p.stok > 0)
+  .map(p => ({ ...p, hargaPajak: p.harga * 1.11 }))
+  .map(p => `${p.nama}: Rp${p.hargaPajak.toFixed(0)}`);
+
+console.log(hasil);
+```
+</TryIt>
+
+## Map — kunci-nilai fleksibel
+
+`Map` mirip objek tapi dengan kunci apa saja (tidak hanya string):
+
+<TryIt>
+```js
+const hargaMenu = new Map();
+hargaMenu.set("Kopi", 15000);
+hargaMenu.set("Teh", 8000);
+hargaMenu.set("Susu", 12000);
+
+console.log(hargaMenu.get("Kopi")); // 15000
+console.log(hargaMenu.has("Es"));   // false
+console.log(hargaMenu.size);        // 3
+
+// Iterasi
+for (const [nama, harga] of hargaMenu) {
+  console.log(`${nama}: Rp${harga}`);
+}
+```
+</TryIt>
+
+Kapan pakai `Map` vs objek biasa:
+
+```text
+Objek biasa:
+  - Kunci hanya string/symbol
+  - Lebih ringkas untuk data yang sudah diketahui
+  - Cocok untuk record data (user, produk)
+
+Map:
+  - Kunci bisa apa saja (number, object, function)
+  - .size untuk jumlah item
+  - Urutan insert terjaga
+  - Cocok untuk lookup table yang sering berubah
+```
+
+## Set — koleksi unik
+
+<TryIt>
+```js
+const tags = new Set(["js", "web", "js", "css", "web"]);
+console.log(tags.size);         // 3 — duplikat dihapus otomatis
+console.log([...tags]);         // ["js", "web", "css"]
+
+tags.add("html");
+tags.delete("css");
+console.log(tags.has("html")); // true
+
+// Hapus duplikat dari array
+const angka = [1, 2, 2, 3, 3, 3];
+const unik = [...new Set(angka)];
+console.log(unik); // [1, 2, 3]
+```
+</TryIt>
+
+<Steps>
+
+1. **HOF** menerima fungsi (`map`, `filter`, `reduce`, atau buatan sendiri).
+2. Rantai HOF dengan `.` untuk pipeline yang bersih.
+3. Gunakan `Map` ketika butuh kunci non-string atau perlu `.size`.
+4. Gunakan `Set` ketika butuh koleksi yang otomatis unik.
+5. `[...map]` atau `[...set]` mengubahnya ke array.
+
+</Steps>
+
+<Recap>
+
+- HOF menerima atau mengembalikan fungsi — dasar dari `map`, `filter`, `reduce`.
+- Pipeline `.filter().map().reduce()` mengolah data secara bersih.
+- `Map` adalah key-value store dengan kunci apa saja, punya `.size`.
+- `Set` adalah koleksi nilai unik, otomatis menghapus duplikat.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="javascript-hof-01" />
+<Exercise id="javascript-hof-02" />
+<Exercise id="javascript-hof-03" />
