@@ -1,12 +1,13 @@
 "use client";
 
-import { Basketball, Clock, DiceFive, DownloadSimple, Lightning, ListChecks, MagicWand, ShareNetwork, UserCircle } from "@phosphor-icons/react";
+import { Basketball, Clock, DiceFive, DownloadSimple, Lightning, ListChecks, MagicWand, MapTrifold, ShareNetwork, UserCircle } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Workspace } from "@/components/code/Workspace";
 import { Rich } from "@/components/exercise/Rich";
 import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Button } from "@/components/ui/Button";
+import { PixelIcon } from "@/components/ui/PixelIcon";
 import { useTypewriter } from "@/components/ui/useTypewriter";
 import { useToast } from "@/components/ui/Toast";
 import { buildSrcdoc } from "@/lib/runners/html";
@@ -130,9 +131,15 @@ export default function PlaygroundApp() {
         startAction={project ? "happy" : "wave"}
       />
 
-      <section aria-labelledby="projects" className="flex shrink-0 flex-col gap-1.5">
-        <h2 id="projects" className="font-pixel text-body-lg">{t.projects}</h2>
-        <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1.5">
+      <section aria-labelledby="projects" className="pixel relative shrink-0 bg-sky-50 p-2.5 sm:p-3">
+        <div className="mb-2 flex items-center gap-2">
+          <span className="pixel grid size-7 shrink-0 place-items-center bg-sun-400">
+            <MapTrifold weight="fill" size={16} aria-hidden="true" />
+          </span>
+          <h2 id="projects" className="font-pixel text-body-lg">{t.projects}</h2>
+          <span className="ml-auto bg-ink px-2 py-0.5 font-pixel text-tiny text-on-dark">{TEMPLATES.length} misi</span>
+        </div>
+        <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {TEMPLATES.map((p, i) => {
             const Icon = ICON[p.icon];
             const on = project?.id === p.id;
@@ -143,14 +150,17 @@ export default function PlaygroundApp() {
                   onClick={() => load(p)}
                   aria-pressed={on}
                   className={cn(
-                    "pixel-btn group flex w-[7.5rem] cursor-pointer items-center gap-2 p-2 text-left transition-transform hover:-translate-y-0.5",
+                    "pixel-btn group relative flex w-[8rem] cursor-pointer items-center gap-2 p-2 text-left transition-transform hover:-translate-y-0.5",
                     on ? "bg-sun-400" : "bg-surface hover:bg-surface-muted",
                   )}
                 >
+                  {/* Level number, like a stage select. */}
+                  <span className="absolute -top-2 -left-2 grid size-5 place-items-center border-2 border-ink bg-ink font-pixel text-tiny text-on-dark">{i + 1}</span>
                   <span className={cn("pixel grid size-8 shrink-0 place-items-center transition-transform group-hover:-rotate-6", TONES[i % TONES.length])}>
                     <Icon weight="duotone" size={18} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 font-pixel text-small leading-tight">{p.title[locale]}</span>
+                  {on && <span aria-hidden="true" className="absolute -top-2 -right-2"><PixelIcon name="star" size={16} /></span>}
                 </button>
                 {armed === p.id && <span className="mt-0.5 block text-tiny leading-tight font-semibold text-coral-700">{t.replace}</span>}
               </li>
