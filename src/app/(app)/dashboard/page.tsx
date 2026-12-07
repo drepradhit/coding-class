@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ActivityCard } from "@/components/dashboard/ActivityCard";
+import { DailyQuestCard } from "@/components/dashboard/DailyQuestCard";
 import { HomeHero } from "@/components/dashboard/HomeHero";
 import { JourneyCard } from "@/components/dashboard/JourneyCard";
 import { StatusCard } from "@/components/dashboard/StatusCard";
@@ -22,6 +23,7 @@ export default async function DashboardPage() {
       <div className="grid items-start gap-6 md:grid-cols-2">
         <StatusCard totalLessons={lessons.length} />
         <JourneyCard lessonsByTrack={lessonsByTrack} />
+        <DailyQuestCard />
         <ActivityCard />
       </div>
     </div>

@@ -72,6 +72,16 @@ export const en: Messages = {
     empty: "No activity in the last 7 days",
     count: (n) => `${n} activities`,
   },
+  daily: {
+    title: "Daily quest",
+    streak: (n: number) => (n > 0 ? `${n}-day streak` : "No streak yet"),
+    best: (n: number) => `Best ${n} days`,
+    goalDone: "Today's quest is done! See you tomorrow.",
+    goalTodo: "Finish one lesson today to keep your streak going.",
+    cta: "Learn now",
+    keep: "Keep the streak",
+    flameOff: "Light up your streak today.",
+  },
   learn: {
     title: "Pick a Course",
     description: "Free coding courses: web, mobile, university languages, data, and UI/UX.",
