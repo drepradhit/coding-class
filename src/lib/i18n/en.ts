@@ -438,6 +438,7 @@ export const en: Messages = {
     notPassed: "Not passed",
     hintTitle: "Hint",
     why: "Correct! Here's why",
+    nextRandom: "Another exercise",
     bank: "Answer bank",
     bankHelp: "Drag an answer into a blank, or click to fill it.",
     bankHelpCode: "Drag into an empty box in the code, or click to fill the next one.",

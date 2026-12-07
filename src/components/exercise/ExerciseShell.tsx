@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckCircle, Lightbulb, type Icon } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, Lightbulb, type Icon } from "@phosphor-icons/react";
 import { motion, useAnimate, useReducedMotion, type TargetAndTransition } from "motion/react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Pill } from "@/components/ui/Pill";
@@ -16,6 +17,10 @@ import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 import { confetti, SHAKE } from "./feedback";
 import { Rich } from "./Rich";
+
+/** Sibling exercise ids, so a solved question can offer "jump to another random one".
+ * Only the standalone /latihan page provides this; lessons and the boss fight leave it empty. */
+export const SiblingsContext = createContext<string[]>([]);
 
 /** Records the attempt and plays the feedback: confetti + XP toast, or a shake and then the hint. */
 export function useExerciseFeedback(id: string, xp: number, onResult?: (ok: boolean) => void) {
@@ -107,6 +112,8 @@ export function ExerciseShell({
 }: ShellProps) {
   const m = useMessages();
   const reduce = useReducedMotion();
+  const router = useRouter();
+  const siblings = useContext(SiblingsContext);
   const look = questionLook(id, trackMeta(track).tone);
   const passed = useProgress((s) => s.exercises[id]?.status === "passed");
   // Inside lessons (linkTitle) exercises sit under "## Latihan"; on their own page directly under the h1.
@@ -163,7 +170,23 @@ export function ExerciseShell({
       </div>
       {children}
       {solved ? (
-        <Bubble key="why" text={explain ?? hint} title={m.exercise.why} icon={CheckCircle} tone="teal" action={action} />
+        <div className="flex flex-col gap-3 sm:col-start-2">
+          <Bubble key="why" text={explain ?? hint} title={m.exercise.why} icon={CheckCircle} tone="teal" action={action} />
+          {siblings.length > 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                const others = siblings.filter((s) => s !== id);
+                const next = others[Math.floor(Math.random() * others.length)]!;
+                router.push(`/latihan/${next}`);
+              }}
+              className="pixel-btn flex w-fit cursor-pointer items-center gap-2 self-end bg-teal-400 px-4 py-2 font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5"
+            >
+              {m.exercise.nextRandom}
+              <ArrowRight weight="bold" size={16} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       ) : (
         showHint && <Bubble key={`hint-${misses}`} text={hint} title={m.exercise.hintTitle} icon={Lightbulb} tone="sun" action={action} />
       )}

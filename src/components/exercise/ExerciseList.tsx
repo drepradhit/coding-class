@@ -137,7 +137,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
               <li key={e.id} className="grid">
                 <Card
                   as="article"
-                  tone={meta.tone}
+                  tone={passed ? "teal" : "surface"}
                   hover
                   className="flex flex-col gap-3"
                 >

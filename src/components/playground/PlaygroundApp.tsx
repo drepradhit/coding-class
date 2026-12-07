@@ -123,14 +123,7 @@ export default function PlaygroundApp() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-200px)] flex-col gap-2.5 overflow-hidden md:h-[calc(100dvh-152px)] lg:h-[calc(100dvh-160px)]">
-      <Mission
-        key={project?.id ?? "welcome"}
-        label={project ? t.mission : "Playground"}
-        text={project ? project.mission[locale] : t.welcome}
-        startAction={project ? "happy" : "wave"}
-      />
-
+    <div className="flex flex-col gap-3">
       <section aria-labelledby="projects" className="pixel relative shrink-0 bg-sky-50 p-2.5 sm:p-3">
         <div className="mb-2 flex items-center gap-2">
           <span className="pixel grid size-7 shrink-0 place-items-center bg-sun-400">
@@ -139,7 +132,7 @@ export default function PlaygroundApp() {
           <h2 id="projects" className="font-pixel text-body-lg">{t.projects}</h2>
           <span className="ml-auto bg-ink px-2 py-0.5 font-pixel text-tiny text-on-dark">{TEMPLATES.length} misi</span>
         </div>
-        <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        <ul className="-mx-1 flex gap-2 overflow-x-auto px-3 pt-2.5 pb-1">
           {TEMPLATES.map((p, i) => {
             const Icon = ICON[p.icon];
             const on = project?.id === p.id;
@@ -180,7 +173,7 @@ export default function PlaygroundApp() {
         runOnMount={!init.shared || gen > 0}
         autoRun={auto}
         devices
-        className="min-h-0 flex-1"
+        className="h-[66vh] min-h-[440px]"
         extra={
           <>
             <Button
@@ -207,6 +200,14 @@ export default function PlaygroundApp() {
           </>
         }
       />
+
+      {/* NPC dialogue, docked at the bottom like a game quest box. */}
+      <Mission
+        key={project?.id ?? "welcome"}
+        label={project ? t.mission : "Playground"}
+        text={project ? project.mission[locale] : t.welcome}
+        startAction={project ? "happy" : "wave"}
+      />
     </div>
   );
 }
@@ -215,11 +216,13 @@ export default function PlaygroundApp() {
 function Mission({ label, text, startAction }: { label: string; text: string; startAction: BuddyAction }) {
   const { typed, done } = useTypewriter(text);
   return (
-    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-      <Buddy action={done ? "idle" : startAction} interactive className="h-14 shrink-0 sm:h-16" />
-      <div className="pixel relative min-w-0 flex-1 bg-surface px-3 py-2">
-        {/* little speech-bubble tail pointing at Buddy */}
-        <span aria-hidden="true" className="absolute top-1/2 -left-[9px] size-3 -translate-y-1/2 rotate-45 border-b-[3px] border-l-[3px] border-ink bg-surface" />
+    <div className="pixel flex shrink-0 items-center gap-3 bg-sun-50 p-2.5 sm:gap-4 sm:p-3">
+      <div className="grid shrink-0 place-items-end">
+        <Buddy action={done ? "idle" : startAction} interactive className="h-16 sm:h-20" />
+      </div>
+      <div className="relative min-w-0 flex-1 border-[3px] border-ink bg-surface px-3 py-2.5">
+        {/* speech-bubble tail pointing at Buddy */}
+        <span aria-hidden="true" className="absolute top-1/2 -left-[11px] size-3.5 -translate-y-1/2 rotate-45 border-b-[3px] border-l-[3px] border-ink bg-surface" />
         <p className="text-small leading-snug sm:text-body">
           <strong className="mr-2 inline-block bg-ink px-1.5 py-0.5 align-middle font-pixel text-tiny text-on-dark">{label}</strong>
           <Rich text={typed} />
