@@ -126,6 +126,14 @@ export const id = {
     go: "Ayo!",
     start: "Ayo mulai!",
   },
+  worldMap: {
+    title: "Peta petualangan",
+    intro: "Jelajahi semua course. Karaktermu berdiri di tempat terakhirmu belajar.",
+    here: ", kamu di sini",
+    done: ", selesai",
+    soon: ", segera",
+    levels: (n: number) => `${n} level`,
+  },
   lesson: {
     breadcrumb: "Breadcrumb",
     learn: "Belajar",
