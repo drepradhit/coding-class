@@ -7,8 +7,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
+import { PixelIcon } from "@/components/ui/PixelIcon";
 import { TrackTile } from "@/components/ui/TrackTile";
 import { useHydrated, useProgress } from "@/lib/progress/store";
+import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 import { snakeSlot } from "./AdventureMap";
 
@@ -16,8 +18,8 @@ import { snakeSlot } from "./AdventureMap";
 export type WorldStop = { slug: string; title: string; href: string; lessonIds: string[]; total: number };
 
 const COLS = 4;
-const CELL = "h-32 sm:h-36";
-const ROW_GAP = "1.75rem";
+const CELL = "h-40 sm:h-44";
+const ROW_GAP = "3.5rem";
 const PATH_TODO = "repeating-linear-gradient(var(--dir), var(--ink) 0 6px, transparent 6px 12px)";
 
 function exit(i: number): "right" | "left" | "down" {
@@ -39,10 +41,11 @@ function Path({ dir, walked }: { dir: "right" | "left" | "down"; walked: boolean
   );
 }
 
+// Buddy stands on top of the node: its feet rest on the node's top edge, centred.
 function spot(box: HTMLElement, node: HTMLElement) {
   const n = node.getBoundingClientRect();
   const b = box.getBoundingClientRect();
-  return { x: n.left - b.left + n.width / 2 - 28, y: n.top - b.top - 44 };
+  return { x: n.left - b.left + n.width / 2 - 19, y: n.top - b.top - 46 };
 }
 
 export function WorldMap({ stops }: { stops: WorldStop[] }) {
@@ -107,7 +110,23 @@ export function WorldMap({ stops }: { stops: WorldStop[] }) {
   };
 
   return (
-    <div ref={box} className="pixel relative isolate overflow-hidden bg-page">
+    <div ref={box} className="pixel relative isolate overflow-hidden bg-gradient-to-b from-sky-50 to-page">
+      {/* Overworld scenery: drifting clouds, twinkling stars, rolling hills. Purely decorative. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
+        <PixelIcon name="cloud" size={76} className="animate-drift absolute top-6 left-[12%] opacity-90" />
+        <PixelIcon name="cloud" size={52} className="animate-drift absolute top-16 right-[10%] opacity-80 [animation-delay:2.5s]" />
+        <PixelIcon name="cloud" size={60} className="animate-drift absolute top-[42%] left-[6%] opacity-70 [animation-delay:4s]" />
+        <PixelIcon name="star" size={18} className="animate-bob absolute top-10 right-[28%] opacity-80" />
+        <PixelIcon name="star" size={14} className="animate-bob absolute top-[30%] left-[40%] opacity-70 [animation-delay:0.8s]" />
+        <PixelIcon name="star" size={16} className="animate-bob absolute top-[58%] right-[18%] opacity-70 [animation-delay:1.4s]" />
+        {/* Rolling hills sitting on the ground band. */}
+        <div className="absolute inset-x-0 bottom-8 flex items-end justify-around">
+          <span className="size-24 translate-y-10 rounded-t-full bg-teal-400/40" />
+          <span className="size-32 translate-y-14 rounded-t-full bg-teal-400/30" />
+          <span className="size-20 translate-y-8 rounded-t-full bg-teal-400/40" />
+        </div>
+      </div>
+
       <ol className="grid grid-cols-4 px-2 pt-8 pb-6 sm:px-6" style={{ rowGap: ROW_GAP }}>
         {stops.map((s, i) => {
           const done = isDone(s);
@@ -117,6 +136,8 @@ export function WorldMap({ stops }: { stops: WorldStop[] }) {
           return (
             <li key={s.slug} className={cn("relative flex flex-col items-center gap-1.5 px-1 text-center", CELL)} style={{ gridRow: row, gridColumn: col }}>
               <Path dir={exit(i)} walked={i < hereIdx} />
+              {/* Grounding shadow so each stop reads as standing on the map, not floating. */}
+              <span aria-hidden="true" className="absolute top-[52px] h-2.5 w-14 rounded-[50%] bg-ink/20 blur-[1px]" />
               <Link
                 ref={(el) => {
                   nodes.current[i] = el;
@@ -129,12 +150,14 @@ export function WorldMap({ stops }: { stops: WorldStop[] }) {
                 }}
                 aria-label={s.title + (done ? w.done : here ? w.here : soon ? w.soon : "")}
                 className={cn(
-                  "pixel-btn relative grid size-16 shrink-0 place-items-center transition-transform duration-100 hover:-translate-y-0.5",
-                  done ? "bg-sun-400" : here ? "bg-teal-400" : soon ? "bg-surface-muted" : "bg-surface",
+                  "pixel-btn relative grid size-16 shrink-0 place-items-center transition-transform duration-100 hover:-translate-y-1",
+                  here && "animate-bob",
                 )}
+                style={{ backgroundColor: `var(--${trackMeta(s.slug).tone}-${done ? 400 : soon ? 50 : here ? 400 : 50})` }}
               >
-                <TrackTile track={s.slug} size={40} className={cn(soon && "opacity-40 grayscale")} />
+                <TrackTile track={s.slug} size={38} className={cn(soon && "opacity-40 grayscale")} />
                 {done && <Flag weight="fill" size={16} className="absolute -top-2 -right-2 text-coral-600" aria-hidden="true" />}
+                {here && <PixelIcon name="star" size={16} className="absolute -top-2.5 -left-2.5" />}
                 {soon && <LockSimple weight="fill" size={14} className="absolute -top-2 -right-2 text-ink/40" aria-hidden="true" />}
               </Link>
               <span className={cn("line-clamp-2 bg-page px-1 font-pixel text-tiny leading-tight sm:text-small", here ? "font-bold text-ink" : "text-secondary")}>
@@ -147,10 +170,17 @@ export function WorldMap({ stops }: { stops: WorldStop[] }) {
 
       {/* The buddy, walking the overworld. Hidden until placed so it never flashes at 0,0. */}
       <div ref={me} className={cn("pointer-events-none absolute top-0 left-0 z-10", !placed && "opacity-0")} aria-hidden="true">
-        <Buddy action={action} className="h-14" />
+        <Buddy action={action} className="h-12" />
       </div>
 
-      <div aria-hidden="true" className="h-8 border-t-[3px] border-ink bg-dirt shadow-[inset_0_8px_0_var(--teal-400)]" />
+      <div aria-hidden="true" className="relative h-9 border-t-[3px] border-ink bg-dirt shadow-[inset_0_8px_0_var(--teal-500),inset_0_12px_0_var(--teal-400)]">
+        {/* Little tufts of grass along the horizon. */}
+        <div className="absolute -top-1 right-0 left-0 flex justify-around px-4">
+          {Array.from({ length: 9 }).map((_, i) => (
+            <span key={i} className="h-2.5 w-1 rounded-t-sm bg-teal-600" style={{ transform: `rotate(${(i % 2 ? 8 : -8)}deg)` }} />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
