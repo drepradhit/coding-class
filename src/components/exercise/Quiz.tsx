@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle, XCircle } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import type { Exercise } from "@/lib/exercise";
@@ -25,6 +25,9 @@ export function Quiz({
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState<number | null>(null);
   const wrong = checked !== null && !e.options[checked]!.correct;
+  // Shuffle option order (deterministic per question id, so SSR and hydration agree) so the
+  // correct answer isn't always the first one. Indices still point at the original options.
+  const order = useMemo(() => shuffledOrder(e.options.length, e.id), [e.options.length, e.id]);
 
   return (
     <ExerciseShell {...e} explain={e.options.find((o) => o.correct)!.explain} scope={scope} mood={mood} misses={misses} showHint={wrong} linkTitle={linkTitle}>
@@ -39,7 +42,8 @@ export function Quiz({
       >
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">{e.prompt.replaceAll("`", "")}</legend>
-          {e.options.map((o, i) => {
+          {order.map((i, pos) => {
+            const o = e.options[i]!;
             const state =
               checked === i ? (o.correct ? "benar" : "salah") : null;
             return (
@@ -68,7 +72,7 @@ export function Quiz({
                   ▶
                 </span>
                 <span aria-hidden="true" className="pixel grid size-7 shrink-0 place-items-center bg-surface-muted font-pixel text-body-lg">
-                  {String.fromCharCode(65 + i)}
+                  {String.fromCharCode(65 + pos)}
                 </span>
                 <span className="flex-1">
                   <Rich text={o.text} />
@@ -104,4 +108,27 @@ export function Quiz({
       </form>
     </ExerciseShell>
   );
+}
+
+/** A stable shuffle of [0..n): seeded by the question id (FNV-1a hash + mulberry32), so every
+ * render and the server HTML agree, but each question orders its options differently. */
+function shuffledOrder(n: number, seed: string): number[] {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  const rand = () => {
+    h += 0x6d2b79f5;
+    let t = h;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j]!, a[i]!];
+  }
+  return a;
 }

@@ -442,6 +442,7 @@ export const id = {
     notPassed: "Belum lulus",
     hintTitle: "Petunjuk",
     why: "Benar! Ini alasannya",
+    nextRandom: "Latihan lain",
     bank: "Bank jawaban",
     bankHelp: "Seret jawaban ke kotak kosong, atau klik untuk mengisi.",
     bankHelpCode: "Seret ke kotak kosong di kode, atau klik untuk mengisi kotak berikutnya.",

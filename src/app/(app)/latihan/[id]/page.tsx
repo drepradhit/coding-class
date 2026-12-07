@@ -29,7 +29,7 @@ export default async function LatihanDetail({ params }: PageProps<"/latihan/[id]
         {m.exercise.back}
       </Link>
       <h1 className="text-h1">{e.title}</h1>
-      <ExerciseView exercise={e} />
+      <ExerciseView exercise={e} siblings={allExercises().map((x) => x.id)} />
       {lesson && (
         <p className="text-small text-secondary">
           {m.exercise.reread}{" "}

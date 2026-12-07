@@ -2,15 +2,16 @@
 
 import type { Exercise } from "@/lib/exercise";
 import { CodeChallenge } from "./CodeChallenge";
+import { SiblingsContext } from "./ExerciseShell";
 import { FillBlank } from "./FillBlank";
 import { Parsons } from "./Parsons";
 import { Quiz } from "./Quiz";
 
-/** `onResult` lets a host (the boss fight) react to each check. */
-export function ExerciseView({ exercise, linkTitle, onResult }: { exercise: Exercise; linkTitle?: boolean; onResult?: (ok: boolean) => void }) {
+/** `onResult` lets a host (the boss fight) react to each check. `siblings` enables the
+ * "another random exercise" button after a correct answer (standalone /latihan page only). */
+export function ExerciseView({ exercise, linkTitle, onResult, siblings }: { exercise: Exercise; linkTitle?: boolean; onResult?: (ok: boolean) => void; siblings?: string[] }) {
   const p = { linkTitle, onResult };
-  if (exercise.type === "quiz") return <Quiz exercise={exercise} {...p} />;
-  if (exercise.type === "fill-blank") return <FillBlank exercise={exercise} {...p} />;
-  if (exercise.type === "parsons") return <Parsons exercise={exercise} {...p} />;
-  return <CodeChallenge exercise={exercise} {...p} />;
+  const view =
+    exercise.type === "quiz" ? <Quiz exercise={exercise} {...p} /> : exercise.type === "fill-blank" ? <FillBlank exercise={exercise} {...p} /> : exercise.type === "parsons" ? <Parsons exercise={exercise} {...p} /> : <CodeChallenge exercise={exercise} {...p} />;
+  return siblings ? <SiblingsContext.Provider value={siblings}>{view}</SiblingsContext.Provider> : view;
 }
