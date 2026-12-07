@@ -2,7 +2,7 @@ import { LockSimple } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExerciseView } from "@/components/exercise/ExerciseView";
-import { Sprite } from "@/components/illustrations/Sprite";
+import { Buddy } from "@/components/illustrations/Buddy";
 import { Footer } from "@/components/marketing/Footer";
 import { LiveDemo } from "@/components/marketing/LiveDemo";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
@@ -33,15 +33,16 @@ export default async function LandingPage() {
     <div className="mx-auto max-w-[1280px] px-5 lg:px-10">
       <MarketingNav />
       <main className="flex flex-col gap-24 pb-16 lg:gap-36">
-        {/* Hero: a small sky world. Clouds and coins are static decoration; the buddy speaks real code. */}
-        <section className="pixel relative mt-2 overflow-hidden bg-page">
-          <PixelIcon name="cloud" size={96} className="absolute top-8 left-[46%] hidden md:block" />
-          <PixelIcon name="cloud" size={64} className="absolute top-24 right-8" />
-          <PixelIcon name="cloud" size={48} className="absolute bottom-28 left-6 opacity-80" />
+        {/* Hero: a small sky world. Clouds drift and coins bob; the buddy waves and speaks real code. */}
+        <section className="pixel relative mt-2 overflow-hidden bg-gradient-to-b from-sky-50 to-page">
+          <PixelIcon name="cloud" size={96} className="animate-drift absolute top-8 left-[46%] hidden opacity-90 md:block" />
+          <PixelIcon name="cloud" size={64} className="animate-drift absolute top-24 right-8 [animation-delay:1.5s]" />
+          <PixelIcon name="cloud" size={48} className="animate-drift absolute bottom-28 left-6 opacity-80 [animation-delay:3s]" />
+          <PixelIcon name="star" size={28} className="animate-bob absolute top-14 right-[34%] hidden lg:block" />
           <div className="relative grid items-end gap-10 px-6 pt-12 pb-0 md:px-12 lg:grid-cols-[1.25fr_1fr] lg:pt-16">
             <div className="flex flex-col gap-6 pb-14">
               <p className="pixel w-fit bg-sun-400 px-3 py-1 font-pixel text-small font-bold text-ink">{t.badge}</p>
-              <h1 className="text-display">{t.title}</h1>
+              <h1 className="text-display [text-shadow:3px_3px_0_var(--sun-400)]">{t.title}</h1>
               <p className="max-w-[48ch] text-body-lg text-secondary">
                 {t.lead}
               </p>
@@ -55,7 +56,7 @@ export default async function LandingPage() {
               </div>
               <ul className="flex flex-wrap gap-3">
                 {t.facts.map((f) => (
-                  <li key={f} className="bg-surface/70 px-2.5 py-1 font-pixel text-small text-ink">
+                  <li key={f} className="pixel bg-surface/80 px-2.5 py-1 font-pixel text-small text-ink">
                     {f}
                   </li>
                 ))}
@@ -63,20 +64,22 @@ export default async function LandingPage() {
             </div>
             <div aria-hidden="true" className="relative flex items-end justify-center gap-4">
               <div className="mb-56 flex gap-2">
-                <PixelIcon name="coin" size={22} />
-                <PixelIcon name="coin" size={22} />
-                <PixelIcon name="coin" size={22} />
+                <PixelIcon name="coin" size={22} className="animate-bob" />
+                <PixelIcon name="coin" size={22} className="animate-bob [animation-delay:0.3s]" />
+                <PixelIcon name="coin" size={22} className="animate-bob [animation-delay:0.6s]" />
               </div>
               <div className="relative flex flex-col items-center">
                 <p className="pixel relative mb-4 bg-surface px-4 py-3 font-mono text-small whitespace-nowrap text-ink after:absolute after:-bottom-[9px] after:left-1/2 after:size-3 after:-translate-x-1/2 after:bg-ink">
                   console.log(<span className="text-teal-700">&quot;Halo!&quot;</span>)
                 </p>
-                <Sprite pose="happy" className="h-48 w-auto md:h-56" />
+                <Buddy action="wave" interactive className="h-48 md:h-56" />
               </div>
             </div>
           </div>
-          {/* Ground the scene stands on. */}
-          <div aria-hidden="true" className="relative h-12 border-t-[3px] border-ink bg-dirt shadow-[inset_0_12px_0_var(--teal-400)]" />
+          {/* Ground the scene stands on, with a buddy walking across it. */}
+          <div aria-hidden="true" className="relative h-14 border-t-[3px] border-ink bg-dirt shadow-[inset_0_12px_0_var(--teal-400)]">
+            <Buddy action="walk" className="absolute bottom-full left-8 h-12 md:left-16" />
+          </div>
         </section>
 
         <section aria-labelledby="jalur" className="flex flex-col gap-8">
@@ -163,7 +166,7 @@ export default async function LandingPage() {
                 <span aria-hidden="true">▶</span> {t.ctaButton}
               </Link>
             </div>
-            <Sprite className="hidden h-44 w-auto md:block" />
+            <Buddy action="victory" className="hidden h-44 md:block" />
           </div>
           <div aria-hidden="true" className="h-10 border-t-[3px] border-ink bg-dirt" />
         </section>
