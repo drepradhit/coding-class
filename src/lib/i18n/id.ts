@@ -76,6 +76,16 @@ export const id = {
     empty: "Belum ada kegiatan dalam 7 hari",
     count: (n: number) => `${n} kegiatan`,
   },
+  daily: {
+    title: "Misi harian",
+    streak: (n: number) => (n > 0 ? `${n} hari beruntun` : "Belum ada streak"),
+    best: (n: number) => `Rekor ${n} hari`,
+    goalDone: "Misi hari ini selesai! Sampai jumpa besok.",
+    goalTodo: "Selesaikan satu materi hari ini biar streak-mu lanjut.",
+    cta: "Belajar sekarang",
+    keep: "Lanjut streak",
+    flameOff: "Nyalakan streak-mu hari ini.",
+  },
   learn: {
     title: "Pilih Course",
     description: "Pilih course coding gratis: web, mobile, bahasa kampus, data, sampai UI/UX.",
