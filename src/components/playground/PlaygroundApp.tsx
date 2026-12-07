@@ -1,6 +1,6 @@
 "use client";
 
-import { Basketball, Clock, DiceFive, DownloadSimple, Lightning, ListChecks, MagicWand, ShareNetwork, UserCircle } from "@phosphor-icons/react";
+import { Basketball, Clock, DiceFive, DownloadSimple, GameController, Lightning, ListChecks, MagicWand, ShareNetwork, UserCircle } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Workspace } from "@/components/code/Workspace";
@@ -123,6 +123,16 @@ export default function PlaygroundApp() {
 
   return (
     <div className="flex flex-col gap-4">
+      <header className="pixel flex items-center gap-3 bg-sky-50 px-3 py-3 sm:gap-4 sm:px-5">
+        <span className="pixel grid size-11 shrink-0 place-items-center bg-sun-400 sm:size-12" aria-hidden="true">
+          <GameController weight="fill" size={26} />
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-pixel text-h3 leading-none sm:text-h2">Playground</h1>
+          <p className="mt-1 text-small text-secondary">{t.intro}</p>
+        </div>
+      </header>
+
       <section aria-labelledby="projects" className="flex flex-col gap-2">
         <h2 id="projects" className="flex flex-wrap items-baseline gap-x-2 font-pixel text-h3">
           {t.projects} <span className="font-sans text-small font-normal text-secondary">{t.projectsLead}</span>
@@ -196,15 +206,15 @@ export default function PlaygroundApp() {
               }}
             >
               <Lightning weight="fill" size={14} aria-hidden="true" />
-              {t.auto}
+              <span className="hidden sm:inline">{t.auto}</span>
             </Button>
-            <Button variant="secondary" size="sm" onClick={download}>
+            <Button variant="secondary" size="sm" onClick={download} aria-label={t.download} title={t.download}>
               <DownloadSimple weight="bold" size={14} aria-hidden="true" />
-              {t.download}
+              <span className="hidden sm:inline">{t.download}</span>
             </Button>
-            <Button variant="secondary" size="sm" onClick={share}>
+            <Button variant="secondary" size="sm" onClick={share} aria-label={t.share} title={t.share}>
               <ShareNetwork weight="bold" size={14} aria-hidden="true" />
-              {t.share}
+              <span className="hidden sm:inline">{t.share}</span>
             </Button>
           </>
         }
