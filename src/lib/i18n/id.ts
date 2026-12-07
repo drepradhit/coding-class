@@ -511,6 +511,8 @@ export const id = {
       "streak-7": "7 hari berturut-turut",
     } as Record<string, string>,
     courseBadge: (course: string) => `Lulus ${course}`,
+    earnedCount: (n: number, total: number) => `${n} dari ${total} lencana terkumpul`,
+    locked: "Terkunci",
     profile: "Profil",
     displayName: "Nama tampilan",
     namePlaceholder: "Contoh: Siti",
