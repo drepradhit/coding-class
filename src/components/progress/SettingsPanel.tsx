@@ -1,14 +1,15 @@
 "use client";
 
-import { Fire, Medal, Trophy } from "@phosphor-icons/react";
+import { Fire, Medal, SpeakerHigh, SpeakerSlash, Trophy } from "@phosphor-icons/react";
 import { AlertDialog } from "radix-ui";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { BadgeGallery } from "@/components/progress/BadgeGallery";
+import { isMuted, playSound, setMuted, subscribeMuted } from "@/lib/sound";
 import { useProgress } from "@/lib/progress/store";
 import { levelFromXp } from "@/lib/progress/xp";
 
@@ -56,6 +57,11 @@ export function SettingsPanel() {
           {t.badges}
         </h2>
         <BadgeGallery />
+      </section>
+
+      <section aria-labelledby="suara" className="flex max-w-md flex-col gap-3">
+        <h2 id="suara" className="text-h3">{t.sound}</h2>
+        <SoundToggle />
       </section>
 
       <section
@@ -131,6 +137,26 @@ export function SettingsPanel() {
           </AlertDialog.Portal>
         </AlertDialog.Root>
       </section>
+    </div>
+  );
+}
+
+/** Mute switch for the sound effects. The value is read client-side, so it's hydration-safe. */
+function SoundToggle() {
+  const t = useMessages().settings;
+  const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false);
+  const toggle = () => {
+    const next = !muted;
+    setMuted(next);
+    if (!next) playSound("coin");
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-small text-secondary">{t.soundHint}</p>
+      <Button variant={muted ? "secondary" : "accent"} onClick={toggle} aria-pressed={!muted} className="self-start">
+        {muted ? <SpeakerSlash weight="fill" aria-hidden="true" /> : <SpeakerHigh weight="fill" aria-hidden="true" />}
+        {muted ? t.soundOff : t.soundOn}
+      </Button>
     </div>
   );
 }
