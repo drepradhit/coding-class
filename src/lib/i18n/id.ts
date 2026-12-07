@@ -412,6 +412,17 @@ export const id = {
     confirm: "Ya, hapus",
     resetDone: "Progres dihapus",
   },
+  journey: {
+    title: "Perjalananmu",
+    emptyTitle: "Mulai perjalananmu",
+    empty: "Pilih satu roadmap karier untuk tahu course apa saja yang perlu kamu pelajari dan urutannya.",
+    choose: "Pilih roadmap",
+    coursesDone: (a: number, b: number) => `${a}/${b} course selesai`,
+    now: "Sedang di",
+    continue: "Lanjut",
+    finished: "Semua course di roadmap ini selesai. Keren!",
+    browse: "Lihat semua roadmap",
+  },
   playground: {
     description: "Tulis HTML, CSS, dan JavaScript lalu lihat hasilnya langsung di browser. Kode tersimpan otomatis dan bisa dibagikan lewat link.",
     intro: "Kode tersimpan otomatis di browser ini. Tekan Bagikan untuk membuat link.",

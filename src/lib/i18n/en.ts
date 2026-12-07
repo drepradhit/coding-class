@@ -417,6 +417,17 @@ export const en: Messages = {
     confirm: "Yes, delete",
     resetDone: "Progress deleted",
   },
+  journey: {
+    title: "Your journey",
+    emptyTitle: "Start your journey",
+    empty: "Pick a career roadmap to see which courses to learn and in what order.",
+    choose: "Choose a roadmap",
+    coursesDone: (a: number, b: number) => `${a}/${b} courses done`,
+    now: "Now on",
+    continue: "Continue",
+    finished: "Every course on this roadmap is done. Awesome!",
+    browse: "See all roadmaps",
+  },
   playground: {
     description: "Write HTML, CSS and JavaScript and see the result right in the browser. Code saves automatically and can be shared with a link.",
     intro: "Code saves automatically in this browser. Press Share to make a link.",
