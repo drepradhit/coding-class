@@ -16,6 +16,9 @@ export const COLORS = {
   cokelat: ["#8a5a32", "#5e3b1e"],
   hitam: ["#3b3d5c", "#1f2040"],
   putih: ["#f4f1e6", "#c9c2a8"],
+  oranye: ["#f59036", "#c2651a"],
+  toska: ["#2bb3a3", "#1b7d71"],
+  abu: ["#9aa1b0", "#6b7280"],
 } as const satisfies Record<string, readonly [string, string]>;
 export type ColorId = keyof typeof COLORS;
 
@@ -83,6 +86,21 @@ export const DEFAULT_AVATAR: Avatar = {
   shoes: "sneakers",
   shoesColor: "merah",
 };
+
+/** Ready-made characters for anyone who would rather pick than tinker. Each is a full, valid avatar. */
+export const TEMPLATES = {
+  jagoan: { gender: "cowo", skin: "sawo", hair: "pendek", hairColor: "hitam", hat: "cap", hatColor: "hijau", shirt: "kaos", shirtColor: "hijau", pants: "panjang", pantsColor: "biru", shoes: "sneakers", shoesColor: "merah" },
+  penyihir: { gender: "cowo", skin: "terang", hair: "panjang", hairColor: "putih", hat: "wizard", hatColor: "ungu", shirt: "jaket", shirtColor: "ungu", pants: "panjang", pantsColor: "hitam", shoes: "boots", shoesColor: "cokelat" },
+  ratu: { gender: "cewe", skin: "terang", hair: "panjang", hairColor: "pirang", hat: "crown", hatColor: "kuning", shirt: "kemeja", shirtColor: "pink", pants: "rok", pantsColor: "pink", shoes: "sneakers", shoesColor: "putih" },
+  ninja: { gender: "cowo", skin: "kuning", hair: "pendek", hairColor: "hitam", hat: "beanie", hatColor: "hitam", shirt: "hoodie", shirtColor: "hitam", pants: "panjang", pantsColor: "hitam", shoes: "sneakers", shoesColor: "merah" },
+  pantai: { gender: "cowo", skin: "sawo", hair: "jabrik", hairColor: "cokelat", hat: "none", hatColor: "kuning", shirt: "kaos", shirtColor: "kuning", pants: "pendek", pantsColor: "biru", shoes: "sneakers", shoesColor: "putih" },
+  hacker: { gender: "cewe", skin: "cokelat", hair: "kuncir", hairColor: "biru", hat: "beanie", hatColor: "toska", shirt: "hoodie", shirtColor: "toska", pants: "panjang", pantsColor: "hitam", shoes: "boots", shoesColor: "hitam" },
+  peri: { gender: "cewe", skin: "terang", hair: "panjang", hairColor: "merah", hat: "headband", hatColor: "hijau", shirt: "kemeja", shirtColor: "hijau", pants: "rok", pantsColor: "hijau", shoes: "sneakers", shoesColor: "putih" },
+  robo: { gender: "cowo", skin: "terang", hair: "jabrik", hairColor: "biru", hat: "cap", hatColor: "biru", shirt: "jaket", shirtColor: "biru", pants: "panjang", pantsColor: "abu", shoes: "boots", shoesColor: "biru" },
+  ceria: { gender: "cewe", skin: "kuning", hair: "bob", hairColor: "pink", hat: "cap", hatColor: "oranye", shirt: "kaos", shirtColor: "merah", pants: "pendek", pantsColor: "kuning", shoes: "sneakers", shoesColor: "putih" },
+  petualang: { gender: "cowo", skin: "gelap", hair: "pendek", hairColor: "hitam", hat: "cap", hatColor: "cokelat", shirt: "jaket", shirtColor: "oranye", pants: "panjang", pantsColor: "cokelat", shoes: "boots", shoesColor: "cokelat" },
+} as const satisfies Record<string, Avatar>;
+export type TemplateId = keyof typeof TEMPLATES;
 
 type Face = keyof typeof FACES;
 type Arms = keyof typeof ARMS;

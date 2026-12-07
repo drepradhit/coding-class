@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Panel } from "@/components/ui/Panel";
 import { PixelIcon } from "@/components/ui/PixelIcon";
-import { COLORS, DEFAULT_AVATAR, HAIR_COLORS, randomAvatar, SKINS, type Avatar } from "@/lib/avatar";
+import { COLORS, DEFAULT_AVATAR, HAIR_COLORS, randomAvatar, SKINS, TEMPLATES, type Avatar, type TemplateId } from "@/lib/avatar";
 import { useProgress } from "@/lib/progress/store";
 import { cn } from "@/lib/utils";
 
@@ -75,6 +75,29 @@ export function AvatarEditor() {
       </div>
 
       <div className="flex flex-col gap-6">
+        <Part id="template" title={t.templatesTitle}>
+          <p className="-mt-1 text-small text-secondary">{t.templatesIntro}</p>
+          <div role="group" aria-label={t.templatesTitle} className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-3">
+            {(Object.keys(TEMPLATES) as TemplateId[]).map((id) => {
+              const on = JSON.stringify(avatar) === JSON.stringify(TEMPLATES[id]);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setAvatar({ ...TEMPLATES[id] })}
+                  className={cn(
+                    "pixel-btn flex cursor-pointer flex-col items-center gap-1 px-2 pt-3 pb-2 font-pixel text-small transition-colors",
+                    on ? "bg-sun-400 text-ink" : "bg-surface text-ink hover:bg-surface-muted",
+                  )}
+                >
+                  <Sprite avatar={TEMPLATES[id]} className="h-14 w-auto" />
+                  {t.templates[id]}
+                </button>
+              );
+            })}
+          </div>
+        </Part>
         <Part id="tipe" title={t.parts.gender}>
           <Choices
             avatar={avatar}
