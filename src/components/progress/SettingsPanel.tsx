@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
+import { BadgeGallery } from "@/components/progress/BadgeGallery";
 import { useProgress } from "@/lib/progress/store";
 import { levelFromXp } from "@/lib/progress/xp";
-import { trackMeta } from "@/lib/tracks";
 
 export function SettingsPanel() {
   const s = useProgress();
@@ -18,7 +18,6 @@ export function SettingsPanel() {
   const { show } = useToast();
   const t = useMessages().settings;
   const locale = useLocale();
-  const badge = (b: string) => t.badge[b] ?? (b.startsWith("lulus-") ? t.courseBadge(trackMeta(b.slice(6), locale).title) : b);
   const stats = [
     { label: t.totalXp, value: s.xp.toLocaleString(locale === "en" ? "en-US" : "id-ID"), Icon: Trophy },
     { label: t.level, value: levelFromXp(s.xp), Icon: Medal },
@@ -56,23 +55,7 @@ export function SettingsPanel() {
         <h2 id="lencana" className="text-h3">
           {t.badges}
         </h2>
-        {s.badges.length === 0 ? (
-          <p className="text-small text-secondary">
-            {t.noBadges}
-          </p>
-        ) : (
-          <ul className="flex flex-wrap gap-2">
-            {s.badges.map((b) => (
-              <li
-                key={b}
-                className="flex h-10 items-center gap-2 rounded-pill bg-teal-50 px-4 text-small font-semibold"
-              >
-                <Medal weight="fill" size={18} aria-hidden="true" />
-                {badge(b)}
-              </li>
-            ))}
-          </ul>
-        )}
+        <BadgeGallery />
       </section>
 
       <section

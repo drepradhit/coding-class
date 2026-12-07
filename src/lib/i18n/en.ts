@@ -516,6 +516,8 @@ export const en: Messages = {
       "streak-7": "7 days in a row",
     },
     courseBadge: (course: string) => `Finished ${course}`,
+    earnedCount: (n: number, total: number) => `${n} of ${total} badges collected`,
+    locked: "Locked",
     profile: "Profile",
     displayName: "Display name",
     namePlaceholder: "Example: Sam",
