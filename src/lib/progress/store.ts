@@ -1,48 +1,12 @@
-import { z } from "zod";
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist, type StateStorage } from "zustand/middleware";
-import { avatarSchema, DEFAULT_AVATAR, type Avatar } from "@/lib/avatar";
+import type { Avatar } from "@/lib/avatar";
+import { emptyProgress, type Progress } from "./schema";
 import { nextStreak } from "./streak";
 import { XP, exerciseXp } from "./xp";
 
-const progressSchema = z.object({
-  completedLessons: z.record(z.string(), z.string()),
-  exercises: z.record(z.string(), z.object({ status: z.enum(["passed", "failed"]), attempts: z.number(), at: z.string() })),
-  lastVisited: z.object({ lessonId: z.string(), at: z.string() }).nullable(),
-  bookmarks: z.array(z.string()),
-  xp: z.number(),
-  streak: z.object({ current: z.number(), best: z.number(), lastActiveDate: z.string() }),
-  badges: z.array(z.string()),
-  displayName: z.string(),
-  // .catch: saves from before avatars existed (or a broken avatar) keep their progress and get Bit.
-  avatar: avatarSchema.catch(DEFAULT_AVATAR),
-  // "<track>/<module>" -> when the area boss was beaten. .catch: older saves have none.
-  bosses: z.record(z.string(), z.string()).catch({}),
-  // Roadmap slug -> chosen branch id.
-  roadmaps: z.record(z.string(), z.string()).catch({}),
-});
-export type Progress = z.infer<typeof progressSchema>;
-
-export const emptyProgress = (): Progress => ({
-  completedLessons: {},
-  exercises: {},
-  lastVisited: null,
-  bookmarks: [],
-  xp: 0,
-  streak: { current: 0, best: 0, lastActiveDate: "" },
-  badges: [],
-  displayName: "",
-  avatar: DEFAULT_AVATAR,
-  bosses: {},
-  roadmaps: {},
-});
-
-/** Anything unreadable in localStorage becomes empty progress instead of crashing the app. */
-export function sanitizeProgress(raw: unknown): Progress {
-  const r = progressSchema.safeParse(raw);
-  return r.success ? r.data : emptyProgress();
-}
+// Re-exported so existing imports from the store keep working.
+export { emptyProgress, sanitizeProgress, progressSchema, type Progress } from "./schema";
 
 type Actions = {
   /** Returns XP gained. `trackLessonIds` lets it award the "lulus-<track>" badge. */
@@ -58,35 +22,12 @@ type Actions = {
   reset: () => void;
 };
 
-const safeStorage: StateStorage = {
-  getItem: (k) => {
-    try {
-      const v = localStorage.getItem(k);
-      if (v !== null) JSON.parse(v); // unreadable JSON is treated as "no saved progress"
-      return v;
-    } catch {
-      return null;
-    }
-  },
-  setItem: (k, v) => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      // Storage full or blocked: progress stays in memory for this session.
-    }
-  },
-  removeItem: (k) => {
-    try {
-      localStorage.removeItem(k);
-    } catch {}
-  },
-};
-
 const add = (list: string[], item: string) => (list.includes(item) ? list : [...list, item]);
 
+// In-memory only: nothing persists for guests. Logged-in progress is loaded from and
+// synced to the server by <ProgressSync>. See the auth/gating design doc.
 export const useProgress = create<Progress & Actions>()(
-  persist(
-    (set, get) => {
+  ((set, get) => {
       // Shared by every learning activity: advance the streak, pay the 7-day bonus once.
       function activity(nowIso: string, gained: number, badges: string[]) {
         const s = get();
@@ -139,23 +80,29 @@ export const useProgress = create<Progress & Actions>()(
         setAvatar: (avatar) => set({ avatar }),
         reset: () => set(emptyProgress()),
       };
-    },
-    {
-      name: "cc-progress-v1",
-      version: 1,
-      storage: createJSONStorage(() => safeStorage),
-      // Rehydrated by <ProgressHydrator> after mount so server HTML and the first client render match.
-      skipHydration: true,
-      merge: (persisted, current) => ({ ...current, ...sanitizeProgress(persisted) }),
-    },
-  ),
+    }),
 );
 
-/** False until saved progress is loaded, so pages can avoid flashing the "new player" state. */
+// Hydration signal. Server HTML and the first client render both show the "new player"
+// state; once <ProgressSync> has decided (loaded the server copy, or confirmed there's
+// no session) it calls markHydrated() so pages can stop hiding the real state.
+let hydrated = false;
+const hydrationListeners = new Set<() => void>();
+export function markHydrated() {
+  if (hydrated) return;
+  hydrated = true;
+  for (const cb of hydrationListeners) cb();
+}
+
+/** False until progress has been loaded (or confirmed absent), so pages can avoid
+ * flashing the "new player" state. */
 export function useHydrated() {
   return useSyncExternalStore(
-    (cb) => useProgress.persist.onFinishHydration(cb),
-    () => useProgress.persist.hasHydrated(),
+    (cb) => {
+      hydrationListeners.add(cb);
+      return () => hydrationListeners.delete(cb);
+    },
+    () => hydrated,
     () => false,
   );
 }
