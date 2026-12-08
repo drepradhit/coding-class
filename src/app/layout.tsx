@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Jersey_10, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
-import { ProgressHydrator } from "@/components/progress/ProgressHydrator";
+import { ProgressSync } from "@/components/progress/ProgressSync";
+import { authConfigured } from "@/lib/auth/auth";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -47,7 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <I18nProvider locale={locale}>
           <ToastProvider>{children}</ToastProvider>
-          <ProgressHydrator />
+          <ProgressSync configured={authConfigured()} />
           <CommandPalette />
         </I18nProvider>
       </body>
