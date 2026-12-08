@@ -21,6 +21,8 @@ Platform belajar coding gratis berbahasa Indonesia, konsepnya seperti W3Schools 
 ## Stack
 Next.js (App Router) · TypeScript strict · Tailwind CSS v4 · shadcn/ui · motion · Velite (MDX) · Shiki · CodeMirror 6 · Zustand · Zod · Pagefind · Vitest · Playwright · pnpm
 
+**Login (opsional):** Better Auth + `pg` → Supabase Postgres. Tanpa env, app jalan guest-only. Lihat `docs/AUTH_SETUP.md`. Materi 1–3 tiap course gratis; materi 4+ butuh login (`src/lib/auth/gate.ts`). Progres hanya tersimpan saat login (`src/components/progress/ProgressSync.tsx` + `/api/progress`).
+
 ## Perintah
 ```bash
 pnpm dev             # development
