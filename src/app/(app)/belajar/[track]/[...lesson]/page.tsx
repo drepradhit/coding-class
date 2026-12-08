@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonSidebar } from "@/components/lesson/LessonSidebar";
+import { LessonLockWall } from "@/components/lesson/LessonLockWall";
 import { MDXContent } from "@/components/lesson/MDXContent";
+import { auth, authConfigured } from "@/lib/auth/auth";
+import { isLessonGated } from "@/lib/auth/gate";
 import { PrevNext } from "@/components/lesson/PrevNext";
 import { LevelHud } from "@/components/lesson/LevelHud";
 import { LessonVisit } from "@/components/progress/LessonProgress";
@@ -42,7 +46,12 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
   const ref = (l: typeof prev) => (l ? { href: lessonUrl(l), title: l.title } : null);
   const id = lessonId(lesson);
   const trackIds = trackLessons(track, locale).map(lessonId);
-  const code = `${allTracks().findIndex((x) => x.slug === track) + 1}-${trackIds.indexOf(id) + 1}`;
+  const index = trackIds.indexOf(id);
+  const code = `${allTracks().findIndex((x) => x.slug === track) + 1}-${index + 1}`;
+
+  // Gate lesson 4+ for guests. Only check the session when login is actually configured.
+  const session = authConfigured() && isLessonGated(index) ? await auth.api.getSession({ headers: await headers() }) : null;
+  const gated = authConfigured() && isLessonGated(index) && !session;
 
   return (
     <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -98,8 +107,14 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
             ],
           }}
         />
-        <LessonVisit id={id} />
-        <MDXContent code={lesson.body} />
+        {gated ? (
+          <LessonLockWall href={lessonUrl(lesson)} />
+        ) : (
+          <>
+            <LessonVisit id={id} />
+            <MDXContent code={lesson.body} />
+          </>
+        )}
         </LevelHud>
         <PrevNext prev={ref(prev)} next={ref(next)} />
       </article>
