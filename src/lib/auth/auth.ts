@@ -1,0 +1,52 @@
+import { betterAuth } from "better-auth";
+import { nextCookies } from "better-auth/next-js";
+import { getPool } from "./db";
+
+/** Login is optional: it only switches on when a database is configured. */
+export function authConfigured(): boolean {
+  return !!process.env.DATABASE_URL;
+}
+
+/** Only enable a social provider when both of its keys are present. */
+function socialProviders() {
+  const s: Record<string, { clientId: string; clientSecret: string }> = {};
+  if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+    s.google = { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET };
+  }
+  if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
+    s.github = { clientId: process.env.GITHUB_CLIENT_ID, clientSecret: process.env.GITHUB_CLIENT_SECRET };
+  }
+  return s;
+}
+
+/** Which providers the login page should show. */
+export function enabledProviders(): { google: boolean; github: boolean } {
+  const s = socialProviders();
+  return { google: !!s.google, github: !!s.github };
+}
+
+function build() {
+  return betterAuth({
+    database: getPool()!,
+    baseURL: process.env.BETTER_AUTH_URL,
+    emailAndPassword: { enabled: true },
+    socialProviders: socialProviders(),
+    // nextCookies must be last so set-cookie from server actions is forwarded.
+    plugins: [nextCookies()],
+  });
+}
+
+type Auth = ReturnType<typeof build>;
+
+/** When no database is configured, a stub: sessions are always null and the
+ * HTTP handler reports 503, so the rest of the app runs in guest-only mode. */
+const stub = {
+  api: { getSession: async () => null },
+  handler: async () =>
+    new Response(JSON.stringify({ error: "auth not configured" }), {
+      status: 503,
+      headers: { "content-type": "application/json" },
+    }),
+} as unknown as Auth;
+
+export const auth: Auth = authConfigured() ? build() : stub;
