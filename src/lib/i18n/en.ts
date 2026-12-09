@@ -651,7 +651,6 @@ export const en: Messages = {
     start: "Start learning",
   },
   landing: {
-    facts: ["Free, no sign-up", "Indonesian & English", "Code runs in your browser"],
     badge: "Learn by playing",
     title: "Learn to code without the boredom",
     lead: "Pick a roadmap that fits your goal, then learn from lessons explained with fun, interactive visuals you can play with — not walls of text. Rack up XP and keep your streak every day.",
