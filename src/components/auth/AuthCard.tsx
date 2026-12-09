@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight, EnvelopeSimple, Eye, EyeSlash, GithubLogo, GoogleLogo, LockSimple, UserCircle } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, EnvelopeSimple, Eye, EyeSlash, GithubLogo, GoogleLogo, LockSimple, UserCircle } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
@@ -10,8 +11,8 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { signIn, signUp } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
-/** The login/register card. A Buddy peeks over the top and covers its eyes while you
- * type the password. `enabled` = which social buttons to show. */
+/** Full-screen split sign-in: a game scene on the left (Buddy covers its eyes while you
+ * type the password) and the form on the right. `enabled` = which social buttons to show. */
 export function AuthCard({ enabled }: { enabled: { google: boolean; github: boolean } }) {
   const t = useMessages().auth;
   const router = useRouter();
@@ -54,42 +55,91 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
     setError(null);
   }
 
-  return (
-    <div className="relative w-full max-w-[440px]">
-      {/* Buddy peeks over the top edge of the card, with a speech bubble. */}
-      <div className="pointer-events-none absolute -top-[86px] left-1/2 z-10 flex -translate-x-1/2 flex-col items-center">
-        <span className="pixel mb-1.5 w-max max-w-[18rem] bg-ink px-2.5 py-1 text-center font-pixel text-tiny leading-tight text-on-dark">
-          {bubble}
-        </span>
-        <span className="relative block h-20">
-          <Buddy action={covering ? "idle" : mood} className="h-full" />
-          {covering && <CoverEyes />}
-        </span>
-      </div>
+  const perks = [t.perkFree, t.perkTry, t.perkProgress];
 
-      <div className="pixel overflow-hidden bg-surface pt-6">
-        {/* Tabs — a clear segmented control. */}
-        <div role="tablist" aria-label={t.login} className="grid grid-cols-2 gap-2 px-5 pt-2 sm:px-6">
-          {(["login", "register"] as const).map((v) => (
-            <button
-              key={v}
-              role="tab"
-              type="button"
-              aria-selected={mode === v}
-              onClick={() => switchMode(v)}
-              className={cn(
-                "pixel-btn h-10 cursor-pointer font-pixel text-body-lg transition-transform",
-                mode === v ? "bg-sun-400 text-ink" : "bg-surface-muted text-secondary hover:-translate-y-0.5 hover:text-primary",
-              )}
-            >
-              {v === "login" ? t.login : t.register}
-            </button>
-          ))}
+  return (
+    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+      {/* ── LEFT: game scene ─────────────────────────────────────────── */}
+      <aside className="relative hidden overflow-hidden border-r-[3px] border-ink bg-gradient-to-b from-sky-200 via-sky-100 to-teal-200 lg:flex lg:flex-col">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <PixelIcon name="cloud" size={96} className="animate-drift absolute top-[10%] left-[8%] opacity-95" />
+          <PixelIcon name="cloud" size={64} className="animate-drift absolute top-[26%] right-[12%] opacity-85 [animation-delay:3s]" />
+          <PixelIcon name="cloud" size={72} className="animate-drift absolute top-[6%] right-[32%] opacity-70 [animation-delay:5s]" />
         </div>
 
-        <div className="px-5 pt-5 pb-6 sm:px-6">
-          <h1 className="mb-1 text-title">{register ? t.registerTitle : t.loginTitle}</h1>
-          <p className="mb-5 text-small text-secondary">{register ? t.registerLead : t.loginLead}</p>
+        <Link href="/" className="relative z-10 m-10 w-max font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700">
+          {"< Coding Class"}
+        </Link>
+
+        <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-12 pb-28 text-center">
+          {/* Buddy standing on a little platform, with a speech bubble. */}
+          <div className="relative mb-8 flex flex-col items-center">
+            <span className="pixel mb-2 w-max max-w-[20rem] bg-ink px-3 py-1.5 text-center font-pixel text-small leading-tight text-on-dark">
+              {bubble}
+            </span>
+            <span className="relative block h-28">
+              <Buddy action={covering ? "idle" : mood} className="h-full" />
+              {covering && <CoverEyes size={26} />}
+            </span>
+            <span className="pixel -mt-1 h-3 w-24 bg-dirt shadow-[inset_0_3px_0_var(--teal-500)]" />
+          </div>
+
+          <h2 className="mb-3 max-w-[18ch] text-display text-ink">{t.sceneTitle}</h2>
+          <p className="mb-7 max-w-[34ch] text-body text-secondary">{t.sceneLead}</p>
+
+          <ul className="flex flex-col gap-2.5 text-left">
+            {perks.map((p) => (
+              <li key={p} className="flex items-center gap-2.5 font-pixel text-small text-ink">
+                <CheckCircle size={22} weight="fill" className="shrink-0 text-teal-600" aria-hidden="true" />
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Ground band. */}
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-16 border-t-[3px] border-ink bg-dirt shadow-[inset_0_8px_0_var(--teal-500),inset_0_14px_0_var(--teal-400)]" />
+      </aside>
+
+      {/* ── RIGHT: form ──────────────────────────────────────────────── */}
+      <div className="relative flex items-center justify-center bg-page px-6 py-14 sm:px-10">
+        <Link href="/" className="absolute top-6 left-6 z-10 w-max font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700 lg:hidden">
+          {"< Coding Class"}
+        </Link>
+
+        <div className="w-full max-w-[400px]">
+          {/* Compact Buddy for narrow screens, where the left scene is hidden. */}
+          <div className="mb-6 flex flex-col items-center lg:hidden">
+            <span className="pixel mb-1.5 w-max max-w-[18rem] bg-ink px-2.5 py-1 text-center font-pixel text-tiny leading-tight text-on-dark">
+              {bubble}
+            </span>
+            <span className="relative block h-20">
+              <Buddy action={covering ? "idle" : mood} className="h-full" />
+              {covering && <CoverEyes size={18} />}
+            </span>
+          </div>
+
+          {/* Tabs — a clear segmented control. */}
+          <div role="tablist" aria-label={t.login} className="grid grid-cols-2 gap-2">
+            {(["login", "register"] as const).map((v) => (
+              <button
+                key={v}
+                role="tab"
+                type="button"
+                aria-selected={mode === v}
+                onClick={() => switchMode(v)}
+                className={cn(
+                  "pixel-btn h-11 cursor-pointer font-pixel text-body-lg transition-transform",
+                  mode === v ? "bg-sun-400 text-ink" : "bg-surface-muted text-secondary hover:-translate-y-0.5 hover:text-primary",
+                )}
+              >
+                {v === "login" ? t.login : t.register}
+              </button>
+            ))}
+          </div>
+
+          <h1 className="mt-7 mb-1 text-title">{register ? t.registerTitle : t.loginTitle}</h1>
+          <p className="mb-6 text-small text-secondary">{register ? t.registerLead : t.loginLead}</p>
 
           <form className="flex flex-col gap-3.5" onSubmit={submit}>
             {register && (
@@ -153,7 +203,7 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
 
           {(enabled.google || enabled.github) && (
             <>
-              <div className="my-4 flex items-center gap-3 font-pixel text-small text-muted">
+              <div className="my-5 flex items-center gap-3 font-pixel text-small text-muted">
                 <span className="h-[3px] flex-1 bg-border" />
                 {t.or}
                 <span className="h-[3px] flex-1 bg-border" />
@@ -175,16 +225,9 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
             </>
           )}
 
-          <button type="button" onClick={() => switchMode(register ? "login" : "register")} className="mt-4 w-full cursor-pointer text-center text-small text-secondary hover:text-primary">
+          <button type="button" onClick={() => switchMode(register ? "login" : "register")} className="mt-5 w-full cursor-pointer text-center text-small text-secondary hover:text-primary">
             {register ? t.switchToLogin : t.switchToRegister}
           </button>
-        </div>
-
-        {/* A little ground strip at the bottom, so the card reads like a game panel. */}
-        <div aria-hidden="true" className="flex items-center justify-center gap-1 border-t-[3px] border-ink bg-dirt py-1.5 shadow-[inset_0_6px_0_var(--teal-400)]">
-          <PixelIcon name="coin" size={12} />
-          <PixelIcon name="heart" size={12} />
-          <PixelIcon name="star" size={12} />
         </div>
       </div>
     </div>
@@ -194,14 +237,14 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
 const inputCls = "h-11 w-full bg-transparent pr-3 pl-10 text-body text-primary outline-none placeholder:text-muted";
 
 /** Two little hands over Buddy's eyes — the "🙈" while a password is hidden. */
-function CoverEyes() {
+function CoverEyes({ size = 18 }: { size?: number }) {
   return (
-    <span aria-hidden="true" className="absolute top-[34%] left-1/2 flex -translate-x-1/2 gap-[2px]">
+    <span aria-hidden="true" className="absolute top-[32%] left-1/2 flex -translate-x-1/2 gap-[2px]">
       {[0, 1].map((i) => (
         <span
           key={i}
-          className="size-[16px] rounded-[4px] border-[2.5px] border-ink bg-[#e0a878] shadow-[inset_0_-3px_0_#c98a5a]"
-          style={{ transform: `rotate(${i ? 10 : -10}deg)` }}
+          className="rounded-[5px] border-[3px] border-ink bg-[#e0a878] shadow-[inset_0_-3px_0_#c98a5a]"
+          style={{ width: size, height: size, transform: `rotate(${i ? 10 : -10}deg)` }}
         />
       ))}
     </span>

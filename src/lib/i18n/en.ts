@@ -33,6 +33,11 @@ export const en: Messages = {
     lockTitle: "Keep learning? Log in first",
     lockBody: "The first three lessons of each course are free. Log in to unlock the rest and save your progress.",
     lockCta: "Log in to continue",
+    sceneTitle: "Keep your coding adventure going",
+    sceneLead: "One account to save all your progress, badges, and unlocked lessons.",
+    perkFree: "Hundreds of free lessons, no ads",
+    perkTry: "Run code right in your browser",
+    perkProgress: "Your progress & badges save automatically",
   },
   nav: {
     main: "Main navigation",
