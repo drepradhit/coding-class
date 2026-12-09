@@ -92,6 +92,9 @@ export const en: Messages = {
     editCharacter: "Edit character",
     continue: "Continue",
     levelArea: (world, n, area) => `Level ${world}-${n} · Area ${area}`,
+    guestTitle: "Your progress isn't saved yet",
+    guestBody: "You're playing as a guest. Log in so your progress, XP, and badges don't disappear when you switch devices.",
+    guestCta: "Log in to save",
   },
   status: {
     title: "Character status",
@@ -131,6 +134,17 @@ export const en: Messages = {
     roadmapCta: "Not sure? Follow a Career Roadmap",
     random: "Pick at random",
     rolling: "Rolling…",
+    slot: {
+      title: "World Slot Machine",
+      lead: "Pull the lever and let the machine pick a world for you!",
+      pull: "Pull the lever!",
+      spinning: "Spinning…",
+      result: (title: string) => `You got ${title}!`,
+      go: "Enter this world",
+      again: "Spin again",
+      close: "Close",
+      lever: "Pull the slot machine lever",
+    },
     worlds: (n: number) => `${n} worlds`,
     categories: {
       basics: "Basics",
@@ -531,6 +545,10 @@ export const en: Messages = {
     shoesColor: "Shoe color",
     colors: { hijau: "Green", merah: "Red", kuning: "Yellow", biru: "Blue", ungu: "Purple", pink: "Pink", cokelat: "Brown", hitam: "Black", putih: "White", oranye: "Orange", toska: "Teal", abu: "Gray" },
     lockedLevel: (n: number) => `Unlocks at Level ${n}`,
+    lockedLogin: "Log in to unlock",
+    loginNoticeTitle: "Some special outfits are locked",
+    loginNoticeBody: "Log in to unlock exclusive outfits and keep your character saved.",
+    loginNoticeCta: "Log in",
     templatesTitle: "Pick a template",
     templatesIntro: "Don't feel like customizing? Pick a ready-made character, then tweak it if you want.",
     templates: {

@@ -1,14 +1,16 @@
 "use client";
 
-import { ArrowCounterClockwise, LockSimple, Shuffle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, LockSimple, Shuffle, SignIn } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useState } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Sprite } from "@/components/illustrations/Sprite";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Panel } from "@/components/ui/Panel";
 import { PixelIcon } from "@/components/ui/PixelIcon";
+import { useSession } from "@/lib/auth/client";
 import { COLORS, DEFAULT_AVATAR, HAIR_COLORS, randomAvatar, SKINS, TEMPLATES, type Avatar, type TemplateId } from "@/lib/avatar";
 import { useProgress } from "@/lib/progress/store";
 import { levelFromXp } from "@/lib/progress/xp";
@@ -22,10 +24,16 @@ const SHORT_HAIR = new Set<Avatar["hair"]>(["pendek", "jabrik"]);
 const HAT_LOCK: Partial<Record<Avatar["hat"], number>> = { wizard: 3, crown: 5 };
 const TEMPLATE_LOCK: Partial<Record<TemplateId, number>> = { hacker: 3, penyihir: 4, ratu: 5 };
 
+/** Exclusive templates that need a login to use (separate from the level unlocks). */
+const LOGIN_TEMPLATES = new Set<TemplateId>(["ninja", "pantai"]);
+
 /** Character creator. Every change saves right away (with the rest of your progress, in this browser). */
-export function AvatarEditor() {
+export function AvatarEditor({ configured }: { configured: boolean }) {
   const m = useMessages();
   const t = m.avatar;
+  const { data: session } = useSession();
+  // Login-gated outfits are locked only when login is set up and nobody is signed in.
+  const needLogin = configured && !session;
   const avatar = useProgress((s) => s.avatar);
   const setAvatar = useProgress((s) => s.setAvatar);
   const level = levelFromXp(useProgress((s) => s.xp));
@@ -81,20 +89,39 @@ export function AvatarEditor() {
       </div>
 
       <div className="flex flex-col gap-6">
+        {needLogin && (
+          <div className="pixel flex flex-col items-start gap-3 bg-sky-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="pixel grid size-10 shrink-0 place-items-center bg-sky-500 text-on-dark">
+                <LockSimple weight="fill" size={20} aria-hidden="true" />
+              </span>
+              <div className="flex flex-col gap-0.5">
+                <p className="font-pixel text-body-lg">{t.loginNoticeTitle}</p>
+                <p className="max-w-[56ch] text-small text-secondary">{t.loginNoticeBody}</p>
+              </div>
+            </div>
+            <Link href="/masuk" className={buttonClasses("primary")}>
+              <SignIn weight="bold" aria-hidden="true" /> {t.loginNoticeCta}
+            </Link>
+          </div>
+        )}
         <Part id="template" title={t.templatesTitle}>
           <p className="-mt-1 text-small text-secondary">{t.templatesIntro}</p>
           <div role="group" aria-label={t.templatesTitle} className="grid grid-cols-[repeat(auto-fill,minmax(88px,1fr))] gap-3">
             {(Object.keys(TEMPLATES) as TemplateId[]).map((id) => {
               const on = JSON.stringify(avatar) === JSON.stringify(TEMPLATES[id]);
               const lock = TEMPLATE_LOCK[id];
-              const locked = !!lock && level < lock;
+              const loginLocked = LOGIN_TEMPLATES.has(id) && needLogin;
+              const levelLocked = !!lock && level < lock;
+              const locked = levelLocked || loginLocked;
+              const lockLabel = loginLocked ? t.lockedLogin : levelLocked ? t.lockedLevel(lock!) : "";
               return (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={on}
                   disabled={locked}
-                  aria-label={locked ? `${t.templates[id]} — ${t.lockedLevel(lock!)}` : t.templates[id]}
+                  aria-label={locked ? `${t.templates[id]} — ${lockLabel}` : t.templates[id]}
                   onClick={() => !locked && setAvatar({ ...TEMPLATES[id] })}
                   className={cn(
                     "pixel-btn relative flex flex-col items-center gap-1 px-2 pt-3 pb-2 font-pixel text-small transition-colors",
@@ -103,7 +130,7 @@ export function AvatarEditor() {
                   )}
                 >
                   <Sprite avatar={TEMPLATES[id]} className={cn("h-14 w-auto", locked && "opacity-40 grayscale")} />
-                  {locked ? <LockBadge level={lock!} label={t.lockedLevel(lock!)} /> : t.templates[id]}
+                  {locked ? <LockBadge label={lockLabel} level={loginLocked ? undefined : lock} /> : t.templates[id]}
                 </button>
               );
             })}
@@ -212,10 +239,10 @@ function Choices<P extends ChoicePart>({
   );
 }
 
-function LockBadge({ level, label }: { level: number; label: string }) {
+function LockBadge({ level, label }: { level?: number; label: string }) {
   return (
     <span className="flex items-center gap-1 text-tiny text-secondary" title={label}>
-      <LockSimple weight="fill" size={11} aria-hidden="true" /> Lv {level}
+      <LockSimple weight="fill" size={11} aria-hidden="true" /> {level ? `Lv ${level}` : label}
     </span>
   );
 }

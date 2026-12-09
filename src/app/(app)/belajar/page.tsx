@@ -31,9 +31,16 @@ export default async function BelajarPage() {
   const m = await getMessages();
   const tracks = allTracks(locale);
   const slugs = Object.keys(TRACKS);
+  // Only playable worlds (those with lessons written) go into the random roulette.
+  const worlds = slugs
+    .filter((slug) => trackLessons(slug, locale).length > 0)
+    .map((slug) => ({
+      slug,
+      title: tracks.find((x) => x.slug === slug)?.title ?? trackMeta(slug, locale).title,
+    }));
   return (
     <div className="flex flex-col gap-12">
-      <WorldSelectHero />
+      <WorldSelectHero worlds={worlds} />
       {CATEGORIES.map((cat) => {
         const Icon = CATEGORY_ICON[cat];
         const count = slugs.filter(
