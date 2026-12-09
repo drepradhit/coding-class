@@ -32,13 +32,16 @@ export default async function MasukPage() {
         </div>
       </div>
 
-      <Link href="/" className="mb-6 font-pixel text-h2 text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700">
-        Coding Class
+      {/* Wordmark in the corner, out of the way of the peeking Buddy. */}
+      <Link href="/" className="absolute top-5 left-5 z-20 font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700 sm:top-7 sm:left-8">
+        {"< Coding Class"}
       </Link>
 
-      <Suspense>
-        <AuthCard enabled={enabled} />
-      </Suspense>
+      <div className="mt-20">
+        <Suspense>
+          <AuthCard enabled={enabled} />
+        </Suspense>
+      </div>
 
       {/* Ground strip with grass tufts. */}
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-9 border-t-[3px] border-ink bg-dirt shadow-[inset_0_8px_0_var(--teal-500),inset_0_12px_0_var(--teal-400)]">
