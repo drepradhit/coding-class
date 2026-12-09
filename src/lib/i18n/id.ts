@@ -37,6 +37,11 @@ export const id = {
     lockTitle: "Lanjut belajar? Masuk dulu",
     lockBody: "Tiga materi pertama tiap course gratis. Masuk buat buka sisanya dan simpan progresmu.",
     lockCta: "Masuk untuk lanjut",
+    sceneTitle: "Lanjutin petualangan ngodingmu",
+    sceneLead: "Satu akun buat nyimpan semua progres, badge, dan materi yang udah kamu buka.",
+    perkFree: "Ratusan materi gratis, tanpa iklan",
+    perkTry: "Langsung coba kode di browser",
+    perkProgress: "Progres & badge-mu kesimpan otomatis",
   },
   nav: {
     main: "Navigasi utama",
