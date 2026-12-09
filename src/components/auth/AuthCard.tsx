@@ -102,12 +102,23 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
       </aside>
 
       {/* ── RIGHT: form ──────────────────────────────────────────────── */}
-      <div className="relative flex items-center justify-center bg-page px-6 py-14 sm:px-10">
+      <div className="relative flex items-center justify-center overflow-hidden bg-sky-100 px-6 py-14 sm:px-10">
+        {/* Faint pixel dot-grid so the panel isn't a flat wash. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.5]"
+          style={{ backgroundImage: "radial-gradient(var(--sky-300) 2px, transparent 2px)", backgroundSize: "22px 22px" }}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <PixelIcon name="cloud" size={72} className="animate-drift absolute top-[12%] right-[10%] opacity-60" />
+          <PixelIcon name="cloud" size={52} className="animate-drift absolute bottom-[14%] left-[8%] opacity-50 [animation-delay:3.5s]" />
+        </div>
+
         <Link href="/" className="absolute top-6 left-6 z-10 w-max font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700 lg:hidden">
           {"< Coding Class"}
         </Link>
 
-        <div className="w-full max-w-[400px]">
+        <div className="pixel relative w-full max-w-[420px] bg-surface p-7 sm:p-8">
           {/* Compact Buddy for narrow screens, where the left scene is hidden. */}
           <div className="mb-6 flex flex-col items-center lg:hidden">
             <span className="pixel mb-1.5 w-max max-w-[18rem] bg-ink px-2.5 py-1 text-center font-pixel text-tiny leading-tight text-on-dark">
