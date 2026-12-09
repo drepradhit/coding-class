@@ -140,7 +140,7 @@ export const id = {
     rolling: "Mengundi…",
     worlds: (n: number) => `${n} dunia`,
     slot: {
-      title: "Mesin Undian Dunia",
+      title: "Random Course Machine",
       lead: "Tarik tuasnya, biar mesin yang pilihin dunia buat kamu!",
       pull: "Tarik tuas!",
       spinning: "Lagi muter…",

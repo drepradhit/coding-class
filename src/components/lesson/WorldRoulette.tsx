@@ -19,7 +19,11 @@ const LOOPS = 6; // full passes the first reel scrolls before landing
 const REEL_MS = [1500, 2050, 2600]; // each reel locks a little later
 
 type Reel = { strip: SlotWorld[]; rest: number };
-type Phase = "idle" | "spinning" | "done";
+// "arming" paints the reels back at offset 0 with no transition, so a replay
+// always animates from the top again instead of snapping to the result.
+type Phase = "idle" | "arming" | "spinning" | "done";
+
+const BULBS = ["var(--coral-400)", "var(--sun-400)", "var(--teal-400)", "var(--sky-500)"];
 
 /** Build a tall strip for reel `r` that ends on `target`, so it lands there. */
 function buildReel(worlds: SlotWorld[], target: SlotWorld, r: number): Reel {
@@ -48,7 +52,24 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  // Sound: tick while spinning, a thunk as each reel locks, a jackpot run at the end.
+  // Once the reels are armed at offset 0, wait two frames (so that paints) then
+  // flip on the transition and send them to the landing offset.
+  useEffect(() => {
+    if (phase !== "arming") return;
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setOffset(reels.map((b) => -(b.rest * ITEM)));
+        setPhase("spinning");
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [phase, reels]);
+
+  // Sound: tick while spinning, a thunk as each reel locks, a result note at the end.
   useEffect(() => {
     if (phase !== "spinning") return;
     const tick = window.setInterval(() => playSound("tick"), 100);
@@ -65,7 +86,7 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
   }, [phase]);
 
   function spin() {
-    if (phase === "spinning" || !worlds.length) return;
+    if (phase === "arming" || phase === "spinning" || !worlds.length) return;
     const pick = worlds[Math.floor(Math.random() * worlds.length)]!;
     const built = REEL_MS.map((_, r) => buildReel(worlds, pick, r));
     setTarget(pick);
@@ -79,14 +100,12 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
       playSound("jackpot");
       return;
     }
-    setPhase("spinning");
-    // Two frames so the reels paint at 0 before the transition to the landing offset.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => setOffset(built.map((b) => -(b.rest * ITEM)))),
-    );
+    // Arm first (transition off, offset 0); the effect above starts the spin.
+    setPhase("arming");
   }
 
   const spinning = phase === "spinning";
+  const busy = phase === "arming" || phase === "spinning";
   // Only ever rendered client-side (on a user click), so document.body is available.
   if (typeof document === "undefined") return null;
 
@@ -119,55 +138,56 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
           <p className="max-w-[44ch] text-small text-secondary">{t.lead}</p>
         </div>
 
-        <div className="mt-6 flex items-end justify-center gap-3 sm:gap-5">
-          {/* Buddy: idle, then cheers and hops when a world lands. */}
-          <motion.div
-            className="shrink-0"
-            animate={
-              phase === "done" && !reduce
-                ? { y: [0, -16, 0, -10, 0] }
-                : { y: 0 }
-            }
-            transition={phase === "done" ? { duration: 0.7, times: [0, 0.3, 0.55, 0.8, 1] } : { duration: 0.2 }}
-          >
-            <Buddy
-              action={spinning ? "ready" : phase === "done" ? "victory" : "wave"}
-              className="h-24 sm:h-28"
-            />
-          </motion.div>
+        <div className="mt-6 flex items-end justify-center gap-2 sm:gap-4">
+          <div className="shrink-0">
+            <Buddy action={busy ? "ready" : "wave"} className="h-24 sm:h-28" />
+          </div>
 
-          {/* The machine: three reels in a pixel cabinet. */}
+          {/* The machine: a pixel cabinet with a marquee, three reels, and a lever. */}
           <div
-            className="pixel bg-ink p-3"
+            className="pixel flex flex-col gap-2 bg-ink p-3"
             style={{ boxShadow: "var(--pixel-outline), inset 0 0 0 4px var(--sun-400)" }}
           >
-            <div className="flex gap-2">
-              {reels.length
-                ? reels.map((reel, r) => (
-                    <Window key={r}>
-                      <div
-                        className="flex flex-col"
-                        style={{
-                          transform: `translateY(${offset[r] ?? 0}px)`,
-                          transition: spinning
-                            ? `transform ${REEL_MS[r]}ms cubic-bezier(.1,.72,.24,1)`
-                            : "none",
-                        }}
-                      >
-                        {reel.strip.map((w, i) => (
-                          <Cell key={i} world={w} />
-                        ))}
-                      </div>
-                    </Window>
-                  ))
-                : // Idle: three placeholder reels before the first spin.
-                  [0, 1, 2].map((r) => (
-                    <Window key={r}>
-                      <div className="flex h-full items-center justify-center">
-                        <span className="font-pixel text-h2 text-ink/25">?</span>
-                      </div>
-                    </Window>
-                  ))}
+            {/* Marquee bulbs. */}
+            <div className="flex items-center justify-center gap-2 pb-0.5">
+              {BULBS.concat([...BULBS].reverse()).map((c, i) => (
+                <span
+                  key={i}
+                  className={cn("size-2.5 rounded-full", busy && !reduce && "animate-bulb")}
+                  style={{ backgroundColor: c, animationDelay: `${i * 90}ms` }}
+                />
+              ))}
+            </div>
+            <div className="flex items-stretch gap-2">
+              <div className="flex gap-2">
+                {reels.length
+                  ? reels.map((reel, r) => (
+                      <Window key={r}>
+                        <div
+                          className="flex flex-col"
+                          style={{
+                            transform: `translateY(${offset[r] ?? 0}px)`,
+                            transition: spinning
+                              ? `transform ${REEL_MS[r]}ms cubic-bezier(.1,.72,.24,1)`
+                              : "none",
+                          }}
+                        >
+                          {reel.strip.map((w, i) => (
+                            <Cell key={i} world={w} />
+                          ))}
+                        </div>
+                      </Window>
+                    ))
+                  : // Idle: three placeholder reels before the first spin.
+                    [0, 1, 2].map((r) => (
+                      <Window key={r}>
+                        <div className="flex h-full items-center justify-center">
+                          <span className="font-pixel text-h2 text-ink/25">?</span>
+                        </div>
+                      </Window>
+                    ))}
+              </div>
+              <Lever down={busy} />
             </div>
           </div>
         </div>
@@ -183,13 +203,13 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
                 transition={{ type: "spring", stiffness: 400, damping: 18 }}
                 className="w-full"
               >
-                <span className="flex w-full items-center justify-center gap-2 bg-sun-400 px-4 py-2 text-center font-pixel text-body-lg text-ink pixel">
-                  🎉 {t.result(target.title)}
+                <span className="pixel flex w-full items-center justify-center bg-sun-400 px-4 py-2 text-center font-pixel text-body-lg text-ink">
+                  {t.result(target.title)}
                 </span>
               </motion.div>
             ) : (
               <p key="hint" className="font-pixel text-body-lg text-secondary">
-                {spinning ? t.spinning : " "}
+                {busy ? t.spinning :" "}
               </p>
             )}
           </AnimatePresence>
@@ -205,8 +225,8 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
                 </Button>
               </>
             ) : (
-              <Button variant="accent" size="lg" onClick={spin} disabled={spinning}>
-                {spinning ? t.spinning : t.pull}
+              <Button variant="accent" size="lg" onClick={spin} disabled={busy}>
+                {busy ? t.spinning : t.pull}
               </Button>
             )}
           </div>
@@ -214,6 +234,22 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
       </motion.div>
     </div>,
     document.body,
+  );
+}
+
+/** A pixel pull-lever: the knob drops when the reels are spinning. */
+function Lever({ down }: { down: boolean }) {
+  return (
+    <div className="relative flex w-5 shrink-0 flex-col items-center self-stretch" aria-hidden="true">
+      {/* track */}
+      <div className="absolute inset-y-1 w-1.5 bg-surface-muted" />
+      {/* knob */}
+      <motion.div
+        className="absolute left-1/2 size-4 -translate-x-1/2 rounded-full border-2 border-ink bg-coral-400"
+        animate={{ top: down ? "calc(100% - 20px)" : "0px" }}
+        transition={{ type: "spring", stiffness: 500, damping: 26 }}
+      />
+    </div>
   );
 }
 
