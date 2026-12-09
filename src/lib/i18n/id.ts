@@ -646,7 +646,6 @@ export const id = {
     start: "Mulai belajar",
   },
   landing: {
-    facts: ["Gratis, tanpa daftar", "Bahasa Indonesia & Inggris", "Kode jalan di browser"],
     badge: "Belajar sambil main",
     title: "Belajar coding tanpa boring",
     lead: "Pilih roadmap sesuai tujuanmu, lalu belajar dari materi yang dijelasin pakai visualisasi seru dan bisa kamu mainin langsung — bukan cuma tembok teks. Kumpulin XP dan jaga streak-mu tiap hari.",

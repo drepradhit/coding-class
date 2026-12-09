@@ -55,13 +55,6 @@ export default async function LandingPage() {
                 {t.seeMap}
               </Link>
             </div>
-            <ul className="flex flex-wrap gap-3">
-              {t.facts.map((f) => (
-                <li key={f} className="pixel bg-surface px-2.5 py-1 font-pixel text-small text-ink">
-                  {f}
-                </li>
-              ))}
-            </ul>
           </div>
 
           <PlayableHero />
