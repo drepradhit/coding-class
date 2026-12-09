@@ -58,7 +58,7 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
   const perks = [t.perkFree, t.perkTry, t.perkProgress];
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid min-h-dvh lg:grid-cols-2">
       {/* ── LEFT: game scene ─────────────────────────────────────────── */}
       <aside className="relative hidden overflow-hidden border-r-[3px] border-ink bg-gradient-to-b from-sky-200 via-sky-100 to-teal-200 lg:flex lg:flex-col">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0">
