@@ -7,13 +7,14 @@ import { buttonClasses } from "@/components/ui/Button";
 import { useSession } from "@/lib/auth/client";
 
 /**
- * Reminds guests that nothing is saved until they log in.
- * Hidden when login isn't configured, while the session loads, or once signed in.
+ * Reminds guests that nothing is saved until they log in. The login page is
+ * always offered (like the nav's "Masuk"), so this shows for any signed-out
+ * visitor; it only waits out the session check when a backend is configured.
  */
 export function GuestNotice({ configured }: { configured: boolean }) {
   const t = useMessages().home;
   const { data: session, isPending } = useSession();
-  if (!configured || isPending || session) return null;
+  if (session || (configured && isPending)) return null;
   return (
     <div className="pixel flex flex-col items-start gap-4 bg-sun-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
       <div className="flex items-start gap-3">

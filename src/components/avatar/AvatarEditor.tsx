@@ -31,9 +31,10 @@ const LOGIN_TEMPLATES = new Set<TemplateId>(["ninja", "pantai"]);
 export function AvatarEditor({ configured }: { configured: boolean }) {
   const m = useMessages();
   const t = m.avatar;
-  const { data: session } = useSession();
-  // Login-gated outfits are locked only when login is set up and nobody is signed in.
-  const needLogin = configured && !session;
+  const { data: session, isPending } = useSession();
+  // Login-gated outfits lock for any signed-out visitor (the login page is always
+  // offered); when a backend is configured we wait out the session check first.
+  const needLogin = !session && !(configured && isPending);
   const avatar = useProgress((s) => s.avatar);
   const setAvatar = useProgress((s) => s.setAvatar);
   const level = levelFromXp(useProgress((s) => s.xp));

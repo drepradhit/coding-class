@@ -135,7 +135,7 @@ export const en: Messages = {
     random: "Pick at random",
     rolling: "Rolling…",
     slot: {
-      title: "World Slot Machine",
+      title: "Random Course Machine",
       lead: "Pull the lever and let the machine pick a world for you!",
       pull: "Pull the lever!",
       spinning: "Spinning…",
