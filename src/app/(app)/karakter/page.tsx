@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AvatarEditor } from "@/components/avatar/AvatarEditor";
+import { authConfigured } from "@/lib/auth/auth";
 import { getMessages } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +15,7 @@ export default async function KarakterPage() {
         <h1 className="text-h1">{t.title}</h1>
         <p className="text-secondary">{t.intro}</p>
       </header>
-      <AvatarEditor />
+      <AvatarEditor configured={authConfigured()} />
     </div>
   );
 }

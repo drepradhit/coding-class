@@ -72,6 +72,12 @@ const SEQUENCES: Record<string, [freq: number, at: number, dur: number][]> = {
   wrong: [[196, 0, 0.18], [147, 0.1, 0.2]],
   // Four-note fanfare: level up.
   levelup: [[523, 0, 0.1], [659, 0.1, 0.1], [784, 0.2, 0.1], [1047, 0.3, 0.22]],
+  // Single tick: a slot reel passing a symbol.
+  tick: [[1175, 0, 0.03]],
+  // Thunk: a slot reel locking into place.
+  reelStop: [[330, 0, 0.08], [220, 0.04, 0.1]],
+  // Bright five-note jackpot run.
+  jackpot: [[659, 0, 0.09], [784, 0.09, 0.09], [988, 0.18, 0.09], [1319, 0.27, 0.12], [1047, 0.4, 0.2]],
 };
 
 export type SoundName = keyof typeof SEQUENCES;

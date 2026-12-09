@@ -96,6 +96,9 @@ export const id = {
     editCharacter: "Ubah karakter",
     continue: "Lanjutkan",
     levelArea: (world: number, n: number, area: number) => `Level ${world}-${n} · Area ${area}`,
+    guestTitle: "Progresmu belum tersimpan",
+    guestBody: "Kamu lagi main sebagai tamu. Masuk biar progres, XP, dan badge-mu nggak hilang pas pindah perangkat.",
+    guestCta: "Masuk untuk simpan",
   },
   status: {
     title: "Status karakter",
@@ -136,6 +139,17 @@ export const id = {
     random: "Pilih acak",
     rolling: "Mengundi…",
     worlds: (n: number) => `${n} dunia`,
+    slot: {
+      title: "Mesin Undian Dunia",
+      lead: "Tarik tuasnya, biar mesin yang pilihin dunia buat kamu!",
+      pull: "Tarik tuas!",
+      spinning: "Lagi muter…",
+      result: (title: string) => `Kamu dapat ${title}!`,
+      go: "Masuk ke dunia ini",
+      again: "Putar lagi",
+      close: "Tutup",
+      lever: "Tarik tuas mesin undian",
+    },
     categories: {
       basics: "Dasar",
       web: "Web",
@@ -535,6 +549,10 @@ export const id = {
     shoesColor: "Warna sepatu",
     colors: { hijau: "Hijau", merah: "Merah", kuning: "Kuning", biru: "Biru", ungu: "Ungu", pink: "Pink", cokelat: "Cokelat", hitam: "Hitam", putih: "Putih", oranye: "Oranye", toska: "Toska", abu: "Abu-abu" },
     lockedLevel: (n: number) => `Buka di Level ${n}`,
+    lockedLogin: "Masuk buat buka",
+    loginNoticeTitle: "Beberapa kostum spesial dikunci",
+    loginNoticeBody: "Masuk dulu buat buka kostum eksklusif dan biar karaktermu kesimpan.",
+    loginNoticeCta: "Masuk",
     templatesTitle: "Pilih template",
     templatesIntro: "Mager custom? Pilih salah satu karakter jadi ini, lalu ubah sedikit kalau mau.",
     templates: {
