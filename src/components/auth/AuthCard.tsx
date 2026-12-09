@@ -10,7 +10,8 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { signIn, signUp } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
-/** The login/register card, with a Buddy NPC that reacts. `enabled` = which socials to show. */
+/** The login/register card. A Buddy peeks over the top and covers its eyes while you
+ * type the password. `enabled` = which social buttons to show. */
 export function AuthCard({ enabled }: { enabled: { google: boolean; github: boolean } }) {
   const t = useMessages().auth;
   const router = useRouter();
@@ -22,15 +23,15 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
+  const [peeking, setPeeking] = useState(false); // typing the password, hidden
   const [busy, setBusy] = useState(false);
-  const [focus, setFocus] = useState<"none" | "password">("none");
   const [error, setError] = useState<string | null>(null);
 
   const register = mode === "register";
-
-  // Buddy mirrors what you're doing, so the page feels alive without being noisy.
-  const mood: BuddyAction = error ? "sad" : busy ? "carry" : focus === "password" ? "think" : register ? "happy" : "wave";
-  const bubble = error ? t.errorGeneric : register ? t.greetingRegister : t.greeting;
+  // Eyes covered while typing a hidden password. Otherwise Buddy reacts to the mode.
+  const covering = peeking && !show;
+  const mood: BuddyAction = error ? "sad" : busy ? "carry" : register ? "happy" : "wave";
+  const bubble = covering ? t.peekBubble : error ? t.errorGeneric : register ? t.greetingRegister : t.greeting;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,47 +55,47 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
   }
 
   return (
-    <div className="flex w-full max-w-[520px] flex-col items-center gap-0 sm:flex-row sm:items-end sm:gap-0">
-      {/* Buddy NPC, reacting to what you do. */}
-      <div className="z-10 -mb-3 flex shrink-0 flex-col items-center sm:mr-[-14px] sm:mb-0 sm:items-end">
-        <Buddy action={mood} interactive className="h-24 sm:h-28" />
-        <p className="pixel relative max-w-[16ch] bg-ink px-2.5 py-1.5 text-center text-tiny leading-snug text-on-dark">
+    <div className="relative w-full max-w-[440px]">
+      {/* Buddy peeks over the top edge of the card, with a speech bubble. */}
+      <div className="pointer-events-none absolute -top-[86px] left-1/2 z-10 flex -translate-x-1/2 flex-col items-center">
+        <span className="pixel mb-1.5 w-max max-w-[18rem] bg-ink px-2.5 py-1 text-center font-pixel text-tiny leading-tight text-on-dark">
           {bubble}
-        </p>
+        </span>
+        <span className="relative block h-20">
+          <Buddy action={covering ? "idle" : mood} className="h-full" />
+          {covering && <CoverEyes />}
+        </span>
       </div>
 
-      <div className="pixel w-full min-w-0 bg-surface">
-        {/* Header band, like a game menu title. */}
-        <h1 className="flex items-center gap-2 border-b-[3px] border-ink bg-sun-400 px-4 py-2.5 font-pixel text-body-lg text-ink">
-          <PixelIcon name="star" size={16} />
-          {register ? t.registerTitle : t.loginTitle}
-        </h1>
+      <div className="pixel overflow-hidden bg-surface pt-6">
+        {/* Tabs — a clear segmented control. */}
+        <div role="tablist" aria-label={t.login} className="grid grid-cols-2 gap-2 px-5 pt-2 sm:px-6">
+          {(["login", "register"] as const).map((v) => (
+            <button
+              key={v}
+              role="tab"
+              type="button"
+              aria-selected={mode === v}
+              onClick={() => switchMode(v)}
+              className={cn(
+                "pixel-btn h-10 cursor-pointer font-pixel text-body-lg transition-transform",
+                mode === v ? "bg-sun-400 text-ink" : "bg-surface-muted text-secondary hover:-translate-y-0.5 hover:text-primary",
+              )}
+            >
+              {v === "login" ? t.login : t.register}
+            </button>
+          ))}
+        </div>
 
-        <div className="p-5 sm:p-6">
-          {/* Segmented tabs — both are real pixel buttons. */}
-          <div role="tablist" aria-label={t.login} className="mb-5 grid grid-cols-2 gap-2">
-            {(["login", "register"] as const).map((v) => (
-              <button
-                key={v}
-                role="tab"
-                type="button"
-                aria-selected={mode === v}
-                onClick={() => switchMode(v)}
-                className={cn(
-                  "pixel-btn h-10 cursor-pointer font-pixel text-body-lg transition-transform",
-                  mode === v ? "bg-sun-400 text-ink" : "bg-surface-muted text-secondary hover:-translate-y-0.5 hover:text-primary",
-                )}
-              >
-                {v === "login" ? t.login : t.register}
-              </button>
-            ))}
-          </div>
+        <div className="px-5 pt-5 pb-6 sm:px-6">
+          <h1 className="mb-1 text-title">{register ? t.registerTitle : t.loginTitle}</h1>
+          <p className="mb-5 text-small text-secondary">{register ? t.registerLead : t.loginLead}</p>
 
           <form className="flex flex-col gap-3.5" onSubmit={submit}>
             {register && (
               <Field label={t.name} icon={<UserCircle size={18} aria-hidden="true" />}>
                 <input
-                  className="h-11 w-full bg-transparent pr-3 pl-10 text-body text-primary outline-none placeholder:text-muted"
+                  className={inputCls}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t.namePlaceholder}
@@ -106,7 +107,7 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
             )}
             <Field label={t.email} icon={<EnvelopeSimple size={18} aria-hidden="true" />}>
               <input
-                className="h-11 w-full bg-transparent pr-3 pl-10 text-body text-primary outline-none placeholder:text-muted"
+                className={inputCls}
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -117,12 +118,12 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
             </Field>
             <Field label={t.password} icon={<LockSimple size={18} aria-hidden="true" />}>
               <input
-                className="h-11 w-full bg-transparent pr-11 pl-10 text-body text-primary outline-none placeholder:text-muted"
+                className={cn(inputCls, "pr-11")}
                 type={show ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                onFocus={() => setFocus("password")}
-                onBlur={() => setFocus("none")}
+                onFocus={() => setPeeking(true)}
+                onBlur={() => setPeeking(false)}
                 placeholder={t.passwordPlaceholder}
                 autoComplete={register ? "new-password" : "current-password"}
                 minLength={8}
@@ -144,7 +145,7 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
               </p>
             )}
 
-            <Button type="submit" disabled={busy} className="mt-1 w-full">
+            <Button type="submit" disabled={busy} className="mt-1 h-12 w-full">
               {busy ? t.loading : register ? t.submitRegister : t.submitLogin}
               {!busy && <ArrowRight weight="bold" size={16} aria-hidden="true" />}
             </Button>
@@ -178,8 +179,32 @@ export function AuthCard({ enabled }: { enabled: { google: boolean; github: bool
             {register ? t.switchToLogin : t.switchToRegister}
           </button>
         </div>
+
+        {/* A little ground strip at the bottom, so the card reads like a game panel. */}
+        <div aria-hidden="true" className="flex items-center justify-center gap-1 border-t-[3px] border-ink bg-dirt py-1.5 shadow-[inset_0_6px_0_var(--teal-400)]">
+          <PixelIcon name="coin" size={12} />
+          <PixelIcon name="heart" size={12} />
+          <PixelIcon name="star" size={12} />
+        </div>
       </div>
     </div>
+  );
+}
+
+const inputCls = "h-11 w-full bg-transparent pr-3 pl-10 text-body text-primary outline-none placeholder:text-muted";
+
+/** Two little hands over Buddy's eyes — the "🙈" while a password is hidden. */
+function CoverEyes() {
+  return (
+    <span aria-hidden="true" className="absolute top-[34%] left-1/2 flex -translate-x-1/2 gap-[2px]">
+      {[0, 1].map((i) => (
+        <span
+          key={i}
+          className="size-[16px] rounded-[4px] border-[2.5px] border-ink bg-[#e0a878] shadow-[inset_0_-3px_0_#c98a5a]"
+          style={{ transform: `rotate(${i ? 10 : -10}deg)` }}
+        />
+      ))}
+    </span>
   );
 }
 
