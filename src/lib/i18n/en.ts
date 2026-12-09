@@ -8,6 +8,7 @@ export const en: Messages = {
     loginTitle: "Log in to your account",
     registerTitle: "Create an account",
     greeting: "Hi! Log in so your progress gets saved~",
+    greetingRegister: "Make an account so your adventure gets saved!",
     name: "Name",
     namePlaceholder: "Your nickname",
     email: "Email",
