@@ -48,7 +48,7 @@ export default async function LandingPage() {
             <h1 className="text-display [text-shadow:3px_3px_0_var(--sun-400)]">{t.title}</h1>
             <p className="text-body-lg text-secondary">{t.lead}</p>
             <div className="flex flex-wrap gap-4">
-              <Link href={firstHref} className={buttonClasses("primary", "lg")}>
+              <Link href="/belajar" className={buttonClasses("primary", "lg")}>
                 <span aria-hidden="true">▶</span> {t.startLevel}
               </Link>
               <Link href="/belajar" className={buttonClasses("secondary", "lg")}>

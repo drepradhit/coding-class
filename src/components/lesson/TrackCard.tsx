@@ -2,9 +2,9 @@ import { PencilSimple } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { TrackBar } from "@/components/progress/LessonProgress";
-import { TechIcon } from "@/components/shell/TechIcon";
 import { buttonClasses } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/PixelIcon";
+import { TrackTile } from "@/components/ui/TrackTile";
 import { getMessages } from "@/lib/i18n/server";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
@@ -62,9 +62,7 @@ export async function TrackCard({ world, slug, title, description, lessonIds, fi
         <span className={cn("absolute flex opacity-0 transition-[translate,scale,rotate,opacity] duration-300 group-hover:opacity-100", enter.at, enter.from, enter.to)}>
           <Buddy action={enter.pose} className={cn(enter.size ?? "h-11", enter.flip && "-scale-x-100")} />
         </span>
-        <span className={cn("pixel absolute bottom-7 left-1/2 grid size-16 -translate-x-1/2 place-items-center bg-surface transition-transform duration-300", enter.logo)}>
-          {meta.icon ? <TechIcon icon={meta.icon} size={34} color={meta.accent} /> : <span className="font-pixel text-h3">&gt;_</span>}
-        </span>
+        <TrackTile track={slug} size={64} className={cn("absolute bottom-7 left-1/2 -translate-x-1/2 transition-transform duration-300", enter.logo)} />
 
         <span className="absolute inset-x-0 bottom-0 h-6 border-t-[3px] border-ink bg-dirt shadow-[inset_0_5px_0_var(--teal-400)]" />
       </div>

@@ -11,6 +11,7 @@ import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { snakeSlot, walkPath } from "@/components/map/AdventureMap";
 import { TechIcon } from "@/components/shell/TechIcon";
+import { TrackTile } from "@/components/ui/TrackTile";
 import { buttonClasses } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -149,9 +150,7 @@ function Fork({ question, branches, current, onPick }: { question: string; branc
               >
                 <span className="flex gap-2">
                   {b.tracks.map((t) => (
-                    <span key={t} className="pixel grid size-10 place-items-center bg-surface">
-                      <CourseIcon track={t} size={22} />
-                    </span>
+                    <TrackTile key={t} track={t} size={40} />
                   ))}
                 </span>
                 <span className="font-pixel text-h3">{b.title}</span>
@@ -349,9 +348,7 @@ function Journey({ title, stops, optional, branch, onChange, onStart }: { title:
             {optional.map((s) => (
               <li key={s.track}>
                 <Link href={s.href} className="pixel-btn flex items-center gap-3 bg-surface p-3 transition-transform hover:-translate-y-1 hover:bg-surface-muted">
-                  <span className="pixel grid size-12 shrink-0 place-items-center bg-page">
-                    <CourseIcon track={s.track} />
-                  </span>
+                  <TrackTile track={s.track} size={48} />
                   <span className="flex min-w-0 flex-col">
                     <span className="font-pixel text-body-lg">{s.title}</span>
                     <span className="line-clamp-2 text-small text-secondary">{s.say}</span>

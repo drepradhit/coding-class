@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy } from "@/components/illustrations/Buddy";
 import { TechIcon } from "@/components/shell/TechIcon";
+import { BLOCK_INSET, blockColors } from "@/components/ui/TrackTile";
 import { trackMeta } from "@/lib/tracks";
 import { lookOf, RoadmapScene } from "./RoadmapScene";
 
@@ -119,7 +120,8 @@ export function RoadmapCard({
                       <span className="w-3 border-t-[3px] border-dashed border-ink sm:w-5" />
                     )}
                     <motion.span
-                      className="grid size-10 place-items-center bg-surface pixel"
+                      className="grid size-10 place-items-center"
+                      style={{ backgroundColor: blockColors(meta.tone).bg, boxShadow: `var(--pixel-outline), ${BLOCK_INSET}` }}
                       animate={hover && !reduce ? { y: [0, -6, 0] } : { y: 0 }}
                       transition={{
                         duration: 0.5,
@@ -128,15 +130,7 @@ export function RoadmapCard({
                         repeatDelay: 0.6,
                       }}
                     >
-                      {meta.icon ? (
-                        <TechIcon
-                          icon={meta.icon}
-                          size={20}
-                          color={meta.accent}
-                        />
-                      ) : (
-                        <span className="font-pixel text-small">&gt;_</span>
-                      )}
+                      <TechIcon icon={meta.icon} size={20} color={blockColors(meta.tone).fg} />
                     </motion.span>
                   </span>
                 );

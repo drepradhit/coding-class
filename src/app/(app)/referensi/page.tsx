@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
-import { TechIcon } from "@/components/shell/TechIcon";
+import { TrackTile } from "@/components/ui/TrackTile";
 import { REF_LANGS, refEntries, type RefLang } from "@/lib/reference";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { trackMeta } from "@/lib/tracks";
@@ -27,7 +27,7 @@ export default async function ReferensiIndex() {
           return (
             <li key={lang} className="grid">
               <Card as="article" tone={meta.tone} hover className="flex flex-col gap-3">
-                <TechIcon icon={meta.icon} size={36} color={meta.accent} />
+                <TrackTile track={l.track} size={48} />
                 <h2 className="text-h3">
                   <Link href={`/referensi/${lang}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:shadow-none focus-visible:after:shadow-[var(--ring-focus)]">
                     {t.of(l.title)}

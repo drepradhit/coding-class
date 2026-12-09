@@ -36,8 +36,8 @@ export async function MarketingNav() {
         <Link href="/dashboard" className="hidden px-3 py-2 font-pixel text-body-lg text-secondary hover:text-ink sm:block">
           {m.site.dashboard}
         </Link>
-        <Link href="/belajar" className={cn(buttonClasses("primary"), "hidden sm:inline-flex")}>
-          {m.site.start}
+        <Link href="/masuk" className={cn(buttonClasses("primary"), "hidden sm:inline-flex")}>
+          {m.auth.login}
         </Link>
       </div>
     </header>
