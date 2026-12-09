@@ -12,6 +12,7 @@ export const id = {
     loginTitle: "Masuk ke akunmu",
     registerTitle: "Buat akun baru",
     greeting: "Halo! Masuk dulu biar progresmu kesimpan~",
+    greetingRegister: "Yuk bikin akun, biar petualanganmu kesimpan!",
     name: "Nama",
     namePlaceholder: "Nama panggilanmu",
     email: "Email",
