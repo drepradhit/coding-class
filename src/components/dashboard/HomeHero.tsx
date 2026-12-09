@@ -6,7 +6,7 @@ import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy } from "@/components/illustrations/Buddy";
 import { TrackBar } from "@/components/progress/LessonProgress";
 import { useDisplayName } from "@/components/progress/ProfileSummary";
-import { TechIcon } from "@/components/shell/TechIcon";
+import { TrackTile } from "@/components/ui/TrackTile";
 import { buttonClasses } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -87,9 +87,7 @@ function Resume({ tracks, lessons, level, kind }: { tracks: Course[]; lessons: L
     <div className="pixel flex flex-col gap-4 bg-surface p-5 sm:p-6">
       <p className="font-pixel text-body-lg text-secondary">{m.home[kind]}</p>
       <div className="flex items-center gap-4">
-        <span className="pixel grid size-14 shrink-0 place-items-center" style={{ backgroundColor: `var(--${meta.tone}-50)` }}>
-          {meta.icon ? <TechIcon icon={meta.icon} size={30} color={meta.accent} /> : <span className="font-pixel text-h3">&gt;_</span>}
-        </span>
+        <TrackTile track={level.track} size={56} />
         <div className="min-w-0">
           <p className="font-pixel text-h3">{track?.title ?? meta.title}</p>
           <p className="font-pixel text-body-lg text-secondary">

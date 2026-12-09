@@ -66,6 +66,8 @@ const SEQUENCES: Record<string, [freq: number, at: number, dur: number][]> = {
   correct: [[523, 0, 0.1], [659, 0.08, 0.1], [784, 0.16, 0.16]],
   // Two quick high blips: a coin pickup.
   coin: [[988, 0, 0.07], [1319, 0.07, 0.12]],
+  // Quick upward blip: a hop.
+  jump: [[523, 0, 0.06], [784, 0.05, 0.08]],
   // Low buzz: a gentle "not quite".
   wrong: [[196, 0, 0.18], [147, 0.1, 0.2]],
   // Four-note fanfare: level up.

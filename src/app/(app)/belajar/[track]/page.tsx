@@ -5,7 +5,7 @@ import { MDXContent } from "@/components/lesson/MDXContent";
 import { AdventureMap } from "@/components/map/AdventureMap";
 import { TrackBar, TrackBuddy } from "@/components/progress/LessonProgress";
 import { ComingSoon } from "@/components/shell/ComingSoon";
-import { TechIcon } from "@/components/shell/TechIcon";
+import { TrackTile } from "@/components/ui/TrackTile";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buttonClasses } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -93,9 +93,7 @@ export default async function TrackPage({
           size={64}
           className="absolute top-4 right-6 opacity-80"
         />
-        <span className="relative grid size-20 shrink-0 place-items-center bg-surface pixel">
-          <TechIcon icon={meta.icon} size={44} color={meta.accent} />
-        </span>
+        <TrackTile track={track} size={80} className="relative" />
         <div className="relative flex flex-1 flex-col gap-2">
           <span className="w-fit bg-ink px-2 font-pixel text-body-lg text-on-dark">
             {m.course.summary(world, lessons.length, modules.length)}
