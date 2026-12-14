@@ -25,7 +25,7 @@ function loadEngine(locale: Locale) {
   return (engines[locale] ??= (async () => {
     const index: SearchItem[] = await fetch(`/search-index.json?lang=${locale}`).then((r) => r.json()).catch(() => []);
     try {
-      const url = "/pagefind/pagefind.js";
+      const url = `/pagefind/${locale}/pagefind.js`;
       const pagefind = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)) as Pagefind;
       return { pagefind, index };
     } catch {
