@@ -41,11 +41,12 @@ self.onmessage = async function (e) {
   var code = e.data.code, calls = e.data.calls || [];
   __trunc = e.data.truncated;
   var probe = calls.map(function (c) {
-    return "(function () { try { return { ok: true, value: (" + c + ") }; } catch (e) { return { ok: false, error: e && e.name ? e.name + ': ' + e.message : String(e) }; } })()";
+    return "(async function () { try { return { ok: true, value: await (" + c + ") }; } catch (e) { return { ok: false, error: e && e.name ? e.name + ': ' + e.message : String(e) }; } })()";
   });
   try {
     var values = await new Function("return (async function () {\\n" + code + "\\n;return [" + probe.join(",") + "];\\n})()")();
     if (calls.length) {
+      values = await Promise.all(values);
       try { __send({ type: "values", values: values }); }
       catch (_) { __send({ type: "values", values: values.map(function (v) { return v.ok ? { ok: true, value: __ccFormat(v.value) } : v; }) }); }
     }

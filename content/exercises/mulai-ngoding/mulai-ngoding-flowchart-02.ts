@@ -1,6 +1,18 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Return arrow",
+    prompt:
+      "What does a flowchart arrow returning to an earlier step indicate?",
+    hint: "Trace the path twice.",
+    options: [
+      { text: "Loop", explain: "Control revisits a previous step." },
+      { text: "End", explain: "The arrow continues." },
+      { text: "Error", explain: "Repetition can be intentional." },
+      { text: "Input", explain: "Input uses a separate symbol." },
+    ],
+  },
   id: "mulai-ngoding-flowchart-02",
   track: "mulai-ngoding",
   type: "quiz",

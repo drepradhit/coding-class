@@ -1,6 +1,20 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Stopping a loop",
+    prompt: "WHILE n > 0 PRINT n never stops for positive n. What is missing?",
+    hint: "The loop condition must eventually change.",
+    options: [
+      {
+        text: "Decrease n inside the loop",
+        explain: "This moves n toward zero.",
+      },
+      { text: "A START label", explain: "A label cannot change n." },
+      { text: "A comment", explain: "Comments have no runtime effect." },
+      { text: "A semicolon", explain: "Punctuation cannot change the value." },
+    ],
+  },
   id: "mulai-ngoding-pseudocode-01",
   track: "mulai-ngoding",
   type: "quiz",

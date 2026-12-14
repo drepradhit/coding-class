@@ -1,6 +1,20 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Image request",
+    prompt: "Which DevTools panel shows whether a missing image returned 404?",
+    hint: "Check the request status.",
+    options: [
+      { text: "Network", explain: "Each request has a status." },
+      { text: "Elements", explain: "This shows the document structure." },
+      { text: "Device mode", explain: "This emulates a viewport." },
+      {
+        text: "It cannot be checked",
+        explain: "The browser records requests.",
+      },
+    ],
+  },
   id: "mulai-ngoding-devtools-01",
   track: "mulai-ngoding",
   type: "quiz",

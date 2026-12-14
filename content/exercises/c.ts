@@ -26,11 +26,11 @@ const pack = [
   blank("c-halo-02", "#include <stdio.h>\n\nint main(void) {\n    printf(\"Halo\\n\")[[0]]\n    return [[1]];\n}", [[";"], ["0"]], {
     title: "Lengkapi program",
     prompt: "Lengkapi tanda yang hilang dan nilai kembali untuk \"selesai tanpa error\".",
-    hint: "Setiap perintah C diakhiri satu tanda. Angka untuk sukses adalah nol.",
+    hint: "Bandingkan akhir baris printf dengan akhir baris return. Status sukses berbeda dari kode kegagalan.",
   }, {
     title: "Complete the program",
     prompt: "Fill in the missing symbol and the return value for \"finished without errors\".",
-    hint: "Every C statement ends with one symbol. The number for success is zero.",
+    hint: "Compare the end of printf with return. A successful exit has a special numeric status.",
   }),
   quiz("c-variabel-01", 1, {
     title: "Hasil pembagian",

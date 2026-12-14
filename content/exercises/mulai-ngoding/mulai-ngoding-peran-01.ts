@@ -1,6 +1,26 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Saving an order",
+    prompt: "Who typically writes the server logic that saves orders?",
+    hint: "The database sits behind an API.",
+    options: [
+      {
+        text: "Backend developer",
+        explain: "Server code validates and stores the order.",
+      },
+      {
+        text: "Frontend developer",
+        explain: "Client code collects the order.",
+      },
+      {
+        text: "UI/UX designer",
+        explain: "Designers plan the checkout experience.",
+      },
+      { text: "Customer", explain: "Customers submit their order." },
+    ],
+  },
   id: "mulai-ngoding-peran-01",
   track: "mulai-ngoding",
   type: "quiz",

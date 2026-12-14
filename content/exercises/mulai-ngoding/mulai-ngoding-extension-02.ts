@@ -1,6 +1,26 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Loopback",
+    prompt: "Where does 127.0.0.1 point when Live Server runs locally?",
+    hint: "It is the loopback address.",
+    options: [
+      { text: "Your own computer", explain: "Loopback stays on the device." },
+      {
+        text: "A Google server",
+        explain: "Loopback never leaves your device.",
+      },
+      {
+        text: "Coding Class servers",
+        explain: "Your local preview runs on your computer.",
+      },
+      {
+        text: "Your Wi-Fi router",
+        explain: "A router has its own network address.",
+      },
+    ],
+  },
   id: "mulai-ngoding-extension-02",
   track: "mulai-ngoding",
   type: "quiz",

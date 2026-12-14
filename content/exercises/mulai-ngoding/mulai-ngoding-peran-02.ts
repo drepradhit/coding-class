@@ -1,6 +1,23 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Frontend tools",
+    prompt: "Which tools provide the three basic browser layers?",
+    hint: "Think markup, presentation and interaction.",
+    options: [
+      {
+        text: "HTML, CSS and JavaScript",
+        explain: "They structure, style and update the document.",
+      },
+      { text: "PostgreSQL and MySQL", explain: "These are databases." },
+      { text: "Data centers and servers", explain: "These host services." },
+      {
+        text: "Only Laravel and Node.js",
+        explain: "These typically run on a server.",
+      },
+    ],
+  },
   id: "mulai-ngoding-peran-02",
   track: "mulai-ngoding",
   type: "quiz",

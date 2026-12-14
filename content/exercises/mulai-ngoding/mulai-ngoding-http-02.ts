@@ -1,6 +1,17 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Registration forms",
+    prompt: "Which HTTP method typically submits a new registration?",
+    hint: "Consider sending data for processing.",
+    options: [
+      { text: "POST", explain: "The form data goes in the body." },
+      { text: "GET", explain: "This normally retrieves data." },
+      { text: "DELETE", explain: "This requests removal." },
+      { text: "404", explain: "That is a response status." },
+    ],
+  },
   id: "mulai-ngoding-http-02",
   track: "mulai-ngoding",
   type: "quiz",

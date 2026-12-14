@@ -1,6 +1,17 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Formatting",
+    prompt: "Which extension formats code when configured to run on save?",
+    hint: "Look for a formatter.",
+    options: [
+      { text: "Prettier", explain: "It applies formatting rules." },
+      { text: "Live Server", explain: "This serves a local preview." },
+      { text: "Error Lens", explain: "This highlights diagnostics." },
+      { text: "Auto Rename Tag", explain: "This keeps paired tags in sync." },
+    ],
+  },
   id: "mulai-ngoding-extension-01",
   track: "mulai-ngoding",
   type: "quiz",

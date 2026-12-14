@@ -1,7 +1,10 @@
+import { Walkthrough } from "@/components/learning/Walkthrough";
+import { walkthrough } from "../../../../../../content/walkthroughs";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { bossUrl } from "@/lib/boss";
 import { LessonSidebar } from "@/components/lesson/LessonSidebar";
 import { LessonLockWall } from "@/components/lesson/LessonLockWall";
 import { MDXContent } from "@/components/lesson/MDXContent";
@@ -44,6 +47,9 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
   if (!lesson || !t) notFound();
   const { prev, next } = lessonNeighbors(track, lesson.slug, locale);
   const ref = (l: typeof prev) => (l ? { href: lessonUrl(l), title: l.title } : null);
+  const onward = track === "cyber" && next?.moduleSlug !== lesson.moduleSlug
+    ? { href: bossUrl(track, lesson.moduleSlug), title: m.boss.title(lesson.module) }
+    : ref(next);
   const id = lessonId(lesson);
   const trackIds = trackLessons(track, locale).map(lessonId);
   const index = trackIds.indexOf(id);
@@ -56,7 +62,7 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
   return (
     <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
       <LessonSidebar trackTitle={t.title} modules={trackModules(track, locale)} current={lesson.slug} />
-      <article className="min-w-0 max-w-[760px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
+      <article data-cyber={track === "cyber" || undefined} className="min-w-0 max-w-[760px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
         <LevelHud
           id={id}
           track={track}
@@ -65,7 +71,7 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
           mapHref={`/belajar/${track}`}
           checkpoints={lesson.toc.map(({ title, url }) => ({ title, url }))}
           trackLessonIds={trackIds}
-          next={ref(next)}
+          next={onward}
         >
         <nav aria-label={m.lesson.breadcrumb} className="mb-3 text-small text-muted">
           <Link href="/belajar" className="rounded-control hover:text-primary">{m.lesson.learn}</Link>
@@ -112,11 +118,12 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
         ) : (
           <>
             <LessonVisit id={id} />
+            {track !== "cyber" && <Walkthrough key={id} w={walkthrough(id, locale)} />}
             <MDXContent code={lesson.body} />
           </>
         )}
         </LevelHud>
-        <PrevNext prev={ref(prev)} next={ref(next)} />
+        {track !== "cyber" && <PrevNext prev={ref(prev)} next={ref(next)} />}
       </article>
     </div>
   );

@@ -1,6 +1,17 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Command line",
+    prompt: "What is a text command interface called?",
+    hint: "Think of the line where you type commands.",
+    options: [
+      { text: "CLI", explain: "It accepts command lines." },
+      { text: "GUI", explain: "It uses graphical controls." },
+      { text: "DNS", explain: "It resolves names." },
+      { text: "HTTP", explain: "It carries web messages." },
+    ],
+  },
   id: "mulai-ngoding-terminal-01",
   track: "mulai-ngoding",
   type: "quiz",

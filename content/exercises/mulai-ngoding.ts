@@ -90,6 +90,7 @@ const pack: Exercise[] = [
     hint: "Kode diperiksa dan diterjemahkan dulu sebelum CPU bisa menjalankannya.",
     explain: "Input masuk, penerjemah memeriksa dan menerjemahkan, CPU menjalankan, lalu output tampil.",
   }, {
+    lines: ["Press Run", "Check syntax", "Translate to machine instructions", "CPU processes instructions", "Display output"],
     title: "From click to screen",
     prompt: "Put in order what happens when you run code.",
     hint: "Code is checked and translated before the CPU can run it.",
@@ -335,6 +336,7 @@ const pack: Exercise[] = [
     hint: "Isi dulu, tampilan belakangan, online paling akhir.",
     explain: "Isi halaman dibuat dulu, baru dirapikan dengan CSS, dan diunggah setelah semuanya siap.",
   }, {
+    lines: ["Write an introduction", "Add a photo", "List projects", "Style the page", "Publish the site"],
     title: "Break it down",
     prompt: "Put the small steps for building a portfolio website in order.",
     hint: "Content first, looks later, online last.",
@@ -493,6 +495,7 @@ const pack: Exercise[] = [
     hint: "HTML datang dulu, baru browser tahu file lain yang dibutuhkan.",
     explain: "Alamat dicari, request dikirim, HTML diterima, file lain diminta, lalu halaman di-render.",
   }, {
+    lines: ["Type an address and press Enter", "Resolve the server address", "Send a request", "Receive HTML", "Request styles and images", "Render the page"],
     title: "After pressing Enter",
     prompt: "Put in order what happens when you open a site.",
     hint: "The HTML arrives first; only then does the browser know which other files it needs.",
@@ -776,6 +779,7 @@ const pack: Exercise[] = [
     hint: "Folder dulu, file kemudian, simpan sebelum dibuka.",
     explain: "Proyek dimulai dari folder. Emmet membuat kerangka, lalu file disimpan sebelum dibuka di browser.",
   }, {
+    lines: ["Create belajar-html", "Open the folder in VS Code", "Create index.html", "Type ! and press Tab", "Save the file", "Open index.html in a browser"],
     title: "Your first file",
     prompt: "Put in order the steps for creating and opening your first page in VS Code.",
     hint: "Folder first, file next, save before opening.",
@@ -1041,6 +1045,7 @@ const pack: Exercise[] = [
     hint: "Air harus mendidih sebelum mie masuk.",
     explain: "Perulangan menunggu air mendidih dulu, baru mie dimasukkan.",
   }, {
+    lines: ["START", "Fill the pot", "Turn on the stove", "WHILE water is not boiling", "Wait one minute", "Add noodles", "Stir for three minutes", "Serve in a bowl", "END"],
     title: "Order the noodle algorithm",
     prompt: "Put this noodle-cooking pseudocode in order.",
     hint: "The water must boil before the noodles go in.",
@@ -1156,6 +1161,7 @@ const pack: Exercise[] = [
     hint: "Mulai dari memastikan masalahnya bisa diulang.",
     explain: "Ubah satu hal setiap kali supaya tahu perubahan mana yang berhasil.",
   }, {
+    lines: ["Reproduce the problem", "Read the error", "Propose a cause", "Print the value", "Change one thing", "Run again and compare"],
     title: "The debugging loop",
     prompt: "Put the calm, systematic debugging steps in order.",
     hint: "Start by making sure the problem can be repeated.",

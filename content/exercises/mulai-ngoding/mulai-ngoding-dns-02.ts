@@ -1,32 +1,45 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Hosting",
+    prompt:
+      "DNS returns an address. Which component stores and serves the website files?",
+    hint: "Find the component that responds with HTML.",
+    options: [
+      { text: "Web hosting", explain: "A hosting server provides the files." },
+      { text: "DNS resolver", explain: "This looks up records." },
+      { text: "Network router", explain: "This forwards packets." },
+      { text: "Registered domain", explain: "This is a name." },
+    ],
+  },
   id: "mulai-ngoding-dns-02",
   track: "mulai-ngoding",
   type: "quiz",
   title: "Hosting",
-  prompt: "Kalau domain adalah alamat rumah, hosting adalah...",
+  prompt:
+    "DNS sudah menemukan alamat IP. Komponen mana yang menyimpan dan menyajikan file situs ke browser?",
   options: [
     {
-      text: "Rumahnya, tempat website disimpan dan dijalankan",
+      text: "Layanan hosting",
       correct: true,
       explain: "Betul. Hosting menyediakan server untuk website-mu.",
     },
     {
-      text: "Buku telepon untuk mencari alamat",
+      text: "Resolver DNS",
       correct: false,
-      explain: "Itu analogi untuk DNS.",
+      explain: "Resolver mencari record alamat untuk nama domain.",
     },
     {
-      text: "Kurir yang mengantar paket",
+      text: "Router",
       correct: false,
-      explain: "Pengiriman data diatur oleh protokol seperti HTTP.",
+      explain: "Router meneruskan paket ke tujuan.",
     },
     {
-      text: "Nama pemilik rumah",
+      text: "Nama domain",
       correct: false,
-      explain: "Hosting adalah tempatnya, bukan namanya.",
+      explain: "Domain memberi nama pada situs.",
     },
   ],
-  hint: "Website butuh tempat tinggal yang menyala 24 jam.",
+  hint: "Cari pihak yang mengirim isi HTML setelah alamat ditemukan.",
 });

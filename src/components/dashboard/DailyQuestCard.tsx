@@ -18,8 +18,8 @@ export function DailyQuestCard() {
   const hydrated = useHydrated();
   const streak = useProgress((s) => s.streak);
   // "Now" is client-only, like the activity log, so server and first client render agree.
-  const now = useSyncExternalStore(noop, () => new Date().toISOString(), () => "");
-  const doneToday = hydrated && now !== "" && streak.lastActiveDate === jakartaDate(now);
+  const today = useSyncExternalStore(noop, () => jakartaDate(new Date().toISOString()), () => "");
+  const doneToday = hydrated && today !== "" && streak.lastActiveDate === today;
   const lit = doneToday || (hydrated && streak.current > 0);
 
   return (

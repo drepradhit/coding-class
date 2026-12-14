@@ -16,6 +16,7 @@ import type { Exercise } from "@/lib/exercise";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 import { confetti, SHAKE } from "./feedback";
+import { Guidance, Remedial } from "./Guidance";
 import { Rich } from "./Rich";
 
 /** Sibling exercise ids, so a solved question can offer "jump to another random one".
@@ -62,6 +63,7 @@ export function useExerciseFeedback(id: string, xp: number, onResult?: (ok: bool
 }
 
 type ShellProps = {
+  exercise?: Exercise;attempt?:string;feedback?:string;boss?:boolean;
   id: string;
   track: string;
   type: Exercise["type"];
@@ -96,6 +98,7 @@ export function questionLook(id: string, tone: string) {
 }
 
 export function ExerciseShell({
+  exercise,attempt="",feedback="",boss=false,
   id,
   track,
   type,
@@ -121,7 +124,7 @@ export function ExerciseShell({
   const solved = mood === "happy";
   const talking = showHint || solved;
   const action = solved || (showHint && mood) ? mood! : look.pose;
-  const enter = reduce ? {} : { initial: look.from, whileInView: { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }, viewport: { once: true }, transition: SPRING };
+  const enter = reduce || type === "cyber" ? {} : { initial: look.from, whileInView: { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }, viewport: { once: true }, transition: SPRING };
 
   return (
     <section
@@ -167,11 +170,12 @@ export function ExerciseShell({
         <p className="text-body">
           <Rich text={prompt} />
         </p>
+        {exercise && <Guidance exercise={exercise} attempt={attempt} feedback={feedback} boss={boss}/> }
       </div>
       {children}
       {solved ? (
         <div className="flex flex-col gap-3 sm:col-start-2">
-          <Bubble key="why" text={explain ?? hint} title={m.exercise.why} icon={CheckCircle} tone="teal" action={action} />
+          <Bubble key="why" text={explain ?? m.exercise.correct} title={m.exercise.why} icon={CheckCircle} tone="teal" action={action} />
           {siblings.length > 1 && (
             <button
               type="button"
@@ -190,6 +194,7 @@ export function ExerciseShell({
       ) : (
         showHint && <Bubble key={`hint-${misses}`} text={hint} title={m.exercise.hintTitle} icon={Lightbulb} tone="sun" action={action} />
       )}
+      {showHint && exercise && <Remedial exercise={exercise} misses={misses} boss={boss} />}
     </section>
   );
 }

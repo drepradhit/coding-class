@@ -1,6 +1,11 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Project folder",
+    prompt: "Create the toko-kue directory and then enter it.",
+    hint: "Creating a directory does not change the working directory.",
+  },
   id: "mulai-ngoding-perintah-01",
   track: "mulai-ngoding",
   type: "fill-blank",

@@ -1,6 +1,17 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Relative paths",
+    prompt: "From css/ find gambar/logo.png in the sibling gambar directory.",
+    hint: "Move up one level first.",
+    options: [
+      { text: "../gambar/logo.png", explain: "Two dots lead to the parent." },
+      { text: "gambar/logo.png", explain: "This looks under css." },
+      { text: "/logo.png", explain: "This starts at the root." },
+      { text: "./logo.png", explain: "This stays in css." },
+    ],
+  },
   id: "mulai-ngoding-path-01",
   track: "mulai-ngoding",
   type: "quiz",

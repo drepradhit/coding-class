@@ -173,14 +173,14 @@ const pack = [
       ["None, Rust bans all borrowing", "Borrowing is at the heart of Rust."],
     ],
   }),
-  blank("rust-borrow-02", "fn shout(text: [[0]]String) {\n    text.push_str(\"!\");\n}\n\nlet mut s = String::from(\"halo\");\nshout([[1]]s);", [["&mut "], ["&mut "]], {
+  blank("rust-borrow-02", "fn shout(text: [[0]] String) {\n    text.push_str(\"!\");\n}\n\nlet mut s = String::from(\"halo\");\nshout([[1]] s);", [["&mut"], ["&mut"]], {
     title: "Pinjam untuk mengubah",
     prompt: "Buat shout meminjam teks dan boleh mengubahnya, di parameter dan saat memanggil.",
-    hint: "Tanda pinjam diikuti kata \"bisa berubah\" (dan spasi).",
+    hint: "Tanda pinjam diikuti kata \"bisa berubah\".",
   }, {
     title: "Borrow to change",
     prompt: "Make shout borrow the text and be allowed to change it, in the parameter and the call.",
-    hint: "The borrow sign followed by the \"changeable\" word (and a space).",
+    hint: "The borrow sign followed by the \"changeable\" word.",
   }),
   quiz("rust-struct-01", 3, {
     title: "Memanggil new",

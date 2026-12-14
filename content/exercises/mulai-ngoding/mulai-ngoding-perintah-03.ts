@@ -1,6 +1,23 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "File removal",
+    prompt: "What normally happens to a file removed with standard Unix rm?",
+    hint: "Consider whether a desktop trash folder is involved.",
+    options: [
+      {
+        text: "It bypasses Trash",
+        explain: "The shell removes the directory entry directly.",
+      },
+      {
+        text: "It moves to Trash",
+        explain: "This is typical of desktop file managers.",
+      },
+      { text: "It moves home", explain: "Removal does not relocate files." },
+      { text: "It becomes hidden", explain: "Hidden files are still present." },
+    ],
+  },
   id: "mulai-ngoding-perintah-03",
   track: "mulai-ngoding",
   type: "quiz",

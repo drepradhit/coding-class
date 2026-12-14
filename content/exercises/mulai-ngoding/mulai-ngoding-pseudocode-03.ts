@@ -1,6 +1,17 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Passing grade",
+    prompt:
+      'Complete cekLulus(nilai). Return "Lulus" at 75 or above and "Belum lulus" below 75.',
+    hint: "Test the boundary at 75.",
+    tests: [
+      'cekLulus(90) = "Lulus"',
+      'cekLulus(75) = "Lulus"',
+      'cekLulus(60) = "Belum lulus"',
+    ],
+  },
   id: "mulai-ngoding-pseudocode-03",
   track: "mulai-ngoding",
   type: "code-challenge",

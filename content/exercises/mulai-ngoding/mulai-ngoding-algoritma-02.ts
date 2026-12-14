@@ -1,6 +1,12 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Budget condition",
+    prompt:
+      "Choose the operator that keeps buying while uang covers harga, including exact payment.",
+    hint: "Test what happens when the two numbers are equal.",
+  },
   id: "mulai-ngoding-algoritma-02",
   track: "mulai-ngoding",
   type: "fill-blank",

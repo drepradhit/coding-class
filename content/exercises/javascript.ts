@@ -982,8 +982,8 @@ const pack = [
     hint: "Tanpa nilai awal, akumulator dimulai dari item pertama.",
     options: [
       ["0", "0 adalah nilai awal default-nya? Tidak, harus ditulis eksplisit."],
-      ["5", "Ini bukan penjumlahan yang benar."],
-      ["5", "Coba hitung lagi."],
+      ["5", "Kamu melewatkan nilai awal 1 saat menjumlahkan 2 dan 3."],
+      ["3", "Ini hasil langkah pertama. Tambahkan item terakhir juga."],
       ["6", "Betul. 1+2+3=6. Item pertama (1) jadi akumulator awal."],
     ],
   }, {
@@ -992,8 +992,8 @@ const pack = [
     hint: "Without an initial value, the accumulator starts at the first item.",
     options: [
       ["0", "0 is not the default initial value — it must be written explicitly."],
-      ["5", "That's not right."],
-      ["5", "Try again."],
+      ["5", "This ignores the initial accumulator of 1."],
+      ["3", "This is the first intermediate sum. Add the final item too."],
       ["6", "Right. 1+2+3=6. The first item (1) becomes the initial accumulator."],
     ],
   }),
@@ -1703,18 +1703,18 @@ const pack = [
     checks: [
       { call: "typeof delay(100)", expect: "object" },
       { call: "delay(100) instanceof Promise", expect: true },
-      { call: "typeof delay(100).then", expect: "function" },
+      { call: "(() => { const events=[]; const p=delay(35); setTimeout(()=>events.push(1), 5); return p.then(()=>events.length) })()", expect: 1 },
     ],
   }, {
     title: "Promise delay",
     prompt: "delay(ms) harus mengembalikan Promise yang resolve setelah ms milidetik.",
     hint: "new Promise(resolve => setTimeout(resolve, ms))",
-    tests: ["Hasilnya adalah object", "Merupakan Promise", "Punya method then"],
+    tests: ["Hasilnya adalah object", "Merupakan Promise", "35 ms selesai setelah timer 5 ms"],
   }, {
     title: "Promise delay",
     prompt: "delay(ms) must return a Promise that resolves after ms milliseconds.",
     hint: "new Promise(resolve => setTimeout(resolve, ms))",
-    tests: ["Result is an object", "Is a Promise", "Has a then method"],
+    tests: ["Result is an object", "Is a Promise", "35 ms finishes after a 5 ms timer"],
   }),
 
   // 15 Async - Promise
@@ -1755,19 +1755,20 @@ const pack = [
     solution: "function promiseAll(values) {\n  return Promise.all(values);\n}",
     checks: [
       { call: "promiseAll([1,2,3]) instanceof Promise", expect: true },
-      { call: "typeof promiseAll([Promise.resolve(1)]).then", expect: "function" },
-      { call: "typeof promiseAll([]).then", expect: "function" },
+      { call: "promiseAll([Promise.resolve(2),1])", expect: [2,1] },
+      { call: "promiseAll([])", expect: [] },
+      { call: "(() => {const p=Promise.reject(42); p.catch(()=>{}); return promiseAll([p]).then(()=>0, reason=>reason)})()", expect: 42 },
     ],
   }, {
     title: "Promise.all",
     prompt: "Bungkus array nilai/Promise dengan Promise.all.",
     hint: "return Promise.all(values);",
-    tests: ["Hasilnya Promise", "Promise dengan item punya .then", "Array kosong pun valid"],
+    tests: ["Hasilnya Promise", "Urutan hasil sama dengan masukan", "Array kosong pun valid", "Penolakan diteruskan"],
   }, {
     title: "Promise.all",
     prompt: "Wrap an array of values/Promises with Promise.all.",
     hint: "return Promise.all(values);",
-    tests: ["Result is a Promise", "Promise with items has .then", "Empty array is valid too"],
+    tests: ["Result is a Promise", "Results preserve input order", "Empty input", "Propagates rejection"],
   }),
 
   // 15 Async - async/await
@@ -1804,23 +1805,24 @@ const pack = [
     explain: "await waits for the Promise to settle. try/catch catches async errors.",
   }),
   challenge("javascript-asyncawait-03", "js", {
-    starter: "async function doubleAsync(n) {\n  // return n * 2 (as a Promise, since this is async)\n}",
+    starter: "async function doubleAsync(n) {\n  // Complete the async function\n}",
     solution: "async function doubleAsync(n) {\n  return n * 2;\n}",
     checks: [
       { call: "doubleAsync(5) instanceof Promise", expect: true },
-      { call: "typeof doubleAsync(3).then", expect: "function" },
+      { call: "doubleAsync(3)", expect: 6 },
+      { call: "doubleAsync(-2)", expect: -4 },
       { call: "(() => { let r; doubleAsync(4).then(v => { r = v; }); return typeof r; })()", expect: "undefined" },
     ],
   }, {
     title: "async sederhana",
     prompt: "doubleAsync(n) harus me-return n*2. Karena async, hasilnya adalah Promise.",
-    hint: "Cukup return n * 2 di dalam async function.",
-    tests: ["Hasilnya Promise", "Promise punya .then", "Nilai belum tersedia synchronously"],
+    hint: "Bedakan nilai yang dikembalikan dari nilai yang hanya dicetak.",
+    tests: ["Hasilnya Promise", "3 menjadi 6", "−2 menjadi −4", "Nilai belum tersedia secara sinkron"],
   }, {
     title: "Simple async",
     prompt: "doubleAsync(n) must return n*2. Since it's async, the result is a Promise.",
-    hint: "Just return n * 2 inside the async function.",
-    tests: ["Result is a Promise", "Promise has .then", "Value not available synchronously"],
+    hint: "Distinguish returning a value from logging it.",
+    tests: ["Result is a Promise", "3 becomes 6", "−2 becomes −4", "Value is deferred"],
   }),
 
   // 16 Fetch

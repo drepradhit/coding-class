@@ -1,6 +1,20 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Home directory",
+    prompt: "What does ~ usually represent in a Unix shell prompt?",
+    hint: "It is specific to the signed-in user.",
+    options: [
+      {
+        text: "Your home directory",
+        explain: "It abbreviates your personal folder.",
+      },
+      { text: "Filesystem root", explain: "Root is a slash." },
+      { text: "A folder being deleted", explain: "The prompt shows location." },
+      { text: "A terminal error", explain: "This is path shorthand." },
+    ],
+  },
   id: "mulai-ngoding-terminal-02",
   track: "mulai-ngoding",
   type: "quiz",

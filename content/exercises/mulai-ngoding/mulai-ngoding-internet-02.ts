@@ -1,6 +1,12 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "URL parts",
+    prompt:
+      "Complete the protocol and the name of the host part in https://tokobudi.id/produk.",
+    hint: "The scheme comes before the slashes.",
+  },
   id: "mulai-ngoding-internet-02",
   track: "mulai-ngoding",
   type: "fill-blank",

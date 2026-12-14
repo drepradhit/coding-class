@@ -83,3 +83,17 @@ describe("defineExercise", () => {
     ).toThrow();
   });
 });
+
+test("practice across tracks preserves bookmarks, avatar and roadmap settings", () => {
+  const lesson="c/dasar-c/halo-c";
+  useProgress.setState({ displayName:"Rani",roadmaps:{web:"frontend"},bookmarks:["cyber/intro"] });
+  const before=useProgress.getState();
+  before.toggleBookmark(lesson);
+  before.recordExercise("c-halo-01",false,20);
+  before.recordExercise("c-halo-01",true,20);
+  const saved=sanitizeProgress(JSON.parse(JSON.stringify(useProgress.getState())));
+  expect(saved.bookmarks).toEqual(["cyber/intro",lesson]);
+  expect(saved.avatar).toEqual(before.avatar);
+  expect(saved.roadmaps).toEqual(before.roadmaps);
+  expect(saved.displayName).toEqual("Rani");
+});

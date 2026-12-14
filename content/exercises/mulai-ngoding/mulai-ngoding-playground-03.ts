@@ -1,6 +1,13 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Name card",
+    prompt:
+      "Build a name card with one nonempty h2 and two paragraphs for city and hobby.",
+    hint: "Use one paragraph per detail.",
+    tests: ["One h2", "Two paragraphs", "Heading contains text"],
+  },
   id: "mulai-ngoding-playground-03",
   track: "mulai-ngoding",
   type: "code-challenge",

@@ -1,6 +1,24 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Loading resources",
+    prompt:
+      "A fresh page loads separate CSS, JavaScript and image files without caching. How many requests are typical?",
+    hint: "Count separately fetched resources.",
+    options: [
+      {
+        text: "Several, one per resource",
+        explain: "Each separate file needs its own request.",
+      },
+      {
+        text: "Always one",
+        explain: "One connection can carry many requests.",
+      },
+      { text: "None", explain: "The cache is empty." },
+      { text: "One per day", explain: "Requests depend on resources." },
+    ],
+  },
   id: "mulai-ngoding-server-02",
   track: "mulai-ngoding",
   type: "quiz",

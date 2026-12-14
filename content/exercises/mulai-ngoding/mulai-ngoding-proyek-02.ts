@@ -1,6 +1,13 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Water per serving",
+    prompt:
+      "Complete airUntuk(porsi) to return milliliters for 400 ml per serving.",
+    hint: "Multiply the number of servings by the amount per serving.",
+    tests: ["airUntuk(1) = 400", "airUntuk(3) = 1200", "airUntuk(0) = 0"],
+  },
   id: "mulai-ngoding-proyek-02",
   track: "mulai-ngoding",
   type: "code-challenge",

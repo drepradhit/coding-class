@@ -21,16 +21,35 @@ export function Quiz({
   onResult?: (ok: boolean) => void;
 }) {
   const m = useMessages();
-  const { scope, report, mood, misses } = useExerciseFeedback(e.id, e.xp, onResult);
+  const { scope, report, mood, misses } = useExerciseFeedback(
+    e.id,
+    e.xp,
+    onResult,
+  );
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState<number | null>(null);
   const wrong = checked !== null && !e.options[checked]!.correct;
   // Shuffle option order (deterministic per question id, so SSR and hydration agree) so the
   // correct answer isn't always the first one. Indices still point at the original options.
-  const order = useMemo(() => shuffledOrder(e.options.length, e.id), [e.options.length, e.id]);
+  const order = useMemo(
+    () => shuffledOrder(e.options.length, e.id),
+    [e.options.length, e.id],
+  );
 
   return (
-    <ExerciseShell {...e} explain={e.options.find((o) => o.correct)!.explain} scope={scope} mood={mood} misses={misses} showHint={wrong} linkTitle={linkTitle}>
+    <ExerciseShell
+      {...e}
+      exercise={e}
+      boss={!!onResult}
+      attempt={picked === null ? "" : e.options[picked]!.text}
+      feedback={checked === null ? "" : e.options[checked]!.explain}
+      explain={e.options.find((o) => o.correct)!.explain}
+      scope={scope}
+      mood={checked !== null ? mood : null}
+      misses={misses}
+      showHint={wrong}
+      linkTitle={linkTitle}
+    >
       <form
         className="flex flex-col gap-4"
         onSubmit={(ev) => {
@@ -50,7 +69,7 @@ export function Quiz({
               <label
                 key={i}
                 className={cn(
-                  "pixel group flex min-h-[52px] cursor-pointer items-center gap-3 bg-surface px-3 py-3 text-body transition-colors hover:bg-surface-muted has-focus-visible:outline-3 has-focus-visible:outline-offset-5 has-focus-visible:outline-sky-500",
+                  "group flex min-h-[52px] cursor-pointer items-center gap-3 bg-surface px-3 py-3 text-body pixel transition-colors hover:bg-surface-muted has-focus-visible:outline-3 has-focus-visible:outline-offset-5 has-focus-visible:outline-sky-500",
                   picked === i && !state && "bg-teal-50",
                   state === "benar" && "bg-success-bg",
                   state === "salah" && "bg-error-bg",
@@ -68,10 +87,19 @@ export function Quiz({
                   className="sr-only"
                 />
                 {/* RPG choice menu: the cursor marks the picked answer, and shows on hover. */}
-                <span aria-hidden="true" className={cn("w-3 font-pixel text-ink", picked !== i && "opacity-0 group-hover:opacity-100")}>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "w-3 font-pixel text-ink",
+                    picked !== i && "opacity-0 group-hover:opacity-100",
+                  )}
+                >
                   ▶
                 </span>
-                <span aria-hidden="true" className="pixel grid size-7 shrink-0 place-items-center bg-surface-muted font-pixel text-body-lg">
+                <span
+                  aria-hidden="true"
+                  className="grid size-7 shrink-0 place-items-center bg-surface-muted font-pixel text-body-lg pixel"
+                >
                   {String.fromCharCode(65 + pos)}
                 </span>
                 <span className="flex-1">

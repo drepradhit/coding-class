@@ -1,6 +1,17 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Home page",
+    prompt: "Which filename is conventionally used for a static home page?",
+    hint: "Think of a directory index.",
+    options: [
+      { text: "index.html", explain: "Many servers serve it by default." },
+      { text: "utama.html", explain: "This needs a custom rule." },
+      { text: "home.css", explain: "This is a stylesheet." },
+      { text: "start.js", explain: "This is a script." },
+    ],
+  },
   id: "mulai-ngoding-vscode-01",
   track: "mulai-ngoding",
   type: "quiz",

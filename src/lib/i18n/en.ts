@@ -152,6 +152,7 @@ export const en: Messages = {
       languages: "Programming languages",
       data: "Data",
       design: "Design",
+      cyber: "Cyber",
     },
     progress: (title, pct) => `${title} progress: ${pct}%`,
   },
@@ -478,7 +479,8 @@ export const en: Messages = {
     label: "Boss",
   },
   exercise: {
-    types: { quiz: "Quiz", "fill-blank": "Fill in the blank", parsons: "Arrange the code", "code-challenge": "Code challenge" },
+    gradingError: "The check stopped. Your code is still here. Press Check again.",
+    types: { cyber: "Offline simulation", quiz: "Quiz", "fill-blank": "Fill in the blank", parsons: "Arrange the code", "code-challenge": "Code challenge" },
     arrangeHelp: "Drag lines by their grip, or use the arrow buttons, until the order is right.",
     lineUp: (line: string) => `Move line up: ${line}`,
     lineDown: (line: string) => `Move line down: ${line}`,

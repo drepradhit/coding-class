@@ -21,7 +21,7 @@ export type ExerciseSummary = {
   xp: number;
 };
 
-const TYPES = ["quiz", "fill-blank", "parsons", "code-challenge"] as const;
+const TYPES = ["quiz", "fill-blank", "parsons", "code-challenge", "cyber"] as const;
 type Status = "belum" | "lulus";
 
 function Chips<T extends string>({

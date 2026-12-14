@@ -9,7 +9,7 @@ test("TryIt opens an editor and renders the result in a sandboxed iframe", async
   const frame = page.locator('iframe[title="Hasil kode"]').first();
   await expect(frame).toHaveAttribute("sandbox", /allow-scripts/);
   expect(await frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
-  await expect(frame.contentFrame().getByRole("heading", { name: "Warung Bu Siti" })).toBeVisible();
+  await expect(frame.contentFrame().getByRole("heading", { name: "Halo, aku Rani!" })).toBeVisible();
   expect(problems).toEqual([]);
 });
 

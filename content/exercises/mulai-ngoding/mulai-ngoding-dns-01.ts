@@ -1,6 +1,23 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Name resolution",
+    prompt: "What does DNS typically do when a browser needs a host address?",
+    hint: "Start with a name and look up a record.",
+    options: [
+      {
+        text: "Resolve a domain to an IP address",
+        explain: "Address records supply IP addresses.",
+      },
+      { text: "Store website files", explain: "Hosting stores files." },
+      {
+        text: "Encrypt the connection",
+        explain: "TLS protects the connection.",
+      },
+      { text: "Draw the page", explain: "The browser renders it." },
+    ],
+  },
   id: "mulai-ngoding-dns-01",
   track: "mulai-ngoding",
   type: "quiz",

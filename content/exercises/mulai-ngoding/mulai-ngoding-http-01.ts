@@ -1,6 +1,20 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Status 404",
+    prompt: "What does HTTP 404 indicate?",
+    hint: "This code belongs to the 4xx family.",
+    options: [
+      {
+        text: "Resource not found",
+        explain: "The server could not find the requested resource.",
+      },
+      { text: "Success", explain: "Success uses 2xx codes." },
+      { text: "Server failure", explain: "Server errors use 5xx codes." },
+      { text: "Redirection", explain: "Look for a 3xx code." },
+    ],
+  },
   id: "mulai-ngoding-http-01",
   track: "mulai-ngoding",
   type: "quiz",
