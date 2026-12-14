@@ -1,6 +1,26 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "The web",
+    prompt: "How are the web and internet related?",
+    hint: "Email also uses the internet.",
+    options: [
+      {
+        text: "The web runs on the internet",
+        explain: "Web traffic shares the network with other services.",
+      },
+      { text: "They are identical", explain: "Email also uses the network." },
+      {
+        text: "The web contains the internet",
+        explain: "The network carries web traffic.",
+      },
+      {
+        text: "The browser is the internet",
+        explain: "A browser is a client application.",
+      },
+    ],
+  },
   id: "mulai-ngoding-internet-01",
   track: "mulai-ngoding",
   type: "quiz",

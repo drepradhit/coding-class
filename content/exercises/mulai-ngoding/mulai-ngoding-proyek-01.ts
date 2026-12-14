@@ -1,6 +1,20 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Measurable steps",
+    prompt: "Which instruction gives a robot a measurable stop condition?",
+    hint: "Look for a precise duration.",
+    options: [
+      {
+        text: "Boil noodles for three minutes",
+        explain: "A timer can measure this.",
+      },
+      { text: "Cook until done", explain: "Done needs a definition." },
+      { text: "Add enough water", explain: "No amount is specified." },
+      { text: "Stir if needed", explain: "The condition is undefined." },
+    ],
+  },
   id: "mulai-ngoding-proyek-01",
   track: "mulai-ngoding",
   type: "quiz",

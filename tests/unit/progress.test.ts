@@ -52,9 +52,9 @@ describe("fill-blank", () => {
     expect(parseBlanks("<[[0]]>Hai</[[1]]>")).toEqual([{ text: "<" }, { blank: 0 }, { text: ">Hai</" }, { blank: 1 }, { text: ">" }]);
   });
   test("accepts reasonable variations", () => {
-    expect(checkBlank(" H1 ", ["h1"])).toBe(true);
-    expect(checkBlank("'merah'", ['"merah"'])).toBe(true);
-    expect(checkBlank("a  b", ["a b"])).toBe(true);
+    expect(checkBlank(" H1 ", ["h1"], "html-pengenalan-02")).toBe(true);
+    expect(checkBlank("'merah'", ['"merah"'])).toBe(false);
+    expect(checkBlank("a  b", ["a b"],"uiux-apa-02")).toBe(true);
     expect(checkBlank("h2", ["h1"])).toBe(false);
     expect(checkBlank("", ["h1"])).toBe(false);
   });

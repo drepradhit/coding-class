@@ -1,6 +1,27 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Temporary edits",
+    prompt:
+      "What happens after refreshing an ordinary page after a temporary edit in Elements?",
+    hint: "Consider where the change was made.",
+    options: [
+      {
+        text: "The original text returns",
+        explain: "Reloading rebuilds the DOM.",
+      },
+      { text: "The server stores it", explain: "No update was sent." },
+      {
+        text: "VS Code stores it",
+        explain: "DevTools did not edit the source file.",
+      },
+      {
+        text: "The page breaks permanently",
+        explain: "The change was temporary.",
+      },
+    ],
+  },
   id: "mulai-ngoding-devtools-02",
   track: "mulai-ngoding",
   type: "quiz",

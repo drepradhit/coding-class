@@ -5,7 +5,7 @@ type Opt = [text: string, explain: string];
 /** The id prefix is the track; "mulai-ngoding" is the one track whose slug has a dash. */
 const trackOf = (id: string) => (id.startsWith("mulai-ngoding-") ? "mulai-ngoding" : id.split("-")[0]!);
 /** `explain`: shown after a right answer (quizzes use the right option's explain instead). */
-type Text = { title: string; prompt: string; hint: string; explain?: string };
+type Text = { title: string; prompt: string; hint: string; code?:string; lines?:string[]; explain?: string };
 
 /** Quiz with four options; `correct` is the index of the right one (same in both languages). */
 export function quiz(id: string, correct: number, idText: Text & { options: Opt[] }, en: Text & { options: Opt[] }) {

@@ -11,10 +11,16 @@ export function authConfigured(): boolean {
 function socialProviders() {
   const s: Record<string, { clientId: string; clientSecret: string }> = {};
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-    s.google = { clientId: process.env.GOOGLE_CLIENT_ID, clientSecret: process.env.GOOGLE_CLIENT_SECRET };
+    s.google = {
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    };
   }
   if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
-    s.github = { clientId: process.env.GITHUB_CLIENT_ID, clientSecret: process.env.GITHUB_CLIENT_SECRET };
+    s.github = {
+      clientId: process.env.GITHUB_CLIENT_ID,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET,
+    };
   }
   return s;
 }
@@ -39,14 +45,17 @@ function build() {
 type Auth = ReturnType<typeof build>;
 
 /** When no database is configured, a stub: sessions are always null and the
- * HTTP handler reports 503, so the rest of the app runs in guest-only mode. */
+ * other HTTP handlers report 503, so the rest of the app runs in guest-only mode. */
 const stub = {
   api: { getSession: async () => null },
-  handler: async () =>
-    new Response(JSON.stringify({ error: "auth not configured" }), {
-      status: 503,
-      headers: { "content-type": "application/json" },
-    }),
+  handler: async (request: Request) =>
+    request.method === "GET" &&
+    new URL(request.url).pathname === "/api/auth/get-session"
+      ? Response.json(null, { headers: { "cache-control": "no-store" } })
+      : new Response(JSON.stringify({ error: "auth not configured" }), {
+          status: 503,
+          headers: { "content-type": "application/json" },
+        }),
 } as unknown as Auth;
 
 export const auth: Auth = authConfigured() ? build() : stub;

@@ -18,7 +18,11 @@ export function ProgressSync({ configured }: { configured: boolean }) {
 
   // Load + initial merge, once per logged-in user. Guests just hydrate.
   useEffect(() => {
-    if (!configured || isPending) return;
+    if (!configured) {
+      markHydrated();
+      return;
+    }
+    if (isPending) return;
     if (!userId) {
       markHydrated();
       return;

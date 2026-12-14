@@ -1402,8 +1402,8 @@ const pack = [
   }),
   arrange("python-file-03", [
     "with open('catatan.txt', 'w') as f:",
-    "  f.write('Baris pertama\n')",
-    "  f.write('Baris kedua\n')",
+    "  f.write('Baris pertama\\n')",
+    "  f.write('Baris kedua\\n')",
     "with open('catatan.txt', 'r') as f:",
     "  isi = f.read()",
     "  print(isi)",

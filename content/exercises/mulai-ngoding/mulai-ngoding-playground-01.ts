@@ -1,6 +1,20 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Run shortcut",
+    prompt: "Which shortcut runs code in the Coding Class editor?",
+    hint: "Use the Enter key with a modifier.",
+    options: [
+      {
+        text: "Ctrl + Enter or Cmd + Enter on Mac",
+        explain: "The editor binds this to Run.",
+      },
+      { text: "Ctrl + S", explain: "This usually saves." },
+      { text: "F12", explain: "This typically opens developer tools." },
+      { text: "Esc then Tab", explain: "This moves focus away." },
+    ],
+  },
   id: "mulai-ngoding-playground-01",
   track: "mulai-ngoding",
   type: "quiz",

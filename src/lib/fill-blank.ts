@@ -13,10 +13,34 @@ export function parseBlanks(code: string): Segment[] {
   return out;
 }
 
-// Case, extra whitespace and quote style don't make an answer wrong (CONTENT_GUIDE §4).
-const normalize = (s: string) => s.trim().replace(/\s+/g, " ").replace(/'/g, '"').toLowerCase();
-
-export function checkBlank(input: string, answers: string[]) {
-  const v = normalize(input);
-  return v !== "" && answers.some((a) => normalize(a) === v);
+// Markup names and SQL keywords fold case. Paths, entities, identifiers,
+// quoted literals and embedded JavaScript keep their spelling.
+export function blankMode(id: string, answers: string[]) {
+  if (id.startsWith("sql-") && answers.every((x) => /^[a-z ]+$/i.test(x)))
+    return "keyword";
+  if (
+    /^html-/.test(id) &&
+    !/^html-(path|entity|api)-/.test(id) &&
+    answers.every((x) => /^[a-z][a-z0-9-]*$/i.test(x) && x === x.toLowerCase())
+  )
+    return "keyword";
+  if (
+    /^uiux-|^mulai-ngoding-(stack|web|domain|keyboard|vscode|internet)-/.test(
+      id,
+    )
+  )
+    return "prose";
+  return "code";
+}
+export function checkBlank(input: string, answers: string[], id = "") {
+  const mode = blankMode(id, answers);
+  function normalize(value: string) {
+    const s = value.trim();
+    return mode === "code"
+      ? s
+      : s.normalize("NFC").replace(/\s+/g, " ").toLowerCase();
+  }
+  return (
+    !!input.trim() && answers.some((a) => normalize(a) === normalize(input))
+  );
 }

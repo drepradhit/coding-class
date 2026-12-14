@@ -156,6 +156,7 @@ export const id = {
       languages: "Bahasa pemrograman",
       data: "Data",
       design: "Desain",
+      cyber: "Cyber",
     },
     progress: (title: string, pct: number) => `Progres ${title}: ${pct}%`,
   },
@@ -482,7 +483,8 @@ export const id = {
     label: "Boss",
   },
   exercise: {
-    types: { quiz: "Kuis", "fill-blank": "Isi bagian kosong", parsons: "Susun kode", "code-challenge": "Tantangan kode" },
+    gradingError: "Pemeriksaan terhenti. Kodemu tetap ada. Tekan Cek Jawaban lagi.",
+    types: { cyber: "Simulasi offline", quiz: "Kuis", "fill-blank": "Isi bagian kosong", parsons: "Susun kode", "code-challenge": "Tantangan kode" },
     arrangeHelp: "Seret baris lewat pegangannya, atau pakai tombol panah, sampai urutannya benar.",
     lineUp: (line: string) => `Naikkan baris: ${line}`,
     lineDown: (line: string) => `Turunkan baris: ${line}`,

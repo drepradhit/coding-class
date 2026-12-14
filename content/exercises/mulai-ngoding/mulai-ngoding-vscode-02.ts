@@ -1,6 +1,12 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Emmet",
+    prompt:
+      "With Emmet tab expansion enabled, which key expands ! in an HTML file?",
+    hint: "It is also used for indentation.",
+  },
   id: "mulai-ngoding-vscode-02",
   track: "mulai-ngoding",
   type: "fill-blank",

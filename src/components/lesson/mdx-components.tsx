@@ -1,3 +1,4 @@
+import { CyberScene, CyberNotes } from "../cyber/LessonTools";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { CodeBlock } from "@/components/code/CodeBlock";
@@ -38,6 +39,8 @@ export const mdxComponents = {
       <table {...props} />
     </div>
   ),
+  CyberScene,
+  CyberNotes,
   TryIt,
   Exercise,
   Callout,

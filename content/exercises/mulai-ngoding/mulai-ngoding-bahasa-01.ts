@@ -1,6 +1,18 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Markup",
+    prompt:
+      "Which language describes page structure rather than programming instructions?",
+    hint: "Look for markup tags.",
+    options: [
+      { text: "HTML", explain: "Tags mark up content." },
+      { text: "JavaScript", explain: "It runs instructions in the browser." },
+      { text: "Python", explain: "It supports functions and loops." },
+      { text: "Go", explain: "It compiles programs." },
+    ],
+  },
   id: "mulai-ngoding-bahasa-01",
   track: "mulai-ngoding",
   type: "quiz",

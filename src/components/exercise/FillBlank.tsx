@@ -2,7 +2,7 @@
 
 import { animate, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
-import { useMessages } from "@/components/i18n/I18nProvider";
+import { useMessages, useLocale } from "@/components/i18n/I18nProvider";
 import { Button } from "@/components/ui/Button";
 import type { Exercise } from "@/lib/exercise";
 import { checkBlank, parseBlanks } from "@/lib/fill-blank";
@@ -22,6 +22,7 @@ export function FillBlank({
   onResult?: (ok: boolean) => void;
 }) {
   const m = useMessages();
+  const en = useLocale() === "en";
   const { scope, report, mood, misses } = useExerciseFeedback(
     e.id,
     e.xp,
@@ -61,8 +62,12 @@ export function FillBlank({
   return (
     <ExerciseShell
       {...e}
+      exercise={e}
+      boss={!!onResult}
+      attempt={values.join(" ")}
+      feedback={wrong ? e.hint : ""}
       scope={scope}
-      mood={mood}
+      mood={checked ? mood : null}
       misses={misses}
       showHint={wrong}
       linkTitle={linkTitle}
@@ -71,7 +76,9 @@ export function FillBlank({
         className="flex flex-col gap-4"
         onSubmit={(ev) => {
           ev.preventDefault();
-          const r = e.answers.map((a, i) => checkBlank(values[i] ?? "", a));
+          const r = e.answers.map((a, i) =>
+            checkBlank(values[i] ?? "", a, e.id),
+          );
           setResult(r);
           report(r.every(Boolean));
         }}
@@ -133,14 +140,19 @@ export function FillBlank({
           </code>
         </pre>
         {e.bank && (
-          <AnswerBank
-            chips={e.bank}
-            used={(c, nth) => values.filter((v) => v === c).length > nth}
-            help={m.exercise.bankHelp}
-            onPick={(c, placed) =>
-              placed ? place(values.lastIndexOf(c), "") : pick(c)
-            }
-          />
+          <details>
+            <summary className="cursor-pointer font-bold">
+              {m.exercise.bank}
+            </summary>
+            <AnswerBank
+              chips={e.bank}
+              used={(c, nth) => values.filter((v) => v === c).length > nth}
+              help={m.exercise.bankHelp}
+              onPick={(c, placed) =>
+                placed ? place(values.lastIndexOf(c), "") : pick(c)
+              }
+            />
+          </details>
         )}
         {checked && (
           <p role="status" className="text-small font-semibold">
@@ -152,6 +164,37 @@ export function FillBlank({
               : m.exercise.blanksRight}
           </p>
         )}
+        {wrong &&
+          result?.map((ok, i) => {
+            if (ok !== false) return null;
+            const actual = values[i]!.trim(),
+              answers = e.answers[i]!;
+            const msg = !actual
+              ? en
+                ? "Enter a value before checking."
+                : "Isi kotak sebelum memeriksa."
+              : answers.some((x) => x.toLowerCase() === actual.toLowerCase())
+                ? en
+                  ? "Check uppercase and lowercase letters. Spelling changes the identifier."
+                  : "Periksa huruf besar dan kecil. Kapitalisasi mengubah nama dalam kode."
+                : answers.some(
+                      (x) =>
+                        x.replace(/["']/g, "") === actual.replace(/["']/g, ""),
+                    )
+                  ? en
+                    ? "Check the quotation marks. A string and a name are different values."
+                    : "Periksa tanda kutip. Teks dan nama variabel berbeda."
+                  : (en
+                      ? "Check the surrounding code on line "
+                      : "Periksa bagian sebelum dan sesudah kotak di baris ") +
+                    e.code.split("[[" + i + "]]")[0]!.split("\n").length +
+                    ".";
+            return (
+              <p role="status" key={i} className="text-small">
+                <strong>{m.exercise.blank(i + 1)}</strong> · {msg}
+              </p>
+            );
+          })}
         <Button type="submit" className="self-start">
           {m.exercise.check}
         </Button>

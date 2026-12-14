@@ -25,9 +25,10 @@ test("finish a lesson and an exercise, then see XP and the next lesson on the da
   await page.getByRole("button", { name: "Selesaikan level" }).click();
   await expect(page.getByText("Level selesai", { exact: true })).toBeVisible();
 
-  await page.goto("/dashboard");
+  // A hard reload intentionally ends the guest session. Follow the app links.
+  await page.getByRole("link", { name: "Coding Class, ke beranda" }).filter({ visible: true }).first().click();
   await expect(page.getByText(/Struktur Dokumen HTML/).first()).toBeVisible();
-  await page.goto("/pengaturan");
+  await page.getByRole("link", { name: "Profil dan pengaturan" }).click();
   await expect(page.getByRole("main").getByText("40", { exact: true })).toBeVisible(); // 10 + 20 + 10
   expect(problems).toEqual([]);
 });
@@ -41,7 +42,7 @@ test("DOM code challenge grades in the browser", async ({ page }) => {
   await expect(page.getByText("4 dari 4 test lulus")).toBeVisible();
 });
 
-test("opening a lesson directly keeps saved progress", async ({ page }) => {
+test("a guest visit updates resume without overwriting legacy saved progress", async ({ page }) => {
   await page.goto("/dashboard");
   await page.evaluate(() =>
     localStorage.setItem(
@@ -50,6 +51,8 @@ test("opening a lesson directly keeps saved progress", async ({ page }) => {
     ),
   );
   await page.goto("/belajar/mulai-ngoding/kenalan-dunia-coding/apa-itu-programming");
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("cc-progress-v1")!).state.lastVisited?.lessonId)).toContain("apa-itu-programming");
+  await expect(page.getByRole("heading", { level: 1, name: "Apa Itu Programming?" })).toBeVisible();
+  await page.getByRole("link", { name: "Coding Class, ke beranda" }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("link", { name: "Lanjutkan" })).toHaveAttribute("href", "/belajar/mulai-ngoding/kenalan-dunia-coding/apa-itu-programming");
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("cc-progress-v1")!).state.xp)).toBe(120);
 });

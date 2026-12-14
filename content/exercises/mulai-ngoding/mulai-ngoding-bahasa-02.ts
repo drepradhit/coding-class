@@ -1,6 +1,30 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Web learning order",
+    prompt:
+      "Which order builds structure, adds styling, then adds interaction?",
+    hint: "Build the document before styling it.",
+    options: [
+      {
+        text: "HTML, CSS, JavaScript",
+        explain: "Each layer uses the previous one.",
+      },
+      {
+        text: "JavaScript, CSS, HTML",
+        explain: "This puts behavior before structure.",
+      },
+      {
+        text: "Python, Java, Go",
+        explain: "These do not supply the three page layers.",
+      },
+      {
+        text: "All at once",
+        explain: "Learning one layer at a time isolates mistakes.",
+      },
+    ],
+  },
   id: "mulai-ngoding-bahasa-02",
   track: "mulai-ngoding",
   type: "quiz",

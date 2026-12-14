@@ -11,17 +11,17 @@ import { Logo } from "./Logo";
 export async function TopBar() {
   const m = await getMessages();
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b-[3px] border-ink bg-surface px-5 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 sm:gap-4 border-b-[3px] border-ink bg-surface px-3 sm:px-5 lg:px-8">
       <Link href="/dashboard" aria-label={m.nav.homeLink} className="md:hidden">
         <Logo withText={false} />
       </Link>
-      <Hud />
-      <div className="ml-auto flex items-center gap-4">
+      <Hud className="max-sm:gap-2" />
+      <div className="ml-auto flex items-center gap-2 sm:gap-4 max-sm:[&>a.pixel-btn]:px-2">
         <SearchButton className="hidden w-56 lg:flex xl:w-72" />
         <SearchButton variant="icon" className="lg:hidden" />
         <LanguageToggle />
         <AccountMenu configured={authConfigured()} />
-        <Link href="/pengaturan" aria-label={m.nav.profileLink} className="block">
+        <Link href="/pengaturan" aria-label={m.nav.profileLink} className="hidden min-[390px]:block">
           <MyAvatar size={36} />
         </Link>
       </div>

@@ -1,6 +1,11 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Two branches",
+    prompt: "Translate IF and OTHERWISE into JavaScript keywords.",
+    hint: "The second block runs when the condition is false.",
+  },
   id: "mulai-ngoding-pseudocode-02",
   track: "mulai-ngoding",
   type: "fill-blank",

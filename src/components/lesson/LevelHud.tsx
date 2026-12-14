@@ -86,7 +86,7 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
     return useProgress.subscribe((s) => {
       if (!passed(s) || s.completedLessons[id]) return;
       finish();
-      setCountdown(5);
+      if (track !== "cyber") setCountdown(5);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- finish only reads stable values
   }, [hydrated, id, exercises, trackLessonIds]);
@@ -184,6 +184,7 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
             )}
           </>
         ) : (
+          track === "cyber" ? <a className={buttonClasses("accent","sm")} href="#latihan">{m.exercise.quest}</a> :
           <Button onClick={finish}>
             <span aria-hidden="true">★</span> {m.lesson.finish}
           </Button>

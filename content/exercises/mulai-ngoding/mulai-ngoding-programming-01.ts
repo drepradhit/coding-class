@@ -1,6 +1,23 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Programs",
+    prompt: "What is a computer program?",
+    hint: "Think of a recipe a machine follows.",
+    options: [
+      {
+        text: "A sequence of instructions",
+        explain: "Each step tells the computer what to do.",
+      },
+      { text: "Physical hardware", explain: "Hardware runs instructions." },
+      { text: "A product you must buy", explain: "Many programs are free." },
+      {
+        text: "A complex formula",
+        explain: "Even a greeting can be a program.",
+      },
+    ],
+  },
   id: "mulai-ngoding-programming-01",
   track: "mulai-ngoding",
   type: "quiz",

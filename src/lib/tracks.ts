@@ -25,7 +25,7 @@ import {
 import type { Locale } from "@/lib/i18n/locale";
 import type { Tone } from "@/lib/tokens";
 
-export const CATEGORIES = ["basics", "web", "languages", "data", "design"] as const;
+export const CATEGORIES = ["basics", "web", "languages", "data", "design", "cyber"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export type TrackMeta = {
@@ -66,6 +66,7 @@ export const TRACKS = {
   dart: { title: "Dart", category: "languages", ...tone("sky"), icon: siDart },
   sql: { title: "SQL & Database", titleEn: "SQL & Databases", category: "data", ...tone("teal"), icon: siSqlite },
   uiux: { title: "Desain UI/UX", titleEn: "UI/UX Design", category: "design", ...tone("sun"), icon: siFigma },
+  cyber: { title: "Pentest Web Aplication", category: "cyber", ...tone("sky"), icon: null },
 } satisfies Record<string, TrackMeta>;
 
 export type TrackSlug = keyof typeof TRACKS;

@@ -1,6 +1,17 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Client messages",
+    prompt: "What is the message a browser sends to ask for a page?",
+    hint: "Follow the arrow from client to server.",
+    options: [
+      { text: "Request", explain: "The client asks for a resource." },
+      { text: "Response", explain: "The server sends this back." },
+      { text: "Domain", explain: "A domain names a host." },
+      { text: "Database", explain: "This stores data." },
+    ],
+  },
   id: "mulai-ngoding-server-01",
   track: "mulai-ngoding",
   type: "quiz",

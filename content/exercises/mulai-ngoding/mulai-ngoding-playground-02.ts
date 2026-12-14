@@ -1,6 +1,26 @@
 import { defineExercise } from "@/lib/exercise";
 
 export default defineExercise({
+  en: {
+    title: "Shared example",
+    prompt: "What happens when someone opens a shared Playground link?",
+    hint: "Opening and executing are separate actions.",
+    options: [
+      {
+        text: "The code appears and waits for Run",
+        explain: "The recipient chooses when to execute.",
+      },
+      {
+        text: "It runs immediately",
+        explain: "Shared code waits for an explicit action.",
+      },
+      { text: "It is emailed", explain: "Sharing creates a link." },
+      {
+        text: "Login is mandatory",
+        explain: "Public examples can be viewed as a guest.",
+      },
+    ],
+  },
   id: "mulai-ngoding-playground-02",
   track: "mulai-ngoding",
   type: "quiz",

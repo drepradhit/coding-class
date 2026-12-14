@@ -66,6 +66,8 @@ import mnProyek01 from "./mulai-ngoding/mulai-ngoding-proyek-01";
 import mnProyek02 from "./mulai-ngoding/mulai-ngoding-proyek-02";
 import jsJumlah01 from "./javascript/js-jumlah-01";
 
+import { cyber } from "./cyber";
+
 export const exercises: Exercise[] = [
   mnProgramming01,
   mnProgramming02,
@@ -132,4 +134,5 @@ export const exercises: Exercise[] = [
   ...reactPack,
   ...mulaiNgodingPack,
   ...htmlPack,
+  ...cyber,
 ];

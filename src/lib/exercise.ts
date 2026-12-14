@@ -1,3 +1,4 @@
+import { scene } from "./cyber/schema";
 import { z } from "zod";
 import { parseBlanks } from "./fill-blank";
 
@@ -10,6 +11,8 @@ const translation = z
     explain: z.string().min(1).optional(),
     options: z.array(z.object({ text: z.string(), explain: z.string() })).length(4).optional(),
     tests: z.array(z.string()).optional(),
+    code:z.string().optional(),
+    lines:z.array(z.string()).optional(),
   })
   .optional();
 
@@ -44,7 +47,10 @@ const fillBlank = z
     answers: z.array(z.array(z.string().min(1)).min(1)),
     xp: z.number().int().default(20),
   })
-  .refine((e) => parseBlanks(e.code).filter((s) => "blank" in s).length === e.answers.length, "jumlah [[n]] harus sama dengan jumlah answers");
+  .refine((e) => {
+    const slots = parseBlanks(e.code).flatMap(s=>"blank" in s?[s.blank]:[]);
+    return slots.length>0 && slots.length===e.answers.length && new Set(slots).size===slots.length && slots.every(n=>n<e.answers.length);
+  }, "jumlah [[n]] harus sama dengan jumlah answers");
 
 const parsons = z.object({
   ...base,
@@ -77,8 +83,10 @@ const challenge = {
 const jsChallenge = z.object({ ...challenge, runner: z.literal("js"), tests: z.array(jsTest).min(3) });
 const htmlChallenge = z.object({ ...challenge, runner: z.literal("html"), tests: z.array(domTest).min(3) });
 
-export const exerciseSchema = z.union([quiz, fillBlank, parsons, jsChallenge, htmlChallenge]);
-export type Exercise = z.infer<typeof exerciseSchema>;
+const cyber = z.object({...base, type: z.literal("cyber"), scene, xp: z.number().int().positive()});
+
+export const exerciseSchema = z.union([cyber, quiz, fillBlank, parsons, jsChallenge, htmlChallenge]);
+export type Exercise = z.infer<typeof exerciseSchema> & {walk?: import("./learning").Walk};
 export type JsChallenge = z.infer<typeof jsChallenge>;
 export type HtmlChallenge = z.infer<typeof htmlChallenge>;
 export type DomCheck = z.infer<typeof domCheck>;

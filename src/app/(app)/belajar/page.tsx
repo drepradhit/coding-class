@@ -5,6 +5,7 @@ import {
   Database,
   Globe,
   PaintBrush,
+  ShieldCheck,
 } from "@phosphor-icons/react/dist/ssr";
 import { TrackCard } from "@/components/lesson/TrackCard";
 import { WorldSelectHero } from "@/components/lesson/WorldSelectHero";
@@ -24,6 +25,7 @@ const CATEGORY_ICON = {
   languages: Code,
   data: Database,
   design: PaintBrush,
+  cyber: ShieldCheck,
 } as const;
 
 export default async function BelajarPage() {
