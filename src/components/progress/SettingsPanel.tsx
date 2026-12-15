@@ -141,7 +141,6 @@ export function SettingsPanel() {
   );
 }
 
-/** Mute switch for the sound effects. The value is read client-side, so it's hydration-safe. */
 function SoundToggle() {
   const t = useMessages().settings;
   const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false);

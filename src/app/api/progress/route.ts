@@ -7,7 +7,6 @@ import { progressSchema, sanitizeProgress } from "@/lib/progress/schema";
 
 const UNAUTHORIZED = { error: "unauthorized" };
 
-/** Returns the logged-in user's progress blob (sanitized), or 403 for guests. */
 export async function GET() {
   const session = await auth.api.getSession({ headers: await headers() });
   const pool = getPool();
@@ -20,7 +19,6 @@ export async function GET() {
   return NextResponse.json(sanitizeProgress(r.rows[0]?.data ?? {}));
 }
 
-/** Upserts the logged-in user's progress blob. Guests get 403. */
 export async function PUT(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   const pool = getPool();
@@ -42,7 +40,6 @@ export async function PUT(req: Request) {
   return NextResponse.json({ ok: true });
 }
 
-// Complete the two steps atomically without replacing any earned progress.
 export async function POST(req: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   const pool = getPool();

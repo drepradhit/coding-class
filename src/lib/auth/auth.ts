@@ -5,12 +5,10 @@ import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { getPool } from "./db";
 
-/** Login is optional: it only switches on when a database is configured. */
 export function authConfigured(): boolean {
   return !!process.env.DATABASE_URL;
 }
 
-/** Only enable a social provider when both of its keys are present. */
 function socialProviders() {
   const s: Record<string, { clientId: string; clientSecret: string }> = {};
   if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
@@ -28,7 +26,6 @@ function socialProviders() {
   return s;
 }
 
-/** Which providers the login page should show. */
 export function enabledProviders(): { google: boolean; github: boolean } {
   const s = socialProviders();
   return { google: !!s.google, github: !!s.github };
@@ -70,15 +67,12 @@ function build() {
       },
     },
     socialProviders: socialProviders(),
-    // nextCookies must be last so set-cookie from server actions is forwarded.
     plugins: [nextCookies()],
   });
 }
 
 type Auth = ReturnType<typeof build>;
 
-/** When no database is configured, a stub: sessions are always null and the
- * other HTTP handlers report 503, so the rest of the app runs in guest-only mode. */
 const stub = {
   api: { getSession: async () => null },
   handler: async (request: Request) =>

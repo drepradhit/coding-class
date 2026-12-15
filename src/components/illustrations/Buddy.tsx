@@ -10,7 +10,6 @@ import { Sprite } from "./Sprite";
 
 export type BuddyAction = "idle" | "wave" | "happy" | "sad" | "think" | "victory" | "ready" | "walk" | "carry";
 
-/** Frame loops, [pose, ms]. A single frame holds still. */
 export const FRAMES: Record<BuddyAction, [Pose, number][]> = {
   idle: [
     ["idle", 3200],
@@ -38,7 +37,6 @@ export const FRAMES: Record<BuddyAction, [Pose, number][]> = {
   ],
 };
 
-// Body motion per action. Steps, not glide, to match the pixel look.
 const BODY: Partial<Record<BuddyAction, TargetAndTransition>> = {
   happy: { y: [0, -14, 0], transition: { duration: 0.45, ease: "easeOut" } },
   ready: { y: [0, -6, 0], transition: { duration: 0.3 } },
@@ -50,16 +48,12 @@ const BODY: Partial<Record<BuddyAction, TargetAndTransition>> = {
 
 type BuddyProps = {
   action?: BuddyAction;
-  /** Override the stored look, e.g. the editor's option previews. */
   avatar?: Avatar;
-  /** Short decorative speech bubble. The same message must exist as real text nearby. */
   say?: string;
-  /** Waves while the pointer is over it. */
   interactive?: boolean;
   className?: string;
 };
 
-/** The learner's own character, animated. Size it with a height in `className`. */
 export function Buddy({ action = "idle", avatar, say, interactive, className }: BuddyProps) {
   const stored = useProgress((s) => s.avatar);
   const [hover, setHover] = useState(false);
@@ -100,7 +94,6 @@ function Frames({ action, avatar }: { action: BuddyAction; avatar: Avatar }) {
   );
 }
 
-/** Small extras that say what is happening: coins on a right answer, stars on a win, notes while walking. */
 function Effects({ action }: { action: BuddyAction }) {
   const fly = (i: number, repeat = false) => ({
     initial: { opacity: 0, y: 0 },

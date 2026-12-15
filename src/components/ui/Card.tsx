@@ -10,7 +10,6 @@ type CardProps = {
   children: ReactNode;
 };
 
-/** Pixel-outlined card; a tone fills it with its -50 tint. Hover lifts it a step (DESIGN.md v4). */
 export function Card({ tone = "surface", hover, as: Tag = "div", className, children }: CardProps) {
   return (
     <Tag

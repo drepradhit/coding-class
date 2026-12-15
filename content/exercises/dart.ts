@@ -1,6 +1,5 @@
 import { blank, quiz } from "@/lib/exercise-pack";
 
-// dart course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("dart-halo-01", 0, {
     title: "Hitungan di teks",

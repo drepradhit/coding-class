@@ -19,7 +19,6 @@ import { trackMeta } from "@/lib/tracks";
 type Level = Pick<LessonSummary, "id" | "track" | "moduleSlug" | "title" | "href">;
 type Course = { slug: string; title: string; world: number };
 
-/** Home: your character says hi, shows where you left off, and one button to continue. */
 export function HomeHero({ tracks, lessons }: { tracks: Course[]; lessons: Level[] }) {
   const m = useMessages();
   const name = useDisplayName();
@@ -29,7 +28,6 @@ export function HomeHero({ tracks, lessons }: { tracks: Course[]; lessons: Level
   const completed = useProgress((s) => s.completedLessons);
   const last = useProgress((s) => s.lastVisited?.lessonId ?? null);
   const point = resumePoint(lessons, completed, last);
-  // Wave hello on arrival, then idle (hover makes it wave again).
   const [greeting, setGreeting] = useState(true);
   useEffect(() => {
     const t = setTimeout(() => setGreeting(false), 2200);

@@ -1,4 +1,3 @@
-/** The sample shop every SQL lesson queries. Lessons can rely on these exact rows. */
 export const SAMPLE_DB = `
 CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, joined TEXT);
 INSERT INTO customers VALUES

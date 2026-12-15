@@ -1,7 +1,6 @@
 import type { Exercise } from "@/lib/exercise";
 import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
-// uiux course. Each exercise: Indonesian first, then English in the same order.
 const pack: Exercise[] = [
   quiz("uiux-apa-01", 0, {
     title: "Apa itu UI?",

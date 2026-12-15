@@ -1,4 +1,3 @@
-// Runs after `velite --strict` (see package.json). Exits non-zero when content is invalid.
 import { readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { chromium } from "@playwright/test";
@@ -18,12 +17,10 @@ const errors = checkContent({
   exerciseIds: new Set(ids),
 });
 
-// Registry vs files on disk.
 const dir = new URL("../content/exercises/", import.meta.url);
 const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
   .filter((f) => f.endsWith(".ts") && f !== "index.ts")
   .map((f) => basename(f, ".ts"));
-// A course pack (`<track>.ts`) holds many exercises of one course; any other file holds exactly one.
 const packs = files.filter((f) => f in TRACKS);
 for (const f of files)
   if (!packs.includes(f) && !ids.includes(f))
@@ -39,14 +36,12 @@ for (const e of exercises) {
 const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
 for (const id of new Set(dup)) errors.push(`latihan ${id}: id duplikat`);
 
-// Reference entries: unique slugs per language (schema itself is enforced when the module loads).
 for (const lang of Object.keys(REF_LANGS) as RefLang[]) {
   const slugs = refEntries(lang).map((e) => e.slug);
   for (const s of new Set(slugs.filter((x, i) => slugs.indexOf(x) !== i)))
     errors.push(`referensi ${lang}: slug duplikat "${s}"`);
 }
 
-// Run authored code in the same isolated engines learners use.
 import { getExercise } from "../src/lib/exercises";
 import { checkBlank } from "../src/lib/fill-blank";
 import { checkOrder, initialOrder, independent } from "../src/lib/parsons";
@@ -155,7 +150,6 @@ for (const l of read("lessons.json")) {
     checked.add(key);
   }
 }
-// Exercise distinct implementations and declarations, including asynchronous results.
 function alternativeJs(id: string, source: string) {
   const solutions: Record<string, string> = {
     "javascript-asyncawait-03": "const doubleAsync = n => Promise.resolve(n+n)",

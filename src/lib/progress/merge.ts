@@ -4,9 +4,6 @@ import type { Progress } from "./store";
 const laterIso = (x: string, y: string) => (x > y ? x : y);
 const unionList = (a: string[], b: string[]) => [...new Set([...a, ...b])];
 
-/** Merge two progress blobs without losing anything: union records/lists, keep the
- * better counters, prefer a "passed" exercise, and keep a chosen name/avatar.
- * Used once when a guest logs in (local session + server copy). */
 export function mergeProgress(a: Progress, b: Progress): Progress {
   const exercises: Progress["exercises"] = { ...a.exercises };
   for (const [id, be] of Object.entries(b.exercises)) {

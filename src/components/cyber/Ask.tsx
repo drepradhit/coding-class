@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { normalize } from "@/lib/cyber/grade";
 
-// Free text is never copied verbatim. Keep only words from the lesson vocabulary.
 export function safeAnswer(answer: string, vocabulary: string) {
   const known = new Set(normalize(vocabulary).split(" "));
   if (

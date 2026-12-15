@@ -1,11 +1,6 @@
 const COMMENT = /^\s*(\/\/.*|\/\*.*\*\/|<!--.*-->|#.*)$/;
-// Comments that only say "write here" are replaced by the slots; real instructions stay above them.
 const PLACEHOLDER = /di sini|here|tulis|write/i;
 
-/**
- * Empty answer slots in a starter: `n` blank lines (with the comment's indentation) at the first
- * comment, or at the end when there is none. Returns the new code and the slot line numbers (1-based).
- */
 export function withSlots(starter: string, n: number): { code: string; lines: number[] } {
   const rows = starter.split("\n");
   const at = rows.findIndex((r) => COMMENT.test(r));
@@ -16,7 +11,6 @@ export function withSlots(starter: string, n: number): { code: string; lines: nu
   return { code: rows.join("\n"), lines: Array.from({ length: n }, (_, i) => start + i + 1) };
 }
 
-/** Chips only make sense when the learner adds lines to the starter, not rewrites its lines. */
 export function startsFromStarter(starter: string, solution: string): boolean {
   const have = new Set(solution.split("\n").map((l) => l.trim()));
   return starter

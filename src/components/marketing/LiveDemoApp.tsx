@@ -9,7 +9,6 @@ const START: Files = {
   css: "body {\n  font-family: system-ui, sans-serif;\n  padding: 20px;\n}\n\nh1 {\n  color: #c4452d;\n}\n\nbutton {\n  padding: 10px 18px;\n  border: 0;\n  border-radius: 10px;\n  background: #2a7d6d;\n  color: white;\n}",
 };
 
-/** A real, runnable editor on the landing page: the product shown, not described. */
 export default function LiveDemoApp() {
   const [files, setFiles] = useState(START);
   return (

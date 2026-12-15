@@ -19,7 +19,6 @@ const TINT: Record<Kind, string> = {
 
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
 
-/** Splits one element like <a href="x">Hi</a> into labelled parts. */
 export function splitTag(code: string): Part[] {
   const m = /^<([a-z][a-z0-9-]*)([^>]*?)(\s*\/?)>([\s\S]*?)(<\/\1>)?$/i.exec(code.trim());
   if (!m) return [{ text: code }];
@@ -36,7 +35,6 @@ export function splitTag(code: string): Part[] {
   return parts;
 }
 
-/** MDX: <TagAnatomy code='<a href="/">Beranda</a>' /> — click a part (or its legend chip) to see what it is. */
 export function TagAnatomy({ code }: { code: string }) {
   const m = useMessages().diagram;
   const parts = splitTag(code);

@@ -1,6 +1,5 @@
 import type { SceneData } from "@/lib/cyber/schema";
 
-// Original pixel silhouettes, shared by the interactive stage and printed notes.
 const shapes = {
   pc: "M1 1h14v10H9v2h3v2H4v-2h3v-2H1z M3 3v6h10V3z",
   server: "M1 1h14v6H1z M3 3v2h2V3z M1 9h14v6H1z M3 11v2h2v-2z",
@@ -12,7 +11,6 @@ const shapes = {
   box: "M1 2h14v12H1z M3 4v2h2V4z M5 6v2h2V6z M7 8v2h2V8z M9 6v2h2V6z M11 4v2h2V4z",
 };
 export function diagramIcon(label: string) {
-  // Evaluate exclusions before matching positive words like “cocok”.
   if (
     /\b(?:tidak|tak|belum) (?:cocok|tersedia|diizinkan|sesuai|sah|berhasil|terbuka)\b/i.test(
       label,

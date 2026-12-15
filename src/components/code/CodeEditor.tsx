@@ -6,10 +6,6 @@ import type EditorType from "./Editor";
 
 const Editor = dynamic(() => import("./Editor"), { ssr: false });
 
-/**
- * The code is painted as plain text right away (fast LCP, readable before JS loads);
- * CodeMirror mounts on top of it once its chunk arrives.
- */
 export function CodeEditor(props: ComponentProps<typeof EditorType>) {
   return (
     <div className="relative h-full min-h-0">

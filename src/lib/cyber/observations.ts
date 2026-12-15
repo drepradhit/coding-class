@@ -1,8 +1,6 @@
 import { create } from "zustand";
 import type { SceneData } from "./schema";
 
-// Only fixed choices from the simulation can enter notes. No free text,
-// identity, storage or progress sync. A replay replaces that row's observation.
 type Observations = {
   rows: Record<string, Record<number, string>>;
   record: (

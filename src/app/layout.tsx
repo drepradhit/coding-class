@@ -9,7 +9,6 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { SITE_URL } from "@/lib/site";
 import "@/styles/globals.css";
 
-// Both are variable fonts: one file covers every weight.
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
@@ -19,11 +18,10 @@ const jakarta = Plus_Jakarta_Sans({
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
-  preload: false, // code font is never the LCP element
+  preload: false,
   display: "swap",
 });
 
-// Headings, buttons and the HUD: the game voice. Single weight; picked over Pixelify Sans, whose "C" reads as "O".
 const jersey = Jersey_10({
   variable: "--font-jersey",
   weight: "400",

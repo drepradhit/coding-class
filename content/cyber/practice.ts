@@ -1,5 +1,3 @@
-// Each pair contrasts the rubric answer with a misconception and a coaching cue.
-// Keep these out of the exam. The lesson order follows SceneData.questions.
 export const practice: Record<string, [string, string][]> = {
   "p1-l01": [
     [

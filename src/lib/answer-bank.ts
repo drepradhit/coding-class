@@ -2,7 +2,6 @@ import type { Exercise } from "./exercise";
 import { shuffleLines } from "./parsons";
 import { checkBlank } from "./fill-blank";
 
-// Small edits that turn a right line into a believable wrong one.
 const SWAPS: [RegExp, string][] = [
   [/_blank/, "_new"],
   [/\bhref=/, "src="],
@@ -23,7 +22,6 @@ const SWAPS: [RegExp, string][] = [
   [/<ul>/, "<ol>"],
 ];
 
-/** Believable wrong versions of a right answer: an attribute left out, a swapped keyword, a number off by one. */
 export function nearMisses(answer: string): string[] {
   const out = SWAPS.map(([re, to]) => answer.replace(re, to));
   const attrs = [...answer.matchAll(/\s[\w-]+="[^"]*"/g)];
@@ -33,11 +31,9 @@ export function nearMisses(answer: string): string[] {
   return [...new Set(out)].filter((x) => x !== answer && x.trim());
 }
 
-// Lines that are only brackets or punctuation make useless chips.
 const trivial = (l: string) =>
   /^[\s{}()[\];,<>/]*$/.test(l) || /^<\/?\w+>$/.test(l);
 
-/** Solution lines a learner has to add: in the solution, missing from the starter. */
 export function missingLines(starter: string, solution: string): string[] {
   const have = new Set(starter.split("\n").map((l) => l.trim()));
   const out = solution
@@ -47,8 +43,6 @@ export function missingLines(starter: string, solution: string): string[] {
   return [...new Set(out)];
 }
 
-// A bank exists only when an author supplied alternatives of the same kind.
-// Each code row replaces one placeholder, never a partially matching statement.
 const inserts: Record<string, string[]> = {
   "javascript-asyncawait-03": [
     "return n * 2;",

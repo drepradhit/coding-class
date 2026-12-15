@@ -8,10 +8,6 @@ type TryItProps = { children?: ReactNode; files?: Record<string, string>; runner
 const FILE_KIND: Record<string, keyof Files> = { "index.html": "html", "style.css": "css", "script.js": "js" };
 const KIND: Record<string, keyof Files> = { css: "css", js: "js", javascript: "js", py: "py", python: "py", sql: "sql" };
 
-/**
- * MDX: wraps one fenced block (```html / ```css / ```js) or takes `files`.
- * Renders the highlighted block on the server; the editor only loads after "Coba Sendiri".
- */
 export function TryIt({ children, files, runner }: TryItProps) {
   if (files) {
     const initial: Files = {};

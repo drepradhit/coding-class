@@ -1,4 +1,3 @@
-/* Avatar pixel layers, 16×20. "." is transparent, "," erases what is below. Keys are resolved by avatarPalette(). */
 export type Layer = { y: number; rows: readonly string[] };
 
 export const BASE: Layer = {

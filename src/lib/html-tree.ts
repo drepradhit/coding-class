@@ -7,10 +7,6 @@ const ATTR = /([^\s=>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
 
 export const isElement = (n: TreeNode): n is ElementNode => "tag" in n;
 
-/**
- * Small HTML parser for lesson diagrams: elements, attributes and text; comments and doctype are dropped.
- * shortcut: no entity decoding or implied tags (an unclosed <p> just nests), fine for hand-written snippets.
- */
 export function parseHtml(src: string): TreeNode[] {
   const root: ElementNode = { tag: "#root", attrs: [], children: [] };
   const stack = [root];

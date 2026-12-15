@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 
 const cell = (v: unknown) => (v === null ? "NULL" : String(v));
 
-/** Query results as pixel tables, one per statement that returned rows. */
 export function SqlOutput({ result, loading, className }: { result: SqlResult | null; loading: boolean; className?: string }) {
   const m = useMessages();
   return (

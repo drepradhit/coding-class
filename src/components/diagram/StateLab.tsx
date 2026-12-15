@@ -28,7 +28,6 @@ export function StateLab() {
         ))}
       </div>
 
-      {/* A single card that rerenders per state, the way a real screen would. */}
       <div className="pixel mx-auto grid min-h-[9rem] max-w-xs place-items-center bg-surface p-6 text-center">
         {state === "loading" && (
           <div className="flex flex-col items-center gap-3">

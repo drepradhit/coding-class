@@ -10,7 +10,6 @@ type Key = "width" | "padding" | "border" | "margin";
 const RANGE: Record<Key, [number, number]> = { width: [60, 160], padding: [0, 32], border: [0, 12], margin: [0, 32] };
 const SWATCH: Record<Key, string> = { width: "bg-sky-50", padding: "bg-teal-50", border: "bg-coral-400", margin: "bg-sun-50" };
 
-/** MDX: <BoxModel /> or <BoxModel sizing="border-box" padding={24} /> — sliders for every layer of the box, with the width math shown live. */
 export function BoxModel(props: { width?: number; padding?: number; border?: number; margin?: number; sizing?: Sizing }) {
   const m = useMessages().diagram.box;
   const [v, setV] = useState<Record<Key, number>>({ width: props.width ?? 120, padding: props.padding ?? 16, border: props.border ?? 4, margin: props.margin ?? 16 });

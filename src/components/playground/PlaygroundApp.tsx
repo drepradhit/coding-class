@@ -34,15 +34,13 @@ const read = (key: string) => {
 const write = (key: string, value: string) => {
   try {
     localStorage.setItem(key, value);
-  } catch {
-    // Best-effort, like autosave.
-  }
+  } catch {}
 };
-const same = (a: Files, b: Files) => ["html", "css", "js"].every((k) => (a[k as keyof Files] ?? "") === (b[k as keyof Files] ?? ""));
+const tabs = ["html", "css", "js"] as const;
+const same = (a: Files, b: Files) => tabs.every((key) => (a[key] ?? "") === (b[key] ?? ""));
 
 type Initial = { files: Files; shared: boolean; brokenShare: boolean };
 
-// Client-only (loaded with ssr: false), so reading location/localStorage during init is safe.
 function readInitial(): Initial {
   const hash = location.hash.startsWith("#code=") ? location.hash.slice(6) : "";
   if (hash) {
@@ -54,12 +52,8 @@ function readInitial(): Initial {
   const code = q.get("code");
   if (code && (lang === "html" || lang === "css" || lang === "js"))
     return { files: { html: "", css: "", js: "", [lang]: code }, shared: false, brokenShare: !!hash };
-  try {
-    const saved = decodeShare(localStorage.getItem(STORAGE_KEY) ?? "");
-    if (saved) return { files: { html: "", css: "", js: "", ...saved }, shared: false, brokenShare: !!hash };
-  } catch {
-    // Storage blocked (private mode): fall through to the starter.
-  }
+  const saved = decodeShare(read(STORAGE_KEY) ?? "");
+  if (saved) return { files: { html: "", css: "", js: "", ...saved }, shared: false, brokenShare: !!hash };
   return { files: STARTER, shared: false, brokenShare: !!hash };
 }
 
@@ -72,7 +66,6 @@ export default function PlaygroundApp() {
   const locale = useLocale();
   const [project, setProject] = useState<Template | undefined>(() => (init.shared ? undefined : TEMPLATES.find((p) => p.id === (read(PROJECT_KEY) ?? "sapa"))));
   const [auto, setAuto] = useState(() => read(AUTO_KEY) === "1");
-  // Replacing changed code takes a second click on the same project.
   const [armed, setArmed] = useState<string | null>(null);
   const [gen, setGen] = useState(0);
   const base = project?.files ?? (init.shared ? init.files : STARTER);
@@ -82,7 +75,7 @@ export default function PlaygroundApp() {
     setArmed(null);
     setProject(p);
     setFiles(p.files);
-    setGen((g) => g + 1); // remount so the new project runs right away
+    setGen((g) => g + 1);
     write(PROJECT_KEY, p.id);
     show(t.loaded(p.title[locale]));
   }
@@ -101,13 +94,7 @@ export default function PlaygroundApp() {
   }, [init.brokenShare, show, t]);
 
   useEffect(() => {
-    const id = setTimeout(() => {
-      try {
-        localStorage.setItem(STORAGE_KEY, encodeShare(files));
-      } catch {
-        // Autosave is best-effort.
-      }
-    }, 500);
+    const id = setTimeout(() => write(STORAGE_KEY, encodeShare(files)), 500);
     return () => clearTimeout(id);
   }, [files]);
 
@@ -147,7 +134,6 @@ export default function PlaygroundApp() {
                     on ? "bg-sun-400" : "bg-surface hover:bg-surface-muted",
                   )}
                 >
-                  {/* Level number, like a stage select. */}
                   <span className="absolute -top-2 -left-2 grid size-5 place-items-center border-2 border-ink bg-ink font-pixel text-tiny text-on-dark">{i + 1}</span>
                   <span className={cn("pixel grid size-8 shrink-0 place-items-center transition-transform group-hover:-rotate-6", TONES[i % TONES.length])}>
                     <Icon weight="duotone" size={18} aria-hidden="true" />
@@ -201,7 +187,6 @@ export default function PlaygroundApp() {
         }
       />
 
-      {/* NPC dialogue, docked at the bottom like a game quest box. */}
       <Mission
         key={project?.id ?? "welcome"}
         label={project ? t.mission : "Playground"}
@@ -212,7 +197,6 @@ export default function PlaygroundApp() {
   );
 }
 
-/** Buddy "speaks" the mission: it types out like a game NPC, and Buddy animates while talking. Remount (key) to restart. */
 function Mission({ label, text, startAction }: { label: string; text: string; startAction: BuddyAction }) {
   const { typed, done } = useTypewriter(text);
   return (
@@ -221,7 +205,6 @@ function Mission({ label, text, startAction }: { label: string; text: string; st
         <Buddy action={done ? "idle" : startAction} interactive className="h-16 sm:h-20" />
       </div>
       <div className="relative min-w-0 flex-1 border-[3px] border-ink bg-surface px-3 py-2.5">
-        {/* speech-bubble tail pointing at Buddy */}
         <span aria-hidden="true" className="absolute top-1/2 -left-[11px] size-3.5 -translate-y-1/2 rotate-45 border-b-[3px] border-l-[3px] border-ink bg-surface" />
         <p className="text-small leading-snug sm:text-body">
           <strong className="mr-2 inline-block bg-ink px-1.5 py-0.5 align-middle font-pixel text-tiny text-on-dark">{label}</strong>

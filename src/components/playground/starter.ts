@@ -1,6 +1,5 @@
 import type { Files } from "@/lib/runners/types";
 
-// The first thing a new visitor runs: small, styled, and clickable, so there is something to play with right away.
 export const STARTER: Files = {
   html: `<main class="card">
   <div class="avatar" id="avatar">:)</div>

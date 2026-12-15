@@ -11,19 +11,12 @@ import {
   useProgress,
 } from "@/lib/progress/store";
 
-/**
- * Bridges the in-memory progress store with the server:
- * - guest (or auth not configured): nothing persists; just mark hydrated.
- * - logged in: load the server copy, merge this session's local progress into it once,
- *   push the merge, then debounce-push every later change.
- */
 export function ProgressSync({ configured }: { configured: boolean }) {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id ?? null;
   const onboarding = useProgress((s) => s.onboarding);
   const loadedFor = useRef<string | null>(null);
 
-  // Load + initial merge, once per logged-in user. Guests just hydrate.
   useEffect(() => {
     if (!configured) {
       markHydrated();
@@ -58,9 +51,7 @@ export function ProgressSync({ configured }: { configured: boolean }) {
           headers: { "content-type": "application/json" },
           body: JSON.stringify(merged),
         });
-      } catch {
-        // Offline / failed load: keep whatever is in memory.
-      } finally {
+      } catch {} finally {
         if (!cancelled) markHydrated();
       }
     })();
@@ -69,12 +60,10 @@ export function ProgressSync({ configured }: { configured: boolean }) {
     };
   }, [configured, isPending, userId]);
 
-  // Debounced save of later changes while logged in.
   useEffect(() => {
     if (!configured || !userId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const unsub = useProgress.subscribe(() => {
-      // Don't save until the initial load+merge for this user has run.
       if (loadedFor.current !== userId) return;
       clearTimeout(timer);
       timer = setTimeout(() => {

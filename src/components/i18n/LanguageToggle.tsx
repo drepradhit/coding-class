@@ -6,7 +6,6 @@ import { LOCALE_COOKIE, LOCALES } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import { useLocale, useMessages } from "./I18nProvider";
 
-/** ID / EN switch. Saves the choice in a cookie for a year and re-renders the page on the server. */
 export function LanguageToggle({ className }: { className?: string }) {
   const locale = useLocale();
   const m = useMessages();

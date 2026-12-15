@@ -1,6 +1,5 @@
 import { blank, quiz } from "@/lib/exercise-pack";
 
-// go course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("go-halo-01", 1, {
     title: "Program gagal",

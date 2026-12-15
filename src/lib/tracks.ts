@@ -6,17 +6,14 @@ export type Category = (typeof CATEGORIES)[number];
 
 export type TrackMeta = {
   title: string;
-  /** English title when it differs from `title`. */
   titleEn?: string;
   category: Category;
   tone: Tone;
-  /** CSS ink color for icons and progress, always the tone's -700 */
   accent: string;
 };
 
 const tone = (t: Tone) => ({ tone: t, accent: `var(--${t}-700)` });
 
-// The whole catalog, in display order. Every course is open; none depends on another.
 export const TRACKS = {
   "mulai-ngoding": { title: "Mulai Ngoding", titleEn: "Start Coding", category: "basics", ...tone("teal") },
   git: { title: "Git & GitHub", category: "basics", ...tone("coral") },

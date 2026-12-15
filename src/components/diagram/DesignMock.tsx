@@ -16,7 +16,6 @@ type Variant =
   | "bottomNav"
   | "microcopy";
 
-/** A Figma-like preview frame: a title bar, then a dotted design canvas holding a rendered mock (no code). */
 function Frame({ label, children }: { label: string; children: ReactNode }) {
   return (
     <figure className="pixel my-8 overflow-hidden bg-surface">

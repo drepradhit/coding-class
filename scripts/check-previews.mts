@@ -6,7 +6,7 @@ import uiux from "../content/walkthroughs/uiux.json";
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
 await page.route("**/*", (r) => r.abort());
-await page.evaluate("globalThis.__name = fn => fn"); // tsx keeps function names via this helper.
+await page.evaluate("globalThis.__name = fn => fn");
 const evidence: {
   key: string;
   input: string;

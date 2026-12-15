@@ -1,6 +1,5 @@
 type Item = { id: string; track: string };
 
-/** "Untukmu": resume the last lesson, then the rest of that track, then the next lesson of every other track. */
 export function forYou<T extends Item>(lessons: T[], completed: Record<string, string>, lastVisited: string | null, limit = 3) {
   const open = lessons.filter((l) => !completed[l.id]);
   const picked: T[] = [];
@@ -19,12 +18,7 @@ export function recommendations<T extends Item>(lessons: T[], completed: Record<
   return lessons.filter((l) => !completed[l.id] && !ids.has(l.id)).slice(0, limit);
 }
 
-/**
- * Where "Lanjutkan" goes: the last visited level if unfinished, else the next unfinished level of that same course.
- * Falls back to the most recently finished level when nothing was visited. `done` = that whole course is finished.
- */
 export function resumePoint<T extends Item>(lessons: T[], completed: Record<string, string>, lastVisited: string | null) {
-  // Only lessons that still exist: a renamed lesson in old progress must not hide the rest.
   const recent = lessons.filter((l) => completed[l.id]).sort((a, b) => completed[b.id]!.localeCompare(completed[a.id]!))[0];
   const last = lessons.find((l) => l.id === lastVisited) ?? recent;
   if (!last) return null;

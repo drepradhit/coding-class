@@ -7,7 +7,6 @@ import { DiagramFrame } from "./DiagramFrame";
 
 export type MemoryStep = { line: number; vars?: Record<string, string>; out?: string; note?: string };
 
-/** "[1, 2, 3]" → ["1", "2", "3"]. shortcut: top-level commas only, nested arrays show as one cell. */
 function cells(value: string): string[] | null {
   if (!/^\[.*\]$/.test(value.trim())) return null;
   const body = value.trim().slice(1, -1);
@@ -26,10 +25,6 @@ function cells(value: string): string[] | null {
   return [...out, cur.trim()];
 }
 
-/**
- * MDX: <MemorySteps code={`let a = 1\na = a + 1`} steps={[{ line: 1, vars: { a: "1" } }, { line: 2, vars: { a: "2" }, note: "..." }]} />
- * Each step names the line that just ran and only the variables it changed; arrays get drawn as indexed cells.
- */
 export function MemorySteps({ code, steps }: { code: string; steps: MemoryStep[] }) {
   const m = useMessages().diagram.mem;
   const [at, setAt] = useState(-1);

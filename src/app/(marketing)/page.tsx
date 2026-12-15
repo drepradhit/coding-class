@@ -15,7 +15,6 @@ import { getLocale, getMessages } from "@/lib/i18n/server";
 import { CATEGORIES, trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
-/** Courses to feature on the landing, grouped by category. A few per section; the rest live on /belajar. */
 const FEATURED_PER_CATEGORY = 4;
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +31,6 @@ export default async function LandingPage() {
   const firstHref = first ? lessonUrl(first) : "/belajar";
   const demoExercise = getExercise("mulai-ngoding-programming-01", locale);
 
-  // Group courses by region, keep only the first few of each for the landing showcase.
   const sections = CATEGORIES.map((cat) => {
     const inCat = tracks.filter((tr) => trackMeta(tr.slug).category === cat);
     return { cat, shown: inCat.slice(0, FEATURED_PER_CATEGORY), extra: Math.max(0, inCat.length - FEATURED_PER_CATEGORY) };
@@ -42,7 +40,6 @@ export default async function LandingPage() {
     <div className="mx-auto max-w-[1280px] px-5 lg:px-10">
       <MarketingNav />
       <main className="flex flex-col gap-24 pb-16 lg:gap-36">
-        {/* Hero: a game screen you can actually play. Headline on top, a playable stage below. */}
         <section className="flex flex-col gap-8 pt-6 lg:pt-10">
           <div className="flex max-w-[52ch] flex-col gap-5">
             <h1 className="text-display [text-shadow:3px_3px_0_var(--sun-400)]">{t.title}</h1>

@@ -1,7 +1,6 @@
 import type { Exercise } from "@/lib/exercise";
 import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
-// dsa course. Each exercise: Indonesian first, then English in the same order.
 const pack: Exercise[] = [
   quiz("dsa-bigo-01", 1, {
     title: "Big O: O(n)",

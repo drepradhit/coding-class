@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { Tone } from "@/lib/tokens";
 
-/** Two things side by side with a VS badge between them. Markdown lists inside each side get ✓/✗ marks via `good`. */
 export function Compare({ children }: { children: ReactNode }) {
   return (
     <div className="relative my-8 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">

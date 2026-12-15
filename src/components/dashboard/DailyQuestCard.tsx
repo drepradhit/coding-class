@@ -12,12 +12,10 @@ import { cn } from "@/lib/utils";
 
 const noop = () => () => {};
 
-/** Daily quest: one lesson a day keeps the streak alive. The flame lights up once you're active today. */
 export function DailyQuestCard() {
   const t = useMessages().daily;
   const hydrated = useHydrated();
   const streak = useProgress((s) => s.streak);
-  // "Now" is client-only, like the activity log, so server and first client render agree.
   const today = useSyncExternalStore(noop, () => jakartaDate(new Date().toISOString()), () => "");
   const doneToday = hydrated && today !== "" && streak.lastActiveDate === today;
   const lit = doneToday || (hydrated && streak.current > 0);

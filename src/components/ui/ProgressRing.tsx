@@ -8,7 +8,6 @@ type ProgressRingProps = {
   label: string;
   size?: number;
   stroke?: number;
-  /** CSS color, normally a track token such as "var(--coral-700)" */
   color?: string;
   className?: string;
 };
@@ -38,7 +37,6 @@ export function ProgressRing({
       className={className}
     >
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface-sunken)" strokeWidth={stroke} />
-      {/* stroke-dashoffset is the only way to fill a ring; it paints without layout. */}
       <motion.circle
         cx={size / 2}
         cy={size / 2}

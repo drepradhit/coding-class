@@ -4,31 +4,26 @@ import { CastleTurret, Star } from "@phosphor-icons/react";
 import { animate, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { useHydrated, useProgress } from "@/lib/progress/store";
 import { cn } from "@/lib/utils";
 
-/** `boss`: the area boss node; its id is the boss key. */
 export type MapLevel = { id: string; title: string; href: string; module: string; boss?: boolean };
 
 const COLS = 4;
-// Cell height is fixed so the vertical path between rows is a known length.
 const CELL = "h-36 sm:h-40";
 const ROW_GAP = "1.5rem";
-// Path drawn as dashes; walked segments turn solid grass.
 const PATH_TODO = "repeating-linear-gradient(var(--dir), var(--ink) 0 6px, transparent 6px 12px)";
 
-/** Grid slot for step i on a snake path: left→right on even rows, right→left on odd rows. */
 export function snakeSlot(i: number) {
   const row = Math.floor(i / COLS);
   const col = i % COLS;
   return { row: row + 1, col: row % 2 === 0 ? col + 1 : COLS - col };
 }
 
-/** Where the path leaves step i toward step i+1. */
 function exit(i: number): "right" | "left" | "down" {
   if ((i + 1) % COLS === 0) return "down";
   return Math.floor(i / COLS) % 2 === 0 ? "right" : "left";
@@ -51,10 +46,17 @@ function Path({ dir, walked }: { dir: "right" | "left" | "down"; walked: boolean
   );
 }
 
-/**
- * One world as a winding path of level nodes. DOM order follows the path, so Tab walks the levels in order.
- * Bit stands on "here": the last visited unfinished level of this world, else its first unfinished one.
- */
+export function numberLevels(levels: MapLevel[]) {
+  const modules = new Set<string>();
+  let lesson = 0;
+  return levels.map((level, index) => {
+    modules.add(level.module);
+    const startsArea = level.module !== levels[index - 1]?.module;
+    if (!level.boss) lesson++;
+    return { level, lesson, area: startsArea ? modules.size : null };
+  });
+}
+
 export function AdventureMap({ world, levels }: { world: number; levels: MapLevel[] }) {
   const m = useMessages();
   const lessonsDone = useProgress((s) => s.completedLessons);
@@ -65,7 +67,6 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
   const here = (lastHere ?? levels.find((l) => !isDone(l)))?.id;
   const finished = levels.every(isDone);
   const box = useRef<HTMLDivElement>(null);
-  // Node elements in path order; the castle is the last one.
   const nodes = useRef<(HTMLElement | null)[]>([]);
   const at = finished ? levels.length : Math.max(0, levels.findIndex((l) => l.id === here));
   const router = useRouter();
@@ -77,44 +78,39 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
       <PixelIcon name="cloud" size={72} className="absolute top-6 right-[8%] -z-20" />
       <PixelIcon name="cloud" size={48} className="absolute top-[45%] left-[3%] -z-20 opacity-80" />
       <ol className="grid grid-cols-4 px-2 pt-10 pb-6 sm:px-6" style={{ rowGap: ROW_GAP }}>
-        {levels.map((l, i) => {
-          const done = isDone(l);
-          // Bosses don't take a level number, so numbers match the lesson pages.
-          const no = levels.slice(0, i + 1).filter((x) => !x.boss).length;
-          const isHere = l.id === here;
-          const newArea = i === 0 || levels[i - 1]!.module !== l.module;
+        {numberLevels(levels).map(({ level, lesson, area }, i) => {
+          const done = isDone(level);
+          const isHere = level.id === here;
           const { row, col } = snakeSlot(i);
           return (
-            <li key={l.id} className={cn("relative flex flex-col items-center gap-1.5 px-1 text-center", CELL)} style={{ gridRow: row, gridColumn: col }}>
+            <li key={level.id} className={cn("relative flex flex-col items-center gap-1.5 px-1 text-center", CELL)} style={{ gridRow: row, gridColumn: col }}>
               <Path dir={exit(i)} walked={done} />
               <Link
                 ref={(el) => {
                   nodes.current[i] = el;
                 }}
-                href={l.href}
+                href={level.href}
                 onClick={(e) => {
-                  // New tab, modifier clicks and reduced motion keep the normal link behavior.
                   if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                   e.preventDefault();
-                  // A second click while walking skips the walk.
-                  if (goal) router.push(l.href);
-                  else setGoal({ i, href: l.href });
+                  if (goal) router.push(level.href);
+                  else setGoal({ i, href: level.href });
                 }}
-                aria-label={(l.boss ? l.title : m.map.level(world, no, l.title)) + (done ? m.map.done : isHere ? m.map.here : "")}
+                aria-label={(level.boss ? level.title : m.map.level(world, lesson, level.title)) + (done ? m.map.done : isHere ? m.map.here : "")}
                 className={cn(
                   "pixel-btn grid size-14 shrink-0 place-items-center font-pixel text-h3 text-ink transition-transform duration-100 hover:-translate-y-0.5",
-                  done ? "bg-sun-400" : isHere ? "bg-teal-400" : l.boss ? "bg-coral-400" : "bg-surface",
+                  done ? "bg-sun-400" : isHere ? "bg-teal-400" : level.boss ? "bg-coral-400" : "bg-surface",
                 )}
               >
-                {done ? <Star weight="fill" size={24} aria-hidden="true" /> : isHere ? <span className="animate-blink">▶</span> : l.boss ? <PixelIcon name="bug" size={34} /> : no}
+                {done ? <Star weight="fill" size={24} aria-hidden="true" /> : isHere ? <span className="animate-blink">▶</span> : level.boss ? <PixelIcon name="bug" size={34} /> : lesson}
               </Link>
-              {newArea && (
+              {area !== null && (
                 <span aria-hidden="true" className="bg-ink px-1.5 font-pixel text-tiny text-on-dark">
-                  {m.map.area(new Set(levels.slice(0, i + 1).map((x) => x.module)).size)}
+                  {m.map.area(area)}
                 </span>
               )}
               <span aria-hidden="true" className={cn("line-clamp-2 bg-page px-1 text-tiny leading-tight sm:text-small", isHere ? "font-semibold text-ink" : "text-secondary")}>
-                {l.title}
+                {level.title}
               </span>
             </li>
           );
@@ -136,7 +132,6 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
         end={levels.length}
         fresh={!levels.some(isDone)}
         goal={goal}
-        onArrive={(href) => router.push(href)}
         box={box}
         nodes={nodes}
       />
@@ -145,13 +140,10 @@ export function AdventureMap({ world, levels }: { world: number; levels: MapLeve
   );
 }
 
-// Seconds per node. Long trips speed up so no walk takes longer than MAX_TRIP_S.
 const STEP_S = 0.9;
 const MAX_TRIP_S = 3.6;
-// Pause on the node ("Ayo!") before the level opens.
 const ARRIVE_MS = 500;
 
-/** Node indices walked from `from` to `to`, both ends included, in either direction. */
 export function walkPath(from: number, to: number) {
   const dir = to >= from ? 1 : -1;
   return Array.from({ length: Math.abs(to - from) + 1 }, (_, k) => from + dir * k);
@@ -161,25 +153,18 @@ export const tripSeconds = (steps: number) => Math.min(steps * STEP_S, MAX_TRIP_
 
 type Goal = { i: number; href: string };
 
-/** Where the character stands on node i: its top-left corner, so the node number stays visible. */
 function spot(box: HTMLElement, node: HTMLElement) {
   const n = node.getBoundingClientRect();
   const b = box.getBoundingClientRect();
   return { x: n.left - b.left + n.width / 2 - 37, y: n.top - b.top - 36 };
 }
 
-/**
- * Your character on the map. It remembers where it stood last time (per world) and walks the path
- * to the current level carrying a laptop. Picking a level makes it walk there first, then the level opens.
- * Reduced motion: it just stands there and links open right away.
- */
 function Walker({
   world,
   at,
   end,
   fresh,
   goal,
-  onArrive,
   box,
   nodes,
 }: {
@@ -188,29 +173,27 @@ function Walker({
   end: number;
   fresh: boolean;
   goal: Goal | null;
-  onArrive: (href: string) => void;
   box: RefObject<HTMLDivElement | null>;
   nodes: RefObject<(HTMLElement | null)[]>;
 }) {
+  const router = useRouter();
   const m = useMessages();
   const hydrated = useHydrated();
   const reduce = useReducedMotion();
   const me = useRef<HTMLDivElement>(null);
   const start = useRef<number | null>(null);
-  // Node the character stands on (or is walking to).
   const cur = useRef(at);
   const [action, setAction] = useState<BuddyAction>("idle");
   const [say, setSay] = useState<string>();
   const [placed, setPlaced] = useState(false);
   const key = `cc-map-pos-${world}`;
-  const remember = (i: number) => {
+  const remember = useEffectEvent((i: number) => {
     try {
       localStorage.setItem(key, String(i));
     } catch {}
-  };
+  });
 
-  /** Animates along the path; resolves when the character arrives. */
-  const walk = (from: number, to: number) => {
+  const walk = useEffectEvent((from: number, to: number) => {
     const pts = walkPath(from, to).map((i) => spot(box.current!, nodes.current[i]!));
     void animate(me.current!, pts[0]!, { duration: 0 });
     cur.current = to;
@@ -218,12 +201,10 @@ function Walker({
     setAction("carry");
     setSay(undefined);
     return animate(me.current!, { x: pts.map((p) => p.x), y: pts.map((p) => p.y) }, { duration: tripSeconds(pts.length - 1), ease: "linear" });
-  };
+  });
 
-  // Arrival on the map: walk from where you stood last time to the current level.
   useEffect(() => {
     if (!hydrated || !me.current || !box.current) return;
-    // Read once per mount, so a re-run of this effect (dev Strict Mode, a dep change) still knows the old spot.
     if (start.current === null) {
       try {
         start.current = Number(localStorage.getItem(key) ?? NaN);
@@ -251,11 +232,8 @@ function Walker({
       timers.forEach(clearTimeout);
       window.removeEventListener("resize", onResize);
     };
-    // walk/remember only read refs; re-running on their identity would restart the walk every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hydrated, reduce, at, end, fresh]);
+  }, [hydrated, reduce, at, end, fresh, box, nodes, key, m.map.start]);
 
-  // A level was picked: walk there, say "Ayo!", then open it.
   useEffect(() => {
     if (!goal || !me.current || !box.current) return;
     const run = walk(cur.current, goal.i);
@@ -264,7 +242,7 @@ function Walker({
       remember(goal.i);
       setAction("ready");
       setSay(m.map.go);
-      t = setTimeout(() => onArrive(goal.href), ARRIVE_MS);
+      t = setTimeout(() => router.push(goal.href), ARRIVE_MS);
     };
     if (run) void run.then(go);
     else go();
@@ -272,11 +250,9 @@ function Walker({
       run?.stop();
       clearTimeout(t);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [goal]);
+  }, [goal, box, router, m.map.go]);
 
   return (
-    // Plain div: moved imperatively by animate(), so React re-renders must not own its transform.
     <div ref={me} className="pointer-events-none absolute top-0 left-0 z-10" style={{ opacity: placed ? 1 : 0 }}>
       <Buddy action={action} say={say} interactive className="pointer-events-auto h-10" />
     </div>

@@ -6,7 +6,6 @@ import type { LogEntry } from "@/lib/runners/types";
 
 type PreviewProps = { srcdoc: string; runKey: number; onLog: (l: LogEntry) => void };
 
-/** Sandboxed without allow-same-origin: user code gets an opaque origin and can't touch this site's storage or cookies. */
 export const PREVIEW_SANDBOX = "allow-scripts allow-modals allow-forms allow-popups";
 
 export function Preview({ srcdoc, runKey, onLog }: PreviewProps) {

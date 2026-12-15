@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { isActive, TAB_NAV } from "./nav";
 import { NavIcon } from "./NavIcon";
 
-/** Phone navigation: pinned to the bottom edge, full width (not a floating pill). */
 export function BottomTabBar() {
   const m = useMessages();
   const pathname = usePathname();

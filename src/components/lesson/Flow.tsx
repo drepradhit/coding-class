@@ -45,7 +45,6 @@ export const FLOW_ICONS = {
   fix: Wrench,
 };
 
-/** A process drawn as numbered cards with arrows: left to right on wide screens, top to bottom on phones. */
 export function Flow({ children }: { children: ReactNode }) {
   return <ol className="my-8 flex list-none flex-col gap-3 p-0 md:flex-row md:items-stretch [counter-reset:flow]">{children}</ol>;
 }
@@ -58,7 +57,6 @@ export function FlowStep({ icon, title, children }: { icon?: keyof typeof FLOW_I
         <span className="md:hidden">▼</span>
         <span className="hidden md:inline">▶</span>
       </span>
-      {/* Phones: compact row (icon left). Wide screens: tall card (icon on top). */}
       <div className="pixel flex h-full w-full items-center gap-3 bg-surface px-3 py-2.5 md:flex-col md:gap-2 md:py-4 md:text-center">
         <span className="pixel grid size-10 shrink-0 place-items-center bg-sun-400 text-ink md:size-11">
           {Icon ? <Icon weight="fill" size={22} aria-hidden="true" /> : <span className="font-pixel text-h3 before:content-[counter(flow)]" />}

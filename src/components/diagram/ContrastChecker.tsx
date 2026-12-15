@@ -48,7 +48,6 @@ export function ContrastChecker() {
 
   return (
     <DiagramFrame label={m.label} hint={m.hint}>
-      {/* Preset swatches */}
       <div className="mb-4 flex flex-wrap gap-2">
         {PRESETS.map((p) => (
           <button
@@ -63,7 +62,6 @@ export function ContrastChecker() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {/* Controls */}
         <div className="flex flex-col gap-3">
           <label className="flex flex-col gap-1">
             <span className="font-pixel text-small">{m.textColor}</span>
@@ -80,7 +78,6 @@ export function ContrastChecker() {
             </div>
           </label>
 
-          {/* Ratio badges */}
           {ratio !== null && (
             <div className="flex flex-col gap-2">
               <p className="font-pixel text-h3">{m.ratio}: <span className="text-teal-700">{ratio.toFixed(2)}:1</span></p>
@@ -96,7 +93,6 @@ export function ContrastChecker() {
           )}
         </div>
 
-        {/* Preview */}
         <div className="pixel flex flex-col gap-2 overflow-hidden border-2 border-ink">
           <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6" style={{ backgroundColor: bgRgb ? bg : "#fff", color: fgRgb ? fg : "#000" }}>
             <p className="font-pixel text-h2">{m.previewHeading}</p>

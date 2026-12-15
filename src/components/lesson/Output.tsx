@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { getMessages } from "@/lib/i18n/server";
 
-/** Static output for code that can't run in the browser. A div, not <pre>: MDX wraps the text in <p>. */
 export async function Output({ children }: { children: ReactNode }) {
   const m = await getMessages();
   return (

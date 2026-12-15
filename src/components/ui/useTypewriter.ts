@@ -3,10 +3,6 @@
 import { useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
-/**
- * RPG-style text reveal. Returns the visible part and whether it is done; reduced motion shows it all.
- * Remount (key) the caller to restart it for new text. Backtick pairs stay closed so half-typed `code` renders.
- */
 export function useTypewriter(text: string, { delay = 450, speed = 18 } = {}) {
   const reduce = useReducedMotion();
   const [n, setN] = useState(reduce ? text.length : 0);

@@ -1,6 +1,5 @@
 import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
-// php course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("php-halo-01", 1, {
     title: "Di mana PHP berjalan?",

@@ -1,4 +1,3 @@
-/** Vector labels stay selectable in the exported PDF. No markup from lessons is evaluated. */
 export function traceDiagram(d: Document, rows: string[], en: boolean) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = d.createElementNS(ns, "svg");

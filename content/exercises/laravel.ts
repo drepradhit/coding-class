@@ -1,6 +1,5 @@
 import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
-// laravel course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("laravel-kenalan-01", 2, {
     title: "Siapa yang urus database?",

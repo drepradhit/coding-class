@@ -1,8 +1,6 @@
 import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
-// Python course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
-  // 01 Getting Started
   quiz("python-halo-01", 0, {
     title: "Hasil print",
     prompt: "Apa yang tampil saat `print(3 + 4)` dijalankan?",
@@ -106,7 +104,6 @@ const pack = [
     hint: "A variable must be filled before it's used.",
     explain: "Ask first, convert the age to a number, calculate, then print.",
   }),
-  // 02 Variables & Types
   quiz("python-var-01", 2, {
     title: "Nama variabel",
     prompt: "Nama variabel mana yang valid di Python?",
@@ -213,7 +210,6 @@ const pack = [
     hint: "Turn the number into text first.",
     explain: "`str(total)` turns 30000 into \"30000\", so both sides of `+` are text.",
   }),
-  // 03 Numbers & Math
   quiz("python-aritmetika-01", 1, {
     title: "Sisa bagi",
     prompt: "Berapa hasil `17 % 5`?",
@@ -317,7 +313,6 @@ const pack = [
     hint: "Modules are imported at the top. The discount is worked out before it's subtracted.",
     explain: "Import, store the price, work out the discount, subtract, round, print.",
   }),
-  // 04 Strings
   quiz("python-string-01", 3, {
     title: "Huruf terakhir",
     prompt: "`city = \"Bandung\"`. Ekspresi mana yang menghasilkan huruf `g`?",
@@ -472,7 +467,6 @@ const pack = [
       ["`2,500,000.00`", "No decimals are added."],
     ],
   }),
-  // 05 Conditionals
   quiz("python-bool-01", 1, {
     title: "Sama dengan",
     prompt: "Mana yang bertanya \"apakah `age` sama dengan 17?",
@@ -575,7 +569,6 @@ const pack = [
     hint: "Strictest condition on top. Watch the block indentation.",
     explain: "if, elif, else from strictest down. The result is B.",
   }),
-  // 06 Loops
   quiz("python-for-01", 2, {
     title: "Isi range",
     prompt: "Angka apa saja yang dihasilkan `range(2, 7, 2)`?",

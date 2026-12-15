@@ -1,7 +1,6 @@
 import { TerminalMark } from "@/components/shell/TerminalMark";
 import { ImageResponse } from "next/og";
 
-// next/og renders outside the DOM, so CSS variables aren't available: these mirror globals.css tokens.
 const C = { text: "#1F2040", muted: "#45475F", backdrop: "#CFE8FF", surface: "#FFFBF0", border: "#1F2040", green: "#5FBF4F", onGreen: "#1F2040" };
 const TONE_HEX: Record<string, string> = { teal: "#23702A", coral: "#B8322A", sun: "#7A4F00", sky: "#1F5FC4" };
 

@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 type PanelProps = {
   title: ReactNode;
   tone?: Tone;
-  /** Right side of the title bar: a link, a count. */
   meta?: ReactNode;
   as?: "div" | "section" | "figure" | "article";
   className?: string;
@@ -13,10 +12,8 @@ type PanelProps = {
   children: ReactNode;
 } & Pick<React.HTMLAttributes<HTMLElement>, "aria-labelledby" | "aria-label">;
 
-// sky has no -400 step; -500 keeps ink text above 4.5:1.
 const BAR: Record<Tone, string> = { teal: "var(--teal-400)", coral: "var(--coral-400)", sun: "var(--sun-400)", sky: "var(--sky-500)" };
 
-/** Signature container (DESIGN.md v4): a game menu window with a colored title bar. */
 export function Panel({ title, tone = "teal", meta, as: Tag = "div", className, bodyClassName, children, ...aria }: PanelProps) {
   return (
     <Tag className={cn("pixel flex min-w-0 flex-col bg-surface", className)} {...aria}>

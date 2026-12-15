@@ -1,4 +1,3 @@
-// Node-only: runs the browser worker source in a worker thread (unit tests and content:check).
 import { Worker } from "node:worker_threads";
 import type { WorkerLike } from "./js";
 

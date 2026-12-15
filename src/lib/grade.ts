@@ -11,7 +11,6 @@ export type GradeText = typeof id.grade;
 
 const show = (v: unknown) => (typeof v === "string" ? JSON.stringify(v) : v === undefined ? "undefined" : JSON.stringify(v) ?? String(v));
 
-/** Runs the user's code once in a worker, evaluates each `call` in its scope and compares with `expect`. */
 export async function gradeJs(
   code: string,
   tests: { name: string; call: string; expect?: unknown }[],
@@ -31,7 +30,6 @@ export async function gradeJs(
   return { results, logs: r.logs };
 }
 
-// Plain JS evaluated inside the test document after the user's page has loaded.
 const CHECKER = String.raw`
 function __f(t) { var a = arguments; return t.replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1]; }); }
 function __ccCheck(t) {
@@ -50,7 +48,6 @@ function __ccCheck(t) {
   return null;
 }`;
 
-/** The user's HTML plus a checker that posts results to the parent and also exposes them as window.__ccResults. */
 export function buildTestDoc(html: string, tests: { name: string; dom: DomCheck }[], text: GradeText = id.grade) {
   const js = `var __T = ${JSON.stringify(text)};${CHECKER}
 window.addEventListener("load", function () { setTimeout(function () {
@@ -64,7 +61,6 @@ window.addEventListener("load", function () { setTimeout(function () {
   return buildSrcdoc({ html, js });
 }
 
-/** Browser only: renders the page in a hidden sandboxed iframe and collects the DOM test results. */
 export function gradeDom(html: string, tests: { name: string; dom: DomCheck }[], text: GradeText = id.grade, timeoutMs = 3000) {
   return new Promise<TestResult[]>((resolve) => {
     const frame = document.createElement("iframe");

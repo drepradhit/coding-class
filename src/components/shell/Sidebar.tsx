@@ -9,7 +9,6 @@ import { NavLinks } from "./NavLinks";
 export async function Sidebar({ exerciseIds }: { exerciseIds: string[] }) {
   const m = await getMessages();
   return (
-    // The column carries the sky so it runs the full page height; the content sticks.
     <div className="hidden border-r-[3px] border-ink bg-page md:block">
       <aside className="sticky top-0 flex h-dvh flex-col overflow-y-auto">
         <div className="relative flex flex-1 flex-col gap-7 px-3 pt-5 pb-6 lg:px-4">
@@ -35,7 +34,6 @@ export async function Sidebar({ exerciseIds }: { exerciseIds: string[] }) {
             </Link>
           </div>
         </div>
-        {/* Ground: grass over dirt, the floor the whole sidebar stands on. */}
         <div aria-hidden="true" className="h-10 shrink-0 border-t-[3px] border-ink bg-dirt shadow-[inset_0_10px_0_var(--teal-400)]" />
       </aside>
     </div>

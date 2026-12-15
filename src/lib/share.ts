@@ -7,7 +7,6 @@ export function encodeShare(files: Files) {
   return compressToEncodedURIComponent(JSON.stringify(files));
 }
 
-/** Returns null for anything that isn't a valid shared playground, never throws. */
 export function decodeShare(hash: string): Files | null {
   try {
     const raw = decompressFromEncodedURIComponent(hash);

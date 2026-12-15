@@ -1,4 +1,3 @@
-// Plain-JS source shared by the JS worker and the iframe console bridge (both run outside the bundle).
 export const FORMAT_SOURCE = String.raw`
 function __ccFormat(v, depth, seen) {
   depth = depth || 0; seen = seen || new WeakSet();

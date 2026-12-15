@@ -32,7 +32,7 @@ const SAMPLE_TEXTS = [
 export function TypographyScale() {
   const m = useMessages().diagram.typo;
   const [base, setBase] = useState(16);
-  const [scaleIdx, setScaleIdx] = useState(3); // Perfect Fourth default
+  const [scaleIdx, setScaleIdx] = useState(3);
   const ratio = SCALES[scaleIdx]!;
 
   function size(step: number) {

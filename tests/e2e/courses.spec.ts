@@ -30,8 +30,6 @@ for (const row of lessons.filter((r) => r.index === 0)) {
         .locator('section[aria-labelledby^="ex-"]')
         .first()
         .locator(isMobile ? "header > span.h-14" : ":scope > div.h-28");
-      // The SQL live editor mounts after hydration. Resolve the current
-      // sprite each time instead of holding a disappearing server node.
       const sprite = mascot
         .locator(isMobile ? 'span[aria-hidden="true"].h-14' : "span.h-full")
         .first();

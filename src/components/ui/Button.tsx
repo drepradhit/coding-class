@@ -18,7 +18,6 @@ const sizes: Record<ButtonSize, string> = {
   lg: "h-13 px-7 text-body-lg",
 };
 
-// Shared so <a>/<Link> can look like a button without nesting interactive elements.
 export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
     "inline-flex cursor-pointer items-center justify-center gap-2 font-pixel font-semibold whitespace-nowrap transition-[background-color,color,transform] duration-100 disabled:cursor-not-allowed disabled:opacity-50",

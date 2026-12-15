@@ -3,7 +3,6 @@ import { Decoration, EditorView, WidgetType, type DecorationSet } from "@codemir
 
 const mark = Decoration.line({ class: "cm-slot" });
 
-/** Slot lines as line decorations, mapped through edits so they follow the code. */
 const slotField = StateField.define<DecorationSet>({
   create: () => Decoration.none,
   update: (v, tr) => v.map(tr.changes),
@@ -26,7 +25,6 @@ class Hint extends WidgetType {
   }
 }
 
-/** Line numbers of the slots, top to bottom. */
 export function slotLines(state: EditorState): number[] {
   const out: number[] = [];
   state.field(slotField, false)?.between(0, state.doc.length, (from) => {
@@ -36,7 +34,6 @@ export function slotLines(state: EditorState): number[] {
   return out;
 }
 
-/** Dashed answer boxes on `lines` (1-based); empty ones show `label`. */
 export function slots(lines: number[], label: string): Extension {
   return [
     slotField.init((state) => Decoration.set(lines.filter((n) => n <= state.doc.lines).map((n) => mark.range(state.doc.line(n).from)))),
@@ -59,7 +56,6 @@ export function slots(lines: number[], label: string): Extension {
   ];
 }
 
-/** Puts `text` in the slot at the cursor if it is empty, else the first empty slot. False when none is free. */
 export function fillSlot(view: EditorView, text: string): boolean {
   const { state } = view;
   const empty = slotLines(state).filter((n) => !state.doc.line(n).text.trim());

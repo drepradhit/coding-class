@@ -1,6 +1,5 @@
 export type Segment = { text: string } | { blank: number };
 
-/** "<[[0]]>Hai</[[1]]>" -> text and numbered blank segments. */
 export function parseBlanks(code: string): Segment[] {
   const out: Segment[] = [];
   let last = 0;
@@ -13,8 +12,6 @@ export function parseBlanks(code: string): Segment[] {
   return out;
 }
 
-// Markup names and SQL keywords fold case. Paths, entities, identifiers,
-// quoted literals and embedded JavaScript keep their spelling.
 export function blankMode(id: string, answers: string[]) {
   if (id.startsWith("sql-") && answers.every((x) => /^[a-z ]+$/i.test(x)))
     return "keyword";

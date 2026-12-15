@@ -12,15 +12,11 @@ import { cn } from "@/lib/utils";
 
 type Text = { id: string; en: string };
 type Look = {
-  /** RPG class name shown as a badge. */
   role: Text;
-  /** What the character says when you hover the card. */
   say: Text;
   pose: BuddyAction;
-  /** The character's own idle loop, so no two cards move alike. */
   idle: TargetAndTransition;
   idleT: Transition;
-  /** Background pattern drawn in the card's tone. */
   pattern: string;
 };
 
@@ -87,7 +83,6 @@ export const LOOKS: Record<string, Look> = {
 };
 export const lookOf = (slug: string) => LOOKS[slug] ?? LOOKS.kampus!;
 
-/** Loops forever unless reduced motion is on; `on` speeds things up while the card is hovered. */
 function useLoop(on: boolean) {
   const reduce = useReducedMotion();
   return (
@@ -212,7 +207,6 @@ const Server = ({ loop }: { loop: ReturnType<typeof useLoop> }) => (
         <span className="ml-auto h-1 w-6 bg-surface/40" />
       </div>
     ))}
-    {/* database cylinder */}
     <div className="absolute top-6 right-3 flex w-10 flex-col items-center">
       <span className="h-3 w-10 rounded-[50%] border-2 border-ink bg-teal-300" />
       <span className="-mt-1.5 h-9 w-10 border-x-2 border-b-2 border-ink bg-teal-400" />
@@ -398,7 +392,6 @@ const SCENES: Record<
   kampus: Books,
 };
 
-/** A tiny animated workplace for each career: what the job looks like day to day. */
 export function RoadmapScene({
   slug,
   hover,

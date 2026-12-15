@@ -6,10 +6,8 @@ import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy } from "@/components/illustrations/Buddy";
 import { useHydrated, useProgress } from "@/lib/progress/store";
 
-/** Remembers the last opened lesson for "Lanjutkan Belajar". */
 export function LessonVisit({ id }: { id: string }) {
   const hydrated = useHydrated();
-  // Writing before saved progress loads would persist an empty store over it.
   useEffect(() => {
     if (hydrated) useProgress.getState().visitLesson(id);
   }, [id, hydrated]);
@@ -40,7 +38,6 @@ export function useTrackPercent(lessonIds: string[]) {
     : 0;
 }
 
-/** Pixel progress bar for a track, with the percentage in words. */
 export function TrackBar({ lessonIds, title }: { lessonIds: string[]; title: string }) {
   const m = useMessages();
   const pct = useTrackPercent(lessonIds);
@@ -54,7 +51,6 @@ export function TrackBar({ lessonIds, title }: { lessonIds: string[]; title: str
   );
 }
 
-/** Course header buddy: ready to start, idle mid-way, celebrating when the course is done. */
 export function TrackBuddy({ lessonIds }: { lessonIds: string[] }) {
   const pct = useTrackPercent(lessonIds);
   return <Buddy action={pct === 100 ? "victory" : pct === 0 ? "ready" : "idle"} interactive className="h-24 shrink-0 self-end" />;

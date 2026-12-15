@@ -1,4 +1,3 @@
-// One short caption per scene. The final column is the comparison, not a transcript.
 export type Action =
   | "soc"
   | "audit"

@@ -1,7 +1,6 @@
 import type { Locale } from "./i18n/locale";
 
 type Text = { id: string; en: string };
-/** A course on the road; `say` is what the character tells you at this stop (defaults to the course description). */
 export type Stop = { track: string; say?: Text };
 export type Branch = { id: string; title: Text; blurb: Text; stops: Stop[] };
 export type Roadmap = {
@@ -9,13 +8,9 @@ export type Roadmap = {
   title: Text;
   tagline: Text;
   tone: "teal" | "coral" | "sun" | "sky";
-  /** Courses everyone on this road takes first. */
   start: Stop[];
-  /** A fork: pick one branch (e.g. React or Laravel). */
   choice?: { question: Text; branches: Branch[] };
-  /** Courses after the fork. */
   finish: Stop[];
-  /** Nice to have, off the main road. */
   optional: Stop[];
 };
 
@@ -153,15 +148,12 @@ export const ROADMAPS: Roadmap[] = [
 export const getRoadmap = (slug: string) => ROADMAPS.find((r) => r.slug === slug);
 export const t = (text: Text, locale: Locale) => text[locale];
 
-/** The road for a chosen branch (or the first branch before choosing): start, branch, finish. */
 export function route(r: Roadmap, branchId?: string): Stop[] {
   const branch = r.choice?.branches.find((b) => b.id === branchId) ?? r.choice?.branches[0];
   const seen = new Set<string>();
-  // A course on the road only once, even if a branch repeats one from the start.
   return [...r.start, ...(branch?.stops ?? []), ...r.finish].filter((x) => !seen.has(x.track) && seen.add(x.track));
 }
 
-/** The roadmap you started that has `track` on its road, and the course after it (none at the finish line). */
 export function nextOnRoad(started: Record<string, string>, track: string) {
   for (const r of ROADMAPS) {
     const branch = started[r.slug];

@@ -1,8 +1,6 @@
 import type { Walk } from "../../src/lib/learning";
 import type { Locale } from "../../src/lib/i18n/locale";
 
-// Standalone topics that differ from their nearest chapter, plus drills where
-// repeating the chapter trace would give away the answer.
 type Example = [string, string, string, string, string, string, string];
 const examples: Record<string, Example> = {
   "css-position": [

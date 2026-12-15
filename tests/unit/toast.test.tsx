@@ -17,7 +17,6 @@ test("keeps at most 3 toasts and removes them after 2500ms", () => {
   expect(screen.queryByText("a")).toBeNull();
   expect(screen.getByRole("status").textContent).toBe("bcd");
   act(() => vi.advanceTimersByTime(3000));
-  // Exiting toasts stay mounted as inert until motion finishes the exit animation.
   expect(screen.getByText("d")).toHaveAttribute("inert");
   vi.useRealTimers();
 });

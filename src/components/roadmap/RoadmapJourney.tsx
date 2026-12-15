@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Trophy } from "@phosphor-icons/react";
 import { animate, AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { confetti } from "@/components/exercise/feedback";
 import { Rich } from "@/components/exercise/Rich";
 import { useMessages } from "@/components/i18n/I18nProvider";
@@ -24,7 +24,6 @@ export type StopView = { track: string; title: string; say: string; href: string
 export type BranchView = { id: string; title: string; blurb: string; tracks: string[] };
 type Props = { slug: string; title: string; question?: string; branches: BranchView[]; routes: Record<string, StopView[]>; optional: StopView[] };
 
-/** The career walkthrough: pick a fork (if the road has one), then walk the road course by course with your character. */
 export function RoadmapJourney(p: Props) {
   const hydrated = useHydrated();
   const chosen = useProgress((s) => s.roadmaps[p.slug]);
@@ -68,7 +67,6 @@ function CourseIcon({ track, size = 26 }: { track: string; size?: number }) {
   return <TechIcon track={track} size={size} />;
 }
 
-/** RPG dialog box: the character's portrait and typed-out words. */
 function Dialog({ text, title, action, portrait = true, children }: { text: string; title: string; action: BuddyAction; portrait?: boolean; children?: ReactNode }) {
   const { typed, done } = useTypewriter(text, { delay: 250 });
   return (
@@ -105,7 +103,6 @@ function Fork({ question, branches, current, onPick }: { question: string; branc
         <motion.div className="mb-8" animate={picked && !reduce ? { y: [0, -30, 0] } : undefined} transition={{ duration: 0.4 }}>
           <Buddy action={picked ? "happy" : "think"} className="h-24" />
         </motion.div>
-        {/* Signpost at the fork: one board per branch, swaying. */}
         <div aria-hidden="true" className="relative mb-8 flex flex-col items-center">
           <div className="absolute bottom-10 flex w-max flex-col items-center gap-1.5">
             {branches.slice(0, 3).map((b, i) => (
@@ -164,7 +161,6 @@ function Fork({ question, branches, current, onPick }: { question: string; branc
 }
 
 const COLS_PATH = "repeating-linear-gradient(var(--dir), var(--ink) 0 6px, transparent 6px 12px)";
-// What pops out of a stop when you arrive, so each stop feels different.
 const BURST = ["star", "coin", "note"] as const;
 const POSES: BuddyAction[] = ["wave", "think", "ready", "happy"];
 
@@ -174,7 +170,6 @@ function Journey({ title, stops, optional, branch, onChange, onStart }: { title:
   const completed = useProgress((s) => s.completedLessons);
   const done = (s: StopView) => s.lessonIds.length > 0 && s.lessonIds.every((id) => completed[id]);
   const firstOpen = stops.findIndex((s) => !done(s));
-  // Coming from a course you just finished (?dari=<track>): start on it, then walk to the next stop by yourself.
   const dari = useSearchParams().get("dari");
   const [from] = useState(() => {
     const i = stops.findIndex((s) => s.track === dari);
@@ -199,7 +194,11 @@ function Journey({ title, stops, optional, branch, onChange, onStart }: { title:
     return { x: n.left - b.left + n.width / 2 - (me.current?.offsetWidth ?? 40) / 2, y: n.top - b.top - 44 };
   };
 
-  // Stand on the current stop; keep standing there when the layout changes size.
+  const continueJourney = useEffectEvent(() => {
+    setCleared(stops[from]!.title);
+    void go(from + 1);
+  });
+
   useEffect(() => {
     if (!me.current) return;
     void animate(me.current, spot(cur.current), { duration: 0 });
@@ -209,17 +208,13 @@ function Journey({ title, stops, optional, branch, onChange, onStart }: { title:
     let auto: ReturnType<typeof setTimeout> | undefined;
     if (from >= 0) {
       history.replaceState(null, "", window.location.pathname);
-      auto = setTimeout(() => {
-        setCleared(stops[from]!.title);
-        void go(from + 1);
-      }, 900);
+      auto = setTimeout(() => continueJourney(), 900);
     }
     return () => {
       window.removeEventListener("resize", onResize);
       clearTimeout(auto);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on arrival
-  }, []);
+  }, [from]);
 
   async function go(to: number) {
     if (to < 0 || to > last || to === cur.current || !me.current) return;
@@ -231,7 +226,7 @@ function Journey({ title, stops, optional, branch, onChange, onStart }: { title:
       setAction("walk");
       run.current = animate(me.current, { x: pts.map((p) => p.x), y: pts.map((p) => p.y) }, { duration: Math.min((pts.length - 1) * 0.45, 2.2), ease: "linear" });
       await run.current;
-      if (cur.current !== to) return; // another walk took over
+      if (cur.current !== to) return;
     }
     setAt(to);
     setArrivals((a) => a + 1);
@@ -239,7 +234,6 @@ function Journey({ title, stops, optional, branch, onChange, onStart }: { title:
     if (to === last) void confetti();
   }
 
-  // Arrow keys walk the road (but never while typing somewhere).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
@@ -253,7 +247,6 @@ function Journey({ title, stops, optional, branch, onChange, onStart }: { title:
 
   const base = at === last ? `${stop.say} ${m.finishLine} ${title}!` : stop.say;
   const say = cleared && at === from + 1 ? `${m.cleared(cleared)} ${base}` : base;
-  // The primary button starts the course, or picks up at the first level you haven't finished.
   const openAt = stop.lessonIds.findIndex((id) => !completed[id]);
   const started = stop.lessonIds.some((id) => completed[id]);
   const startHref = openAt >= 0 ? (stop.lessonHrefs[openAt] ?? stop.href) : stop.href;
@@ -362,7 +355,6 @@ function Journey({ title, stops, optional, branch, onChange, onStart }: { title:
   );
 }
 
-/** Icons bursting out of a stop when the character arrives. */
 function Burst({ icon }: { icon: (typeof BURST)[number] }) {
   return Array.from({ length: 6 }, (_, k) => {
     const a = (k / 6) * Math.PI * 2;

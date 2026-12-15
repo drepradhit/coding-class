@@ -1,5 +1,3 @@
-// Run against the production server in guest mode. Keep route evidence separate
-// from editorial sign-off; an HTTP 200 cannot certify instructional quality.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { exercises } from "#exercises";
 import { trace } from "../src/components/learning/trace";

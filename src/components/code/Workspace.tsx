@@ -30,16 +30,12 @@ export type WorkspaceProps = {
   files: Files;
   onFilesChange: (f: Files) => void;
   initial: Files;
-  /** "html" renders HTML+CSS+JS in a sandboxed iframe; js, python and sql run in Web Workers. */
   runner: RunnerId;
   layout?: "inline" | "page";
   runOnMount?: boolean;
   extra?: ReactNode;
-  /** Re-run the HTML preview shortly after every edit. */
   autoRun?: boolean;
-  /** Phone / tablet / laptop width switch on the HTML preview. */
   devices?: boolean;
-  /** Let the editor/preview area grow to fill its parent on mobile instead of a fixed height (for a no-scroll page). */
   fill?: boolean;
   className?: string;
 };
@@ -87,7 +83,6 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
     }
   }, [runner, m.run]);
 
-  // Run once on open (not for shared links: those wait for an explicit click).
   useEffect(() => {
     if (!runOnMount) return;
     const id = setTimeout(() => void run(), 0);
@@ -100,7 +95,6 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
     return () => clearTimeout(id);
   }, [files, autoRun, runner, run]);
 
-  // User-initiated runs jump to the result tab on mobile; the automatic first run does not.
   const runCurrent = useCallback(() => {
     setMobileView("hasil");
     void run();
@@ -148,7 +142,6 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
       <SqlOutput result={sqlResult} loading={running} className="h-full" />
     ) : (
       <div className="flex h-full min-h-0 flex-col gap-2">
-        {/* A pixel browser window, so the result reads as "your web page" and not a blank box. */}
         <div className="pixel flex min-h-0 flex-1 flex-col overflow-hidden bg-surface">
           <div className="flex shrink-0 items-center gap-1.5 border-b-[3px] border-ink bg-sky-50 px-3 py-2">
             {["bg-coral-500", "bg-sun-400", "bg-teal-500"].map((c) => (
@@ -270,7 +263,6 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
             <div className="min-h-0 flex-1">{output}</div>
           </div>
         ) : (
-          // Only one layout is mounted so user code never runs in two iframes at once.
           <div className={cn("flex min-h-0 [&>div]:flex-1", fill ? "h-full" : "h-[420px]")}>{mobileView === "editor" ? editor : output}</div>
         )}
       </div>

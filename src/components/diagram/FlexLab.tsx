@@ -23,10 +23,6 @@ const SIZES = [
 ];
 const TONES = ["bg-teal-300", "bg-coral-400", "bg-sun-400", "bg-sky-500"];
 
-/**
- * MDX: <FlexLab /> shows every control; <FlexLab controls={["justify-content"]} items={3} /> narrows it for one idea at a time.
- * Initial values can be passed as `start={{ "align-items": "center" }}`.
- */
 export function FlexLab({ controls = Object.keys(OPTIONS) as Prop[], items = 4, start }: { controls?: Prop[]; items?: number; start?: Partial<Record<Prop, string>> }) {
   const m = useMessages().diagram.flex;
   const reduce = useReducedMotion();

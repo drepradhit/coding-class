@@ -18,8 +18,6 @@ type Pagefind = {
 
 const ICON = { Materi: TextAlignLeft, Referensi: BookOpenText, Latihan: PencilSimpleLine };
 
-// Pagefind is generated at build time into /pagefind; in dev (or if it fails) we search the JSON title index.
-// One engine per language: the title index follows the cc-lang cookie.
 const engines: Partial<Record<Locale, Promise<{ pagefind: Pagefind | null; index: SearchItem[] }>>> = {};
 function loadEngine(locale: Locale) {
   return (engines[locale] ??= (async () => {
@@ -83,12 +81,11 @@ export function CommandPalette() {
     if (!value.trim()) return setResults([]);
     setLoading(true);
     const r = await run(value, locale).catch(() => []);
-    if (id !== reqId.current) return; // a newer query already started
+    if (id !== reqId.current) return;
     setResults(r);
     setLoading(false);
   }
 
-  // Groups follow their best-ranked result, so an exact title hit in Referensi isn't buried under Materi.
   const groups = GROUPS.filter((g) => results.some((r) => r.type === g)).sort(
     (a, b) => results.findIndex((r) => r.type === a) - results.findIndex((r) => r.type === b),
   );

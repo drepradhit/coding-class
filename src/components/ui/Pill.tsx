@@ -10,7 +10,6 @@ const tones = {
   muted: "bg-surface-muted text-secondary",
 };
 
-/** Small tag: the only place, with badges and avatars, where the pill shape is used. */
 export function Pill({ tone = "muted", icon, className, children }: { tone?: keyof typeof tones; icon?: ReactNode; className?: string; children: ReactNode }) {
   return (
     <span className={cn("inline-flex h-6 items-center gap-1 px-2 font-pixel text-tiny whitespace-nowrap [&_svg]:size-3.5", tones[tone], className)}>

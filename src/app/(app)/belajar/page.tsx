@@ -33,7 +33,6 @@ export default async function BelajarPage() {
   const m = await getMessages();
   const tracks = allTracks(locale);
   const slugs = Object.keys(TRACKS);
-  // Only playable worlds (those with lessons written) go into the random roulette.
   const worlds = slugs
     .filter((slug) => trackLessons(slug, locale).length > 0)
     .map((slug) => ({
@@ -54,7 +53,6 @@ export default async function BelajarPage() {
             aria-labelledby={`cat-${cat}`}
             className="flex flex-col gap-4"
           >
-            {/* Pixel banner per region. */}
             <h2
               id={`cat-${cat}`}
               className="flex w-fit items-center gap-3 bg-ink py-1.5 pr-4 pl-2 font-pixel text-h3 text-on-dark [clip-path:polygon(0_0,100%_0,calc(100%-10px)_50%,100%_100%,0_100%)]"

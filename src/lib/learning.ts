@@ -17,7 +17,6 @@ export function promptFor(
   feedback: string,
   en: boolean,
 ) {
-  // Only copy attempts made entirely of public task vocabulary. Never copy private editor buffers.
   const tokens = (s: string) => s.match(/[\p{L}\p{N}_]+/gu) ?? [];
   const known = new Set(tokens(task));
   const safe =

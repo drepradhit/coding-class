@@ -1,7 +1,5 @@
 import type { ThemeRegistration } from "shiki";
 
-// Code theme (DESIGN.md v4): the "console" screen, ink background.
-// Every foreground clears 6.5:1 on #1F2040.
 export const codeTheme: ThemeRegistration = {
   name: "coding-class-dark",
   type: "dark",

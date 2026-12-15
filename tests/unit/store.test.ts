@@ -10,7 +10,6 @@ describe("progress store", () => {
     expect(sanitizeProgress(null)).toEqual(emptyProgress());
     const ok = { ...emptyProgress(), xp: 30 };
     expect(sanitizeProgress(ok).xp).toBe(30);
-    // Saves from before avatars existed, or with a broken one, keep their progress and get the default look.
     expect(sanitizeProgress({ ...ok, avatar: undefined }).avatar).toEqual(emptyProgress().avatar);
     expect(sanitizeProgress({ ...ok, avatar: { hat: "jetpack" } })).toEqual({ ...ok, avatar: emptyProgress().avatar });
   });

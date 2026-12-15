@@ -12,7 +12,6 @@ const entry = z.object({
   syntax: z.string(),
   example: z.string(),
   runner: z.enum(["html", "js"]),
-  // English text; missing fields fall back to Indonesian.
   en: z.object({ category: z.string(), summary: z.string() }).optional(),
 });
 export type RefEntry = z.infer<typeof entry>;
@@ -24,7 +23,6 @@ export const REF_LANGS = {
 } as const;
 export type RefLang = keyof typeof REF_LANGS;
 
-// Parsed at import: a malformed entry fails the build and content:check.
 const DATA: Record<RefLang, RefEntry[]> = {
   html: z.array(entry).parse(html),
   css: z.array(entry).parse(css),

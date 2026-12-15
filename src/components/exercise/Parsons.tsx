@@ -18,7 +18,6 @@ import { ExerciseShell, useExerciseFeedback } from "./ExerciseShell";
 
 type ParsonsExercise = Extract<Exercise, { type: "parsons" }>;
 
-/** Arrange the code: drag lines by the grip, or move them with the arrow buttons. */
 export function Parsons({
   exercise: e,
   linkTitle,
@@ -136,7 +135,6 @@ function Line({
         state === "bad" && "border-coral-400 bg-coral-500/20",
       )}
     >
-      {/* Only the grip starts a drag, so touch scrolling over the code still works. */}
       <span
         aria-hidden="true"
         onPointerDown={(ev) => controls.start(ev)}

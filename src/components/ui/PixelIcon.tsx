@@ -1,7 +1,6 @@
 import { ICONS, pixelRects } from "@/lib/pixel";
 import { cn } from "@/lib/utils";
 
-/** Pixel heart / coin for the HUD. Decorative: the number beside it carries the meaning. */
 export function PixelIcon({ name, size = 18, className }: { name: keyof typeof ICONS; size?: number; className?: string }) {
   const { rows, palette } = ICONS[name];
   const w = rows[0]!.length;

@@ -3,7 +3,6 @@ import type { Progress } from "./store";
 import { jakartaDate } from "./streak";
 
 
-/** Learning events (lessons finished, exercises passed) per Asia/Jakarta day, oldest first. */
 export function activityByDay(p: Pick<Progress, "completedLessons" | "exercises">, nowIso: string, days = 7, locale: Locale = "id") {
   const weekday = new Intl.DateTimeFormat(locale === "en" ? "en-US" : "id-ID", { weekday: "short", timeZone: "UTC" });
   const counts = new Map<string, number>();

@@ -5,12 +5,10 @@ import { useEffect, useRef, useState } from "react";
 
 const LiveDemoApp = dynamic(() => import("./LiveDemoApp"), { ssr: false, loading: Placeholder });
 
-// Same footprint as the loaded editor, so nothing shifts when it arrives.
 function Placeholder() {
   return <div aria-hidden="true" className="pixel h-[480px] bg-surface md:h-[444px]" />;
 }
 
-/** CodeMirror (~570KB) is only fetched once the demo is about to scroll into view, not on the landing's first load. */
 export function LiveDemo() {
   const ref = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);

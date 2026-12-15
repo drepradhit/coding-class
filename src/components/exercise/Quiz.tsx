@@ -29,8 +29,6 @@ export function Quiz({
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState<number | null>(null);
   const wrong = checked !== null && !e.options[checked]!.correct;
-  // Shuffle option order (deterministic per question id, so SSR and hydration agree) so the
-  // correct answer isn't always the first one. Indices still point at the original options.
   const order = useMemo(
     () => shuffledOrder(e.options.length, e.id),
     [e.options.length, e.id],
@@ -86,7 +84,6 @@ export function Quiz({
                   }}
                   className="sr-only"
                 />
-                {/* RPG choice menu: the cursor marks the picked answer, and shows on hover. */}
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -138,8 +135,6 @@ export function Quiz({
   );
 }
 
-/** A stable shuffle of [0..n): seeded by the question id (FNV-1a hash + mulberry32), so every
- * render and the server HTML agree, but each question orders its options differently. */
 function shuffledOrder(n: number, seed: string): number[] {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) {

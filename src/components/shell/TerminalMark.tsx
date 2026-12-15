@@ -1,4 +1,3 @@
-/** A 16-cell terminal tile. Keep every edge aligned to the favicon grid. */
 export function TerminalMark({ size = 40 }: { size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 16 16" shapeRendering="crispEdges" fill="none">

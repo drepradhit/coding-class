@@ -9,7 +9,6 @@ import { TrackTile } from "@/components/ui/TrackTile";
 import { playSound } from "@/lib/sound";
 import { cn } from "@/lib/utils";
 
-// Floating logo blocks the buddy jumps into — each one a real track's logo tile.
 const BLOCKS = [
   { x: 24, track: "html" },
   { x: 40, track: "css" },
@@ -19,30 +18,24 @@ const BLOCKS = [
 ] as const;
 
 const START_X = 6;
-const SPEED = 0.7; // percent of stage width per frame
-const REACH = 7; // percent distance that counts as "under the block"
-const JUMP_V = 8.4; // initial jump velocity, px/frame
-const GRAVITY = 0.5; // px/frame^2
-const HIT_Y = 34; // px off the ground before a jump can smash a block
+const SPEED = 0.7;
+const REACH = 7;
+const JUMP_V = 8.4;
+const GRAVITY = 0.5;
+const HIT_Y = 34;
 
-/**
- * A playable hero stage: walk the buddy with the arrow keys / on-screen pad and jump
- * (↑ or space) to smash the floating logo blocks. Purely for delight — every real action
- * lives in the buttons above it, so nothing here is required to use the site.
- */
 export function PlayableHero() {
   const t = useMessages().landing;
   const [x, setX] = useState(START_X);
-  const [yOff, setYOff] = useState(0); // px above the ground
+  const [yOff, setYOff] = useState(0);
   const [facing, setFacing] = useState(1);
   const [walking, setWalking] = useState(false);
   const [airborne, setAirborne] = useState(false);
   const [got, setGot] = useState<boolean[]>(() => BLOCKS.map(() => false));
-  const [bumped, setBumped] = useState<number | null>(null); // block index mid-bounce
+  const [bumped, setBumped] = useState<number | null>(null);
   const score = got.filter(Boolean).length;
   const cleared = score === BLOCKS.length;
 
-  // Held directions + jump state drive a rAF loop.
   const dir = useRef(0);
   const vy = useRef(0);
   const grounded = useRef(true);
@@ -91,12 +84,10 @@ export function PlayableHero() {
 
   useEffect(() => {
     const step = () => {
-      // Horizontal
       if (dir.current !== 0) {
         xRef.current = Math.max(2, Math.min(92, xRef.current + dir.current * SPEED));
         setX(xRef.current);
       }
-      // Vertical (jump arc)
       if (!grounded.current) {
         yRef.current += vy.current;
         vy.current -= GRAVITY;
@@ -108,7 +99,6 @@ export function PlayableHero() {
         }
         setYOff(yRef.current);
 
-        // Smash a block when rising up into it.
         if (yRef.current > HIT_Y) {
           let hitIndex = -1;
           const out = gotRef.current.map((hit, i) => {
@@ -120,7 +110,7 @@ export function PlayableHero() {
             setGot(out);
             setBumped(hitIndex);
             setTimeout(() => setBumped((b) => (b === hitIndex ? null : b)), 220);
-            vy.current = Math.min(vy.current, -1.5); // little knock-back
+            vy.current = Math.min(vy.current, -1.5);
             playSound("coin");
           }
         }
@@ -133,21 +123,17 @@ export function PlayableHero() {
 
   return (
     <div className="relative">
-      {/* Score + hint, framed like a game HUD. */}
       <div className="absolute -top-2 right-2 z-10 flex items-center gap-1.5 bg-ink px-2.5 py-1 font-pixel text-small text-on-dark">
         <PixelIcon name="coin" size={14} />
         <span className="tabular-nums">{t.coinsLabel(score, BLOCKS.length)}</span>
       </div>
 
-      {/* The stage: sky, floating blocks, ground, and the buddy you move. */}
       <div className="pixel relative h-56 overflow-hidden bg-gradient-to-b from-sky-50 to-surface sm:h-64">
         <PixelIcon name="cloud" size={72} className="animate-drift absolute top-5 left-[18%] opacity-90" />
         <PixelIcon name="cloud" size={52} className="animate-drift absolute top-9 right-[12%] [animation-delay:2s]" />
 
-        {/* Floating logo blocks, hung above head height so the buddy bonks them from below. */}
         {BLOCKS.map((b, i) => (
           <span key={b.track} className="absolute bottom-[138px] -translate-x-1/2" style={{ left: `${b.x}%` }}>
-            {/* A coin bursts upward on the hit. */}
             {bumped === i && (
               <span aria-hidden="true" className="animate-coin-pop absolute bottom-full left-1/2 mb-1">
                 <PixelIcon name="coin" size={18} />
@@ -163,7 +149,6 @@ export function PlayableHero() {
           </span>
         ))}
 
-        {/* Ground strip. The buddy walks along its top edge and jumps from it. */}
         <div className="absolute inset-x-0 bottom-0 h-10 border-t-[3px] border-ink bg-dirt shadow-[inset_0_10px_0_var(--teal-400)]">
           <div
             aria-hidden="true"
@@ -174,7 +159,6 @@ export function PlayableHero() {
           </div>
         </div>
 
-        {/* Mobile controls. Keyboard covers desktop; these cover touch. */}
         <div className="absolute bottom-2 left-2 flex gap-2 sm:hidden">
           {([[-1, CaretLeft, t.walkLeft], [1, CaretRight, t.walkRight]] as const).map(([d, Icon, label]) => (
             <button

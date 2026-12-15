@@ -29,7 +29,6 @@ export function SpacingScale() {
         <span className="text-small text-secondary">{m.unitNote}</span>
       </div>
 
-      {/* Visual scale bars */}
       <div className="mb-6 flex flex-col gap-2">
         {STEPS.map((s, i) => {
           const px = s * unit;
@@ -43,7 +42,6 @@ export function SpacingScale() {
         })}
       </div>
 
-      {/* Live demo: card using the unit for padding + gap */}
       <p className="mb-2 font-pixel text-small">{m.demo}</p>
       <div className="pixel bg-surface-muted" style={{ padding: `${unit * 2}px` }}>
         <div className="flex flex-col bg-surface" style={{ gap: `${unit}px`, padding: `${unit * 2}px` }}>

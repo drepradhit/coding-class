@@ -20,20 +20,15 @@ const MOVES: BuddyAction[] = ["wave", "ready", "happy", "sad", "victory", "carry
 
 const SHORT_HAIR = new Set<Avatar["hair"]>(["pendek", "jabrik"]);
 
-/** Fancy cosmetics unlock as you level up, so there is always a next thing to earn. */
 const HAT_LOCK: Partial<Record<Avatar["hat"], number>> = { wizard: 3, crown: 5 };
 const TEMPLATE_LOCK: Partial<Record<TemplateId, number>> = { hacker: 3, penyihir: 4, ratu: 5 };
 
-/** Exclusive templates that need a login to use (separate from the level unlocks). */
 const LOGIN_TEMPLATES = new Set<TemplateId>(["ninja", "pantai"]);
 
-/** Character creator. Every change saves right away (with the rest of your progress, in this browser). */
 export function AvatarEditor({ configured }: { configured: boolean }) {
   const m = useMessages();
   const t = m.avatar;
   const { data: session, isPending } = useSession();
-  // Login-gated outfits lock for any signed-out visitor (the login page is always
-  // offered); when a backend is configured we wait out the session check first.
   const needLogin = !session && !(configured && isPending);
   const avatar = useProgress((s) => s.avatar);
   const setAvatar = useProgress((s) => s.setAvatar);
@@ -41,7 +36,6 @@ export function AvatarEditor({ configured }: { configured: boolean }) {
   const name = useProgress((s) => s.displayName);
   const setName = useProgress((s) => s.setDisplayName);
   const [move, setMove] = useState<BuddyAction>("idle");
-  // Restarts the preview animation when the same move is picked twice.
   const [take, setTake] = useState(0);
   const set = <K extends keyof Avatar>(k: K, v: Avatar[K]) => setAvatar({ ...avatar, [k]: v });
 
@@ -145,7 +139,6 @@ export function AvatarEditor({ configured }: { configured: boolean }) {
               setAvatar({
                 ...avatar,
                 gender,
-                // Switching type also suggests a fitting haircut; any hair can still be picked after.
                 hair: gender === "cewe" ? (SHORT_HAIR.has(avatar.hair) ? "panjang" : avatar.hair) : SHORT_HAIR.has(avatar.hair) ? avatar.hair : "pendek",
               })
             }
@@ -195,7 +188,6 @@ function Part({ id, title, children }: { id: string; title: string; children: Re
 
 type ChoicePart = "gender" | "hair" | "hat" | "shirt" | "pants" | "shoes";
 
-/** Style picker: each choice previews your own character wearing it. Some may be level-locked. */
 function Choices<P extends ChoicePart>({
   avatar,
   part,
@@ -261,7 +253,6 @@ function Swatches({
   onPick,
 }: {
   label: string;
-  /** Hide the visible label when the panel title already says it. */
   quiet?: boolean;
   value: string;
   options: [string, string, string][];
