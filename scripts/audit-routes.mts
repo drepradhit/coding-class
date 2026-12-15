@@ -2,6 +2,7 @@
 // from editorial sign-off; an HTTP 200 cannot certify instructional quality.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { exercises } from "#exercises";
+import { trace } from "../src/components/learning/trace";
 import { walkthrough } from "../content/walkthroughs";
 const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const file = "docs/course-qa/ledger.json";
@@ -39,6 +40,9 @@ for (const [path, row] of Object.entries(ledger.lessons) as [
   const key = row.track + "/" + row.slug,
     w = walkthrough(key, row.locale);
   row.visual = [w.start, w.action, w.end, w.variant, w.other];
+  row.animation = [false, true].map(
+    (second) => trace(w, second, row.locale === "en").kind,
+  );
   row.change = row.missing.length
     ? "Walkthrough, transfer and restored inline exercises"
     : "Walkthrough, transfer and illustrated notes";
@@ -51,6 +55,8 @@ for (const [path, row] of Object.entries(ledger.lessons) as [
       failures.push(path + " missing " + id);
   check("/belajar/" + key, row.locale, row, [
     'data-walk="' + row.track + '"',
+    'data-stage="' + row.animation[0] + '"',
+    'data-compare=""',
     ...row.ids.map((id: string) => 'id="ex-' + id + '"'),
   ]);
 }

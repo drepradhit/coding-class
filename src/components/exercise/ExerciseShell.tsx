@@ -10,7 +10,7 @@ import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Pill } from "@/components/ui/Pill";
 import { useToast } from "@/components/ui/Toast";
 import { useTypewriter } from "@/components/ui/useTypewriter";
-import { useProgress } from "@/lib/progress/store";
+import { useHydrated, useProgress } from "@/lib/progress/store";
 import { playSound } from "@/lib/sound";
 import type { Exercise } from "@/lib/exercise";
 import { trackMeta } from "@/lib/tracks";
@@ -114,7 +114,8 @@ export function ExerciseShell({
   children,
 }: ShellProps) {
   const m = useMessages();
-  const reduce = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = useHydrated() && prefersReducedMotion;
   const router = useRouter();
   const siblings = useContext(SiblingsContext);
   const look = questionLook(id, trackMeta(track).tone);
@@ -140,7 +141,7 @@ export function ExerciseShell({
         className={cn("relative hidden h-28 items-end justify-center sm:row-span-4 sm:flex", talking ? "self-end" : "self-start")}
       >
         <motion.span key={`hop-${misses}-${solved}`} className="flex h-full justify-center" animate={!reduce && talking ? { y: [0, -22, 0] } : undefined} transition={{ duration: 0.45, ease: "easeOut" }}>
-          <motion.span className="flex h-full justify-center" {...enter}>
+          <motion.span className="flex h-full justify-center motion-reduce:opacity-100! motion-reduce:transform-none!" {...enter}>
             <Buddy action={action} interactive className="h-full" />
           </motion.span>
         </motion.span>
@@ -148,7 +149,7 @@ export function ExerciseShell({
       </motion.div>
       <header className="flex flex-wrap items-center gap-2">
         <Pill tone="white">{m.exercise.quest} · {m.exercise.types[type]}</Pill>
-        <motion.span className={cn("ml-auto flex h-14 items-end sm:hidden", talking && "invisible")} {...enter}>
+        <motion.span className={cn("ml-auto flex h-14 items-end sm:hidden motion-reduce:opacity-100! motion-reduce:transform-none!", talking && "invisible")} {...enter}>
           <Buddy action={action} className="h-14" />
         </motion.span>
         {passed && (
@@ -167,7 +168,7 @@ export function ExerciseShell({
             title
           )}
         </Heading>
-        <p className="text-body">
+        <p className="text-body font-semibold">
           <Rich text={prompt} />
         </p>
         {exercise && <Guidance exercise={exercise} attempt={attempt} feedback={feedback} boss={boss}/> }

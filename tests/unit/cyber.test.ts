@@ -1,3 +1,4 @@
+import { practice } from "../../content/cyber/practice";
 import { readFileSync, readdirSync } from "node:fs";
 import { cyber, examFor } from "../../content/exercises/cyber";
 import { grade } from "@/lib/cyber/grade";
@@ -137,4 +138,20 @@ test("negative decisions never use success icons", async () => {
     expect(diagramIcon(label)).toBe("cross");
   for (const label of ["Identitas cocok", "Alamat tersedia", "Sehat"])
     expect(diagramIcon(label)).toBe("check");
+});
+
+test("guided misconceptions never pass as written answers", () => {
+  const conflicts: string[] = [];
+  for (const { scene } of cyber) {
+    const pairs = practice[scene.source];
+    expect(pairs).toHaveLength(scene.questions.length);
+    scene.questions.forEach((question, i) => {
+      const [wrong, clue] = pairs[i];
+      expect(clue.trim()).toBeTruthy();
+      expect(wrong.trim()).toBeTruthy();
+      if (grade(question, wrong).score === 2)
+        conflicts.push(scene.source + " " + question.question + " " + wrong);
+    });
+  }
+  expect(conflicts).toEqual([]);
 });
