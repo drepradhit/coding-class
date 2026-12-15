@@ -1,3 +1,4 @@
+import { TerminalMark } from "@/components/shell/TerminalMark";
 import { ImageResponse } from "next/og";
 
 // next/og renders outside the DOM, so CSS variables aren't available: these mirror globals.css tokens.
@@ -12,7 +13,7 @@ export function ogImage({ kicker, title, subtitle, tone = "teal" }: { kicker: st
       <div style={{ display: "flex", width: "100%", height: "100%", padding: 48, background: C.backdrop }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", padding: 64, borderRadius: 0, border: `6px solid ${C.border}`, background: C.surface }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, fontWeight: 700, color: C.text }}>
-            <div style={{ display: "flex", width: 56, height: 56, borderRadius: 0, background: C.green, color: C.onGreen, alignItems: "center", justifyContent: "center", fontSize: 24 }}>{">_"}</div>
+            <TerminalMark size={64} />
             Coding Class
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
