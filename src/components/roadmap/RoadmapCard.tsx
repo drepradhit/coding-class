@@ -130,7 +130,7 @@ export function RoadmapCard({
                         repeatDelay: 0.6,
                       }}
                     >
-                      <TechIcon icon={meta.icon} size={20} color={blockColors(meta.tone).fg} />
+                      <TechIcon track={t} size={32} />
                     </motion.span>
                   </span>
                 );

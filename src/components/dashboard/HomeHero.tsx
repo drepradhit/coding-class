@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import type { LessonSummary } from "@/lib/content";
 import { useHydrated, useProgress } from "@/lib/progress/store";
 import { resumePoint } from "@/lib/recommend";
+import {goals,goalLink} from "@/lib/auth/goals";
 import { trackMeta } from "@/lib/tracks";
 
 type Level = Pick<LessonSummary, "id" | "track" | "moduleSlug" | "title" | "href">;
@@ -23,6 +24,8 @@ export function HomeHero({ tracks, lessons }: { tracks: Course[]; lessons: Level
   const m = useMessages();
   const name = useDisplayName();
   const ready = useHydrated();
+  const career=useProgress(s=>s.careerGoal);
+  const target=goals.find(([id])=>id===career);
   const completed = useProgress((s) => s.completedLessons);
   const last = useProgress((s) => s.lastVisited?.lessonId ?? null);
   const point = resumePoint(lessons, completed, last);
@@ -50,6 +53,7 @@ export function HomeHero({ tracks, lessons }: { tracks: Course[]; lessons: Level
           <h1 id="sapa" className="text-h1 break-words">
             {m.home.hello(name)}
           </h1>
+          {ready&&target&&target[0]!=="explore"&&<Link href={goalLink(target[0])} className="flex w-fit items-center gap-3 font-pixel text-body-lg hover:underline"><TrackTile track={target[2]} size={32}/>{target[1]} →</Link>}
           {!ready ? (
             <Skeleton className="h-56 w-full" />
           ) : point ? (

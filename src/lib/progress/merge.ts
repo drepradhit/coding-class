@@ -43,6 +43,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
       lastActiveDate: laterIso(a.streak.lastActiveDate, b.streak.lastActiveDate),
     },
     badges: unionList(a.badges, b.badges),
+    onboarding: a.onboarding,
+    careerGoal: a.careerGoal,
     displayName: a.displayName || b.displayName,
     avatar: avatarA ? a.avatar : b.avatar,
     bosses: { ...b.bosses, ...a.bosses },
