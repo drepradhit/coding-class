@@ -138,6 +138,34 @@ export function grade(q: Rubric, raw: string): Grade {
     )
   )
     return reject();
+  // A bag of matching terms cannot distinguish two swapped definitions.
+  if (
+    q.question.includes("pwd dan ls") &&
+    /\bpwd (?:(?:untuk|menampilkan|menunjukkan|melihat|shows|adalah) ){0,2}(?:isi|daftar|contents)\b|\bls (?:(?:untuk|menampilkan|menunjukkan|melihat|shows|adalah) ){0,2}(?:lokasi|path)\b/.test(
+      text,
+    )
+  )
+    return wrong(
+      "Periksa lagi pasangan perintahnya. pwd menunjukkan lokasi, sedangkan ls menampilkan isi.",
+    );
+  if (
+    q.question.includes("authentication dan authorization") &&
+    /^(?:hak akses|izin(?: tindakan)?|permissions?) (?:versus|vs|dan|and) (?:identitas|identity)$/.test(
+      text,
+    )
+  )
+    return wrong(
+      "Urutannya terbalik. Autentikasi mengenali pengguna, lalu otorisasi memeriksa haknya.",
+    );
+  if (
+    q.question === "Jika aturan ambigu?" &&
+    /\b(?:lanjut(?:kan)?|uji|tes|pengujian) (?:dulu|dahulu|saja)|\b(?:tanya(?:kan)?|klarifikasi) (?:setelah|sesudah|nanti)\b/.test(
+      text,
+    )
+  )
+    return wrong(
+      "Tunggu kejelasan izin sebelum melanjutkan bagian yang masih ambigu.",
+    );
   const words = text.split(" ");
   const includes = (term: string) => {
     const parts = normalize(term).split(" ");

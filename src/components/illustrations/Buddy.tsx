@@ -4,7 +4,7 @@ import { motion, useReducedMotion, type TargetAndTransition } from "motion/react
 import { useEffect, useState } from "react";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import type { Avatar, Pose } from "@/lib/avatar";
-import { useProgress } from "@/lib/progress/store";
+import { useHydrated, useProgress } from "@/lib/progress/store";
 import { cn } from "@/lib/utils";
 import { Sprite } from "./Sprite";
 
@@ -82,7 +82,8 @@ export function Buddy({ action = "idle", avatar, say, interactive, className }: 
 }
 
 function Frames({ action, avatar }: { action: BuddyAction; avatar: Avatar }) {
-  const reduce = useReducedMotion();
+  const prefersReducedMotion = useReducedMotion();
+  const reduce = useHydrated() && prefersReducedMotion;
   const seq = FRAMES[action];
   const [i, setI] = useState(0);
   useEffect(() => {

@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Locator } from "@playwright/test";
 import { readFileSync, mkdirSync } from "node:fs";
+import { practice } from "../../content/cyber/practice";
 import { cyber, examFor } from "../../content/exercises/cyber";
 const button = (p: Page | Locator, name: string) =>
   p.getByRole("button", { name, exact: true });
@@ -23,6 +24,38 @@ const fits = async (p: Page) =>
   ).toBeLessThanOrEqual(0);
 
 for (const { scene: d } of cyber) {
+  test("Guided " + d.source, async ({ page }) => {
+    await page.goto("/belajar/cyber/" + d.slug);
+    const quest = page.locator("[data-quest]");
+    await expect(button(quest, "Mulai latihan")).toBeEnabled();
+    await button(page, "Ke latihan ↓").click();
+    await expect(button(quest, "Mulai latihan")).toBeInViewport();
+    for (const label of [
+      "Mulai latihan",
+      d.options.find((o) => o.correct)!.text,
+      "Periksa jawaban",
+      "Lanjut ke soal 1",
+    ])
+      await button(quest, label).click();
+    expect(practice[d.source]).toHaveLength(d.questions.length);
+    for (const [i, q] of d.questions.entries()) {
+      const [wrong, clue] = practice[d.source][i];
+      await expect(quest.getByRole("textbox")).toHaveCount(0);
+      await button(quest, wrong).click();
+      await expect(quest).toContainText(clue);
+      await expect(button(quest, "Soal berikutnya")).toHaveCount(0);
+      await expect(quest).not.toContainText("Misi selesai");
+      await button(quest, q.model).click();
+      await expect(quest).toContainText("Tepat");
+      await fits(page);
+      if (i + 1 < d.questions.length)
+        await button(quest, "Soal berikutnya").click();
+    }
+    await expect(quest).toContainText("Misi selesai");
+    await expect(
+      page.getByText("Level selesai", { exact: true }),
+    ).toBeVisible();
+  });
   test(d.source + " · " + d.title, async ({ page }, info) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -39,6 +72,7 @@ for (const { scene: d } of cyber) {
     await avatar.evaluate((node) => node.scrollIntoView({ block: "center" }));
     await avatar.hover();
     expect((await avatar.boundingBox())?.height).toBe(bounds?.height);
+    await page.getByText(/^Eksplorasi ·/).press("Enter");
     const panel = page.getByRole("group", { name: "Kondisi simulasi" });
     for (const [i, path] of d.paths.entries()) {
       await panel.getByRole("button").nth(i).press("Enter");
@@ -76,7 +110,7 @@ for (const { scene: d } of cyber) {
     }
     const choose = (correct: boolean) =>
       button(quest, d.options.find((o) => o.correct === correct)!.text);
-    await expect(choose(false)).toBeDisabled();
+    await expect(choose(false)).toHaveCount(0);
     await button(quest, "Mulai latihan").press("Enter");
     const check = button(quest, "Periksa jawaban");
     await expect(check).toBeDisabled();
@@ -90,14 +124,15 @@ for (const { scene: d } of cyber) {
     await check.press("Enter");
     await expect(quest.getByRole("status")).toContainText("Benar");
     await button(quest, "Ulangi misi").press("Enter");
-    await expect(choose(true)).toBeDisabled();
+    await expect(choose(true)).toHaveCount(0);
     await page.reload();
     await expect(button(quest, "Mulai latihan")).toBeEnabled();
     await button(quest, "Mulai latihan").press("Enter");
     await choose(true).press("Enter");
     await check.press("Enter");
-    await button(quest, "Soal mandiri").press("Enter");
+    await button(quest, "Lanjut ke soal 1").press("Enter");
     for (const [i, q] of d.questions.entries()) {
+      if (!i) await button(quest, "Ketik sendiri").press("Enter");
       const field = quest.getByRole("textbox");
       await expect(field).toHaveAccessibleName(q.question);
       await expect(
@@ -107,12 +142,8 @@ for (const { scene: d } of cyber) {
         await field.fill("asal");
         await button(quest, "Nilai jawaban").press("Enter");
         await expect(quest).toContainText("0 / 2");
-        const expected = d.paths[(i + 1) % d.paths.length][2];
-        const other = d.paths.find((p) => p[2] !== expected)![2];
-        await button(quest, other).press("Enter");
-        await expect(button(quest, "Tulis ulang")).toBeDisabled();
-        await button(quest, expected).press("Enter");
-        await button(quest, "Tulis ulang").press("Enter");
+        await button(quest, "Perbaiki jawaban").press("Enter");
+        await expect(field).toHaveValue("asal");
       }
       await field.fill(q.model);
       await button(quest, "Nilai jawaban").press("Enter");

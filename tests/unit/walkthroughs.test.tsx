@@ -59,8 +59,15 @@ for (const { track, slug, locale } of rows) {
       expect(
         container.querySelector("iframe")!.getAttribute("srcdoc"),
       ).toContain(w.preview[2]);
+    click("[data-advance]");
+    const comparison = container.querySelector("[data-comparison]")!;
+    for (const value of [w.start, w.action, w.end, w.variant, w.other])
+      expect(comparison.textContent).toContain(value);
+    expect(comparison.querySelectorAll("button")).toHaveLength(2);
+    click("[data-comparison] button");
+    expect(stage().textContent).toContain(w.start);
     click("[data-reset]");
-    expect(stage()).toBe(first);
+    expect(stage().textContent).toContain(w.start);
     expect(container.querySelector("[data-next]")).toBeEnabled();
   });
 }

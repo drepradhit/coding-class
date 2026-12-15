@@ -13,6 +13,7 @@ async function open(page: Page, source: string) {
   await expect(
     page.getByRole("button", { name: "Mulai latihan" }),
   ).toBeEnabled();
+  await page.getByText(/^Eksplorasi ·/).click();
   return e.scene;
 }
 test.beforeEach(async ({ page, isMobile }) => {
@@ -104,7 +105,8 @@ test("Ask GPT selects question context, omits secrets and never grants self-revi
     "Mulai latihan",
     d.options.find((o) => o.correct)!.text,
     "Periksa jawaban",
-    "Soal mandiri",
+    "Lanjut ke soal 1",
+    "Ketik sendiri",
   ])
     await click(q, name);
   const field = q.getByRole("textbox");
@@ -147,7 +149,7 @@ test("review a prediction, correct the observation, export all six areas", async
   await expect(
     conditions.getByRole("button", { name: /Server · 200/ }),
   ).toHaveCount(1);
-  await click(page, "Berikutnya");
+  await click(page, "Prediksi berikutnya");
   await click(page.getByRole("group", { name: "Prediksi" }), "Server");
   await click(page, "Buka rekaman");
   await expect(page.locator("figcaption").first()).toContainText(
@@ -175,4 +177,41 @@ test("review a prediction, correct the observation, export all six areas", async
         "Prediksi Server · Observasi Browser + HTML · Hasil simulasi Browser + HTML",
       );
   }
+});
+
+test("draft survives mode switches and a reviewed answer needs correction for XP", async ({
+  page,
+}) => {
+  const d = await open(page, "p1-l01");
+  const q = page.locator("[data-quest]");
+  for (const label of [
+    "Mulai latihan",
+    d.options.find((o) => o.correct)!.text,
+    "Periksa jawaban",
+    "Lanjut ke soal 1",
+    "Ketik sendiri",
+  ])
+    await click(q, label);
+  const draft = "hacker yang baik";
+  const field = q.getByRole("textbox");
+  await field.fill(draft);
+  await click(q, "Pakai pilihan");
+  await expect(field).toHaveCount(0);
+  await click(q, "Ketik sendiri");
+  await expect(field).toHaveValue(draft);
+  await click(q, "Nilai jawaban");
+  await click(q, "Tandai ditinjau · tanpa XP");
+  for (const [i, question] of d.questions.slice(1).entries()) {
+    await click(q, "Soal berikutnya");
+    if (i === 0) await click(q, "Pakai pilihan");
+    await click(q, question.model);
+  }
+  await expect(q).not.toContainText("Misi selesai");
+  await click(q, "Kembali ke soal yang belum tuntas");
+  await click(q, "Perbaiki jawaban");
+  await expect(field).toHaveValue(draft);
+  await field.fill(d.questions[0].model);
+  await click(q, "Nilai jawaban");
+  await expect(q).toContainText("Misi selesai");
+  await expect(page.getByText("Level selesai", { exact: true })).toBeVisible();
 });

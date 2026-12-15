@@ -148,7 +148,10 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
 
       {children}
 
-      <div className="pixel sticky bottom-20 z-20 mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 bg-surface px-4 py-3 md:bottom-6">
+      <div className={cn("pixel z-20 mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 bg-surface px-4 py-3",
+        // Leave the mobile stage and answer controls unobstructed while playing.
+        !done && (track === "cyber" || active < 0) ? "md:sticky md:bottom-6" : "sticky bottom-20 md:bottom-6"
+      )}>
         <Buddy action={mood} say={mood === "ready" ? m.lesson.go : undefined} interactive className="-my-1 h-11 shrink-0" />
         <p className="flex min-w-36 flex-1 items-baseline gap-2 font-pixel text-body-lg" aria-live="polite">
           <span className="shrink-0 whitespace-nowrap text-secondary">

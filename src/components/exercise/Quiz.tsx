@@ -102,7 +102,7 @@ export function Quiz({
                 >
                   {String.fromCharCode(65 + pos)}
                 </span>
-                <span className="flex-1">
+                <span className="flex-1 font-semibold">
                   <Rich text={o.text} />
                   {state && (
                     <span className="mt-1 block text-small text-secondary">

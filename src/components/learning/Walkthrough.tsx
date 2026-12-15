@@ -1,5 +1,9 @@
 "use client";
 import { traceDiagram } from "./traceDiagram";
+import { usePlayback } from "./usePlayback";
+import { trace } from "./trace";
+import { Preview, TraceStage } from "./TraceStage";
+import { Buddy } from "@/components/illustrations/Buddy";
 import { useRef, useState } from "react";
 import { useLocale } from "@/components/i18n/I18nProvider";
 import { Panel } from "@/components/ui/Panel";
@@ -116,8 +120,8 @@ function Board({
       {rows.map((v, i) => (
         <div
           key={i}
-          aria-current={step === i ? "step" : undefined}
-          className="grid min-w-0 items-center gap-1 bg-surface p-3 pixel aria-[current=step]:bg-sun-400 sm:grid-cols-[8rem_minmax(0,1fr)]"
+          data-current={step === i ? "step" : undefined}
+          className="grid min-w-0 items-center gap-1 bg-surface p-3 pixel data-[current=step]:bg-sun-400 sm:grid-cols-[8rem_minmax(0,1fr)]"
         >
           <span className="font-pixel text-body-lg">
             {i === step ? "▶ " : i < step ? "✓ " : ""}
@@ -204,17 +208,6 @@ function Board({
           )}
         </div>
       ))}
-      {w.preview && (
-        <iframe
-          title={en ? "Visual comparison" : "Perbandingan visual"}
-          sandbox=""
-          className="h-36 w-full bg-white pixel"
-          srcDoc={
-            '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;"><style>body{font:16px system-ui;color:#1f2040;margin:12px;overflow-wrap:anywhere}</style>' +
-            w.preview[step < 2 && t === "css" ? 0 : variant ? 2 : 1]
-          }
-        />
-      )}
     </div>
   );
 }
@@ -224,7 +217,7 @@ export function Practice({ w }: { w: Walk }) {
   const answers = [w.end, w.other].sort();
   return (
     <div className="grid gap-3" data-practice="">
-      <div>
+      <div className="font-semibold">
         {en ? "Change the input to" : "Ubah masukan menjadi"} <b>{w.variant}</b>
         . {en ? "Choose the result of" : "Pilih hasil dari"}{" "}
         <Tokens code={w.action} />.
@@ -233,7 +226,7 @@ export function Practice({ w }: { w: Walk }) {
         {answers.map((x) => (
           <Button
             key={x}
-            className="h-auto min-h-9 max-w-full py-2 whitespace-normal"
+            className="h-auto min-h-9 max-w-full py-2 font-semibold whitespace-normal"
             size="sm"
             variant={choice === x ? "accent" : "secondary"}
             aria-pressed={choice === x}
@@ -263,18 +256,22 @@ export function Practice({ w }: { w: Walk }) {
 export function Walkthrough({ w }: { w: Walk }) {
   const en = useLocale() === "en";
   const { show } = useToast();
-  const [step, move] = useState(0),
-    [variant, change] = useState(false),
-    [output, log] = useState("");
+  const { frame, stage, running, still, seek, toggle } = usePlayback(180);
+  const summary = frame === 180;
+  const variant = frame >= 90;
+  const offset = summary ? 89 : frame % 90;
+  const step = Math.floor(offset / 30);
+  const [output, log] = useState("");
   const generation = useRef(0);
   const rows = [
     variant ? w.variant : w.start,
     w.action,
     variant ? w.other : w.end,
   ];
-  function jump(i: number) {
+  function jump(i: number, second = variant, play = false) {
     generation.current++;
-    move(i);
+    seek((second ? 90 : 0) + [0, 38, 63, 90][i], play);
+    if (summary) stage.current?.scrollIntoView?.({ block: "start" });
     log("");
   }
   async function run() {
@@ -323,65 +320,138 @@ export function Walkthrough({ w }: { w: Walk }) {
     win.print();
   }
   const live = w.track === "javascript" && w.action.startsWith("(");
+  function restart() {
+    jump(0, false);
+  }
+  const view = trace(w, variant, en);
+  const position = Math.min(1, Math.max(0, (offset - 9) / 53));
+  const changing = step === 1;
   return (
     <Panel
-      title={en ? "Worked example" : "Contoh bertahap"}
-      tone="sky"
-      meta={String(step + 1) + " / 3"}
-      bodyClassName="min-w-0"
+      title={en ? "Offline simulation" : "Simulasi offline"}
+      tone="sun"
+      meta={
+        summary
+          ? en
+            ? "Comparison"
+            : "Perbandingan"
+          : (en ? "Example " : "Contoh ") + (variant ? "B" : "A")
+      }
+      bodyClassName="min-w-0 p-3 sm:p-5"
     >
       <div
         data-walk={w.track}
-        className="grid min-w-0 gap-4 text-body [overflow-wrap:anywhere] [&_button]:scroll-mt-44 [&_button]:scroll-mb-56"
+        className="grid min-w-0 gap-3 text-body [overflow-wrap:anywhere] [&_button]:scroll-mt-44 [&_button]:scroll-mb-56"
       >
-        <strong>{w.goal}</strong>
-        <div>
-          {en
-            ? "Press Next to highlight the operation, then Reveal result to see its effect."
-            : "Tekan Lanjut untuk menyorot operasi, lalu Buka hasil untuk melihat dampaknya."}{" "}
-          <b>{en ? "Simulation" : "Simulasi"}</b>
+        <strong className="text-small">{w.goal}</strong>
+        <div ref={stage} className="grid min-w-0 scroll-mt-44 gap-3">
+          {summary ? (
+            <Comparison w={w} en={en} onPlay={(v) => jump(0, v, true)} />
+          ) : (
+            <>
+              <TraceStage
+                s={view}
+                track={w.track}
+                second={variant}
+                progress={position}
+                en={en}
+              />
+              <div aria-hidden="true" className="flex gap-1">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="h-1.5 flex-1 bg-surface-sunken">
+                    <div
+                      className="h-full bg-teal-500"
+                      style={{
+                        width:
+                          Math.min(
+                            100,
+                            Math.max(0, ((frame - i * 30 + 1) * 100) / 30),
+                          ) + "%",
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div
+                className="grid min-h-16 min-w-0 grid-cols-[auto_1fr] items-center gap-3"
+                aria-live="polite"
+                aria-atomic="true"
+              >
+                <Buddy action="idle" interactive className="h-14 w-11" />
+                <div className="min-w-0">
+                  <strong className="block font-pixel text-body-lg">
+                    {
+                      (en
+                        ? ["Input", "Operation", "Result"]
+                        : ["Masukan", "Operasi", "Hasil"])[step]
+                    }
+                  </strong>
+                  <div aria-current="step">
+                    <Tokens code={rows[step]} />
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={!step && !variant}
+                  onClick={() => (step ? jump(step - 1) : jump(2, false))}
+                >
+                  {en ? "Back" : "Kembali"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  data-play=""
+                  onClick={() => {
+                    generation.current++;
+                    log("");
+                    toggle();
+                  }}
+                >
+                  {running ? (en ? "Pause" : "Jeda") : en ? "Play" : "Putar"}
+                </Button>
+                {step === 2 && (
+                  <Button
+                    size="sm"
+                    className="h-auto min-h-9 max-w-full grow whitespace-normal"
+                    data-advance=""
+                    onClick={() =>
+                      variant ? jump(3, true) : jump(0, true, !still && running)
+                    }
+                  >
+                    {variant
+                      ? en
+                        ? "Compare"
+                        : "Bandingkan"
+                      : en
+                        ? "Trace second input"
+                        : "Telusuri masukan kedua"}
+                  </Button>
+                )}
+                <Button
+                  data-next=""
+                  size="sm"
+                  className={step === 2 ? "hidden" : "grow"}
+                  disabled={step === 2}
+                  onClick={() => jump(step + 1)}
+                >
+                  {changing
+                    ? en
+                      ? "Reveal result"
+                      : "Buka hasil"
+                    : en
+                      ? "Next"
+                      : "Lanjut"}
+                </Button>
+              </div>
+            </>
+          )}
         </div>
-        <div aria-live="polite">
-          <Board w={w} rows={rows} step={step} variant={variant} />
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Button
-            size="sm"
-            variant="secondary"
-            disabled={!step}
-            onClick={() => jump(step - 1)}
-          >
-            {en ? "Back" : "Kembali"}
-          </Button>
-          <Button
-            data-next=""
-            size="sm"
-            disabled={step === 2}
-            onClick={() => jump(step + 1)}
-          >
-            {step === 1
-              ? en
-                ? "Reveal result"
-                : "Buka hasil"
-              : en
-                ? "Next"
-                : "Lanjut"}
-          </Button>
-          <Button
-            size="sm"
-            variant="soft"
-            data-reset=""
-            onClick={() => {
-              jump(0);
-              change(false);
-            }}
-          >
-            {en ? "Reset" : "Ulangi"}
-          </Button>
-        </div>
-        {step === 2 && (
+        {!summary && step === 2 && !running && (
           <>
-            <p>{w.recap[0]}</p>
+            <p className="text-small">{w.recap[0]}</p>
             {live && (
               <>
                 <Button onClick={run}>
@@ -391,28 +461,64 @@ export function Walkthrough({ w }: { w: Walk }) {
               </>
             )}
             {!variant && <Practice w={w} />}
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                jump(0);
-                change(!variant);
-              }}
-            >
-              {variant
-                ? en
-                  ? "First input"
-                  : "Masukan awal"
-                : en
-                  ? "Trace second input"
-                  : "Telusuri masukan kedua"}
-            </Button>
           </>
         )}
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink pt-2">
+          <Button size="sm" variant="ghost" data-reset="" onClick={restart}>
+            ↺ {en ? "Reset" : "Ulangi"}
+          </Button>
+          {summary ? (
+            <Button size="sm" onClick={() => jump(0, false, true)}>
+              {en ? "Replay" : "Putar ulang"}
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="soft"
+              data-compare=""
+              onClick={() => jump(3, true)}
+            >
+              {en ? "Compare A / B" : "Bandingkan A / B"}
+            </Button>
+          )}
+        </div>
+        <details
+          onToggle={(event) => {
+            if (event.currentTarget.open && running) toggle();
+          }}
+        >
+          <summary className="cursor-pointer font-semibold">
+            {en ? "Explore step by step" : "Telusuri tiap langkah"}
+          </summary>
+          <div className="grid min-w-0 gap-3 pt-3">
+            <Board w={w} rows={rows} step={step} variant={variant} />
+            <p className="text-small">
+              {en
+                ? "Use Back and Next to examine the highlighted line. Reveal result shows the output."
+                : "Tekan Kembali dan Lanjut untuk menelusuri baris yang disorot. Tekan Buka hasil untuk melihat keluarannya."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {[false, true].map((v) => (
+                <Button
+                  key={String(v)}
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => jump(0, v)}
+                >
+                  {en ? "Input" : "Masukan"} {v ? "B" : "A"}
+                </Button>
+              ))}
+            </div>
+          </div>
+        </details>
+        <div className="flex flex-wrap gap-2">
           <AskTutor
             title={w.title}
-            task={rows.slice(0, step + 1).join(" → ")}
+            task={
+              summary
+                ? [w.start, w.action, w.end, w.variant, w.other].join(" → ")
+                : rows.slice(0, step + 1).join(" → ")
+            }
           />
           <Button size="sm" variant="secondary" data-notes="" onClick={print}>
             {en ? "Illustrated notes / PDF" : "Catatan bergambar / PDF"}
@@ -420,5 +526,63 @@ export function Walkthrough({ w }: { w: Walk }) {
         </div>
       </div>
     </Panel>
+  );
+}
+
+function Comparison({
+  w,
+  en,
+  onPlay,
+}: {
+  w: Walk;
+  en: boolean;
+  onPlay: (v: boolean) => void;
+}) {
+  return (
+    <div className="grid min-w-0 gap-3" data-comparison="">
+      <div className="grid gap-1">
+        <b className="font-pixel text-body-lg">
+          {en ? "Same operation" : "Operasi yang sama"}
+        </b>
+        <Tokens code={w.action} />
+      </div>
+      <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-4">
+        {[false, true].map((second, i) => (
+          <div
+            key={i}
+            className={
+              "flex min-w-0 flex-col gap-2 p-2 pixel sm:p-3 " +
+              (i ? "bg-sun-50" : "bg-page")
+            }
+          >
+            <strong className="font-pixel text-body-lg">
+              {en ? "Input" : "Masukan"} {i ? "B" : "A"}
+            </strong>
+            <div className="min-w-0 grow">
+              <Tokens code={second ? w.variant : w.start} />
+            </div>
+            {w.preview && (
+              <Preview
+                markup={w.preview[i + 1]!}
+                label={(en ? "Preview " : "Pratinjau ") + (i ? "B" : "A")}
+              />
+            )}
+            <div className="border-t-2 border-ink pt-2 text-small">
+              <strong className="block">{en ? "Result" : "Hasil"}</strong>
+              <Tokens code={second ? w.other : w.end} />
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="w-full px-1"
+              onClick={() => onPlay(second)}
+            >
+              ▶ {i ? "B" : "A"}
+            </Button>
+          </div>
+        ))}
+      </div>
+      <p className="text-small">{w.recap[0]}</p>
+    </div>
   );
 }

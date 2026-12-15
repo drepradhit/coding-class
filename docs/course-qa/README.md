@@ -2,6 +2,12 @@
 
 The [ledger](ledger.json) tracks 415 lessons in 23 non-cyber courses, each in Indonesian and English. It also tracks 1,190 distinct exercises. Cyber keeps its existing content, exams, identifiers and progress. No progress migration is needed.
 
+## Animated examples
+
+Every lesson plays two authored examples and ends with their inputs and results side by side. The `animation` field records the visual used for A and B in each language. The route audit checks the first stage and comparison control. The walkthrough tests step through both examples and check the comparison against the original five values.
+
+Playback pauses when the player leaves the viewport or the tab is hidden. With reduced motion, use Next and Reveal result, or start playback explicitly. Selecting a step also pauses playback for reading and practice. In JavaScript lessons with runnable examples, Reveal result exposes the separate worker control. The animated trace itself is offline and never evaluates learner code.
+
 ## Reading the evidence
 
 - Lesson keys are MDX paths. Each row gives the topic, locale, objective, exercise IDs, walkthrough values and route result. The five visual values are the first input, operation, first outcome, second input and second outcome. The original missing list records metadata references that lacked an inline exercise before this change. Those 252 references were restored in 42 lessons across both locales.
