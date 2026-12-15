@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useEffect } from "react";
+import { Logo } from "@/components/shell/Logo";
 import { TechIcon } from "@/components/shell/TechIcon";
 import { validEmail } from "@/lib/auth/email";
 import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
@@ -187,7 +188,7 @@ export function AuthCard({
           href="/"
           className="relative z-10 m-10 w-max font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700"
         >
-          {"< Coding Class"}
+          <Logo />
         </Link>
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-12 pb-28 text-center">
@@ -236,7 +237,7 @@ export function AuthCard({
       </aside>
 
       {/* ── RIGHT: form ──────────────────────────────────────────────── */}
-      <div className="relative flex items-center justify-center overflow-hidden bg-sky-100 px-6 py-14 sm:px-10">
+      <div className="relative flex items-center justify-center overflow-hidden bg-sky-100 px-6 pt-20 pb-12 sm:px-10 lg:py-14">
         {/* Faint pixel dot-grid so the panel isn't a flat wash. */}
         <div
           aria-hidden="true"
@@ -267,7 +268,7 @@ export function AuthCard({
           href="/"
           className="absolute top-6 left-6 z-10 w-max font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700 lg:hidden"
         >
-          {"< Coding Class"}
+          <Logo />
         </Link>
 
         <div className="relative w-full max-w-[420px] bg-surface p-7 pixel sm:p-8">
