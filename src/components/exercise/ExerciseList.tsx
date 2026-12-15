@@ -70,7 +70,6 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
   const m = useMessages();
   const locale = useLocale();
   const t = m.exercise;
-  // Query string read without useSearchParams, so the list stays in the static HTML (no Suspense bailout).
   const search = useSyncExternalStore(noop, () => location.search, () => "");
   const params = new URLSearchParams(search);
   const pick = <T extends string>(key: string, allowed: readonly T[]) => {
@@ -78,7 +77,6 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
     return allowed.includes(v as T) ? (v as T) : null;
   };
   const tracks = [...new Set(items.map((e) => e.track))];
-  // `undefined` = not touched yet, so the URL decides.
   const [trackPick, setTrack] = useState<string | null | undefined>(undefined);
   const [typePick, setType] = useState<(typeof TYPES)[number] | null | undefined>(undefined);
   const track = trackPick === undefined ? pick("track", tracks) : trackPick;

@@ -55,7 +55,6 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
   const index = trackIds.indexOf(id);
   const code = `${allTracks().findIndex((x) => x.slug === track) + 1}-${index + 1}`;
 
-  // Gate lesson 4+ for guests. Only check the session when login is actually configured.
   const session = authConfigured() && isLessonGated(index) ? await auth.api.getSession({ headers: await headers() }) : null;
   const gated = authConfigured() && isLessonGated(index) && !session;
 

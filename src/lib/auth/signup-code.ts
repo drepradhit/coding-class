@@ -27,7 +27,6 @@ async function database() {
   return db;
 }
 
-// Shared across serverless instances. Never persist raw emails, IPs or codes.
 async function budget(id: string, max: number, seconds: number) {
   const db = await database();
   const result = await db.query(
@@ -101,9 +100,7 @@ export async function sendSignupCode(email: string, ip: string, en: boolean) {
     });
     if (res.ok) return "SENT";
     console.error("Signup delivery rejected", res.status);
-  } catch {
-    /* Don't expose provider or network details. */
-  }
+  } catch {}
   await db.query("delete from signup_challenge where key=$1 and digest=$2", [
     key,
     hash,
@@ -119,7 +116,6 @@ export async function consumeSignupCode(email: string, code: unknown) {
   )
     return false;
   const db = await database();
-  // The row lock makes concurrent attempts count and only one redemption can win.
   const result = await db.query(
     `update signup_challenge set
  attempts=attempts+1,digest=case when digest=$2 then null else digest end

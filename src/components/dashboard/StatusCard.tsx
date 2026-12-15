@@ -10,7 +10,6 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { useProgress } from "@/lib/progress/store";
 import { levelFromXp, levelProgress } from "@/lib/progress/xp";
 
-/** Character sheet: who you are and your real numbers. */
 export function StatusCard({ totalLessons }: { totalLessons: number }) {
   const m = useMessages();
   const name = useDisplayName();

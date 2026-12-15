@@ -16,7 +16,6 @@ import { slots as slotBoxes } from "./slots";
 
 const LANGS = { html: () => html(), css: () => css(), js: () => javascript(), py: () => python(), sql: () => sql() };
 
-// Same palette as the Shiki theme in src/lib/shiki-theme.ts.
 const highlight = HighlightStyle.define([
   { tag: t.comment, color: "#9AA1BB", fontStyle: "italic" },
   { tag: [t.keyword, t.controlKeyword, t.modifier], color: "#F4A28C" },
@@ -42,7 +41,6 @@ const theme = EditorView.theme(
   { dark: true },
 );
 
-/** `onRun` must be stable (useCallback): it is baked into the keymap extension. */
 type EditorProps = { value: string; lang: FileKind; label: string; onChange: (v: string) => void; onRun: () => void; onView?: (view: EditorView) => void; slots?: number[]; slotLabel?: string };
 
 export default function Editor({ value, lang, label, onChange, onRun, onView, slots, slotLabel = "" }: EditorProps) {

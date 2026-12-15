@@ -19,16 +19,11 @@ import { confetti, SHAKE } from "./feedback";
 import { Guidance, Remedial } from "./Guidance";
 import { Rich } from "./Rich";
 
-/** Sibling exercise ids, so a solved question can offer "jump to another random one".
- * Only the standalone /latihan page provides this; lessons and the boss fight leave it empty. */
 export const SiblingsContext = createContext<string[]>([]);
 
-/** Records the attempt and plays the feedback: confetti + XP toast, or a shake and then the hint. */
 export function useExerciseFeedback(id: string, xp: number, onResult?: (ok: boolean) => void) {
   const [scope, animate] = useAnimate<HTMLElement>();
-  // null = the question's own resting pose.
   const [mood, setMood] = useState<BuddyAction | null>(null);
-  // Bumped on every wrong answer so the hint animation replays.
   const [misses, setMisses] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -50,7 +45,6 @@ export function useExerciseFeedback(id: string, xp: number, onResult?: (ok: bool
         );
         return;
       }
-      // Sad for a moment, then point at the hint.
       setMood("sad");
       playSound("wrong");
       setMisses((n) => n + 1);
@@ -70,7 +64,6 @@ type ShellProps = {
   title: string;
   prompt: string;
   hint: string;
-  /** Why the answer is right; falls back to the hint. */
   explain?: string;
   showHint: boolean;
   scope: RefObject<HTMLElement | null>;
@@ -82,7 +75,6 @@ type ShellProps = {
 
 const TONES = ["teal", "coral", "sun", "sky"] as const;
 const SPRING = { type: "spring", stiffness: 420, damping: 22 } as const;
-// Per question: resting pose and how the character enters, so question 1, 2, 3 each feel different.
 const LOOKS: { pose: BuddyAction; from: TargetAndTransition }[] = [
   { pose: "idle", from: { y: -48, opacity: 0 } },
   { pose: "think", from: { x: -40, rotate: -12, opacity: 0 } },
@@ -90,7 +82,6 @@ const LOOKS: { pose: BuddyAction; from: TargetAndTransition }[] = [
   { pose: "carry", from: { y: 40, opacity: 0 } },
 ];
 
-/** The question's look from its number (…-01, …-02): box color starts at the course color, then rotates. */
 export function questionLook(id: string, tone: string) {
   const n = Math.max(0, Number(id.slice(-2)) - 1 || 0);
   const start = Math.max(0, TONES.indexOf(tone as (typeof TONES)[number]));
@@ -120,7 +111,6 @@ export function ExerciseShell({
   const siblings = useContext(SiblingsContext);
   const look = questionLook(id, trackMeta(track).tone);
   const passed = useProgress((s) => s.exercises[id]?.status === "passed");
-  // Inside lessons (linkTitle) exercises sit under "## Latihan"; on their own page directly under the h1.
   const Heading = linkTitle ? "h3" : "h2";
   const solved = mood === "happy";
   const talking = showHint || solved;
@@ -134,7 +124,6 @@ export function ExerciseShell({
       className="pixel my-8 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-4 p-5 sm:grid-cols-[104px_minmax(0,1fr)] sm:p-6"
       style={{ backgroundColor: `var(--${look.tone}-50)` }}
     >
-      {/* The character stands in its own column (no frame); when it has something to say it slides down beside the bubble. */}
       <motion.div
         layout={reduce ? undefined : true}
         transition={SPRING}
@@ -200,7 +189,6 @@ export function ExerciseShell({
   );
 }
 
-/** RPG "!" that pops over the character's head when it has something to say. */
 function Bang() {
   const reduce = useReducedMotion();
   return (
@@ -216,7 +204,6 @@ function Bang() {
   );
 }
 
-/** What the character says (hint or why it's right), typed out like an RPG dialog box. */
 function Bubble({ text, title, icon: Icon, tone, action }: { text: string; title: string; icon: Icon; tone: "sun" | "teal"; action: BuddyAction }) {
   const reduce = useReducedMotion();
   const { typed, done } = useTypewriter(text);
@@ -233,7 +220,6 @@ function Bubble({ text, title, icon: Icon, tone, action }: { text: string; title
         animate={{ opacity: 1, scale: 1, x: 0 }}
         transition={{ ...SPRING, delay: reduce ? 0 : 0.3 }}
       >
-        {/* Tail toward the character. */}
         <span aria-hidden="true" className="absolute bottom-4 -left-[13px] border-y-[8px] border-r-[10px] border-y-transparent border-r-ink" />
         <p className="flex items-center gap-2 border-b-[3px] border-ink px-4 py-2 font-pixel text-body-lg text-ink" style={{ backgroundColor: `var(--${tone}-${tone === "sun" ? "400" : "300"})` }}>
           <Icon weight="fill" size={20} aria-hidden="true" />

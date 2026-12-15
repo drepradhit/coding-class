@@ -17,10 +17,6 @@ import { cn } from "@/lib/utils";
 type Phase = "fight" | "won" | "lost";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/**
- * The area boss: your character against a giant bug. A right answer is an attack (the bug loses
- * one HP), a wrong one is the bug's attack (you lose a heart). Beat every round to clear the area.
- */
 export function BossFight({ id, rounds, mapHref, nextHref }: { id: string; rounds: Exercise[]; mapHref: string; nextHref?: string }) {
   const t = useMessages().boss;
   const reduce = useReducedMotion();
@@ -98,7 +94,6 @@ export function BossFight({ id, rounds, mapHref, nextHref }: { id: string; round
       <p role="status" className="sr-only">
         {news}
       </p>
-      {/* Arena */}
       <div ref={arenaRef} className="pixel relative isolate overflow-hidden bg-sky-50">
         <PixelIcon name="cloud" size={72} className="absolute top-14 left-[12%] -z-10" />
         <PixelIcon name="cloud" size={48} className="absolute top-20 right-[30%] -z-10 opacity-80" />
@@ -158,7 +153,6 @@ export function BossFight({ id, rounds, mapHref, nextHref }: { id: string; round
   );
 }
 
-/** Floating "Kena!" / "Aduh!" over whoever got hit. */
 function Pop({ pop, on }: { pop: { text: string; key: number; on: "boss" | "hero" } | null; on: "boss" | "hero" }) {
   return (
     <AnimatePresence>

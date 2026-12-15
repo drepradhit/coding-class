@@ -1,4 +1,3 @@
-// Registry of every exercise. content:check fails if a file in this folder is missing here.
 import type { Exercise } from "@/lib/exercise";
 import javascriptPack from "./javascript";
 import uiuxPack from "./uiux";

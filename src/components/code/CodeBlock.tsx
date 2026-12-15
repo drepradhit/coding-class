@@ -6,7 +6,6 @@ const LANG_LABEL: Record<string, string> = { html: "HTML", css: "CSS", js: "Java
 
 export type CodePreProps = ComponentProps<"pre"> & { "data-code"?: string; "data-lang"?: string };
 
-/** MDX `pre` override: Shiki-highlighted block with language pill and copy button. `actions` lets TryIt add its button. */
 export function CodeBlock({ "data-code": code = "", "data-lang": lang = "text", className, style, children, actions, ...rest }: CodePreProps & { actions?: ReactNode }) {
   return (
     <figure className="my-6 overflow-hidden rounded-card pixel bg-code-bg">
@@ -28,7 +27,6 @@ export function CodeBlock({ "data-code": code = "", "data-lang": lang = "text", 
   );
 }
 
-/** MDX wraps fenced blocks in Fragments; collect every highlighted <pre> element inside `node`. */
 export function findPres(node: ReactNode): ReactElement<CodePreProps>[] {
   return Children.toArray(node).flatMap((child) => {
     if (!isValidElement<CodePreProps & { children?: ReactNode }>(child)) return [];

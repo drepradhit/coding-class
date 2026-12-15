@@ -13,7 +13,6 @@ export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
   const router = useRouter();
   const m = useMessages();
 
-  // ← → move between lessons (PRD F-48), but never while typing or inside an editor.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

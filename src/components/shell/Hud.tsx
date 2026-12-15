@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 
 const HEARTS = 5;
 
-/** Game HUD with the learner's real numbers: streak as hearts, XP as coins, level with its bar. */
 export function Hud({ className }: { className?: string }) {
   const m = useMessages();
   const xp = useProgress((s) => s.xp);
@@ -21,7 +20,6 @@ export function Hud({ className }: { className?: string }) {
       <div className="flex items-center gap-1.5">
         <dt className="sr-only">{m.hud.streak}</dt>
         <dd className="flex items-center gap-1">
-          {/* Up to five hearts, then the number; screen readers get the sentence. */}
           <span className="hidden items-center gap-0.5 sm:flex">
             {Array.from({ length: HEARTS }, (_, i) => (
               <PixelIcon key={i} name={i < Math.min(streak, HEARTS) ? "heart" : "heartEmpty"} size={16} />

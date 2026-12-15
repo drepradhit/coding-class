@@ -1,9 +1,7 @@
 import { OPTIONS } from "@/lib/avatar";
 
-// Same keys as the avatar options, any label text.
 type Labels<T> = { [K in keyof T]: { [J in keyof T[K]]: string } };
 
-/** Indonesian UI copy (the source of truth). en.ts must match this shape exactly. */
 export const id = {
   lang: { label: "Bahasa", name: { id: "Bahasa Indonesia", en: "English" } },
   auth: {
@@ -177,14 +175,6 @@ export const id = {
     worldDone: "Dunia selesai!",
     go: "Ayo!",
     start: "Ayo mulai!",
-  },
-  worldMap: {
-    title: "Peta petualangan",
-    intro: "Jelajahi semua course. Karaktermu berdiri di tempat terakhirmu belajar.",
-    here: ", kamu di sini",
-    done: ", selesai",
-    soon: ", segera",
-    levels: (n: number) => `${n} level`,
   },
   lesson: {
     breadcrumb: "Breadcrumb",

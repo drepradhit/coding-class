@@ -11,7 +11,6 @@ import { getMessages } from "@/lib/i18n/server";
 type Module = { slug: string; title: string; lessons: Lesson[] };
 
 function ModuleList({ modules, current, configured }: { modules: Module[]; current: string; configured: boolean }) {
-  // Position across the whole course, so gating matches the lesson page.
   const globalIndex = new Map<string, number>();
   modules.flatMap((m) => m.lessons).forEach((l, i) => globalIndex.set(lessonId(l), i));
   return (

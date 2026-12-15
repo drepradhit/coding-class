@@ -7,7 +7,6 @@ export type { Lesson, Track };
 
 export const lessonUrl = (l: Pick<Lesson, "trackSlug" | "slug">) => `/belajar/${l.trackSlug}/${l.slug}`;
 
-// Indonesian files define what exists and in which order; other locales replace them file by file.
 const source = <T extends { locale: string }>(list: T[]) => list.filter((x) => x.locale === "id");
 
 function localTrack(t: Track, locale: Locale) {
@@ -34,14 +33,12 @@ export const getLesson = (track: string, slug: string, locale: Locale = "id") =>
 export const lessonNeighbors = (track: string, slug: string, locale: Locale = "id") => neighbors(trackLessons(track, locale), slug);
 export const allLessons = (locale: Locale = "id") => source(lessons).map((l) => localLesson(l, locale));
 
-/** Stable progress key, e.g. "html/pengenalan/apa-itu-html". The same in every language. */
 export const lessonId = (l: Pick<Lesson, "trackSlug" | "slug">) => `${l.trackSlug}/${l.slug}`;
 
 export type LessonSummary = {
   id: string;
   track: string;
   module: string;
-  /** Language-independent module key, for grouping levels into areas. */
   moduleSlug: string;
   title: string;
   description: string;
@@ -53,7 +50,6 @@ export type LessonSummary = {
   updatedAt: string;
 };
 
-/** Serializable lesson list for client components (no MDX bodies). */
 export function lessonSummaries(locale: Locale = "id"): LessonSummary[] {
   return allTracks(locale).flatMap((t) =>
     trackLessons(t.slug, locale).map((l) => ({

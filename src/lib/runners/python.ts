@@ -2,7 +2,6 @@ import { id } from "../i18n/id";
 import { fill } from "../i18n/locale";
 import { MAX_LOGS, type LogEntry, type RunResult } from "./types";
 
-// Pyodide (CPython compiled to WebAssembly) from the jsDelivr CDN: free, and nothing to self-host.
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
 const LOAD_TIMEOUT_MS = 60_000;
 
@@ -24,7 +23,6 @@ self.onmessage = async function (e) {
   py.setStdout({ batched: function (t) { log("log", t); } });
   py.setStderr({ batched: function (t) { log("error", t); } });
   py.setStdin({ stdin: function () { return null; } });
-  // Fresh globals every run, so old variables don't leak into the next one.
   var ns = py.globals.get("dict")();
   try { await py.runPythonAsync(e.data.code, { globals: ns }); }
   catch (err) { postMessage({ type: "log", level: "error", text: String(err && err.message || err) }); }
@@ -33,7 +31,6 @@ self.onmessage = async function (e) {
 };
 `;
 
-/** Keeps only the part of a Pyodide traceback that points at the user's code. */
 export function trimTraceback(text: string) {
   if (!text.startsWith("Traceback")) return text;
   const lines = text.trimEnd().split("\n");
@@ -51,10 +48,6 @@ function getWorker() {
   return worker;
 }
 
-/**
- * Runs Python in a Web Worker. The first run downloads Pyodide (a few MB, cached by the browser after that).
- * The time limit starts once Python is ready; a run that hits it kills the worker, so the next run reloads Python.
- */
 export function runPython(code: string, { timeoutMs = 5000, text = id.run } = {}) {
   return new Promise<RunResult>((resolve) => {
     const logs: LogEntry[] = [];

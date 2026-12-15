@@ -1,6 +1,5 @@
 import type { TrackSlug } from "@/lib/tracks";
 
-// Hand-drawn pixels, top to bottom. Each item gets a common one-pixel ink edge.
 const palette: Record<string, string> = {
   k: "#20213e",
   w: "#fffdf1",
@@ -21,7 +20,6 @@ const palette: Record<string, string> = {
   m: "#ff87c7",
 };
 export const sprites = {
-  // CRT terminal
   "mulai-ngoding":
     "ssssssssssss/swkkkkkkkksn/skgkkkkkkksn/skkgkkkkkksn/skkkgkkkkksn/skkgkkkkkksn/skgkkkaaaksn/skkkkkkkkksn/sssssssskggn/nnnnnnnnnnnn/....ssnn/...ssssnn",
   git: "..ooo/..oyo....ooo/..ooo....oyo/...r.....ooo/...r.....dd/...r...ddd/...r.ddd/...rrd/...r/..ooo/..oyo/..rrr",

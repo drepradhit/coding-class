@@ -4,11 +4,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 
-/**
- * Answer chips: drag one onto its spot, or click it to place it (works on touch and keyboard too).
- * Clicking a chip that's already placed takes it back out. The same answer can appear more than once;
- * `used(chip, nth)` asks whether the nth copy of that chip is placed.
- */
 export function AnswerBank({
   chips,
   used,

@@ -1,4 +1,3 @@
-/** Structural equality for test expectations (plain data: primitives, arrays, objects). */
 export function deepEqual(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
   if (typeof a !== "object" || typeof b !== "object" || a === null || b === null) return false;

@@ -1,9 +1,7 @@
 import type { Exercise } from "@/lib/exercise";
 import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
-// git course. Each exercise: Indonesian first, then English in the same order.
 const pack: Exercise[] = [
-  // 01 Kenalan dengan Git
   quiz("git-vcs-01", 1, {
     title: "Save point bernama commit",
     prompt: "Dalam analogi game, apa padanan sebuah commit di Git?",
@@ -118,7 +116,6 @@ const pack: Exercise[] = [
     explain: "Make sure Git is installed, set your identity, set the main branch name, then review everything with `--list`.",
   }),
 
-  // 02 Langkah Pertama
   quiz("git-init-01", 2, {
     title: "Isi folder .git",
     prompt: "Setelah `git init`, muncul folder tersembunyi `.git`. Apa isinya?",
@@ -337,7 +334,6 @@ const pack: Exercise[] = [
     explain: "In a diff, `-` means a removed line and `+` means an added line. Changing a line shows up as one `-` and one `+`.",
   }),
 
-  // 03 Mundur Waktu
   quiz("git-restore-01", 1, {
     title: "Turunkan dari nampan",
     prompt: "Budi tidak sengaja menjalankan `git add rahasia.txt`. Ia ingin file itu tidak ikut commit, tapi isinya tetap ada di laptop. Perintah apa yang tepat?",
@@ -502,7 +498,6 @@ const pack: Exercise[] = [
     explain: "Add the pattern, `git rm --cached` stops tracking without deleting, add `.gitignore`, commit, push. The old password is still in old commits, so it must be changed.",
   }),
 
-  // 04 Branch
   quiz("git-branch-01", 3, {
     title: "Kenapa pakai branch?",
     prompt: "Rani ingin mencoba tema gelap, tapi belum yakin hasilnya bagus. Kenapa sebaiknya ia membuat branch?",
@@ -663,7 +658,6 @@ const pack: Exercise[] = [
     explain: "The merge stops on a conflict, `git status` shows the both-modified file, fix it and remove the markers in the editor, `git add` marks it resolved, `git commit` finishes the merge.",
   }),
 
-  // 05 GitHub
   quiz("git-remote-01", 2, {
     title: "Nama origin",
     prompt: "Apa itu `origin` dalam `git remote add origin https://github.com/rani/resep.git`?",
@@ -836,7 +830,6 @@ const pack: Exercise[] = [
     hint: "Git commands in the new repo only work once you're inside its folder.",
     explain: "Clone from an ordinary folder, `cd` into the result, `git branch -a` shows the branches on origin, then `git switch` creates a paired local branch.",
   }),
-  // 06 Kolaborasi
   quiz("git-pr-01", 2, {
     title: "Apa itu pull request?",
     prompt: "Apa fungsi pull request di GitHub?",
@@ -989,7 +982,6 @@ const pack: Exercise[] = [
     hint: "Download first, merge, then send to your fork.",
     explain: "Check remotes, switch to main, fetch from upstream, merge `upstream/main`, then push to `origin`, which is your fork.",
   }),
-  // 07 Kebiasaan baik
   quiz("git-msg-01", 2, {
     title: "Pesan commit yang jelas",
     prompt: "Mana pesan commit yang paling berguna?",
@@ -1205,7 +1197,6 @@ const pack: Exercise[] = [
       ["Wait until someone notices", "Don't wait."],
     ],
   }),
-  // 08 GitHub Pages
   quiz("git-pages-01", 0, {
     title: "Apa itu GitHub Pages?",
     prompt: "GitHub Pages cocok untuk apa?",
@@ -1319,7 +1310,6 @@ const pack: Exercise[] = [
       ["`README.md`", "Right. GitHub renders it under the file list."],
     ],
   }),
-  // 09 Proyek akhir
   arrange("git-proyek-01", [
     "git clone https://github.com/rani/portofolio.git",
     "cd portofolio",

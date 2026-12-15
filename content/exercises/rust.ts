@@ -1,6 +1,5 @@
 import { blank, quiz } from "@/lib/exercise-pack";
 
-// rust course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("rust-halo-01", 0, {
     title: "Tanda seru",

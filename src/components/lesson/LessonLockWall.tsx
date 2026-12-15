@@ -4,7 +4,6 @@ import { Buddy } from "@/components/illustrations/Buddy";
 import { buttonClasses } from "@/components/ui/Button";
 import { getMessages } from "@/lib/i18n/server";
 
-/** Shown in place of a gated lesson's body for guests. `href` is where to return after login. */
 export async function LessonLockWall({ href }: { href: string }) {
   const m = await getMessages();
   const t = m.auth;

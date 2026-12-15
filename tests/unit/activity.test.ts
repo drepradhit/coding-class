@@ -12,7 +12,7 @@ test("counts lessons and passed exercises per Jakarta day for the last 7 days", 
     "2026-12-07T05:00:00Z",
   );
   expect(days).toHaveLength(7);
-  expect(days.at(-1)).toMatchObject({ date: "2026-12-07", count: 2 }); // a + b (18:00Z = 01:00 WIB on the 7th)
+  expect(days.at(-1)).toMatchObject({ date: "2026-12-07", count: 2 });
   expect(days.at(-3)).toMatchObject({ date: "2026-12-05", count: 1 });
   expect(days[0]!.date).toBe("2026-12-01");
   expect(days.reduce((s, d) => s + d.count, 0)).toBe(3);

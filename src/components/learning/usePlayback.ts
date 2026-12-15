@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { useHydrated } from "@/lib/progress/store";
 
-/** A shared offline clock. Pausing, leaving the viewport or changing tabs never skips content. */
 export function usePlayback(end: number) {
   const [frame, setFrame] = useState(0);
   const [mode, setMode] = useState<"auto" | "play" | "pause">("auto");

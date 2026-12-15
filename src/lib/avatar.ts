@@ -5,7 +5,6 @@ import type { Palette, PixelMap } from "./pixel";
 export const AVATAR_W = 16;
 export const AVATAR_H = 20;
 
-/** Clothing and hair colors: [main, shade]. */
 export const COLORS = {
   hijau: ["var(--teal-500)", "var(--teal-700)"],
   merah: ["var(--coral-500)", "var(--coral-700)"],
@@ -40,7 +39,6 @@ export const HAIR_COLORS = {
   putih: "#e8e4dc",
 } as const;
 
-/** Labels for every part, in the order the editor shows them. */
 export const OPTIONS = {
   gender: { cowo: "Cowok", cewe: "Cewek" },
   skin: { terang: "Terang", kuning: "Kuning langsat", sawo: "Sawo matang", cokelat: "Cokelat", gelap: "Gelap" },
@@ -71,7 +69,6 @@ export const avatarSchema = z.object({
 });
 export type Avatar = z.infer<typeof avatarSchema>;
 
-/** Bit, the default buddy: green cap and tee, blue jeans, red sneakers. */
 export const DEFAULT_AVATAR: Avatar = {
   gender: "cowo",
   skin: "sawo",
@@ -87,7 +84,6 @@ export const DEFAULT_AVATAR: Avatar = {
   shoesColor: "merah",
 };
 
-/** Ready-made characters for anyone who would rather pick than tinker. Each is a full, valid avatar. */
 export const TEMPLATES = {
   jagoan: { gender: "cowo", skin: "sawo", hair: "pendek", hairColor: "hitam", hat: "cap", hatColor: "hijau", shirt: "kaos", shirtColor: "hijau", pants: "panjang", pantsColor: "biru", shoes: "sneakers", shoesColor: "merah" },
   penyihir: { gender: "cowo", skin: "terang", hair: "panjang", hairColor: "putih", hat: "wizard", hatColor: "ungu", shirt: "jaket", shirtColor: "ungu", pants: "panjang", pantsColor: "hitam", shoes: "boots", shoesColor: "cokelat" },
@@ -106,7 +102,6 @@ type Face = keyof typeof FACES;
 type Arms = keyof typeof ARMS;
 type Legs = keyof typeof LEGS;
 
-/** Every frame the buddy can show. Animations are sequences of these. */
 export const POSES = {
   idle: ["neutral", "down", "stand"],
   blink: ["blink", "down", "stand"],
@@ -183,7 +178,6 @@ export function avatarPalette(a: Avatar): Palette {
   };
 }
 
-/** Random look for the "Acak" button; `rand` is injectable for tests. */
 export function randomAvatar(rand = Math.random): Avatar {
   const pick = <T extends object>(o: T) => {
     const k = Object.keys(o);

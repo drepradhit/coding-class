@@ -52,7 +52,7 @@ export default function DesignPage() {
     <main className="mx-auto flex max-w-[1200px] flex-col gap-14 px-5 py-10 lg:px-10">
       <header className="flex flex-col gap-2">
         <h1 className="text-h1">Design System</h1>
-        <p className="max-w-[60ch] text-secondary">Halaman internal untuk mengecek token dan komponen v2. Sumber: docs/DESIGN.md.</p>
+        <p className="max-w-[60ch] text-secondary">Pratinjau warna, tipografi, dan komponen Coding Class.</p>
       </header>
 
       <Section title="Warna">

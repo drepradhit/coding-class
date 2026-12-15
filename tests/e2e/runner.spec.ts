@@ -26,7 +26,6 @@ test("playground runs JS, shows console output, and shares via URL hash", async 
   const url = page.url();
   await page.goto("about:blank");
   await page.goto(url);
-  // Shared links never auto-run.
   if (isMobile) await page.getByRole("tab", { name: "Hasil" }).click();
   await expect(page.getByText("Tekan Jalankan untuk melihat hasilnya.")).toBeVisible();
 });

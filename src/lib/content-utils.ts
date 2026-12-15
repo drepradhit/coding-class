@@ -1,4 +1,3 @@
-// Pure helpers over lesson lists, kept separate from the generated .velite data so they are unit-testable.
 type Orderable = { moduleOrder: number; order: number; slug: string; module: string; moduleSlug: string };
 
 export function sortLessons<T extends Orderable>(lessons: T[]) {

@@ -14,18 +14,15 @@ import { cn } from "@/lib/utils";
 
 export type SlotWorld = { slug: string; title: string };
 
-const ITEM = 76; // px — one reel cell
-const LOOPS = 6; // full passes the first reel scrolls before landing
-const REEL_MS = [1500, 2050, 2600]; // each reel locks a little later
+const ITEM = 76;
+const LOOPS = 6;
+const REEL_MS = [1500, 2050, 2600];
 
 type Reel = { strip: SlotWorld[]; rest: number };
-// "arming" paints the reels back at offset 0 with no transition, so a replay
-// always animates from the top again instead of snapping to the result.
 type Phase = "idle" | "arming" | "spinning" | "done";
 
 const BULBS = ["var(--coral-400)", "var(--sun-400)", "var(--teal-400)", "var(--sky-500)"];
 
-/** Build a tall strip for reel `r` that ends on `target`, so it lands there. */
 function buildReel(worlds: SlotWorld[], target: SlotWorld, r: number): Reel {
   const copies = LOOPS + r;
   const strip = Array.from({ length: copies }).flatMap(() => worlds);
@@ -33,10 +30,6 @@ function buildReel(worlds: SlotWorld[], target: SlotWorld, r: number): Reel {
   return { strip, rest: strip.length - 1 };
 }
 
-/**
- * A pixel slot machine that spins three reels and lands them all on one world.
- * Buddy stands beside it, kicks off the spin, and jumps for joy on the result.
- */
 export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClose: () => void }) {
   const t = useMessages().learn.slot;
   const reduce = useReducedMotion();
@@ -45,15 +38,12 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
   const [reels, setReels] = useState<Reel[]>([]);
   const [offset, setOffset] = useState<number[]>([0, 0, 0]);
 
-  // Close on Escape.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  // Once the reels are armed at offset 0, wait two frames (so that paints) then
-  // flip on the transition and send them to the landing offset.
   useEffect(() => {
     if (phase !== "arming") return;
     let raf2 = 0;
@@ -69,7 +59,6 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
     };
   }, [phase, reels]);
 
-  // Sound: tick while spinning, a thunk as each reel locks, a result note at the end.
   useEffect(() => {
     if (phase !== "spinning") return;
     const tick = window.setInterval(() => playSound("tick"), 100);
@@ -94,19 +83,16 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
     setOffset(built.map(() => 0));
 
     if (reduce) {
-      // No motion: show the result straight away.
       setOffset(built.map((b) => -(b.rest * ITEM)));
       setPhase("done");
       playSound("jackpot");
       return;
     }
-    // Arm first (transition off, offset 0); the effect above starts the spin.
     setPhase("arming");
   }
 
   const spinning = phase === "spinning";
   const busy = phase === "arming" || phase === "spinning";
-  // Only ever rendered client-side (on a user click), so document.body is available.
   if (typeof document === "undefined") return null;
 
   return createPortal(
@@ -143,12 +129,10 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
             <Buddy action={busy ? "ready" : "wave"} className="h-24 sm:h-28" />
           </div>
 
-          {/* The machine: a pixel cabinet with a marquee, three reels, and a lever. */}
           <div
             className="pixel flex flex-col gap-2 bg-ink p-3"
             style={{ boxShadow: "var(--pixel-outline), inset 0 0 0 4px var(--sun-400)" }}
           >
-            {/* Marquee bulbs. */}
             <div className="flex items-center justify-center gap-2 pb-0.5">
               {BULBS.concat([...BULBS].reverse()).map((c, i) => (
                 <span
@@ -178,8 +162,7 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
                         </div>
                       </Window>
                     ))
-                  : // Idle: three placeholder reels before the first spin.
-                    [0, 1, 2].map((r) => (
+                  : [0, 1, 2].map((r) => (
                       <Window key={r}>
                         <div className="flex h-full items-center justify-center">
                           <span className="font-pixel text-h2 text-ink/25">?</span>
@@ -192,7 +175,6 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
           </div>
         </div>
 
-        {/* Result + actions. */}
         <div className="mt-6 flex flex-col items-center gap-3">
           <AnimatePresence mode="wait">
             {phase === "done" && target ? (
@@ -237,13 +219,10 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
   );
 }
 
-/** A pixel pull-lever: the knob drops when the reels are spinning. */
 function Lever({ down }: { down: boolean }) {
   return (
     <div className="relative flex w-5 shrink-0 flex-col items-center self-stretch" aria-hidden="true">
-      {/* track */}
       <div className="absolute inset-y-1 w-1.5 bg-surface-muted" />
-      {/* knob */}
       <motion.div
         className="absolute left-1/2 size-4 -translate-x-1/2 rounded-full border-2 border-ink bg-coral-400"
         animate={{ top: down ? "calc(100% - 20px)" : "0px" }}

@@ -1,8 +1,6 @@
 import { FORMAT_SOURCE } from "./format";
 import { MAX_LOGS, type Files } from "./types";
 
-// Runs inside the sandboxed iframe (opaque origin): forwards console + errors to the parent,
-// and swaps in memory storage because localStorage throws without allow-same-origin.
 const BRIDGE = `${FORMAT_SOURCE}
 (function () {
   var sent = 0;
@@ -29,8 +27,6 @@ const BRIDGE = `${FORMAT_SOURCE}
 
 const escapeTag = (code: string, tag: string) => code.replace(new RegExp(`</(${tag})`, "gi"), "<\\/$1");
 
-/** Combines HTML, CSS and JS into one srcdoc. CSS + bridge go in <head>, user JS runs after the body. */
-/** `bridge: false` leaves out the console relay, for a clean file to download. */
 export function buildSrcdoc({ html = "", css = "", js = "" }: Files, { bridge = true } = {}) {
   const head = `<style>${escapeTag(css, "style")}</style>${bridge ? `<script>${BRIDGE}</script>` : ""}`;
   const tail = js.trim() ? `<script>${escapeTag(js, "script")}\n</script>` : "";

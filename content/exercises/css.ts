@@ -1,8 +1,6 @@
 import { arrange, blank, challenge, quiz } from "@/lib/exercise-pack";
 
-// css course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
-  // 01 Pengenalan
   quiz("css-pengenalan-01", 1, {
     title: "Tugas CSS",
     prompt: "Kalau HTML adalah kerangka rumah, CSS itu bagian yang mana?",
@@ -105,7 +103,6 @@ const pack = [
     hint: "One `p` rule in the `style` tag, then a `style` attribute right on the last paragraph tag.",
     tests: ["First paragraph is navy", "Second paragraph is navy", "Sold-out item is gray"],
   }),
-  // 02 Selektor
   quiz("css-selektor-01", 3, {
     title: "Titik atau pagar?",
     prompt: "Di HTML tertulis `<p class=\"promo\">`. Selektor mana yang memilihnya?",
@@ -314,7 +311,6 @@ const pack = [
     explain: "`content: \"\"` makes the pseudo-element exist, and `display: block` gives it width and height on its own line.",
   }),
 
-  // 03 Cascade
   quiz("css-spesifik-01", 2, {
     title: "Siapa yang menang?",
     prompt: "Elemen `<p id=\"a\" class=\"b\">` kena tiga aturan: `p { color: red }`, `.b { color: green }`, dan `#a { color: blue }`. Warna apa yang dipakai?",
@@ -419,7 +415,6 @@ const pack = [
     tests: ["The paragraph is 20px", "The bold text is teal", "The link is teal"],
   }),
 
-  // 04 Warna dan unit
   quiz("css-warna-01", 0, {
     title: "Warna setengah bening",
     prompt: "Kamu mau latar hitam yang setengah transparan, tapi teks di dalamnya tetap jelas. Mana yang tepat?",
@@ -524,7 +519,6 @@ const pack = [
     tests: ["A is 320px wide", "B is 132px wide", "C has 24px text"],
   }),
 
-  // 05 Box model
   quiz("css-box-01", 2, {
     title: "Urutan lapisan",
     prompt: "Dari dalam ke luar, urutan lapisan kotak CSS yang benar adalah...",
@@ -629,7 +623,6 @@ const pack = [
     tests: ["Columns use border-box", "Columns are 200px wide", "The note clips overflowing content"],
   }),
 
-  // 06 Teks dan font
   quiz("css-font-01", 0, {
     title: "Daftar cadangan",
     prompt: "Kenapa `font-family: 'Poppins', sans-serif` diakhiri `sans-serif`?",
@@ -734,7 +727,6 @@ const pack = [
     tests: ["Heading is centered", "Label is uppercase", "Link has no underline"],
   }),
 
-  // 07 Background dan border
   quiz("css-bg-01", 3, {
     title: "Gambar memenuhi kotak",
     prompt: "Gambar latar harus menutupi seluruh kotak walau sebagian terpotong, tanpa berulang. Nilai yang tepat?",
@@ -839,7 +831,6 @@ const pack = [
     tests: ["Card has a 2px border", "Card corners are 12px", "Avatar is a round 80px"],
   }),
 
-  // 08 Display dan position
   quiz("css-display-01", 1, {
     title: "Elemen yang abai ukuran",
     prompt: "Kamu memberi `width: 200px` pada `<span>`, tapi tidak ada yang berubah. Kenapa?",
@@ -944,7 +935,6 @@ const pack = [
     tests: ["The card is the reference", "The badge sits top right", "The badge is on top"],
   }),
 
-  // 09 Flexbox
   quiz("css-flex-01", 0, {
     title: "Satu baris",
     prompt: "Tiga `div` menumpuk ke bawah. Cara tercepat menyejajarkan ke samping?",
@@ -1101,7 +1091,6 @@ const pack = [
     tests: ["Left has a 200px base and doesn't grow", "Right grows", "Right is 400px wide"],
   }),
 
-  // 10 Grid
   quiz("css-grid-01", 2, {
     title: "Satuan fr",
     prompt: "Apa arti `grid-template-columns: 1fr 2fr`?",
@@ -1209,7 +1198,6 @@ const pack = [
     explain: "`grid-template-areas` draws the layout map, then `grid-area` places elements by name.",
   }),
 
-  // 11 Responsif
   quiz("css-media-01", 1, {
     title: "Mobile-first",
     prompt: "Pendekatan mobile-first memakai media query dengan...",
@@ -1316,7 +1304,6 @@ const pack = [
     tests: ["Max width 600px", "Side padding 16px", "The image doesn't exceed its container"],
   }),
 
-  // 12 Transformasi dan animasi
   quiz("css-transform-01", 2, {
     title: "Transform dan tata letak",
     prompt: "Kamu memberi `transform: scale(2)` pada satu kartu. Bagaimana kartu di sekitarnya?",
@@ -1421,7 +1408,6 @@ const pack = [
     tests: ["Uses the pulse animation", "2 second duration", "Repeats forever"],
   }),
 
-  // 13 Variabel
   quiz("css-var-01", 1, {
     title: "Kenapa variabel?",
     prompt: "Warna merek dipakai di 20 tempat dan kamu mau menggantinya. Apa keuntungan variabel CSS?",
@@ -1474,7 +1460,6 @@ const pack = [
     tests: ["The button has a teal background", "Button padding is 12px", "The card border is teal"],
   }),
 
-  // 14 Elemen umum
   quiz("css-listtabel-01", 2, {
     title: "Menu tanpa titik",
     prompt: "Daftar `ul` untuk menu navigasi mau dibuat tanpa titik dan tanpa indentasi. Cara yang benar?",
@@ -1579,7 +1564,6 @@ const pack = [
     tests: ["Input has padding and rounded corners", "Button is teal with white text", "Button cursor is a hand"],
   }),
 
-  // 15 Proyek akhir
   quiz("css-portofolio-01", 1, {
     title: "Mulai dari mana",
     prompt: "Kamu mau menata portofolio HTML dari nol. Urutan kerja yang paling masuk akal?",
@@ -1645,7 +1629,6 @@ const pack = [
     tests: ["Projects are a two-column grid", "Cards have corners and padding", "The button uses the brand color"],
   }),
 
-  // 13 CSS Modern — fitur-modern lesson
   quiz("css-modern-01", 1, {
     title: "CSS nesting",
     prompt: "Dalam CSS nesting, apa arti `&` di dalam blok selektor?",

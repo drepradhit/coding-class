@@ -23,7 +23,6 @@ describe("pixelRects", () => {
 });
 
 describe("avatar", () => {
-  // Every option of every part, each in every pose, on top of the default look.
   const looks: Avatar[] = [
     DEFAULT_AVATAR,
     ...Object.entries(OPTIONS).flatMap(([part, opts]) => Object.keys(opts).map((v) => ({ ...DEFAULT_AVATAR, [part]: v }) as Avatar)),
@@ -62,7 +61,6 @@ describe("snakeSlot", () => {
       { row: 2, col: 1 },
       { row: 3, col: 1 },
     ]);
-    // Importing the whole map component is slow when the full suite runs in parallel.
   }, 20_000);
 });
 
@@ -75,4 +73,20 @@ describe("walkPath", () => {
     expect(tripSeconds(2)).toBeCloseTo(1.8);
     expect(tripSeconds(15)).toBe(3.6);
   });
+});
+
+it("numbers lessons across areas without counting boss nodes", async () => {
+  const { numberLevels } = await import("@/components/map/AdventureMap");
+  const level = { id: "intro", title: "Intro", module: "one", href: "/intro" };
+  const levels = numberLevels([
+    level,
+    { ...level, id: "exam", boss: true },
+    { ...level, id: "next", module: "two" },
+  ]);
+
+  expect(levels.map(({ lesson, area }) => [lesson, area])).toEqual([
+    [1, 1],
+    [1, null],
+    [2, 2],
+  ]);
 });

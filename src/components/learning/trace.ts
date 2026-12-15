@@ -1,6 +1,5 @@
 import type { Walk } from "@/lib/learning";
 
-// These are intermediate states of the authored samples, never evaluated user code.
 export function trace(w: Walk, second: boolean, en: boolean) {
   const input = second ? w.variant : w.start,
     output = second ? w.other : w.end,

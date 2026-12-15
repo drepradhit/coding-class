@@ -21,8 +21,6 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { signIn, signUp } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
-/** Full-screen split sign-in: a game scene on the left (Buddy covers its eyes while you
- * type the password) and the form on the right. `enabled` = which social buttons to show. */
 export function AuthCard({
   enabled,
 }: {
@@ -47,12 +45,11 @@ export function AuthCard({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
-  const [peeking, setPeeking] = useState(false); // typing the password, hidden
+  const [peeking, setPeeking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const register = mode === "register";
-  // Eyes covered while typing a hidden password. Otherwise Buddy reacts to the mode.
   const covering = peeking && !show;
   const mood: BuddyAction = error
     ? "sad"
@@ -161,7 +158,6 @@ export function AuthCard({
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      {/* ── LEFT: game scene ─────────────────────────────────────────── */}
       <aside className="relative hidden overflow-hidden border-r-[3px] border-ink bg-gradient-to-b from-sky-200 via-sky-100 to-teal-200 lg:flex lg:flex-col">
         <div
           aria-hidden="true"
@@ -192,7 +188,6 @@ export function AuthCard({
         </Link>
 
         <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-12 pb-28 text-center">
-          {/* Buddy standing on a little platform, with a speech bubble. */}
           <div className="relative mb-8 flex flex-col items-center">
             <span className="mb-2 w-max max-w-[20rem] bg-ink px-3 py-1.5 text-center font-pixel text-small leading-tight text-on-dark pixel">
               {bubble}
@@ -229,16 +224,13 @@ export function AuthCard({
           </ul>
         </div>
 
-        {/* Ground band. */}
         <div
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-16 border-t-[3px] border-ink bg-dirt shadow-[inset_0_8px_0_var(--teal-500),inset_0_14px_0_var(--teal-400)]"
         />
       </aside>
 
-      {/* ── RIGHT: form ──────────────────────────────────────────────── */}
       <div className="relative flex items-center justify-center overflow-hidden bg-sky-100 px-6 pt-20 pb-12 sm:px-10 lg:py-14">
-        {/* Faint pixel dot-grid so the panel isn't a flat wash. */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.5]"
@@ -272,7 +264,6 @@ export function AuthCard({
         </Link>
 
         <div className="relative w-full max-w-[420px] bg-surface p-7 pixel sm:p-8">
-          {/* Compact Buddy for narrow screens, where the left scene is hidden. */}
           <div className="mb-6 flex flex-col items-center lg:hidden">
             <span className="mb-1.5 w-max max-w-[18rem] bg-ink px-2.5 py-1 text-center font-pixel text-tiny leading-tight text-on-dark pixel">
               {bubble}
@@ -283,7 +274,6 @@ export function AuthCard({
             </span>
           </div>
 
-          {/* Tabs — a clear segmented control. */}
           <div
             role="tablist"
             aria-label={t.login}
@@ -516,7 +506,6 @@ export function AuthCard({
 const inputCls =
   "h-11 w-full bg-transparent pr-3 pl-10 text-body text-primary outline-none placeholder:text-muted";
 
-/** Two little hands over Buddy's eyes — the "🙈" while a password is hidden. */
 function CoverEyes({ size = 18 }: { size?: number }) {
   return (
     <span
@@ -538,7 +527,6 @@ function CoverEyes({ size = 18 }: { size?: number }) {
   );
 }
 
-/** A labelled input shell with a leading icon; children are the control(s). */
 function Field({
   label,
   icon,

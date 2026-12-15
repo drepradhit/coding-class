@@ -11,7 +11,6 @@ import { BLOCK_INSET, blockColors } from "@/components/ui/TrackTile";
 import { trackMeta } from "@/lib/tracks";
 import { lookOf, RoadmapScene } from "./RoadmapScene";
 
-/** A career as a mini road of course icons beside a little scene of the job. Each career has its own pose, idle loop and pattern; hovering makes your character walk. */
 export function RoadmapCard({
   index,
   slug,
@@ -78,7 +77,6 @@ export function RoadmapCard({
             </span>
           )}
         </div>
-        {/* The road: icons on a wavy dashed path, your character at the start. */}
         <div className="relative flex items-end gap-3">
           <div aria-hidden="true" className="flex min-w-0 flex-1 flex-col">
             <div className="relative h-7">

@@ -3,10 +3,6 @@ import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 import { DEFAULT_AVATAR } from "@/lib/avatar";
 
-/**
- * A small illustrated moment: a character acting something out, with a speech bubble.
- * The caption (children) carries the meaning; the picture is decoration.
- */
 export function Scene({ who = "bit", action = "idle", say, children }: { who?: "bit" | "kamu"; action?: BuddyAction; say?: string; children: ReactNode }) {
   return (
     <figure className="pixel my-8 flex flex-col overflow-hidden bg-surface">

@@ -9,7 +9,6 @@ import { WorldRoulette, type SlotWorld } from "@/components/lesson/WorldRoulette
 import { Button, buttonClasses } from "@/components/ui/Button";
 import { PixelIcon } from "@/components/ui/PixelIcon";
 
-/** Top of the course picker: your character asks where to go, with the roadmap and a slot-machine world picker. */
 export function WorldSelectHero({ worlds }: { worlds: SlotWorld[] }) {
   const m = useMessages().learn;
   const [rolling, setRolling] = useState(false);

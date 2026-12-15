@@ -1,4 +1,3 @@
-/** Exercise text with `inline code` between backticks. */
 export function Rich({ text }: { text: string }) {
   return text.split(/`([^`]+)`/).map((part, i) =>
     i % 2 ? (

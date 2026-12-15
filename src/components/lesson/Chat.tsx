@@ -7,12 +7,10 @@ import { cn } from "@/lib/utils";
 
 const WHO = { bit: { right: false }, kamu: { right: true }, komputer: { right: false } };
 
-/** A short conversation that explains an idea. Lines are real text; the characters are decoration. */
 export function Chat({ children }: { children: ReactNode }) {
   return <div className="my-8 flex flex-col gap-4">{children}</div>;
 }
 
-/** One line in a <Chat>. Bit is the mentor, "kamu" is the reader's own character. */
 export async function Say({ who = "bit", children }: { who?: keyof typeof WHO; children: ReactNode }) {
   if (!(who in WHO)) who = "bit";
   const w = WHO[who];

@@ -3,7 +3,6 @@
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-/** Number that tweens to its new value (XP, counters). Reduced motion jumps straight to it. */
 export function CountUp({ value, className }: { value: number; className?: string }) {
   const reduce = useReducedMotion();
   const [shown, setShown] = useState(value);

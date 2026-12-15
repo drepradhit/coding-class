@@ -20,10 +20,8 @@ test("landing → HTML track → TryIt → exercise → progress on dashboard", 
   await blank.getByRole("button", { name: "Cek Jawaban" }).click();
   await expect(page.getByRole("status").filter({ hasText: "+20 XP" })).toBeVisible();
 
-  // A hard reload intentionally ends the guest session. Follow the app links.
   await page.getByRole("link", { name: "Coding Class, ke beranda" }).filter({ visible: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Halo, Pelajar!" })).toBeVisible();
-  // Home resumes the course you were in, not the first course.
   await expect(page.getByText("Apa Itu HTML?")).toBeVisible();
   await expect(page.getByRole("link", { name: "Lanjutkan" })).toHaveAttribute("href", "/belajar/html/pengenalan/apa-itu-html");
   await page.getByRole("link", { name: "Profil dan pengaturan" }).click();

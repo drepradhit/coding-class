@@ -5,7 +5,6 @@ import { STARTER } from "./starter";
 
 const HEIGHT = "h-[calc(100dvh-15rem)] min-h-[520px] md:h-[calc(100dvh-14rem)]";
 
-// Rendered during SSR and until the app chunk loads: same layout, starter code as plain text.
 function Placeholder() {
   return (
     <div className={`flex flex-col gap-3 ${HEIGHT}`} aria-busy="true">
@@ -20,7 +19,6 @@ function Placeholder() {
   );
 }
 
-// Start fetching the editor alongside the app chunk instead of after it (avoids a load waterfall).
 if (typeof window !== "undefined") void import("@/components/code/Editor");
 
 const PlaygroundApp = dynamic(() => import("./PlaygroundApp"), { ssr: false, loading: Placeholder });

@@ -2,7 +2,6 @@ import { scene } from "./cyber/schema";
 import { z } from "zod";
 import { parseBlanks } from "./fill-blank";
 
-/** English text for an exercise. Lists follow the Indonesian order (options, tests, blanks stay the same). */
 const translation = z
   .object({
     title: z.string().min(1),
@@ -23,9 +22,7 @@ const base = {
   title: z.string().min(1),
   prompt: z.string().min(1),
   hint: z.string().min(1),
-  /** Shown after a correct answer: why it is right. Quizzes use the right option's explain instead. */
   explain: z.string().min(1).optional(),
-  /** Draggable answer chips, filled in by getExercise (see answer-bank.ts). */
   bank: z.array(z.string()).optional(),
 };
 
@@ -55,7 +52,6 @@ const fillBlank = z
 const parsons = z.object({
   ...base,
   type: z.literal("parsons"),
-  // In the solved order; indentation is part of each line.
   lines: z.array(z.string().min(1)).min(3),
   xp: z.number().int().default(20),
 });
@@ -76,7 +72,6 @@ const challenge = {
   type: z.literal("code-challenge"),
   starter: z.string(),
   solution: z.string(),
-  /** Empty answer slots in the starter (1-based lines), filled in by getExercise. */
   slots: z.array(z.number().int()).optional(),
   xp: z.number().int().default(30),
 };
@@ -91,7 +86,6 @@ export type JsChallenge = z.infer<typeof jsChallenge>;
 export type HtmlChallenge = z.infer<typeof htmlChallenge>;
 export type DomCheck = z.infer<typeof domCheck>;
 
-/** Validates at import time, so a broken exercise fails `content:check`, the build and the tests. */
 export function defineExercise(input: z.input<typeof exerciseSchema>): Exercise {
   return exerciseSchema.parse(input);
 }

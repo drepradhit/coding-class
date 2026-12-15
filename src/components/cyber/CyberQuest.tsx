@@ -73,14 +73,12 @@ function Quest({
   const typing = modes[step] ?? written;
   const pick = picks[step];
   const options = question ? [question.model, alternative] : [];
-  // Stable order on revisit, varied across questions.
   if (
     question &&
     [...question.question].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 2
   )
     options.reverse();
   function move(n: number) {
-    // A deferred focus can steal Space/Enter from a quickly selected answer.
     anchor.current?.focus({ preventScroll: true });
     setStep(n);
     requestAnimationFrame(() => {
@@ -341,7 +339,6 @@ function Quest({
                 <>
                   <Button
                     onClick={() => {
-                      // Enable the field before focusing it in this same click.
                       flushSync(() => edit(true));
                       anchor.current?.querySelector("textarea")?.focus();
                     }}

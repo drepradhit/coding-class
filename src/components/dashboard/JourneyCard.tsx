@@ -9,7 +9,6 @@ import { useHydrated, useProgress } from "@/lib/progress/store";
 import { getRoadmap, route, t } from "@/lib/roadmaps";
 import { trackMeta } from "@/lib/tracks";
 
-/** Dashboard stat: which roadmap you started, how far along, and the course you're on now. */
 export function JourneyCard({ lessonsByTrack }: { lessonsByTrack: Record<string, string[]> }) {
   const m = useMessages();
   const j = m.journey;
@@ -21,7 +20,6 @@ export function JourneyCard({ lessonsByTrack }: { lessonsByTrack: Record<string,
 
   const started = Object.keys(roadmaps);
 
-  // Before hydration the store is empty, so hold a stable shell to avoid flashing the empty state.
   if (!hydrated) {
     return (
       <Panel as="section" title={<h2>{j.title}</h2>} tone="sun" bodyClassName="flex flex-col gap-3">
@@ -45,7 +43,6 @@ export function JourneyCard({ lessonsByTrack }: { lessonsByTrack: Record<string,
     );
   }
 
-  // Prefer the roadmap that holds the course you last opened; otherwise the first one you started.
   const lastTrack = lastVisited?.lessonId.split("/")[0];
   const stopsOf = (slug: string) => {
     const r = getRoadmap(slug);
@@ -63,7 +60,6 @@ export function JourneyCard({ lessonsByTrack }: { lessonsByTrack: Record<string,
   const pct = total ? Math.round((done / total) * 100) : 0;
   const isDone = (s: (typeof stops)[number]) => s.total > 0 && s.done === s.total;
   const coursesDone = stops.filter(isDone).length;
-  // The course you were actually last in (if still unfinished), otherwise the next one to tackle.
   const current = stops.find((s) => s.track === lastTrack && !isDone(s)) ?? stops.find((s) => !isDone(s));
   const currentPct = current && current.total ? Math.round((current.done / current.total) * 100) : 0;
 

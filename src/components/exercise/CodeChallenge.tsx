@@ -38,7 +38,6 @@ export function CodeChallenge({
   const [running, setRunning] = useState(false);
   const failed = results?.some((r) => !r.passed) ?? false;
   const view = useRef<EditorView | null>(null);
-  // A clicked chip goes in at the cursor, on its own line when the cursor line already has code.
   const [gen, setGen] = useState(0);
   const insert = (chip: string) => {
     const v = view.current;
@@ -51,7 +50,6 @@ export function CodeChallenge({
     );
     v.focus();
   };
-  // Clicking a placed chip again takes it out, leaving its line (and slot) empty.
   const remove = (chip: string) => {
     const v = view.current;
     if (!v) return edit(code.replace(chip, ""));
@@ -168,7 +166,7 @@ export function CodeChallenge({
             variant="soft"
             onClick={() => {
               edit(e.starter);
-              setGen((g) => g + 1); // remount so the answer slots come back
+              setGen((g) => g + 1);
               setResults(null);
               setLogs([]);
             }}

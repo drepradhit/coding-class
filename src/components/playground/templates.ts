@@ -2,7 +2,6 @@ import type { Files } from "@/lib/runners/types";
 import { STARTER } from "./starter";
 
 type Text = { id: string; en: string };
-/** A ready project for the playground gallery, with a small mission so there's something to try. */
 export type Template = { id: string; icon: "magic" | "user" | "list" | "dice" | "clock" | "ball"; title: Text; mission: Text; files: Files };
 
 const card = `body {

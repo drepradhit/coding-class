@@ -2,7 +2,6 @@ export type Streak = { current: number; best: number; lastActiveDate: string };
 
 const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" });
 
-/** Calendar date ("YYYY-MM-DD") in Asia/Jakarta, so the streak flips at midnight WIB. */
 export const jakartaDate = (iso: string) => fmt.format(new Date(iso));
 
 function previousDay(date: string) {

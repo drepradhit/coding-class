@@ -5,7 +5,6 @@ import { REF_LANGS, refEntries, type RefLang } from "@/lib/reference";
 
 export type SearchItem = { type: "Materi" | "Referensi" | "Latihan"; title: string; href: string; text: string; track: string };
 
-/** Small title index: the palette's fallback when Pagefind isn't built (dev) or fails to load. `?lang=en` for English. */
 export function GET(req: Request) {
   const locale = toLocale(new URL(req.url).searchParams.get("lang"));
   const items: SearchItem[] = [

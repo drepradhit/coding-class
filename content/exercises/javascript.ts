@@ -1,8 +1,6 @@
 import { arrange, blank, challenge, quiz } from "@/lib/exercise-pack";
 
-// javascript course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
-  // 01 JavaScript Basics
   quiz("javascript-halo-01", 2, {
     title: "Tugas JavaScript",
     prompt: "HTML itu kerangka, CSS itu tampilan. Lalu apa tugas JavaScript di halaman web?",
@@ -156,7 +154,6 @@ const pack = [
     hint: "Convert both with Number() before adding.",
     tests: ["\"5000\" + \"3000\" becomes 8000", "\"12500\" + \"0\" becomes 12500", "The result is a number"],
   }),
-  // 02 Operators
   quiz("javascript-aritmatika-01", 0, {
     title: "Sisa bagi",
     prompt: "Berapa hasil `17 % 5`?",
@@ -270,7 +267,6 @@ const pack = [
     hint: "Join two comparisons with &&. Exactly 17 is allowed too.",
     tests: ["18 with a ticket is allowed", "Exactly 17 with a ticket is allowed", "16 is refused", "No ticket is refused"],
   }),
-  // 03 Strings and Numbers
   quiz("javascript-string-01", 2, {
     title: "Potongan teks",
     prompt: "Apa hasil `\"Bandung\".slice(0, 4)`?",
@@ -373,7 +369,6 @@ const pack = [
     hint: "Divide total by people, then Math.ceil.",
     tests: ["100000 for 3 people = 33334", "90000 for 3 people = 30000", "10001 for 2 people = 5001"],
   }),
-  // 04 Conditions
   quiz("javascript-kondisi-01", 0, {
     title: "Truthy atau falsy",
     prompt: "Nilai mana yang dianggap true oleh if?",
@@ -489,7 +484,6 @@ const pack = [
     hint: "Inside a function, a return in each case also works like break.",
     tests: ["1 = Diproses", "2 = Dikirim", "3 = Selesai", "Other codes = Tidak dikenal"],
   }),
-  // 05 Loops
   quiz("javascript-loop-01", 1, {
     title: "Berapa putaran?",
     prompt: "Berapa kali badan loop `for (let i = 0; i < 4; i++)` dijalankan?",
@@ -600,7 +594,6 @@ const pack = [
     hint: "Outer loop for rows, inner loop adds stars. Collect rows in an array, then rows.join(\"\\n\"). Or build the string yourself, as long as there's no trailing \\n.",
     tests: ["One row", "Three rows", "Four rows for n = 4"],
   }),
-  // 06 Functions
   quiz("javascript-fungsi-01", 1, {
     title: "Parameter atau argumen",
     prompt: "Pada `function greet(name) {...}` lalu `greet(\"Rani\")`, mana yang benar?",
@@ -816,7 +809,6 @@ const pack = [
     tests: ["3 doubled twice = 12", "10 minus 1 twice = 8", "Works for strings too"],
   }),
 
-  // 07 Array
   quiz("javascript-array-01", 2, {
     title: "Array kosong",
     prompt: "Mana cara yang benar membuat array kosong lalu menambah dua item?",
@@ -869,7 +861,6 @@ const pack = [
     tests: ["[1,2,3] = 6", "[10,20] = 30", "Empty array = 0"],
   }),
 
-  // 07 Array push/pop
   quiz("javascript-push-01", 1, {
     title: "pop vs shift",
     prompt: "`const a = [1,2,3]; a.pop();` hasilnya apa?",
@@ -922,7 +913,6 @@ const pack = [
     tests: ["Last 2 of 5", "Last 1 item", "n bigger than array"],
   }),
 
-  // 07 Array map/filter
   quiz("javascript-map-01", 0, {
     title: "map vs forEach",
     prompt: "Apa perbedaan utama `map` dibanding `forEach`?",
@@ -975,7 +965,6 @@ const pack = [
     tests: ["Only 1 item under 10000", "Its name is Kopi", "Empty array"],
   }),
 
-  // 07 Array reduce/sort
   quiz("javascript-reduce-01", 3, {
     title: "Nilai awal reduce",
     prompt: "`[1,2,3].reduce((acc, n) => acc + n)` hasilnya berapa?",
@@ -1028,7 +1017,6 @@ const pack = [
     tests: ["T has 2 words", "K has Kopi", "All R words in one group"],
   }),
 
-  // 08 Object basics
   quiz("javascript-object-01", 1, {
     title: "Akses properti",
     prompt: "`const p = { nama: \"Rani\", usia: 20 }`. Cara mana yang **tidak** bisa mengakses usia?",
@@ -1081,7 +1069,6 @@ const pack = [
     tests: ["Rani Sari", "Budi Santoso", "A B has 3 chars"],
   }),
 
-  // 08 Object methods
   quiz("javascript-method-01", 2, {
     title: "Method dalam objek",
     prompt: "Di dalam method, `this` merujuk ke apa?",
@@ -1134,7 +1121,6 @@ const pack = [
     tests: ["Two increments from 5 = 7", "Increment then reset = back to start", "Initial value 10"],
   }),
 
-  // 09 Destructuring
   quiz("javascript-spread-01", 0, {
     title: "Destructuring array",
     prompt: "`const [a, , b] = [10, 20, 30]`. Nilai b adalah?",
@@ -1187,7 +1173,6 @@ const pack = [
     tests: ["x from a is there", "y from b is there", "b overrides a"],
   }),
 
-  // 10 DOM
   quiz("javascript-pilih-01", 2, {
     title: "querySelector vs getElementById",
     prompt: "Mana yang dipakai untuk memilih `<p class='info'>`?",
@@ -1240,7 +1225,6 @@ const pack = [
     tests: ["[1,2,3,4,5] = 3", "[2,4,6] = 0", "[7] = 1"],
   }),
 
-  // 10 DOM mengubah
   quiz("javascript-ubah-01", 1, {
     title: "textContent vs innerHTML",
     prompt: "`el.textContent = '<b>Halo</b>'`. Apa yang terlihat di halaman?",
@@ -1293,7 +1277,6 @@ const pack = [
     tests: ["Third item = 6", "Length stays the same", "Empty array = []"],
   }),
 
-  // 11 Events
   quiz("javascript-event-01", 2, {
     title: "addEventListener",
     prompt: "Mana kode yang mendengarkan event klik pada elemen dengan id `tombol`?",
@@ -1346,7 +1329,6 @@ const pack = [
     tests: ["Length after push = 3", "Empty + 1 item = 1", "Item actually goes into array"],
   }),
 
-  // 11 Events - delegation
   quiz("javascript-delegate-01", 0, {
     title: "Event bubbling",
     prompt: "Tombol ada di dalam `div`. Saat tombol diklik, event bubbles ke mana?",
@@ -1399,7 +1381,6 @@ const pack = [
     tests: ["First above 2 = 3", "None match = undefined", "String length > 1 = 'bb'"],
   }),
 
-  // 12 Form
   quiz("javascript-form-01", 3, {
     title: "Membaca input",
     prompt: "Untuk membaca nilai yang diketik di `<input id='nama'>`, kode yang benar adalah?",
@@ -1452,7 +1433,6 @@ const pack = [
     tests: ["Valid email = true", "No @ = false", "No dot after @ = false"],
   }),
 
-  // 12 Form validasi
   quiz("javascript-validasi-01", 1, {
     title: "Pesan error",
     prompt: "Cara terbaik menampilkan pesan error validasi di bawah input adalah?",
@@ -1505,7 +1485,6 @@ const pack = [
     tests: ["abc12345 = strong", "abcdefg = weak (no digit)", "12345678 = weak (no letter)"],
   }),
 
-  // 13 Storage
   quiz("javascript-storage-01", 0, {
     title: "localStorage vs sessionStorage",
     prompt: "Perbedaan utama localStorage dan sessionStorage adalah?",
@@ -1558,7 +1537,6 @@ const pack = [
     tests: ["[1,2,3] is parsed", "Invalid string = default", "Valid object's property is accessible"],
   }),
 
-  // 14 Error handling
   quiz("javascript-trycatch-01", 2, {
     title: "try/catch/finally",
     prompt: "Blok `finally` dijalankan kapan?",
@@ -1611,7 +1589,6 @@ const pack = [
     tests: ["Key exists = its value", "obj null = null", "Key missing = null"],
   }),
 
-  // 14 Error types
   quiz("javascript-errortype-01", 0, {
     title: "Jenis error",
     prompt: "`undeclaredVar + 1` melempar error jenis apa?",
@@ -1664,7 +1641,6 @@ const pack = [
     tests: ["10/2 = 5", "b=0 throws RangeError", "Error message is 'Pembagi nol'"],
   }),
 
-  // 15 Async - callback
   quiz("javascript-timeout-01", 1, {
     title: "setTimeout vs setInterval",
     prompt: "`setInterval(fn, 1000)` menjalankan fn kapan?",
@@ -1717,7 +1693,6 @@ const pack = [
     tests: ["Result is an object", "Is a Promise", "35 ms finishes after a 5 ms timer"],
   }),
 
-  // 15 Async - Promise
   quiz("javascript-promise-01", 2, {
     title: "Status Promise",
     prompt: "Promise yang sedang menunggu hasil async berada di status?",
@@ -1771,7 +1746,6 @@ const pack = [
     tests: ["Result is a Promise", "Results preserve input order", "Empty input", "Propagates rejection"],
   }),
 
-  // 15 Async - async/await
   quiz("javascript-asyncawait-01", 0, {
     title: "async function",
     prompt: "Fungsi `async function f() { return 42; }` mengembalikan apa?",
@@ -1825,7 +1799,6 @@ const pack = [
     tests: ["Result is a Promise", "3 becomes 6", "−2 becomes −4", "Value is deferred"],
   }),
 
-  // 16 Fetch
   quiz("javascript-fetch-01", 3, {
     title: "Status HTTP",
     prompt: "Response fetch dengan status 404 artinya?",
@@ -1878,7 +1851,6 @@ const pack = [
     tests: ["URL with query", "No params = ends with ?", "Spaces are encoded"],
   }),
 
-  // 16 Fetch POST
   quiz("javascript-fetchpost-01", 1, {
     title: "Fetch POST",
     prompt: "Untuk mengirim data JSON dengan fetch POST, header yang wajib ditambahkan adalah?",
@@ -1931,7 +1903,6 @@ const pack = [
     tests: ["Two pairs joined by &", "One pair", "Empty object = empty string"],
   }),
 
-  // 17 ES Modules
   quiz("javascript-module-01", 0, {
     title: "export default vs named",
     prompt: "Apa perbedaan antara `export default fn` dan `export function fn`?",
@@ -1984,7 +1955,6 @@ const pack = [
     tests: ["halo = Halo", "DUNIA = Dunia", "Empty string = empty string"],
   }),
 
-  // 18 OOP class
   quiz("javascript-class-01", 2, {
     title: "constructor",
     prompt: "`class Produk { constructor(nama) { this.nama = nama; } }` — `new Produk('Kopi').nama` menghasilkan?",
@@ -2037,7 +2007,6 @@ const pack = [
     tests: ["push 1,2 then pop = 2", "push 'a' then peek = 'a'", "New stack isEmpty = true"],
   }),
 
-  // 18 OOP getter/setter/static
   quiz("javascript-getter-01", 1, {
     title: "getter",
     prompt: "Mana yang mendefinisikan getter `nama` di dalam class?",
@@ -2090,7 +2059,6 @@ const pack = [
     tests: ["0C = 32F", "100C = 212F", "-40C = -40F"],
   }),
 
-  // 18 OOP inheritance
   quiz("javascript-inherit-01", 2, {
     title: "extends dan super",
     prompt: "Di constructor subclass, mengapa `super()` harus dipanggil sebelum `this`?",
@@ -2143,7 +2111,6 @@ const pack = [
     tests: ["color from parent", "describe() works", "circle area r=1 = 3.14"],
   }),
 
-  // 19 Advanced - closure
   quiz("javascript-closure-01", 3, {
     title: "Closure",
     prompt: "Apa yang dimaksud closure?",
@@ -2196,7 +2163,6 @@ const pack = [
     tests: ["3 * 5 = 15", "2 * 0 = 0", "10 * 10 = 100"],
   }),
 
-  // 19 Advanced - HOF
   quiz("javascript-hof-01", 0, {
     title: "Higher-order function",
     prompt: "Fungsi disebut higher-order function (HOF) ketika?",
@@ -2249,7 +2215,6 @@ const pack = [
     tests: ["(3+1)*2 = 8", "4*3 = 12", "No fns = original value"],
   }),
 
-  // 19 Advanced - generator/regex
   quiz("javascript-generator-01", 1, {
     title: "Generator function",
     prompt: "`function* gen() { yield 1; yield 2; }` — memanggil `gen()` menghasilkan?",
@@ -2302,7 +2267,6 @@ const pack = [
     tests: ["Two words = 2", "Extra spaces = still 2", "Empty string = 0"],
   }),
 
-  // 20 Mini projects
   quiz("javascript-calc-01", 1, {
     title: "eval vs parsing",
     prompt: "Mengapa sebaiknya tidak menggunakan `eval()` untuk memproses input kalkulator?",
@@ -2355,7 +2319,6 @@ const pack = [
     tests: ["10 + 5 = 15", "10 / 0 = NaN", "3 * 4 = 12"],
   }),
 
-  // 20 Mini projects - todo
   quiz("javascript-todo-01", 2, {
     title: "Simpan array di localStorage",
     prompt: "Untuk menyimpan `todos` (array objek) ke localStorage, kita perlu?",
@@ -2408,7 +2371,6 @@ const pack = [
     tests: ["false becomes true", "true becomes false", "Other todos unchanged"],
   }),
 
-  // 21 Final project
   quiz("javascript-final-01", 0, {
     title: "Arsitektur proyek",
     prompt: "Praktik terbaik untuk proyek JavaScript kecil adalah?",

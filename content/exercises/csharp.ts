@@ -1,6 +1,5 @@
 import { blank, quiz } from "@/lib/exercise-pack";
 
-// csharp course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("csharp-halo-01", 2, {
     title: "Sisipkan nilai",

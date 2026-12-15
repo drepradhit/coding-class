@@ -1,6 +1,5 @@
 import { blank, quiz } from "@/lib/exercise-pack";
 
-// swift course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("swift-halo-01", 3, {
     title: "Sisipkan nilai",

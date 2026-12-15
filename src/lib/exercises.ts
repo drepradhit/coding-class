@@ -5,7 +5,6 @@ import { answerBank } from "./answer-bank";
 import type { Exercise } from "./exercise";
 import { withSlots } from "./slots";
 
-/** The exercise in the reader's language; missing English text falls back to Indonesian. */
 export function localizeExercise<E extends Exercise>(e: E, locale: Locale): E {
   if (locale === "id" || !e.en) return e;
   const t = e.en;
@@ -50,7 +49,6 @@ export const getExercise = (id: string, locale: Locale = "id") => {
   }
   if (!bank) return out;
   if (out.type !== "code-challenge") return { ...out, bank } as Exercise;
-  // One empty slot per line the learner has to add.
   const { code, lines } = withSlots(out.starter, 1);
   return { ...out, bank, starter: code, slots: lines } as Exercise;
 };

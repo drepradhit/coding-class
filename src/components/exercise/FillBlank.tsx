@@ -30,7 +30,6 @@ export function FillBlank({
   );
   const segments = parseBlanks(e.code);
   const [values, setValues] = useState<string[]>(() => e.answers.map(() => ""));
-  // Per-blank verdict; null = not checked yet or edited since the last check.
   const [result, setResult] = useState<(boolean | null)[] | null>(null);
   const wrong = result?.some((r) => r === false) ?? false;
   const checked = result !== null && !result.includes(null);
@@ -38,7 +37,6 @@ export function FillBlank({
     setResult((r) => r && r.map((x, j) => (j === i ? null : x)));
   const reduce = useReducedMotion();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
-  // Last blank the learner touched; a clicked chip goes there if it is still empty.
   const focused = useRef(0);
   const place = (i: number, chip: string) => {
     unmark(i);

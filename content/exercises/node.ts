@@ -1,9 +1,7 @@
 import type { Exercise } from "@/lib/exercise";
 import { arrange, blank, challenge, quiz } from "@/lib/exercise-pack";
 
-// node course. Each exercise: Indonesian first, then English in the same order.
 const pack: Exercise[] = [
-  // 01 Pengenalan
   quiz("node-intro-01", 1, {
     title: "Node.js itu apa?",
     prompt: "Pernyataan mana yang paling tepat tentang Node.js?",
@@ -168,7 +166,6 @@ const pack: Exercise[] = [
     explain: "Make the folder, enter it, create the file, write the code in the editor, then run it with `node`.",
   }),
 
-  // 02 Module dan npm
   blank("node-cjs-01", "// rupiah.js\nfunction formatRupiah(n) {\n  return \"Rp\" + n.toLocaleString(\"id-ID\");\n}\n[[0]] = { formatRupiah };\n\n// app.js\nconst { formatRupiah } = [[1]](\"./rupiah\");", [["module.exports"], ["require"]], {
     title: "Ekspor lalu ambil",
     prompt: "Ekspor formatRupiah dari rupiah.js, lalu ambil dari app.js dengan gaya CommonJS.",
@@ -379,7 +376,6 @@ const pack: Exercise[] = [
     tests: ["patch: 1.4.2 becomes 1.4.3", "minor: 1.4.2 becomes 1.5.0", "major: 1.4.2 becomes 2.0.0", "patch 9 becomes 10, not 0"],
   }),
 
-  // 03 Modul Bawaan
   blank("node-fs-01", "import { readFile } from \"node:fs/[[0]]\";\n\nconst text = await readFile(\"menu.txt\", \"[[1]]\");\nconsole.log(text);", [["promises"], ["utf8", "utf-8"]], {
     title: "Baca menu sebagai teks",
     prompt: "Impor readFile versi Promise, lalu baca menu.txt sebagai teks.",
@@ -554,7 +550,6 @@ const pack: Exercise[] = [
     explain: "The script imports os, turns bytes into GB, then uses process.exitCode = 1 so other tools know there's a problem.",
   }),
 
-  // 04 Async
   quiz("node-callback-01", 0, {
     title: "Argumen pertama callback",
     prompt: "Pada pola error-first, `fs.readFile(\"a.txt\", \"utf8\", (x, y) => {})`. Apa isi x saat file berhasil dibaca?",
@@ -771,7 +766,6 @@ const pack: Exercise[] = [
       ["emit returns false and the program continues", "For an \"error\" event with no listener, Node throws instead of returning false."],
     ],
   }),
-  // 05 Server HTTP
   quiz("node-http-01", 2, {
     title: "Isi server paling kecil",
     prompt: "Di server `http` bawaan Node, fungsi yang kamu berikan ke `createServer` dipanggil kapan?",
@@ -878,7 +872,6 @@ const pack: Exercise[] = [
     hint: "Answer the known path first and return, then the fallback.",
     explain: "Check the known path first and return, the rest falls to 404. `listen` goes last.",
   }),
-  // 06 Express
   quiz("node-express-01", 3, {
     title: "Kenapa Express?",
     prompt: "Apa keuntungan utama Express dibanding memakai modul `http` mentah?",
@@ -1088,7 +1081,6 @@ const pack: Exercise[] = [
     hint: "The order of the ifs decides the result when several flags are set.",
     tests: ["Normal 200", "Created 201", "Missing 404", "Invalid 400", "Error 500"],
   }),
-  // 07 Data dan konfigurasi
   quiz("node-env-01", 3, {
     title: "Kenapa .env?",
     prompt: "Kenapa kunci rahasia seperti password database ditaruh di file `.env` dan bukan di kode?",
@@ -1244,7 +1236,6 @@ const pack: Exercise[] = [
     hint: "Collect messages in an errors array and return it at the end.",
     tests: ["Valid data", "No title", "Title too long", "No body", "Two errors at once"],
   }),
-  // 08 Keamanan dan deploy
   quiz("node-sec-01", 0, {
     title: "SQL injection",
     prompt: "Mana yang aman dari SQL injection?",
@@ -1349,7 +1340,6 @@ const pack: Exercise[] = [
     hint: "Hosts look for a script named start.",
     explain: "The host runs `npm start`. `--watch` reloads when files change, and `engines.node` states the Node version needed.",
   }),
-  // 09 Proyek akhir
   arrange("node-final-01", [
     "app.use(express.json());",
     "app.get(\"/notes\", (req, res) => res.json(notes));",

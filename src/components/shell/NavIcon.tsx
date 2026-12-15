@@ -6,7 +6,6 @@ import { useProgress } from "@/lib/progress/store";
 import type { NavIconName } from "./nav";
 
 const ICONS = {
-  // Game-world stand-ins: home base, world map, career signpost, quests, arcade, scrolls, trophies.
   house: CastleTurret,
   path: MapTrifold,
   flag: Signpost,
@@ -24,7 +23,6 @@ export function NavIcon({ name, size = 18 }: { name: NavIconName; size?: number 
   return <Icon weight="fill" size={size} aria-hidden="true" />;
 }
 
-/** The Character menu shows the learner's own pixel character, so it changes as they dress it up. */
 function HeroIcon({ size }: { size: number }) {
   const avatar = useProgress((s) => s.avatar);
   return <Sprite avatar={avatar} className="w-auto" style={{ height: size + 6 }} />;

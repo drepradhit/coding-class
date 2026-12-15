@@ -14,7 +14,6 @@ const FIXED_ICON: Record<string, Icon> = {
   "streak-7": Flame,
 };
 
-/** Every badge, earned or not, so the locked slots pull you to collect them. */
 export function BadgeGallery() {
   const t = useMessages().settings;
   const locale = useLocale();

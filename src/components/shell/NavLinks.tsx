@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 import { isActive, isRailRoute, SIDEBAR_NAV } from "./nav";
 import { NavIcon } from "./NavIcon";
 
-// Each menu item keeps its own color, like items in an inventory.
 const ICON_COLOR: Record<string, string> = {
   house: "text-teal-700",
   path: "text-sky-700",
@@ -48,14 +47,12 @@ export function NavLinks({ exerciseIds }: { exerciseIds: string[] }) {
                     )}
                   >
                     {active && (
-                      // The active card slides between items so you can see where you moved.
                       <motion.span
                         layoutId="nav-active"
                         className="pixel absolute inset-0 bg-surface"
                         transition={{ type: "spring", stiffness: 500, damping: 40 }}
                       />
                     )}
-                    {/* RPG menu cursor: steady on the active item, appears on hover elsewhere. */}
                     <span
                       aria-hidden="true"
                       className={cn("absolute left-2 text-small text-ink rail:hidden", active ? "animate-blink" : "opacity-0 group-hover:opacity-100")}

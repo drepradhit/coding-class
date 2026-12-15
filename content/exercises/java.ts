@@ -1,6 +1,5 @@
 import { blank, quiz } from "@/lib/exercise-pack";
 
-// java course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("java-halo-01", 2, {
     title: "Nama file",

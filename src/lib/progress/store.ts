@@ -5,14 +5,11 @@ import { emptyProgress, type Progress } from "./schema";
 import { nextStreak } from "./streak";
 import { XP, exerciseXp } from "./xp";
 
-// Re-exported so existing imports from the store keep working.
 export { emptyProgress, sanitizeProgress, progressSchema, type Progress } from "./schema";
 
 type Actions = {
-  /** Returns XP gained. `trackLessonIds` lets it award the "lulus-<track>" badge. */
   completeLesson: (lessonId: string, trackLessonIds: string[], nowIso?: string) => number;
   recordExercise: (id: string, passed: boolean, baseXp: number, nowIso?: string) => number;
-  /** Returns XP gained: XP.boss the first time, 0 after. */
   defeatBoss: (key: string, nowIso?: string) => number;
   chooseRoadmap: (slug: string, branch: string | null) => void;
   visitLesson: (lessonId: string) => void;
@@ -24,11 +21,8 @@ type Actions = {
 
 const add = (list: string[], item: string) => (list.includes(item) ? list : [...list, item]);
 
-// In-memory only: nothing persists for guests. Logged-in progress is loaded from and
-// synced to the server by <ProgressSync>. See the auth/gating design doc.
 export const useProgress = create<Progress & Actions>()(
   ((set, get) => {
-      // Shared by every learning activity: advance the streak, pay the 7-day bonus once.
       function activity(nowIso: string, gained: number, badges: string[]) {
         const s = get();
         const streak = nextStreak(s.streak, nowIso);
@@ -83,9 +77,6 @@ export const useProgress = create<Progress & Actions>()(
     }),
 );
 
-// Hydration signal. Server HTML and the first client render both show the "new player"
-// state; once <ProgressSync> has decided (loaded the server copy, or confirmed there's
-// no session) it calls markHydrated() so pages can stop hiding the real state.
 let hydrated = false;
 const hydrationListeners = new Set<() => void>();
 export function markHydrated() {
@@ -94,8 +85,6 @@ export function markHydrated() {
   for (const cb of hydrationListeners) cb();
 }
 
-/** False until progress has been loaded (or confirmed absent), so pages can avoid
- * flashing the "new player" state. */
 export function useHydrated() {
   return useSyncExternalStore(
     (cb) => {

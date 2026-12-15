@@ -2,7 +2,6 @@ import { cn } from "@/lib/utils";
 
 type AvatarProps = { name: string; size?: number; className?: string };
 
-/** Initials avatar until real profile photos exist (Fase 2 login). */
 export function Avatar({ name, size = 36, className }: AvatarProps) {
   const initials = name
     .split(/\s+/)

@@ -5,16 +5,11 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Local agent skills, not app code.
-    ".claude/**",
-    // Generated: content build output and the Pagefind search bundle.
     ".velite/**",
     "public/pagefind/**",
     "public/static/**",

@@ -1,5 +1,3 @@
-// Vercel renders cookie-localized pages on demand. Index the same public
-// catalogue as the command palette without relying on prerendered HTML.
 import { createIndex } from "pagefind";
 import { GET, type SearchItem } from "../src/app/search-index.json/route";
 import { LOCALES } from "../src/lib/i18n/locale";

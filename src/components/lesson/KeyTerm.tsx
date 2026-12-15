@@ -3,7 +3,6 @@
 import { Popover } from "radix-ui";
 import type { ReactNode } from "react";
 
-/** Inline term with a tap/click definition (works on touch, unlike hover tooltips). */
 export function KeyTerm({ term, children }: { term: string; children: ReactNode }) {
   return (
     <Popover.Root>

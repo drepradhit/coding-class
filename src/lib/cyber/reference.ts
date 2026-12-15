@@ -1,4 +1,3 @@
-// Read-only examples. All strings describe synthetic records.
 type RecordLine = { tokens: [string, string][]; output: string };
 const samples: Record<string, string[][]> = {
   "p1-l06": [["ifconfig", "lo0", "inet 127.0.0.1"]],

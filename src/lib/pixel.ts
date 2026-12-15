@@ -1,10 +1,8 @@
-/** Pixel art as rows of palette keys; "." is transparent. Colors are CSS values (tokens where they exist). */
 export type PixelMap = readonly string[];
 export type Palette = Record<string, string>;
 
 export type PixelRect = { x: number; y: number; w: number; fill: string };
 
-/** Merges horizontal runs of one color into a single rect, so a 16×20 avatar is ~70 rects, not ~200. */
 export function pixelRects(rows: PixelMap, palette: Palette): PixelRect[] {
   const out: PixelRect[] = [];
   rows.forEach((row, y) => {
@@ -25,7 +23,6 @@ export function pixelRects(rows: PixelMap, palette: Palette): PixelRect[] {
 }
 
 export const ICONS: Record<"heart" | "heartEmpty" | "coin" | "cloud" | "star" | "note" | "pc" | "bug", { rows: PixelMap; palette: Palette }> = {
-  // The area boss: a big bug you squash by answering right.
   bug: {
     rows: [
       "..k..........k..",

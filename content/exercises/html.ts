@@ -1,8 +1,6 @@
 import { arrange, blank, challenge, quiz } from "@/lib/exercise-pack";
 
-// html course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
-  // 01 Pengenalan
   quiz("html-pengenalan-01", 0, {
     title: "Tugas HTML",
     prompt: "Apa tugas utama HTML di sebuah halaman web?",
@@ -257,7 +255,6 @@ const pack = [
       ["Guess from its color", "Colors come from CSS and don't reveal the element."],
     ],
   }),
-  // 02 Teks dan Format
   quiz("html-heading-01", 1, {
     title: "Berapa banyak h1?",
     prompt: "Kamu membuat halaman artikel resep. Berapa `<h1>` yang sebaiknya ada di halaman itu?",
@@ -411,7 +408,6 @@ const pack = [
       ["`&lt;p&gt;`", "Right. `&lt;` shows as `<` and `&gt;` shows as `>`."],
     ],
   }),
-  // 03 Link dan Media
   quiz("html-link-01", 2, {
     title: "Link ke bagian halaman",
     prompt: "Kamu punya link `<a href=\"#kontak\">Hubungi kami</a>`. Ke mana halaman meluncur saat link diklik?",
@@ -720,7 +716,6 @@ const pack = [
     tests: ["There is an <iframe>", "title isn't empty", "width and height are set", "loading=\"lazy\""],
   }),
 
-  // 04 List dan Tabel
   quiz("html-list-01", 1, {
     title: "ul atau ol?",
     prompt: "Kamu menulis langkah-langkah memasang ban sepeda. Elemen daftar apa yang paling tepat?",
@@ -881,7 +876,6 @@ const pack = [
     tests: ["An Upacara cell with colspan=\"2\"", "A Matematika cell with rowspan=\"2\"", "The table has 4 rows"],
   }),
 
-  // 05 Struktur dan Semantic
   quiz("html-block-01", 2, {
     title: "Cari yang inline",
     prompt: "Elemen mana yang secara bawaan bersifat **inline**, mengalir di dalam kalimat?",
@@ -1098,7 +1092,6 @@ const pack = [
     tests: ["A link inside <nav> in <header>", "Exactly one <main>", "An <h1> inside an <article> in <main>", "A <footer>"],
   }),
 
-  // 06 Form
   quiz("html-form-01", 1, {
     title: "Data yang hilang",
     prompt: "Form punya kolom `<input type=\"text\" id=\"hobi\">` tanpa atribut `name`. Saat form dikirim, apa yang terjadi pada isian hobi?",
@@ -1299,7 +1292,6 @@ const pack = [
     tests: ["Username is required with minlength=\"3\"", "Age has min=\"7\" and max=\"100\"", "Postcode uses pattern=\"[0-9]{5}\""],
   }),
 
-  // 07 Head dan SEO
   quiz("html-head-01", 1, {
     title: "Kenapa charset paling atas?",
     prompt: "Kenapa `<meta charset=\"UTF-8\">` sebaiknya ditulis paling atas di dalam `<head>`?",

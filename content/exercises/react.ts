@@ -1,9 +1,7 @@
 import type { Exercise } from "@/lib/exercise";
 import { arrange, blank, challenge, quiz } from "@/lib/exercise-pack";
 
-// react course. Each exercise: Indonesian first, then English in the same order.
 const pack: Exercise[] = [
-  // 01 Pengenalan
   quiz("react-intro-01", 1, {
     title: "Apa itu React?",
     prompt: "Pernyataan mana yang paling tepat tentang React?",
@@ -176,7 +174,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 02 Komponen
   quiz("react-komponen-01", 2, {
     title: "Kenapa tidak tampil?",
     prompt: "Rani menulis `function menuCard() { return <p>Sate</p>; }` lalu memakainya sebagai `<menuCard />`. Tidak ada yang tampil. Kenapa?",
@@ -343,7 +340,6 @@ const pack: Exercise[] = [
     explain: "`Layout` provides the header and `main` frame, while `App` decides the content through `children`.",
   }),
 
-  // 03 Tampilan Dinamis
   quiz("react-kondisi-01", 2, {
     title: "Keranjang kosong",
     prompt: "`cart` adalah array kosong. Apa yang tampil dari `<div>{cart.length && <p>Ada barang</p>}</div>`?",
@@ -453,7 +449,6 @@ const pack: Exercise[] = [
     tests: ["Returns the cheap enough items", "Empty array when nothing matches", "An empty menu gives an empty array"],
   }),
 
-  // 04 State dan Event
   quiz("react-event-01", 0, {
     title: "Kapan fungsinya jalan?",
     prompt: "Budi menulis `<button onClick={sayHello()}>Sapa</button>`. Apa yang terjadi?",
@@ -670,7 +665,6 @@ const pack: Exercise[] = [
     explain: "This is exactly what goes in a to-do app's setter: `setOrders(toggleDone(orders, id))`. Because the array and object are new, React sees the change.",
     tests: ["Flips order id 1", "Flips order id 2", "The original array is unchanged"],
   }),
-  // 05 useEffect
   quiz("react-useeffect-01", 2, {
     title: "Kapan useEffect jalan?",
     prompt: "Kapan React menjalankan fungsi yang ada di dalam `useEffect`?",
@@ -720,7 +714,6 @@ const pack: Exercise[] = [
     explain: "`return () => clearInterval(id)` is the cleanup. `[]` means the effect is only set up once.",
   }),
 
-  // 05 fetch data
   quiz("react-fetch-01", 1, {
     title: "async di useEffect",
     prompt: "Mana cara yang benar untuk melakukan fetch async di dalam useEffect?",
@@ -775,7 +768,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 06 useRef
   quiz("react-useref-01", 0, {
     title: "useRef vs useState",
     prompt: "Apa perbedaan paling penting antara `useRef` dan `useState`?",
@@ -830,7 +822,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 06 useMemo/useCallback
   quiz("react-usememo-01", 1, {
     title: "useMemo untuk apa?",
     prompt: "Apa fungsi utama `useMemo`?",
@@ -885,7 +876,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 06 useReducer
   quiz("react-usereducer-01", 2, {
     title: "Reducer itu apa?",
     prompt: "Apa yang dimaksud dengan reducer dalam konteks `useReducer`?",
@@ -939,7 +929,6 @@ const pack: Exercise[] = [
     explain: "`default: return state` is required so the reducer is safe from unrecognized actions.",
   }),
 
-  // 07 custom hooks
   quiz("react-custom-hook-01", 3, {
     title: "Aturan custom hook",
     prompt: "Mana pernyataan yang benar tentang custom hook?",
@@ -994,7 +983,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 08 Context API
   quiz("react-context-01", 0, {
     title: "Masalah prop drilling",
     prompt: "Apa yang dimaksud dengan prop drilling?",
@@ -1049,7 +1037,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 08 Zustand
   quiz("react-zustand-01", 2, {
     title: "Selector Zustand",
     prompt: "Komponen `A` memakai `useStore((state) => state.nama)`. Komponen `B` memakai `useStore((state) => state.harga)`. Hanya `harga` yang berubah. Komponen mana yang render ulang?",
@@ -1104,7 +1091,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 09 React Router
   quiz("react-router-01", 1, {
     title: "Link vs a href",
     prompt: "Kenapa harus pakai `<Link to>` daripada `<a href>` untuk navigasi antar halaman di React Router?",
@@ -1159,7 +1145,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 09 params/nested
   quiz("react-params-01", 2, {
     title: "useParams",
     prompt: "URL saat ini adalah `/produk/42`. Route didefinisikan sebagai `/produk/:id`. Apa yang dikembalikan `useParams()`?",
@@ -1214,7 +1199,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 10 CSS Modules
   quiz("react-css-modules-01", 2, {
     title: "Mengapa CSS Modules?",
     prompt: "Apa masalah utama yang diselesaikan CSS Modules?",
@@ -1269,7 +1253,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 10 Tailwind React
   quiz("react-tailwind-01", 1, {
     title: "Class dinamis di Tailwind",
     prompt: "Mana cara yang benar untuk menerapkan class Tailwind secara kondisional?",
@@ -1324,7 +1307,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 11 lazy loading
   quiz("react-lazy-01", 1, {
     title: "React.lazy untuk apa?",
     prompt: "Apa yang terjadi saat kamu membungkus import dengan `React.lazy(() => import('./Komponen'))`?",
@@ -1379,7 +1361,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 11 error boundary
   quiz("react-error-boundary-01", 2, {
     title: "Error Boundary untuk apa?",
     prompt: "Apa yang terjadi kalau ada Error Boundary yang membungkus komponen yang error?",
@@ -1434,7 +1415,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 12 TS props
   quiz("react-ts-props-01", 1, {
     title: "Interface untuk props",
     prompt: "Mana cara yang paling umum untuk mendefinisikan tipe props di komponen React TypeScript?",
@@ -1489,7 +1469,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 12 TS events
   quiz("react-ts-events-01", 0, {
     title: "Tipe event input",
     prompt: "Mana tipe yang tepat untuk handler `onChange` di elemen `<input>`?",
@@ -1544,7 +1523,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 13 Vitest
   quiz("react-vitest-01", 2, {
     title: "Struktur test Vitest",
     prompt: "Mana urutan yang benar dari komponen-komponen test di Vitest?",
@@ -1599,7 +1577,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 13 RTL
   quiz("react-rtl-01", 0, {
     title: "Query terbaik",
     prompt: "Kueri RTL mana yang paling disarankan untuk menemukan tombol?",
@@ -1654,7 +1631,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 14 mini projects
   quiz("react-todo-app-01", 1, {
     title: "useReducer untuk to-do",
     prompt: "Kenapa `useReducer` lebih baik dari beberapa `useState` untuk state to-do yang punya banyak action?",
@@ -1718,7 +1694,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 14 movie search
   quiz("react-movie-search-01", 2, {
     title: "useDebounce untuk apa?",
     prompt: "Aplikasi pencarian memakai `useDebounce` dengan delay 500ms. Apa manfaatnya?",
@@ -1773,7 +1748,6 @@ const pack: Exercise[] = [
     ],
   }),
 
-  // 15 final project
   quiz("react-final-project-01", 1, {
     title: "Urutan membangun proyek",
     prompt: "Mana urutan yang paling masuk akal saat membangun proyek React besar dari nol?",

@@ -64,7 +64,6 @@ function defaultCreateWorker(source: string): WorkerLike {
 
 type RunJsOptions = { timeoutMs?: number; calls?: string[]; createWorker?: (source: string) => WorkerLike; text?: typeof id.run };
 
-/** Runs user JS in a fresh Web Worker; terminates it after `timeoutMs` so infinite loops can't freeze the tab. */
 export function runJs(code: string, { timeoutMs = 3000, calls, createWorker = defaultCreateWorker, text = id.run }: RunJsOptions = {}) {
   return new Promise<RunResult>((resolve) => {
     const logs: LogEntry[] = [];

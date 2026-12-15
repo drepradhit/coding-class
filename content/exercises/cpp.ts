@@ -1,6 +1,5 @@
 import { blank, quiz } from "@/lib/exercise-pack";
 
-// cpp course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("cpp-halo-01", 1, {
     title: "Arah panah",

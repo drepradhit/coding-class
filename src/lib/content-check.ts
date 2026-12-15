@@ -1,4 +1,3 @@
-// Pure validation shared by scripts/content-check.ts and its unit test.
 type TrackLike = { slug: string };
 type LessonLike = { track: string; trackSlug: string; slug: string; path: string; exercises: string[]; body: string; locale?: string };
 
@@ -30,7 +29,6 @@ export function checkContent({
     const where = `${l.path}.mdx`;
     if (!trackSlugs.has(l.trackSlug)) errors.push(`${where}: folder track "${l.trackSlug}" tidak punya file di content/tracks`);
     if (l.track !== l.trackSlug) errors.push(`${where}: track "${l.track}" tidak cocok dengan folder "${l.trackSlug}"`);
-    // Translations share their Indonesian file's slug, so uniqueness is per language.
     const key = `${l.trackSlug}/${l.slug}`;
     const keyIn = `${l.locale ?? "id"}:${key}`;
     if (seen.has(keyIn)) errors.push(`${where}: slug duplikat "${key}"`);

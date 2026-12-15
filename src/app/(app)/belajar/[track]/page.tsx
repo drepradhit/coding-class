@@ -22,7 +22,6 @@ import { getExercise } from "@/lib/exercises";
 import { getLocale, getMessages } from "@/lib/i18n/server";
 import { TRACKS, trackMeta } from "@/lib/tracks";
 
-/** An area gets a boss when at least one of its exercises can be a fight round. */
 const hasBoss = (lessons: { exercises: string[] }[]) =>
   lessons.some((l) =>
     l.exercises.some((id) => {
@@ -131,7 +130,6 @@ export default async function TrackPage({
               href: lessonUrl(l),
               module: l.moduleSlug,
             })),
-            // Each area ends with its boss, when the area has questions to fight with.
             ...(hasBoss(mod.lessons)
               ? [
                   {

@@ -1,6 +1,5 @@
 import { arrange, blank, quiz } from "@/lib/exercise-pack";
 
-// sql course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
   quiz("sql-select-01", 2, {
     title: "Arti bintang",

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Shared shell for interactive lesson diagrams: a labelled pixel panel with an optional hint line. */
 export function DiagramFrame({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <figure className="pixel my-8 bg-surface">

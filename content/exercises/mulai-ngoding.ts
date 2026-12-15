@@ -1,9 +1,7 @@
 import type { Exercise } from "@/lib/exercise";
 import { arrange, blank, challenge, quiz } from "@/lib/exercise-pack";
 
-// mulai-ngoding course. Each exercise: Indonesian first, then English in the same order.
 const pack: Exercise[] = [
-  // 01 Kenalan dengan Dunia Coding
   quiz("mulai-ngoding-program-01", 1, {
     title: "Apa itu program?",
     prompt: "Mana penjelasan yang paling tepat tentang sebuah program?",
@@ -342,7 +340,6 @@ const pack: Exercise[] = [
     hint: "Content first, looks later, online last.",
     explain: "The page content comes first, then CSS tidies it up, and it goes online once everything is ready.",
   }),
-  // 02 Komputer dan File
   quiz("mulai-ngoding-file-01", 2, {
     title: "Nama file yang aman",
     prompt: "Mana nama file yang paling aman untuk proyek website?",
@@ -449,7 +446,6 @@ const pack: Exercise[] = [
       ["Code may not be copied", "It may, as long as the characters don't change."],
     ],
   }),
-  // 03 Cara Kerja Web
   quiz("mulai-ngoding-web-01", 1, {
     title: "Internet dan web",
     prompt: "Pernyataan mana yang benar?",
@@ -723,7 +719,6 @@ const pack: Exercise[] = [
     explain: "HTML creates the heading and button; CSS gives it color.",
     tests: ["There's an h1 saying Toko Kue Rani", "The h1 is red", "There's a button with the id order"],
   }),
-  // 04 Siapin Alat Tempur
   quiz("mulai-ngoding-editor-01", 3, {
     title: "Kenapa code editor?",
     prompt: "Apa kelebihan code editor seperti VS Code dibanding Notepad?",
@@ -954,7 +949,6 @@ const pack: Exercise[] = [
     explain: "Changing an example and running it is the fastest way to learn.",
     tests: ["The h2 still says Kartu Nama", "There are two paragraphs", "The heading is blue"],
   }),
-  // 05-09 additions
   blank("mulai-ngoding-terminal-03", "[[0]] Documents\n[[1]]\nls", [["cd"], ["pwd"]], {
     title: "Pindah lalu cek lokasi",
     prompt: "Pindah ke folder Documents, lalu tampilkan lokasimu sekarang, lalu lihat isinya.",
@@ -1052,7 +1046,6 @@ const pack: Exercise[] = [
     explain: "The loop waits for boiling first, and only then do the noodles go in.",
   }),
 
-  // 07 Saat Kode Bermasalah
   quiz("mulai-ngoding-error-01", 3, {
     title: "Baca pesan error",
     prompt: "Apa hal pertama yang sebaiknya kamu lakukan saat ada pesan error merah?",
@@ -1221,7 +1214,6 @@ const pack: Exercise[] = [
     explain: "Writing expected and actual helps you and others find the bug.",
   }),
 
-  // 08 Git dan GitHub
   quiz("mulai-ngoding-git-01", 0, {
     title: "Apa itu Git",
     prompt: "Git paling tepat digambarkan sebagai...",
@@ -1385,7 +1377,6 @@ const pack: Exercise[] = [
     explain: "You need a commit before anything can be sent, and the remote must be added before pushing.",
   }),
 
-  // 09 Proyek Akhir
   quiz("mulai-ngoding-rencana-01", 2, {
     title: "Rencana belajar",
     prompt: "Mana target belajar yang paling baik?",

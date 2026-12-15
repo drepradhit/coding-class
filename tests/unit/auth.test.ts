@@ -1,6 +1,5 @@
 import { beforeAll, expect, test } from "vitest";
 
-// With no DATABASE_URL in env, importing must not throw and auth is "not configured".
 beforeAll(() => {
   delete process.env.DATABASE_URL;
 });

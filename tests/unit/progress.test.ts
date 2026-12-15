@@ -33,7 +33,6 @@ describe("streak in Asia/Jakarta", () => {
     expect(nextStreak(s(3, "2026-12-07"), "2026-12-07T10:00:00Z")).toEqual(s(3, "2026-12-07"));
   });
   test("next Jakarta day increments, even when UTC is still the same day", () => {
-    // 23:30 UTC on Dec 6 is 06:30 WIB on Dec 7.
     expect(nextStreak(s(3, "2026-12-06"), "2026-12-06T23:30:00Z")).toEqual(s(4, "2026-12-07"));
   });
   test("a skipped day resets to 1 and keeps best", () => {

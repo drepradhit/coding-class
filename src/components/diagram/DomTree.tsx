@@ -10,7 +10,6 @@ type Info = { node: TreeNode; parent: string | null; kids: string[] };
 
 const label = (n: TreeNode) => (isElement(n) ? `<${n.tag}>` : `"${n.text.length > 22 ? `${n.text.slice(0, 21)}…` : n.text}"`);
 
-/** MDX: <DomTree html={`<body><h1>Hi</h1></body>`} /> — the snippet drawn as a family tree; click a node to see its parent, children and siblings. */
 export function DomTree({ html }: { html: string }) {
   const m = useMessages().diagram.tree;
   const { roots, map } = useMemo(() => {

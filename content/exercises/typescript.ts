@@ -1,8 +1,6 @@
 import { arrange, blank, challenge, quiz } from "@/lib/exercise-pack";
 
-// typescript course. Each exercise: Indonesian first, then English in the same order.
 const pack = [
-  // ── Module 1: Getting Started ──
   quiz("typescript-kenalan-03", 0, {
     title: "Kapan ketahuan?",
     prompt: "`function total(price: number, qty: number) { return price * qty; }` lalu kamu menulis `total(5000);`. Kapan kesalahan ini ketahuan?",
@@ -128,7 +126,6 @@ const pack = [
     explain: "The empty array and the function parameter are annotated, while `total` is simply inferred as number from `sum`'s result.",
   }),
 
-  // ── Module 2: Basic Types ──
   blank("typescript-tipe-02", "const shop: [[0]] = \"Warung Bu Sari\";\nconst isOpen: [[1]] = true;\nlet promo: string | [[2]] = null;", [["string"], ["boolean"], ["null"]], {
     title: "Tipe primitif",
     prompt: "Tulis tipe untuk nama warung dan status buka, lalu lengkapi tipe promo yang boleh kosong.",
@@ -278,7 +275,6 @@ const pack = [
     explain: "`Drink extends Product` inherits id, name and price, then adds size. The kopiSusu object must have all four.",
   }),
 
-  // ── Module 3: Unions and Narrowing ──
   quiz("typescript-pilihan-01", 1, {
     title: "Salah ketik status",
     prompt: "`type OrderStatus = \"baru\" | \"dimasak\" | \"selesai\";` lalu `let s: OrderStatus = \"seleseai\";`. Apa kata TypeScript?",
@@ -407,7 +403,6 @@ const pack = [
     ],
   }),
 
-  // ── Module 4: Functions ──
   blank("typescript-fungsi-03", "type PriceRule = ([[0]]: number) => [[1]];\n\nconst halfPrice: PriceRule = (p) => p / 2;\nconst plusPacking: PriceRule = (p) => p + 2000;", [["price", "p", "amount"], ["number"]], {
     title: "Tipe untuk aturan harga",
     prompt: "Lengkapi tipe fungsi `PriceRule`: menerima satu harga bertipe number dan mengembalikan harga baru.",
@@ -822,7 +817,6 @@ const pack = [
     hint: "The word marking a type-only import, then the type predicate keyword in the return type.",
     explain: "`import type` is erased entirely during compilation. `value is User` tells TypeScript: if this function returns true, `value` can be treated as a User.",
   }),
-  // ── Added: generics gaps ──
   blank("typescript-gen-02", "function identity<[[0]]>(value: T): T {\n  return value;\n}\n\nconst x = identity<[[1]]>(5);", [["T"], ["number"]], {
     title: "Isi parameter tipe",
     prompt: "Deklarasikan parameter tipe bernama T, lalu panggil fungsi dengan T diisi tipe angka.",
@@ -945,7 +939,6 @@ const pack = [
     explain: "An async function returns `Promise<...>`; inside it we wrap `ApiResponse<string[]>`.",
   }),
 
-  // ── Added: functions, utility, class, project ──
   quiz("typescript-fn-01", 0, {
     title: "Callback bertipe",
     prompt: "Parameter `onDone` harus berupa fungsi yang menerima `string` dan tidak mengembalikan apa-apa. Tipe mana yang tepat?",

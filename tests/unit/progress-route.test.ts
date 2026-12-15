@@ -1,7 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { emptyProgress } from "@/lib/progress/store";
 
-// Mocks the session + pool the route uses, so we can exercise its logic in isolation.
 let session: { user: { id: string } } | null = null;
 let pool: { query: ReturnType<typeof vi.fn> } | null = null;
 

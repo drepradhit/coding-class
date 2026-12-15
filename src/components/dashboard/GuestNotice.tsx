@@ -6,11 +6,6 @@ import { useMessages } from "@/components/i18n/I18nProvider";
 import { buttonClasses } from "@/components/ui/Button";
 import { useSession } from "@/lib/auth/client";
 
-/**
- * Reminds guests that nothing is saved until they log in. The login page is
- * always offered (like the nav's "Masuk"), so this shows for any signed-out
- * visitor; it only waits out the session check when a backend is configured.
- */
 export function GuestNotice({ configured }: { configured: boolean }) {
   const t = useMessages().home;
   const { data: session, isPending } = useSession();

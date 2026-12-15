@@ -4,7 +4,6 @@ import { defineCollection, defineConfig, s } from "velite";
 import type { ShikiTransformer } from "shiki";
 import { codeTheme } from "./src/lib/shiki-theme";
 
-// Raw source + language on <pre> so Copy and TryIt work with plain text.
 const keepSource: ShikiTransformer = {
   pre(node) {
     node.properties["data-code"] = this.source;
@@ -12,13 +11,11 @@ const keepSource: ShikiTransformer = {
   },
 };
 
-// "foo.en" is the English version of "foo"; files without a suffix are Indonesian (the source).
 const splitLocale = (name: string) =>
   name.endsWith(".en")
     ? { name: name.slice(0, -3), locale: "en" as const }
     : { name, locale: "id" as const };
 
-// "lessons/html/01-pengenalan/02-struktur-dokumen" -> ordering numbers are kept for sorting, dropped from URLs.
 function lessonPath(path: string) {
   const [, track, moduleDir, rawFile] = path.split("/");
   const { name: file, locale } = splitLocale(rawFile!);
@@ -37,13 +34,11 @@ const tracks = defineCollection({
   pattern: "tracks/*.mdx",
   schema: s
     .object({
-      // Not s.slug(): the English file of a track shares its slug.
       slug: s.string(),
       path: s.path(),
       title: s.string(),
       description: s.string(),
       level: s.enum(["pemula", "menengah", "lanjut"]),
-      // Display order comes from TRACKS in src/lib/tracks.ts.
       runner: s.enum(["html", "js", "python", "sql", "react", "php", "static"]),
       body: s.mdx(),
     })
@@ -74,7 +69,6 @@ const lessons = defineCollection({
       raw: s.raw(),
       body: s.mdx(),
     })
-    // First fenced block becomes the dashboard card's code preview; raw itself isn't shipped.
     .transform(({ raw, ...data }) => ({
       ...data,
       ...lessonPath(data.path),

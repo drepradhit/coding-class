@@ -8,7 +8,6 @@ export function normalize(value: string) {
     .trim();
 }
 
-// One insertion, deletion, substitution or adjacent swap in a longer word.
 function close(a: string, b: string) {
   if (a === b) return true;
   if (
@@ -49,7 +48,6 @@ export function grade(q: Rubric, raw: string): Grade {
     .replace(/\b(nggak|enggak|gak|ga|tak|no|nope)\b/g, "tidak");
   const model = normalize(q.model);
   if (!text) return wrong("Isi jawaban terlebih dahulu.");
-  // A comma changes the meaning of “Tidak, perlu izin”.
   const separateNo = /^\s*(?:tidak|no|nggak|gak|tak)\s*[,!.:;—-]/iu.test(
     raw.normalize("NFKC"),
   );
@@ -138,7 +136,6 @@ export function grade(q: Rubric, raw: string): Grade {
     )
   )
     return reject();
-  // A bag of matching terms cannot distinguish two swapped definitions.
   if (
     q.question.includes("pwd dan ls") &&
     /\bpwd (?:(?:untuk|menampilkan|menunjukkan|melihat|shows|adalah) ){0,2}(?:isi|daftar|contents)\b|\bls (?:(?:untuk|menampilkan|menunjukkan|melihat|shows|adalah) ){0,2}(?:lokasi|path)\b/.test(
@@ -228,8 +225,6 @@ export function grade(q: Rubric, raw: string): Grade {
     )
   )
     return review;
-  // Short factual labels are legitimate for identification questions. Longer
-  // explanations need a relationship, not a list of the rubric terms.
   const terms = new Set(
     q.criteria.flat(2).flatMap((t) => normalize(t).split(" ")),
   );

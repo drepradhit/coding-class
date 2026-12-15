@@ -9,37 +9,20 @@ import { getMessages } from "@/lib/i18n/server";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
-/**
- * How your character shows up when a world card is hovered, so neighbouring worlds never feel the same.
- * `at` is the resting spot, `from` the hidden start (motion-safe only, so reduced motion just fades in),
- * `logo` how the course logo reacts.
- */
 type Entrance = { at: string; from: string; to: string; pose: BuddyAction; size?: string; logo: string; flip?: boolean };
 const ENTRANCES: Entrance[] = [
-  // pops up out of the ground
   { at: "bottom-5 left-[16%]", from: "motion-safe:translate-y-full", to: "group-hover:translate-y-0", pose: "wave", logo: "motion-safe:group-hover:-translate-y-3" },
-  // drops from the sky and bounces
   { at: "bottom-5 right-[14%]", from: "motion-safe:-translate-y-36 ease-[cubic-bezier(.34,1.56,.64,1)]", to: "group-hover:translate-y-0", pose: "happy", logo: "motion-safe:group-hover:rotate-6" },
-  // walks in from the left
   { at: "bottom-5 left-0", from: "motion-safe:-translate-x-full duration-500", to: "group-hover:translate-x-10", pose: "walk", logo: "motion-safe:group-hover:scale-110" },
-  // walks in from the right
   { at: "bottom-5 right-0", from: "motion-safe:translate-x-full duration-500", to: "group-hover:-translate-x-10", pose: "walk", flip: true, logo: "motion-safe:group-hover:-rotate-6" },
-  // peeks out from behind the logo
   { at: "bottom-8 left-[calc(50%-1.2rem)]", from: "", to: "motion-safe:group-hover:translate-x-9 motion-safe:group-hover:rotate-12", pose: "think", logo: "motion-safe:group-hover:-rotate-3" },
-  // stands on top of the logo, which sinks a little under the weight
   { at: "bottom-[5rem] left-[calc(50%-1rem)] origin-bottom", from: "motion-safe:scale-0", to: "group-hover:scale-100", pose: "victory", size: "h-9", logo: "motion-safe:group-hover:translate-y-3" },
-  // rides the cloud
   { at: "top-1 left-6 origin-bottom", from: "motion-safe:scale-0 duration-700", to: "group-hover:scale-100 motion-safe:group-hover:translate-x-3", pose: "ready", size: "h-9", logo: "motion-safe:group-hover:-translate-y-3" },
-  // hops on the spot
   { at: "bottom-5 right-[12%]", from: "", to: "motion-safe:group-hover:animate-[buddy-hop_0.7s_ease-out_infinite]", pose: "carry", logo: "motion-safe:group-hover:scale-110" },
 ];
 
 type TrackCardProps = { world: number; slug: string; title: string; description: string; lessonIds: string[]; firstHref?: string };
 
-/**
- * World select card: a little diorama (sky in the course color, floating logo, ground) above the
- * details. Hover makes the logo hop and your character pop out of the ground. `data-world` is for the random pick.
- */
 export async function TrackCard({ world, slug, title, description, lessonIds, firstHref }: TrackCardProps) {
   const m = await getMessages();
   const meta = trackMeta(slug);
@@ -54,7 +37,6 @@ export async function TrackCard({ world, slug, title, description, lessonIds, fi
         !open && "opacity-80",
       )}
     >
-      {/* Diorama */}
       <div aria-hidden="true" className="relative isolate h-32 overflow-hidden border-b-[3px] border-ink" style={{ backgroundColor: open ? `var(--${meta.tone}-50)` : "var(--surface-sunken)" }}>
         <PixelIcon name="cloud" size={44} className="absolute top-3 left-4 -z-10 opacity-90 transition-transform duration-700 motion-safe:group-hover:translate-x-3" />
         <PixelIcon name="cloud" size={28} className="absolute top-8 right-6 -z-10 opacity-70 transition-transform duration-700 motion-safe:group-hover:-translate-x-3" />

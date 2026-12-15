@@ -69,7 +69,6 @@ export default async function RoadmapPage({
       </Link>
       <h1 className="text-h1">{t(r.title, locale)}</h1>
       <p className="max-w-[60ch] text-secondary">{t(r.tagline, locale)}</p>
-      {/* Suspense: the journey reads ?dari= to replay the walk from a course you just finished. */}
       <Suspense fallback={<Skeleton className="h-[480px] w-full" />}>
         <RoadmapJourney
           slug={r.slug}
