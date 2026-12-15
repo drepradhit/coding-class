@@ -11,6 +11,8 @@ export const progressSchema = z.object({
   streak: z.object({ current: z.number(), best: z.number(), lastActiveDate: z.string() }),
   badges: z.array(z.string()),
   displayName: z.string(),
+  onboarding: z.boolean().optional(),
+  careerGoal: z.string().max(32).optional(),
   // .catch: saves from before avatars existed (or a broken avatar) keep their progress and get Bit.
   avatar: avatarSchema.catch(DEFAULT_AVATAR),
   // "<track>/<module>" -> when the area boss was beaten. .catch: older saves have none.

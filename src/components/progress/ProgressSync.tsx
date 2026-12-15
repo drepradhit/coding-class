@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Welcome } from "@/components/auth/Welcome";
 import { useSession } from "@/lib/auth/client";
 import { mergeProgress } from "@/lib/progress/merge";
-import { markHydrated, sanitizeProgress, useProgress } from "@/lib/progress/store";
+import {
+  emptyProgress,
+  markHydrated,
+  sanitizeProgress,
+  useProgress,
+} from "@/lib/progress/store";
 
 /**
  * Bridges the in-memory progress store with the server:
@@ -14,6 +20,7 @@ import { markHydrated, sanitizeProgress, useProgress } from "@/lib/progress/stor
 export function ProgressSync({ configured }: { configured: boolean }) {
   const { data: session, isPending } = useSession();
   const userId = session?.user?.id ?? null;
+  const onboarding = useProgress((s) => s.onboarding);
   const loadedFor = useRef<string | null>(null);
 
   // Load + initial merge, once per logged-in user. Guests just hydrate.
@@ -24,19 +31,28 @@ export function ProgressSync({ configured }: { configured: boolean }) {
     }
     if (isPending) return;
     if (!userId) {
+      if (loadedFor.current) {
+        loadedFor.current = null;
+        useProgress.setState(emptyProgress());
+      }
       markHydrated();
       return;
     }
     if (loadedFor.current === userId) return;
-    loadedFor.current = userId;
+
     let cancelled = false;
     (async () => {
       try {
         const res = await fetch("/api/progress", { cache: "no-store" });
-        const serverData = res.ok ? sanitizeProgress(await res.json()) : sanitizeProgress({});
+        if (!res.ok) return;
+        const serverData = sanitizeProgress(await res.json());
         if (cancelled) return;
-        const merged = mergeProgress(serverData, useProgress.getState());
+        const merged =
+          loadedFor.current && loadedFor.current !== userId
+            ? serverData
+            : mergeProgress(serverData, useProgress.getState());
         useProgress.setState(merged);
+        loadedFor.current = userId;
         void fetch("/api/progress", {
           method: "PUT",
           headers: { "content-type": "application/json" },
@@ -75,5 +91,5 @@ export function ProgressSync({ configured }: { configured: boolean }) {
     };
   }, [configured, userId]);
 
-  return null;
+  return userId && onboarding ? <Welcome key={userId} /> : null;
 }

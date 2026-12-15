@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { confetti } from "@/components/exercise/feedback";
 import { Rich } from "@/components/exercise/Rich";
-import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
+import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { snakeSlot, walkPath } from "@/components/map/AdventureMap";
 import { TechIcon } from "@/components/shell/TechIcon";
@@ -17,7 +17,7 @@ import { PixelIcon } from "@/components/ui/PixelIcon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useTypewriter } from "@/components/ui/useTypewriter";
 import { useHydrated, useProgress } from "@/lib/progress/store";
-import { trackMeta } from "@/lib/tracks";
+
 import { cn } from "@/lib/utils";
 
 export type StopView = { track: string; title: string; say: string; href: string; lessonIds: string[]; lessonHrefs: string[]; branch: boolean };
@@ -65,8 +65,7 @@ export function RoadmapJourney(p: Props) {
 }
 
 function CourseIcon({ track, size = 26 }: { track: string; size?: number }) {
-  const meta = trackMeta(track, useLocale());
-  return meta.icon ? <TechIcon icon={meta.icon} size={size} color={meta.accent} /> : <span className="font-pixel text-h3">&gt;_</span>;
+  return <TechIcon track={track} size={size} />;
 }
 
 /** RPG dialog box: the character's portrait and typed-out words. */

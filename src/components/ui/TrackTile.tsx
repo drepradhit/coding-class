@@ -33,7 +33,7 @@ export function TrackTile({ track, size = 44, className }: { track: string; size
         boxShadow: `var(--pixel-outline), ${BLOCK_INSET}`,
       }}
     >
-      <TechIcon icon={meta.icon} size={Math.round(size * 0.5)} color={block.fg} />
+      <TechIcon track={track} size={Math.round(size * 0.8)} />
     </span>
   );
 }

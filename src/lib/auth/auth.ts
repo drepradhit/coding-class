@@ -1,3 +1,6 @@
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { emptyProgress } from "@/lib/progress/schema";
+import { consumeSignupCode } from "./signup-code";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { getPool } from "./db";
@@ -36,6 +39,36 @@ function build() {
     database: getPool()!,
     baseURL: process.env.BETTER_AUTH_URL,
     emailAndPassword: { enabled: true },
+    hooks: {
+      before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path !== "/sign-up/email") return;
+        if (
+          typeof ctx.body?.email !== "string" ||
+          !(await consumeSignupCode(ctx.body.email.toLowerCase(), ctx.body.otp))
+        ) {
+          throw new APIError("BAD_REQUEST", {
+            code: "INVALID_OTP",
+            message: "Invalid or expired signup code",
+          });
+        }
+      }),
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user, ctx) =>
+            ctx?.path === "/sign-up/email"
+              ? { data: { ...user, emailVerified: true } }
+              : undefined,
+          after: async (user) => {
+            await getPool()!.query(
+              "insert into user_progress(user_id,data) values($1,$2) on conflict do nothing",
+              [user.id, { ...emptyProgress(), onboarding: true }],
+            );
+          },
+        },
+      },
+    },
     socialProviders: socialProviders(),
     // nextCookies must be last so set-cookie from server actions is forwarded.
     plugins: [nextCookies()],
