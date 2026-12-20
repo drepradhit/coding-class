@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ExerciseView } from "@/components/exercise/ExerciseView";
 import { Buddy } from "@/components/illustrations/Buddy";
 import { Footer } from "@/components/marketing/Footer";
+import { HeroAnimation } from "@/components/marketing/HeroAnimation";
 import { LiveDemo } from "@/components/marketing/LiveDemo";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
-import { PlayableHero } from "@/components/marketing/PlayableHero";
 import { buttonClasses } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TrackTile } from "@/components/ui/TrackTile";
@@ -54,7 +54,7 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <PlayableHero />
+          <HeroAnimation />
         </section>
 
         <section aria-labelledby="jalur" className="flex flex-col gap-6 sm:gap-10">
