@@ -43,6 +43,8 @@ export const id = {
   },
   nav: {
     main: "Navigasi utama",
+    close: "Tutup",
+    code: "Kode",
     skip: "Lewati ke konten",
     homeLink: "Coding Class, ke beranda",
     home: "Beranda",
@@ -662,6 +664,7 @@ export const id = {
     startLevel: "Mulai belajar",
     seeMap: "Lihat semua course",
     playHint: "Pakai ← → buat jalan, ↑ atau spasi buat loncat. Gedor semua kotak logonya!",
+    touchHint: "Tahan ← atau → untuk jalan. Ketuk ↑ untuk melompat dan ambil semua logo!",
     playCleared: "Mantap, semua kotak kebuka! Yuk mulai beneran.",
     coinsLabel: (n: number, total: number) => `Logo ${n}/${total}`,
     walkLeft: "Jalan ke kiri",

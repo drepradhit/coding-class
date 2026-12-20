@@ -18,10 +18,10 @@ export async function Footer() {
         <p className="text-small text-muted">{m.site.tagline}</p>
       </div>
       <nav aria-label={m.site.footer}>
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 font-pixel text-body">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-1 font-pixel text-body sm:flex sm:flex-wrap sm:gap-x-6">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="rounded-control text-secondary hover:text-primary">
+              <Link href={l.href} className="flex min-h-11 items-center text-secondary hover:text-primary">
                 {m.nav[l.label]}
               </Link>
             </li>

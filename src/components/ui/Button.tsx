@@ -13,14 +13,14 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-9 px-3.5 text-body",
+  sm: "h-9 px-3.5 text-body max-md:min-h-11",
   md: "h-11 px-5 text-body",
-  lg: "h-13 px-7 text-body-lg",
+  lg: "h-13 px-7 text-body-lg max-sm:min-h-12 max-sm:h-auto max-sm:px-4 max-sm:py-2",
 };
 
 export function buttonClasses(variant: ButtonVariant = "primary", size: ButtonSize = "md") {
   return cn(
-    "inline-flex cursor-pointer items-center justify-center gap-2 font-pixel font-semibold whitespace-nowrap transition-[background-color,color,transform] duration-100 disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex cursor-pointer items-center justify-center gap-2 font-pixel font-semibold whitespace-nowrap transition-[background-color,color,transform] duration-100 disabled:cursor-not-allowed disabled:opacity-50 max-sm:max-w-full max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal",
     variants[variant],
     sizes[size],
   );

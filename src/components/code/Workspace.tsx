@@ -113,7 +113,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               aria-selected={active === k}
               onClick={() => setActive(k)}
               className={cn(
-                "h-8 cursor-pointer px-3 font-pixel text-body-lg",
+                "h-11 min-w-11 cursor-pointer px-3 font-pixel text-body-lg md:h-8",
                 active === k ? "pixel-btn bg-sun-400 text-ink" : "text-on-dark/80 hover:bg-white/10",
               )}
             >
@@ -161,7 +161,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
                     aria-label={m.code.devices[id]}
                     title={m.code.devices[id]}
                     onClick={() => setDevice(id)}
-                    className={cn("grid size-7 cursor-pointer place-items-center border-2 border-ink", device === id ? "bg-sun-400" : "bg-surface hover:bg-surface-muted")}
+                    className={cn("grid size-11 cursor-pointer place-items-center border-2 border-ink md:size-7", device === id ? "bg-sun-400" : "bg-surface hover:bg-surface-muted")}
                   >
                     <Icon weight="bold" size={14} aria-hidden="true" />
                   </button>
@@ -204,8 +204,8 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
 
   return (
     <div className={cn("flex min-h-0 flex-col gap-3", className)}>
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label={m.code.view} className={cn("flex gap-2", wide && "hidden")}>
+      <div className="flex flex-wrap items-center gap-3 md:gap-2">
+        <div role="tablist" aria-label={m.code.view} className={cn("flex flex-1 gap-3 max-md:basis-full md:flex-none", wide && "hidden")}>
           {(["editor", "hasil"] as const).map((v) => (
             <button
               key={v}
@@ -213,24 +213,25 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               type="button"
               aria-selected={mobileView === v}
               onClick={() => setMobileView(v)}
-              className={cn("pixel-btn h-9 cursor-pointer px-4 font-pixel text-body-lg text-ink", mobileView === v ? "bg-sun-400" : "bg-surface hover:bg-surface-muted")}
+              className={cn("pixel-btn h-11 flex-1 cursor-pointer px-4 font-pixel text-body-lg text-ink md:h-9", mobileView === v ? "bg-sun-400" : "bg-surface hover:bg-surface-muted")}
             >
               {v === "editor" ? m.code.editor : m.code.result}
             </button>
           ))}
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className={cn("ml-auto flex flex-wrap items-center gap-2 max-md:w-full", extra ? "max-sm:[&>button]:min-w-11 max-sm:[&>button]:px-1 max-md:[&>button:last-child]:flex-1" : "max-md:[&>button]:flex-1")}>
           {extra}
           <Button
             variant="soft"
             size="sm"
+            title={m.code.reset}
             onClick={() => {
               onFilesChange(initial);
               void run(initial);
             }}
           >
             <ArrowCounterClockwise weight="bold" size={14} aria-hidden="true" />
-            {m.code.reset}
+            <span className={extra ? "max-sm:sr-only" : undefined}>{m.code.reset}</span>
           </Button>
           <Button size="sm" onClick={runCurrent} disabled={running} aria-keyshortcuts="Control+Enter Meta+Enter">
             <Play weight="fill" size={14} aria-hidden="true" />

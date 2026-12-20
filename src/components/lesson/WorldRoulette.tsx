@@ -108,29 +108,29 @@ export function WorldRoulette({ worlds, onClose }: { worlds: SlotWorld[]; onClos
         animate={{ scale: 1, opacity: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 24 }}
         onClick={(e) => e.stopPropagation()}
-        className="pixel relative w-full max-w-[560px] bg-page p-6 sm:p-8"
+        className="pixel relative min-w-0 w-full max-w-[560px] bg-page p-4 sm:p-8"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={t.close}
-          className="pixel-btn absolute top-3 right-3 grid size-9 cursor-pointer place-items-center bg-surface text-ink hover:bg-surface-muted"
+          className="pixel-btn absolute top-3 right-3 grid size-11 cursor-pointer place-items-center bg-surface text-ink hover:bg-surface-muted"
         >
           <X weight="bold" aria-hidden="true" />
         </button>
 
         <div className="flex flex-col items-center gap-1 text-center">
-          <h2 className="font-pixel text-h2">{t.title}</h2>
+          <h2 className="flex min-h-11 items-center px-12 font-pixel text-h2">{t.title}</h2>
           <p className="max-w-[44ch] text-small text-secondary">{t.lead}</p>
         </div>
 
         <div className="mt-6 flex items-end justify-center gap-2 sm:gap-4">
-          <div className="shrink-0">
+          <div className="hidden shrink-0 min-[480px]:block">
             <Buddy action={busy ? "ready" : "wave"} className="h-24 sm:h-28" />
           </div>
 
           <div
-            className="pixel flex flex-col gap-2 bg-ink p-3"
+            className="pixel flex shrink-0 flex-col gap-2 bg-ink p-3 max-[380px]:scale-80"
             style={{ boxShadow: "var(--pixel-outline), inset 0 0 0 4px var(--sun-400)" }}
           >
             <div className="flex items-center justify-center gap-2 pb-0.5">

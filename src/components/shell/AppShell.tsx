@@ -16,7 +16,7 @@ export async function AppShell({ exerciseIds, children }: { exerciseIds: string[
         <Sidebar exerciseIds={exerciseIds} />
         <div className="flex min-w-0 flex-col">
           <TopBar />
-          <main id="konten" className="min-w-0 flex-1 px-5 pt-6 pb-28 md:pb-16 lg:px-8 lg:pt-8">
+          <main id="konten" className="min-w-0 flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-5 sm:pt-6 md:pb-16 lg:px-8 lg:pt-8">
             {children}
           </main>
         </div>

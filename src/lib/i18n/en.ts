@@ -41,6 +41,8 @@ export const en: Messages = {
   },
   nav: {
     main: "Main navigation",
+    close: "Close",
+    code: "Code",
     skip: "Skip to content",
     homeLink: "Coding Class, go home",
     home: "Home",
@@ -669,6 +671,7 @@ export const en: Messages = {
     startLevel: "Start learning",
     seeMap: "See all courses",
     playHint: "Use ← → to walk, ↑ or space to jump. Smash every logo block!",
+    touchHint: "Hold ← or → to walk. Tap ↑ to jump and collect all the logos!",
     playCleared: "Nice, every block opened! Time to start for real.",
     coinsLabel: (n: number, total: number) => `Logos ${n}/${total}`,
     walkLeft: "Walk left",

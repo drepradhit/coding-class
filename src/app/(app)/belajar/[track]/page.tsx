@@ -84,7 +84,7 @@ export default async function TrackPage({
         }}
       />
       <header
-        className="relative flex flex-col gap-5 overflow-hidden p-6 pixel sm:p-8 md:flex-row md:items-center"
+        className="pixel relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 overflow-hidden p-4 sm:gap-5 sm:p-6 md:flex md:p-8"
         style={{ backgroundColor: `var(--${meta.tone}-50)` }}
       >
         <PixelIcon
@@ -92,20 +92,20 @@ export default async function TrackPage({
           size={64}
           className="absolute top-4 right-6 opacity-80"
         />
-        <TrackTile track={track} size={80} className="relative" />
-        <div className="relative flex flex-1 flex-col gap-2">
-          <span className="w-fit bg-ink px-2 font-pixel text-body-lg text-on-dark">
+        <TrackTile track={track} size={80} className="relative max-md:col-start-1 max-md:row-span-2 max-md:row-start-1 max-md:size-14! max-md:[&>svg]:size-11" />
+        <div className="relative contents md:flex md:min-w-0 md:flex-1 md:flex-col md:gap-2">
+          <span className="relative w-fit bg-ink px-2 font-pixel text-small text-on-dark sm:text-body-lg">
             {m.course.summary(world, lessons.length, modules.length)}
           </span>
-          <h1 className="text-h1">{t.title}</h1>
-          <div className="max-w-[60ch] text-secondary">
+          <h1 className="relative text-h1 [overflow-wrap:anywhere] max-md:-mt-2">{t.title}</h1>
+          <div className="col-span-full max-w-[60ch] text-secondary max-sm:[&_.lesson-prose]:text-body">
             <MDXContent code={t.body} />
           </div>
-          <div className="max-w-sm">
+          <div className="col-span-full max-w-sm">
             <TrackBar lessonIds={lessons.map(lessonId)} title={t.title} />
           </div>
         </div>
-        <div className="relative flex items-end gap-4">
+        <div className="relative col-span-full flex items-end gap-4 max-md:[&>a]:flex-1 max-md:[&>span]:h-16">
           <TrackBuddy lessonIds={lessons.map(lessonId)} />
           <Link
             href={lessonUrl(first)}

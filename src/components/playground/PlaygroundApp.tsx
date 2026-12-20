@@ -119,12 +119,12 @@ export default function PlaygroundApp() {
           <h2 id="projects" className="font-pixel text-body-lg">{t.projects}</h2>
           <span className="ml-auto bg-ink px-2 py-0.5 font-pixel text-tiny text-on-dark">{TEMPLATES.length} misi</span>
         </div>
-        <ul className="-mx-1 flex gap-2 overflow-x-auto px-3 pt-2.5 pb-1">
+        <ul className="-mx-1 flex snap-x gap-4 overflow-x-auto px-3 pt-2.5 pb-1">
           {TEMPLATES.map((p, i) => {
             const Icon = ICON[p.icon];
             const on = project?.id === p.id;
             return (
-              <li key={p.id} className="shrink-0">
+              <li key={p.id} className="shrink-0 scroll-ml-3 snap-start">
                 <button
                   type="button"
                   onClick={() => load(p)}
@@ -159,13 +159,14 @@ export default function PlaygroundApp() {
         runOnMount={!init.shared || gen > 0}
         autoRun={auto}
         devices
-        className="h-[66vh] min-h-[440px]"
+        className="h-[66dvh] min-h-[440px]"
         extra={
           <>
             <Button
               variant={auto ? "primary" : "soft"}
               size="sm"
               aria-pressed={auto}
+              aria-label={t.auto}
               title={t.autoHint}
               onClick={() => {
                 setAuto(!auto);

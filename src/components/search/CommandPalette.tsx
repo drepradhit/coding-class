@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpenText, KeyReturn, MagnifyingGlass, PencilSimpleLine, TextAlignLeft } from "@phosphor-icons/react";
+import { BookOpenText, KeyReturn, MagnifyingGlass, PencilSimpleLine, TextAlignLeft, X } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import { useEffect, useId, useRef, useState } from "react";
@@ -49,7 +49,8 @@ async function run(q: string, locale: Locale): Promise<Result[]> {
 export function CommandPalette() {
   const router = useRouter();
   const locale = useLocale();
-  const t = useMessages().search;
+  const m = useMessages();
+  const t = m.search;
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -108,10 +109,10 @@ export function CommandPalette() {
         <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/40" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed top-[10vh] left-1/2 z-50 flex max-h-[75vh] w-[min(94vw,640px)] -translate-x-1/2 animate-pop-in flex-col overflow-hidden rounded-card bg-surface shadow-menu"
+          className="fixed top-4 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(92vw,640px)] -translate-x-1/2 animate-pop-in flex-col overflow-hidden rounded-card bg-surface shadow-menu sm:top-[10vh] sm:max-h-[75vh]"
         >
           <Dialog.Title className="sr-only">{t.title}</Dialog.Title>
-          <div className="flex items-center gap-3 border-b border-border px-5">
+          <div className="flex shrink-0 items-center gap-2 border-b border-border pr-1 pl-3 sm:gap-3 sm:px-5">
             <MagnifyingGlass weight="bold" size={20} aria-hidden="true" className="shrink-0 text-muted" />
             <input
               autoFocus
@@ -130,9 +131,12 @@ export function CommandPalette() {
                 if (e.key === "ArrowUp") setActive((a) => Math.max(a - 1, 0));
                 if (e.key === "Enter") go(ordered[active]);
               }}
-              className="h-14 flex-1 bg-transparent text-body-lg outline-none focus-visible:shadow-none"
+              className="h-14 min-w-0 flex-1 bg-transparent text-body-lg outline-none focus-visible:shadow-none"
             />
-            <kbd className="rounded-md bg-surface-muted px-2 py-1 text-tiny text-secondary">Esc</kbd>
+            <Dialog.Close aria-label={m.nav.close} className="grid size-11 cursor-pointer place-items-center hover:bg-surface-muted">
+              <X size={20} weight="bold" aria-hidden="true" className="sm:hidden" />
+              <kbd className="hidden bg-surface-muted px-2 py-1 text-tiny text-secondary sm:block">Esc</kbd>
+            </Dialog.Close>
           </div>
           <div className="overflow-y-auto p-2">
             {!q.trim() && <p className="p-4 text-small text-secondary">{t.empty}</p>}

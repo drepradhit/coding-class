@@ -59,7 +59,7 @@ export default async function LessonPage({ params }: PageProps<"/belajar/[track]
   const gated = authConfigured() && isLessonGated(index) && !session;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
+    <div className="grid gap-3 md:gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
       <LessonSidebar trackTitle={t.title} modules={trackModules(track, locale)} current={lesson.slug} />
       <article data-cyber={track === "cyber" || undefined} className="min-w-0 max-w-[760px]" data-pagefind-body data-pagefind-filter="tipe:Materi">
         <LevelHud

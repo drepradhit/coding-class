@@ -36,9 +36,7 @@ export function RoadmapCard({
   const look = lookOf(slug);
   return (
     <motion.div
-      initial={
-        reduce ? false : { opacity: 0, y: 24, rotate: index % 2 ? 1.5 : -1.5 }
-      }
+      initial={{ opacity: 0, y: 24, rotate: index % 2 ? 1.5 : -1.5 }}
       whileInView={{ opacity: 1, y: 0, rotate: 0 }}
       viewport={{ once: true }}
       transition={{
@@ -47,7 +45,7 @@ export function RoadmapCard({
         damping: 22,
         delay: (index % 2) * 0.08,
       }}
-      className="grid"
+      className="@container grid motion-reduce:opacity-100! motion-reduce:transform-none!"
     >
       <Link
         href={`/roadmap/${slug}`}
@@ -55,7 +53,7 @@ export function RoadmapCard({
         onPointerLeave={() => setHover(false)}
         onFocus={() => setHover(true)}
         onBlur={() => setHover(false)}
-        className="group relative flex pixel-btn flex-col gap-4 overflow-hidden p-5 transition-transform hover:-translate-y-1"
+        className="group relative flex pixel-btn flex-col gap-4 overflow-hidden p-4 transition-transform hover:-translate-y-1 @sm:p-5"
         style={{ backgroundColor: `var(--${tone}-50)` }}
       >
         <span
@@ -115,10 +113,10 @@ export function RoadmapCard({
                     style={{ transform: `translateY(${i % 2 ? 12 : -12}px)` }}
                   >
                     {i > 0 && (
-                      <span className="w-3 border-t-[3px] border-dashed border-ink sm:w-5" />
+                      <span className="w-2 border-t-[3px] border-dashed border-ink @xs:w-3 @lg:w-5" />
                     )}
                     <motion.span
-                      className="grid size-10 place-items-center"
+                      className="grid size-8 place-items-center @xs:size-10 @max-xs:[&>svg]:size-6"
                       style={{ backgroundColor: blockColors(meta.tone).bg, boxShadow: `var(--pixel-outline), ${BLOCK_INSET}` }}
                       animate={hover && !reduce ? { y: [0, -6, 0] } : { y: 0 }}
                       transition={{
@@ -140,7 +138,7 @@ export function RoadmapCard({
               )}
             </div>
           </div>
-          <div className="hidden shrink-0 sm:block">
+          <div className="hidden shrink-0 @lg:block">
             <RoadmapScene slug={slug} hover={hover} />
           </div>
         </div>

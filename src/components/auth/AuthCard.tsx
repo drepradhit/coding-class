@@ -230,7 +230,7 @@ export function AuthCard({
         />
       </aside>
 
-      <div className="relative flex items-center justify-center overflow-hidden bg-sky-100 px-6 pt-20 pb-12 sm:px-10 lg:py-14">
+      <div className="relative flex min-w-0 items-center justify-center overflow-hidden bg-sky-100 px-4 pt-18 pb-6 sm:px-10 sm:pt-20 sm:pb-12 lg:py-14">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.5]"
@@ -258,17 +258,17 @@ export function AuthCard({
 
         <Link
           href="/"
-          className="absolute top-6 left-6 z-10 w-max font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700 lg:hidden"
+          className="absolute top-3 left-4 z-10 flex min-h-11 items-center font-pixel text-body-lg text-ink transition-transform hover:-translate-y-0.5 hover:text-teal-700 sm:top-5 sm:left-6 lg:hidden"
         >
           <Logo />
         </Link>
 
-        <div className="relative w-full max-w-[420px] bg-surface p-7 pixel sm:p-8">
-          <div className="mb-6 flex flex-col items-center lg:hidden">
-            <span className="mb-1.5 w-max max-w-[18rem] bg-ink px-2.5 py-1 text-center font-pixel text-tiny leading-tight text-on-dark pixel">
+        <div className="pixel relative w-full max-w-[420px] bg-surface px-4 pt-4 pb-2 min-[380px]:px-5 sm:p-8">
+          <div className="mb-4 flex flex-row-reverse items-center justify-center gap-3 sm:mb-6 sm:flex-col sm:gap-2 lg:hidden">
+            <span className="pixel max-w-[18rem] bg-ink px-2.5 py-2 text-center font-pixel text-small leading-tight text-on-dark">
               {bubble}
             </span>
-            <span className="relative block h-20">
+            <span className="relative block h-15 shrink-0 sm:h-20">
               <Buddy action={covering ? "idle" : mood} className="h-full" />
               {covering && <CoverEyes size={18} />}
             </span>
@@ -277,7 +277,7 @@ export function AuthCard({
           <div
             role="tablist"
             aria-label={t.login}
-            className="grid grid-cols-2 gap-2"
+            className="grid grid-cols-2 gap-3"
           >
             {(["login", "register"] as const).map((v) => (
               <button
@@ -298,7 +298,7 @@ export function AuthCard({
             ))}
           </div>
 
-          <h1 className="mt-7 mb-1 text-title">
+          <h1 className="mt-5 mb-1 text-h3 sm:mt-7">
             {sent
               ? en
                 ? "Check your email"
@@ -307,7 +307,7 @@ export function AuthCard({
                 ? t.registerTitle
                 : t.loginTitle}
           </h1>
-          <p className="mb-6 text-small break-words text-secondary">
+          <p className="mb-4 text-small break-words text-secondary sm:mb-6">
             {sent
               ? en
                 ? `Enter the six digits sent to ${email}. Expires in 10 minutes.`
@@ -348,7 +348,7 @@ export function AuthCard({
                     ? "No code? Check spam or correct your email address."
                     : "Kode belum masuk? Cek spam atau perbaiki alamat email."}
                 </p>
-                <div className="flex justify-between gap-2 text-small">
+                <div className="flex min-h-11 justify-between gap-2 text-small">
                   <button
                     type="button"
                     disabled={busy}
@@ -414,7 +414,7 @@ export function AuthCard({
                     type="button"
                     onClick={() => setShow((s) => !s)}
                     aria-label={show ? t.hidePassword : t.showPassword}
-                    className="absolute top-1/2 right-2 grid size-8 -translate-y-1/2 cursor-pointer place-items-center text-secondary hover:text-primary"
+                    className="absolute top-1/2 right-0 grid size-11 -translate-y-1/2 cursor-pointer place-items-center text-secondary hover:text-primary"
                   >
                     {show ? (
                       <EyeSlash size={18} aria-hidden="true" />
@@ -454,12 +454,12 @@ export function AuthCard({
 
           {!sent && (enabled.google || enabled.github) && (
             <>
-              <div className="my-5 flex items-center gap-3 font-pixel text-small text-muted">
+              <div className="my-3 flex items-center gap-3 font-pixel text-small text-muted sm:my-5">
                 <span className="h-[3px] flex-1 bg-border" />
                 {t.or}
                 <span className="h-[3px] flex-1 bg-border" />
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-3">
                 {enabled.google && (
                   <Button
                     variant="secondary"
@@ -493,7 +493,7 @@ export function AuthCard({
           <button
             type="button"
             onClick={() => switchMode(register ? "login" : "register")}
-            className="mt-5 w-full cursor-pointer text-center text-small text-secondary hover:text-primary"
+            className="mt-2 min-h-11 w-full cursor-pointer text-center text-small text-secondary hover:text-primary sm:mt-5"
           >
             {register ? t.switchToLogin : t.switchToRegister}
           </button>
@@ -504,7 +504,7 @@ export function AuthCard({
 }
 
 const inputCls =
-  "h-11 w-full bg-transparent pr-3 pl-10 text-body text-primary outline-none placeholder:text-muted";
+  "h-11 min-w-0 w-full bg-transparent pr-3 pl-10 text-base text-primary outline-none placeholder:text-muted";
 
 function CoverEyes({ size = 18 }: { size?: number }) {
   return (

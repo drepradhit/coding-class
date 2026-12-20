@@ -21,10 +21,16 @@ export type ExerciseSummary = {
   xp: number;
 };
 
-const TYPES = ["quiz", "fill-blank", "parsons", "code-challenge", "cyber"] as const;
+const TYPES = [
+  "quiz",
+  "fill-blank",
+  "parsons",
+  "code-challenge",
+  "cyber",
+] as const;
 type Status = "belum" | "lulus";
 
-function Chips<T extends string>({
+function ExerciseFilter<T extends string>({
   all,
   label,
   options,
@@ -38,29 +44,50 @@ function Chips<T extends string>({
   onChange: (v: T | null) => void;
 }) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex flex-wrap items-center gap-3"
-    >
-      <span className="mr-1 font-pixel text-body-lg text-secondary">
+    <>
+      <label className="grid min-w-0 gap-2 font-pixel text-body text-secondary md:hidden">
         {label}
-      </span>
-      {[[null, all] as const, ...options].map(([v, text]) => (
-        <button
-          key={text}
-          type="button"
-          aria-pressed={value === v}
-          onClick={() => onChange(v)}
-          className={cn(
-            "pixel-btn h-9 cursor-pointer px-3 font-pixel text-body-lg text-ink",
-            value === v ? "bg-sun-400" : "bg-surface hover:bg-surface-muted",
-          )}
+        <select
+          value={value ?? ""}
+          onChange={(event) =>
+            onChange(
+              options.find(([key]) => key === event.target.value)?.[0] ?? null,
+            )
+          }
+          className="h-11 w-full min-w-0 bg-surface px-2 text-base text-ink pixel"
         >
-          {text}
-        </button>
-      ))}
-    </div>
+          <option value="">{all}</option>
+          {options.map(([key, text]) => (
+            <option key={key} value={key}>
+              {text}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div
+        role="group"
+        aria-label={label}
+        className="hidden flex-wrap items-center gap-3 md:flex"
+      >
+        <span className="mr-1 font-pixel text-body-lg text-secondary">
+          {label}
+        </span>
+        {[[null, all] as const, ...options].map(([v, text]) => (
+          <button
+            key={text}
+            type="button"
+            aria-pressed={value === v}
+            onClick={() => onChange(v)}
+            className={cn(
+              "h-9 pixel-btn cursor-pointer px-3 font-pixel text-body-lg text-ink",
+              value === v ? "bg-sun-400" : "bg-surface hover:bg-surface-muted",
+            )}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -70,7 +97,11 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
   const m = useMessages();
   const locale = useLocale();
   const t = m.exercise;
-  const search = useSyncExternalStore(noop, () => location.search, () => "");
+  const search = useSyncExternalStore(
+    noop,
+    () => location.search,
+    () => "",
+  );
   const params = new URLSearchParams(search);
   const pick = <T extends string>(key: string, allowed: readonly T[]) => {
     const v = params.get(key);
@@ -78,7 +109,9 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
   };
   const tracks = [...new Set(items.map((e) => e.track))];
   const [trackPick, setTrack] = useState<string | null | undefined>(undefined);
-  const [typePick, setType] = useState<(typeof TYPES)[number] | null | undefined>(undefined);
+  const [typePick, setType] = useState<
+    (typeof TYPES)[number] | null | undefined
+  >(undefined);
   const track = trackPick === undefined ? pick("track", tracks) : trackPick;
   const type = typePick === undefined ? pick("tipe", TYPES) : typePick;
   const [status, setStatus] = useState<Status | null>(null);
@@ -95,25 +128,28 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Chips
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:flex md:flex-col md:gap-3 max-sm:[&>label:first-child]:col-span-full">
+        <ExerciseFilter
           all={t.all}
           label={t.track}
           options={tracks.map((t) => [t, trackMeta(t, locale).title])}
           value={track}
           onChange={setTrack}
         />
-        <Chips
+        <ExerciseFilter
           all={t.all}
           label={t.type}
           options={TYPES.map((k) => [k, t.types[k]])}
           value={type}
           onChange={setType}
         />
-        <Chips
+        <ExerciseFilter
           all={t.all}
           label={t.status}
-          options={[["belum", t.notPassed], ["lulus", t.passed]]}
+          options={[
+            ["belum", t.notPassed],
+            ["lulus", t.passed],
+          ]}
           value={status}
           onChange={setStatus}
         />
@@ -132,12 +168,12 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
             const meta = trackMeta(e.track, locale);
             const passed = results[e.id]?.status === "passed";
             return (
-              <li key={e.id} className="grid">
+              <li key={e.id} className="grid min-w-0 [overflow-wrap:anywhere]">
                 <Card
                   as="article"
                   tone={passed ? "teal" : "surface"}
                   hover
-                  className="flex flex-col gap-3"
+                  className="flex min-w-0 flex-col gap-3 p-4 sm:p-5"
                 >
                   <div className="flex flex-wrap gap-1.5">
                     <Pill tone="white">{t.types[e.type]}</Pill>

@@ -37,14 +37,14 @@ export default async function LandingPage() {
   }).filter((s) => s.shown.length);
 
   return (
-    <div className="mx-auto max-w-[1280px] px-5 lg:px-10">
+    <div className="mx-auto max-w-[1280px] px-4 sm:px-5 lg:px-10">
       <MarketingNav />
-      <main className="flex flex-col gap-24 pb-16 lg:gap-36">
-        <section className="flex flex-col gap-8 pt-6 lg:pt-10">
-          <div className="flex max-w-[52ch] flex-col gap-5">
-            <h1 className="text-display [text-shadow:3px_3px_0_var(--sun-400)]">{t.title}</h1>
-            <p className="text-body-lg text-secondary">{t.lead}</p>
-            <div className="flex flex-wrap gap-4">
+      <main className="flex flex-col gap-14 pb-10 sm:gap-24 sm:pb-16 lg:gap-36">
+        <section className="flex flex-col gap-7 pt-4 sm:gap-8 sm:pt-6 lg:pt-10">
+          <div className="flex max-w-[52ch] flex-col gap-4 sm:gap-5">
+            <h1 className="text-display text-balance [text-shadow:3px_3px_0_var(--sun-400)]">{t.title}</h1>
+            <p className="text-secondary sm:text-body-lg">{t.lead}</p>
+            <div className="grid grid-cols-[0.9fr_1.1fr] gap-3 pt-1 max-sm:[&>a]:gap-1 max-sm:[&>a]:px-1 max-sm:[&>a]:text-body sm:flex sm:flex-wrap sm:gap-4">
               <Link href="/belajar" className={buttonClasses("primary", "lg")}>
                 <span aria-hidden="true">▶</span> {t.startLevel}
               </Link>
@@ -57,7 +57,7 @@ export default async function LandingPage() {
           <PlayableHero />
         </section>
 
-        <section aria-labelledby="jalur" className="flex flex-col gap-10">
+        <section aria-labelledby="jalur" className="flex flex-col gap-6 sm:gap-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex max-w-[52ch] flex-col gap-2">
               <h2 id="jalur" className="text-h1">
@@ -76,13 +76,13 @@ export default async function LandingPage() {
                 <h3 className="flex w-fit items-center gap-2 bg-ink py-1 pr-4 pl-3 font-pixel text-body-lg text-on-dark [clip-path:polygon(0_0,100%_0,calc(100%-8px)_50%,100%_100%,0_100%)]">
                   {m.learn.categories[cat]}
                 </h3>
-                <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <ol className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
                   {shown.map((tr) => (
                     <li key={tr.slug} className="grid">
-                      <Card tone={trackMeta(tr.slug).tone} hover className="flex items-center gap-3">
+                      <Card tone={trackMeta(tr.slug).tone} hover className="flex flex-col items-start gap-3 p-3 sm:flex-row sm:items-center sm:p-5">
                         <TrackTile track={tr.slug} size={44} className="pixel shrink-0" />
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                          <Link href={`/belajar/${tr.slug}`} className="font-pixel text-body-lg font-bold after:absolute after:inset-0">
+                          <Link href={`/belajar/${tr.slug}`} className="font-pixel text-body-lg leading-tight font-bold [overflow-wrap:anywhere] after:absolute after:inset-0">
                             {tr.title}
                           </Link>
                           <span className="font-pixel text-small text-secondary">
@@ -96,7 +96,7 @@ export default async function LandingPage() {
                     <li className="grid">
                       <Link
                         href="/belajar"
-                        className="pixel flex items-center justify-center gap-2 bg-surface-muted px-3 font-pixel text-body-lg text-ink transition-colors hover:bg-sun-50"
+                        className="pixel flex min-h-12 items-center justify-center gap-2 bg-surface-muted px-3 text-center font-pixel text-body-lg text-ink transition-colors hover:bg-sun-50"
                       >
                         {t.more(extra)}
                       </Link>
@@ -143,8 +143,8 @@ export default async function LandingPage() {
         )}
 
         <section aria-labelledby="mulai" className="pixel relative overflow-hidden bg-teal-400">
-          <div className="grid items-end gap-6 px-8 pt-10 md:grid-cols-[1fr_auto] md:px-14 md:pt-14">
-            <div className="flex flex-col items-start gap-5 pb-12">
+          <div className="grid items-end gap-6 px-5 pt-6 sm:px-8 sm:pt-10 md:grid-cols-[1fr_auto] md:px-14 md:pt-14">
+            <div className="flex min-w-0 flex-col items-start gap-5 pb-7 sm:pb-12">
               <h2 id="mulai" className="max-w-[18ch] text-display text-[clamp(2.25rem,5vw,3.5rem)] text-ink">
                 {t.ctaTitle}
               </h2>

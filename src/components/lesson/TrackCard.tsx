@@ -37,16 +37,16 @@ export async function TrackCard({ world, slug, title, description, lessonIds, fi
         !open && "opacity-80",
       )}
     >
-      <div aria-hidden="true" className="relative isolate h-32 overflow-hidden border-b-[3px] border-ink" style={{ backgroundColor: open ? `var(--${meta.tone}-50)` : "var(--surface-sunken)" }}>
+      <div aria-hidden="true" className="relative isolate h-24 overflow-hidden border-b-[3px] border-ink sm:h-32" style={{ backgroundColor: open ? `var(--${meta.tone}-50)` : "var(--surface-sunken)" }}>
         <PixelIcon name="cloud" size={44} className="absolute top-3 left-4 -z-10 opacity-90 transition-transform duration-700 motion-safe:group-hover:translate-x-3" />
         <PixelIcon name="cloud" size={28} className="absolute top-8 right-6 -z-10 opacity-70 transition-transform duration-700 motion-safe:group-hover:-translate-x-3" />
         <span className="absolute top-3 right-3 bg-ink px-1.5 font-pixel text-small text-on-dark">{m.learn.world(world)}</span>
         <span className={cn("absolute flex opacity-0 transition-[translate,scale,rotate,opacity] duration-300 group-hover:opacity-100", enter.at, enter.from, enter.to)}>
           <Buddy action={enter.pose} className={cn(enter.size ?? "h-11", enter.flip && "-scale-x-100")} />
         </span>
-        <TrackTile track={slug} size={64} className={cn("absolute bottom-7 left-1/2 -translate-x-1/2 transition-transform duration-300", enter.logo)} />
+        <TrackTile track={slug} size={64} className={cn("absolute bottom-5 left-1/2 origin-bottom -translate-x-1/2 transition-transform duration-300 max-sm:scale-80 sm:bottom-7", enter.logo)} />
 
-        <span className="absolute inset-x-0 bottom-0 h-6 border-t-[3px] border-ink bg-dirt shadow-[inset_0_5px_0_var(--teal-400)]" />
+        <span className="absolute inset-x-0 bottom-0 h-4 border-t-[3px] border-ink bg-dirt shadow-[inset_0_5px_0_var(--teal-400)] sm:h-6" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-col gap-1">

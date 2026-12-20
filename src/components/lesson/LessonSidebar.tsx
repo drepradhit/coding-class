@@ -37,7 +37,7 @@ function ModuleList({ modules, current, configured }: { modules: Module[]; curre
                         href={lessonUrl(l)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-h-10 items-center justify-between gap-2 rounded-control px-4 py-2 text-small leading-snug",
+                          "flex min-h-11 items-center justify-between gap-2 rounded-control px-4 py-2 text-small leading-snug",
                           active ? "bg-teal-50 font-semibold text-teal-800" : "text-secondary hover:bg-surface-muted hover:text-primary",
                         )}
                       >
@@ -62,8 +62,8 @@ export async function LessonSidebar({ trackTitle, modules, current }: { trackTit
   const configured = authConfigured();
   return (
     <>
-      <details className="rounded-card bg-surface-muted p-2 lg:hidden">
-        <summary className="flex h-10 cursor-pointer list-none items-center justify-between rounded-control px-3 text-small font-bold [&::-webkit-details-marker]:hidden">
+      <details className="rounded-card bg-surface-muted p-1 lg:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-control px-3 text-small font-bold [&::-webkit-details-marker]:hidden">
           {m.lesson.list(trackTitle)}
           <CaretDown weight="bold" size={14} aria-hidden="true" />
         </summary>

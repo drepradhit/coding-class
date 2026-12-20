@@ -3,7 +3,7 @@
 import { ArrowLeft, CheckCircle, FlagBanner, Star, Sword } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { Button, buttonClasses } from "@/components/ui/Button";
@@ -30,6 +30,14 @@ const isBoss = (c: Checkpoint) => ["latihan", "exercises"].includes(c.title.trim
 
 export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, trackLessonIds, next, children }: LevelHudProps) {
   const [active, setActive] = useState(-1);
+  const checkpointList = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const list = checkpointList.current;
+    if (!list || list.scrollWidth <= list.clientWidth) return;
+    const link = list.querySelector<HTMLElement>('[aria-current="location"]');
+    // Scroll just the checkpoint strip, leaving the reading position intact.
+    list.scrollLeft = link ? link.offsetLeft + (link.offsetWidth - list.clientWidth) / 2 : 0;
+  }, [active]);
   const done = useProgress((s) => !!s.completedLessons[id]);
   const { show } = useToast();
   const m = useMessages();
@@ -94,12 +102,17 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
 
   return (
     <>
-      <div className="sticky top-16 z-20 -mx-5 mb-8 flex flex-col gap-3 border-b-[3px] border-ink bg-surface px-5 py-3 lg:-mx-8 lg:px-8">
+      <div className="sticky top-16 z-20 -mx-4 mb-5 flex flex-col border-b-[3px] border-ink bg-surface px-4 pb-1 sm:-mx-5 sm:px-5 md:mb-8 md:gap-3 md:py-3 lg:-mx-8 lg:px-8">
         <div className="flex items-center gap-3">
-          <Link href={mapHref} className="flex items-center gap-1.5 font-pixel text-body-lg text-secondary hover:text-ink">
+          <Link href={mapHref} className="flex items-center gap-1.5 font-pixel text-body-lg text-secondary hover:text-ink max-md:min-h-11">
             <ArrowLeft weight="bold" size={16} aria-hidden="true" /> {m.lesson.map}
           </Link>
           <span className="pixel bg-sun-400 px-2 font-pixel text-body-lg text-ink">{m.lesson.code(code)}</span>
+          {!done && checkpoints.length > 0 && (
+            <span className="ml-auto font-pixel text-small text-secondary md:hidden">
+              {m.lesson.progress(reached, checkpoints.length)}
+            </span>
+          )}
           {done && (
             <span className="flex items-center gap-1 font-pixel text-body-lg text-teal-700">
               <Star weight="fill" size={16} aria-hidden="true" /> {m.lesson.done}
@@ -108,24 +121,29 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
         </div>
         {checkpoints.length > 0 && (
           <nav aria-label={m.lesson.checkpoints}>
-            <ol className="relative -m-1 flex items-center overflow-x-auto p-1">
+            <ol ref={checkpointList} className="relative -mx-1 flex snap-x items-center overflow-x-auto px-1 md:-my-1 md:py-1">
               {checkpoints.map((c, i) => {
                 const state = i < active ? "done" : i === active ? "here" : "todo";
                 return (
                   <Fragment key={c.url}>
-                    {i > 0 && <li aria-hidden="true" className={cn("h-1 min-w-1 flex-1 sm:min-w-2", i <= active ? "bg-teal-500" : "bg-surface-sunken")} />}
+                    {i > 0 && <li aria-hidden="true" className={cn("h-1 min-w-1 flex-1 md:min-w-2", i <= active ? "bg-teal-500" : "bg-surface-sunken")} />}
                     <li>
                       <a
                         href={c.url}
                         title={c.title}
                         aria-current={state === "here" ? "location" : undefined}
-                        className={cn(
-                          "pixel-btn grid size-7 place-items-center font-pixel text-body text-ink sm:size-8",
-                          state === "done" ? "bg-sun-400" : state === "here" ? "bg-teal-400" : "bg-surface",
-                          isBoss(c) && state === "todo" && "bg-coral-50",
-                        )}
+                        className="grid size-11 snap-center place-items-center font-pixel text-body text-ink md:size-8"
                       >
-                        {isBoss(c) ? <Sword weight="fill" size={16} aria-hidden="true" /> : state === "done" ? <Star weight="fill" size={14} aria-hidden="true" /> : i + 1}
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "pixel-btn grid size-8 place-items-center",
+                            state === "done" ? "bg-sun-400" : state === "here" ? "bg-teal-400" : "bg-surface",
+                            isBoss(c) && state === "todo" && "bg-coral-50",
+                          )}
+                        >
+                          {isBoss(c) ? <Sword weight="fill" size={16} aria-hidden="true" /> : state === "done" ? <Star weight="fill" size={14} aria-hidden="true" /> : i + 1}
+                        </span>
                         <span className="sr-only">{isBoss(c) ? m.lesson.boss : m.lesson.checkpoint(i + 1)}{c.title}</span>
                       </a>
                     </li>
@@ -139,11 +157,11 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
 
       {children}
 
-      <div className={cn("pixel z-20 mt-12 flex flex-wrap items-center gap-x-4 gap-y-2 bg-surface px-4 py-3",
-        !done && (track === "cyber" || active < 0) ? "md:sticky md:bottom-6" : "sticky bottom-20 md:bottom-6"
+      <div className={cn("pixel z-20 mt-8 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 bg-surface p-2 md:sticky md:bottom-6 md:mt-12 md:gap-x-4 md:px-4 md:py-3",
+        countdown !== null && "max-md:sticky max-md:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
       )}>
-        <Buddy action={mood} say={mood === "ready" ? m.lesson.go : undefined} interactive className="-my-1 h-11 shrink-0" />
-        <p className="flex min-w-36 flex-1 items-baseline gap-2 font-pixel text-body-lg" aria-live="polite">
+        <Buddy action={mood} say={mood === "ready" ? m.lesson.go : undefined} interactive className="-my-1 h-11 shrink-0 max-sm:hidden" />
+        <p className={cn("flex flex-1 items-baseline gap-2 font-pixel text-small sm:min-w-36 sm:text-body-lg", done && "max-md:sr-only")} aria-live="polite">
           <span className="shrink-0 whitespace-nowrap text-secondary">
             {m.lesson.progress(reached, checkpoints.length)}
           </span>
@@ -177,7 +195,7 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
           </>
         ) : (
           track === "cyber" ? <a className={buttonClasses("accent","sm")} href="#latihan">{m.exercise.quest}</a> :
-          <Button onClick={finish}>
+          <Button onClick={finish} className="max-sm:px-2">
             <span aria-hidden="true">★</span> {m.lesson.finish}
           </Button>
         )}

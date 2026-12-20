@@ -40,7 +40,7 @@ export default async function BelajarPage() {
       title: tracks.find((x) => x.slug === slug)?.title ?? trackMeta(slug, locale).title,
     }));
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-7 sm:gap-12">
       <WorldSelectHero worlds={worlds} />
       {CATEGORIES.map((cat) => {
         const Icon = CATEGORY_ICON[cat];

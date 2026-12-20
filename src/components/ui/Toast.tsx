@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex flex-col items-center gap-2"
+        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 md:bottom-6"
       >
         <AnimatePresence initial={false}>
           {items.map((t) => (
@@ -38,7 +38,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reduce ? 0 : -12 }}
               transition={{ duration: reduce ? 0.15 : 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="flex h-11 items-center gap-2 bg-navy px-5 font-pixel text-body font-semibold text-on-dark shadow-menu [&_svg]:size-4"
+              className="flex min-h-11 items-center gap-2 bg-navy px-5 py-2 font-pixel text-body font-semibold text-on-dark shadow-menu [&_svg]:size-4"
             >
               {t.icon}
               {t.message}

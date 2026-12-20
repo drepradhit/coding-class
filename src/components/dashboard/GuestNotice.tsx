@@ -21,7 +21,7 @@ export function GuestNotice({ configured }: { configured: boolean }) {
           <p className="max-w-[60ch] text-small text-secondary">{t.guestBody}</p>
         </div>
       </div>
-      <Link href="/masuk" className={buttonClasses("primary")}>
+      <Link href="/masuk" className={`${buttonClasses("primary")} max-sm:w-full`}>
         {t.guestCta}
       </Link>
     </div>

@@ -20,14 +20,15 @@ export function BottomTabBar() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                aria-label={item.icon === "user" ? m.nav.profileLink : undefined}
                 className={cn(
-                  "relative isolate flex h-16 flex-col items-center justify-center gap-1 font-pixel text-small transition-colors",
+                  "relative isolate flex h-15 flex-col items-center justify-center gap-1 font-pixel text-small leading-none transition-colors active:bg-surface-muted max-[360px]:text-tiny",
                   active ? "font-bold text-ink" : "text-secondary",
                 )}
               >
-                {active && <span aria-hidden="true" className="absolute inset-x-3 top-1.5 bottom-1.5 -z-10 bg-teal-50 pixel" />}
+                {active && <span aria-hidden="true" className="pixel absolute inset-x-1 inset-y-2 -z-10 bg-teal-50 min-[360px]:inset-x-1.5" />}
                 <NavIcon name={item.icon} size={22} />
-                {m.nav[item.label]}
+                {item.icon === "code" ? m.nav.code : m.nav[item.label]}
               </Link>
             </li>
           );

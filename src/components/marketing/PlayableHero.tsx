@@ -133,7 +133,7 @@ export function PlayableHero() {
         <PixelIcon name="cloud" size={52} className="animate-drift absolute top-9 right-[12%] [animation-delay:2s]" />
 
         {BLOCKS.map((b, i) => (
-          <span key={b.track} className="absolute bottom-[138px] -translate-x-1/2" style={{ left: `${b.x}%` }}>
+          <span key={b.track} className="absolute bottom-[138px] -translate-x-1/2 max-[360px]:scale-90" style={{ left: `${b.x}%` }}>
             {bumped === i && (
               <span aria-hidden="true" className="animate-coin-pop absolute bottom-full left-1/2 mb-1">
                 <PixelIcon name="coin" size={18} />
@@ -153,13 +153,13 @@ export function PlayableHero() {
           <div
             aria-hidden="true"
             className="absolute bottom-full"
-            style={{ left: `${x}%`, transform: `translateX(-50%) translateY(${-yOff}px) scaleX(${facing})` }}
+            style={{ left: `clamp(2rem, ${x}%, 100% - 2rem)`, transform: `translateX(-50%) translateY(${-yOff}px) scaleX(${facing})` }}
           >
             <Buddy action={cleared ? "victory" : airborne ? "ready" : walking ? "walk" : "idle"} className="h-20 sm:h-24" />
           </div>
         </div>
 
-        <div className="absolute bottom-2 left-2 flex gap-2 sm:hidden">
+        <div className="absolute bottom-2 left-2 flex gap-3 sm:hidden sm:pointer-coarse:flex">
           {([[-1, CaretLeft, t.walkLeft], [1, CaretRight, t.walkRight]] as const).map(([d, Icon, label]) => (
             <button
               key={label}
@@ -179,14 +179,19 @@ export function PlayableHero() {
           type="button"
           aria-label={t.jump}
           onPointerDown={(e) => { e.preventDefault(); jump(); }}
-          className="pixel-btn absolute right-2 bottom-2 grid size-11 touch-none place-items-center bg-sun-400 text-ink sm:hidden"
+          className="pixel-btn absolute right-2 bottom-2 grid size-11 touch-none place-items-center bg-sun-400 text-ink sm:hidden sm:pointer-coarse:grid"
         >
           <ArrowFatUp weight="bold" size={20} aria-hidden="true" />
         </button>
       </div>
 
       <p className={cn("mt-2 text-center font-pixel text-small", cleared ? "text-teal-700" : "text-secondary")}>
-        {cleared ? t.playCleared : t.playHint}
+        {cleared ? t.playCleared : (
+          <>
+            <span className="sm:hidden sm:pointer-coarse:inline">{t.touchHint}</span>
+            <span className="hidden sm:pointer-fine:inline">{t.playHint}</span>
+          </>
+        )}
       </p>
     </div>
   );
