@@ -1,114 +1,127 @@
 ---
-title: What Is an Algorithm
-description: Meet algorithms and data structures, and why they make programs faster and tidier.
+title: "What Is an Algorithm"
+description: "Write clear steps for one problem, then turn them into code."
 track: dsa
 module: Basics
 order: 1
-duration: 12
 level: pemula
-exercises: [dsa-algo-01, dsa-algo-02, dsa-algo-03]
 tags: [algorithm, "data structure", beginner]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [dsa-algo-04, dsa-algo-05, dsa-algo-06]
+updatedAt: 2026-12-24
 ---
 
-## A recipe is an algorithm
+## Goal
 
-<Chat>
-<Say who="kamu">Algorithms must be complicated and full of formulas, right?</Say>
-<Say who="bit">Nope! Your mom's fried rice recipe is already one: clear steps in order, it stops somewhere, and it produces something.</Say>
-</Chat>
+You can write down the steps that find the highest price, turn them into code and check them by hand.
 
-<Flow>
-<FlowStep icon="list" title="Prepare">Onion, rice, egg</FlowStep>
-<FlowStep icon="fix" title="Stir-fry">Spices until fragrant</FlowStep>
-<FlowStep icon="code" title="Combine">Add rice and stir</FlowStep>
-<FlowStep icon="check" title="Serve">Done, there is a result</FlowStep>
-</Flow>
+## Before you start
 
-<KeyTerm term="Algorithm">A clear, finite series of steps that solves one problem.</KeyTerm>
+This course uses JavaScript, and every example runs in your browser. You should know variables, `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
-<KeyTerm term="Data structure">A way of arranging data in memory so it is easy to find, add or remove.</KeyTerm>
+## Two words you will see often
 
-## Why do we need both?
+| Word | Meaning | In Rani's cake shop |
+|---|---|---|
+| Algorithm | Clear steps that solve one problem and always end | How to find the most expensive cake on the menu |
+| Data structure | A way to arrange data so it is easy to use | The menu written in order in one list |
 
-Imagine Rani owns 1,000 books. Piled up randomly, finding one title means digging through everything. Sorted alphabetically, you jump straight to the right letter.
+They work together. A well-arranged menu makes the search shorter.
 
-<Compare>
-<Side title="Random pile" tone="coral" good={false}>
+## Words first
 
-- Find a book: check one by one
-- More books, more waiting
-
-</Side>
-<Side title="Sorted shelf" tone="teal" good>
-
-- Find a book: jump to the right section
-- Still fast with lots of books
-
-</Side>
-</Compare>
-
-The shelf is the data structure, the way you search it is the algorithm. The right pair makes the same program far faster.
-
-## Your first algorithm: the highest price
-
-Budi wants to know the priciest item on a warung menu. The steps: treat the first price as the champion, then check the others one by one.
-
-<TryIt>
-```js
-const prices = [12000, 8000, 25000, 15000];
-let max = prices[0];
-
-for (const p of prices) {
-  if (p > max) {
-    max = p; // new champion
-  }
-}
-console.log(max);
-```
-</TryIt>
-
-Watch the champion change:
-
-<MemorySteps code={`let max = 12000;\nif (8000 > max) max = 8000;\nif (25000 > max) max = 25000;\nif (15000 > max) max = 15000;`} steps={[{ line: 1, vars: { max: "12000" }, note: "The first price is the temporary champion." }, { line: 2, note: "8000 is not bigger, the champion stays." }, { line: 3, vars: { max: "25000" }, note: "25000 is bigger, the champion changes." }, { line: 4, note: "15000 loses, the champion stays 25000." }]} />
-
-## Marks of a good algorithm
+Rani wants the highest price in `12000, 8000, 25000, 15000`. Imagine you may only look at one price at a time.
 
 <Steps>
 
-1. Every step is clear, with no ambiguity.
-2. It has an input and an output.
-3. It always stops (never loops forever).
-4. It is correct for every input, not just your example.
+1. Remember the first price as "highest so far".
+2. Look at the next price.
+3. If it is higher than the one you remember, remember this one instead.
+4. Repeat steps 2 and 3 until the last price.
+5. What you remember now is the answer.
 
 </Steps>
 
+## Turn it into code
+
+Each step becomes a line or two.
+
+<TryIt>
+
+```js
+const prices = [12000, 8000, 25000, 15000];
+
+let best = prices[0];            // step 1
+for (const price of prices) {    // steps 2 and 4
+  if (price > best) best = price; // step 3
+}
+
+console.log(best);               // step 5
+```
+
+</TryIt>
+
+## Check it by hand
+
+Make a table with one row per round. This finds mistakes without running the code.
+
+| `price` | `price > best`? | `best` afterwards |
+|---|---|---|
+| 12000 | no | 12000 |
+| 8000 | no | 12000 |
+| 25000 | yes | 25000 |
+| 15000 | no | 25000 |
+
+## When is an algorithm right?
+
+Always try three kinds of data:
+
+- **Ordinary:** `[12000, 8000, 25000]`.
+- **Very small:** a single price, or none.
+- **Odd:** all prices the same, or all of them negative.
+
+<TryIt>
+
+```js
+function highest(prices) {
+  if (prices.length === 0) return null;
+  let best = prices[0];
+  for (const price of prices) if (price > best) best = price;
+  return best;
+}
+
+console.log(highest([12000, 8000, 25000]));
+console.log(highest([5000]));
+console.log(highest([-3, -9]));
+console.log(highest([]));
+```
+
+</TryIt>
+
+Without the first line, an empty list gives `undefined`, and the code that uses it gets confused.
+
 ## Common mistakes
 
-<Compare>
-<Side title="Thinking you must be a math genius" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| The answer is `0` for negative data | You started from `let best = 0` | Start from the first item |
+| The result is `undefined` | The list is empty | Handle an empty list first |
+| The page stops responding | The steps never end | Make sure every round gets closer to the end |
 
-Algorithms are about thinking in order, not memorizing formulas.
-
-</Side>
-<Side title="Just think step by step" tone="teal" good>
-
-Break the problem into small steps, then test with examples.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- An algorithm is a way to solve a problem step by step.
-- A data structure is a way to arrange data.
-- The right pair makes programs fast.
-- Finding the largest value: keep a champion, compare one by one.
+- An algorithm is a set of clear steps that always ends.
+- Write it in words, turn it into code, then check it with a table.
+- Test with ordinary, very small and odd data.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-algo-01" />
-<Exercise id="dsa-algo-02" />
-<Exercise id="dsa-algo-03" />
+<Exercise id="dsa-algo-04" />
+
+<Exercise id="dsa-algo-05" />
+
+<Exercise id="dsa-algo-06" />

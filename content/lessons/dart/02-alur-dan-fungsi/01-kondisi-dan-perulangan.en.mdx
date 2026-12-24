@@ -1,111 +1,141 @@
 ---
-title: Conditions and Loops
-description: Make decisions with if, the ternary operator, and switch, then repeat work with for, for-in, and while.
+title: "Conditions and Loops"
+description: "Choose with if and switch, repeat with for and while."
 track: dart
 module: Flow and Functions
 order: 1
-duration: 6
 level: pemula
-exercises: [dart-alur-01, dart-alur-02]
 tags: [if, else, ternary, switch, for, for-in, while]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [dart-alur-03, dart-alur-04, dart-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if and the ternary
+## Goal
+
+Your program can choose, count and show a menu that keeps asking.
+
+## Before you start
+
+The Dart SDK from the [first lesson](/belajar/dart/dasar-dart/halo-dart), and the folder `learn-dart` open in VS Code together with its terminal.
+
+## Choose and repeat
+
+Create `stock.dart`:
 
 ```dart
-var battery = 18;
+void main() {
+  final stock = 4;
 
-if (battery < 20) {
-  print('Power saving on');
-} else {
-  print('Normal');
+  if (stock == 0) {
+    print('Sold out');
+  } else if (stock < 5) {
+    print('Only $stock');
+  } else {
+    print('Plenty');
+  }
+
+  for (var i = 1; i <= 3; i++) {
+    print('Customer $i');
+  }
+
+  for (final cake in ['Donut', 'Pie']) {
+    print('- $cake');
+  }
+
+  final day = 'Sunday';
+  final hours = switch (day) {
+    'Saturday' || 'Sunday' => '10-15',
+    _ => '8-17',
+  };
+  print('$day: $hours');
 }
+```
 
-var label = battery < 20 ? 'low' : 'full';
-print(label);
+```bash
+dart run stock.dart
 ```
 
 <Output>
-Power saving on
-low
+Only 4
+Customer 1
+Customer 2
+Customer 3
+- Donut
+- Pie
+Sunday: 10-15
 </Output>
 
-## switch
+| Form | Use it when |
+|---|---|
+| `if`, `else if`, `else` | The conditions differ |
+| `switch` with `=>` | One value with several options, and you want the result |
+| `for (var i = 1; ...)` | You know how many times |
+| `for (final cake in cakes)` | Every item of a list |
+| `while (...)` | You do not know when it ends |
+
+The `_` in a `switch` means "anything else".
+
+## A menu that keeps asking
+
+Create `menu.dart`:
 
 ```dart
-var weather = 'rain';
-switch (weather) {
-  case 'sunny':
-    print('Wear a hat');
-  case 'rain':
-    print('Bring an umbrella');
-  default:
-    print('Check the forecast again');
+import 'dart:io';
+
+void main() {
+  while (true) {
+    stdout.write('o = order, x = quit: ');
+    final choice = stdin.readLineSync();
+
+    if (choice == null || choice == 'x') break;
+    if (choice == 'o') {
+      print('One donut noted');
+    } else {
+      print('Not on the menu');
+    }
+  }
+  print('See you');
 }
 ```
 
-<Output>
-Bring an umbrella
-</Output>
-
-<Callout type="info">
-Since Dart 3, a `case` with statements no longer needs `break`; execution stops on its own.
-</Callout>
-
-## Loops
-
-```dart
-for (var i = 1; i <= 3; i++) {
-  print('Step $i');
-}
-
-var menu = ['rice', 'satay', 'iced tea'];
-for (var item in menu) {
-  print('- $item');
-}
-
-var stamina = 9;
-while (stamina > 0) {
-  stamina -= 4;
-}
-print(stamina);
+```bash
+dart run menu.dart
 ```
 
 <Output>
-Step 1
-Step 2
-Step 3
-- rice
-- satay
-- iced tea
--3
+o = order, x = quit: o
+One donut noted
+o = order, x = quit: z
+Not on the menu
+o = order, x = quit: x
+See you
 </Output>
 
-<Compare>
-<Side title="Classic for" tone="sky">
+`break` leaves the loop. In Dart it is safe to compare text with `==`.
 
-You need a counter or a set number of rounds.
+<Exercise id="dart-alur-03" />
 
-</Side>
-<Side title="for-in" tone="teal" good>
+## Common mistakes
 
-Take every list item without dealing with indexes.
-
-</Side>
-</Compare>
+| What you see | Why | What to do |
+|---|---|---|
+| `Conditions must have a static type of 'bool'` | The condition is not true or false, such as `if (stock)` | `if (stock > 0)` |
+| `The type 'String' isn't exhaustively matched by the switch cases` | Not every case is covered | Add `_ => ...` |
+| The program does not stop | There is no way out | Press **Ctrl + C**, then add a `break` |
 
 ## Summary
 
 <Recap>
 
-- `if` / `else` and `cond ? a : b` for quick choices.
-- `switch` with `case` and `default`; Dart 3 needs no `break`.
-- `for`, `for (var x in list)`, and `while`.
+- A `switch` can give a value right away.
+- `for ... in` for every item.
+- Every `while` needs a way out.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dart-alur-01" />
-<Exercise id="dart-alur-02" />
+<Exercise id="dart-alur-04" />
+
+<Exercise id="dart-alur-05" />

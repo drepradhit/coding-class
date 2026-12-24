@@ -1,33 +1,75 @@
 ---
-title: "Terminal macOS"
-description: "Bedakan lokasi kerja, isi folder, dan aliran teks di terminal."
+title: "Terminal untuk penyelidikan"
+description: "Pindah folder, baca file, dan sambungkan perintah dengan pipe untuk mencari bukti."
 track: cyber
 module: "Fondasi keamanan"
 order: 10
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p1-l10-01]
+exercises: [cyber-p1-l10-02, cyber-p1-l10-03]
 tags: [cyber, foundation]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bedakan lokasi kerja, isi folder, dan aliran teks di terminal.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa masuk ke folder kasus dan menghitung kejadian mencurigakan dengan satu baris perintah.
 
-<CyberScene id="cyber-p1-l10-01" />
+## Sebelum mulai
 
-## Latihan
+Kalau `cd` dan `ls` masih asing, kerjakan dulu [Perintah Dasar Terminal](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar). Terminal di sini mengikuti macOS. Di Windows, pakai **Git Bash** supaya perintahnya sama.
 
-<Exercise id="cyber-p1-l10-01" />
+## Empat perintah untuk membaca bukti
+
+| Perintah | Gunanya | Contoh |
+|---|---|---|
+| `cat` | Menampilkan seluruh isi file | `cat akses.log` |
+| `head` / `tail` | Beberapa baris pertama / terakhir | `tail -n 5 akses.log` |
+| `grep` | Baris yang memuat kata tertentu | `grep 401 akses.log` |
+| `wc -l` | Menghitung jumlah baris | `wc -l akses.log` |
+
+`grep` membedakan huruf besar dan kecil. Tambahkan `-i` kalau ingin mengabaikannya.
+
+## Pipe: menyambung perintah
+
+Tanda `|` disebut **pipe**. Ia mengambil hasil perintah di kiri dan menyerahkannya ke perintah di kanan.
+
+<Run before={"echo \"/login 401\" > a.log\necho \"/produk 200\" >> a.log\necho \"/login 401\" >> a.log"} cmd={"cat a.log | grep login\ncat a.log | grep login | wc -l"} />
+
+Baca dari kiri ke kanan: tampilkan isinya, saring yang memuat `login`, lalu hitung. Hasilnya 2.
+
+## Menghitung per jenis
+
+`sort` mengurutkan supaya baris yang sama berdekatan, lalu `uniq -c` menghitung kembarannya.
+
+<Run before={"echo \"/login 401\" > a.log\necho \"/produk 200\" >> a.log\necho \"/login 401\" >> a.log"} cmd={"sort a.log | uniq -c"} />
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p1-l10-02" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan atau gejala | Artinya | Yang harus dilakukan |
+|---|---|---|
+| `cat: akses.log: No such file or directory` | Kamu belum berada di folder yang benar | Cek dengan `pwd` dan `ls`, lalu `cd` |
+| `grep` tidak menampilkan apa pun | Tidak ada baris yang cocok | Cek huruf besar-kecilnya, atau pakai `-i` |
+| `uniq -c` menghitung terpisah-pisah | Baris yang sama tidak berdekatan | Jalankan `sort` dulu |
 
 ## Ringkasan
 
 <Recap>
 
-- Shell membaca command dan argumen.
-- pwd menampilkan direktori kerja. Clear membersihkan tampilan.
+- `cat`, `head`, `tail`, `grep`, dan `wc -l` cukup untuk membaca kebanyakan log.
+- `|` meneruskan hasil ke perintah berikutnya. `>` menyimpannya ke file.
+- `sort | uniq -c` menghitung baris yang sama.
 
 </Recap>
 
-<CyberNotes area="foundation" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p1-l10-03" />

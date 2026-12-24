@@ -1,33 +1,84 @@
 ---
 title: "TCP, UDP dan port"
-description: "Bandingkan nasib data yang hilang pada TCP dan UDP."
+description: "Kenapa satu server bisa punya banyak layanan, dan cara melihat mana yang terbuka."
 track: cyber
 module: "Fondasi keamanan"
 order: 7
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p1-l07-01]
+exercises: [cyber-p1-l07-02, cyber-p1-l07-03]
 tags: [cyber, foundation]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bandingkan nasib data yang hilang pada TCP dan UDP.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa mengecek port yang terbuka di server latihan dan memilih antara TCP dan UDP.
 
-<CyberScene id="cyber-p1-l07-01" />
+## Sebelum mulai
 
-## Latihan
+Memindai port ke server orang lain tanpa izin bisa dianggap serangan. Di sini targetnya server latihan yang memang disediakan.
 
-<Exercise id="cyber-p1-l07-01" />
+## Port: nomor pintu
+
+Satu server punya satu alamat IP, tapi bisa menjalankan banyak layanan. **Port** adalah nomor pintu tiap layanan.
+
+| Port | Layanan |
+|---|---|
+| 22 | SSH, masuk ke server dari jauh |
+| 53 | DNS |
+| 80 | HTTP |
+| 443 | HTTPS |
+
+Saat kamu membuka `http://toko.lab`, browser otomatis memakai port 80. Alamat `http://toko.lab:8080` berarti "coba pintu 8080".
+
+## TCP dan UDP
+
+| | TCP | UDP |
+|---|---|---|
+| Sebelum mengirim | Berkenalan dulu, tiga langkah | Langsung kirim |
+| Ada yang hilang | Dikirim ulang | Dibiarkan |
+| Urutan | Dijaga | Tidak dijamin |
+| Cocok untuk | Web, email, file | Panggilan video, game, DNS |
+
+Perkenalan TCP berbunyi: "halo" (SYN), "halo juga" (SYN-ACK), "oke, mulai" (ACK). Dalam panggilan video, suara yang telat setengah detik tidak ada gunanya dikirim ulang, jadi UDP lebih cocok.
+
+## Melihat port yang terbuka
+
+<Run cmd={"nmap aman.lab"} />
+
+`open` artinya ada layanan yang menerima. `Not shown: 998 closed` artinya pintu lain dicoba, tapi tidak ada yang menjaga.
+
+Untuk satu port saja, `nc -vz` cukup mengetuk lalu pergi:
+
+<Run cmd={"nc -vz aman.lab 80\nnc -vz aman.lab 8080"} />
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p1-l07-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Melaporkan "port 443 terbuka" sebagai celah | Web memang butuh port itu. Yang dilaporkan adalah layanan yang tidak seharusnya terbuka |
+| Mengira `Connection refused` berarti server mati | Servernya menjawab, hanya saja tidak ada layanan di port itu |
+| Memindai alamat yang tidak ada di scope | Cek izinnya dulu. Kalau ragu, tanya |
 
 ## Ringkasan
 
 <Recap>
 
-- TCP menyediakan aliran byte berurutan dan andal.
-- Port bukan identitas pengguna.
+- Port membedakan layanan di satu server. 80 untuk HTTP, 443 untuk HTTPS.
+- TCP menjaga urutan dan mengirim ulang. UDP cepat tanpa jaminan.
+- Port terbuka itu fakta, bukan otomatis masalah.
 
 </Recap>
 
-<CyberNotes area="foundation" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p1-l07-03" />

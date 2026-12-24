@@ -1,119 +1,171 @@
 ---
-title: Array
-description: Array berindeks dan asosiatif, array bersarang, menambah dan menghapus isi, serta fungsi array yang paling sering dipakai.
+title: "Array"
+description: "Simpan daftar kue, lalu saring, hitung, dan urutkan."
 track: php
 module: Fungsi dan Array
 order: 2
-duration: 10
 level: pemula
-exercises: [php-array-01, php-array-02]
 tags: [array, asosiatif, array_map, array_filter, explode, implode, sort]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [php-array-04, php-array-05, php-array-06, php-array-07]
+updatedAt: 2026-12-24
 ---
 
-## Satu tipe, dua gaya
+## Tujuan
 
-<Compare>
-<Side title="Berindeks" tone="sky">
+Kamu bisa menyimpan isi keranjang, menghitung totalnya, dan mengurutkan menu menurut harga.
 
-```php
-$fruits = ["apel", "mangga", "jeruk"];
-echo $fruits[1];   // mangga
-```
+## Sebelum mulai
 
-Kunci otomatis 0, 1, 2, ...
+PHP sudah terpasang, dan folder `belajar-php` terbuka di VS Code. Belum? Ikuti [Pasang PHP](/belajar/php/dasar-php/halo-php). Simpan setiap contoh sebagai file, lalu jalankan dengan `php nama-file.php`.
 
-</Side>
-<Side title="Asosiatif" tone="teal">
+## Dua gaya dalam satu tipe
 
 ```php
-$user = ["name" => "Rani", "city" => "Medan"];
-echo $user["city"];   // Medan
-```
+<?php
+$cakes = ["Donat", "Lapis", "Pai"];
+$prices = ["Donat" => 7000, "Lapis" => 15000];
 
-Kunci kamu tentukan sendiri.
-
-</Side>
-</Compare>
-
-Di PHP keduanya tipe yang sama: `array`. Bedanya hanya kuncinya angka atau teks.
-
-## Menambah, mengubah, menghapus
-
-```php
-$cart = ["kopi", "teh"];
-$cart[] = "roti";              // tambah di akhir
-array_unshift($cart, "air");   // tambah di awal
-$cart[1] = "kopi susu";        // ubah
-unset($cart[2]);               // hapus teh
-
-echo count($cart), "\n";
-echo in_array("roti", $cart) ? "ada roti" : "tidak ada";
+echo $cakes[0], "\n";
+echo $prices["Lapis"], "\n";
+echo count($cakes), "\n";
 ```
 
 <Output>
+Donat
+15000
 3
-ada roti
 </Output>
 
-## Array di dalam array
+Daftar biasa memakai nomor, mulai dari **0**. Yang kedua memakai nama sebagai kuncinya. Keduanya tipe yang sama: `array`.
+
+## Tambah, ubah, hapus
 
 ```php
-$products = [
-    ["name" => "Kopi", "price" => 18000, "stock" => 5],
-    ["name" => "Teh",  "price" => 12000, "stock" => 0],
-    ["name" => "Roti", "price" => 15000, "stock" => 8],
+<?php
+$cart = ["Donat" => 2];
+
+$cart["Pai"] = 1;
+$cart["Donat"] += 3;
+unset($cart["Pai"]);
+
+print_r($cart);
+var_dump(isset($cart["Pai"]));
+```
+
+<Output>
+Array
+(
+    [Donat] => 5
+)
+bool(false)
+</Output>
+
+Untuk daftar bernomor, `$cakes[] = "Bolu";` menambah di akhir. `print_r` memperlihatkan isi array dengan rapi.
+
+## Daftar berisi data
+
+Data dari database biasanya berbentuk begini: daftar, dan setiap isinya satu baris.
+
+```php
+<?php
+$menu = [
+    ["name" => "Donat", "price" => 7000, "stock" => 12],
+    ["name" => "Lapis", "price" => 15000, "stock" => 0],
+    ["name" => "Pai", "price" => 12000, "stock" => 4],
 ];
 
-foreach ($products as $p) {
-    $label = $p["stock"] > 0 ? "tersedia" : "habis";
-    echo "{$p['name']}: $label\n";
+$inStock = array_filter($menu, fn ($cake) => $cake["stock"] > 0);
+$names = array_map(fn ($cake) => $cake["name"], $inStock);
+$items = array_sum(array_column($menu, "stock"));
+
+echo implode(", ", $names), "\n";
+echo "Total stok: $items\n";
+```
+
+<Output>
+Donat, Pai
+Total stok: 16
+</Output>
+
+| Fungsi | Gunanya |
+|---|---|
+| `array_filter($a, fn)` | Sisakan yang memenuhi syarat |
+| `array_map(fn, $a)` | Ubah setiap isinya |
+| `array_column($a, "stock")` | Ambil satu kolom |
+| `array_sum($a)` | Jumlahkan |
+| `in_array($x, $a, true)` | Apakah ada di dalamnya? |
+
+Perhatikan: urutan parameternya terbalik antara `array_filter` dan `array_map`. Semua orang tertukar di sini.
+
+## Urutkan
+
+```php
+<?php
+$menu = [
+    ["name" => "Donat", "price" => 7000],
+    ["name" => "Lapis", "price" => 15000],
+    ["name" => "Pai", "price" => 12000],
+];
+
+usort($menu, fn ($a, $b) => $b["price"] <=> $a["price"]);
+
+foreach ($menu as $cake) {
+    echo $cake["name"], "\n";
 }
 ```
 
 <Output>
-Kopi: tersedia
-Teh: habis
-Roti: tersedia
+Lapis
+Pai
+Donat
 </Output>
 
-Kurung kurawal di `"{$p['name']}"` membantu PHP membaca kunci array di dalam string.
+`<=>` menghasilkan angka minus, 0, atau plus. `$b` di kiri berarti yang terbesar dulu. `usort` mengubah array aslinya.
 
-## Fungsi array andalan
-
-```php
-$names     = array_column($products, "name");                   // ["Kopi", "Teh", "Roti"]
-$available = array_filter($products, fn ($p) => $p["stock"] > 0);
-$prices    = array_map(fn ($p) => $p["price"], $products);
-$sum       = array_sum($prices);                                // 45000
-
-sort($prices);                  // urutkan nilainya
-echo implode(", ", $prices);    // 12000, 15000, 18000
-```
-
-<Callout type="warning">
-Urutan argumennya berbeda: `array_map(fungsi, array)` tetapi `array_filter(array, fungsi)`. Banyak yang tertukar, jadi cek dokumentasi kalau ragu.
-</Callout>
-
-## Teks ↔ array
+## Teks menjadi array, dan sebaliknya
 
 ```php
-$tags = explode(",", "php,web,backend");   // ["php", "web", "backend"]
-echo implode(" #", $tags);                  // php #web #backend
+<?php
+$tags = explode(",", "manis,lembut,baru");
+echo count($tags), "\n";
+echo implode(" | ", $tags), "\n";
 ```
+
+<Output>
+3
+manis | lembut | baru
+</Output>
+
+## Coba sendiri
+
+Buat `keranjang.php`. Isinya `$cart = ["Donat" => 2, "Pai" => 1];` dan `$prices` dari atas. Dengan `foreach`, tampilkan setiap baris dan totalnya: `Donat x 2 = 14000`, `Pai x 1 = 12000`, `Total 26000`.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Undefined array key 3` | Tiga isi bernomor 0, 1, 2 | Pakai `count($a) - 1` untuk yang terakhir |
+| Nomornya lompat setelah `array_filter` | Kunci aslinya dipertahankan | `array_values(...)` |
+| `Array to string conversion` | `echo` dipakai untuk array | `print_r` atau `implode` |
+| Hasil `sort` menjadi `true` | `$a = sort($a)` | Tulis `sort($a);` saja |
 
 ## Ringkasan
 
 <Recap>
 
-- Array berindeks memakai kunci angka, asosiatif memakai kunci teks.
-- `$arr[] = x` menambah, `unset` menghapus, `count` menghitung.
-- `array_map`, `array_filter`, `array_column`, `array_sum`, `sort` mengolah isi array.
-- `explode` memecah teks, `implode` menyatukannya.
+- `[]` untuk daftar, `["kunci" => nilai]` untuk data bernama.
+- `array_filter`, `array_map`, dan `array_sum` mengolah seluruh daftar.
+- `usort` dengan `<=>` mengurutkan menurut apa saja.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="php-array-01" />
-<Exercise id="php-array-02" />
+<Exercise id="php-array-04" />
+
+<Exercise id="php-array-05" />
+
+<Exercise id="php-array-06" />
+
+<Exercise id="php-array-07" />

@@ -1,144 +1,103 @@
 ---
-title: useMemo and useCallback
-description: Optimizing performance by avoiding repeated calculations and function creation.
+title: "useMemo, useCallback and memo"
+description: "Skip heavy work that gives the same result, and know when you need not bother."
 track: react
 module: Advanced Hooks
 order: 2
-duration: 13
 level: menengah
-exercises: [react-usememo-01, react-usememo-02, react-usememo-03]
 tags: [useMemo, useCallback, performance, memoization]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-usememo-04, react-usememo-05, react-usememo-06]
+updatedAt: 2026-12-24
 ---
 
-## When should we recalculate?
+## Goal
 
-<Chat>
-<Say who="kamu">I have a component that recalculates a total from thousands of items on every click. It's really slow. How do I fix that?</Say>
-<Say who="bit">Use `useMemo`. Think of a cashier who already tallied up a shopping cart. If the cart hasn't changed, they don't recalculate — they just look at their notes from before.</Say>
-</Chat>
+You can keep a heavy part from being drawn again.
 
-## useMemo: memoize a computed result
+## Before you start
 
-`useMemo` stores a computed result and only recalculates when its dependencies change.
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
+
+## What happens by default
+
+Each time state changes, `App` and **all** components inside it run again. That is usually fast and needs no thought.
+
+## When it really is heavy
+
+Click **Likes** a few times and watch the console. `Report` is not drawn again:
+
+<TryIt>
 
 ```jsx
-import { useState, useMemo } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 
-function ShoppingSummary({ products }) {
-  const [filter, setFilter] = useState("");
+const orders = Array.from({ length: 20000 }, (_, i) => ({ id: i, total: (i % 50) * 1000 }));
 
-  const totalPrice = useMemo(() => {
-    // heavy computation — only runs when `products` changes
-    return products.reduce((acc, p) => acc + p.price, 0);
-  }, [products]);
+const Report = memo(function Report({ total, onPrint }) {
+  console.log("Report drawn");
+  return <button onClick={onPrint}>Total: Rp{total}</button>;
+});
 
-  const visibleProducts = useMemo(() => {
-    return products.filter((p) =>
-      p.name.toLowerCase().includes(filter.toLowerCase())
-    );
-  }, [products, filter]);
+export default function App() {
+  const [likes, setLikes] = useState(0);
+
+  const total = useMemo(() => orders.reduce((sum, order) => sum + order.total, 0), []);
+  const print = useCallback(() => console.log("printed"), []);
 
   return (
-    <div>
-      <p>Total: Rp {totalPrice}</p>
-      <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search products..." />
-      <ul>{visibleProducts.map((p) => <li key={p.id}>{p.name}</li>)}</ul>
-    </div>
+    <main>
+      <button onClick={() => setLikes(likes + 1)}>Likes: {likes}</button>
+      <Report total={total} onPrint={print} />
+    </main>
   );
 }
 ```
 
-<Output>
-Total: Rp 450000
-[Search products...]
-- Rice 5kg
-- Cooking Oil
-- Sugar
-</Output>
+</TryIt>
 
-When the user types in the search box, `totalPrice` is not recalculated because `products` hasn't changed.
+| Tool | What it keeps |
+|---|---|
+| `memo(Component)` | What it drew, as long as its props are the same |
+| `useMemo(() => work, [data])` | The result of the work |
+| `useCallback(fn, [data])` | The function |
 
-## useCallback: memoize a function
+Why does `print` need `useCallback`? A function inside a component is new each time. For `memo`, a new function means a changed prop.
 
-`useCallback` stores a function definition so its reference doesn't change on every render.
+## Measure first
 
-```jsx
-import { useState, useCallback } from "react";
+Do not put these everywhere. Each one adds code and a list that has to be right.
 
-function MessageForm({ onSend }) {
-  const [text, setText] = useState("");
+1. Does it feel slow? Open the **Profiler** tab in React Developer Tools and record.
+2. Find the component that takes longest.
+3. Add it there, then record again.
 
-  const handleSubmit = useCallback(() => {
-    if (!text.trim()) return;
-    onSend(text);
-    setText("");
-  }, [text, onSend]); // new function only when text or onSend changes
+New projects can also use the **React Compiler**, which adds them for you during `build`.
 
-  return (
-    <div>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} />
-      <button onClick={handleSubmit}>Send</button>
-    </div>
-  );
-}
-```
+## Change it yourself
 
-## Why function references matter
+Replace `useCallback(...)` with an ordinary function: `const print = () => console.log("...")`. Click **Likes** again.
 
-In React, every render creates a **new function** even if its body is the same. This is a problem when the function is passed to a memoized child component:
+<Exercise id="react-usememo-04" />
 
-```jsx
-// Without useCallback: handleClick is new every render
-// Child always re-renders even when it doesn't need to
-function Parent() {
-  const handleClick = () => console.log("click");
-  return <Child onClick={handleClick} />;
-}
+## Common mistakes
 
-// With useCallback: handleClick stays the same while dependencies don't change
-function Parent() {
-  const handleClick = useCallback(() => console.log("click"), []);
-  return <Child onClick={handleClick} />;
-}
-```
-
-## When to use them
-
-<Callout type="tip">
-Don't sprinkle `useMemo` and `useCallback` everywhere. Use them only when you have a real, measurable performance problem. Memoization has its own cost: memory and dependency comparisons.
-</Callout>
-
-<Compare>
-<Side title="Use useMemo/useCallback" tone="teal" good>
-
-- Heavy computations (sorting/filtering thousands of items)
-- Functions passed to memoized child components (`React.memo`)
-- Objects or arrays used as useEffect dependencies
-
-</Side>
-<Side title="Not needed" tone="sun" good={false}>
-
-- Simple computations (addition, string concatenation)
-- Functions that aren't passed anywhere
-- Components that are fast enough without it
-
-</Side>
-</Compare>
+| What you see | Why | What to do |
+|---|---|---|
+| `memo` has no effect | You pass a new object or function each time | `useMemo` or `useCallback` |
+| The result is out of date | Something is missing from the list | List everything you use |
 
 ## Summary
 
 <Recap>
 
-- `useMemo` stores a computed result and only recalculates when dependencies change.
-- `useCallback` stores a function definition so its reference is stable across renders.
-- Use both only when you have a measurable performance problem, not preemptively.
-- The dependency array works the same way as in `useEffect`.
+- `memo` for components, `useMemo` for results, `useCallback` for functions.
+- Measure first, then add it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-usememo-01" />
-<Exercise id="react-usememo-02" />
-<Exercise id="react-usememo-03" />
+<Exercise id="react-usememo-05" />
+
+<Exercise id="react-usememo-06" />

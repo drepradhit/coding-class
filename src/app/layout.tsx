@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Jersey_10, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { ProgressSync } from "@/components/progress/ProgressSync";
@@ -28,6 +28,9 @@ const jersey = Jersey_10({
   subsets: ["latin"],
   display: "swap",
 });
+
+/** Colours the browser bar of a phone like the page. */
+export const viewport: Viewport = { themeColor: "#fffbf0" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();

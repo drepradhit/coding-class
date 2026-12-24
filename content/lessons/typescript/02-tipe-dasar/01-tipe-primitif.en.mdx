@@ -1,187 +1,129 @@
 ---
-title: Primitive Types, any and unknown
-description: string, number, boolean, null, undefined, plus two "anything" types that are very different, any and unknown.
+title: "Basic Types, any and unknown"
+description: "Text, numbers and \"maybe empty\", and why `any` is dangerous."
 track: typescript
 module: Basic Types
 order: 1
-duration: 14
 level: pemula
-exercises: [typescript-tipe-01, typescript-tipe-02, typescript-tipe-03]
 tags: [string, number, boolean, "null", undefined, any, unknown]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-tipe-04, typescript-tipe-05, typescript-tipe-06]
+updatedAt: 2026-12-24
 ---
 
-## The building blocks of every type
+## Goal
 
-<Chat>
-<Say who="kamu">How many types does TypeScript have?</Say>
-<Say who="bit">Infinitely many, because you can make your own. But they're all assembled from a few **building blocks** shared with JavaScript: text, numbers, true/false, and "empty". Master these first.</Say>
-</Chat>
+You can give simple values a type and handle data from outside safely.
 
-## Five primitive types
+## Before you start
 
-```ts
-const shop: string = "Warung Bu Sari";
-const price: number = 18000;
-const isOpen: boolean = true;
-const discount: null = null;
-let note: undefined = undefined;
-```
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
-<Compare>
-<Side title="Holding a value" tone="sky">
-
-- `string`: any text, in single quotes, double quotes or backticks.
-- `number`: all numbers, whole or decimal. There's no separate `int` or `float`.
-- `boolean`: only `true` or `false`.
-
-</Side>
-<Side title="Empty" tone="sun">
-
-- `null`: empty **on purpose**, such as "no discount yet".
-- `undefined`: empty because it **hasn't been set**, such as a variable with no initial value.
-
-</Side>
-</Compare>
-
-Notice that types are lowercase. `String` and `Number` with capitals are something else (JavaScript wrapper objects) and you'll almost never need them.
-
-<Callout type="info">
-There's also `bigint` for huge whole numbers and `symbol` for unique keys. Beginners rarely use them, so knowing the names is enough.
-</Callout>
-
-## A type decides what you can do
-
-Every type carries a list of "abilities". Strings have `toUpperCase()`, numbers have `toFixed()`. TypeScript refuses when you call an ability the value doesn't have:
+## The types you use most
 
 ```ts
-const price = 18000;
-price.toUpperCase();
+const name: string = "Donut";
+const price: number = 7000;
+const soldOut: boolean = false;
+const note: string | null = null;
+let courier: string | undefined;
+
+console.log(name, price, soldOut, note, courier);
 ```
 
 <Output>
-error TS2339: Property 'toUpperCase' does not exist on type 'number'.
+Donut 7000 false null undefined
 </Output>
 
-In JavaScript, that line only fails when it runs. See for yourself:
+| Type | What it holds |
+|---|---|
+| `string` | Text |
+| `number` | Numbers, whole or not |
+| `boolean` | `true` or `false` |
+| `null` | Empty on purpose |
+| `undefined` | Not filled in yet |
 
-<TryIt>
-```js
-const price = 18000;
-console.log(price.toFixed(2));    // numbers have toFixed
-console.log(price.toUpperCase()); // numbers don't have toUpperCase
-```
-</TryIt>
+The `|` sign means "or". `string | null` may be text or empty. Write them in small letters: `string`, not `String`.
 
-## null and undefined are strictly guarded
-
-With `strict` on, `null` and `undefined` are **not** automatically allowed into other types. If a value may be empty, you must say so with `|` (read "or"):
+## Check for empty first
 
 ```ts
-let nickname: string = null;
-let promo: string | null = null;   // allowed: string or null
+const courier: string | undefined = undefined;
+
+console.log(courier.toUpperCase());
 ```
 
 <Output>
-error TS2322: Type 'null' is not assignable to type 'string'.
+src/main.ts:3:13 - error TS18048: 'courier' is possibly 'undefined'.
 </Output>
 
-This is one of TypeScript's most valuable features. "Cannot read properties of null" is one of the most common JavaScript bugs, and TypeScript forces you to think about the empty case from the start.
+This error saves you more than any other: in JavaScript the program would stop right here. Add an `if (courier)`, or use `courier?.toUpperCase()`.
 
-## any: switching off the alarm
+## `any` turns off the alarm
 
-`any` means "whatever, don't check". A value typed `any` can be used for anything:
-
-```ts
-let data: any = 5;
-data = "teks";
-data.terbang();        // no complaint at all
-const x: number = data; // also accepted
-```
-
-Every line passes the check, then blows up while the program runs. `any` is like pulling the battery out of a smoke alarm so it stops beeping.
-
-## unknown: a sealed box
-
-`unknown` can also hold any value, but you **can't use it** until you've checked what's inside:
+`any` means "do not check anything". This code passes the check, then fails when it runs because `total` is misspelled:
 
 ```ts
-const data: unknown = JSON.parse('{"name":"Rani"}');
-data.name;
+const order: any = JSON.parse('{ "total": 21000 }');
+
+console.log(order.totl.toFixed());
 ```
 
 <Output>
-error TS18046: 'data' is of type 'unknown'.
+Uncaught TypeError: Cannot read properties of undefined (reading 'toFixed')
 </Output>
 
+`JSON.parse` gives `any`, and so do some older libraries. Do not let it spread.
+
+## `unknown` is a closed box
+
+`unknown` accepts anything too, but you must check what is inside before you use it:
+
 ```ts
-if (typeof data === "string") {
-  console.log(data.toUpperCase());   // allowed, it's definitely a string
+const order: unknown = JSON.parse('{ "total": 21000 }');
+
+console.log(order.total);
+```
+
+<Output>
+src/main.ts:3:13 - error TS18046: 'order' is of type 'unknown'.
+</Output>
+
+After checking:
+
+```ts
+const order: unknown = JSON.parse('{ "total": 21000 }');
+
+if (typeof order === "object" && order !== null && "total" in order) {
+  console.log(order.total);
 }
 ```
 
-<Compare>
-<Side title="any" tone="coral" good={false}>
+<Output>
+21000
+</Output>
 
-An unlabelled parcel you open and use at once. If it turns out to be a bomb, game over.
-
-</Side>
-<Side title="unknown" tone="teal" good>
-
-An unlabelled parcel that must be scanned first. Once you know what's inside, you may use it.
-
-</Side>
-</Compare>
-
-<Callout type="important">
-For outside data (JSON, user input, API responses), use `unknown`, not `any`. How to check what's inside (narrowing) is covered fully in the Unions and Narrowing module.
-</Callout>
+<Exercise id="typescript-tipe-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `is possibly 'undefined'` | The value may be missing | `if`, `?.`, or a fallback with `??` |
+| `is of type 'unknown'` | You have not checked it | Use `typeof` first |
+| An error when it runs, though `tsc` was silent | There is an `any` on the way | Use `unknown` or the right type |
 
-```ts
-let total: Number = 0;
-let user: any = getUser();
-let name: string = null;
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-let total: number = 0;
-let user: unknown = getUser();
-let name: string | null = null;
-```
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Use lowercase types: `string`, `number`, `boolean`.
-2. If a value may be empty, write `| null` or `| undefined`.
-3. Avoid `any`. If you don't know the type, use `unknown` and check it.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Five primitives: `string`, `number`, `boolean`, `null`, `undefined`.
-- `number` covers both whole numbers and decimals.
-- A type decides which methods you can call.
-- In strict mode, an empty value must be declared with `| null`.
-- `any` turns checking off; `unknown` is safe because it must be checked first.
+- `string`, `number`, `boolean`, and `| null` for what may be empty.
+- Avoid `any`. For data from outside use `unknown`, then check it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-tipe-01" />
-<Exercise id="typescript-tipe-02" />
-<Exercise id="typescript-tipe-03" />
+<Exercise id="typescript-tipe-05" />
+
+<Exercise id="typescript-tipe-06" />

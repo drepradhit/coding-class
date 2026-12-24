@@ -17,7 +17,9 @@ export function PrevNext({ prev, next }: { prev: Ref; next: Ref }) {
     function onKey(e: KeyboardEvent) {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       const t = e.target as HTMLElement;
-      if (t.closest("input, textarea, select, [contenteditable], .cm-editor")) return;
+      if (t.closest("input, textarea, select, [contenteditable], .cm-editor, [role=separator]")) return;
+      // An open tool panel uses the arrow keys itself.
+      if ("tool" in document.documentElement.dataset) return;
       if (e.key === "ArrowLeft" && prev) router.push(prev.href);
       if (e.key === "ArrowRight" && next) router.push(next.href);
     }

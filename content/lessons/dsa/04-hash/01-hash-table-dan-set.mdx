@@ -1,140 +1,165 @@
 ---
-title: Hash Table, Map, dan Set
-description: Mencari data dalam waktu hampir konstan lewat fungsi hash, dan kapan memakai Map atau Set.
+title: "Hash Table, Map, dan Set"
+description: "Cari data dengan namanya dalam satu langkah, dan ganti loop di dalam loop."
 track: dsa
 module: Hash
 order: 1
-duration: 16
 level: pemula
-exercises: [dsa-hash-01, dsa-hash-02, dsa-hash-03]
 tags: [hash table, map, set, collision]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [dsa-hash-04, dsa-hash-05, dsa-hash-06, dsa-hash-07, dsa-hash-08]
+updatedAt: 2026-12-24
 ---
 
-## Lemari arsip dengan kode
+## Tujuan
 
-<Chat>
-<Say who="kamu">Mencari nama di array harus cek satu per satu. Adakah cara langsung loncat?</Say>
-<Say who="bit">Ada: hash table. Bayangkan lemari arsip. Dari nama, kamu menghitung nomor laci (fungsi hash), lalu langsung buka laci itu. Tidak perlu membuka semuanya.</Say>
-</Chat>
+Kamu bisa memakai `Map` dan `Set` untuk mencari, menghitung, dan menemukan yang dobel, tanpa loop di dalam loop.
 
-<Flow>
-<FlowStep icon="user" title="Kunci">Nama "Rani"</FlowStep>
-<FlowStep icon="cpu" title="Hash">Rumus mengubahnya jadi angka, misalnya 4</FlowStep>
-<FlowStep icon="database" title="Laci 4">Langsung buka, ambil datanya</FlowStep>
-</Flow>
+## Sebelum mulai
 
-<KeyTerm term="Hash table">Struktur yang menyimpan pasangan kunci dan nilai, dengan fungsi hash yang mengubah kunci menjadi posisi penyimpanan.</KeyTerm>
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
 
-## Hash sederhana buatan sendiri
+## Lemari dengan label
 
-<TryIt>
-```js
-function hash(key, size) {
-  let total = 0;
-  for (const ch of key) total += ch.charCodeAt(0);
-  return total % size; // always a number from 0 to size - 1
-}
-
-console.log(hash("Rani", 5));
-console.log(hash("Budi", 5));
-console.log(hash("Sari", 5));
-```
-</TryIt>
-
-<MemorySteps code={`const size = 5;\nconst slot = hash("Rani", size);\ntable[slot] = "Rani: 08123";\nconst phone = table[hash("Rani", size)];`} steps={[{ line: 1, vars: { size: "5" } }, { line: 2, vars: { slot: "4" }, note: "Hash mengubah Rani menjadi laci nomor 4." }, { line: 3, vars: { table: "[_, _, _, _, Rani]" }, note: "Simpan di laci 4." }, { line: 4, vars: { phone: "08123" }, note: "Hash lagi, langsung buka laci 4. O(1) rata-rata." }]} />
-
-## Tabrakan (collision)
-
-Dua kunci bisa menghasilkan laci yang sama. Cara umum: tiap laci menyimpan **daftar kecil**, lalu cari di dalamnya.
+Mencari harga "tart" di array berarti memeriksa satu per satu. Hash table bekerja seperti lemari yang punya cara menghitung nomor lacinya **dari namanya**.
 
 ```text
-laci 4: [Rani] -> [Dedi]
+"tart"  → fungsi hash → 3 → laci 3 → 90000
+"donat" → fungsi hash → 4 → laci 4 → 4000
 ```
 
-Selama tabrakan jarang, operasi tetap `O(1)` rata-rata. Kalau banyak, melambat ke `O(n)`.
-
-## Map dan objek di JavaScript
+Satu hitungan, langsung ke lacinya: `O(1)` rata-rata, untuk 10 maupun 10 juta data.
 
 <TryIt>
+
 ```js
-const stock = new Map();
-stock.set("kopi", 12);
-stock.set("teh", 7);
-console.log(stock.get("kopi")); // O(1) average
-console.log(stock.has("susu"));
-stock.set("kopi", stock.get("kopi") - 1);
-console.log(stock.size, stock.get("kopi"));
-```
-</TryIt>
-
-## Set: kumpulan unik
-
-Set hanya menyimpan kunci tanpa nilai, dan menolak duplikat. Cek keberadaan `O(1)`.
-
-<TryIt>
-```js
-const visitors = ["Rani", "Budi", "Rani", "Sari", "Budi"];
-const unique = new Set(visitors);
-console.log(unique.size);
-console.log([...unique]);
-console.log(unique.has("Sari"));
-```
-</TryIt>
-
-## Pola: frequency counter
-
-Menghitung kemunculan lebih cepat dengan Map daripada loop bersarang.
-
-<TryIt>
-```js
-function countWords(words) {
-  const counts = new Map();
-  for (const w of words) {
-    counts.set(w, (counts.get(w) || 0) + 1);
-  }
-  return counts;
+function hash(text, drawers) {
+  let total = 0;
+  for (const char of text) total += char.charCodeAt(0);
+  return total % drawers;
 }
-console.log(countWords(["nasi", "teh", "nasi"]));
+
+for (const name of ["donat", "tart", "pai", "roti"]) {
+  console.log(name, "→ laci", hash(name, 5));
+}
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="Array: cari satu per satu" tone="coral" good={false}>
+Lihat laci 4: dua nama bisa mendapat laci yang sama. Itu disebut **tabrakan** (*collision*), dan keduanya disimpan berdampingan di laci itu. JavaScript mengurusnya untukmu.
 
-`includes` pada array: `O(n)`. Untuk 1.000 pelanggan dicek berulang, lambat.
+## `Map`: nama ke nilai
 
-</Side>
-<Side title="Set/Map: langsung" tone="teal" good>
+<TryIt>
 
-`has` atau `get`: `O(1)` rata-rata.
+```js
+const prices = new Map([["donat", 4000], ["pai", 15000]]);
 
-</Side>
-</Compare>
+prices.set("tart", 90000);
+console.log(prices.get("tart"));
+console.log(prices.has("roti"));
+console.log(prices.get("roti") ?? "tidak dijual");
 
-<Callout type="tip">
-Trade-off: hash table memakai memori ekstra dan datanya tidak berurutan. Harga yang pantas untuk pencarian cepat.
-</Callout>
+prices.delete("pai");
+console.log(prices.size);
+```
 
-<Steps>
+</TryIt>
 
-1. Butuh cari berdasarkan kunci? Pakai Map.
-2. Butuh cek unik atau keanggotaan? Pakai Set.
-3. Butuh hitung kemunculan? Frequency counter dengan Map.
+| Kode | Gunanya | Big-O |
+|---|---|---|
+| `map.set(k, v)` | Simpan atau ganti | `O(1)` |
+| `map.get(k)` | Ambil, `undefined` kalau tidak ada | `O(1)` |
+| `map.has(k)` | Ada atau tidak | `O(1)` |
 
-</Steps>
+## `Set`: hanya ada atau tidak
+
+<TryIt>
+
+```js
+const guests = new Set(["Rani", "Budi", "Rani"]);
+console.log(guests.size);
+console.log(guests.has("Budi"));
+console.log([...guests]);
+```
+
+</TryIt>
+
+`Set` tidak menyimpan yang dobel.
+
+## Menghitung sesuatu
+
+Pola yang sangat sering dipakai: ambil hitungan lama, tambah satu, simpan lagi.
+
+<TryIt>
+
+```js
+const sold = ["donat", "pai", "donat", "donat"];
+const counts = new Map();
+
+for (const cake of sold) {
+  counts.set(cake, (counts.get(cake) ?? 0) + 1);
+}
+for (const [cake, total] of counts) console.log(cake, total);
+```
+
+</TryIt>
+
+| `cake` | Hitungan lama | Disimpan |
+|---|---|---|
+| donat | belum ada, jadi 0 | 1 |
+| pai | belum ada, jadi 0 | 1 |
+| donat | 1 | 2 |
+| donat | 2 | 3 |
+
+## Ganti loop di dalam loop
+
+Soal: dua kue mana yang harganya pas 19.000?
+
+<TryIt>
+
+```js
+const prices = [4000, 9000, 15000, 7000];
+const target = 19000;
+
+const seen = new Set();
+for (const price of prices) {
+  const need = target - price;
+  if (seen.has(need)) console.log(need, "+", price);
+  seen.add(price);
+}
+```
+
+</TryIt>
+
+Daripada membandingkan setiap harga dengan semua harga lain (`O(n²)`), kamu bertanya: "Apakah pasangannya sudah pernah lewat?" Satu loop, `O(n)`.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `map.donat` menghasilkan `undefined` | `Map` tidak dibaca dengan titik | Pakai `map.get("donat")` |
+| `NaN` saat menghitung | Hitungan pertama belum ada | Tambahkan `?? 0` |
+| Object yang isinya sama tidak ditemukan | Object dibandingkan alamatnya | Pakai teks atau angka sebagai kunci |
+
+## Ringkasan
 
 <Recap>
 
-- Hash table: kunci, fungsi hash, laci.
-- Operasi rata-rata `O(1)`, terburuk `O(n)` bila banyak tabrakan.
-- Map untuk pasangan kunci-nilai, Set untuk kumpulan unik.
-- Frequency counter adalah pola yang sangat sering dipakai.
+- Hash table menghitung tempat dari namanya: `O(1)` rata-rata.
+- `Map` menyimpan nama dan nilai, `Set` hanya ada atau tidak.
+- Loop di dalam loop untuk mencari pasangan sering bisa diganti dengan satu `Set`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-hash-01" />
-<Exercise id="dsa-hash-02" />
-<Exercise id="dsa-hash-03" />
+<Exercise id="dsa-hash-04" />
+
+<Exercise id="dsa-hash-05" />
+
+<Exercise id="dsa-hash-06" />
+
+<Exercise id="dsa-hash-07" />
+
+<Exercise id="dsa-hash-08" />

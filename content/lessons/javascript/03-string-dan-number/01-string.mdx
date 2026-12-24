@@ -1,197 +1,123 @@
 ---
-title: String
-description: Menyusun teks dengan template literal dan mengolahnya dengan method string seperti slice, split, includes, replace, dan trim.
+title: "Teks"
+description: "Susun kalimat dari variabel dan rapikan yang diketik pembeli."
 track: javascript
 module: String dan Number
 order: 1
-duration: 15
 level: pemula
-exercises: [javascript-string-01, javascript-string-02, javascript-string-03]
 tags: [string, "template literal", slice, split, replace, trim]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-string-05, javascript-string-06, javascript-string-07]
+updatedAt: 2026-12-24
 ---
 
-## Teks ada di mana-mana
+## Tujuan
 
-<Chat>
-<Say who="kamu">Nama pengguna, alamat, pesan chat, semuanya teks. Selain menampilkannya, apa lagi yang bisa dilakukan dengan teks?</Say>
-<Say who="bit">Banyak! Memotong, mencari kata, mengganti, mengubah huruf besar, merapikan spasi. JavaScript menyediakan puluhan **method** khusus untuk teks.</Say>
-</Chat>
+Kamu bisa menyusun kalimat dengan variabel di dalamnya dan membersihkan teks dari pengguna.
 
-**String** adalah deretan karakter. Bayangkan seperti kalung manik-manik: setiap manik satu huruf, dan setiap manik punya nomor urut yang dimulai dari **0**.
+## Sebelum mulai
 
-```text
- "K  o  p  i     S  u  s  u"
-  0  1  2  3  4  5  6  7  8
-```
+Kamu sudah mengenal tipe `string` dari materi [Tipe data](/belajar/javascript/dasar/tipe-data).
 
-## Tiga cara menulis string
+## Kalimat dengan variabel
 
 <TryIt>
+
 ```js
-const a = "kutip dua";
-const b = 'kutip satu';
-const c = `backtick`;
-console.log(a, b, c);
+const name = "Budi";
+const qty = 6;
+
+console.log("Halo " + name + ", pesananmu " + qty + " donat.");
+console.log(`Halo ${name}, pesananmu ${qty} donat.`);
+console.log(`Totalnya Rp${qty * 4000}`);
 ```
+
 </TryIt>
 
-Ketiganya sama-sama string. Tapi backtick punya kekuatan khusus: **template literal**.
+Yang kedua memakai **backtick** `` ` ``, tombolnya di kiri angka 1. Di dalamnya, `${...}` diganti dengan hasilnya. Lebih mudah dibaca, dan spasinya tidak mudah hilang.
 
-## Template literal: teks dengan lubang
+Backtick juga boleh lebih dari satu baris.
 
-Daripada menyambung dengan `+` yang mudah salah spasi, tulis teks dengan backtick lalu sisipkan nilai di dalam `${ }`:
+## Panjang dan huruf
 
 <TryIt>
+
 ```js
-const name = "Rani";
-const item = "es teh";
-const price = 4000;
-const qty = 3;
+const cake = "Nastar";
 
-// old way: easy to miss a space
-console.log("Halo " + name + ", total " + item + " Rp" + price * qty);
-
-// template literal: reads like a sentence
-console.log(`Halo ${name}, total ${item} Rp${price * qty}`);
+console.log(cake.length);
+console.log(cake[0]);
+console.log(cake.at(-1));
+console.log(cake.slice(0, 3));
 ```
+
 </TryIt>
 
-Di dalam `${ }` boleh ada hitungan apa saja. Template literal juga boleh lebih dari satu baris:
+Hitungan dimulai dari **0**. `cake[0]` adalah huruf pertama. `slice(0, 3)` mengambil huruf 0, 1, dan 2. Angka terakhir tidak ikut.
+
+## Merapikan ketikan
+
+Pembeli mengetik `"  BUDI@example.com "`. Ada spasi dan huruf besar.
 
 <TryIt>
+
 ```js
-const shop = "Warung Bu Siti";
-const receipt = `== ${shop} ==
-Kopi   x2   Rp10000
-Roti   x1   Rp7000
-Total       Rp${10000 + 7000}`;
-console.log(receipt);
+const typed = "  BUDI@example.com ";
+const email = typed.trim().toLowerCase();
+
+console.log(email);
+console.log(email.includes("@"));
+console.log(typed);
 ```
+
 </TryIt>
 
-## Panjang dan huruf ke-n
+| Ditulis | Gunanya |
+|---|---|
+| `.trim()` | Membuang spasi di tepi |
+| `.toLowerCase()` `.toUpperCase()` | Huruf kecil, huruf besar |
+| `.includes("@")` | Apakah ada? `true` atau `false` |
+| `.startsWith("08")` | Apakah diawali itu? |
+| `.replaceAll("-", "")` | Ganti semua |
+| `.split(",")` | Pecah menjadi daftar |
 
-<TryIt>
-```js
-const word = "Kopi Susu";
-console.log(word.length);  // 9, the space counts too
-console.log(word[0]);      // "K"
-console.log(word[5]);      // "S"
-console.log(word.at(-1));  // "u", the last character
-```
-</TryIt>
+Teks aslinya **tidak berubah**. Setiap method menghasilkan teks baru, jadi simpan hasilnya.
 
-`.length` adalah **properti** (tanpa kurung). Yang lain di bawah ini **method** (pakai kurung), seperti perintah yang menempel pada string.
+## Kutip di dalam kutip
 
-## Method yang paling sering dipakai
+`"Kata Rani: \"Selamat datang\""` memakai `\"` untuk kutip di dalam. Atau bungkus dengan backtick, dan kutip biasa boleh ada di dalamnya.
 
-<TryIt>
-```js
-const text = "  Nasi Goreng Spesial  ";
-
-console.log(text.trim());              // remove spaces at both ends
-console.log(text.toUpperCase());       // ALL CAPS
-console.log(text.toLowerCase());       // all lowercase
-console.log(text.includes("Goreng"));  // true
-console.log(text.trim().startsWith("Nasi")); // true
-console.log(text.indexOf("Goreng"));   // position of the first match
-```
-</TryIt>
-
-### Memotong dengan slice
-
-`slice(awal, akhir)` mengambil potongan dari posisi `awal` sampai **sebelum** `akhir`:
-
-<TryIt>
-```js
-const phone = "081234567890";
-console.log(phone.slice(0, 4));  // "0812"
-console.log(phone.slice(4));     // from index 4 to the end
-console.log(phone.slice(-4));    // last 4 digits
-console.log("****" + phone.slice(-4)); // hide the rest
-```
-</TryIt>
-
-### Memecah dengan split, mengganti dengan replace
-
-<TryIt>
-```js
-const tags = "kopi,teh,susu";
-console.log(tags.split(","));     // ["kopi", "teh", "susu"]
-
-const full = "Budi Santoso";
-console.log(full.split(" ")[0]);  // "Budi"
-
-const msg = "Harga naik, harga turun";
-console.log(msg.replace("harga", "nilai"));    // only the first match
-console.log(msg.replaceAll("a", "4"));         // every match
-
-console.log("7".padStart(3, "0"));  // "007", handy for queue numbers
-console.log("ha".repeat(3));        // "hahaha"
-```
-</TryIt>
-
-## String tidak bisa diubah
-
-Method string **tidak mengubah** string aslinya. Mereka selalu menghasilkan string **baru**. Kalau ingin menyimpan hasilnya, tampung di variabel:
-
-<MemorySteps code={`let city = "bandung";\ncity.toUpperCase();\nconsole.log(city);\ncity = city.toUpperCase();\nconsole.log(city);`} steps={[{ line: 1, vars: { city: '"bandung"' } }, { line: 2, note: "Hasil BANDUNG dibuat, tapi tidak disimpan di mana pun, jadi hilang." }, { line: 3, out: "bandung" }, { line: 4, vars: { city: '"BANDUNG"' }, note: "Kali ini hasilnya dimasukkan lagi ke city." }, { line: 5, out: "BANDUNG" }]} />
-
-## Merapikan input pengguna
-
-Pengguna sering mengetik dengan spasi berlebih atau huruf acak. Gabungkan beberapa method secara berantai:
-
-<TryIt>
-```js
-const input = "   RaNi@MAIL.com  ";
-const email = input.trim().toLowerCase();
-console.log(email);                    // "rani@mail.com"
-console.log(email.includes("@"));      // simple check
-```
-</TryIt>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. `trim()` membuang spasi di depan dan belakang.
-2. Hasilnya langsung diteruskan ke `toLowerCase()`.
-3. Hasil akhirnya disimpan di variabel baru.
+1. Buat kalimat pesan WhatsApp dengan backtick: nama, kue, jumlah, dan totalnya.
+2. Bersihkan nomor telepon `" 0812-3456-7890 "` menjadi `"081234567890"`.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `"Halo ${name}"` dengan kutip biasa. `${ }` hanya bekerja di dalam backtick.
-- `word.length()` dengan kurung. length bukan method.
-- `name.toUpperCase();` lalu berharap `name` berubah.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `` `Halo ${name}` `` dengan backtick.
-- `word.length` tanpa kurung.
-- `name = name.toUpperCase();` atau simpan di variabel baru.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tertulis `${name}` apa adanya | Memakai kutip biasa | Pakai backtick |
+| `trim()` tidak berpengaruh | Hasilnya tidak disimpan | `const clean = typed.trim()` |
+| `length is not a function` | Ditulis `length()` | `length` tanpa kurung |
 
 ## Ringkasan
 
 <Recap>
 
-- String adalah deretan karakter dengan nomor urut mulai dari 0.
-- Template literal memakai backtick dan `${ }` untuk menyisipkan nilai.
-- `.length` memberi panjang. `str[i]` atau `str.at(i)` mengambil satu karakter.
-- Method penting: `trim`, `toUpperCase`, `toLowerCase`, `includes`, `startsWith`, `indexOf`, `slice`, `split`, `replace`, `replaceAll`, `padStart`, `repeat`.
-- Method string selalu menghasilkan string baru. Simpan hasilnya kalau ingin dipakai.
+- Backtick dan `${...}` untuk kalimat dengan variabel.
+- Hitungan huruf dimulai dari 0.
+- Method teks menghasilkan teks baru, jadi simpan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-string-01" />
-<Exercise id="javascript-string-02" />
-<Exercise id="javascript-string-03" />
+<Exercise id="javascript-string-05" />
+
+<Exercise id="javascript-string-06" />
+
+<Exercise id="javascript-string-07" />

@@ -1,103 +1,132 @@
 ---
-title: Array Dinamis
-description: Bagaimana array di JavaScript bisa tumbuh otomatis, dan kenapa push tetap dianggap murah.
+title: "Array yang Bisa Membesar"
+description: "Buat array yang menggandakan raknya sendiri, dan lihat kenapa push tetap cepat."
 track: dsa
 module: Array
 order: 2
-duration: 13
 level: pemula
-exercises: [dsa-dynarr-01, dsa-dynarr-02, dsa-dynarr-03]
 tags: [array dinamis, kapasitas, amortized]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [dsa-dynarr-04, dsa-dynarr-05, dsa-dynarr-06]
+updatedAt: 2026-12-24
 ---
 
-## Loker yang penuh
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau array itu berdempetan di memori, gimana `push` bisa terus menambah item tanpa batas?</Say>
-<Say who="bit">Array dinamis menyimpan **kapasitas** cadangan. Kalau penuh, ia pindah ke rak yang dua kali lebih besar, menyalin semua isinya, lalu lanjut.</Say>
-</Chat>
+Kamu bisa menjelaskan kenapa `push` tetap cepat, padahal kadang seluruh isinya harus disalin.
 
-<Flow>
-<FlowStep icon="bag" title="Kapasitas 4">Terisi 4 item, penuh</FlowStep>
-<FlowStep icon="walk" title="Pindah">Buat array kapasitas 8, salin 4 item</FlowStep>
-<FlowStep icon="check" title="Lanjut">Ada 4 slot kosong untuk push berikutnya</FlowStep>
-</Flow>
+## Sebelum mulai
 
-<KeyTerm term="Array dinamis">Array yang kapasitasnya bisa membesar otomatis dengan menyalin isi ke ruang yang lebih besar.</KeyTerm>
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
 
-## Simulasi sederhana
+## Rak yang penuh
+
+Rak di memori punya ukuran tetap. Tapi array JavaScript bisa di-`push` terus. Caranya: saat rak penuh, komputer menyiapkan rak **dua kali lebih besar**, menyalin isinya, lalu melanjutkan.
+
+- **Ukuran** (`size`): berapa kotak yang terisi.
+- **Kapasitas** (`capacity`): berapa kotak yang tersedia.
+
+```text
+kapasitas 4, penuh : [donat][pai][tart][roti]
+push "bolu"        : [donat][pai][tart][roti][bolu][    ][    ][    ]
+                      rak baru, kapasitas 8, 4 isi disalin
+```
+
+## Buat sendiri
 
 <TryIt>
+
 ```js
-class DynamicArray {
+class GrowingArray {
   constructor() {
     this.capacity = 2;
-    this.length = 0;
-    this.data = new Array(this.capacity);
+    this.size = 0;
+    this.shelf = new Array(this.capacity);
+    this.copies = 0;
   }
-  push(value) {
-    if (this.length === this.capacity) {
-      this.capacity *= 2; // double the room
-      const bigger = new Array(this.capacity);
-      for (let i = 0; i < this.length; i++) bigger[i] = this.data[i]; // copy: O(n)
-      this.data = bigger;
-      console.log("grow to", this.capacity);
+  push(item) {
+    if (this.size === this.capacity) this.grow();
+    this.shelf[this.size] = item;
+    this.size++;
+  }
+  grow() {
+    this.capacity *= 2;
+    const bigger = new Array(this.capacity);
+    for (let i = 0; i < this.size; i++) {
+      bigger[i] = this.shelf[i];
+      this.copies++;
     }
-    this.data[this.length++] = value;
+    this.shelf = bigger;
   }
 }
 
-const list = new DynamicArray();
-for (let i = 1; i <= 5; i++) list.push(i * 100);
-console.log(list.length, list.capacity);
+const list = new GrowingArray();
+for (let i = 1; i <= 9; i++) {
+  list.push(i);
+  console.log("size", list.size, "capacity", list.capacity, "copies", list.copies);
+}
 ```
+
 </TryIt>
 
-<MemorySteps code={`push(1) // cap 2\npush(2) // cap 2\npush(3) // full! grow\npush(4)\npush(5) // full! grow`} steps={[{ line: 1, vars: { isi: "[1, _]", kapasitas: "2" } }, { line: 2, vars: { isi: "[1, 2]" }, note: "Penuh tepat sekarang." }, { line: 3, vars: { isi: "[1, 2, 3, _]", kapasitas: "4" }, note: "Salin 2 item ke array 4 slot, lalu simpan 3." }, { line: 4, vars: { isi: "[1, 2, 3, 4]" } }, { line: 5, vars: { isi: "[1..5, _, _, _]", kapasitas: "8" }, note: "Penuh lagi, kapasitas jadi 8." }]} />
+Perhatikan kolom `copies`: angkanya hanya naik di push ke-3, 5, dan 9.
 
-## Kenapa push tetap murah?
+## Kenapa digandakan?
 
-Penyalinan mahal (`O(n)`) tapi jarang terjadi: setiap kapasitas berlipat, kamu dapat banyak slot gratis. Jika dirata-rata per `push`, biayanya konstan. Ini disebut **amortized O(1)**.
+Bandingkan dua cara membesarkan rak untuk 1.000 kali `push`:
 
-<Callout type="info">
-Menggandakan kapasitas (bukan menambah 1) adalah kuncinya. Menambah 1 slot setiap kali berarti menyalin terus-menerus.
-</Callout>
+<TryIt>
 
-## Kesalahan umum
+```js
+function copies(total, grow) {
+  let capacity = 1, count = 0;
+  for (let size = 0; size < total; size++) {
+    if (size === capacity) {
+      count += size;
+      capacity = grow(capacity);
+    }
+  }
+  return count;
+}
 
-<Compare>
-<Side title="Mengira push selalu O(1) murni" tone="coral" good={false}>
+console.log("tambah 1 :", copies(1000, (c) => c + 1));
+console.log("dua kali :", copies(1000, (c) => c * 2));
+```
 
-Sesekali ada satu `push` mahal saat array tumbuh.
+</TryIt>
 
-</Side>
-<Side title="Amortized O(1)" tone="teal" good>
+Menambah satu kotak setiap kali: hampir 500.000 salinan. Menggandakan: sekitar 1.000, jadi rata-rata satu salinan untuk setiap `push`.
 
-Rata-rata tiap `push` murah, walau kadang ada penyalinan.
+Karena itu `push` disebut `O(1)` **rata-rata** (*amortized*). Sesekali ada satu yang lambat, tapi biayanya terbagi ke banyak yang cepat.
 
-</Side>
-</Compare>
+## Apa artinya untukmu
 
-<Steps>
+- Pakai `push` tanpa khawatir, juga untuk ribuan data.
+- Bahasa lain memakai cara yang sama: `list` di Python, `ArrayList` di Java, `vector` di C++.
+- Di C++ dan Java kamu bisa memesan kapasitas dari awal kalau tahu jumlahnya.
 
-1. Tambah item di akhir: murah.
-2. Kalau penuh, buat array 2x lebih besar.
-3. Salin isi lama, lanjutkan.
+## Kesalahan yang sering terjadi
 
-</Steps>
+| Salah paham | Yang benar |
+|---|---|
+| "Setiap `push` menyalin semuanya" | Hanya saat raknya penuh |
+| "Ukuran sama dengan kapasitas" | Kapasitas menghitung kotak kosong juga |
+| "`O(1)` rata-rata berarti selalu cepat" | Satu `push` tertentu bisa `O(n)` |
+
+## Ringkasan
 
 <Recap>
 
-- Array dinamis menyimpan kapasitas cadangan.
-- Penuh: kapasitas digandakan dan isi disalin (`O(n)`).
-- `push` rata-rata `O(1)` (amortized).
-- Array JavaScript sudah melakukan ini untukmu.
+- Saat penuh, rak digandakan dan isinya disalin.
+- Menggandakan membuat salinannya jarang, jadi `push` rata-rata `O(1)`.
+- Ukuran adalah yang terisi, kapasitas adalah yang tersedia.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-dynarr-01" />
-<Exercise id="dsa-dynarr-02" />
-<Exercise id="dsa-dynarr-03" />
+<Exercise id="dsa-dynarr-04" />
+
+<Exercise id="dsa-dynarr-05" />
+
+<Exercise id="dsa-dynarr-06" />

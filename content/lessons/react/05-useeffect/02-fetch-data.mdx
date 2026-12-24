@@ -1,191 +1,126 @@
 ---
-title: Fetch Data dengan useEffect
-description: Mengambil data dari API di dalam komponen React dan menampilkannya dengan loading dan error state.
+title: "Ambil Data dari Server"
+description: "Tampilkan menu dari server, lengkap dengan keadaan memuat dan gagal."
 track: react
 module: useEffect dan Fetch Data
 order: 2
-duration: 15
 level: pemula
-exercises: [react-fetch-01, react-fetch-02, react-fetch-03]
 tags: [fetch, API, loading, useEffect, async]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-fetch-04, react-fetch-05, react-fetch-06]
+updatedAt: 2026-12-24
 ---
 
-## Mengambil data dari luar
+## Tujuan
 
-<Chat>
-<Say who="kamu">Bagaimana cara mengambil data dari API di React? Langsung di komponen atau di mana?</Say>
-<Say who="bit">Di dalam `useEffect` dengan array kosong. Bayangkan kamu membuka warung dan langsung menelepon pemasok untuk minta daftar stok. Kamu melakukan itu sekali, saat buka.</Say>
-</Chat>
+Komponenmu mengambil data, dan pengunjung selalu tahu apa yang sedang terjadi.
 
-Pola dasarnya: **state untuk data, loading, dan error**, lalu `useEffect` untuk memanggil fetch.
+## Sebelum mulai
 
-## Pola fetch lengkap
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
+
+## Tiga keadaan
+
+Data dari server butuh waktu, dan bisa gagal. Siapkan tiga tampilan: **memuat**, **gagal**, dan **siap**.
+
+<TryIt>
 
 ```jsx
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-function DaftarPengguna() {
-  const [pengguna, setPengguna] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const URL = 'data:application/json,[{"id":1,"name":"Donut"},{"id":2,"name":"Pie"}]';
+
+export default function App() {
+  const [status, setStatus] = useState("loading");
+  const [cakes, setCakes] = useState([]);
 
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
-      .then((res) => {
-        if (!res.ok) throw new Error("Gagal mengambil data");
-        return res.json();
-      })
-      .then((data) => {
-        setPengguna(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, []); // array kosong: fetch sekali saat mount
+    const controller = new AbortController();
 
-  if (loading) return <p>Memuat...</p>;
-  if (error) return <p>Error: {error}</p>;
+    async function load() {
+      try {
+        const response = await fetch(URL, { signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        setCakes(await response.json());
+        setStatus("ready");
+      } catch (error) {
+        if (error.name !== "AbortError") setStatus("error");
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, []);
+
+  if (status === "loading") return <p>Memuat menu...</p>;
+  if (status === "error") return <p>Menu gagal dimuat. Coba lagi nanti.</p>;
 
   return (
     <ul>
-      {pengguna.map((p) => (
-        <li key={p.id}>{p.name}</li>
+      {cakes.map((cake) => (
+        <li key={cake.id}>{cake.name}</li>
       ))}
     </ul>
   );
 }
 ```
 
-<Output>
-Memuat...
-(setelah data tiba)
-- Leanne Graham
-- Ervin Howell
-- Clementine Bauch
-...
-</Output>
+</TryIt>
 
-## Tiga state yang selalu dibutuhkan
+Alamat `data:` hanya pengganti server supaya contohnya jalan di sini.
 
-<Flow>
-<FlowStep icon="list" title="data">Hasil dari API (awal: null atau [])</FlowStep>
-<FlowStep icon="walk" title="loading">Apakah sedang mengambil? (awal: true)</FlowStep>
-<FlowStep icon="bug" title="error">Pesan kesalahan jika gagal (awal: null)</FlowStep>
-</Flow>
+| Baris | Gunanya |
+|---|---|
+| `if (!response.ok)` | `fetch` tidak menganggap 404 sebagai kegagalan. Kamu yang memeriksanya |
+| `controller.abort()` | Membatalkan permintaan kalau komponennya hilang |
+| `AbortError` | Dibatalkan dengan sengaja, jadi bukan kegagalan |
 
-## Pakai async/await di dalam useEffect
+## Coba dengan file sungguhan
 
-Kamu tidak bisa membuat fungsi efek langsung `async`. Tapi bisa mendefinisikan fungsi async di dalamnya:
+Di proyekmu, buat `public/menu.json`:
 
-```jsx
-useEffect(() => {
-  async function ambilData() {
-    try {
-      setLoading(true);
-      const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");
-      if (!res.ok) throw new Error("Gagal");
-      const data = await res.json();
-      setPost(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  ambilData();
-}, []);
+```json
+[
+  { "id": 1, "name": "Donat", "price": 7000 },
+  { "id": 2, "name": "Pai", "price": 12000 }
+]
 ```
 
-<Compare>
-<Side title="Langsung async (error)" tone="coral" good={false}>
+Tempel contohnya ke `src/App.jsx`, lalu ganti isi `URL` menjadi `"/menu.json"`. Semua yang ada di folder `public` bisa diambil seperti itu.
 
-```jsx
-// JANGAN — ini menyebabkan warning
-useEffect(async () => {
-  const data = await fetch(url);
-});
-```
+Lihat keadaan gagalnya: ganti menjadi `"/salah.json"`. Vite memberi halaman HTML untuk alamat yang tidak ada, jadi `response.json()` gagal, dan pesan gagalmu tampil.
 
-Fungsi async mengembalikan Promise. React mengira itu fungsi cleanup.
+## Mengambil ulang saat berubah
 
-</Side>
-<Side title="Fungsi async di dalam" tone="teal" good>
+Kalau alamatnya bergantung pada props, masukkan ke daftar: `[cakeId]`. `abort` memastikan jawaban lama tidak menimpa yang baru.
 
-```jsx
-useEffect(() => {
-  async function load() {
-    const data = await fetch(url);
-    // ...
-  }
-  load();
-}, []);
-```
+## Di aplikasi besar
 
-Fungsi efek tetap synchronous, async ada di dalam.
+Menyimpan hasil, mengulang yang gagal, dan memuat bersama adalah pekerjaan yang berulang. Pustaka seperti TanStack Query, atau framework seperti Next.js, mengurusnya untukmu.
 
-</Side>
-</Compare>
+<Exercise id="react-fetch-04" />
 
-## Fetch ulang saat parameter berubah
+## Kesalahan yang sering terjadi
 
-Kalau URL berubah berdasarkan state, masukkan state itu ke dependency array:
-
-```jsx
-function ProfilPengguna({ userId }) {
-  const [profil, setProfil] = useState(null);
-
-  useEffect(() => {
-    fetch(`https://jsonplaceholder.typicode.com/users/${userId}`)
-      .then((res) => res.json())
-      .then((data) => setProfil(data));
-  }, [userId]); // fetch ulang setiap userId berubah
-
-  if (!profil) return <p>Memuat profil...</p>;
-  return <h2>{profil.name}</h2>;
-}
-```
-
-## Membatalkan fetch (opsional lanjut)
-
-Kalau komponen hilang sebelum fetch selesai, kita bisa membatalkan permintaan dengan `AbortController`:
-
-```jsx
-useEffect(() => {
-  const controller = new AbortController();
-
-  fetch(url, { signal: controller.signal })
-    .then((res) => res.json())
-    .then((data) => setData(data))
-    .catch((err) => {
-      if (err.name !== "AbortError") setError(err.message);
-    });
-
-  return () => controller.abort(); // cleanup: batalkan saat unmount
-}, [url]);
-```
-
-<Callout type="info">
-`AbortController` mencegah warning "Can't perform a React state update on an unmounted component" yang sering muncul di aplikasi nyata.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Permintaan dikirim terus | Daftar di akhir effect tidak ditulis | `[]` atau `[cakeId]` |
+| `cakes.map is not a function` | Server mengirim objek | Periksa jawabannya di tab **Network** |
+| `blocked by CORS policy` | Server itu tidak mengizinkan halamanmu | Atur di servernya, atau lewat server sendiri |
+| Effect `async` memberi peringatan | `useEffect(async () => ...)` | Buat fungsi `async` di dalamnya |
 
 ## Ringkasan
 
 <Recap>
 
-- Fetch data di dalam `useEffect` dengan array kosong `[]` untuk memanggil sekali saat komponen muncul.
-- Simpan data, loading, dan error di state terpisah.
-- Jangan buat fungsi efek `async` langsung; buat fungsi async di dalamnya lalu panggil.
-- Masukkan URL atau parameter ke dependency array supaya fetch ulang saat berubah.
-- Gunakan `AbortController` untuk membatalkan fetch saat komponen hilang.
+- Memuat, gagal, siap: tiga-tiganya punya tampilan.
+- Periksa `response.ok`.
+- Batalkan di fungsi pembersih.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-fetch-01" />
-<Exercise id="react-fetch-02" />
-<Exercise id="react-fetch-03" />
+<Exercise id="react-fetch-05" />
+
+<Exercise id="react-fetch-06" />

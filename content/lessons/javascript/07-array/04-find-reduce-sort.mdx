@@ -1,132 +1,133 @@
 ---
-title: Find, Reduce, dan Sort
-description: Mencari satu isi dengan find, memeriksa dengan some dan every, menjumlahkan dengan reduce, dan mengurutkan dengan sort.
+title: "find, reduce, dan sort"
+description: "Cari satu kue, jumlahkan keranjang, dan urutkan harga."
 track: javascript
 module: Array
 order: 4
-duration: 17
 level: menengah
-exercises: [javascript-reduce-01, javascript-reduce-02, javascript-reduce-03]
 tags: [find, some, every, reduce, sort]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-reduce-05, javascript-reduce-06, javascript-reduce-07]
+updatedAt: 2026-12-24
 ---
 
-## Kasir yang menjumlahkan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau menjumlahkan semua harga di keranjang. Map dan filter bisa?</Say>
-<Say who="bit">Tidak, keduanya menghasilkan array. Untuk meringkas banyak isi menjadi **satu nilai**, pakai `reduce`. Seperti kasir yang menambah total setiap kali barang discan.</Say>
-</Chat>
+Kamu bisa mengambil satu isi, meringkas daftar menjadi satu nilai, dan mengurutkannya.
 
-## find, some, every
+## Sebelum mulai
+
+Kamu sudah bisa `map` dan `filter` dari materi sebelumnya.
+
+## Cari satu
 
 <TryIt>
-```js
-const ages = [12, 17, 21, 30];
 
-console.log(ages.find((a) => a >= 18));      // 21 (first match only)
-console.log(ages.find((a) => a > 100));      // undefined
-console.log(ages.findIndex((a) => a >= 18)); // 2
-console.log(ages.some((a) => a >= 18));      // true: at least one
-console.log(ages.every((a) => a >= 18));     // false: not all
+```js
+const cakes = [
+  { name: "Donat", price: 4000 },
+  { name: "Bolu", price: 38000 },
+];
+
+console.log(cakes.find((cake) => cake.name === "Bolu"));
+console.log(cakes.find((cake) => cake.name === "Pai"));
+console.log(cakes.some((cake) => cake.price > 30000));
+console.log(cakes.every((cake) => cake.price > 30000));
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="find" tone="sky" good>
+| Method | Menyerahkan |
+|---|---|
+| `find` | Isi pertama yang cocok, atau `undefined` |
+| `some` | `true` kalau **ada** yang cocok |
+| `every` | `true` kalau **semua** cocok |
 
-Mengembalikan **isi pertama** yang cocok, atau `undefined`.
+`filter` selalu memberi daftar, `find` memberi isinya langsung.
 
-</Side>
-<Side title="some / every" tone="sun" good>
-
-Menjawab `true` atau `false`: ada yang cocok, atau semuanya cocok.
-
-</Side>
-</Compare>
-
-## reduce: banyak isi menjadi satu nilai
-
-`reduce` punya callback dengan dua bagian penting: **akumulator** (total berjalan) dan **isi sekarang**. Argumen kedua `reduce` adalah nilai awal akumulator.
-
-<MemorySteps code={`const prices = [5000, 8000, 3000];\nconst total = prices.reduce((sum, p) => sum + p, 0);\nconsole.log(total);`} steps={[{ line: 1, vars: { prices: "[5000, 8000, 3000]" } }, { line: 2, vars: { sum: "0", p: "5000" }, note: "Mulai dari 0. sum + p = 5000." }, { line: 2, vars: { sum: "5000", p: "8000" }, note: "Akumulator sekarang 5000. 5000 + 8000 = 13000." }, { line: 2, vars: { sum: "13000", p: "3000", total: "16000" }, note: "13000 + 3000 = 16000, nilai akhir." }, { line: 3, out: "16000" }]} />
+## Ringkas menjadi satu nilai
 
 <TryIt>
+
 ```js
 const cart = [
-  { name: "Kopi", price: 8000, qty: 2 },
-  { name: "Roti", price: 5000, qty: 3 },
+  { price: 4000, qty: 6 },
+  { price: 38000, qty: 2 },
 ];
 
 const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-console.log("Total: Rp" + total);
-
-// find the biggest number
-const biggest = [4, 9, 2].reduce((max, n) => (n > max ? n : max), 0);
-console.log(biggest);
+console.log(total);
 ```
+
 </TryIt>
 
-## sort: mengurutkan
+`sum` adalah hasil sementara. Angka `0` di akhir adalah nilai awalnya.
+
+| Putaran | `sum` | Ditambah | Menjadi |
+|---|---|---|---|
+| 1 | 0 | 4000 × 6 | 24000 |
+| 2 | 24000 | 38000 × 2 | 100000 |
+
+Selalu tulis nilai awalnya. Tanpa itu, keranjang kosong menghasilkan error.
+
+Kalau `reduce` terasa rumit, `for...of` dengan `total +=` sama benarnya.
+
+## Urutkan
 
 <TryIt>
+
 ```js
-const nums = [10, 9, 1, 100];
+const prices = [5000, 38000, 4000, 50000];
 
-console.log([...nums].sort());                  // default: sorts as text!
-console.log([...nums].sort((a, b) => a - b));   // ascending
-console.log([...nums].sort((a, b) => b - a));   // descending
-
-const names = ["Sari", "Budi", "Rani"];
-console.log([...names].sort());                 // alphabetical
+console.log(prices.toSorted());
+console.log(prices.toSorted((a, b) => a - b));
+console.log(prices.toSorted((a, b) => b - a));
 ```
+
 </TryIt>
 
-<Callout type="warning">
-`sort` tanpa callback mengurutkan sebagai **teks**, jadi 100 muncul sebelum 9. Untuk angka, selalu pakai `(a, b) => a - b`. `sort` juga mengubah array aslinya, makanya contoh di atas menyalin dulu dengan `[...nums]`.
-</Callout>
+Yang pertama salah: tanpa callback, angka diurutkan sebagai **teks**, jadi 38000 datang sebelum 4000.
+
+| Callback | Urutan |
+|---|---|
+| `(a, b) => a - b` | Kecil ke besar |
+| `(a, b) => b - a` | Besar ke kecil |
+| `(a, b) => a.name.localeCompare(b.name)` | Abjad |
+
+`toSorted` menyerahkan daftar baru. Di kode lain kamu akan melihat `sort`, yang **mengubah** daftar aslinya.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Cari satu isi dengan `find`, atau posisinya dengan `findIndex`.
-2. Periksa kondisi dengan `some` (ada) dan `every` (semua).
-3. Ringkas jadi satu nilai dengan `reduce((akumulator, isi) => ..., nilaiAwal)`.
-4. Urutkan angka dengan `sort((a, b) => a - b)`.
+1. Buat `getPrice(name)` dengan `find`. Untuk kue yang tidak ada, serahkan `0`: `find(...)?.price ?? 0`.
+2. Hitung total keranjang dengan `reduce`.
+3. Tampilkan menu dari yang termurah.
 
 </Steps>
 
-## Kesalahan umum
+## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `reduce((sum, p) => sum + p)` pada array kosong tanpa nilai awal: error.
-- `nums.sort()` untuk angka: 100 dianggap lebih kecil dari 9.
-- `reduce((sum, p) => { sum + p }, 0)` tanpa `return`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `reduce((sum, p) => sum + p, 0)`, selalu beri nilai awal.
-- `nums.sort((a, b) => a - b)`.
-- `reduce((sum, p) => sum + p, 0)` atau `return` di dalam kurung kurawal.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| 100 datang sebelum 20 | Diurutkan sebagai teks | `(a, b) => a - b` |
+| `Reduce of empty array with no initial value` | Nilai awal lupa | Tambahkan `, 0` |
+| `Cannot read properties of undefined` | `find` tidak menemukan | `?.` dan cadangan `??` |
 
 ## Ringkasan
 
 <Recap>
 
-- `find` mengembalikan isi pertama yang cocok, `findIndex` posisinya.
-- `some` dan `every` menjawab true atau false.
-- `reduce` meringkas array menjadi satu nilai, dengan akumulator dan nilai awal.
-- `sort` tanpa callback mengurutkan sebagai teks; untuk angka pakai `a - b`.
+- `find` memberi satu isi atau `undefined`.
+- `reduce` butuh nilai awal.
+- Angka diurutkan dengan `(a, b) => a - b`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-reduce-01" />
-<Exercise id="javascript-reduce-02" />
-<Exercise id="javascript-reduce-03" />
+<Exercise id="javascript-reduce-05" />
+
+<Exercise id="javascript-reduce-06" />
+
+<Exercise id="javascript-reduce-07" />

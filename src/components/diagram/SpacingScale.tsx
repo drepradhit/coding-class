@@ -21,7 +21,7 @@ export function SpacingScale() {
             type="button"
             aria-pressed={unit === u}
             onClick={() => setUnit(u)}
-            className={`cursor-pointer border-2 border-ink px-3 py-0.5 font-mono text-small ${unit === u ? "bg-sun-400" : "bg-surface hover:bg-surface-muted"}`}
+            className={`cursor-pointer border-2 border-ink px-3 py-0.5 font-mono text-small max-md:min-h-11 ${unit === u ? "bg-sun-400" : "bg-surface hover:bg-surface-muted"}`}
           >
             {u}px
           </button>

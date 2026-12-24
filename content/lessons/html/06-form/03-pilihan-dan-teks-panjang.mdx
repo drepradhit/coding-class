@@ -1,207 +1,132 @@
 ---
-title: Pilihan dan Teks Panjang
-description: Checkbox, radio, select, datalist, textarea, serta cara mengelompokkan kolom dengan fieldset dan legend.
+title: "Pilihan dan teks panjang"
+description: "Tambahkan pilihan rasa, topping, dan catatan ke form pesanan."
 track: html
 module: Form
 order: 3
-duration: 16
 level: pemula
-exercises: [html-pilihan-01, html-pilihan-02, html-pilihan-03]
 tags: [checkbox, radio, select, option, datalist, textarea, fieldset, legend]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [html-pilihan-05, html-pilihan-06, html-pilihan-07]
+updatedAt: 2026-12-24
 ---
 
-## Memilih, bukan mengetik
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau aku tanya "ukuran baju", orang bisa nulis "M", "medium", "sedang", "m"... berantakan!</Say>
-<Say who="bit">Makanya, kalau pilihannya sudah pasti, jangan suruh mengetik. Beri **pilihan**. Datanya jadi rapi dan pengguna lebih cepat mengisi.</Say>
-</Chat>
+Kamu bisa memilih antara radio, checkbox, select, dan textarea, lalu mengelompokkannya.
 
-Ada beberapa cara memberi pilihan. Kuncinya ada di dua pertanyaan:
+## Sebelum mulai
 
-<Compare>
-<Side title="Boleh pilih berapa?" tone="teal">
+Buka `halaman/pesan.html` di proyek `toko-rani`.
 
-- **Satu saja** → radio atau select
-- **Boleh lebih dari satu** → checkbox
+## Mana yang dipakai?
 
-</Side>
-<Side title="Ada berapa pilihan?" tone="sky">
+| Kebutuhan | Pakai |
+|---|---|
+| Pilih **satu** dari 2 sampai 5 | Radio |
+| Pilih **satu** dari banyak | `<select>` |
+| Pilih **beberapa**, atau tidak sama sekali | Checkbox |
+| Menulis bebas dan panjang | `<textarea>` |
 
-- **Sedikit (2 sampai 5)** → radio, semua langsung terlihat
-- **Banyak** → select, hemat tempat
-
-</Side>
-</Compare>
-
-## Radio: pilih satu
-
-Seperti tombol radio di tape lama: menekan satu otomatis melepas yang lain.
+## Radio dan checkbox
 
 <TryIt>
+
 ```html
 <form>
-  <p>Ukuran:</p>
-  <label><input type="radio" name="ukuran" value="S"> Kecil</label>
-  <label><input type="radio" name="ukuran" value="M" checked> Sedang</label>
-  <label><input type="radio" name="ukuran" value="L"> Besar</label>
+  <fieldset>
+    <legend>Ukuran</legend>
+    <label><input type="radio" name="size" value="small" checked /> Kecil</label>
+    <label><input type="radio" name="size" value="large" /> Besar</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Topping</legend>
+    <label><input type="checkbox" name="topping" value="cheese" /> Keju</label>
+    <label><input type="checkbox" name="topping" value="nuts" /> Kacang</label>
+  </fieldset>
 </form>
 ```
+
 </TryIt>
 
-Dua hal penting:
+- Radio dengan `name` yang **sama** menjadi satu kelompok. Memilih satu melepaskan yang lain. Kalau `name`-nya berbeda, semuanya bisa terpilih.
+- `value` adalah yang dikirim. Tanpa `value`, yang dikirim hanya `on`, dan server tidak tahu mana yang dipilih.
+- `checked` memilih dari awal.
+- `<fieldset>` mengelompokkan, `<legend>` memberi judul kelompok.
 
-<Steps>
+Di sini label **membungkus** kolomnya, jadi `for` dan `id` tidak diperlukan.
 
-1. Semua radio dalam satu kelompok harus punya **`name` yang sama**. Itulah yang membuat mereka saling melepas. Coba ganti `name` salah satunya, lalu lihat apa yang terjadi.
-2. Setiap radio butuh **`value`** sendiri. Nilai inilah yang dikirim, misalnya `ukuran=M`. Teks "Sedang" hanya untuk dibaca manusia.
-
-</Steps>
-
-`checked` membuat sebuah pilihan terpilih sejak awal.
-
-## Checkbox: pilih sebanyak yang kamu mau
+## Select dan textarea
 
 <TryIt>
+
 ```html
 <form>
-  <p>Topping martabak:</p>
-  <label><input type="checkbox" name="topping" value="keju"> Keju</label>
-  <label><input type="checkbox" name="topping" value="coklat" checked> Cokelat</label>
-  <label><input type="checkbox" name="topping" value="kacang"> Kacang</label>
+  <label for="flavour">Rasa</label>
+  <select id="flavour" name="flavour">
+    <option value="">Pilih rasa</option>
+    <option value="sugar">Gula</option>
+    <option value="chocolate">Cokelat</option>
+  </select>
 
   <p>
-    <label><input type="checkbox" name="setuju" required> Aku setuju dengan syarat dan ketentuan</label>
+    <label for="note">Catatan</label><br />
+    <textarea id="note" name="note" rows="3" cols="30"></textarea>
   </p>
 </form>
 ```
+
 </TryIt>
 
-Checkbox juga dipakai sendirian untuk pertanyaan ya atau tidak, seperti "setuju dengan syarat".
+Isi awal `<textarea>` ditulis di antara kedua tag-nya, bukan di `value`. Jangan menaruh spasi atau baris baru di sana, karena akan ikut tampil.
 
-## Select: daftar turun
+## Saran saat mengetik
 
-Kalau pilihannya banyak, misalnya daftar provinsi, radio akan memenuhi layar. Pakai `<select>`:
-
-<TryIt>
-```html
-<form>
-  <label for="provinsi">Provinsi</label>
-  <select id="provinsi" name="provinsi">
-    <option value="">-- Pilih provinsi --</option>
-    <option value="jabar">Jawa Barat</option>
-    <option value="jateng">Jawa Tengah</option>
-    <option value="diy" selected>DI Yogyakarta</option>
-    <option value="jatim">Jawa Timur</option>
-  </select>
-</form>
-```
-</TryIt>
-
-<DomTree html={`<select name="provinsi"><option value="jabar">Jawa Barat</option><option value="jateng">Jawa Tengah</option><option value="diy">DI Yogyakarta</option></select>`} />
-
-- `<select>` membungkus semua pilihan, dan `name` ditulis di sini.
-- Setiap `<option>` adalah satu pilihan dengan `value` yang dikirim.
-- `selected` memilih satu opsi sejak awal.
-- Pilihan pertama yang kosong (`value=""`) mengajak pengguna memilih secara sadar.
-
-### Mengelompokkan pilihan
+`<datalist>` memberi saran, tapi orang tetap boleh menulis yang lain:
 
 ```html
-<select name="menu">
-  <optgroup label="Makanan">
-    <option value="soto">Soto</option>
-    <option value="rawon">Rawon</option>
-  </optgroup>
-  <optgroup label="Minuman">
-    <option value="esteh">Es teh</option>
-  </optgroup>
-</select>
+<input id="city" name="city" list="cities" />
+<datalist id="cities">
+  <option value="Bandung"></option>
+  <option value="Cimahi"></option>
+</datalist>
 ```
 
-## Datalist: mengetik dengan bantuan saran
+## Kerjakan di proyekmu
 
-`<datalist>` adalah jalan tengah: pengguna boleh mengetik bebas, tapi browser menawarkan saran.
+<Steps>
 
-<TryIt>
-```html
-<form>
-  <label for="kota">Kota</label>
-  <input id="kota" name="kota" list="daftar-kota">
-  <datalist id="daftar-kota">
-    <option value="Bandung">
-    <option value="Bekasi">
-    <option value="Bogor">
-    <option value="Yogyakarta">
-  </datalist>
-</form>
-```
-</TryIt>
+1. Tambahkan pilihan rasa dengan `<select>`.
+2. Tambahkan ukuran dengan dua radio di dalam `<fieldset>`.
+3. Tambahkan minimal dua topping dengan checkbox.
+4. Tambahkan catatan dengan `<textarea>`.
+5. Pilih dua topping, kirim, lalu cari `topping=...` yang muncul **dua kali** di alamat.
 
-Ketik "B" di kolom itu. Atribut `list` di `<input>` harus sama dengan `id` di `<datalist>`.
+</Steps>
 
-## Textarea: teks panjang
+## Kesalahan yang sering terjadi
 
-`<input>` hanya satu baris. Untuk komentar, alamat, atau pesan panjang, pakai `<textarea>`:
-
-<TryIt>
-```html
-<form>
-  <label for="pesan">Pesan untuk penjual</label><br>
-  <textarea id="pesan" name="pesan" rows="4" cols="35" maxlength="200" placeholder="Contoh: tolong jangan pakai bawang"></textarea>
-</form>
-```
-</TryIt>
-
-- `rows` dan `cols` mengatur tinggi dan lebar awal.
-- `maxlength` membatasi jumlah karakter.
-- Berbeda dari `<input>`, textarea **punya tag penutup**. Isi awalnya ditulis di antara tag, bukan di atribut `value`.
-
-## Mengelompokkan kolom: `fieldset` dan `legend`
-
-Form panjang lebih mudah diisi kalau dibagi menjadi kelompok. `<fieldset>` membungkus satu kelompok, dan `<legend>` menjadi judulnya.
-
-<TryIt>
-```html
-<form>
-  <fieldset>
-    <legend>Data diri</legend>
-    <p><label>Nama <input name="nama"></label></p>
-    <p><label>Email <input type="email" name="email"></label></p>
-  </fieldset>
-
-  <fieldset>
-    <legend>Metode pembayaran</legend>
-    <label><input type="radio" name="bayar" value="transfer"> Transfer bank</label>
-    <label><input type="radio" name="bayar" value="cod"> Bayar di tempat</label>
-  </fieldset>
-
-  <button type="submit">Pesan sekarang</button>
-</form>
-```
-</TryIt>
-
-<Callout type="tip">
-Sekelompok radio atau checkbox **selalu** sebaiknya dibungkus `<fieldset>` dengan `<legend>`. Pembaca layar akan membacakan "Metode pembayaran, Transfer bank", sehingga pengguna tahu pilihan itu untuk pertanyaan apa.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Dua radio bisa dipilih bersamaan | `name` berbeda | Samakan `name`-nya |
+| Yang terkirim `topping=on` | `value` tidak ada | Isi `value` |
+| Textarea berisi spasi dari awal | Tag penutupnya di baris baru | Tulis `<textarea></textarea>` rapat |
 
 ## Ringkasan
 
 <Recap>
 
-- Radio untuk memilih satu, checkbox untuk memilih banyak.
-- Radio sekelompok wajib punya `name` yang sama. Setiap pilihan punya `value` yang dikirim.
-- `checked` untuk radio dan checkbox, `selected` untuk option, memilih sejak awal.
-- `<select>` dan `<option>` untuk banyak pilihan. `<optgroup>` mengelompokkannya.
-- `<datalist>` memberi saran tapi tetap boleh mengetik bebas.
-- `<textarea>` untuk teks panjang, dan punya tag penutup.
-- `<fieldset>` dan `<legend>` mengelompokkan kolom yang berhubungan.
+- Radio satu kelompok memakai `name` yang sama.
+- Checkbox yang tidak dicentang tidak dikirim.
+- `<fieldset>` dan `<legend>` memberi judul pada kelompok pilihan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-pilihan-01" />
-<Exercise id="html-pilihan-02" />
-<Exercise id="html-pilihan-03" />
+<Exercise id="html-pilihan-05" />
+
+<Exercise id="html-pilihan-06" />
+
+<Exercise id="html-pilihan-07" />

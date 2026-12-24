@@ -1,0 +1,124 @@
+---
+title: "Keamanan Dasar"
+description: "Periksa semua masukan, batasi permintaan, dan sembunyikan yang tidak perlu dilihat."
+track: node
+module: Keamanan dan Deploy
+order: 1
+level: menengah
+tags: [security, validation, helmet]
+duration: 20
+exercises: [node-security-01, node-security-02, node-security-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+API-mu menolak data yang aneh, dan tahan terhadap permintaan yang berlebihan.
+
+## Sebelum mulai
+
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
+
+## 1. Jangan percaya masukan
+
+Aturan di form hanya membantu pengunjung yang jujur. Siapa pun bisa mengirim permintaan tanpa form-mu, seperti yang kamu lakukan dengan `try.js`. Periksa lagi di server.
+
+Buat `validate.js`:
+
+```js
+export function parseOrder(body) {
+  const errors = {};
+  const customer = typeof body?.customer === "string" ? body.customer.trim() : "";
+  const quantity = body?.quantity;
+
+  if (customer.length < 1 || customer.length > 60) errors.customer = "1 sampai 60 huruf";
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) errors.quantity = "Angka 1 sampai 50";
+
+  return Object.keys(errors).length ? { errors } : { order: { customer, quantity } };
+}
+```
+
+Buat `check.js`:
+
+```js
+import { parseOrder } from "./validate.js";
+
+console.log(parseOrder({ customer: " Sari ", quantity: 2, admin: true }));
+console.log(parseOrder({ customer: "", quantity: -5 }));
+console.log(parseOrder(null));
+```
+
+```bash
+node check.js
+```
+
+<Output>
+&#123; order: &#123; customer: 'Sari', quantity: 2 &#125; &#125;
+&#123;
+  errors: &#123; customer: '1 sampai 60 huruf', quantity: 'Angka 1 sampai 50' &#125;
+&#125;
+&#123;
+  errors: &#123; customer: '1 sampai 60 huruf', quantity: 'Angka 1 sampai 50' &#125;
+&#125;
+</Output>
+
+`admin: true` tidak ikut, karena fungsinya hanya mengambil yang dikenalnya. Menyimpan `req.body` begitu saja membuat orang bisa mengisi kolom yang seharusnya tidak mereka sentuh.
+
+## 2. Tiga pelindung
+
+```bash
+npm install helmet express-rate-limit
+```
+
+```js
+import express from "express";
+import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
+
+const app = express();
+
+app.use(helmet());
+app.use(express.json({ limit: "10kb" }));
+app.use("/orders", rateLimit({ windowMs: 60_000, limit: 20 }));
+```
+
+| Baris | Melindungi dari |
+|---|---|
+| `helmet()` | Memasang header keamanan untuk browser |
+| `limit: "10kb"` | Kiriman raksasa yang memenuhi memori |
+| `rateLimit(...)` | Satu orang yang mengirim ribuan pesanan |
+
+## 3. Daftar periksa
+
+- Harga dan total dihitung di **server**, bukan diambil dari pengunjung.
+- Semua SQL memakai `?`.
+- Rahasia ada di `.env`, dan `.env` tidak ada di Git.
+- Pesan error ke pengunjung tidak berisi detail.
+- Kata sandi tidak pernah disimpan apa adanya. Pakai `crypto.scrypt`, atau layanan login yang sudah jadi.
+- `npm audit` dijalankan sebelum memasang versi baru.
+
+<Exercise id="node-security-01" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Halamanmu kehilangan gambar atau skrip dari situs lain setelah `helmet` | Aturan `Content-Security-Policy` | Tambahkan alamat yang kamu percaya di pengaturan `helmet` |
+| Semua orang kena batas bersamaan setelah dipasang | Server ada di belakang proxy | `app.set("trust proxy", 1)` |
+| Pesanan minus tersimpan | Hanya diperiksa di form | Periksa di server |
+
+## Ringkasan
+
+<Recap>
+
+- Periksa di server, ambil hanya yang dikenal.
+- Batasi ukuran dan jumlah permintaan.
+- Hitung harga di server.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-security-02" />
+
+<Exercise id="node-security-03" />

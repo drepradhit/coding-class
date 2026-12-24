@@ -1,116 +1,148 @@
 ---
-title: Structs and Classes
-description: Make your own types with structs and classes, learn the difference between value and reference types, and when to use mutating.
+title: "Structs and Classes"
+description: "Keep data together with its rules, and know when something is copied."
 track: swift
 module: Structs, Classes, and Protocols
 order: 1
-duration: 8
 level: menengah
-exercises: [swift-struct-01, swift-struct-02]
 tags: [struct, class, init, mutating, value type, reference type]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [swift-struct-03, swift-struct-04, swift-struct-05]
+updatedAt: 2026-12-24
 ---
 
-## struct
+## Goal
+
+You can write a struct that looks after its data, and know how it differs from a class.
+
+## Before you start
+
+Swift from the [first lesson](/belajar/swift/dasar-swift/halo-swift), and the folder `learn-swift` open in VS Code together with its terminal.
+
+## A cake that guards its stock
+
+Create `cake.swift`:
 
 ```swift
-struct Hero {
-    var name: String
-    var hp = 100
-
-    mutating func takeHit(_ dmg: Int) {
-        hp = max(0, hp - dmg)
-    }
-
-    var isAlive: Bool { hp > 0 }
-}
-
-var bit = Hero(name: "Bit")
-bit.takeHit(30)
-print(bit.hp, bit.isAlive)
-```
-
-<Output>
-70 true
-</Output>
-
-<Flow>
-<FlowStep icon="user" title="Hero(name:)">Structs get an init automatically</FlowStep>
-<FlowStep icon="fix" title="mutating">A struct method that changes properties</FlowStep>
-<FlowStep icon="search" title="var isAlive">Computed property: worked out when read</FlowStep>
-</Flow>
-
-## How it differs from a class
-
-```swift
-struct PointS { var x = 0 }
-class PointC { var x = 0 }
-
-var a = PointS()
-var b = a
-b.x = 9
-print(a.x)
-
-let c = PointC()
-let d = c
-d.x = 9
-print(c.x)
-```
-
-<Output>
-0
-9
-</Output>
-
-<Compare>
-<Side title="struct = value type" tone="teal">
-
-`var b = a` **copies**. Changing b doesn't touch a. Like photocopying a page.
-
-</Side>
-<Side title="class = reference type" tone="sky">
-
-`let d = c` **shares** the same object. Changing d changes c too. Like two names for one thing.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-In Swift, start with a `struct`. Use a `class` when you need inheritance or really want many parts to share one object.
-</Callout>
-
-## A class with init and inheritance
-
-```swift
-class Enemy {
+struct Cake {
     let name: String
-    init(name: String) { self.name = name }
-    func attack() -> String { "\(name) attacks" }
+    let price: Int
+    private(set) var stock: Int
+
+    var isSoldOut: Bool { stock == 0 }
+
+    mutating func sell(_ quantity: Int) -> Bool {
+        guard quantity >= 1, quantity <= stock else { return false }
+        stock -= quantity
+        return true
+    }
 }
 
-class Dragon: Enemy {
-    override func attack() -> String { "\(name) breathes fire" }
-}
+var donut = Cake(name: "Donut", price: 7000, stock: 5)
+print("Sell 2:", donut.sell(2))
+print("Sell 9:", donut.sell(9))
+print(donut.name, donut.stock, donut.isSoldOut)
+```
 
-print(Dragon(name: "Naga").attack())
+```bash
+swift cake.swift
 ```
 
 <Output>
-Naga breathes fire
+Sell 2: true
+Sell 9: false
+Donut 3 false
 </Output>
+
+| Part | Meaning |
+|---|---|
+| `struct Cake` | The mould. Its constructor is made for you |
+| `private(set) var stock` | Others may read it, only the inside may change it |
+| `var isSoldOut: Bool { ... }` | Worked out each time you read it |
+| `mutating` | This function changes the struct |
+
+Create `cheat.swift`:
+
+```swift
+struct Cake {
+    private(set) var stock = 5
+}
+
+var donut = Cake()
+donut.stock = 999
+```
+
+```bash
+swift cheat.swift
+```
+
+<Output>
+cheat.swift:6:7: error: cannot assign to property: 'stock' setter is inaccessible
+4 | 
+5 | var donut = Cake()
+6 | donut.stock = 999
+  |       `- error: cannot assign to property: 'stock' setter is inaccessible
+7 | 
+</Output>
+
+## Copied or shared?
+
+Create `copy.swift`:
+
+```swift
+struct Note { var text: String }
+class Board { var text: String; init(text: String) { self.text = text } }
+
+let note = Note(text: "open")
+var secondNote = note
+secondNote.text = "closed"
+print(note.text)
+
+let board = Board(text: "open")
+let sameBoard = board
+sameBoard.text = "closed"
+print(board.text)
+```
+
+```bash
+swift copy.swift
+```
+
+<Output>
+open
+closed
+</Output>
+
+| | `struct` | `class` |
+|---|---|---|
+| Stored in another variable | It is copied | Two names for the same thing |
+| A ready-made constructor | Yes | No, write an `init` |
+| Inheritance | No | Yes |
+
+Start with a `struct`. Use a `class` when several parts of the program have to see the same thing.
+
+<Exercise id="swift-struct-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `cannot use mutating member on immutable value: 'donut' is a 'let' constant` | The struct is stored with `let` | `var donut` |
+| `cannot assign to property: 'self' is immutable` | `mutating` is missing | `mutating func` |
+| A change does not show elsewhere | A struct is copied | Change the original, or use a class |
 
 ## Summary
 
 <Recap>
 
-- A `struct` is copied when handed to another variable; a `class` is shared.
-- Structs get an automatic `init`; classes write their own.
-- Struct methods that change data are marked `mutating`.
-- Only classes can be inherited (`class B: A`, `override`).
+- `private(set)` guards data, and others can still read it.
+- A struct is copied, a class is shared.
+- `mutating` for functions that change a struct.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="swift-struct-01" />
-<Exercise id="swift-struct-02" />
+<Exercise id="swift-struct-04" />
+
+<Exercise id="swift-struct-05" />

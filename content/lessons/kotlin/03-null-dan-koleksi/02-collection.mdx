@@ -1,95 +1,159 @@
 ---
-title: Collection
-description: Pakai List, Set, dan Map versi baca-saja dan bisa-diubah, lalu olah dengan filter, map, dan kawan-kawannya.
+title: "List, Set, dan Map"
+description: "Simpan daftar kue, cari harganya, lalu saring dan urutkan."
 track: kotlin
 module: Null dan Koleksi
 order: 2
-duration: 8
 level: menengah
-exercises: [kotlin-koleksi-01, kotlin-koleksi-02]
 tags: [listOf, mutableListOf, mapOf, setOf, filter, map, sortedBy]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-koleksi-03, kotlin-koleksi-04, kotlin-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## Baca-saja atau bisa diubah
+## Tujuan
 
-<Compare>
-<Side title="listOf, setOf, mapOf" tone="sky">
+Kamu bisa memilih koleksi yang tepat, dan mengolahnya dalam satu baris.
 
-Baca-saja. Tidak punya `add` atau `remove`.
+## Sebelum mulai
 
-</Side>
-<Side title="mutableListOf, ..." tone="teal">
+Compiler Kotlin dari [materi pertama](/belajar/kotlin/dasar-kotlin/halo-kotlin), dan folder `belajar-kotlin` terbuka di VS Code bersama terminalnya.
 
-Bisa ditambah, diubah, dan dihapus.
+## Tiga koleksi
 
-</Side>
-</Compare>
+Buat `cakes.kt`:
 
 ```kotlin
-val days = listOf("Sen", "Sel", "Rab")
-val bag = mutableListOf("roti")
-bag.add("kunci")
-bag.remove("roti")
-println("$days ${days.size} $bag")
+fun main() {
+    val cakes = mutableListOf("Donat", "Pai")
+    cakes.add("Tart")
+    cakes.remove("Pai")
+    println(cakes)
+    println("${cakes[0]}, ${cakes.size}")
 
-val tags = setOf("kotlin", "android", "kotlin")
-println(tags)
+    val prices = mutableMapOf("Donat" to 7000, "Tart" to 15000)
+    prices["Pai"] = 12000
+    for ((name, price) in prices) {
+        println("$name = $price")
+    }
 
-val stock = mutableMapOf("kopi" to 10, "teh" to 4)
-stock["susu"] = 7
-stock["teh"] = stock.getValue("teh") - 1
-println(stock)
-println(stock["roti"] ?: 0)
+    val customers = setOf("Sari", "Budi", "Sari")
+    println("${customers.size} ${"Budi" in customers}")
+}
+```
+
+```bash
+kotlinc cakes.kt -include-runtime -d cakes.jar
+```
+
+```bash
+java -jar cakes.jar
 ```
 
 <Output>
-[Sen, Sel, Rab] 3 [kunci]
-[kotlin, android]
-\{kopi=10, teh=3, susu=7\}
-0
+[Donat, Tart]
+Donat, 2
+Donat = 7000
+Tart = 15000
+Pai = 12000
+2 true
 </Output>
 
-## Operasi koleksi
+| Tidak bisa diubah | Bisa diubah | Untuk |
+|---|---|---|
+| `listOf` | `mutableListOf` | Urutan, mulai dari nomor 0 |
+| `mapOf` | `mutableMapOf` | Mencari nilai lewat kunci |
+| `setOf` | `mutableSetOf` | Hanya yang berbeda |
+
+`"Donat" to 7000` membuat satu pasangan kunci dan nilai.
+
+## Daftar yang tidak bisa ditambah
+
+Buat `fixedlist.kt`:
 
 ```kotlin
-data class Player(val name: String, val level: Int)
+fun main() {
+    val cakes = listOf("Donat")
+    cakes.add("Tart")
+}
+```
 
-val players = listOf(
-    Player("Rani", 12), Player("Bimo", 5), Player("Citra", 20)
-)
-
-println(players.filter { it.level >= 10 }.map { it.name })
-println(players.sortedByDescending { it.level }.first().name)
-println(players.sumOf { it.level })
-println(players.any { it.level > 15 })
+```bash
+kotlinc fixedlist.kt -include-runtime -d fixedlist.jar
 ```
 
 <Output>
-[Rani, Citra]
-Citra
-37
-true
+fixedlist.kt:3:11: error: unresolved reference 'add'.
+    cakes.add("Tart")
+          ^^^
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="filter">Saring</FlowStep>
-<FlowStep icon="fix" title="map">Ubah</FlowStep>
-<FlowStep icon="list" title="sortedBy">Urutkan</FlowStep>
-<FlowStep icon="bag" title="sumOf / any / first">Rangkum</FlowStep>
-</Flow>
+Mulai dari `listOf`. Ganti ke `mutableListOf` hanya kalau isinya memang berubah.
+
+## Saring, ubah, urutkan
+
+Buat `chain.kt`:
+
+```kotlin
+data class Cake(val name: String, val price: Int)
+
+fun main() {
+    val menu = listOf(Cake("Tart", 15000), Cake("Donat", 7000), Cake("Pai", 12000))
+
+    println(menu.filter { it.price <= 12000 }.map { it.name })
+    println(menu.sumOf { it.price })
+    println(menu.sortedBy { it.price }.joinToString { it.name })
+    println(menu.maxByOrNull { it.price }?.name)
+    println(menu.groupBy { it.price > 10000 }.mapValues { it.value.size })
+}
+```
+
+```bash
+kotlinc chain.kt -include-runtime -d chain.jar
+```
+
+```bash
+java -jar chain.jar
+```
+
+<Output>
+[Donat, Pai]
+34000
+Donat, Pai, Tart
+Tart
+&#123;true=2, false=1&#125;
+</Output>
+
+| Langkah | Yang dilakukan |
+|---|---|
+| `filter { syarat }` | Simpan yang lolos |
+| `map { ubah }` | Ubah setiap isi |
+| `sumOf { angka }` | Jumlahkan |
+| `sortedBy { angka }` | Daftar baru yang urut |
+| `groupBy { ... }` | Kelompokkan menurut jawabannya |
+
+<Exercise id="kotlin-koleksi-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Unresolved reference 'add'` | Daftarnya dari `listOf` | `mutableListOf` |
+| `IndexOutOfBoundsException` | Nomor di luar isi | `cakes.getOrNull(9)` |
+| Angka dari map ditolak | Kunci mungkin tidak ada | `prices["Pai"] ?: 0` |
 
 ## Ringkasan
 
 <Recap>
 
-- `listOf`/`setOf`/`mapOf` baca-saja; versi `mutable...Of` bisa diubah.
-- Map dibuat dengan pasangan `kunci to nilai`.
-- `filter`, `map`, `sortedBy`, `sumOf`, `any`, `first` mengolah koleksi tanpa loop manual.
+- `listOf` dulu, `mutableListOf` kalau berubah.
+- `filter`, `map`, dan `sortedBy` memberi daftar baru.
+- `map[kunci]` mungkin `null`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="kotlin-koleksi-01" />
-<Exercise id="kotlin-koleksi-02" />
+<Exercise id="kotlin-koleksi-04" />
+
+<Exercise id="kotlin-koleksi-05" />

@@ -1,199 +1,107 @@
 ---
-title: Meet Generics
-description: Why any isn't enough, writing functions with a type parameter T, and how TypeScript infers T for you.
+title: "Meet Generics"
+description: "One function for every type, without losing the type."
 track: typescript
 module: Generics
 order: 1
-duration: 16
 level: menengah
-exercises: [typescript-generic-01, typescript-gen-02, typescript-gen-03]
 tags: [generics, "type parameter", T, inference]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-generic-04, typescript-generic-05, typescript-generic-06]
+updatedAt: 2026-12-24
 ---
 
-## One function for every type
+## Goal
 
-<Chat>
-<Say who="kamu">I made a `first` function that takes an array's first element. For number arrays, string arrays, menu arrays... do I write it three times?</Say>
-<Say who="bit">Don't! Write it once with a **generic**. A generic is "a type that is a parameter". Just as a function takes values as arguments, a generic takes **types** as arguments.</Say>
-</Chat>
+You can read and write `<T>`.
+
+## Before you start
+
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
 ## The problem
 
-Try writing `first` for numbers and strings:
+A function that takes the first item is useful for any list. With `unknown`, the type gets lost on the way:
 
 ```ts
-function firstNumber(items: number[]): number | undefined {
+function first(items: unknown[]): unknown {
   return items[0];
 }
-function firstString(items: string[]): string | undefined {
-  return items[0];
-}
+
+const cake = first(["Donut"]);
+cake.toUpperCase();
 ```
 
-The bodies are identical; only the types differ. What about `any`?
+<Output>
+src/main.ts:6:1 - error TS18046: 'cake' is of type 'unknown'.
+</Output>
 
-```ts
-function first(items: any[]): any {
-  return items[0];
-}
-
-const menu = first(["kopi", "teh"]);   // menu: any
-menu.toFixed(2);                        // not flagged, fails at runtime
-```
-
-`any` makes the function work for every type, but **the type information is lost**. TypeScript forgets the result is a string.
-
-## The fix: a type parameter
+## `T`: a type to be filled in later
 
 ```ts
 function first<T>(items: T[]): T | undefined {
   return items[0];
 }
 
-const a = first([10, 20, 30]);        // a: number | undefined
-const b = first(["kopi", "teh"]);     // b: string | undefined
+const cake = first(["Donut", "Pie"]); // string | undefined
+const price = first([7000, 12000]); // number | undefined
+
+console.log(cake?.toUpperCase(), price?.toFixed(2));
 ```
 
-How to read it:
+<Output>
+DONUT 7000.00
+</Output>
 
-- `<T>` after the function name: "this function has one **type parameter** called T".
-- `items: T[]`: "the argument is an array of T".
-- `: T | undefined`: "the result is a T, or undefined if the array is empty".
+Read `first<T>(items: T[]): T | undefined` as: "there is some type, let us call it `T`. A list of `T` goes in, one `T` comes out".
 
-When you call `first([10, 20, 30])`, TypeScript sees the argument is `number[]`, so T is **replaced** with number across the whole signature.
+When you call it with a list of text, `T` becomes `string`. You do not have to write that. TypeScript sees it from the argument.
 
-<Flow>
-<FlowStep icon="code" title="Written once">`first<T>(items: T[]): T`</FlowStep>
-<FlowStep icon="search" title="Called">first([10, 20, 30])</FlowStep>
-<FlowStep icon="puzzle" title="T inferred">T = number</FlowStep>
-<FlowStep icon="check" title="Result">number | undefined</FlowStep>
-</Flow>
+`T` is just a name. `Item` is fine too, and often clearer.
 
-## Analogy: a lunchbox with a blank label
-
-<Compare>
-<Side title="any" tone="coral" good={false}>
-
-A lunchbox with no label. Anything goes in, but when you open it you don't know if it's rice or a rock.
-
-</Side>
-<Side title="Generic T" tone="teal" good>
-
-A lunchbox with a blank label you fill in when you use it. Put rice in, and the label says "rice". Anyone who opens it knows.
-
-</Side>
-</Compare>
-
-## Generics vanish at runtime
-
-Like every type, `<T>` is erased when compiling. The result is a plain JavaScript function that works for anything:
-
-<TryIt>
-```js
-// What first<T> compiles to
-function first(items) {
-  return items[0];
-}
-
-console.log(first([10, 20, 30]));
-console.log(first(["kopi", "teh"]));
-console.log(first([]));
-```
-</TryIt>
-
-Generics don't change how the program behaves. They only make TypeScript **remember** the type that went in so it can check where it comes out.
-
-## Following T
-
-<MemorySteps code={`function wrap<T>(value: T): T[] {\n  return [value];\n}\nconst prices = wrap(18000);\nconst names = wrap("Rani");\nconsole.log(prices, names);`} steps={[{ line: 4, vars: { T: "number", prices: "[18000] (number[])" }, note: "The argument is 18000, so T = number and the result is number[]." }, { line: 5, vars: { T: "string", names: "['Rani'] (string[])" }, note: "A new call, a new inference: T = string." }, { line: 6, out: "[ 18000 ] [ 'Rani' ]" }]} />
-
-Each call has its own T. T isn't a variable holding a value; it's a "placeholder name" for a type.
-
-## Writing T yourself
-
-TypeScript usually infers T correctly. When needed, write the type inside `<>` when calling:
+## More than one, and the ones you already know
 
 ```ts
-const empty = first<string>([]);   // string | undefined, even with an empty array
-```
-
-This helps when the arguments give no hint, like an empty array.
-
-## Several type parameters
-
-A function can have more than one type parameter:
-
-```ts
-function pair<A, B>(left: A, right: B): [A, B] {
-  return [left, right];
+function pair<A, B>(a: A, b: B): [A, B] {
+  return [a, b];
 }
 
-const p = pair("Rani", 17);   // p: [string, number]
+const line = pair("Donut", 3); // [string, number]
+const prices = new Map<string, number>([["Donut", 7000]]);
+
+console.log(line, prices.get("Donut"));
 ```
 
-<Callout type="info">
-The name `T` is just a habit, short for "Type". You can use any name: `Item`, `TValue`, `K`, `V`. For a single simple type parameter, `T` is most common.
-</Callout>
+<Output>
+[ 'Donut', 3 ] 7000
+</Output>
 
-## Built-in generics you've already used
+`Map<string, number>`, `Promise<number>` and `Array<string>` are generic too. The `< >` fills in the type.
 
-Without noticing, you've used generics since the early modules:
+Write it yourself when there is nothing to work it out from, such as an empty `new Map<string, number>()`.
 
-- `Array<string>` is the same as `string[]`.
-- `Promise<number>` is a promise that will later hold a number.
-- `[1, 2].map((n) => String(n))` uses a generic: `map` knows the result is `string[]` from your callback.
+<Exercise id="typescript-generic-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Cannot find name 'T'` | There is no `<T>` after the function name | `function first<T>(...)` |
+| `T` is used only once | It connects nothing | Drop the generic and use an ordinary type |
+| `Map<any, any>` | An empty `new Map()` says nothing about its types | `new Map<string, number>()` |
 
-```ts
-function first(items: T[]): T { ... }
-function first<T>(items: any[]): any { ... }
-function log<T>(msg: string): void { ... }
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-function first<T>(items: T[]): T | undefined { ... }
-function first<T>(items: T[]): T | undefined { ... }
-function log(msg: string): void { ... }
-```
-
-</Side>
-</Compare>
-
-- Forgetting `<T>` makes TypeScript complain `Cannot find name 'T'` (TS2304).
-- Using `any` inside a generic throws away its benefit.
-- If T appears only once and links nothing, you don't need a generic.
-
-<Steps>
-
-1. Find a function whose body is the same for many types.
-2. Add `<T>` after the function name.
-3. Replace the changing type with `T` in the parameters and result.
-4. Call it as usual; let TypeScript infer T.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A generic is a parameter for types, written `<T>`.
-- Generics keep type information; `any` throws it away.
-- T is inferred from the arguments on each call.
-- It can be written by hand: `first<string>([])`.
-- `Array<T>` and `Promise<T>` are built-in generics.
+- `<T>` is an open place for a type.
+- Connect what goes in with what comes out: a list of `T` gives a `T`.
+- Usually TypeScript fills it in from the argument.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-generic-01" />
-<Exercise id="typescript-gen-02" />
-<Exercise id="typescript-gen-03" />
+<Exercise id="typescript-generic-05" />
+
+<Exercise id="typescript-generic-06" />

@@ -4,6 +4,7 @@ import { CheckCircle } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { useLocale, useMessages } from "@/components/i18n/I18nProvider";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Pill } from "@/components/ui/Pill";
 import { PixelIcon } from "@/components/ui/PixelIcon";
@@ -26,8 +27,11 @@ const TYPES = [
   "fill-blank",
   "parsons",
   "code-challenge",
-  "cyber",
+  "terminal",
+  "canvas",
 ] as const;
+/** Cards per batch. All of them at once is a page hundreds of screens long. */
+const PAGE = 24;
 type Status = "belum" | "lulus";
 
 function ExerciseFilter<T extends string>({
@@ -116,6 +120,11 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
   const type = typePick === undefined ? pick("tipe", TYPES) : typePick;
   const [status, setStatus] = useState<Status | null>(null);
   const results = useProgress((s) => s.exercises);
+  const [limit, setLimit] = useState(PAGE);
+  const filter = <T,>(set: (v: T) => void) => (v: T) => {
+    set(v);
+    setLimit(PAGE);
+  };
 
   const shown = items.filter((e) => {
     const passed = results[e.id]?.status === "passed";
@@ -134,14 +143,14 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
           label={t.track}
           options={tracks.map((t) => [t, trackMeta(t, locale).title])}
           value={track}
-          onChange={setTrack}
+          onChange={filter(setTrack)}
         />
         <ExerciseFilter
           all={t.all}
           label={t.type}
           options={TYPES.map((k) => [k, t.types[k]])}
           value={type}
-          onChange={setType}
+          onChange={filter(setType)}
         />
         <ExerciseFilter
           all={t.all}
@@ -151,7 +160,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
             ["lulus", t.passed],
           ]}
           value={status}
-          onChange={setStatus}
+          onChange={filter(setStatus)}
         />
       </div>
       <p role="status" className="text-small text-secondary">
@@ -164,7 +173,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-          {shown.map((e) => {
+          {shown.slice(0, limit).map((e) => {
             const meta = trackMeta(e.track, locale);
             const passed = results[e.id]?.status === "passed";
             return (
@@ -202,7 +211,7 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
                     </Link>
                   </h2>
                   <p className="line-clamp-2 text-small text-secondary">
-                    {e.prompt.replaceAll("`", "")}
+                    {e.prompt}
                   </p>
                   <p className="mt-auto flex items-center gap-1.5 font-pixel text-body-lg">
                     <PixelIcon name="coin" size={16} />
@@ -213,6 +222,11 @@ export function ExerciseList({ items }: { items: ExerciseSummary[] }) {
             );
           })}
         </ul>
+      )}
+      {shown.length > limit && (
+        <Button variant="secondary" className="self-center max-sm:w-full" onClick={() => setLimit(limit + PAGE)}>
+          {t.more(Math.min(PAGE, shown.length - limit))}
+        </Button>
       )}
     </div>
   );

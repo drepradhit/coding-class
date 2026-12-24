@@ -1,95 +1,137 @@
 ---
-title: Structs and Methods
-description: Group data with structs, attach methods to them, and know when to use a pointer receiver.
+title: "Structs and Methods"
+description: "Keep data together with its rules, and know when to use a pointer."
 track: go
 module: Data
 order: 2
-duration: 8
 level: menengah
-exercises: [go-struct-01, go-struct-02]
 tags: [struct, method, receiver, pointer]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-struct-03, go-struct-04, go-struct-05]
+updatedAt: 2026-12-24
 ---
 
-## Struct: one bundle of data
+## Goal
+
+You can create your own type with methods, and know when a change is kept.
+
+## Before you start
+
+Go from the [first lesson](/belajar/go/dasar-go/halo-go), and the folder `learn-go` open in VS Code together with its terminal.
+
+## A cake with rules
+
+Create `cake/main.go`:
 
 ```go
-type Hero struct {
-    Name  string
-    HP    int
-    Items []string
+package main
+
+import "fmt"
+
+type Cake struct {
+	Name  string
+	Price int
+	Stock int
 }
 
-bit := Hero{Name: "Bit", HP: 100}
-bit.Items = append(bit.Items, "torch")
-fmt.Println(bit.Name, bit.HP, bit.Items)
-fmt.Printf("%+v\n", bit)
+func (c Cake) Label() string {
+	return fmt.Sprintf("%s (left %d)", c.Name, c.Stock)
+}
+
+func (c *Cake) Sell(quantity int) bool {
+	if quantity < 1 || quantity > c.Stock {
+		return false
+	}
+	c.Stock -= quantity
+	return true
+}
+
+func main() {
+	donut := Cake{Name: "Donut", Price: 7000, Stock: 5}
+
+	fmt.Println("Sell 2:", donut.Sell(2))
+	fmt.Println("Sell 9:", donut.Sell(9))
+	fmt.Println(donut.Label())
+	fmt.Printf("%+v\n", donut)
+}
+```
+
+```bash
+go run ./cake
 ```
 
 <Output>
-Bit 100 [torch]
-\{Name:Bit HP:100 Items:[torch]\}
+Sell 2: true
+Sell 9: false
+Donut (left 3)
+&#123;Name:Donut Price:7000 Stock:3&#125;
 </Output>
 
-<Callout type="info">
-Go has no classes. Structs plus methods cover most needs.
-</Callout>
+| Part | Meaning |
+|---|---|
+| `type Cake struct { ... }` | The shape of the data |
+| `Cake{Name: "...", Price: 7000}` | Create one. What you leave out gets the zero value |
+| `func (c Cake) Label()` | A **method** of `Cake`. `c` is the cake it was called on |
+| `func (c *Cake) Sell(...)` | A method that may **change** the cake |
 
-## Methods: functions attached to a type
+## Why the star?
+
+Create `copy/main.go`:
 
 ```go
-func (h Hero) Status() string {
-    return fmt.Sprintf("%s (HP %d)", h.Name, h.HP)
-}
+package main
 
-func (h *Hero) Heal(amount int) {
-    h.HP += amount
-}
+import "fmt"
 
-bit.Heal(20)
-fmt.Println(bit.Status())
+type Cake struct{ Stock int }
+
+func (c Cake) SellCopy()  { c.Stock-- }
+func (c *Cake) SellReal() { c.Stock-- }
+
+func main() {
+	donut := Cake{Stock: 5}
+	donut.SellCopy()
+	fmt.Println(donut.Stock)
+	donut.SellReal()
+	fmt.Println(donut.Stock)
+}
+```
+
+```bash
+go run ./copy
 ```
 
 <Output>
-Bit (HP 120)
+5
+4
 </Output>
 
-<Compare>
-<Side title="(h Hero)" tone="sky">
+Without the `*`, a method gets a copy. The change is gone when it ends. With the `*`, it gets the address of the original cake.
 
-**Value receiver**: the method gets a copy. Good for reading.
+A simple rule: when one method has to change something, give every method of that type the `*`.
 
-</Side>
-<Side title="(h *Hero)" tone="teal">
+<Exercise id="go-struct-03" />
 
-**Pointer receiver**: the method holds the original. Required when the method changes data.
+## Common mistakes
 
-</Side>
-</Compare>
-
-<Scene action="sad" say="My HP didn't go up...">
-If `Heal` were written with `(h Hero)`, only the copy would be healed. When the method ends, the copy is gone and Bit's HP is still 100.
-</Scene>
-
-## Capital letter = usable from outside
-
-<Flow>
-<FlowStep icon="globe" title="Name, Heal">Capitalized: exported to other packages</FlowStep>
-<FlowStep icon="home" title="secret, helper">Lowercase: this package only</FlowStep>
-</Flow>
+| What you see | Why | What to do |
+|---|---|---|
+| Nothing changes after calling the method | A missing `*` | `func (c *Cake)` |
+| `unknown field name in struct literal of type Cake` | Capitals matter | `Name`, not `name` |
+| `donut.stock undefined` from another package | It starts with a small letter | A capital means others may use it |
 
 ## Summary
 
 <Recap>
 
-- `type Name struct { ... }` groups data.
-- Method: `func (r Type) Name()`; the receiver comes before the name.
-- Use a pointer receiver `(r *Type)` when the method changes data.
-- Names starting with a capital letter can be used from other packages.
+- A struct holds data together, methods add abilities.
+- `*` to keep a change.
+- Names with a capital are visible to other packages, small letters are not.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="go-struct-01" />
-<Exercise id="go-struct-02" />
+<Exercise id="go-struct-04" />
+
+<Exercise id="go-struct-05" />

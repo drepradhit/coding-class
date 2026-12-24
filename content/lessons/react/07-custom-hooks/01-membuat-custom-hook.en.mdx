@@ -1,158 +1,102 @@
 ---
-title: Creating Custom Hooks
-description: Extracting repeated logic into a custom hook so it can be reused across many components.
+title: "Making Your Own Hook"
+description: "Move logic you repeat into one function that starts with \"use\"."
 track: react
 module: Custom Hooks
 order: 1
-duration: 13
 level: menengah
-exercises: [react-custom-hook-01, react-custom-hook-02, react-custom-hook-03]
 tags: [custom hook, useLocalStorage, useWindowSize, reuse]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-custom-hook-04, react-custom-hook-05, react-custom-hook-06, react-custom-hook-07]
+updatedAt: 2026-12-24
 ---
 
-## Logic used in many places
+## Goal
 
-<Chat>
-<Say who="kamu">I have the same fetch logic in three different components. Do I have to copy it three times?</Say>
-<Say who="bit">No. Move that logic into a custom hook. A custom hook is just a plain JavaScript function that calls built-in React hooks inside. Its name must start with `use`.</Say>
-</Chat>
+You have `useLocalStorage` and can use it in any component.
 
-## Custom hook rules
+## Before you start
 
-<Steps>
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
 
-1. Its name must start with `use` (e.g., `useFetch`, `useCounter`, `useLocalStorage`).
-2. It may call other hooks inside (`useState`, `useEffect`, and so on).
-3. Every component that calls the custom hook gets its **own copy of the state** — they don't share it.
-4. Store it in `src/hooks/` with a matching file name.
+## Logic you wrote twice
 
-</Steps>
+Keeping state in the browser takes one `useState` and one `useEffect`. When two components need it, move it into a hook:
 
-## Example: useCounter
-
-The simplest example: counter logic used in several places.
+<TryIt>
 
 ```jsx
-// src/hooks/useCounter.js
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-function useCounter(initialValue = 0) {
-  const [count, setCount] = useState(initialValue);
+function useLocalStorage(key, start) {
+  const [value, setValue] = useState(() => JSON.parse(localStorage.getItem(key)) ?? start);
 
-  function increment() { setCount((c) => c + 1); }
-  function decrement() { setCount((c) => c - 1); }
-  function reset() { setCount(initialValue); }
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(value));
+  }, [key, value]);
 
-  return { count, increment, decrement, reset };
+  return [value, setValue];
 }
 
-export default useCounter;
-```
-
-```jsx
-// in any component
-import useCounter from "./hooks/useCounter";
-
-function VisitorCounter() {
-  const { count, increment, decrement, reset } = useCounter(0);
+export default function App() {
+  const [count, setCount] = useLocalStorage("count", 0);
+  const [name, setName] = useLocalStorage("name", "");
 
   return (
-    <div>
-      <p>Visitors today: {count}</p>
-      <button onClick={increment}>+</button>
-      <button onClick={decrement}>-</button>
-      <button onClick={reset}>Reset</button>
-    </div>
+    <main>
+      <button onClick={() => setCount(count + 1)}>Donuts: {count}</button>
+      <input aria-label="Name" value={name} onChange={(event) => setName(event.target.value)} />
+      <p>{name}</p>
+    </main>
   );
 }
 ```
 
-<Output>
-Visitors today: 0  [+] [-] [Reset]
-(after clicking + three times)
-Visitors today: 3  [+] [-] [Reset]
-</Output>
+</TryIt>
 
-## Example: useLocalStorage
+In your project, put it in its own file, `src/useLocalStorage.js`, with `export` in front.
 
-Saving state to localStorage so it survives a page refresh:
+## The rules
 
-```jsx
-// src/hooks/useLocalStorage.js
-import { useState } from "react";
+- The name starts with `use`. That tells React and your editor that the rules for hooks apply.
+- It may use other hooks.
+- It returns anything: a value, an array or an object.
 
-function useLocalStorage(key, initialValue) {
-  const [value, setValue] = useState(() => {
-    try {
-      const saved = localStorage.getItem(key);
-      return saved ? JSON.parse(saved) : initialValue;
-    } catch {
-      return initialValue;
-    }
-  });
+A hook shares **logic**, not data. Two components that call `useLocalStorage("a", 0)` each have their own state. To share data, use [Context](/belajar/react/context/context-api).
 
-  function save(newValue) {
-    setValue(newValue);
-    localStorage.setItem(key, JSON.stringify(newValue));
-  }
+## When to make one
 
-  return [value, save];
-}
+- The same pair of `useState` and `useEffect` shows up twice.
+- A component is hard to read because of technical details.
 
-export default useLocalStorage;
-```
+A hook that only wraps one `useState` adds nothing.
 
-```jsx
-function ThemeSettings() {
-  const [theme, setTheme] = useLocalStorage("theme", "light");
+## Change it yourself
 
-  return (
-    <button onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
-      Theme: {theme}
-    </button>
-  );
-}
-```
+Make `useToggle(start)` that returns `[on, toggle]`, and use it to open and close a paragraph.
 
-<Output>
-[Theme: light]
-(after clicking and refreshing the page)
-[Theme: dark]  ← value is still saved
-</Output>
+<Exercise id="react-custom-hook-04" />
 
-## When to extract to a custom hook?
+## Common mistakes
 
-<Compare>
-<Side title="Copy-paste (avoid)" tone="coral" good={false}>
-
-The same fetch logic lives in `ProductPage`, `NewsPage`, and `UserPage`. Every bug has to be fixed in three places.
-
-</Side>
-<Side title="Custom hook (recommended)" tone="teal" good>
-
-The logic lives in `useFetch`. Three components call `useFetch(url)`. Bugs are fixed in one place.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-The sign that it's time to create a custom hook: you're copying the same `useState` + `useEffect` block into a second or third component.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| `Invalid hook call` | You call a hook outside a component | Call it at the top of a component or another hook |
+| Your editor gives no hook warnings | The name does not start with `use` | Rename it |
 
 ## Summary
 
 <Recap>
 
-- A custom hook is a function starting with `use` that calls built-in React hooks inside.
-- Each component that calls the custom hook has its own state — they don't share it.
-- Use them to extract repeated logic: fetch, localStorage, window size, forms, and more.
-- Store them in `src/hooks/` so they're easy to find.
+- Your own hook is a `use...` function that uses other hooks.
+- It shares logic, not data.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-custom-hook-01" />
-<Exercise id="react-custom-hook-02" />
-<Exercise id="react-custom-hook-03" />
+<Exercise id="react-custom-hook-05" />
+
+<Exercise id="react-custom-hook-06" />
+
+<Exercise id="react-custom-hook-07" />

@@ -1,0 +1,84 @@
+---
+title: "Inspector and request structure"
+description: "Find every value inside a request, then rebuild it by hand."
+track: cyber
+module: "Reading evidence"
+order: 5
+duration: 15
+level: pemula
+exercises: [cyber-p3-l05-02, cyber-p3-l05-03]
+tags: [cyber, evidence]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can say where each value in a request comes from and resend the same request from a terminal.
+
+## Before you start
+
+You can already send a request to Repeater. Open one that has a cookie, for example while logged in to Juice Shop.
+
+## Four places for values
+
+```http
+POST /pesanan?promo=lebaran HTTP/1.1
+Host: toko.lab
+Cookie: sesi=7f3a-budi
+Content-Type: application/x-www-form-urlencoded
+
+id=1&jumlah=2
+```
+
+| Place | In this example |
+|---|---|
+| Query | `promo=lebaran` |
+| Header | `Host`, `Content-Type` |
+| Cookie | `sesi=7f3a-budi` |
+| Body | `id=1&jumlah=2` |
+
+## Using the Inspector
+
+The Inspector is a panel on Burp's right side that takes a request apart for you.
+
+<Steps>
+
+1. Open a request in **Repeater**. The **Inspector** panel is beside it. If it is closed, click its icon on the right edge.
+2. Open **Request attributes** to see the method and path.
+3. Open **Request query parameters** and **Request cookies**. Each value is listed in a table, already decoded.
+4. Click a value, change it and apply. The request text on the left changes too, and encoding is handled for you.
+5. Press **Send**.
+
+</Steps>
+
+The Inspector can only change editable requests: those in Repeater or held by Intercept. In HTTP history they are read-only.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p3-l05-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Trying to edit in HTTP history | Send it to Repeater first |
+| Worrying about an old `Content-Length` after editing the body | Burp updates it in Repeater. Leave it alone |
+| Assuming a repeated name is read from one place | Test them one at a time: query, then body |
+
+## Summary
+
+<Recap>
+
+- Values can live in the query, headers, cookies or body.
+- The Inspector decodes and re-encodes for you.
+- Every part of a request can be rewritten with `curl`.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p3-l05-03" />

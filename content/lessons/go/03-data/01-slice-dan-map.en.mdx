@@ -1,101 +1,162 @@
 ---
-title: Slices and Maps
-description: Store growable lists with slices and key-value pairs with maps.
+title: "Slices and Maps"
+description: "Keep a list of cakes that can grow, and look up prices."
 track: go
 module: Data
 order: 1
-duration: 8
 level: pemula
-exercises: [go-slice-01, go-slice-02]
 tags: [array, slice, append, len, map, delete]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-slice-03, go-slice-04, go-slice-05]
+updatedAt: 2026-12-24
 ---
 
-## Arrays and slices
+## Goal
 
-<Compare>
-<Side title="Array: [3]int" tone="sky">
+You can store a lot of data, look things up, and know when a list is shared.
 
-The size is part of the type and can't change. Rarely used directly.
+## Before you start
 
-</Side>
-<Side title="Slice: []int" tone="teal" good>
+Go from the [first lesson](/belajar/go/dasar-go/halo-go), and the folder `learn-go` open in VS Code together with its terminal.
 
-A window onto an array that can grow. This is what you use every day.
+## A list and prices
 
-</Side>
-</Compare>
+Create `cakes/main.go`:
 
 ```go
-scores := []int{70, 85}
-scores = append(scores, 90, 60)
+package main
 
-fmt.Println(scores, len(scores))
-fmt.Println(scores[1:3])
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
 
-top := scores[:2]
-fmt.Println(top)
-```
+func main() {
+	cakes := []string{"Donut", "Pie"}
+	cakes = append(cakes, "Tart")
+	fmt.Println(cakes, len(cakes))
+	fmt.Println(cakes[0], cakes[1:])
 
-<Output>
-[70 85 90 60] 4
-[85 90]
-[70 85]
-</Output>
+	prices := map[string]int{"Donut": 7000, "Tart": 15000}
+	prices["Pie"] = 12000
+	fmt.Println(prices["Sponge"])
 
-<Flow>
-<FlowStep icon="bag" title="append">Returns a new, longer slice</FlowStep>
-<FlowStep icon="list" title="len">Number of items</FlowStep>
-<FlowStep icon="search" title="xs[a:b]">Cut from a up to just before b</FlowStep>
-</Flow>
+	if price, ok := prices["Tart"]; ok {
+		fmt.Println("Tart:", price)
+	}
 
-<Callout type="warning">
-`append` **returns** the resulting slice. Always store it: `xs = append(xs, x)`. Writing just `append(xs, x)` changes nothing.
-</Callout>
-
-## Maps
-
-```go
-stock := map[string]int{
-    "coffee": 12,
-    "tea":    5,
+	for _, name := range slices.Sorted(maps.Keys(prices)) {
+		fmt.Println(name, "=", prices[name])
+	}
 }
-stock["milk"] = 8
-stock["tea"] -= 2
-delete(stock, "coffee")
+```
 
-fmt.Println(stock["tea"], len(stock))
-
-qty, ok := stock["bread"]
-fmt.Println(qty, ok)
+```bash
+go run ./cakes
 ```
 
 <Output>
-3 2
-0 false
+[Donut Pie Tart] 3
+Donut [Pie Tart]
+0
+Tart: 15000
+Donut = 7000
+Pie = 12000
+Tart = 15000
 </Output>
 
-<Chat>
-<Say who="kamu">A missing key just gives 0?</Say>
-<Say who="bit">Yes, the type's zero value. If you need to know the key really exists, take the second value: `qty, ok := stock["bread"]`. `ok` is `false` when it's missing.</Say>
-</Chat>
+| You write | Meaning |
+|---|---|
+| `[]string{...}` | A **slice**, a list that can grow |
+| `cakes = append(cakes, x)` | Add one. You have to store the result again |
+| `cakes[1:]` | From number 1 to the end |
+| `map[string]int` | Text as the key, a number as the value |
+| `price, ok := prices["Tart"]` | `ok` tells you whether the key is there |
+| `delete(prices, "Tart")` | Remove one |
 
-<Callout type="info">
-Go deliberately shuffles the order of `for k, v := range someMap`. Don't rely on it.
-</Callout>
+A key that is not there gives `0`, not an error. That is why the form with `ok` exists. The order of a map is random, so the keys are sorted first.
+
+## One list, two names
+
+Create `share/main.go`:
+
+```go
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	today := []string{"Donut", "Pie"}
+
+	tomorrow := today
+	tomorrow[0] = "Tart"
+	fmt.Println(today)
+
+	copied := slices.Clone(today)
+	copied[0] = "Sponge"
+	fmt.Println(today)
+}
+```
+
+```bash
+go run ./share
+```
+
+<Output>
+[Tart Pie]
+[Tart Pie]
+</Output>
+
+`tomorrow := today` does **not** copy the contents. Both look at the same list, so `today` changes too. `slices.Clone` makes a real copy.
+
+## A number past the end
+
+Create `oob/main.go`:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	cakes := []string{"donut", "pie", "tart"}
+	last := len(cakes)
+	fmt.Println(cakes[last])
+}
+```
+
+```bash
+go run ./oob
+```
+
+The program stops with `panic: runtime error: index out of range [3] with length 3`. The last number is `len(cakes) - 1`.
+
+<Exercise id="go-slice-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `append(cakes, "Pie") (value of type []string) is not used` | You did not store the result | `cakes = append(cakes, "Pie")` |
+| `panic: assignment to entry in nil map` | `var prices map[string]int` was never created | `prices := map[string]int{}` |
+| `index out of range` | A number past the end | Check `len` first |
 
 ## Summary
 
 <Recap>
 
-- A slice `[]T` is a list that grows; add with `xs = append(xs, x)`.
-- `len(xs)` counts items, `xs[a:b]` cuts a piece.
-- `map[K]V` stores key-value pairs; remove with `delete`.
-- `v, ok := m[k]` checks whether a key exists.
+- `append` gives a new slice, so store it again.
+- `value, ok :=` for a map.
+- Slices are shared, `slices.Clone` copies.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="go-slice-01" />
-<Exercise id="go-slice-02" />
+<Exercise id="go-slice-04" />
+
+<Exercise id="go-slice-05" />

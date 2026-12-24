@@ -1,147 +1,135 @@
 ---
-title: localStorage and sessionStorage
-description: Storing data in the browser with localStorage (persists after close) and sessionStorage (session only), plus saving arrays and objects with JSON.
+title: "localStorage"
+description: "Make a basket that is still there after a reload."
 track: javascript
 module: Penyimpanan Browser
 order: 1
-duration: 13
 level: pemula
-exercises: [javascript-storage-01, javascript-storage-02, javascript-storage-03]
 tags: [localStorage, sessionStorage, JSON, storage, browser]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-storage-05, javascript-storage-06, javascript-storage-08, javascript-storage-07]
+updatedAt: 2026-12-24
 ---
 
-## Browser memory
+## Goal
 
-<Chat>
-<Say who="kamu">When I save data in JavaScript it disappears on refresh. Is there a way to keep it?</Say>
-<Say who="bit">Use **localStorage**! Data is stored in the user's browser and stays there even when the tab or browser is closed and reopened.</Say>
-</Chat>
+You can store data in the browser and read it back, even when it is damaged.
 
-The browser has a small cabinet for every site. You can put things in and take them out at any time — as long as the user doesn't clear their browser data.
+## Before you start
 
-<Flow>
-<FlowStep icon="code" title="setItem">Store a key-value pair as a string</FlowStep>
-<FlowStep icon="database" title="Stored in browser">Survives refresh, close, reopen</FlowStep>
-<FlowStep icon="search" title="getItem">Read a value by its key</FlowStep>
-<FlowStep icon="fix" title="removeItem / clear">Delete one item or all of them</FlowStep>
-</Flow>
+You know objects, arrays and events.
 
-<Callout type="warning">
-The examples below use plain code (not TryIt), because the TryIt sandbox does not allow `localStorage`. Try running them in your browser's DevTools console directly.
-</Callout>
+## Variables vanish, `localStorage` does not
 
-## Basic API
+Every reload wipes all your variables. `localStorage` keeps things in the browser, even after the computer is turned off.
 
-```js
-// Store a value
-localStorage.setItem("username", "Rani");
-localStorage.setItem("theme", "dark");
+<TryIt>
 
-// Read a value
-const name = localStorage.getItem("username"); // "Rani"
-const missing = localStorage.getItem("xyz");   // null
+```html
+<button id="add">Add</button>
+<strong id="count"></strong>
 
-// Remove one
-localStorage.removeItem("theme");
+<script>
+  const output = document.querySelector("#count");
+  let count = Number(localStorage.getItem("count") ?? 0);
+  output.textContent = count;
 
-// Remove all
-localStorage.clear();
+  document.querySelector("#add").addEventListener("click", () => {
+    count++;
+    localStorage.setItem("count", count);
+    output.textContent = count;
+  });
+</script>
 ```
 
-<Output>
-Rani
-null
-</Output>
+</TryIt>
 
-## Storing objects and arrays
+It does not last on this page, because examples run in a separate box. In your project it does.
 
-`localStorage` only accepts **strings**. For objects or arrays use `JSON.stringify` and `JSON.parse`:
+| You write | What it does |
+|---|---|
+| `localStorage.setItem("key", value)` | Store |
+| `localStorage.getItem("key")` | Read, or `null` |
+| `localStorage.removeItem("key")` | Remove |
+
+## Only text
+
+`localStorage` holds only text. An object turns into `"[object Object]"` and its content is lost. Turn it into JSON first:
+
+<TryIt>
 
 ```js
-const todos = [
-  { id: 1, text: "Buy coffee", done: false },
-  { id: 2, text: "Exercise", done: true },
-];
+const cart = [{ name: "Donut", qty: 6 }];
 
-// Save
-localStorage.setItem("todos", JSON.stringify(todos));
+const text = JSON.stringify(cart);
+console.log(text);
 
-// Read back
-const saved = JSON.parse(localStorage.getItem("todos") || "[]");
-console.log(saved[0].text); // "Buy coffee"
+const again = JSON.parse(text);
+console.log(again[0].qty);
 ```
 
-<Output>
-Buy coffee
-</Output>
+</TryIt>
 
-Safe pattern for reading data that may not exist yet:
+`JSON.stringify` turns data into text, `JSON.parse` turns it back.
+
+## When it is damaged
+
+People can change what is in `localStorage`, or it may come from an old version of your site. A failing `JSON.parse` stops your whole script. Have a backup:
 
 ```js
-function loadData(key, defaultValue) {
-  const raw = localStorage.getItem(key);
-  if (!raw) return defaultValue;
+function loadCart() {
   try {
-    return JSON.parse(raw);
+    return JSON.parse(localStorage.getItem("cart")) ?? [];
   } catch {
-    return defaultValue;
+    return [];
   }
 }
-
-const todos = loadData("todos", []);
 ```
 
-## sessionStorage
+The next lesson covers `try` and `catch`.
 
-The API is identical; the only difference is that data **is deleted when the tab or browser is closed**:
+## What not to store
 
-```js
-sessionStorage.setItem("token", "abc123");
-const token = sessionStorage.getItem("token");
-```
+- **Passwords, tokens, card numbers.** Every script on the page can read them.
+- **Data you need on other devices.** That takes a server.
 
-Use `sessionStorage` for temporary data: multi-step forms, data that only matters for one session.
+`sessionStorage` works the same way but is wiped when the tab closes.
 
-<Compare>
-<Side title="localStorage" tone="teal">
-
-- Survives browser close
-- Good for: preferences, to-do list, shopping cart
-
-</Side>
-<Side title="sessionStorage" tone="sky">
-
-- Cleared when tab closes
-- Good for: form wizards, temporary session data
-
-</Side>
-</Compare>
+## Do it in your project
 
 <Steps>
 
-1. `setItem(key, JSON.stringify(data))` — save as string.
-2. `JSON.parse(getItem(key) || "default")` — read and parse.
-3. Catch parse errors with `try/catch` as a safety net.
-4. Use `removeItem` for logout or reset.
+1. Store your basket every time it changes.
+2. Read it when the page opens.
+3. Reload. It must still be there.
+4. Open DevTools, the **Application** tab, then **Local Storage**. Change the value to `abc` and reload. The page must not break.
 
 </Steps>
 
-<Callout type="important">
-Don't store sensitive data (passwords, important tokens) in localStorage because any JavaScript on the same page can access it.
-</Callout>
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `[object Object]` | An object was stored directly | `JSON.stringify` |
+| `"5" + 1` becomes `51` | It is text | `Number(...)` |
+| `Unexpected token` when opening | The JSON is damaged | `try` and `catch` |
+
+## Summary
 
 <Recap>
 
-- `localStorage.setItem(key, value)` saves; `getItem(key)` reads; `removeItem(key)` deletes.
-- All values must be strings; use `JSON.stringify`/`JSON.parse` for objects and arrays.
-- `localStorage` survives browser close; `sessionStorage` does not.
-- Always provide a fallback when reading: `getItem("x") || "[]"`.
+- `localStorage` keeps text in the browser.
+- `JSON.stringify` when storing, `JSON.parse` when reading.
+- Have a backup, and never store secrets.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-storage-01" />
-<Exercise id="javascript-storage-02" />
-<Exercise id="javascript-storage-03" />
+<Exercise id="javascript-storage-05" />
+
+<Exercise id="javascript-storage-06" />
+
+<Exercise id="javascript-storage-08" />
+
+<Exercise id="javascript-storage-07" />

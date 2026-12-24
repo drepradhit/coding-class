@@ -1,130 +1,141 @@
 ---
-title: Scope, Lambda, dan Fungsi Bantu
-description: Memahami variabel lokal dan global, menulis fungsi pendek dengan lambda, dan memakainya bersama sorted, map, dan filter.
+title: "Scope dan Lambda"
+description: "Tahu di mana sebuah nama berlaku, dan urutkan data dengan lambda."
 track: python
 module: Fungsi
 order: 3
-duration: 14
 level: menengah
-exercises: [python-lambda-01, python-lambda-02, python-lambda-03]
 tags: [scope, lambda, sorted, map, filter]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-lambda-05, python-lambda-06, python-lambda-07]
+updatedAt: 2026-12-24
 ---
 
-## Ruangan milik fungsi
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kenapa variabel yang kubuat di dalam fungsi tidak bisa dipakai di luar?</Say>
-<Say who="bit">Itu namanya scope. Variabel di dalam fungsi adalah lokal, hidup hanya selama fungsi berjalan, lalu hilang.</Say>
-</Chat>
+Kamu tahu kenapa sebuah variabel "tidak dikenal", dan bisa mengurutkan data menurut bagian mana pun.
 
-Bayangkan dapur warung sebagai fungsi. Bumbu di meja dapur hanya dipakai koki di dapur. Pelanggan di luar tidak bisa mengambilnya. Tapi koki boleh **melihat** papan menu di ruang depan, yaitu variabel global.
+## Sebelum mulai
 
-<TryIt>
-```python
-shop = "Warung Rani"   # global
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-def show():
-    note = "stok tipis"   # local
-    print(shop, "-", note)
-
-show()
-print(shop)
-# print(note)  # would be a NameError
-```
-</TryIt>
-
-<Callout type="warning">
-Mengisi ulang variabel global dari dalam fungsi tidak mengubahnya, melainkan membuat variabel lokal baru dengan nama sama. Lebih baik kirim nilai lewat parameter dan ambil hasilnya lewat `return`.
-</Callout>
-
-## lambda: fungsi satu baris
-
-`lambda` membuat fungsi kecil tanpa nama. Bentuknya `lambda parameter: ekspresi`, dan hasil ekspresi langsung jadi nilai kembalian.
+## Nama di dalam tetap di dalam
 
 <TryIt>
-```python
-double = lambda n: n * 2
-print(double(6))
 
-def double2(n):
-    return n * 2
-print(double2(6))   # same behaviour
+```py
+def get_total():
+    amount = 24000
+    return amount
+
+print(get_total())
+print(amount)
 ```
+
 </TryIt>
 
-## Dipakai bersama sorted, map, filter
+`NameError`: `amount` hanya ada selama `get_total` berjalan. Yang keluar hanya isi `return`-nya.
 
-Lambda paling berguna sebagai potongan aturan yang diberikan ke fungsi lain.
+## Membaca boleh, mengubah tidak
 
 <TryIt>
-```python
-items = [("kopi", 18000), ("teh", 8000), ("roti", 12000)]
 
-by_price = sorted(items, key=lambda it: it[1])
-print(by_price)
+```py
+total = 1000
 
-prices = [it[1] for it in items]
-print(list(map(lambda p: p * 2, prices)))
-print(list(filter(lambda p: p > 10000, prices)))
+def add(amount):
+    total = total + amount
+    return total
+
+print(add(500))
 ```
+
 </TryIt>
 
-<MemorySteps code={`x = 10\ndef show():\n    x = 3\n    print(x)\nshow()\nprint(x)`} steps={[{ line: 1, vars: { x: "10 (global)" }, note: "Variabel global x di ruang depan." }, { line: 5, note: "show() dipanggil, ruang dapur dibuka." }, { line: 3, vars: { x: "3 (lokal)" }, note: "Ini x baru milik dapur, x global tidak berubah." }, { line: 4, out: "3" }, { line: 6, vars: { x: "10 (global)" }, note: "Kembali di luar, x yang terlihat tetap 10." }, { line: 6, out: "10" }]} />
+`UnboundLocalError`. Begitu ada `total = ...` di dalam, Python menganggap `total` milik fungsi itu, dan ia belum ada isinya. Kirim nilainya masuk, dan ambil hasilnya keluar:
+
+<TryIt>
+
+```py
+def add(total, amount):
+    return total + amount
+
+total = 1000
+total = add(total, 500)
+print(total)
+```
+
+</TryIt>
+
+## Lambda: fungsi kecil tanpa nama
+
+<TryIt>
+
+```py
+def by_price(cake):
+    return cake[1]
+
+menu = [("Pie", 15000), ("Donat", 4000), ("Brownies", 38000)]
+print(sorted(menu, key=by_price))
+print(sorted(menu, key=lambda cake: cake[1]))
+```
+
+</TryIt>
+
+`lambda cake: cake[1]` berarti "terima `cake`, serahkan `cake[1]`". `sorted` memanggilnya untuk setiap isi, lalu membandingkan hasilnya.
+
+## Paling sering dipakai
+
+<TryIt>
+
+```py
+orders = [
+    {"name": "Sari", "total": 24000},
+    {"name": "Budi", "total": 90000},
+]
+top = max(orders, key=lambda o: o["total"])
+print(top["name"])
+
+for o in sorted(orders, key=lambda o: o["name"]):
+    print(o["name"], o["total"])
+```
+
+</TryIt>
+
+Kalau fungsinya butuh lebih dari satu baris, atau dipakai dua kali, tulis `def`.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Variabel dalam fungsi bersifat lokal.
-2. Kirim data masuk lewat parameter, keluar lewat `return`.
-3. Pakai `lambda` untuk aturan sependek satu ekspresi.
-4. Untuk logika panjang, tetap pakai `def`.
+1. Di `menu.py`, tampilkan menu dari yang termurah: `sorted(menu.items(), key=lambda item: item[1])`.
+2. Tambahkan `reverse=True` untuk yang termahal dulu.
+3. Pastikan tidak ada fungsimu yang mengubah variabel di luarnya.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-def add():
-    total = 5
-
-add()
-print(total)
-```
-
-`total` hanya ada di dalam `add`, jadi muncul `NameError`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-def add():
-    return 5
-
-total = add()
-print(total)
-```
-
-Hasil dikirim keluar lewat `return`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `NameError` di luar fungsi | Nama itu hanya ada di dalam | `return` nilainya |
+| `UnboundLocalError` | Mengubah nama dari luar | Kirim sebagai parameter |
+| Tampil `<function <lambda> ...>` | Lambda tidak dipanggil | Berikan ke `key=` |
 
 ## Ringkasan
 
 <Recap>
 
-- Variabel di dalam fungsi bersifat lokal dan hilang setelah fungsi selesai.
-- `lambda p: ekspresi` adalah fungsi singkat tanpa nama.
-- `key=lambda ...` mengatur cara `sorted`, `min`, dan `max` membandingkan.
-- `map` mengubah tiap item, `filter` menyaring item.
+- Nama yang dibuat di dalam fungsi hanya berlaku di sana.
+- Kirim masuk lewat parameter, keluar lewat `return`.
+- `key=lambda x: ...` menentukan urutan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-lambda-01" />
-<Exercise id="python-lambda-02" />
-<Exercise id="python-lambda-03" />
+<Exercise id="python-lambda-05" />
+
+<Exercise id="python-lambda-06" />
+
+<Exercise id="python-lambda-07" />

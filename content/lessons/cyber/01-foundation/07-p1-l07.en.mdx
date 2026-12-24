@@ -1,0 +1,84 @@
+---
+title: "TCP, UDP and ports"
+description: "Why one server can run many services, and how to see which are open."
+track: cyber
+module: "Security foundations"
+order: 7
+duration: 15
+level: pemula
+exercises: [cyber-p1-l07-02, cyber-p1-l07-03]
+tags: [cyber, foundation]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can check which ports are open on a practice server and choose between TCP and UDP.
+
+## Before you start
+
+Scanning someone else's server without permission can be treated as an attack. Here the target is a practice server provided for you.
+
+## Ports: door numbers
+
+A server has one IP address but can run many services. A **port** is each service's door number.
+
+| Port | Service |
+|---|---|
+| 22 | SSH, remote login |
+| 53 | DNS |
+| 80 | HTTP |
+| 443 | HTTPS |
+
+When you open `http://toko.lab`, the browser uses port 80. `http://toko.lab:8080` means "try door 8080".
+
+## TCP and UDP
+
+| | TCP | UDP |
+|---|---|---|
+| Before sending | Three-step introduction | Just sends |
+| Something lost | Sent again | Left alone |
+| Order | Kept | Not guaranteed |
+| Good for | Web, email, files | Video calls, games, DNS |
+
+TCP's introduction goes: "hello" (SYN), "hello to you" (SYN-ACK), "good, let's start" (ACK). In a video call, sound that is half a second late is not worth resending, so UDP fits better.
+
+## Seeing open ports
+
+<Run cmd={"nmap aman.lab"} />
+
+`open` means a service is accepting. `Not shown: 998 closed` means the other doors were tried and nobody was there.
+
+For a single port, `nc -vz` knocks and leaves:
+
+<Run cmd={"nc -vz aman.lab 80\nnc -vz aman.lab 8080"} />
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p1-l07-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Reporting "port 443 is open" as a weakness | A website needs it. Report services that should not be open |
+| Reading `Connection refused` as "server down" | The server answered; there is just no service on that port |
+| Scanning an address outside the scope | Check the permission first. If unsure, ask |
+
+## Summary
+
+<Recap>
+
+- Ports separate services on one server. 80 for HTTP, 443 for HTTPS.
+- TCP keeps order and resends. UDP is fast with no guarantees.
+- An open port is a fact, not automatically a problem.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p1-l07-03" />

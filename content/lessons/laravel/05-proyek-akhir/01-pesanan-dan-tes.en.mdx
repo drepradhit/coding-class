@@ -1,0 +1,373 @@
+---
+title: "Final Project: Orders and Tests"
+description: "Customers order, the stock goes down safely, and tests prove that it all works."
+track: laravel
+module: Final Project
+order: 1
+level: menengah
+tags: [project, transaction, test, order]
+duration: 45
+exercises: [laravel-proyek-04, laravel-proyek-05, laravel-proyek-06, laravel-proyek-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+Your shop takes orders. Two people cannot buy the same last cake, and three tests check that every time you change the code.
+
+## Before you start
+
+You use the project `cake-shop` from all earlier lessons, up to [Logging in](/belajar/laravel/membangun-aplikasi/autentikasi). Rani's account exists. First save where you are now:
+
+```bash
+git add .
+git commit -m "Before orders"
+```
+
+## 1. Plan first
+
+| Question | Answer |
+|---|---|
+| Who orders? | Anyone, without logging in |
+| What do we store? | The cake, a name, a quantity, the total |
+| Who sees the orders? | Only Rani |
+| What can go wrong? | Odd quantities, too little stock, two people at once |
+
+The `total` is saved when someone orders. If you worked it out later, old orders would change as soon as Rani raises a price.
+
+## 2. A table of orders
+
+```bash
+php artisan make:model Order -mc
+```
+
+`-mc` creates a migration and a controller as well. Fill the migration `..._create_orders_table.php`:
+
+```php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('orders', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('cake_id')->constrained()->restrictOnDelete();
+            $table->string('customer');
+            $table->unsignedInteger('quantity');
+            $table->unsignedInteger('total');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('orders');
+    }
+};
+```
+
+`restrictOnDelete()` prevents deleting a cake that has been ordered, so the history stays whole.
+
+Fill `app/Models/Order.php`:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Order extends Model
+{
+    protected $fillable = ['cake_id', 'customer', 'quantity', 'total'];
+
+    public function cake(): BelongsTo
+    {
+        return $this->belongsTo(Cake::class);
+    }
+}
+```
+
+```bash
+php artisan migrate
+```
+
+## 3. Take the order
+
+Fill `app/Http/Controllers/OrderController.php`:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cake;
+use App\Models\Order;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class OrderController extends Controller
+{
+    public function index()
+    {
+        return view('orders.index', ['orders' => Order::with('cake')->latest()->paginate(20)]);
+    }
+
+    public function store(Request $request, Cake $cake)
+    {
+        $data = $request->validate([
+            'customer' => ['required', 'string', 'max:100'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        DB::transaction(function () use ($cake, $data) {
+            $taken = Cake::whereKey($cake->id)
+                ->where('stock', '>=', $data['quantity'])
+                ->decrement('stock', $data['quantity']);
+
+            if ($taken === 0) {
+                throw ValidationException::withMessages(['quantity' => 'There is not enough stock.']);
+            }
+
+            Order::create([...$data, 'cake_id' => $cake->id, 'total' => $cake->price * $data['quantity']]);
+        });
+
+        return redirect()->route('cakes.show', $cake)->with('status', 'We got your order. Thank you!');
+    }
+}
+```
+
+Read the part about the stock slowly:
+
+| Step | Why |
+|---|---|
+| `DB::transaction` | The stock goes down and the order is saved together, or neither happens |
+| `where('stock', '>=', ...)` then `decrement` | Checks and lowers in **one** command |
+| `$taken === 0` | No row changed, so there is not enough stock |
+| `throw` | Undoes the transaction and goes back to the form with a message |
+
+If you read the stock first and lower it afterwards, two people can both read the number 1.
+
+## 4. The routes
+
+Replace the contents of `routes/web.php`:
+
+```php
+<?php
+
+use App\Http\Controllers\CakeController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OrderController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/cakes');
+
+Route::get('/login', [LoginController::class, 'create'])->middleware('guest')->name('login');
+Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:5,1']);
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::resource('cakes', CakeController::class)->except(['index', 'show'])->middleware('auth');
+Route::resource('cakes', CakeController::class)->only(['index', 'show']);
+
+Route::post('/cakes/{cake}/orders', [OrderController::class, 'store'])->name('orders.store');
+Route::get('/orders', [OrderController::class, 'index'])->middleware('auth')->name('orders.index');
+```
+
+## 5. The pages
+
+The order form in `resources/views/cakes/show.blade.php`:
+
+```html
+<x-layout :title="$cake->name">
+    <p><x-price :amount="$cake->price" /></p>
+    <p>Stock: {{ $cake->stock }}</p>
+    <p>{{ $cake->description }}</p>
+
+    @if ($cake->stock > 0)
+        <form method="POST" action="{{ route('orders.store', $cake) }}">
+            @csrf
+            <p>
+                <label>Name: <input name="customer" value="{{ old('customer') }}"></label>
+                @error('customer') <strong>{{ $message }}</strong> @enderror
+            </p>
+            <p>
+                <label>Quantity: <input name="quantity" type="number" value="{{ old('quantity', 1) }}"></label>
+                @error('quantity') <strong>{{ $message }}</strong> @enderror
+            </p>
+            <button>Order</button>
+        </form>
+    @else
+        <p>Sold out</p>
+    @endif
+
+    @auth
+        <a href="{{ route('cakes.edit', $cake) }}">Edit</a>
+        <form method="POST" action="{{ route('cakes.destroy', $cake) }}">
+            @csrf
+            @method('DELETE')
+            <button>Delete</button>
+        </form>
+    @endauth
+</x-layout>
+```
+
+Create the folder `resources/views/orders` and the file `index.blade.php`:
+
+```html
+<x-layout title="Orders">
+    <table>
+        <tr><th>Customer</th><th>Cake</th><th>Quantity</th><th>Total</th></tr>
+        @foreach ($orders as $order)
+            <tr>
+                <td>{{ $order->customer }}</td>
+                <td>{{ $order->cake->name }}</td>
+                <td>{{ $order->quantity }}</td>
+                <td><x-price :amount="$order->total" /></td>
+            </tr>
+        @endforeach
+    </table>
+
+    {{ $orders->links() }}
+</x-layout>
+```
+
+Last, in `layout.blade.php`, add this link right below `@auth`:
+
+```html
+<a href="{{ route('orders.index') }}">Orders</a>
+```
+
+## 6. Try it as a customer
+
+<Steps>
+
+1. Log out of Rani's account and open Pie. There are 4 left.
+2. Order 9. You see "There is not enough stock."
+3. Order 4. You see "We got your order", and the form changes into **Sold out**.
+4. Log in as Rani and open **Orders**. The total is Rp48.000.
+
+</Steps>
+
+## 7. Let the computer check
+
+Repeating all that after every change is tiring. A **test** does it in a second.
+
+```bash
+php artisan make:test OrderTest
+```
+
+Replace the contents of `tests/Feature/OrderTest.php`:
+
+```php
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Cake;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class OrderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_an_order_lowers_the_stock(): void
+    {
+        $cake = Cake::create(['name' => 'Donut', 'price' => 7000, 'stock' => 5]);
+
+        $this->post("/cakes/{$cake->id}/orders", ['customer' => 'Budi', 'quantity' => 2])
+            ->assertRedirect("/cakes/{$cake->id}");
+
+        $this->assertSame(3, $cake->fresh()->stock);
+        $this->assertDatabaseHas('orders', ['customer' => 'Budi', 'total' => 14000]);
+    }
+
+    public function test_you_cannot_order_more_than_there_is(): void
+    {
+        $cake = Cake::create(['name' => 'Donut', 'price' => 7000, 'stock' => 1]);
+
+        $this->post("/cakes/{$cake->id}/orders", ['customer' => 'Budi', 'quantity' => 2])
+            ->assertSessionHasErrors('quantity');
+
+        $this->assertSame(1, $cake->fresh()->stock);
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_only_rani_sees_the_orders(): void
+    {
+        $this->get('/orders')->assertRedirect('/login');
+    }
+}
+```
+
+Run it:
+
+```bash
+php artisan test --filter=OrderTest
+```
+
+Three green tests. `RefreshDatabase` uses a temporary database in memory, so your shop's data is not touched.
+
+Now prove that the tests are useful:
+
+<Steps>
+
+1. In `OrderController`, delete the line `->where('stock', '>=', $data['quantity'])`.
+2. Run the tests again. One turns red and shows what is wrong.
+3. Put the line back. Green again.
+
+</Steps>
+
+The built-in `ExampleTest` opens `/` and expects a 200, but your shop redirects to `/cakes`. Delete the file `tests/Feature/ExampleTest.php`, and `php artisan test` is all green.
+
+## 8. Before people use it
+
+| Check | Why |
+|---|---|
+| `APP_DEBUG=false` and `APP_ENV=production` in the server's `.env` | Error pages do not give away code and settings |
+| `.env` is not in Git | `git ls-files .env` shows nothing |
+| HTTPS is on | Passwords do not travel in the open |
+| `php artisan migrate --force` on the server, not `migrate:fresh` | `fresh` deletes every order |
+| A backup of the database | Laptops and servers can break |
+
+## Challenges
+
+1. Add a column `status` (`new`, `sent`) and a button **Mark as sent** for Rani.
+2. Show today's total income on the orders page.
+3. Write a test: a quantity of 0 is refused.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `no such table: orders` | The migration has not run | `php artisan migrate` |
+| A cake cannot be deleted, `FOREIGN KEY constraint failed` | The cake has orders | That is on purpose. Set the stock to 0 to stop selling it |
+| A test fails with `419` | `.env` or `phpunit.xml` was changed | `APP_ENV` in `phpunit.xml` must be `testing` |
+| The stock went down but there is no order | There is no transaction | Wrap it in `DB::transaction` |
+
+## Summary
+
+<Recap>
+
+- Check and change the stock in one command, inside a transaction.
+- Save the total when someone orders.
+- Tests prove that your next change does not break what already works.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="laravel-proyek-04" />
+
+<Exercise id="laravel-proyek-05" />
+
+<Exercise id="laravel-proyek-06" />
+
+<Exercise id="laravel-proyek-07" />

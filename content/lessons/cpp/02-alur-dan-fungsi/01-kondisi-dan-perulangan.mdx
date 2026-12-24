@@ -1,123 +1,146 @@
 ---
-title: Kondisi dan Perulangan
-description: Ambil keputusan dengan if dan switch, lalu ulangi pekerjaan dengan for, while, dan range-for.
+title: "Kondisi dan Perulangan"
+description: "Pilih jalan dengan if dan switch, ulangi dengan for dan while."
 track: cpp
 module: Alur dan Fungsi
 order: 1
-duration: 7
 level: pemula
-exercises: [cpp-alur-01, cpp-alur-02]
 tags: [if, else, switch, for, while, range-for]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [cpp-alur-03, cpp-alur-04, cpp-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## Memilih jalan
+## Tujuan
+
+Programmu bisa memilih, menghitung, dan menampilkan menu yang terus bertanya.
+
+## Sebelum mulai
+
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
+
+## Memilih dan mengulang
+
+Buat `stock.cpp`:
 
 ```cpp
-int hp = 35;
+#include <iostream>
+#include <string>
 
-if (hp > 70) {
-    std::cout << "Sehat\n";
-} else if (hp > 30) {
-    std::cout << "Hati-hati\n";
-} else {
-    std::cout << "Cari ramuan!\n";
+int main() {
+    int stock = 4;
+
+    if (stock == 0) {
+        std::cout << "Habis\n";
+    } else if (stock < 5) {
+        std::cout << "Tinggal " << stock << "\n";
+    } else {
+        std::cout << "Banyak\n";
+    }
+
+    for (int i = 1; i <= 3; i++) {
+        std::cout << "Antrean " << i << "\n";
+    }
+
+    for (char letter : std::string("Pai")) {
+        std::cout << letter << "-";
+    }
+    std::cout << "\n";
 }
+```
+
+```bash
+g++ -std=c++20 -Wall stock.cpp -o stock
+```
+
+```bash
+./stock
 ```
 
 <Output>
-Hati-hati
+Tinggal 4
+Antrean 1
+Antrean 2
+Antrean 3
+P-a-i-
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="hp > 70?">Tidak, lanjut</FlowStep>
-<FlowStep icon="search" title="hp > 30?">Ya!</FlowStep>
-<FlowStep icon="terminal" title="Hati-hati">Cabang lain dilewati</FlowStep>
-</Flow>
+| Perulangan | Pakai kalau |
+|---|---|
+| `for (int i = 1; i <= 3; i++)` | Kamu tahu berapa kali |
+| `for (char letter : text)` | Kamu mau setiap isi, tanpa nomor |
+| `while (...)` | Kamu tidak tahu kapan berhenti |
 
-Untuk banyak pilihan pada satu nilai bulat atau char, `switch` lebih rapi:
+Gabungkan syarat dengan `&&` (dan), `||` (atau), dan `!` (bukan).
+
+## Menu yang terus bertanya
+
+Buat `menu.cpp`:
 
 ```cpp
-char key = 'w';
-switch (key) {
-    case 'w': std::cout << "Maju\n"; break;
-    case 's': std::cout << "Mundur\n"; break;
-    default:  std::cout << "Diam\n";
+#include <iostream>
+
+int main() {
+    int choice = -1;
+    while (choice != 0) {
+        std::cout << "1 Pesan, 0 Keluar: ";
+        if (!(std::cin >> choice)) break;
+
+        switch (choice) {
+            case 1:
+                std::cout << "Satu donat dicatat\n";
+                break;
+            case 0:
+                std::cout << "Sampai jumpa\n";
+                break;
+            default:
+                std::cout << "Tidak ada di menu\n";
+        }
+    }
 }
 ```
 
-<Callout type="warning">
-Lupa `break` membuat eksekusi "jatuh" ke case berikutnya.
-</Callout>
-
-## Mengulang
-
-<Compare>
-<Side title="for" tone="teal">
-
-Tahu berapa kali: hitung 1 sampai 5.
-
-</Side>
-<Side title="while" tone="sky">
-
-Ulang selama syarat benar: sampai HP habis.
-
-</Side>
-</Compare>
-
-```cpp
-for (int i = 1; i <= 3; i++) {
-    std::cout << "Putaran " << i << "\n";
-}
-
-int stamina = 10;
-while (stamina > 0) {
-    stamina -= 4;
-}
-std::cout << stamina << "\n";
+```bash
+g++ -std=c++20 -Wall menu.cpp -o menu
 ```
 
-<Output>
-Putaran 1
-Putaran 2
-Putaran 3
--2
-</Output>
-
-## range-for: ambil satu per satu
-
-C++ modern punya cara singkat untuk menelusuri isi koleksi tanpa indeks:
-
-```cpp
-int scores[] = {80, 95, 70};
-int total = 0;
-for (int s : scores) {
-    total += s;
-}
-std::cout << total << "\n";
+```bash
+./menu
 ```
 
 <Output>
-245
+1 Pesan, 0 Keluar: 1
+Satu donat dicatat
+1 Pesan, 0 Keluar: 7
+Tidak ada di menu
+1 Pesan, 0 Keluar: 0
+Sampai jumpa
 </Output>
 
-<Chat>
-<Say who="kamu">Titik dua di situ dibaca apa?</Say>
-<Say who="bit">"Untuk setiap s **di dalam** scores." Lebih sedikit tempat untuk salah indeks.</Say>
-</Chat>
+Baris `if (!(std::cin >> choice)) break;` penting. Tanpa itu, mengetik huruf membuat menunya berputar tanpa henti.
+
+<Exercise id="cpp-alur-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `if` selalu benar | `=` alih-alih `==` | `=` mengisi, `==` membandingkan |
+| `case` berikutnya ikut jalan | `break` kurang | Akhiri setiap `case` dengan `break;` |
+| Program tidak berhenti | Syaratnya tidak pernah berubah | Tekan **Ctrl + C**, lalu periksa isi perulangannya |
 
 ## Ringkasan
 
 <Recap>
 
-- `if` / `else if` / `else` memilih satu cabang dari atas ke bawah.
-- `switch` cocok untuk banyak pilihan nilai; jangan lupa `break`.
-- `for` untuk hitungan, `while` untuk "selama".
-- `for (auto x : koleksi)` menelusuri semua isi tanpa indeks.
+- `if`, `else if`, dan `else` untuk memilih. `switch` untuk satu nilai dengan banyak pilihan.
+- Range-`for` untuk setiap isi.
+- Setiap `while` harus punya jalan keluar.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-alur-01" />
-<Exercise id="cpp-alur-02" />
+<Exercise id="cpp-alur-04" />
+
+<Exercise id="cpp-alur-05" />

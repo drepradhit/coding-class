@@ -1,180 +1,107 @@
 ---
-title: EventEmitter
-description: Use EventEmitter to notify many listeners when something happens, a pattern found all over Node.
+title: "EventEmitter"
+description: "Tell several parts of a program at once when an order comes in."
 track: node
 module: Async in Node
 order: 4
-duration: 14
 level: menengah
-exercises: [node-event-01, node-event-02, node-event-03]
 tags: [EventEmitter, event, on, emit, once]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-event-04, node-event-05, node-event-06]
+updatedAt: 2026-12-24
 ---
 
-## The kitchen bell
+## Goal
 
-<Chat>
-<Say who="kamu">When a new order comes in, the cashier, the kitchen and the stock keeper all need to know. Do I really call each of their functions one by one?</Say>
-<Say who="bit">Use a **bell**! The cashier just rings the "new order" bell. Anyone listening for it gets moving on their own. In Node, this bell is called an **EventEmitter**.</Say>
-</Chat>
+You can send and listen to events, and recognize them inside Node.
 
-## Analogy: a bell and its listeners
+## Before you start
 
-<Flow>
-<FlowStep icon="shop" title="The cashier rings">`emit("order", data)`</FlowStep>
-<FlowStep icon="puzzle" title="The kitchen hears">Starts cooking</FlowStep>
-<FlowStep icon="list" title="Stock hears">Reduces ingredient stock</FlowStep>
-<FlowStep icon="money" title="Bookkeeping hears">Records the income</FlowStep>
-</Flow>
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-The cashier doesn't need to know who's listening. New listeners can be added anytime without touching the cashier's code.
-
-<KeyTerm term="EventEmitter">An object that registers listeners with `on(name, fn)` and calls them all with `emit(name, data)`.</KeyTerm>
-
-## EventEmitter in Node
+## Sent once, heard by many
 
 ```js
 import { EventEmitter } from "node:events";
 
-const warung = new EventEmitter();
+const shop = new EventEmitter();
 
-warung.on("order", (order) => {
-  console.log(`Kitchen: cooking ${order.menu}`);
-});
-warung.on("order", (order) => {
-  console.log(`Stock: use ingredients for ${order.menu} x${order.qty}`);
-});
+shop.on("order", (name, quantity) => console.log(`Kitchen: make ${quantity} ${name}`));
+shop.on("order", (name) => console.log(`Till: write down ${name}`));
+shop.once("order", () => console.log("First order of the day!"));
 
-warung.emit("order", { menu: "Soto", qty: 2 });
-warung.emit("order", { menu: "Bakso", qty: 1 });
+shop.emit("order", "donuts", 2);
+shop.emit("order", "pie", 1);
+```
+
+```bash
+node shop.js
 ```
 
 <Output>
-Kitchen: cooking Soto
-Stock: use ingredients for Soto x2
-Kitchen: cooking Bakso
-Stock: use ingredients for Bakso x1
+Kitchen: make 2 donuts
+Till: write down donuts
+First order of the day!
+Kitchen: make 1 pie
+Till: write down pie
 </Output>
 
-Listeners are called in the order they were registered, and **synchronously**, right when `emit` happens.
+| Function | Meaning |
+|---|---|
+| `on("order", fn)` | Run it every time |
+| `once("order", fn)` | Run it once, then stop listening |
+| `emit("order", ...)` | Send it, with as much data as you like |
+| `off("order", fn)` | Stop listening |
 
-## Building your own emitter
+The sender does not know who listens. Want a report too? Add one `on` and leave the rest alone.
 
-The browser doesn't have `node:events`, but the core is simple enough to imitate:
-
-<TryIt>
-```js
-class MiniEmitter {
-  constructor() {
-    this.listeners = {};
-  }
-  on(name, fn) {
-    (this.listeners[name] ??= []).push(fn);
-    return this;
-  }
-  off(name, fn) {
-    this.listeners[name] = (this.listeners[name] ?? []).filter((f) => f !== fn);
-    return this;
-  }
-  emit(name, ...args) {
-    const fns = this.listeners[name] ?? [];
-    fns.forEach((fn) => fn(...args));
-    return fns.length > 0;
-  }
-}
-
-const warung = new MiniEmitter();
-const cook = (o) => console.log(`Kitchen: cooking ${o.menu}`);
-warung.on("order", cook);
-warung.on("order", (o) => console.log(`Till: +Rp${o.price}`));
-
-warung.emit("order", { menu: "Soto", price: 18000 });
-warung.off("order", cook);
-warung.emit("order", { menu: "Tea", price: 4000 });
-console.log(warung.emit("close")); // nobody listens
-```
-</TryIt>
-
-After `off`, the kitchen stops listening, so the tea order only reaches the till.
-
-## Methods you'll use often
-
-```text
-on(name, fn)        listen every time
-once(name, fn)      listen only the first time, then stop
-off(name, fn)       stop listening
-emit(name, ...data) ring the bell, call every listener
-listenerCount(name) how many are listening
-```
-
-## A special event: "error"
-
-If an emitter emits an `"error"` event and **nobody** is listening, Node throws that error and the program can crash. Always attach an error listener:
+## The `error` event is special
 
 ```js
-warung.on("error", (err) => {
-  console.error("Something went wrong:", err.message);
-});
+import { EventEmitter } from "node:events";
 
-warung.emit("error", new Error("Out of gas"));
+const oven = new EventEmitter();
+oven.emit("error", new Error("The oven is off"));
+```
+
+```bash
+node error.js
 ```
 
 <Output>
-Something went wrong: Out of gas
+file:///Users/budi/learn-node/error.js:4
+oven.emit("error", new Error("The oven is off"));
+                   ^
+Error: The oven is off
 </Output>
 
-## Events are everywhere
+When nobody listens for `error`, the program stops. Always add `on("error", ...)`.
 
-Many parts of Node are EventEmitters under the hood. You'll meet the `on` pattern in the next modules:
+## You already use them
 
-```js
-server.on("request", handler);      // http server
-process.on("exit", () => {});       // the program is about to exit
-stream.on("data", (chunk) => {});   // a piece of the file arrived
-```
+Servers, files that are read bit by bit and `process` all send events: `server.on("error", ...)`, `process.on("SIGINT", ...)`.
 
-<Steps>
-
-1. Create an emitter with `new EventEmitter()`.
-2. Register listeners with `on` or `once`.
-3. Fire the event with `emit`, passing the data.
-4. Always attach an `"error"` listener.
-
-</Steps>
+<Exercise id="node-event-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| Nothing runs | `emit` came before `on`, or the names differ | Add the listener first and use the same name |
+| `MaxListenersExceededWarning` | `on` is called again and again, for example on every request | Add it once at the start |
+| The program dies with `Unhandled 'error' event` | Nobody listens for `error` | `on("error", ...)` |
 
-- Calling `emit` before `on`, then wondering why nothing reacts
-- Typos in event names: `"oder"` vs `"order"`
-- Not attaching an `"error"` listener
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Register listeners first, then `emit`
-- Keep event names in constants, like `const ORDER = "order"`
-- `on("error", ...)` on every emitter that can fail
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- An EventEmitter is like a bell: one `emit`, many listeners react.
-- `on` listens every time, `once` just once, `off` stops listening.
-- Listeners run in order, right when `emit` is called.
-- An `"error"` event with no listener crashes the program.
-- http servers, streams and `process` all use this pattern.
+- `on` listens, `emit` sends.
+- Always listen for `error`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-event-01" />
-<Exercise id="node-event-02" />
-<Exercise id="node-event-03" />
+<Exercise id="node-event-05" />
+
+<Exercise id="node-event-06" />

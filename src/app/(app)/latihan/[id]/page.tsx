@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExerciseView } from "@/components/exercise/ExerciseView";
+import { plain } from "@/components/exercise/Rich";
 import { allLessons, lessonUrl } from "@/lib/content";
 import { allExercises, getExercise } from "@/lib/exercises";
 import { getLocale, getMessages } from "@/lib/i18n/server";
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/latihan/[id]">): Promise<Metadata> {
   const e = getExercise((await params).id, await getLocale());
-  return e ? { title: (await getMessages()).exercise.pageTitle(e.title), description: e.prompt } : {};
+  return e ? { title: (await getMessages()).exercise.pageTitle(e.title), description: plain(e.prompt) } : {};
 }
 
 export default async function LatihanDetail({ params }: PageProps<"/latihan/[id]">) {

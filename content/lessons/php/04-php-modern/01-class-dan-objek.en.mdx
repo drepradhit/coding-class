@@ -1,155 +1,189 @@
 ---
-title: Classes and Objects
-description: Build classes with constructor promotion, control visibility, and use readonly, static, inheritance, interfaces, and enums.
+title: "Classes and Objects"
+description: "Keep a cake's data and rules together, so wrong data cannot exist."
 track: php
 module: Modern PHP
 order: 1
-duration: 11
 level: pemula
-exercises: [php-oop-01, php-oop-02]
 tags: [class, object, constructor, visibility, readonly, extends, interface, enum]
-updatedAt: 2026-12-06
+duration: 22
+exercises: [php-oop-04, php-oop-05, php-oop-06, php-oop-07]
+updatedAt: 2026-12-24
 ---
 
-## A mold for objects
+## Goal
 
-<Scene action="carry" say="One mold, many products.">
-A class is a mold. From the `Product` class you can make many product objects with different contents.
-</Scene>
+You can write a class `Cake` that guards its own stock, and read class code like you see in Laravel.
+
+## Before you start
+
+PHP is installed and the folder `learn-php` is open in VS Code. Not yet? Follow [Install PHP](/belajar/php/dasar-php/halo-php). Save each example as a file and run it with `php file-name.php`.
+
+## Why not just an array?
+
+PHP accepts both `["name" => "Donut", "stok" => 5]` and `["name" => "Donut", "stock" => -5]`. A class fixes the shape of the data and refuses what is wrong.
+
+## Your first class
 
 ```php
 <?php
-class Product
+class Cake
 {
     public function __construct(
-        public string $name,
-        private int $price,
-        public int $stock = 0,
+        public readonly string $name,
+        public readonly int $price,
+        private int $stock = 0,
     ) {}
 
-    public function priceLabel(): string
+    public function sell(int $quantity): int
     {
-        return "Rp" . number_format($this->price, 0, ',', '.');
+        if ($quantity > $this->stock) {
+            throw new InvalidArgumentException("Only {$this->stock} {$this->name} left");
+        }
+        $this->stock -= $quantity;
+        return $this->price * $quantity;
     }
 
-    public function isAvailable(): bool
+    public function isSoldOut(): bool
     {
-        return $this->stock > 0;
+        return $this->stock === 0;
     }
 }
 
-$coffee = new Product("Coffee", 18000, 5);
-echo $coffee->name, " ", $coffee->priceLabel(), "\n";
-echo $coffee->isAvailable() ? "in stock" : "sold out";
+$donut = new Cake("Donut", 7000, 5);
+
+echo $donut->name, "\n";
+echo $donut->sell(5), "\n";
+var_dump($donut->isSoldOut());
+
+try {
+    $donut->sell(1);
+} catch (InvalidArgumentException $e) {
+    echo $e->getMessage(), "\n";
+}
 ```
 
 <Output>
-Coffee Rp18.000
-in stock
+Donut
+35000
+bool(true)
+Only 0 Donut left
 </Output>
 
-`public string $name` inside the constructor creates the `name` property directly. This is called **constructor promotion**.
+| You write | Meaning |
+|---|---|
+| `class Cake` | The mould |
+| `new Cake(...)` | Make one cake from that mould |
+| `__construct` | Runs when the cake is made |
+| `$this` | The cake you are working with |
+| `->` | Read a property or call a function of the object |
 
-## Who may touch what
+`public`, `private` or `readonly` inside the brackets of `__construct` creates the property right away.
 
-<Flow>
-<FlowStep icon="globe" title="public">Reachable from anywhere</FlowStep>
-<FlowStep icon="home" title="protected">This class and its children</FlowStep>
-<FlowStep icon="user" title="private">Only inside this class</FlowStep>
-</Flow>
+## Who may touch what?
 
-```php
-echo $coffee->price;   // Error: Cannot access private property
-```
+| Word | Read from outside | Change from outside |
+|---|---|---|
+| `public` | Yes | Yes |
+| `public readonly` | Yes | No, it is filled in once |
+| `private` | No | No |
 
-A `private` property makes others go through methods like `priceLabel()`, so your rules always apply.
+`$donut->stock = 99;` is refused with `Cannot access private property`. The only way is `sell()`, and that is where the rule is checked.
 
-## readonly and static
-
-```php
-class Order
-{
-    private static int $count = 0;
-
-    public function __construct(public readonly string $code)
-    {
-        self::$count++;
-    }
-
-    public static function total(): int
-    {
-        return self::$count;
-    }
-}
-
-$a = new Order("A-001");
-$b = new Order("A-002");
-echo Order::total();     // 2
-// $a->code = "X";       // Error: readonly can only be set once
-```
-
-## Inheritance and interfaces
+## A fixed set of choices: `enum`
 
 ```php
-interface Payable
-{
-    public function pay(int $amount): string;
-}
-
-abstract class Payment implements Payable
-{
-    public function __construct(protected string $owner) {}
-}
-
-class Ewallet extends Payment
-{
-    public function pay(int $amount): string
-    {
-        return "{$this->owner} paid Rp$amount by e-wallet";
-    }
-}
-
-echo (new Ewallet("Rani"))->pay(25000);
-```
-
-<Output>
-Rani paid Rp25000 by e-wallet
-</Output>
-
-## Enums for fixed choices
-
-```php
+<?php
 enum Status: string
 {
-    case Pending = 'pending';
-    case Paid    = 'paid';
-    case Shipped = 'shipped';
+    case New = "new";
+    case Paid = "paid";
+    case Sent = "sent";
 
     public function label(): string
     {
         return match ($this) {
-            Status::Pending => 'Awaiting payment',
-            Status::Paid    => 'Paid',
-            Status::Shipped => 'Shipped',
+            self::New => "Waiting for payment",
+            self::Paid => "Being prepared",
+            self::Sent => "On its way",
         };
     }
 }
 
-echo Status::from('paid')->label();   // Paid
+$status = Status::from("paid");
+echo $status->label(), "\n";
+var_dump(Status::tryFrom("piad"));
 ```
+
+<Output>
+Being prepared
+NULL
+</Output>
+
+The typo `"piad"` is noticed at once. With plain text, it would be saved without a word.
+
+## Inheritance
+
+`extends` takes everything from another class, then adds or replaces a part. You will see it often in Laravel:
+
+```php
+<?php
+class Page
+{
+    public function __construct(protected string $title) {}
+
+    public function render(): string
+    {
+        return "<h1>{$this->title}</h1>";
+    }
+}
+
+class SalePage extends Page
+{
+    public function render(): string
+    {
+        return parent::render() . "<p>10% off</p>";
+    }
+}
+
+echo (new SalePage("Sale"))->render(), "\n";
+```
+
+<Output>
+&lt;h1>Sale&lt;/h1>&lt;p>10% off&lt;/p>
+</Output>
+
+Classes that extend it may use what is `protected`. `parent::` calls the original version.
+
+## Called without an object
+
+Something `static` belongs to the class, not to one object. You call it with `::`, such as `Status::from("paid")` above. In Laravel: `Post::all()`.
+
+## Common mistakes
+
+| Message | Why | Fix |
+|---|---|---|
+| `Undefined property: Cake::$nama` | A typo in the property name | `$this->name`, without a second `$` |
+| `Cannot modify readonly property` | You change something that is already filled in | Make a new object |
+| `Call to a member function sell() on null` | The variable is empty | Check where its value comes from |
+| `Undefined variable $name` inside a method | You forgot `$this->` | `$this->name` |
 
 ## Summary
 
 <Recap>
 
-- `new ClassName(...)` makes an object; `->` reaches properties and methods.
-- Constructor promotion: visibility on constructor parameters = properties.
-- `public`, `protected`, `private` control access; `readonly` is set only once.
-- `static` belongs to the class (`::`), `extends` inherits, `interface` is a contract, `enum` holds fixed choices.
+- A `class` is a mould, `new` makes an object, `$this` is that object itself.
+- `private` and `readonly` protect data from outside.
+- `enum` is for a fixed set of choices, `extends` reuses another class.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-oop-01" />
-<Exercise id="php-oop-02" />
+<Exercise id="php-oop-04" />
+
+<Exercise id="php-oop-05" />
+
+<Exercise id="php-oop-06" />
+
+<Exercise id="php-oop-07" />

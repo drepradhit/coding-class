@@ -1,0 +1,154 @@
+---
+title: "Store Data with SQLite"
+description: "A real database in one file, already part of Node."
+track: node
+module: Data and Settings
+order: 2
+level: menengah
+tags: [sqlite, database, sql]
+duration: 25
+exercises: [node-sqlite-01, node-sqlite-02, node-sqlite-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+Your orders are in a database, and still there after a restart.
+
+## Before you start
+
+- Node **22.13** or newer. Check with `node --version`.
+- You know `SELECT` and `INSERT`. Not yet? See the [SQL](/belajar/sql) course.
+
+## 1. Create a database
+
+SQLite is part of Node, so there is nothing to install. Create `db.js`:
+
+```js
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+const folder = path.join(import.meta.dirname, "data");
+mkdirSync(folder, { recursive: true });
+
+export const db = new DatabaseSync(path.join(folder, "shop.db"));
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY,
+    customer TEXT NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0)
+  )
+`);
+```
+
+The file `data/shop.db` is created the first time you run it. Add `data` to `.gitignore`.
+
+## 2. Store and read
+
+Create `add.js`:
+
+```js
+import { db } from "./db.js";
+
+const insert = db.prepare("INSERT INTO orders (customer, quantity) VALUES (?, ?)");
+const result = insert.run("Sari", 2);
+console.log("Order number:", result.lastInsertRowid);
+
+const all = db.prepare("SELECT customer, quantity FROM orders").all();
+console.log("Orders:", all.length);
+
+const one = db.prepare("SELECT customer FROM orders WHERE id = ?").get(1);
+console.log("Order 1:", one.customer);
+
+console.log("Order 999:", db.prepare("SELECT * FROM orders WHERE id = ?").get(999));
+```
+
+Run it twice:
+
+```bash
+node add.js
+```
+
+<Output>
+Order number: 1
+Orders: 1
+Order 1: Sari
+Order 999: undefined
+</Output>
+
+```bash
+node add.js
+```
+
+<Output>
+Order number: 2
+Orders: 2
+Order 1: Sari
+Order 999: undefined
+</Output>
+
+The number goes up, because the data is in a file. Node 22 and 24 may show an `ExperimentalWarning`. That is only a notice.
+
+| Function | For |
+|---|---|
+| `db.exec(sql)` | SQL without a result, such as creating a table |
+| `.run(...)` | `INSERT`, `UPDATE`, `DELETE` |
+| `.get(...)` | One row, or `undefined` |
+| `.all(...)` | All rows, as an array |
+
+## 3. Always use question marks
+
+Imagine a visitor types this in the name box: `x' OR '1'='1`
+
+```js
+import { db } from "./db.js";
+
+const typed = "x' OR '1'='1";
+
+const unsafe = db.prepare(`SELECT * FROM orders WHERE customer = '${typed}'`).all();
+console.log("Glued: every order leaks:", unsafe.length > 0);
+
+const safe = db.prepare("SELECT * FROM orders WHERE customer = ?").all(typed);
+console.log("With a question mark:", safe.length);
+```
+
+```bash
+node inject.js
+```
+
+<Output>
+Glued: every order leaks: true
+With a question mark: 0
+</Output>
+
+When you glue it in, their text becomes part of the SQL command. That is called **SQL injection**. With a `?`, it always counts as data.
+
+Never glue someone's input into SQL, even when it looks safe.
+
+<Exercise id="node-sqlite-01" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `No such built-in module: node:sqlite` | Node is too old | Install the latest LTS version |
+| `CHECK constraint failed` | The quantity is 0 or below | Check input before you store it |
+| `database is locked` | Another program is writing | Close other programs that have the file open |
+
+## Summary
+
+<Recap>
+
+- `new DatabaseSync(path)` opens a database.
+- `prepare` with `?`, then `run`, `get` or `all`.
+- Do not glue input into SQL.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-sqlite-02" />
+
+<Exercise id="node-sqlite-03" />

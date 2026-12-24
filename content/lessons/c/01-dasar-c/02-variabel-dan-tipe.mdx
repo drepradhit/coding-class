@@ -1,111 +1,117 @@
 ---
-title: Variabel dan Tipe Data
-description: Deklarasikan variabel dengan tipe yang tepat dan tampilkan dengan format specifier.
+title: "Variabel dan tipe data"
+description: "Simpan jumlah, harga, dan huruf, lalu tampilkan dengan format yang benar."
 track: c
 module: Dasar C
 order: 2
-duration: 7
 level: pemula
-exercises: [c-variabel-01, c-variabel-02]
 tags: [variabel, int, float, double, char, printf, const]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [c-variabel-03, c-variabel-04, c-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Tipe ditulis di depan
+## Tujuan
 
-<Compare>
-<Side title="Python" tone="sky" good>
+Kamu bisa memilih tipe yang tepat untuk sebuah nilai dan menampilkannya dengan `printf`.
 
-`age = 17`
+## Sebelum mulai
 
-Tipe ditebak otomatis.
+Compiler sudah terpasang dan `halo.c` berhasil dijalankan. Buka folder `belajar-c` dan buat file baru `barang.c`.
 
-</Side>
-<Side title="C" tone="sun" good>
+## Tipe harus disebut
 
-`int age = 17;`
+Di C, setiap variabel punya tipe yang tidak bisa berganti. Tipe menentukan apa yang boleh disimpan dan berapa besar tempatnya.
 
-Tipe **wajib** ditulis dan tidak bisa berubah.
+| Tipe | Untuk | Contoh | Penanda di `printf` |
+|---|---|---|---|
+| `int` | Bilangan bulat | `int stok = 12;` | `%d` |
+| `double` | Bilangan pecahan | `double berat = 1.5;` | `%f` |
+| `char` | Satu huruf | `char rak = 'B';` | `%c` |
+| `char[]` | Teks | `char nama[] = "Kopi";` | `%s` |
 
-</Side>
-</Compare>
+Satu huruf memakai kutip tunggal, teks memakai kutip ganda.
 
-<Flow>
-<FlowStep icon="puzzle" title="int">Bulat: `42`</FlowStep>
-<FlowStep icon="cpu" title="float / double">Pecahan: `3.14`</FlowStep>
-<FlowStep icon="list" title="char">Satu huruf: `'A'`</FlowStep>
-</Flow>
-
-## Menampilkan dengan format specifier
-
-<Chat>
-<Say who="kamu">Gimana cara print isi variabel?</Say>
-<Say who="bit">`printf` butuh "tempat duduk" sesuai tipe: `%d` untuk int, `%f` untuk float, `%c` untuk char, `%s` untuk teks.</Say>
-</Chat>
+## Contoh lengkap
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int age = 17;
-    float height = 165.5f;
-    double pi = 3.14159;
-    char grade = 'A';
+    char nama[] = "Kopi";
+    int stok = 12;
+    double berat = 1.5;
+    char rak = 'B';
 
-    printf("Umur: %d tahun\n", age);
-    printf("Tinggi: %.1f cm\n", height);
-    printf("Pi: %.2f\n", pi);
-    printf("Nilai: %c\n", grade);
+    printf("Barang: %s\n", nama);
+    printf("Stok: %d\n", stok);
+    printf("Berat: %.1f kg\n", berat);
+    printf("Rak: %c\n", rak);
+
+    stok = stok - 2;
+    printf("Sisa stok: %d\n", stok);
     return 0;
 }
 ```
 
-<Output>
-Umur: 17 tahun
-Tinggi: 165.5 cm
-Pi: 3.14
-Nilai: A
-</Output>
+Compile dan jalankan:
 
-`%.2f` artinya tampilkan 2 angka di belakang koma.
-
-## Konstanta
-
-<Scene action="think" say="Nilai ini tidak boleh berubah.">
-Tambahkan `const` supaya nilai terkunci. Kalau ada kode yang mencoba mengubahnya, compiler menolak.
-</Scene>
-
-```c
-const int DAYS_IN_WEEK = 7;
-// DAYS_IN_WEEK = 8;  -> error: assignment of read-only variable
-```
-
-## Hati-hati: pembagian bulat
-
-```c
-int a = 7, b = 2;
-printf("%d\n", a / b);           // int / int
-printf("%.1f\n", (float)a / b);  // cast first
+```bash
+gcc -Wall barang.c -o barang
+./barang
 ```
 
 <Output>
-3
-3.5
+Barang: Kopi
+Stok: 12
+Berat: 1.5 kg
+Rak: B
+Sisa stok: 10
 </Output>
 
-Dua `int` dibagi menghasilkan `int`; sisanya dibuang. Ubah salah satunya jadi `float` (casting) untuk hasil pecahan.
+`%.1f` berarti satu angka di belakang koma. Tanda `=` bukan "sama dengan", melainkan "isi dengan": hitung sisi kanan dulu, lalu simpan ke kiri.
+
+## Nilai yang tidak boleh berubah
+
+Tambahkan `const` supaya compiler menolak perubahan yang tidak sengaja:
+
+```c
+const int HARGA_KOPI = 15000;
+```
+
+## Coba ubah
+
+<Steps>
+
+1. Tambahkan variabel `int harga = 15000;` dan tampilkan.
+2. Ganti `%.1f` menjadi `%.3f`. Apa yang berubah?
+3. Ganti `%d` di baris stok menjadi `%s`, lalu compile dengan `-Wall`. Baca peringatannya, lalu kembalikan.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Angka aneh, misalnya `32767` | Variabel dipakai sebelum diisi | Beri nilai saat membuatnya: `int stok = 0;` |
+| Peringatan `format specifies type` | Penanda tidak cocok dengan tipenya | `int` dengan `%d`, `double` dengan `%f` |
+| `1.5` tersimpan sebagai `1` | Pecahan disimpan ke `int` | Pakai `double` |
+| Error di `'Kopi'` | Teks memakai kutip tunggal | Pakai kutip ganda: `"Kopi"` |
 
 ## Ringkasan
 
 <Recap>
 
-- Variabel C ditulis `tipe nama = nilai;`. Tipe dasar: `int`, `float`, `double`, `char`.
-- `printf` memakai `%d`, `%f`, `%c`, `%s`; `%.2f` mengatur angka di belakang koma.
-- `const` mengunci nilai; `int / int` selalu bulat, pakai casting untuk pecahan.
+- Tipe ditulis sebelum nama: `int stok = 12;`.
+- Setiap tipe punya penanda sendiri di `printf`.
+- Selalu isi variabel sebelum membacanya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-variabel-01" />
-<Exercise id="c-variabel-02" />
+<Exercise id="c-variabel-03" />
+
+<Exercise id="c-variabel-04" />
+
+<Exercise id="c-variabel-05" />

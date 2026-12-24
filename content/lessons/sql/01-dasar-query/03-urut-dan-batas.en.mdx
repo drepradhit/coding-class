@@ -1,85 +1,140 @@
 ---
-title: ORDER BY, LIMIT, DISTINCT
-description: Sort results, take the top few rows, and drop repeated values.
+title: "ORDER BY, LIMIT, DISTINCT"
+description: "Sort the result, take the first few and drop duplicates."
 track: sql
 module: Query Basics
 order: 3
-duration: 6
 level: pemula
-exercises: [sql-order-01, sql-order-02]
 tags: [order by, limit, distinct, sorting]
-updatedAt: 2026-12-06
+duration: 10
+exercises: [sql-order-04, sql-order-05, sql-order-06, sql-order-07]
+updatedAt: 2026-12-24
 ---
 
-## Sort the results
+## Goal
+
+You can make a "3 most expensive products" list and a list of cities without duplicates.
+
+## Before you start
+
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Sort
+
+Without `ORDER BY`, a database may return the rows in any order.
 
 <TryIt>
+
 ```sql
-SELECT name, price FROM products ORDER BY price;
+SELECT name, price
+FROM products
+ORDER BY price;
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="ASC" tone="sky" good>
+| Write | Order |
+|---|---|
+| `ORDER BY price` | Smallest first (`ASC`, the default) |
+| `ORDER BY price DESC` | Largest first |
+| `ORDER BY name` | By letter |
 
-Small to big, A to Z. This is the default.
+`DESC` is short for *descending*.
 
-</Side>
-<Side title="DESC" tone="sun" good>
-
-Big to small, Z to A.
-
-</Side>
-</Compare>
-
-## Top 3 most expensive
-
-<Scene action="victory" say="First place: Martabak!">
-Combine `ORDER BY ... DESC` with `LIMIT` to build a leaderboard.
-</Scene>
+## A second order for ties
 
 <TryIt>
+
+```sql
+SELECT name, category, price
+FROM products
+ORDER BY category, price DESC;
+```
+
+</TryIt>
+
+The categories are sorted first. Within one category, the most expensive is on top. `DESC` only applies to the column right before it.
+
+## Take the first few
+
+<TryIt>
+
 ```sql
 SELECT name, price
 FROM products
 ORDER BY price DESC
 LIMIT 3;
 ```
+
 </TryIt>
 
-The order of the clauses is fixed:
+`LIMIT 3` takes the first three rows **after** sorting. Without `ORDER BY`, "the first three" means nothing.
 
-<Flow>
-<FlowStep icon="list" title="SELECT … FROM">Take</FlowStep>
-<FlowStep icon="search" title="WHERE">Filter</FlowStep>
-<FlowStep icon="fix" title="ORDER BY">Sort</FlowStep>
-<FlowStep icon="check" title="LIMIT">Cut</FlowStep>
-</Flow>
+## The next page
 
-## No repeats: DISTINCT
-
-<Chat>
-<Say who="kamu">Which cities do our customers come from?</Say>
-<Say who="bit">`SELECT city` shows Jakarta twice. Use `DISTINCT` so each city appears once.</Say>
-</Chat>
+`OFFSET` skips some rows first. This is how a web shop makes page 2:
 
 <TryIt>
+
 ```sql
-SELECT DISTINCT city FROM customers ORDER BY city;
+SELECT name, price
+FROM products
+ORDER BY price DESC
+LIMIT 3 OFFSET 3;
 ```
+
 </TryIt>
+
+## Drop duplicates
+
+<TryIt>
+
+```sql
+SELECT DISTINCT city
+FROM customers
+ORDER BY city;
+```
+
+</TryIt>
+
+The 8 customers have 5 different cities and one `NULL`. SQLite sorts `NULL` first.
+
+## The order of writing
+
+```text
+SELECT   which columns?
+FROM     from which table?
+WHERE    which rows?
+ORDER BY sorted by what?
+LIMIT    how many?
+```
+
+You may leave out what you do not need, but you may not change the order.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `near "WHERE": syntax error` | `WHERE` comes after `ORDER BY` | Follow the order above |
+| Not the three most expensive | You forgot `DESC` | `ORDER BY price DESC` |
+| Still duplicate cities | `DISTINCT` looks at **all** selected columns | Select only `city` |
 
 ## Summary
 
 <Recap>
 
-- `ORDER BY column` sorts; add `DESC` to reverse it.
-- `LIMIT n` keeps the first n rows.
-- `DISTINCT` drops repeated rows.
+- `ORDER BY column` sorts, `DESC` reverses it.
+- `LIMIT` takes the first few, `OFFSET` skips some.
+- `DISTINCT` drops rows that are exactly the same.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-order-01" />
-<Exercise id="sql-order-02" />
+<Exercise id="sql-order-04" />
+
+<Exercise id="sql-order-05" />
+
+<Exercise id="sql-order-06" />
+
+<Exercise id="sql-order-07" />

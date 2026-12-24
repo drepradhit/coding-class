@@ -1,0 +1,88 @@
+---
+title: "Wireshark and packet capture"
+description: "Record your own laptop's traffic and find the TCP and HTTP conversation inside."
+track: cyber
+module: "Reading evidence"
+order: 10
+duration: 25
+level: pemula
+exercises: [cyber-p3-l10-02, cyber-p3-l10-03]
+tags: [cyber, evidence]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can record a visit to Juice Shop and point out the TCP introduction and the HTTP request.
+
+## Before you start
+
+- Juice Shop is running at `localhost:3000`.
+- Record only your own computer's traffic. Recording someone else's network needs permission.
+
+## How it differs from Burp
+
+Burp sees whole **HTTP messages**. Wireshark sees **packets**, the small pieces that carry them. Use Wireshark when the question is about the network: did the connection open, was something lost, where did the packets go.
+
+## Install and record
+
+<Steps>
+
+1. Download from [wireshark.org](https://www.wireshark.org/download.html) and install. On Windows, accept installing **Npcap**. On macOS, also install the included **ChmodBPF** so recording is allowed.
+2. Open Wireshark. In the interface list choose the one for your own computer: **Loopback: lo0** on macOS, **Loopback: lo** on Linux, or **Adapter for loopback traffic capture** on Windows.
+3. Double-click it to start recording.
+4. In a browser open `http://localhost:3000` and reload once.
+5. Back in Wireshark, press the red square to stop.
+
+</Steps>
+
+**It worked if** the packet list fills with lines.
+
+## Find what matters
+
+Type into the filter box at the top and press Enter:
+
+| Filter | Shows |
+|---|---|
+| `tcp.port == 3000` | All packets to and from Juice Shop |
+| `http` | Only HTTP messages |
+| `tcp.flags.syn == 1` | Packets that open a connection |
+
+Right-click an HTTP packet, choose **Follow**, then **TCP Stream**. Wireshark joins the pieces into one conversation.
+
+## Reading the order
+
+1. `SYN`, `SYN, ACK`, `ACK`: the connection opens.
+2. `GET / HTTP/1.1`: the request.
+3. Several data packets: the response, in pieces.
+4. `FIN`: the connection closes.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p3-l10-02" />
+
+## Common mistakes
+
+| Symptom | Cause | What to do |
+|---|---|---|
+| No packets at all | Wrong interface | Choose **loopback**, not Wi-Fi |
+| The filter box turns red | The filter is written wrong | Use two equals signs: `==` |
+| HTTPS content is unreadable | It is encrypted | Normal. This practice uses local HTTP |
+
+## Summary
+
+<Recap>
+
+- Wireshark sees packets, Burp sees HTTP messages.
+- For `localhost`, record the loopback interface.
+- A display filter only hides packets. The recording stays complete.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p3-l10-03" />

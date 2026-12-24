@@ -1,0 +1,133 @@
+---
+title: "Settings with .env"
+description: "Keep keys and port numbers out of your code, and out of Git."
+track: node
+module: Data and Settings
+order: 1
+level: menengah
+tags: [env, dotenv, secrets]
+duration: 15
+exercises: [node-env-01, node-env-02, node-env-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+Your keys and settings are in `.env`, and the program tells you when one is missing.
+
+## Before you start
+
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
+
+## Why not in the code?
+
+- Your laptop and the server use different values.
+- Code usually goes to GitHub. Anyone can use a key that goes with it.
+
+## 1. Create the file
+
+Create `.env` in the project folder:
+
+```text
+PORT=3000
+SHOP_NAME=Rani's Shop
+STAFF_KEY=change-to-a-long-key
+```
+
+There are no spaces around the `=`. Use quotes only when a value needs them.
+
+## 2. Read it in one place
+
+Create `config.js`:
+
+```js
+function required(name) {
+  const value = process.env[name];
+  if (!value) throw new Error(`The setting ${name} is missing. See .env.example`);
+  return value;
+}
+
+export const config = {
+  port: Number(process.env.PORT ?? 3000),
+  shopName: process.env.SHOP_NAME ?? "Shop",
+  staffKey: required("STAFF_KEY"),
+};
+```
+
+Create `show.js`:
+
+```js
+import { config } from "./config.js";
+
+console.log(config.shopName, "port", config.port);
+```
+
+Node reads `.env` when you ask for it:
+
+```bash
+node --env-file=.env show.js
+```
+
+<Output>
+Rani's Shop port 3000
+</Output>
+
+Without `--env-file` there is no key:
+
+```bash
+node show.js
+```
+
+<Output>
+file:///Users/budi/learn-node/config.js:3
+  if (!value) throw new Error(`The setting $&#123;name&#125; is missing. See .env.example`);
+                    ^
+Error: The setting STAFF_KEY is missing. See .env.example
+</Output>
+
+A program that stops at the start with a clear message beats a server that breaks in the middle of the night.
+
+## 3. Keep it from leaking
+
+Add it to `.gitignore`:
+
+```text
+node_modules
+.env
+```
+
+Then create `.env.example` without the secrets, and do put this one in Git:
+
+```text
+PORT=3000
+SHOP_NAME=
+STAFF_KEY=
+```
+
+**Is a key in Git already?** Removing the file is not enough, because it stays in the history. Make a new key and turn off the old one.
+
+<Exercise id="node-env-01" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| The value is `undefined` | You forgot `--env-file=.env` | Put it in `scripts`: `"dev": "node --watch --env-file=.env app.js"` |
+| `node: .env: not found` | The terminal is in another folder, or the file is called `.env.txt` | Check with `ls -a` |
+| `"3000" + 1` becomes `"30001"` | It is always text | `Number(...)` |
+
+## Summary
+
+<Recap>
+
+- Secrets in `.env`, the list of names in `.env.example`.
+- `node --env-file=.env app.js`.
+- Replace a key that has leaked.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-env-02" />
+
+<Exercise id="node-env-03" />

@@ -1,158 +1,143 @@
 ---
-title: Status Code dan Penanganan Error
-description: Memilih status code yang tepat dan menangani error dengan middleware error supaya API menjawab dengan rapi.
+title: "Status dan Penanganan Error"
+description: "Satu tempat untuk semua error, tanpa membocorkan rahasia."
 track: node
 module: Express
 order: 4
-duration: 14
 level: menengah
-exercises: [node-err-01, node-err-02, node-err-03]
 tags: [status, error, "404", "500", middleware]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [node-err-04, node-err-05, node-err-06]
+updatedAt: 2026-12-24
 ---
 
-## Bilang apa adanya
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau ada yang salah, aku kirim saja `res.json({ error: ... })` dengan status 200?</Say>
-<Say who="bit">Jangan. Klien membaca **status code** dulu untuk tahu apa yang terjadi. Status 200 berarti "semua beres", jadi kalau salah, bilang salah dengan angka yang tepat.</Say>
-</Chat>
+API-mu menjawab setiap kegagalan dengan rapi, dan rahasianya tetap di server.
 
-## Analogi: lampu lalu lintas
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="check" title="2xx hijau">Berhasil: 200 OK, 201 dibuat, 204 tanpa isi</FlowStep>
-<FlowStep icon="user" title="4xx kuning: salahmu">Klien keliru: 400 data salah, 401 belum login, 403 dilarang, 404 tidak ada</FlowStep>
-<FlowStep icon="bug" title="5xx merah: salahku">Server bermasalah: 500 error di dalam</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-<KeyTerm term="Status code">Angka tiga digit di setiap respons HTTP yang menyatakan hasil permintaan secara singkat.</KeyTerm>
+## Satu penangan untuk semuanya
 
-## Memakai status di Express
+Ganti `app.js`:
 
 ```js
-app.post("/notes", (req, res) => {
-  const { title } = req.body;
-  if (!title) {
-    return res.status(400).json({ error: "title wajib diisi" });
+import express from "express";
+
+const app = express();
+app.use(express.json());
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
   }
-  const note = { id: nextId++, title };
-  notes.push(note);
-  res.status(201).json(note);
-});
-
-app.delete("/notes/:id", (req, res) => {
-  const before = notes.length;
-  notes = notes.filter((n) => n.id !== Number(req.params.id));
-  if (notes.length === before) return res.status(404).json({ error: "Tidak ketemu" });
-  res.status(204).end();
-});
-```
-
-`204` berarti sukses tapi tanpa isi, jadi pakai `end()` dan bukan `json()`.
-
-## Memilih status dengan logika
-
-Memilih status bisa dipisah menjadi fungsi murni yang mudah dites:
-
-<TryIt>
-```js
-function pickStatus(result) {
-  if (result.error) return 500;
-  if (result.invalid) return 400;
-  if (result.missing) return 404;
-  if (result.created) return 201;
-  return 200;
 }
 
-console.log(pickStatus({ created: true }));
-console.log(pickStatus({ missing: true }));
-console.log(pickStatus({}));
-```
-</TryIt>
+app.post("/orders", (req, res) => {
+  const { customer } = req.body ?? {};
+  if (!customer) throw new HttpError(400, "Nama wajib diisi");
+  res.status(201).json({ id: 1, customer });
+});
 
-## Menangkap error yang tak terduga
-
-Kadang kode melempar error: database mati, JSON rusak, dan sebagainya. Express punya middleware khusus dengan **empat** parameter, dipasang paling akhir:
-
-```js
-app.get("/boom", (req, res) => {
-  throw new Error("Ada yang rusak");
+app.get("/report", () => {
+  throw new Error("Kata sandi database: tepung123");
 });
 
 app.use((req, res) => {
-  res.status(404).json({ error: "Rute tidak ada" });
+  res.status(404).json({ error: "Alamat tidak ada" });
 });
 
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: "Terjadi kesalahan di server" });
+app.use((error, req, res, next) => {
+  const status = error.status ?? 500;
+  if (status >= 500) console.error(error);
+  res.status(status).json({ error: status >= 500 ? "Ada masalah di server" : error.message });
 });
+
+app.listen(3000, () => console.log("http://localhost:3000"));
+```
+
+```bash
+node app.js
+```
+
+Buat `try.js`, lalu jalankan di terminal kedua:
+
+```js
+const api = "http://localhost:3000";
+const json = { "content-type": "application/json" };
+
+for (const [path, options] of [
+  ["/orders", { method: "POST", headers: json, body: '{"customer":"Sari"}' }],
+  ["/orders", { method: "POST", headers: json, body: "{}" }],
+  ["/report", {}],
+  ["/abc", {}],
+]) {
+  const response = await fetch(api + path, options);
+  console.log(path, response.status, await response.json());
+}
+```
+
+```bash
+node try.js
 ```
 
 <Output>
-GET /boom     -> 500, "Terjadi kesalahan di server"
-GET /kopi     -> 404, "Rute tidak ada"
+/orders 201 &#123; id: 1, customer: 'Sari' &#125;
+/orders 400 &#123; error: 'Nama wajib diisi' &#125;
+/report 500 &#123; error: 'Ada masalah di server' &#125;
+/abc 404 &#123; error: 'Alamat tidak ada' &#125;
 </Output>
 
-Keempat parameter itu wajib ada, walaupun `next` tidak dipakai. Dari jumlah parameternya Express tahu ini penanganan error. Jangan bocorkan detail error (seperti stack trace) ke klien; cukup catat di log server.
+Perhatikan `/report`. Pesan aslinya berisi kata sandi. Pengunjung hanya melihat pesan umum, sedangkan pesan lengkapnya ada di terminal server.
 
-## Handler async
+## Cara kerjanya
 
-Di Express 5, error dari handler `async` yang melempar atau menolak promise otomatis diteruskan ke middleware error. Di versi lama, bungkus dengan `try/catch` lalu panggil `next(err)`.
+1. `throw` di dalam handler menghentikannya.
+2. Express mencari fungsi dengan **empat** parameter: `(error, req, res, next)`.
+3. Fungsi itu memilih status dan pesannya.
 
-```js
-app.get("/notes/:id", async (req, res, next) => {
-  try {
-    const note = await findNote(req.params.id);
-    res.json(note);
-  } catch (err) {
-    next(err);
-  }
-});
-```
+Penangan 404 ada di bawah semua alamat, dan penangan error paling bawah.
 
-<Steps>
+Di Express 5, error dari handler `async` juga sampai ke sini. Di Express 4 kamu harus menangkapnya sendiri dan memanggil `next(error)`.
 
-1. Validasi data, balas 400 bila salah.
-2. Cari data, balas 404 bila tak ada.
-3. Sukses: 200, 201, atau 204 sesuai kasus.
-4. Pasang middleware error 4-parameter paling akhir untuk sisanya.
+## Pilih kodenya
 
-</Steps>
+| Kode | Kapan |
+|---|---|
+| 400 | Isinya salah atau kurang |
+| 401 | Belum membuktikan siapa dia |
+| 403 | Dikenal, tapi tidak boleh |
+| 404 | Tidak ada |
+| 409 | Bentrok, misalnya nama sudah dipakai |
+| 500 | Kesalahan di kodemu |
+
+Angka 4xx berarti pengirimnya harus mengubah sesuatu. Angka 5xx berarti kamu yang harus memperbaiki.
+
+<Exercise id="node-err-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Mengirim error dengan status 200
-- Membocorkan pesan error mentah atau stack trace ke klien
-- Memasang middleware error di atas rute
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- Status sesuai kasus: 400, 404, 500
-- Pesan umum ke klien, detail hanya di log server
-- Middleware error dipasang paling akhir
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Penangan error tidak pernah jalan | Hanya tiga parameter | Tulis keempatnya, juga kalau `next` tidak dipakai |
+| Semua alamat memberi 404 | Penangan 404 ada di atas | Pindahkan ke bawah |
+| Status 200 dengan isi `{ "error": ... }` | Kode statusnya lupa | `res.status(400)` |
 
 ## Ringkasan
 
 <Recap>
 
-- Status code adalah bahasa singkat hasil permintaan: 2xx, 4xx, 5xx.
-- `res.status(404).json(...)` mengatur status sekaligus isi.
-- Middleware error punya empat parameter dan dipasang terakhir.
-- Jangan bocorkan detail internal ke klien.
+- `throw` di handler, tangani di satu tempat.
+- Empat parameter, dan paling bawah.
+- Detail error ke terminal, pesan umum ke pengunjung.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-err-01" />
-<Exercise id="node-err-02" />
-<Exercise id="node-err-03" />
+<Exercise id="node-err-05" />
+
+<Exercise id="node-err-06" />

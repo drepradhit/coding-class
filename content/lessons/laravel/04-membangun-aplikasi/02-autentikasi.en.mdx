@@ -1,116 +1,263 @@
 ---
-title: Login and Permissions
-description: Add login with a starter kit, guard routes with the auth middleware, identify the logged-in user, and limit who may edit.
+title: "Logging In and Access"
+description: "Only Rani can change the menu. Everyone else can just look."
 track: laravel
 module: Building an App
 order: 2
-duration: 10
 level: menengah
-exercises: [laravel-auth-01, laravel-auth-02]
 tags: [auth, login, middleware, starter kit, authorization, policy]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [laravel-auth-04, laravel-auth-05, laravel-auth-06, laravel-auth-07]
+updatedAt: 2026-12-24
 ---
 
-## Login without writing it from scratch
+## Goal
 
-<Chat>
-<Say who="kamu">Building login, register, and forgot-password pages myself sounds tedious and easy to get wrong.</Say>
-<Say who="bit">That's why Laravel has starter kits. When you run `laravel new`, pick a starter kit and all those pages are ready, with safe password hashing included.</Say>
-</Chat>
+Visitors see the menu. The buttons and pages that change it only exist after logging in.
 
-Then run `php artisan migrate` and open `/register`. Your account is saved in the `users` table.
+## Before you start
 
-## Locking routes
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
 
-```php
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('posts', PostController::class)->except(['index', 'show']);
-});
+## Two different questions
 
-Route::resource('posts', PostController::class)->only(['index', 'show']);
-```
+| Question | It is called | Example |
+|---|---|---|
+| Who are you? | Authentication | Logging in with email and password |
+| What may you do? | Authorization | Only Rani may delete |
 
-<Flow>
-<FlowStep icon="user" title="A guest opens /dashboard">Not logged in</FlowStep>
-<FlowStep icon="search" title="auth middleware">Checks the session</FlowStep>
-<FlowStep icon="walk" title="Redirect">Sent to /login</FlowStep>
-</Flow>
+The table `users` and the model `User` have been there since you created the project. Passwords are hashed automatically when saved.
 
-Anyone can read posts, but only logged-in users can create, edit, and delete them.
-
-## Who's logged in?
-
-```php
-use Illuminate\Support\Facades\Auth;
-
-Auth::check();          // true when logged in
-Auth::user();           // the logged-in User model
-auth()->id();           // just the id
-$request->user();       // the same, from the Request object
-```
-
-```blade
-@auth
-  <p>Hi, {{ auth()->user()->name }}!</p>
-  <form method="POST" action="{{ route('logout') }}">
-    @csrf
-    <button>Log out</button>
-  </form>
-@endauth
-
-@guest
-  <a href="{{ route('login') }}">Log in</a>
-@endguest
-```
-
-## Only the owner may edit
-
-Being logged in isn't enough. User A must not edit user B's posts.
+## 1. Create Rani's account
 
 ```bash
-php artisan make:policy PostPolicy --model=Post
+php artisan tinker
 ```
 
 ```php
-// app/Policies/PostPolicy.php
-public function update(User $user, Post $post): bool
-{
-    return $user->id === $post->user_id;
-}
+App\Models\User::create(['name' => 'Rani', 'email' => 'rani@example.com', 'password' => 'rahasia123']);
 ```
+
+Type `exit`. This password is for practice. On a real site use a long one that you use nowhere else.
+
+## 2. A login controller
+
+```bash
+php artisan make:controller LoginController
+```
+
+Replace its contents:
 
 ```php
-// controller
-public function edit(Post $post)
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class LoginController extends Controller
 {
-    Gate::authorize('update', $post);   // 403 if not the owner
-    return view('posts.edit', compact('post'));
+    public function create()
+    {
+        return view('login');
+    }
+
+    public function store(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        if (! Auth::attempt($credentials)) {
+            return back()->withErrors(['email' => 'Wrong email or password.'])->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('cakes.index'));
+    }
+
+    public function destroy(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('cakes.index');
+    }
 }
 ```
 
-```blade
-@can('update', $post)
-  <a href="{{ route('posts.edit', $post) }}">Edit</a>
-@endcan
+| Part | Meaning |
+|---|---|
+| `Auth::attempt($credentials)` | Find the email, compare the hash, then open the session |
+| The same message for a wrong email and a wrong password | Nobody can find out which emails have an account |
+| `session()->regenerate()` | A new session number, so a stolen old one is useless |
+| `intended(...)` | Back to the page they wanted to open |
+
+## 3. The login page
+
+Create `resources/views/login.blade.php`:
+
+```html
+<x-layout title="Login">
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
+        <p><label>Email: <input type="email" name="email" value="{{ old('email') }}" autocomplete="username"></label></p>
+        <p><label>Password: <input type="password" name="password" autocomplete="current-password"></label></p>
+        @error('email') <p><strong>{{ $message }}</strong></p> @enderror
+        <button>Log in</button>
+    </form>
+</x-layout>
 ```
+
+## 4. Lock the routes
+
+Replace the contents of `routes/web.php`:
+
+```php
+<?php
+
+use App\Http\Controllers\CakeController;
+use App\Http\Controllers\LoginController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/cakes');
+
+Route::get('/login', [LoginController::class, 'create'])->middleware('guest')->name('login');
+Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:5,1']);
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::resource('cakes', CakeController::class)->except(['index', 'show'])->middleware('auth');
+Route::resource('cakes', CakeController::class)->only(['index', 'show']);
+```
+
+**Middleware** is a guard that checks a request before it reaches the controller.
+
+| Middleware | Its job |
+|---|---|
+| `auth` | Not logged in? Go to the route named `login` |
+| `guest` | Already logged in? No need to see this page |
+| `throttle:5,1` | At most 5 tries per minute, so nobody can keep guessing passwords |
+
+The line with `except` comes first, so `/cakes/create` is not taken for the name of a cake.
+
+## 5. Hide the buttons
+
+`resources/views/components/layout.blade.php`:
+
+```html
+@props(['title'])
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | Rani's Shop</title>
+</head>
+<body>
+    <nav>
+        <a href="{{ route('cakes.index') }}">Menu</a>
+        @auth
+            <a href="{{ route('cakes.create') }}">New cake</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button>Log out ({{ auth()->user()->name }})</button>
+            </form>
+        @else
+            <a href="{{ route('login') }}">Login</a>
+        @endauth
+    </nav>
+
+    @if (session('status'))
+        <p role="status">{{ session('status') }}</p>
+    @endif
+
+    <h1>{{ $title }}</h1>
+
+    {{ $slot }}
+</body>
+</html>
+```
+
+`resources/views/cakes/show.blade.php`:
+
+```html
+<x-layout :title="$cake->name">
+    <p><x-price :amount="$cake->price" /></p>
+    <p>Stock: {{ $cake->stock }}</p>
+    <p>{{ $cake->description }}</p>
+
+    @auth
+        <a href="{{ route('cakes.edit', $cake) }}">Edit</a>
+        <form method="POST" action="{{ route('cakes.destroy', $cake) }}">
+            @csrf
+            @method('DELETE')
+            <button>Delete</button>
+        </form>
+    @endauth
+</x-layout>
+```
+
+## 6. Try it as two people
+
+<Steps>
+
+1. Without logging in, open a cake. There are no edit and delete buttons.
+2. Open [localhost:8000/cakes/create](http://localhost:8000/cakes/create). You land on the login page.
+3. Log in with a wrong password, then the right one. You go straight to the form for a new cake.
+4. Click **Log out**. The buttons are gone again.
+
+</Steps>
 
 <Callout type="warning">
-Hiding a button with `@can` or `@auth` only changes the view. The real check must happen on the server: middleware for routes, policies for data.
+
+Hiding a button with `@auth` protects nothing. Anyone can type the address or send a form themselves. What stops them is `middleware('auth')`.
+
 </Callout>
+
+## With many users
+
+Logging in is not enough when everyone has their own data. Check the owner too:
+
+```php
+abort_unless($order->user_id === $request->user()->id, 403);
+```
+
+Without that line, anyone who is logged in can open other people's orders by changing the number in the address. For more rules, Laravel has **policies**: `php artisan make:policy OrderPolicy`.
+
+## Need sign-up and forgotten passwords?
+
+You have just built a login yourself, to see how it works. For a project with sign-up, email verification and password reset, answer **Yes** when `laravel new` asks about a starter kit.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Route [login] not defined` | The login route has no name | `->name('login')` |
+| The right password is refused | It was hashed twice, by `Hash::make` and then by the model | Give `User::create` the plain password |
+| `429 Too Many Requests` | More than 5 tries | Wait a minute |
+| The account is gone | `migrate:fresh` deletes all tables | Create it again, or add it to the seeder |
 
 ## Summary
 
 <Recap>
 
-- A starter kit from `laravel new` sets up login, register, and password reset.
-- `->middleware('auth')` locks a route to logged-in users.
-- `Auth::user()`, `auth()->id()`, `@auth`, `@guest` identify the user.
-- Policies + `Gate::authorize` + `@can` limit who may change data.
+- `Auth::attempt` to log in, `regenerate` right after.
+- `middleware('auth')` locks, `@auth` only tidies the page.
+- Also check who owns the data.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-auth-01" />
-<Exercise id="laravel-auth-02" />
+<Exercise id="laravel-auth-04" />
+
+<Exercise id="laravel-auth-05" />
+
+<Exercise id="laravel-auth-06" />
+
+<Exercise id="laravel-auth-07" />

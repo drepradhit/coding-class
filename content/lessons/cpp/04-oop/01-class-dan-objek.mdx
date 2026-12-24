@@ -1,90 +1,139 @@
 ---
-title: Class dan Objek
-description: Gabungkan data dan perilaku dalam class, buat objek dengan constructor, dan lindungi data dengan private.
+title: "Class dan Objek"
+description: "Satukan data dengan aturannya, supaya stok tidak pernah minus."
 track: cpp
 module: Pemrograman Berorientasi Objek
 order: 1
-duration: 8
 level: menengah
-exercises: [cpp-class-01, cpp-class-02]
 tags: [class, object, constructor, private, public, encapsulation]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-class-03, cpp-class-04, cpp-class-05]
+updatedAt: 2026-12-24
 ---
 
-## Cetakan dan hasil cetakan
+## Tujuan
 
-<Compare>
-<Side title="Class" tone="sky">
+Kamu bisa membuat class yang menjaga datanya sendiri.
 
-**Cetakan**: "Setiap Hero punya nama dan HP, dan bisa diserang."
+## Sebelum mulai
 
-</Side>
-<Side title="Objek" tone="teal">
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
 
-**Hasil cetakan**: Bit dengan HP 100, Rani dengan HP 80.
+## Kue yang menjaga stoknya
 
-</Side>
-</Compare>
+Buat `cake.cpp`:
 
 ```cpp
 #include <iostream>
 #include <string>
+#include <utility>
 
-class Hero {
+class Cake {
 public:
-    Hero(std::string name, int hp) : name(name), hp(hp) {}
+    Cake(std::string name, int price, int stock)
+        : name_(std::move(name)), price_(price), stock_(stock) {}
 
-    void takeHit(int damage) {
-        hp = std::max(0, hp - damage);
+    bool sell(int quantity) {
+        if (quantity < 1 || quantity > stock_) return false;
+        stock_ -= quantity;
+        return true;
     }
 
-    int getHp() const { return hp; }
-    std::string getName() const { return name; }
+    const std::string& name() const { return name_; }
+    int price() const { return price_; }
+    int stock() const { return stock_; }
 
 private:
-    std::string name;
-    int hp;
+    std::string name_;
+    int price_;
+    int stock_;
 };
 
 int main() {
-    Hero bit("Bit", 100);
-    bit.takeHit(30);
-    std::cout << bit.getName() << " HP " << bit.getHp() << "\n";
+    Cake donut("Donat", 7000, 5);
+
+    std::cout << std::boolalpha;
+    std::cout << "Jual 2: " << donut.sell(2) << "\n";
+    std::cout << "Jual 9: " << donut.sell(9) << "\n";
+    std::cout << donut.name() << " sisa " << donut.stock() << "\n";
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall cake.cpp -o cake
+```
+
+```bash
+./cake
+```
+
 <Output>
-Bit HP 70
+Jual 2: true
+Jual 9: false
+Donat sisa 3
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="Constructor">Hero(nama, hp) mengisi data awal</FlowStep>
-<FlowStep icon="code" title="Method">takeHit mengubah hp</FlowStep>
-<FlowStep icon="search" title="Getter">getHp membaca hp</FlowStep>
-</Flow>
+| Bagian | Artinya |
+|---|---|
+| `class Cake` | Cetakan. `donut` adalah **objek** dari cetakan itu |
+| `Cake(...)` | **Constructor**, jalan saat objek dibuat |
+| `: name_(...), price_(price)` | Mengisi data sebelum isi constructor jalan |
+| `public:` | Boleh dipakai dari luar |
+| `private:` | Hanya untuk class ini sendiri |
+| `const` setelah kurung | Fungsi ini tidak mengubah objeknya |
 
-## Kenapa hp dibuat private?
+## Kenapa `private`?
 
-<Scene action="think" say="Kalau semua boleh nulis hp = -999...">
-Dengan `private`, kode di luar class tidak bisa menulis `bit.hp = -999;`. Satu-satunya jalan adalah lewat `takeHit`, yang sudah menjaga HP tidak pernah di bawah 0. Ini namanya **enkapsulasi**.
-</Scene>
+Satu-satunya jalan mengurangi stok adalah `sell`, dan `sell` memeriksa jumlahnya. Buat `cheat.cpp`:
 
-<Callout type="tip">
-`const` di belakang method (`getHp() const`) berjanji method itu tidak mengubah objek. Biasakan untuk semua getter.
-</Callout>
+```cpp
+class Cake {
+private:
+    int stock_ = 5;
+};
+
+int main() {
+    Cake donut;
+    donut.stock_ = 999;
+}
+```
+
+```bash
+g++ -std=c++20 -Wall cheat.cpp -o cheat
+```
+
+<Output>
+cheat.cpp:8:11: error: 'stock_' is a private member of 'Cake'
+    8 |     donut.stock_ = 999;
+      |           ^
+</Output>
+
+Compiler menolak. Kesalahan ini tidak pernah sampai ke pembeli.
+
+Untuk data tanpa aturan, `struct` lebih pendek: isinya `public` secara bawaan.
+
+<Exercise id="cpp-class-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `expected ';' after class` | Titik koma setelah `}` kurang | `};` |
+| `no matching constructor` | Jumlah atau tipe isiannya berbeda | Samakan dengan constructor-nya |
+| `passing 'const Cake' as 'this' argument discards qualifiers`, atau `'this' argument ... is not marked const` | Fungsi yang hanya membaca belum `const` | Tambahkan `const` setelah kurungnya |
 
 ## Ringkasan
 
 <Recap>
 
-- `class` adalah cetakan; objek adalah hasilnya.
-- Constructor punya nama sama dengan class dan mengisi data awal.
-- `private` menyembunyikan data, `public` membuka method yang boleh dipakai.
-- Method `const` tidak mengubah objek.
+- Data `private`, tindakan `public`.
+- Constructor membuat objek yang langsung benar.
+- Fungsi yang hanya membaca diberi `const`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-class-01" />
-<Exercise id="cpp-class-02" />
+<Exercise id="cpp-class-04" />
+
+<Exercise id="cpp-class-05" />

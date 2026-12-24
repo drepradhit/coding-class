@@ -1,0 +1,89 @@
+---
+title: "HTTP requests and responses"
+description: "Read what a browser sends and what a server replies, line by line."
+track: cyber
+module: "How the web works"
+order: 1
+duration: 15
+level: pemula
+exercises: [cyber-p2-l01-02, cyber-p2-l01-03]
+tags: [cyber, web]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can point out the method, path, status, headers and body in a raw HTTP message.
+
+## Before you start
+
+You can already use `curl`. If not, start with [How the internet works](/belajar/cyber/foundation/p1-l05).
+
+## The request: what you ask
+
+When a browser opens a product page, it sends text like this:
+
+```http
+GET /produk/1 HTTP/1.1
+Host: toko.lab
+User-Agent: curl/8.7.1
+Accept: */*
+```
+
+| Part | Meaning |
+|---|---|
+| `GET` | **Method**: what you want to do |
+| `/produk/1` | **Path**: which part you want (*produk* = product) |
+| `Host: toko.lab` | **Header**: extra information, one per line |
+
+If data is sent, such as a login form, it goes in the **body**, after an empty line.
+
+## The response: what the server says
+
+<Run cmd={"curl -i http://aman.lab/produk/2"} />
+
+From the top:
+
+1. **Status line**: `200 OK` means it worked.
+2. **Headers**: content type, length and server name.
+3. An **empty line** as separator.
+4. **Body**: the data you asked for (*nama* = name, *harga* = price).
+
+## Two curl options you will use a lot
+
+- `-i` shows the full response: status, headers and body.
+- `-v` shows the request **and** the response.
+
+<Callout type="info">
+Newer HTTP versions (HTTP/2 and HTTP/3) send messages in binary instead of text. The content is the same: method, path, headers, status and body.
+</Callout>
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p2-l01-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Using `curl` without `-i`, then hunting for the status | Add `-i` |
+| Forgetting quotes in `-d "user=a&password=b"` | Without quotes, the terminal treats `&` as its own command |
+| Mistaking headers for the page | Headers are above the empty line, content is below |
+
+## Summary
+
+<Recap>
+
+- Request: method, path, headers and sometimes a body.
+- Response: status, headers, empty line, body.
+- `-i` for the full response, `-v` for the whole conversation.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p2-l01-03" />

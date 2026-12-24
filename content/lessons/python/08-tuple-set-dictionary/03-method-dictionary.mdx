@@ -1,172 +1,137 @@
 ---
-title: Method dan Perulangan Dictionary
-description: Membaca dictionary dengan aman memakai get, menelusuri isinya dengan keys, values, dan items, serta menggabung dan menyalin dictionary.
+title: "Mengolah Dictionary"
+description: "Baca dengan aman lewat get, dan telusuri kunci serta nilainya."
 track: python
 module: Tuple, Set & Dictionary
 order: 3
-duration: 14
 level: pemula
-exercises: [python-dictmethod-01, python-dictmethod-02, python-dictmethod-03]
 tags: [dictionary, get, items, keys, values]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-dictmethod-05, python-dictmethod-06, python-dictmethod-07]
+updatedAt: 2026-12-24
 ---
 
-## Membuka semua laci
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau nampilin seluruh menu beserta harganya dari dictionary. Gimana caranya?</Say>
-<Say who="bit">Telusuri dengan `for` dan `items()`. Setiap putaran kamu dapat sepasang: kunci dan nilainya. Ada juga `get()` untuk membaca tanpa takut `KeyError`.</Say>
-</Chat>
+Kamu bisa membaca dictionary tanpa `KeyError`, dan menelusuri semua isinya.
 
-Bayangkan lemari arsip dengan laci berlabel. `keys()` adalah daftar semua label. `values()` adalah isi semua laci. `items()` adalah label dan isinya, berpasangan.
+## Sebelum mulai
 
-## get: membaca dengan aman
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-`d.get(kunci)` mengembalikan `None` kalau kuncinya tidak ada, alih-alih error. Kamu juga bisa memberi nilai cadangan.
+## Baca dengan cadangan
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000}
-print(prices.get("teh"))
-print(prices.get("jus"))          # None, no error
-print(prices.get("jus", 0))       # fallback value
+
+```py
+prices = {"Donat": 4000}
+print(prices.get("Donat", 0))
+print(prices.get("Lapis", 0))
+print(prices.get("Lapis"))
 ```
+
 </TryIt>
 
-`get` membuat pola penghitung jadi jauh lebih pendek:
+`get(kunci, cadangan)` menyerahkan cadangannya kalau kuncinya tidak ada. Tanpa cadangan, hasilnya `None`.
+
+## Menghitung dalam satu baris
 
 <TryIt>
-```python
-votes = ["bakso", "soto", "bakso", "sate", "bakso"]
-count = {}
-for food in votes:
-    count[food] = count.get(food, 0) + 1
-print(count)
+
+```py
+sold = ["Donat", "Pie", "Donat", "Donat"]
+counts = {}
+for cake in sold:
+    counts[cake] = counts.get(cake, 0) + 1
+print(counts)
 ```
+
 </TryIt>
 
-<MemorySteps code={`count = {}\nfor food in ["soto", "sate", "soto"]:\n    count[food] = count.get(food, 0) + 1\nprint(count)`} steps={[{ line: 1, vars: { count: "{}" }, note: "Penghitung masih kosong." }, { line: 2, vars: { food: "'soto'" } }, { line: 3, vars: { count: "{'soto': 1}" }, note: "soto belum ada, get memberi 0. 0 + 1 = 1." }, { line: 2, vars: { food: "'sate'" } }, { line: 3, vars: { count: "{'soto': 1, 'sate': 1}" } }, { line: 2, vars: { food: "'soto'" } }, { line: 3, vars: { count: "{'soto': 2, 'sate': 1}" }, note: "soto sudah ada dengan nilai 1. 1 + 1 = 2." }, { line: 4, out: "{'soto': 2, 'sate': 1}" }]} />
-
-## keys, values, items
+## Menelusuri semuanya
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
+
+```py
+prices = {"Donat": 4000, "Pie": 15000, "Brownies": 38000}
+for name, price in prices.items():
+    print(f"{name:<10}{price:>7}")
+
 print(list(prices.keys()))
-print(list(prices.values()))
-print(list(prices.items()))
+print(sum(prices.values()))
 ```
+
 </TryIt>
 
-## Menelusuri dictionary
+| Pakai | Memberi |
+|---|---|
+| `items()` | Kunci dan nilainya |
+| `keys()` | Hanya kuncinya |
+| `values()` | Hanya nilainya |
 
-Perulangan langsung pada dictionary memberi **kuncinya**. Untuk kunci dan nilai sekaligus, pakai `items()` dengan unpacking.
+## Yang termahal
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
 
-for menu in prices:
-    print(menu)
+```py
+prices = {"Donat": 4000, "Pie": 15000, "Brownies": 38000}
+best = max(prices, key=prices.get)
+print(best, prices[best])
 
-print("---")
-for menu, price in prices.items():
-    print(f"{menu:<6} Rp{price:,}")
-
-print("---")
-print("Total semua menu:", sum(prices.values()))
+for name in sorted(prices, key=prices.get, reverse=True):
+    print(name)
 ```
+
 </TryIt>
 
-<MemorySteps code={`prices = {"kopi": 18000, "teh": 8000}\nfor menu, price in prices.items():\n    print(menu, price)`} steps={[{ line: 1, vars: { prices: "{'kopi': 18000, 'teh': 8000}" } }, { line: 2, vars: { menu: "'kopi'", price: "18000" }, note: "items memberi pasangan pertama, dibongkar ke dua variabel." }, { line: 3, out: "kopi 18000" }, { line: 2, vars: { menu: "'teh'", price: "8000" }, note: "Pasangan berikutnya." }, { line: 3, out: "teh 8000" }]} />
+`key=prices.get` berarti: "bandingkan menurut harganya, bukan menurut namanya".
 
-## Mencari nilai terbesar
-
-Untuk mencari menu termahal, kamu bisa menelusuri `items()`, atau memakai `max` dengan `key`:
+## Menggabungkan
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
-priciest = max(prices, key=prices.get)
-print("Termahal:", priciest, prices[priciest])
 
-cheap = []
-for menu, price in prices.items():
-    if price < 15000:
-        cheap.append(menu)
-print("Di bawah 15 ribu:", cheap)
+```py
+basic = {"Donat": 4000, "Pie": 15000}
+holiday = {"Pie": 18000, "Lapis": 45000}
+print(basic | holiday)
 ```
+
 </TryIt>
 
-## Menggabung dan menyalin
+Kalau kuncinya sama, yang **kanan** menang.
 
-<TryIt>
-```python
-drinks = {"kopi": 18000, "teh": 8000}
-foods = {"roti": 12000, "teh": 9000}
-
-menu = drinks.copy()
-menu.update(foods)   # adds new keys, overwrites existing ones
-print(menu)
-print(drinks)        # the original is untouched
-
-combined = drinks | foods   # same idea, new dictionary
-print(combined)
-```
-</TryIt>
-
-<Callout type="info">
-Sejak Python 3.7, dictionary **mengingat urutan** kunci dimasukkan. Jadi saat ditelusuri, urutannya sama dengan saat kamu mengisinya.
-</Callout>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Ragu kuncinya ada? Pakai `d.get(k, cadangan)`.
-2. Hanya kunci: `for k in d`. Kunci dan nilai: `for k, v in d.items()`.
-3. Hitungan pada nilai: `sum(d.values())`, `max(d.values())`.
-4. Gabung dengan `update` atau `|`, salin dengan `copy()`.
+1. Di `menu.py`, tampilkan seluruh menu dengan `items()` dan f-string.
+2. Buat keranjang `cart = {}`. Setiap pesanan menambah jumlahnya dengan `get(..., 0) + 1`.
+3. Hitung totalnya: untuk setiap `name, qty in cart.items()`, tambahkan `menu[name] * qty`.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-for menu, price in prices:
-    print(menu, price)
-```
-
-Tanpa `items()`, setiap putaran hanya memberi kunci. Membongkarnya ke dua variabel memunculkan `ValueError`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-for menu, price in prices.items():
-    print(menu, price)
-```
-
-`items()` memberi pasangan kunci dan nilai.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `too many values to unpack` | `for name, price in prices` | Tambahkan `.items()` |
+| `dictionary changed size during iteration` | Menghapus selama menelusuri | `for name in list(prices):` |
+| Muncul `None` | `get` tanpa cadangan | `get(name, 0)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `get(k, cadangan)` membaca tanpa `KeyError`.
-- `keys()`, `values()`, `items()` memberi kunci, nilai, atau pasangannya.
-- `for k, v in d.items()` adalah cara paling umum menelusuri dictionary.
-- `update` dan `|` menggabung, `copy()` menyalin.
-- Dictionary mengingat urutan pengisian.
+- `get(kunci, cadangan)` membaca dengan aman.
+- `items()` memberi kunci dan nilai sekaligus.
+- `max(d, key=d.get)` mencari kunci dengan nilai terbesar.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-dictmethod-01" />
-<Exercise id="python-dictmethod-02" />
-<Exercise id="python-dictmethod-03" />
+<Exercise id="python-dictmethod-05" />
+
+<Exercise id="python-dictmethod-06" />
+
+<Exercise id="python-dictmethod-07" />

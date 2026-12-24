@@ -1,212 +1,109 @@
 ---
-title: Menggabung Sel Tabel
-description: Membuat satu sel melebar ke beberapa kolom atau memanjang ke beberapa baris dengan colspan dan rowspan, plus gaya tabel dasar.
+title: "Menggabung sel tabel"
+description: "Buat baris total dan jadwal dengan sel yang melebar."
 track: html
 module: List dan Tabel
 order: 3
-duration: 14
 level: menengah
-exercises: [html-span-01, html-span-02, html-span-03]
 tags: [colspan, rowspan, tabel, jadwal]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [html-span-05, html-span-06, html-span-07]
+updatedAt: 2026-12-24
 ---
 
-## Sel yang melebar
+## Tujuan
 
-<Chat>
-<Say who="kamu">Di jadwalku, jam istirahat berlaku untuk semua hari. Masa aku tulis "Istirahat" lima kali?</Say>
-<Say who="bit">Tidak perlu. Gabungkan saja lima sel itu jadi satu sel lebar. Seperti di Excel saat kamu menekan "Merge cells".</Say>
-</Chat>
+Kamu bisa menggabung sel ke samping dan ke bawah tanpa membuat tabelnya berantakan.
 
-Ada dua atribut untuk menggabung sel, dan keduanya ditulis di `<td>` atau `<th>`:
+## Sebelum mulai
 
-<Compare>
-<Side title="colspan = melebar ke samping" tone="teal">
-
-`colspan="3"` artinya sel ini **selebar 3 kolom**.
-
-```text
-┌─────────────────┐
-│   satu sel      │
-├─────┬─────┬─────┤
-│  a  │  b  │  c  │
-└─────┴─────┴─────┘
-```
-
-</Side>
-<Side title="rowspan = memanjang ke bawah" tone="sky">
-
-`rowspan="2"` artinya sel ini **setinggi 2 baris**.
-
-```text
-┌─────┬─────┐
-│     │  a  │
-│ sel ├─────┤
-│     │  b  │
-└─────┴─────┘
-```
-
-</Side>
-</Compare>
+Kamu sudah bisa membuat tabel dari materi [Tabel](/belajar/html/list-dan-tabel/tabel).
 
 ## `colspan`: melebar ke samping
 
 <TryIt>
+
 ```html
-<table border="1">
-  <tr>
-    <th>Jam</th>
-    <th>Senin</th>
-    <th>Selasa</th>
-    <th>Rabu</th>
-  </tr>
-  <tr>
-    <td>07.00</td>
-    <td>Matematika</td>
-    <td>IPA</td>
-    <td>Bahasa Inggris</td>
-  </tr>
-  <tr>
-    <td>09.00</td>
-    <td colspan="3">Istirahat</td>
-  </tr>
-  <tr>
-    <td>09.30</td>
-    <td>Seni Budaya</td>
-    <td>IPS</td>
-    <td>Olahraga</td>
-  </tr>
+<style>
+  th, td { border: 1px solid gray; padding: 6px; }
+</style>
+
+<table>
+  <tr><th scope="col">Kue</th><th scope="col">Jumlah</th><th scope="col">Harga</th></tr>
+  <tr><td>Donat</td><td>6</td><td>Rp30.000</td></tr>
+  <tr><td>Bolu</td><td>1</td><td>Rp38.000</td></tr>
+  <tr><th scope="row" colspan="2">Total</th><td>Rp68.000</td></tr>
 </table>
 ```
+
 </TryIt>
 
-Perhatikan baris "Istirahat": hanya ada **dua** `<td>`, karena sel kedua memakan jatah tiga kolom. Totalnya tetap empat kolom.
+`colspan="2"` berarti sel itu memakai tempat dua kolom. Karena itu, baris terakhir hanya punya **dua** sel, bukan tiga.
 
 ## `rowspan`: memanjang ke bawah
 
 <TryIt>
-```html
-<table border="1">
-  <tr>
-    <th>Kelas</th>
-    <th>Nama</th>
-    <th>Nilai</th>
-  </tr>
-  <tr>
-    <td rowspan="2">7A</td>
-    <td>Rani</td>
-    <td>90</td>
-  </tr>
-  <tr>
-    <td>Budi</td>
-    <td>85</td>
-  </tr>
-  <tr>
-    <td>7B</td>
-    <td>Sari</td>
-    <td>88</td>
-  </tr>
-</table>
-```
-</TryIt>
 
-Di baris "Budi", tidak ada sel kelas. Kenapa? Karena sel "7A" dari baris sebelumnya sudah turun mengisi tempat itu.
-
-## Cara tidak bingung: hitung jatah kolom
-
-Ini teknik yang dipakai developer saat tabelnya rumit:
-
-<Steps>
-
-1. Tentukan jumlah kolom tabelmu. Misalnya 4.
-2. Untuk setiap baris, jumlahkan sel-selnya. Sel biasa bernilai 1, sel `colspan="3"` bernilai 3.
-3. Jangan lupa: sel `rowspan` dari baris **di atasnya** juga memakan jatah 1 di baris ini.
-4. Total setiap baris harus sama dengan jumlah kolom. Kalau lebih, tabelnya menjorok keluar. Kalau kurang, ada lubang.
-
-</Steps>
-
-<Scene action="think" say="Baris Budi: 1 (jatah 7A dari atas) + Budi + 85 = 3. Pas!">
-
-Coba hitung tabel nilai di atas. Semua baris berjumlah 3, sama dengan jumlah kolom. Kalau di baris Budi kamu tidak sengaja menambah `<td>7A</td>`, barisnya jadi 4 dan satu sel akan menjorok keluar.
-
-</Scene>
-
-## Contoh lengkap: jadwal piket
-
-Di contoh ini `colspan` dan `rowspan` dipakai bersamaan:
-
-<TryIt>
-```html
-<table border="1">
-  <caption>Jadwal Piket Kelas 7A</caption>
-  <thead>
-    <tr>
-      <th rowspan="2">Hari</th>
-      <th colspan="2">Petugas</th>
-    </tr>
-    <tr>
-      <th>Pagi</th>
-      <th>Siang</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">Senin</th>
-      <td>Rani</td>
-      <td>Budi</td>
-    </tr>
-    <tr>
-      <th scope="row">Selasa</th>
-      <td colspan="2">Seluruh kelas (kerja bakti)</td>
-    </tr>
-  </tbody>
-</table>
-```
-</TryIt>
-
-## Sedikit gaya agar tabel enak dibaca
-
-Kamu akan belajar CSS sungguhan di course berikutnya. Tapi ini sedikit bocoran: lima baris CSS sudah cukup membuat tabel jauh lebih rapi dibanding `border="1"`.
-
-<TryIt>
 ```html
 <style>
-  table { border-collapse: collapse; }
-  th, td { border: 2px solid #333; padding: 8px 12px; }
-  thead { background: #ffd23f; }
-  tbody tr:nth-child(even) { background: #f1f1f1; }
+  th, td { border: 1px solid gray; padding: 6px; }
 </style>
 
 <table>
-  <thead>
-    <tr><th>Menu</th><th>Harga</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Bakso</td><td>Rp15.000</td></tr>
-    <tr><td>Mie ayam</td><td>Rp13.000</td></tr>
-    <tr><td>Es jeruk</td><td>Rp6.000</td></tr>
-  </tbody>
+  <tr><th scope="col">Hari</th><th scope="col">Jam</th><th scope="col">Kue</th></tr>
+  <tr><th scope="row" rowspan="2">Sabtu</th><td>08.00</td><td>Donat</td></tr>
+  <tr><td>10.00</td><td>Bolu</td></tr>
 </table>
 ```
+
 </TryIt>
 
-- `border-collapse: collapse` menyatukan garis ganda menjadi satu garis.
-- `padding` memberi ruang di dalam sel.
-- `nth-child(even)` mewarnai baris genap, supaya mata mudah mengikuti baris yang panjang.
+Sel "Sabtu" juga menempati baris di bawahnya. Baris itu cukup menulis dua sel sisanya.
+
+## Hitung jatahnya
+
+Setiap baris harus berjumlah sama dengan jumlah kolom. Untuk tabel 3 kolom:
+
+| Baris | Hitungannya |
+|---|---|
+| Baris biasa | 1 + 1 + 1 = 3 |
+| Baris Total | 2 (`colspan`) + 1 = 3 |
+| Baris di bawah Sabtu | 1 (turun dari atas) + 1 + 1 = 3 |
+
+Kalau jumlahnya 4, tabelnya melebar. Kalau 2, ada lubang.
+
+## Kerjakan di proyekmu
+
+<Steps>
+
+1. Di `halaman/menu.html`, buat tabel contoh pesanan: 6 donat dan 1 bolu.
+2. Tambahkan baris total dengan `colspan`.
+3. Buat tabel jadwal kue segar untuk Sabtu dan Minggu, dengan `rowspan` untuk nama harinya.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Ada kolom tambahan di kanan | Sel yang sudah digabung tetap ditulis | Hapus satu `<td>` di baris itu |
+| Ada lubang di tabel | Jumlah selnya kurang | Hitung ulang jatah setiap baris |
+| Penggabungan tidak terjadi | Ditulis `colspan="2 kolom"` | Isi dengan angka saja |
 
 ## Ringkasan
 
 <Recap>
 
-- `colspan="n"` membuat sel selebar n kolom, `rowspan="n"` membuat sel setinggi n baris.
-- Sel yang dipakai oleh `colspan` atau `rowspan` tidak ditulis lagi.
-- Hitung jatah: total sel setiap baris, termasuk sel `rowspan` dari atas, harus sama dengan jumlah kolom.
-- CSS `border-collapse`, `padding`, dan warna baris selang-seling membuat tabel mudah dibaca.
+- `colspan` ke samping, `rowspan` ke bawah.
+- Sel yang sudah ditempati tidak ditulis lagi.
+- Jumlah jatah setiap baris harus sama.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-span-01" />
-<Exercise id="html-span-02" />
-<Exercise id="html-span-03" />
+<Exercise id="html-span-05" />
+
+<Exercise id="html-span-06" />
+
+<Exercise id="html-span-07" />

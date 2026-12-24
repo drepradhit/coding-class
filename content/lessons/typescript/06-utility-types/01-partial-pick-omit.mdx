@@ -1,168 +1,109 @@
 ---
-title: Partial, Required, Pick, dan Omit
-description: Membuat tipe baru dari tipe lama dengan utility type bawaan, tanpa menyalin properti.
+title: "Partial, Pick, dan Omit"
+description: "Turunkan tipe baru dari yang sudah ada, tanpa menulis ulang."
 track: typescript
 module: Utility Types
 order: 1
-duration: 14
 level: menengah
-exercises: [typescript-utility-01, typescript-utility-02, typescript-utility-03]
 tags: [utility, Partial, Pick, Omit, Required]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-utility-04, typescript-utility-05, typescript-utility-06]
+updatedAt: 2026-12-24
 ---
 
-## Mengubah tipe tanpa menulis ulang
+## Tujuan
 
-<Chat>
-<Say who="kamu">Form edit profilku hanya mengirim sebagian field. Haruskah aku menyalin interface User lalu menandai semuanya opsional?</Say>
-<Say who="bit">Tidak perlu. TypeScript punya **utility type**: fungsi untuk tipe. Kamu beri tipe lama, ia menghasilkan tipe baru. `Partial<User>` artinya "User, tapi semua properti opsional".</Say>
-</Chat>
+Dari satu tipe `Cake`, kamu membuat tipe untuk form baru, kartu, dan perubahan.
 
-Seperti mesin fotokopi dengan pengaturan: satu dokumen asli, hasilnya bisa diperkecil, diberi tanda, atau dipotong sebagian.
+## Sebelum mulai
 
-```ts
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  password: string;
-}
-```
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
 
-## Partial dan Required
+## Satu sumber, tiga tipe
 
-`Partial<T>` membuat semua properti opsional. `Required<T>` kebalikannya.
+Kue yang baru diketik belum punya `id`. Kartu hanya butuh nama dan harga. Saat mengubah, cukup kirim yang berubah:
 
 ```ts
-type UserEdit = Partial<User>;
-// { id?: number; name?: string; email?: string; password?: string }
+type Cake = { id: number; name: string; price: number; note?: string };
 
-function updateUser(id: number, changes: Partial<User>) {
-  // merge changes into the stored user
+type NewCake = Omit<Cake, "id">;            // tanpa id
+type CakeCard = Pick<Cake, "name" | "price">; // hanya dua ini
+type CakeChange = Partial<NewCake>;         // semua boleh kosong
+
+const menu: Cake[] = [{ id: 1, name: "Donat", price: 7000 }];
+
+function add(cake: NewCake): Cake {
+  const saved = { id: menu.length + 1, ...cake };
+  menu.push(saved);
+  return saved;
 }
 
-updateUser(1, { name: "Rani" });   // ok, only one field
-updateUser(1, { age: 20 });
+function change(id: number, changes: CakeChange) {
+  const index = menu.findIndex((cake) => cake.id === id);
+  const old = menu[index];
+  if (old) menu[index] = { ...old, ...changes };
+}
+
+add({ name: "Pai", price: 12000 });
+change(1, { price: 7500 });
+
+const cards: CakeCard[] = menu;
+console.log(cards.map((card) => `${card.name} ${card.price}`));
 ```
 
 <Output>
-error TS2353: Object literal may only specify known properties, and 'age' does not exist in type 'Partial\<User\>'.
+[ 'Donat 7500', 'Pai 12000' ]
 </Output>
 
-Partial tetap menjaga nama dan tipe: typo `age` ketahuan.
+| Tulisan | Hasilnya |
+|---|---|
+| `Omit<Cake, "id">` | Semua kecuali `id` |
+| `Pick<Cake, "name" \| "price">` | Hanya dua itu |
+| `Partial<Cake>` | Semua menjadi opsional |
+| `Required<Cake>` | Semua menjadi wajib |
 
-## Pick: ambil sebagian
+Tambahkan `photo: string` ke `Cake`, dan ketiganya ikut berubah.
 
-```ts
-type UserCard = Pick<User, "id" | "name">;
-// { id: number; name: string }
-
-const card: UserCard = { id: 1, name: "Rani" };
-```
-
-Argumen kedua adalah gabungan literal nama properti yang kamu ambil.
-
-## Omit: buang sebagian
+## Tetap dijaga
 
 ```ts
-type PublicUser = Omit<User, "password">;
-// { id: number; name: string; email: string }
+type Cake = { id: number; name: string; price: number };
+type NewCake = Omit<Cake, "id">;
+
+const pie: NewCake = { id: 9, name: "Pai", price: 12000 };
+const tart: NewCake = { name: "Tart" };
 ```
 
-<Compare>
-<Side title="Pick" tone="teal" good>
+<Output>
+src/main.ts:4:24 - error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'NewCake'.
+src/main.ts:5:7 - error TS2741: Property 'price' is missing in type '&#123; name: string; &#125;' but required in type 'NewCake'.
+</Output>
 
-Sebut yang mau **disimpan**. Cocok kalau sedikit yang dibutuhkan.
+## Kapan tidak?
 
-```ts
-type A = Pick<User, "id" | "name">;
-```
+Kalau dua bentuk hanya **kebetulan** mirip, tulis terpisah. Turunkan hanya kalau yang satu harus ikut berubah saat yang lain berubah.
 
-</Side>
-<Side title="Omit" tone="sun" good>
+<Exercise id="typescript-utility-04" />
 
-Sebut yang mau **dibuang**. Cocok kalau hanya sedikit yang tidak diinginkan.
+## Kesalahan yang sering terjadi
 
-```ts
-type B = Omit<User, "password">;
-```
-
-</Side>
-</Compare>
-
-## Kebiasaan nyata: data buat vs data tersimpan
-
-```ts
-type NewUser = Omit<User, "id">;   // id is made by the server
-
-function createUser(data: NewUser): User {
-  return { id: Date.now(), ...data };
-}
-```
-
-<MemorySteps code={`type NewUser = Omit<User, "id">;\nconst data: NewUser = { name: "Budi", email: "b@x.id", password: "123" };\nconst user = { id: 7, ...data };`} steps={[{ line: 1, note: "Tipe baru: semua properti User kecuali id." }, { line: 2, vars: { data: "{ name, email, password }" } }, { line: 3, vars: { user: "{ id: 7, name, email, password }" }, note: "Server menambahkan id." }]} />
-
-Utility type menghilang saat kompilasi; hanya JavaScript biasa yang berjalan:
-
-<TryIt>
-```js
-const data = { name: "Budi", email: "b@x.id", password: "123" };
-const user = { id: 7, ...data };
-console.log(user);
-```
-</TryIt>
-
-<Callout type="tip">
-Ada satu lagi yang sering muncul, `Record<K, V>`: objek dengan kunci bertipe K dan nilai bertipe V, misalnya `Record<string, number>` untuk stok. Pelajaran berikutnya membahasnya.
-</Callout>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-type A = Pick<User>;
-type B = Omit<User, password>;
-type C = Partial<User, "name">;
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-type A = Pick<User, "id">;
-type B = Omit<User, "password">;
-type C = Partial<Pick<User, "name">>;
-```
-
-</Side>
-</Compare>
-
-Partial hanya menerima satu tipe. Untuk membuat sebagian saja opsional, gabungkan dengan Pick.
-
-<Steps>
-
-1. Mulai dari tipe asli yang sudah ada.
-2. Butuh semua opsional? `Partial<T>`.
-3. Butuh sedikit properti? `Pick<T, ...>`.
-4. Butuh hampir semua? `Omit<T, ...>`.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Salah ketik di `Omit<Cake, "idd">` tidak ditunjuk | `Omit` menerima nama apa saja | Periksa hasilnya dengan mengarahkan mouse, atau pakai `Pick` |
+| Kue tanpa nama ikut tersimpan | `Partial` dipakai untuk kue baru | `Partial` untuk perubahan, `Omit` untuk yang baru |
+| Yang lama menimpa yang baru | Urutannya `{ ...changes, ...cake }` | Perubahan ditulis terakhir |
 
 ## Ringkasan
 
 <Recap>
 
-- Utility type membuat tipe baru dari tipe lama.
-- `Partial` membuat semua opsional, `Required` membuat semua wajib.
-- `Pick` menyimpan properti tertentu, `Omit` membuangnya.
-- Semuanya hilang saat kompilasi.
+- `Omit` membuang, `Pick` mengambil, `Partial` membuat opsional.
+- Satu tipe sumber, sisanya diturunkan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-utility-01" />
-<Exercise id="typescript-utility-02" />
-<Exercise id="typescript-utility-03" />
+<Exercise id="typescript-utility-05" />
+
+<Exercise id="typescript-utility-06" />

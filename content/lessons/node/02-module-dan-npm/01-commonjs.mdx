@@ -1,172 +1,111 @@
 ---
-title: Module dengan CommonJS
-description: Memecah program menjadi beberapa file dengan require dan module.exports, gaya module klasik Node.js.
+title: "CommonJS"
+description: "Cara lama membagi kode ke beberapa file, yang masih sering kamu temui."
 track: node
 module: Module dan npm
 order: 1
-duration: 14
 level: pemula
-exercises: [node-cjs-01, node-cjs-02, node-cjs-03]
 tags: [module, commonjs, require, "module.exports"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-cjs-04, node-cjs-05, node-cjs-06]
+updatedAt: 2026-12-24
 ---
 
-## Satu file kepanjangan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Program kasirku sudah 400 baris di satu file. Cari function-nya aja susah.</Say>
-<Say who="bit">Saatnya dipecah jadi **module**! Setiap file mengurus satu hal: satu untuk menghitung harga, satu untuk format Rupiah, satu untuk program utama. File-file itu saling meminjam lewat `require`.</Say>
-</Chat>
+Kamu bisa membaca kode yang memakai `require`, dan tahu kapan tidak memakainya.
 
-## Analogi: dapur dengan beberapa stasiun
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="shop" title="Stasiun bumbu">`bumbu.js` hanya menyiapkan bumbu</FlowStep>
-<FlowStep icon="puzzle" title="Stasiun goreng">`goreng.js` meminta bumbu, lalu menggoreng</FlowStep>
-<FlowStep icon="home" title="Kepala dapur">`app.js` memanggil semua stasiun untuk menyajikan pesanan</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-Setiap stasiun bekerja di mejanya sendiri. Barang hanya berpindah kalau **sengaja diserahkan**. Begitu juga module: isi file tertutup, kecuali yang kamu ekspor.
+## Satu file mengirim, satu file mengambil
 
-<KeyTerm term="Module">Satu file JavaScript yang punya ruangnya sendiri. Variabel di dalamnya tidak bocor ke file lain, kecuali diekspor dengan sengaja.</KeyTerm>
-
-## Mengekspor dengan module.exports
-
-Buat file `rupiah.js`:
+Buat `price.cjs`. Akhiran `.cjs` berarti "file ini CommonJS", juga di proyek yang memakai `type: module`:
 
 ```js
-// rupiah.js
-function formatRupiah(amount) {
+const TAX = 0.1;
+
+function rupiah(amount) {
   return "Rp" + amount.toLocaleString("id-ID");
 }
 
-const TAX = 0.11; // stays private, not exported
+function withTax(amount) {
+  return amount * (1 + TAX);
+}
 
-module.exports = { formatRupiah };
+module.exports = { rupiah, withTax };
 ```
 
-Lalu pakai dari `app.js`:
+Buat `main.cjs`:
 
 ```js
-// app.js
-const { formatRupiah } = require("./rupiah");
+const { rupiah, withTax } = require("./price.cjs");
 
-console.log(formatRupiah(25000));
-console.log(formatRupiah(1500000));
+console.log(rupiah(withTax(20000)));
 ```
 
 ```bash
-node app.js
+node main.cjs
 ```
 
 <Output>
-Rp25.000
-Rp1.500.000
+Rp22.000
 </Output>
 
-Perhatikan `"./rupiah"`. Tanda `./` artinya "file di folder yang sama". Akhiran `.js` boleh tidak ditulis karena Node mencarinya sendiri.
+`TAX` tidak ada di `module.exports`, jadi file lain tidak bisa memakainya.
 
-<Flow>
-<FlowStep icon="code" title="require dipanggil">`app.js` meminta `./rupiah`</FlowStep>
-<FlowStep icon="cpu" title="Node menjalankan rupiah.js">Sekali saja, dari atas ke bawah</FlowStep>
-<FlowStep icon="bag" title="module.exports diserahkan">Object berisi `formatRupiah` dikembalikan</FlowStep>
-<FlowStep icon="check" title="app.js memakainya">Hasilnya disimpan ke variabel</FlowStep>
-</Flow>
-
-## Meniru cara kerja require
-
-`require` sebenarnya seperti memanggil function yang mengembalikan `module.exports`. Kita bisa menirunya di sini untuk memahami idenya:
-
-<TryIt>
-```js
-// a tiny imitation of how Node wraps each file
-function loadRupiahModule() {
-  const module = { exports: {} };
-
-  function formatRupiah(amount) {
-    return "Rp" + amount.toLocaleString("id-ID");
-  }
-  const TAX = 0.11;
-
-  module.exports = { formatRupiah };
-  return module.exports;
-}
-
-const { formatRupiah } = loadRupiahModule();
-console.log(formatRupiah(25000));
-console.log(typeof TAX); // TAX stayed inside the module
-```
-</TryIt>
-
-`TAX` tidak bisa diakses dari luar, persis seperti di Node. Inilah yang membuat module aman: nama variabel di satu file tidak bentrok dengan file lain.
-
-## Bentuk ekspor yang umum
+## `./` itu wajib
 
 ```js
-// 1. export several things in an object
-module.exports = { formatRupiah, addTax };
-
-// 2. export a single function
-module.exports = function formatRupiah(amount) { /* ... */ };
-
-// 3. add one at a time
-exports.formatRupiah = formatRupiah;
-exports.addTax = addTax;
+const { rupiah } = require("price.cjs");
 ```
 
-Cara mengimpornya menyesuaikan:
-
-```js
-const { formatRupiah, addTax } = require("./rupiah"); // shape 1 or 3
-const formatRupiah = require("./rupiah");             // shape 2
+```bash
+node wrong.cjs
 ```
 
-## Tiga jenis yang bisa di-require
+<Output>
+Error: Cannot find module 'price.cjs'
+Require stack:
+- /Users/budi/belajar-node/wrong.cjs
+</Output>
 
-<Steps>
+Tanpa `./`, Node mencari **paket** bernama `price.cjs` di `node_modules`.
 
-1. **File milikmu**: diawali `./` atau `../`, contohnya `require("./rupiah")`.
-2. **Modul bawaan Node**: cukup namanya, contohnya `require("fs")` atau `require("node:fs")`.
-3. **Paket dari npm**: juga cukup namanya, contohnya `require("express")`. Node mencarinya di folder `node_modules`.
+| Tulisan | Yang dicari |
+|---|---|
+| `require("./price.cjs")` | File di folder yang sama |
+| `require("../price.cjs")` | File di folder atasnya |
+| `require("express")` | Paket yang dipasang lewat npm |
+| `require("node:fs")` | Bagian dari Node sendiri |
 
-</Steps>
+## Pakai yang mana?
 
-## Module hanya dijalankan sekali
+Untuk kode baru, pakai [ES Module](/belajar/node/module-dan-npm/es-module). Tapi banyak tutorial, jawaban di internet, dan proyek lama masih memakai `require`, jadi kamu perlu bisa membacanya.
 
-Kalau tiga file berbeda me-`require("./rupiah")`, isi `rupiah.js` tetap dijalankan **satu kali**. Hasilnya disimpan di cache, lalu dibagikan ke semua yang meminta. Ini membuat program hemat dan konsisten.
+<Exercise id="node-cjs-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- `require("rupiah")` untuk file sendiri, tanpa `./`
-- Lupa menulis `module.exports`, lalu hasil require berupa object kosong
-- Menulis `exports = { formatRupiah }`
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- `require("./rupiah")`, karena tanpa `./` Node mencari di `node_modules`
-- Selalu ekspor yang ingin dipakai file lain
-- Pakai `module.exports = { ... }`, karena mengganti `exports` saja tidak terkirim
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `require is not defined in ES module scope` | File `.js` di proyek `type: module` | Ganti ke `import`, atau namai `.cjs` |
+| `rupiah is not a function` | Lupa memasukkannya ke `module.exports` | Tambahkan di sana |
+| Isinya `{}` | Dua file saling memanggil `require` | Pindahkan yang dipakai bersama ke file ketiga |
 
 ## Ringkasan
 
 <Recap>
 
-- Module adalah satu file dengan ruangnya sendiri. Isinya privat, kecuali diekspor.
-- `module.exports` menentukan apa yang diserahkan, `require` mengambilnya.
-- File sendiri diawali `./`, modul bawaan dan paket npm cukup namanya.
-- Setiap module hanya dijalankan sekali lalu disimpan di cache.
+- `module.exports` mengirim, `require` mengambil.
+- `./` untuk file sendiri.
+- Untuk kode baru, pakai `import`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-cjs-01" />
-<Exercise id="node-cjs-02" />
-<Exercise id="node-cjs-03" />
+<Exercise id="node-cjs-05" />
+
+<Exercise id="node-cjs-06" />

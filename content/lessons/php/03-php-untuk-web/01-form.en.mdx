@@ -1,112 +1,203 @@
 ---
-title: Handling Forms
-description: Read data from $_GET and $_POST, validate input, show error messages, and prevent XSS with htmlspecialchars.
+title: "Handling Forms"
+description: "Receive an order from a form, check it and show it safely."
 track: php
 module: PHP for the Web
 order: 1
-duration: 10
 level: pemula
-exercises: [php-form-01, php-form-02]
 tags: [form, $_GET, $_POST, validation, htmlspecialchars, xss]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [php-form-04, php-form-05, php-form-06, php-form-07]
+updatedAt: 2026-12-24
 ---
 
-## From a form to PHP
+## Goal
 
-<Compare>
-<Side title="GET" tone="sky">
+You have an order form that refuses wrong input, explains the problem and cannot be used to slip in harmful code.
 
-Data rides in the URL: `search.php?q=coffee`. Good for searches and filters. Read it with `$_GET['q']`.
+## Before you start
 
-</Side>
-<Side title="POST" tone="coral">
+Open the folder `learn-php` in VS Code. Run `php -S localhost:8000` in one terminal and leave it on.
 
-Data travels in the request body, hidden from the URL. Good for login and sign-up. Read it with `$_POST['email']`.
+## From the form to PHP
 
-</Side>
-</Compare>
+| Form | Where the data is | Use it for |
+|---|---|---|
+| `method="get"` | The address: `?q=donut`, read it with `$_GET` | Searching, filtering |
+| `method="post"` | Inside the request, read it with `$_POST` | Saving, logging in |
 
-## A complete sign-up form
+The `name` in HTML becomes the key in PHP: `<input name="city">` becomes `$_POST["city"]`.
+
+## 1. A search box
+
+Create `search.php`:
 
 ```php
 <?php
+$menu = ["Donut", "Chocolate Donut", "Layer Cake", "Apple Pie"];
+
+$q = trim($_GET["q"] ?? "");
+$found = array_filter($menu, fn ($name) => $q === "" || stripos($name, $q) !== false);
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Find a cake</title></head>
+<body>
+  <form method="get">
+    <label>Search: <input name="q" value="<?= htmlspecialchars($q) ?>"></label>
+    <button>Search</button>
+  </form>
+
+  <p>Found: <?= count($found) ?></p>
+  <ul>
+    <?php foreach ($found as $name): ?>
+      <li><?= htmlspecialchars($name) ?></li>
+    <?php endforeach; ?>
+  </ul>
+</body>
+</html>
+```
+
+Open [http://localhost:8000/search.php](http://localhost:8000/search.php) and search for `donut`. Look at the address: `search.php?q=donut`. You can bookmark it or send it to a friend.
+
+- `$_GET["q"] ?? ""` prevents a warning when the page opens for the first time.
+- `trim` removes spaces at the start and end.
+- `stripos` searches without caring about capitals. Compare it with `!== false`, because position 0 also means it was found.
+
+## 2. Why `htmlspecialchars`?
+
+Someone types this in the search box:
+
+```html
+<script>alert("hacked")</script>
+```
+
+Without protection, the browser runs it as code. This is called **XSS**. `htmlspecialchars` turns `<` into `&lt;`, so it shows as plain text.
+
+<Steps>
+
+1. Type that code in the search box. Only the text appears. Safe.
+2. Remove `htmlspecialchars` from the `value` line, save and search for `"><b>hello</b>`. The text turns bold: your input has become part of the page.
+3. Put `htmlspecialchars` back.
+
+</Steps>
+
+**The rule:** wrap every value that comes from outside in `htmlspecialchars` when you show it.
+
+## 3. An order form
+
+Create `order.php`. This page does two jobs: it shows the form and receives what was filled in.
+
+```php
+<?php
+$menu = ["Donut" => 7000, "Layer cake" => 15000];
+
+$name = trim($_POST["name"] ?? "");
+$cake = $_POST["cake"] ?? "";
+$quantity = $_POST["quantity"] ?? "1";
 $errors = [];
-$name = '';
-$email = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name  = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-
-    if ($name === '') {
-        $errors['name'] = 'Name is required';
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if ($name === "") {
+        $errors[] = "Fill in your name.";
     }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Invalid email format';
+    if (!isset($menu[$cake])) {
+        $errors[] = "Choose a cake from the list.";
+    }
+    $count = filter_var($quantity, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 20]]);
+    if ($count === false) {
+        $errors[] = "The quantity must be 1 to 20.";
     }
 
-    if (!$errors) {
-        // save to the database here, then move on
-        header('Location: thank-you.php');
+    if ($errors === []) {
+        $line = date("Y-m-d H:i") . " | $name | $cake | $count\n";
+        file_put_contents(__DIR__ . "/orders.txt", $line, FILE_APPEND);
+        header("Location: order.php?ok=1");
         exit;
     }
 }
 ?>
-<form method="POST">
-  <label>Name <input name="name" value="<?= htmlspecialchars($name) ?>"></label>
-  <?php if (isset($errors['name'])): ?>
-    <p class="error"><?= $errors['name'] ?></p>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Order</title></head>
+<body>
+  <h1>Order a cake</h1>
+
+  <?php if (isset($_GET["ok"])): ?>
+    <p>We got your order. Thank you!</p>
   <?php endif; ?>
 
-  <label>Email <input name="email" value="<?= htmlspecialchars($email) ?>"></label>
-  <?php if (isset($errors['email'])): ?>
-    <p class="error"><?= $errors['email'] ?></p>
-  <?php endif; ?>
+  <?php foreach ($errors as $error): ?>
+    <p style="color: crimson"><?= htmlspecialchars($error) ?></p>
+  <?php endforeach; ?>
 
-  <button>Sign up</button>
-</form>
+  <form method="post" action="order.php">
+    <p><label>Name: <input name="name" value="<?= htmlspecialchars($name) ?>"></label></p>
+    <p>
+      <label>Cake:
+        <select name="cake">
+          <?php foreach ($menu as $item => $price): ?>
+            <option value="<?= $item ?>" <?= $item === $cake ? "selected" : "" ?>><?= $item ?> (Rp<?= $price ?>)</option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </p>
+    <p><label>Quantity: <input name="quantity" value="<?= htmlspecialchars($quantity) ?>"></label></p>
+    <button>Order</button>
+  </form>
+</body>
+</html>
 ```
 
-<Flow>
-<FlowStep icon="search" title="Check the method">Only process on POST</FlowStep>
-<FlowStep icon="list" title="Read + tidy">`?? ''` then `trim`</FlowStep>
-<FlowStep icon="bug" title="Validate">Collect errors per field</FlowStep>
-<FlowStep icon="walk" title="Redirect">If all good, move on</FlowStep>
-</Flow>
+Open [http://localhost:8000/order.php](http://localhost:8000/order.php) and try three things:
 
-## Never trust input
+<Steps>
 
-<Callout type="warning">
-Anything from `$_GET`, `$_POST`, and cookies can be filled with anything by anyone. Always validate before using it, and always `htmlspecialchars()` before printing it into HTML.
-</Callout>
+1. Leave the name empty and enter a quantity of `100`. Two messages appear, and what you typed is still there.
+2. Fill it in correctly. "We got your order" appears.
+3. Open `orders.txt` in VS Code. Your order is in it.
 
-```php
-$comment = '<script>alert("hack")</script>';
-echo htmlspecialchars($comment);
+</Steps>
+
+## Why go to another page after success?
+
+`header("Location: ...")` tells the browser to open a new address. Without it, reloading the page sends the form **again**, and Rani bakes two cakes. You must write `exit` after it, because the code below would still run.
+
+## Do not trust the browser
+
+`required` in HTML and a `<select>` only help honest people. Anyone can send data without opening your page:
+
+```bash
+curl -d "name=Budi&cake=Gold&quantity=1" http://localhost:8000/order.php
 ```
 
-```text
-&lt;script&gt;alert(&quot;hack&quot;)&lt;/script&gt;
-```
+The answer contains "Choose a cake from the list". The check in PHP is the only one nobody can skip.
 
-The browser shows that text as is, so the script never runs. This attack is called **XSS**.
+## Common mistakes
 
-## Why redirect after POST?
-
-If someone refreshes a page that came from a POST, the browser resubmits the form (a double order!). With `header('Location: ...')` then `exit`, the user lands on a normal GET page that's safe to refresh.
+| What you see | Why | Fix |
+|---|---|---|
+| `Undefined array key "name"` | The page opened without sending the form | `$_POST["name"] ?? ""` |
+| `$_POST` is always empty | No `method="post"`, or an input without a `name` | Add both |
+| `Cannot modify header information` | Some text or a space was sent before `header()` | Put all checks above `<!DOCTYPE html>` |
+| Duplicate orders | No redirect after success | `header("Location: ...")` and then `exit;` |
 
 ## Summary
 
 <Recap>
 
-- `$_GET` for data in the URL, `$_POST` for hidden form data.
-- Use `?? ''` and `trim()` when reading input.
-- Validate with `filter_var` and your own rules; collect errors per field.
-- `htmlspecialchars()` before printing; redirect + `exit` after a successful POST.
+- `$_GET` is for searching, `$_POST` for saving. Always with `?? ""`.
+- Check everything in PHP, and show the input and messages again.
+- `htmlspecialchars` when you show it, redirect and `exit` after success.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-form-01" />
-<Exercise id="php-form-02" />
+<Exercise id="php-form-04" />
+
+<Exercise id="php-form-05" />
+
+<Exercise id="php-form-06" />
+
+<Exercise id="php-form-07" />

@@ -1,33 +1,80 @@
 ---
 title: "HTTPS dan TLS"
-description: "Putuskan apakah browser boleh melanjutkan koneksi berdasarkan sertifikat."
+description: "Apa yang dijamin gembok browser, dan apa yang tidak."
 track: cyber
 module: "Cara kerja web"
 order: 6
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p2-l06-01]
+exercises: [cyber-p2-l06-02, cyber-p2-l06-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Putuskan apakah browser boleh melanjutkan koneksi berdasarkan sertifikat.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa memeriksa sertifikat sebuah web dan memutuskan apakah koneksinya boleh dilanjutkan.
 
-<CyberScene id="cyber-p2-l06-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah memakai `curl -v`. Di sini kita membaca baris yang diawali `*`.
 
-<Exercise id="cyber-p2-l06-01" />
+## HTTP itu kartu pos
+
+Lewat HTTP biasa, pesanmu terbaca oleh siapa pun yang berada di jalurnya, misalnya pemilik Wi-Fi kafe. HTTPS memasukkan pesan yang sama ke amplop tersegel. Yang membuat amplopnya bernama **TLS**.
+
+TLS menjamin tiga hal **selama perjalanan**:
+
+1. **Rahasia**: orang di jalur tidak bisa membacanya.
+2. **Utuh**: perubahan di tengah jalan ketahuan.
+3. **Alamat benar**: server membuktikan bahwa ia memang pemilik domain itu, lewat **sertifikat**.
+
+## Membaca sertifikat
+
+<Run cmd={"curl -v https://aman.lab/"} />
+
+- `subject: CN=aman.lab` harus cocok dengan alamat yang kamu buka.
+- `expire date` harus belum lewat.
+- `certificate verify ok` artinya semua pemeriksaan lolos.
+
+## Kalau sertifikatnya bermasalah
+
+<Run cmd={"curl https://kedaluwarsa.lab/"} />
+
+`curl` berhenti **sebelum** mengirim apa pun. Browser menampilkan halaman peringatan untuk alasan yang sama.
+
+`-k` menyuruh `curl` mengabaikan masalah itu. Pakai hanya untuk memeriksa di lab. Jangan pernah mengirim password sambil memakai `-k`.
+
+## Yang tidak dijamin HTTPS
+
+Web penipu juga bisa punya sertifikat yang sah. HTTPS tidak memeriksa kejujuran pemiliknya, tidak menutup celah aplikasinya, dan tidak melindungi data setelah sampai di server.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l06-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| "Ada gembok, berarti webnya aman" | Gembok hanya berarti jalurnya aman |
+| Menekan "Lanjutkan saja" di peringatan browser | Berhenti dan lapor ke pengelola web |
+| Memakai `-k` di script sungguhan | Perbaiki sertifikatnya |
 
 ## Ringkasan
 
 <Recap>
 
-- HTTPS menggunakan TLS untuk kerahasiaan dan integritas transit serta autentikasi server melalui sertifikat.
-- TLS tidak membuktikan keamanan logika aplikasi.
+- TLS menjaga kerahasiaan, keutuhan, dan identitas domain selama perjalanan.
+- Cek nama domain dan tanggal kedaluwarsa di sertifikat.
+- HTTPS bukan jaminan bahwa web itu jujur atau bebas celah.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l06-03" />

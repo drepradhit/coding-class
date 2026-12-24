@@ -1,198 +1,121 @@
 ---
-title: Styling Lists and Tables
-description: Clean up ul, ol and table with CSS so they look polished and easy to read.
+title: "Styling lists and tables"
+description: "Tidy the price list and line up its numbers."
 track: css
 module: Best Practices
 order: 1
-duration: 12
 level: pemula
-exercises: [css-listtabel-01, css-listtabel-02, css-listtabel-03]
 tags: [list, table, list-style, border-collapse, nth-child, best-practices]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [css-listtabel-05, css-listtabel-06, css-listtabel-07]
+updatedAt: 2026-12-24
 ---
 
-## Browser default styles for lists and tables are ugly
+## Goal
 
-<Chat>
-<Say who="kamu">I'm using a `ul` for navigation but there are bullet points and indentation I don't want.</Say>
-<Say who="bit">That's the browser's default style. Two lines of CSS are enough to clean it up. Let's look at how to style lists and tables to look professional.</Say>
-</Chat>
+Your shop's price list is easy to read: numbers line up, rows are separated and it scrolls on a phone.
 
-## Styling `ul` and `ol`
+## Before you start
 
-<TryIt>
-```html
-<style>
-  /* Reset list for navigation */
-  .nav-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    gap: 4px;
-  }
+Open `index.html`. The price table from the HTML course is inside `<div class="table-wrap">`. Open `style.css` too.
 
-  .nav-list a {
-    display: block;
-    padding: 8px 14px;
-    text-decoration: none;
-    color: #0f172a;
-    border-radius: 6px;
-    font-size: 14px;
-  }
-
-  .nav-list a:hover {
-    background: #e0f2fe;
-    color: #0369a1;
-  }
-</style>
-
-<nav>
-  <ul class="nav-list">
-    <li><a href="#">Home</a></li>
-    <li><a href="#">Menu</a></li>
-    <li><a href="#">Promotions</a></li>
-    <li><a href="#">Contact</a></li>
-  </ul>
-</nav>
-```
-</TryIt>
-
-For content lists (not navigation), markers are actually helpful. You can change the style:
-
-```css
-ul { list-style: disc; }       /* ● default */
-ul { list-style: circle; }     /* ○ */
-ul { list-style: square; }     /* ■ */
-ol { list-style: decimal; }    /* 1. 2. 3. */
-ol { list-style: lower-alpha; }/* a. b. c. */
-```
-
-## Styling tables
-
-Browsers display tables with a double-border gap between cells. `border-collapse: collapse` merges those borders:
+## A tidy table
 
 <TryIt>
+
 ```html
 <style>
-  .menu-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-  }
-
-  .menu-table th,
-  .menu-table td {
-    padding: 10px 14px;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-  }
-
-  .menu-table th {
-    background: #f8fafc;
-    font-weight: 600;
-    color: #475569;
-    text-transform: uppercase;
-    font-size: 11px;
-    letter-spacing: 0.05em;
-  }
-
-  .menu-table tr:last-child td {
-    border-bottom: none;
-  }
-
-  .menu-table tbody tr:hover {
-    background: #f1f5f9;
-  }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px; text-align: left; border-bottom: 1px solid #d6d3d1; }
+  th { background: #fef3c7; }
+  .price { text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 
-<table class="menu-table">
+<table>
   <thead>
-    <tr>
-      <th>Item</th>
-      <th>Price</th>
-      <th>Category</th>
-    </tr>
+    <tr><th>Cake</th><th class="price">Price</th></tr>
   </thead>
   <tbody>
-    <tr>
-      <td>Fried Rice</td>
-      <td>Rp 20,000</td>
-      <td>Food</td>
-    </tr>
-    <tr>
-      <td>Chicken Noodles</td>
-      <td>Rp 18,000</td>
-      <td>Food</td>
-    </tr>
-    <tr>
-      <td>Black Coffee</td>
-      <td>Rp 10,000</td>
-      <td>Drinks</td>
-    </tr>
-    <tr>
-      <td>Sweet Tea</td>
-      <td>Rp 8,000</td>
-      <td>Drinks</td>
-    </tr>
+    <tr><td>Donut</td><td class="price">4,000</td></tr>
+    <tr><td>Pineapple tarts</td><td class="price">50,000</td></tr>
+    <tr><td>Sponge</td><td class="price">111,000</td></tr>
   </tbody>
 </table>
 ```
+
 </TryIt>
 
-## Striped rows with :nth-child
+| Line | What it does |
+|---|---|
+| `border-collapse: collapse` | Cell borders join instead of doubling |
+| `text-align: right` | Numbers sit on the right, so thousands meet thousands |
+| `tabular-nums` | All digits are equally wide, so columns are straight |
 
-Alternating row colors make long tables easier to read:
+Remove `border-collapse` and the lines break between cells.
 
-```css
-tbody tr:nth-child(even) { background: #f8fafc; }
-tbody tr:nth-child(odd)  { background: white; }
-```
+## Striped rows
+
+`tbody tr:nth-child(even) { background: #fafaf9; }` colours every even row. It helps in wide tables, so your eye stays on the right row.
+
+## Lists
 
 <TryIt>
+
 ```html
 <style>
-  .table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .table th, .table td { padding: 8px 12px; text-align: left; }
-  .table th { background: #0d9488; color: white; }
-  .table tbody tr:nth-child(even) { background: #f0fdfa; }
-  .table tbody tr:hover { background: #ccfbf1; }
+  .steps li::marker { color: firebrick; font-weight: bold; }
+  .plain { list-style: none; padding: 0; }
+  .plain li { padding: 8px 0; border-bottom: 1px dashed gray; }
 </style>
 
-<table class="table">
-  <thead>
-    <tr><th>Product</th><th>Stock</th><th>Price</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Arabica Coffee</td><td>50</td><td>Rp 45,000</td></tr>
-    <tr><td>Robusta Coffee</td><td>80</td><td>Rp 30,000</td></tr>
-    <tr><td>Green Tea</td><td>60</td><td>Rp 25,000</td></tr>
-    <tr><td>Cocoa Powder</td><td>40</td><td>Rp 55,000</td></tr>
-  </tbody>
-</table>
+<ol class="steps">
+  <li>Choose a cake</li>
+  <li>Send a message</li>
+</ol>
+
+<ul class="plain">
+  <li>Donuts</li>
+  <li>Sponge</li>
+</ul>
 ```
+
 </TryIt>
+
+`::marker` is the dot or the number. `list-style: none` removes it.
+
+## Do it in your project
 
 <Steps>
 
-1. Use `list-style: none; padding: 0` to reset lists used as navigation.
-2. Use `border-collapse: collapse` on all tables — this is almost always what you want.
-3. Give `th` and `td` some `padding` for breathing room.
-4. Use `:nth-child(even)` for striped rows on long tables.
+1. Give the price table the styles above, with the class `price` on the number column.
+2. Make sure `.table-wrap` has `overflow-x: auto`.
+3. Add `tabindex="0"`, `role="region"` and `aria-label="Price list"` to `.table-wrap` so the keyboard can scroll it.
+4. Look at it at a width of 320.
 
 </Steps>
 
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| Table lines are double | `border-collapse` is missing | `collapse` |
+| `margin` on a `td` does nothing | Cells have no `margin` | Use `padding` |
+| The table breaks after `display: block` | Its columns no longer line up | Scroll the wrapper instead |
+
+## Summary
+
 <Recap>
 
-- `list-style: none; padding: 0` removes list markers and indentation.
-- `border-collapse: collapse` merges table cell borders into a single line.
-- Hover on table rows with `tr:hover` gives useful visual feedback.
-- `tr:nth-child(even)` alternates row colors for easier reading.
+- `border-collapse: collapse` for single lines.
+- Numbers on the right with `tabular-nums`.
+- A wrapper with `overflow-x: auto` for phones.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-listtabel-01" />
-<Exercise id="css-listtabel-02" />
-<Exercise id="css-listtabel-03" />
+<Exercise id="css-listtabel-05" />
+
+<Exercise id="css-listtabel-06" />
+
+<Exercise id="css-listtabel-07" />

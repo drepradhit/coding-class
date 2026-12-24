@@ -24,7 +24,7 @@ export function GridLab() {
                 type="button"
                 aria-pressed={cols === n}
                 onClick={() => setCols(n)}
-                className={`size-8 cursor-pointer border-2 border-ink font-mono text-small ${cols === n ? "bg-sun-400" : "bg-surface hover:bg-surface-muted"}`}
+                className={`size-8 cursor-pointer max-md:size-11 border-2 border-ink font-mono text-small ${cols === n ? "bg-sun-400" : "bg-surface hover:bg-surface-muted"}`}
               >
                 {n}
               </button>

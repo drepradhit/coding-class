@@ -1,130 +1,128 @@
 ---
-title: Making Functions with def
-description: Wrap several lines of code into a named function, call it again and again, and send back a result with return.
+title: "Functions"
+description: "Give a piece of code a name, call it often and take its result."
 track: python
 module: Functions
 order: 1
-duration: 14
 level: pemula
-exercises: [python-func-01, python-func-02, python-func-03]
 tags: [def, return, function]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [python-func-05, python-func-06, python-func-07]
+updatedAt: 2026-12-24
 ---
 
-## A recipe you can reuse
+## Goal
 
-<Chat>
-<Say who="kamu">My code is full of similar-looking lines. I'm tired of copy-pasting.</Say>
-<Say who="bit">Time for a function. Write the steps once, give them a name, and call it whenever you need it.</Say>
-</Chat>
+You can write a function that takes something in and hands a result back.
 
-A function is like a recipe card. You write the fried rice recipe once. Every time you're hungry, you just say "make fried rice" without rewriting the steps.
+## Before you start
 
-<Flow>
-<FlowStep icon="code" title="Definition">`def greet():` writes the recipe.</FlowStep>
-<FlowStep icon="walk" title="Call">`greet()` runs the recipe.</FlowStep>
-<FlowStep icon="check" title="Result">`return` sends a value back.</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## Definition and call
+## The recipe and the cooking
 
 <TryIt>
-```python
+
+```py
 def greet():
-    print("Halo!")
-    print("Selamat datang di warung Rani.")
+    print("Welcome to Rani's shop")
 
 greet()
 greet()
 ```
+
 </TryIt>
 
-`def` only stores the recipe. Its lines run only when the function is called with parentheses. The body must be indented.
+`def` writes the recipe. Nothing runs until you **call** it with `greet()`. Remove both calls: nothing appears.
 
-## return: sending a result back
-
-`print` only shows something on screen. `return` sends a value back to the caller so it can be stored or used in more math.
+## Handing back a result
 
 <TryIt>
-```python
-def double(n):
-    return n * 2
 
-x = double(5)
-print(x)
-print(double(x) + 1)
+```py
+def get_total(price, qty):
+    return price * qty
+
+donuts = get_total(4000, 6)
+pies = get_total(15000, 2)
+print(donuts + pies)
 ```
+
 </TryIt>
 
-<MemorySteps code={`def add(a, b):\n    return a + b\n\nresult = add(3, 4)\nprint(result)`} steps={[{ line: 1, note: "Python notes the add recipe but doesn't run it yet." }, { line: 4, note: "The function is called with 3 and 4." }, { line: 2, vars: { a: "3", b: "4" }, note: "a and b receive the values. 3 + 4 is sent back." }, { line: 4, vars: { result: "7" } }, { line: 5, out: "7" }]} />
+`return` hands the result to the place that called the function. After `return`, the rest of the function does not run.
 
-## Without return, the result is None
+## print is not return
 
 <TryIt>
-```python
-def say_hi():
-    print("hi")
 
-value = say_hi()
-print(value)   # None, because nothing was returned
+```py
+def show_total(price, qty):
+    print(price * qty)
+
+result = show_total(4000, 6)
+print("It holds:", result)
 ```
+
 </TryIt>
 
-<Callout type="info">
-`return` also ends the function immediately. Lines after it don't run.
-</Callout>
+The number appears, but `result` holds `None`. `print` is for eyes, `return` is for the next piece of code. It is nearly always better to `return` and print outside.
+
+## Leaving early
+
+<TryIt>
+
+```py
+def get_discount(total):
+    if total < 100000:
+        return 0
+    return total * 10 // 100
+
+print(get_discount(50000))
+print(get_discount(150000))
+```
+
+</TryIt>
+
+The simple case is done first, so you need no `else`.
+
+## What do you gain?
+
+If the discount rule changes, you change one place. And you can try each function on its own, without running the whole program.
+
+## Do it in your project
 
 <Steps>
 
-1. Write `def name(parameter):` with a colon.
-2. Indent the body.
-3. Use `return` to send back a result.
-4. Call it with `name(value)`.
+1. Create `shop.py` with `get_total(price, qty)` and `get_discount(total)`.
+2. Add `format_rupiah(amount)` that hands back `f"Rp{amount:,}".replace(",", ".")`.
+3. Try all three with `print`, also with 0 and exactly 100,000.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| The result is `None` | You forgot `return`, or only used `print` | Add `return` |
+| Nothing happens | You did not call the function | `greet()` with brackets |
+| `missing 1 required positional argument` | You passed too little | Pass everything it asks for |
+| `NameError` for the function's name | You called it above its `def` | Write the `def` first |
 
-```python
-def double(n):
-    print(n * 2)
-
-total = double(5) + 1
-```
-
-The function only prints, so the result is `None` and the addition fails.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-def double(n):
-    return n * 2
-
-total = double(5) + 1
-```
-
-`return` gives a value you can use again.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `def` creates a function, parentheses call it.
-- The body must be indented.
-- `return` sends a value back and ends the function.
-- Without `return`, a function's result is `None`.
+- `def name():` writes it, `name()` runs it.
+- `return` hands back a result and ends the function.
+- Without `return` the result is `None`.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-func-01" />
-<Exercise id="python-func-02" />
-<Exercise id="python-func-03" />
+<Exercise id="python-func-05" />
+
+<Exercise id="python-func-06" />
+
+<Exercise id="python-func-07" />

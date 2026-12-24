@@ -1,100 +1,153 @@
 ---
-title: Halo, C++
-description: Tulis program C++ pertamamu, tampilkan teks dengan cout, dan baca input dengan cin.
+title: "Pasang Compiler dan Program Pertama"
+description: "Dari laptop kosong sampai program C++ pertamamu tampil di terminal."
 track: cpp
 module: Dasar C++
 order: 1
-duration: 6
 level: pemula
-exercises: [cpp-halo-01, cpp-halo-02]
 tags: [cout, cin, iostream, main, namespace]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [cpp-halo-03, cpp-halo-04, cpp-halo-05]
+updatedAt: 2026-12-24
 ---
 
-C++ lahir sebagai "C plus fitur tambahan". Kodenya cepat seperti C, tapi lebih nyaman ditulis.
+## Tujuan
 
-## Program pertama
+Laptopmu punya compiler C++, dan kamu sudah menulis, meng-compile, dan menjalankan programmu sendiri.
+
+## Sebelum mulai
+
+- Laptop atau komputer. HP tidak bisa dipakai untuk course ini.
+- [VS Code](https://code.visualstudio.com).
+- Bisa memakai `cd` di terminal. Belum? Lihat [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+Sudah pernah memasang `gcc` di course C? `g++` ikut terpasang. Lanjut ke bagian 2.
+
+## 1. Pasang compiler
+
+Komputer tidak mengerti teks C++. **Compiler** menerjemahkannya menjadi program.
+
+### Windows
+
+<Steps>
+
+1. Buka [msys2.org](https://www.msys2.org), unduh installer-nya, lalu jalankan. Biarkan foldernya `C:\msys64`.
+2. Buka **MSYS2 UCRT64** dari menu Start.
+3. Ketik ini, lalu Enter. Kalau ditanya, Enter lagi:
+
+   ```bash
+   pacman -S mingw-w64-ucrt-x86_64-gcc
+   ```
+
+4. Di menu Start, cari **environment variables**, lalu pilih **Edit the system environment variables**.
+5. Tekan **Environment Variables**, pilih **Path** di daftar atas, tekan **Edit**, lalu **New**.
+6. Isi `C:\msys64\ucrt64\bin`, lalu tekan **OK** di semua jendela.
+7. Tutup semua terminal dan VS Code, lalu buka lagi.
+
+</Steps>
+
+### macOS
+
+<Steps>
+
+1. Buka aplikasi **Terminal**.
+2. Ketik `xcode-select --install`, lalu Enter.
+3. Tekan **Install** dan tunggu sampai selesai.
+
+</Steps>
+
+### Linux (Ubuntu atau Debian)
+
+```bash
+sudo apt update
+sudo apt install build-essential
+```
+
+## 2. Pastikan jalan
+
+Di terminal yang baru:
+
+```bash
+g++ --version
+```
+
+Nomor versi muncul? Siap. Di macOS tulisannya `Apple clang`, dan itu tidak masalah.
+
+## 3. Tulis programnya
+
+<Steps>
+
+1. Buat folder `belajar-cpp`.
+2. Di VS Code pilih **File → Open Folder**, lalu buka folder itu.
+3. Buat file `hello.cpp`, ketik kode ini, lalu simpan.
+
+</Steps>
 
 ```cpp
 #include <iostream>
 
 int main() {
-    std::cout << "Halo, C++!" << std::endl;
-    std::cout << 7 * 6 << "\n";
-    return 0;
+    std::cout << "Halo, C++!\n";
+    std::cout << "Harga donat: Rp" << 7000 << "\n";
 }
+```
+
+| Bagian | Artinya |
+|---|---|
+| `#include <iostream>` | Meminjam alat untuk menampilkan dan membaca |
+| `int main()` | Program mulai dari sini |
+| `std::cout <<` | Kirim ke layar. Boleh disambung dengan `<<` lagi |
+| `\n` | Pindah baris |
+| `std::` | Milik Standard Library, perlengkapan bawaan C++ |
+
+## 4. Compile, lalu jalankan
+
+Buka **Terminal → New Terminal** di VS Code:
+
+```bash
+g++ -std=c++20 -Wall hello.cpp -o hello
+```
+
+Tidak ada tulisan apa pun berarti berhasil. Lalu jalankan. Di Windows tulis `.\hello`:
+
+```bash
+./hello
 ```
 
 <Output>
 Halo, C++!
-42
+Harga donat: Rp7000
 </Output>
 
-<Flow>
-<FlowStep icon="bag" title="#include">Ambil alat input/output</FlowStep>
-<FlowStep icon="home" title="main()">Program mulai di sini</FlowStep>
-<FlowStep icon="terminal" title="std::cout <<">Kirim teks ke layar</FlowStep>
-<FlowStep icon="check" title="return 0">Selesai tanpa error</FlowStep>
-</Flow>
+| Bagian perintah | Gunanya |
+|---|---|
+| `-std=c++20` | Pakai C++ versi 2020 |
+| `-Wall` | Tampilkan peringatan |
+| `-o hello` | Nama program hasilnya |
 
-<Chat>
-<Say who="kamu">Tanda `<<` itu apa?</Say>
-<Say who="bit">Bayangkan panah yang mengalirkan data ke `cout`. Kamu bisa menyambung banyak panah dalam satu baris.</Say>
-<Say who="kamu">Kalau `std::`?</Say>
-<Say who="bit">Itu "alamat lengkap": `cout` tinggal di namespace `std`, rumah semua alat bawaan C++.</Say>
-</Chat>
+<Exercise id="cpp-halo-03" />
 
-## Membaca input
+## Kesalahan yang sering terjadi
 
-`cin` adalah kebalikan `cout`: panahnya `>>`, data mengalir dari keyboard ke variabel.
-
-```cpp
-#include <iostream>
-#include <string>
-
-int main() {
-    std::string name;
-    int age;
-    std::cout << "Nama: ";
-    std::cin >> name >> age;
-    std::cout << "Halo " << name << ", tahun depan umurmu " << age + 1 << "\n";
-}
-```
-
-<Output>
-Nama: Rani 16
-Halo Rani, tahun depan umurmu 17
-</Output>
-
-<Compare>
-<Side title="cout <<" tone="teal">
-
-Data keluar ke layar.
-
-</Side>
-<Side title="cin >>" tone="sky">
-
-Data masuk dari keyboard ke variabel. Berhenti di spasi.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-Banyak contoh memakai `using namespace std;` supaya tidak perlu menulis `std::`. Boleh untuk latihan kecil, tapi di proyek besar lebih aman menulis `std::` agar nama tidak bentrok.
-</Callout>
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `g++` is not recognized | Path belum diisi, atau terminal belum dibuka ulang | Ulangi langkah 4 sampai 7 di bagian Windows |
+| `'cout' was not declared` atau `use of undeclared identifier 'cout'` | `std::` kurang | `std::cout` |
+| `expected ';'` | Titik koma kurang di baris itu atau di atasnya | Tambahkan |
+| Hasilnya masih yang lama | Belum di-compile lagi | Simpan, compile, jalankan |
 
 ## Ringkasan
 
 <Recap>
 
-- Program C++ mulai dari `main()`.
-- `std::cout << ...` menampilkan, `std::cin >> ...` membaca.
-- `"\n"` atau `std::endl` membuat baris baru.
-- `std::` berarti alat itu berasal dari Standard Library.
+- Simpan, compile dengan `g++`, lalu jalankan.
+- `std::cout <<` menampilkan sesuatu.
+- Error menyebut nomor baris. Mulai dari sana.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-halo-01" />
-<Exercise id="cpp-halo-02" />
+<Exercise id="cpp-halo-04" />
+
+<Exercise id="cpp-halo-05" />

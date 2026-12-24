@@ -1,33 +1,88 @@
 ---
 title: "Cara kerja internet"
-description: "Urutkan cara halaman sampai ke browser, termasuk saat alamat sudah tersimpan."
+description: "Ikuti sendiri tiap tahap dari mengetik alamat sampai halamannya muncul."
 track: cyber
 module: "Fondasi keamanan"
 order: 5
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p1-l05-01]
+exercises: [cyber-p1-l05-02, cyber-p1-l05-03]
 tags: [cyber, foundation]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Urutkan cara halaman sampai ke browser, termasuk saat alamat sudah tersimpan.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menjelaskan dan mempraktikkan apa yang terjadi saat orang membuka sebuah web.
 
-<CyberScene id="cyber-p1-l05-01" />
+## Sebelum mulai
 
-## Latihan
+Tidak ada yang perlu dipasang. Semua perintah dijalankan ke web latihan `toko.lab`.
 
-<Exercise id="cyber-p1-l05-01" />
+## Tiga tahap
+
+Kamu mengetik `toko.lab` lalu Enter. Dalam waktu kurang dari sedetik, ini yang terjadi:
+
+<Steps>
+
+1. **Mencari alamat.** Komputer tidak mengenal nama, hanya angka. Ia bertanya ke **DNS**: "berapa alamat `toko.lab`?" Jawabannya disebut alamat **IP**.
+2. **Menyambung.** Komputermu mengirim paket ke alamat itu. **Router** meneruskannya dari satu jaringan ke jaringan berikutnya sampai tiba di server.
+3. **Meminta halaman.** Browser berkata "minta halaman depan". Server membalas dengan isinya, lalu browser menggambarnya di layar.
+
+</Steps>
+
+## Tahap 1 di terminal
+
+`dig` bertanya ke DNS. `+short` membuat jawabannya singkat.
+
+<Run cmd={"dig +short aman.lab"} />
+
+## Tahap 2 di terminal
+
+`ping` mengirim paket kecil dan menunggu balasannya. `-c 2` artinya dua kali saja.
+
+<Run cmd={"ping -c 2 aman.lab"} />
+
+`time=` menunjukkan lama perjalanan bolak-balik. `0.0% packet loss` artinya semua paket dibalas.
+
+## Tahap 3 di terminal
+
+`curl` meminta halaman, sama seperti browser, hanya saja hasilnya berupa teks.
+
+<Run cmd={"curl http://aman.lab/"} />
+
+Itu HTML mentahnya. Browser mengubah teks ini menjadi halaman yang kamu lihat.
+
+## Kunjungan kedua lebih cepat
+
+Jawaban DNS disimpan sementara di komputermu. Ini disebut **cache**. Selama belum kedaluwarsa, tahap 1 dilewati.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p1-l05-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| `curl: (6) Could not resolve host` dikira servernya mati | Itu gagal di tahap 1: namanya tidak ditemukan. Cek ejaannya |
+| `curl: (7) Failed to connect` dikira salah nama | Itu gagal di tahap 2: alamatnya ada, tapi tidak ada layanan di port itu |
+| Mengira DNS mengirim halamannya | DNS hanya memberi alamat. Yang mengirim halaman adalah web server |
 
 ## Ringkasan
 
 <Recap>
 
-- DNS membantu menemukan alamat.
-- Respons kembali ke peminta.
+- Membuka web = cari alamat (DNS), sambungkan (router), lalu minta halaman (HTTP).
+- `dig` untuk alamat, `ping` untuk mengecek balasan, `curl` untuk halamannya.
+- Nomor error `curl` memberi tahu di tahap mana kegagalannya.
 
 </Recap>
 
-<CyberNotes area="foundation" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p1-l05-03" />

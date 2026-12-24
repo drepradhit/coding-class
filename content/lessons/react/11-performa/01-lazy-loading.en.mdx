@@ -1,149 +1,103 @@
 ---
-title: Lazy Loading and Code Splitting
-description: Loading components on-demand to speed up the initial load time of a React app.
+title: "Load It When Needed"
+description: "Split off large parts, so the first page opens fast."
 track: react
 module: React Performance
 order: 1
-duration: 12
 level: menengah
-exercises: [react-lazy-01, react-lazy-02, react-lazy-03]
 tags: [lazy, Suspense, code splitting, dynamic import, React.memo]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-lazy-04, react-lazy-05, react-lazy-06]
+updatedAt: 2026-12-24
 ---
 
-## All at once vs. on demand
+## Goal
 
-<Chat>
-<Say who="kamu">My app is getting big and slow to load. Why does the login page have to load the code for the admin page that might never be opened?</Say>
-<Say who="bit">Exactly, it doesn't need to. That's code splitting: breaking code into small pieces and only loading the pieces you need. `React.lazy` and `Suspense` are the tools for it.</Say>
-</Chat>
+A large chart is only downloaded when someone opens it.
 
-## React.lazy and Suspense
+## Before you start
+
+Do this in the project `shop-react` on your laptop. Here you look at the result of `npm run build` itself.
+
+## The problem
+
+By default all components end up in one JavaScript file. A visitor who only looks at the menu downloads the report page too.
+
+## `lazy` and `Suspense`
+
+Create `src/Chart.jsx`:
 
 ```jsx
-import { lazy, Suspense } from "react";
+export default function Chart() {
+  return <p>Sales chart</p>;
+}
+```
 
-// Component is loaded asynchronously the first time it renders
-const AdminPage = lazy(() => import("./pages/AdminPage"));
-const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+Replace `src/App.jsx`:
 
-function App() {
+```jsx
+import { lazy, Suspense, useState } from "react";
+
+const Chart = lazy(() => import("./Chart.jsx"));
+
+export default function App() {
+  const [show, setShow] = useState(false);
+
   return (
-    <Suspense fallback={<div>Loading page...</div>}>
-      <Routes>
-        <Route path="/admin" element={<AdminPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
-      </Routes>
-    </Suspense>
+    <main>
+      <button onClick={() => setShow(true)}>Show the chart</button>
+      {show && (
+        <Suspense fallback={<p>Loading the chart...</p>}>
+          <Chart />
+        </Suspense>
+      )}
+    </main>
   );
 }
 ```
 
-<Output>
-First visit to /admin:
-  "Loading page..."  (while downloading AdminPage code)
-  → Admin Page appears
+- `lazy(() => import(...))` puts off the download until the component is used.
+- `Suspense` shows the `fallback` in the meantime.
 
-Visit /reports:
-  "Loading page..."  (while downloading ReportsPage code)
-  → Reports Page appears
-</Output>
+Write `lazy` **outside** the component, and the file must use `export default`.
 
-`<Suspense>` shows the `fallback` while the lazy component is downloading.
+## Prove it
 
-## React.memo: skip re-rendering a component
-
-If a component receives the same props, why re-render it?
-
-```jsx
-import { memo } from "react";
-
-const ProductCard = memo(function ProductCard({ name, price }) {
-  console.log("Card rendered:", name);
-  return (
-    <div>
-      <h3>{name}</h3>
-      <p>Rp {price}</p>
-    </div>
-  );
-});
+```bash
+npm run build
 ```
 
-```jsx
-function ProductList({ products, filter }) {
-  return (
-    <div>
-      <input value={filter} onChange={...} />
-      {products.map((p) => (
-        <ProductCard key={p.id} name={p.name} price={p.price} />
-      ))}
-    </div>
-  );
-}
-```
+The list shows two JavaScript files: an `index-...js` and a `Chart-...js`. Run `npm run preview`, open the **Network** tab and click the button. Only then is the second file downloaded.
 
-<Output>
-When typing in the filter input:
-  Without memo: all ProductCards re-render
-  With memo: none re-render (props haven't changed)
-</Output>
+## What to split off
 
-`React.memo` does a shallow (`===`) comparison of old and new props. If they're the same, it skips the render.
+- Other pages, above all the ones people rarely open.
+- Parts with a large package: charts, editors, maps.
 
-## When to use memo?
+Do not split off a small button. Every extra file takes time too.
 
-<Compare>
-<Side title="Good fit for memo" tone="teal" good>
+## Common mistakes
 
-- Components that are expensive to render (lots of computation)
-- Components that often receive the same props
-- Items in a long list
-
-</Side>
-<Side title="Not worth it" tone="coral" good={false}>
-
-- Components that almost always receive different props
-- Small, fast-rendering components
-- Components that receive functions as props (also use `useCallback`)
-
-</Side>
-</Compare>
-
-## Other performance tips
-
-```jsx
-// 1. Stable keys (don't use index)
-products.map((p) => <Card key={p.id} />)   // good
-products.map((p, i) => <Card key={i} />)   // avoid
-
-// 2. Avoid inline objects/arrays in props
-// Every render creates a new object → memo won't work
-<Card style={{ color: "red" }} />  // new object every render!
-const style = { color: "red" };    // define outside or use useMemo
-<Card style={style} />
-
-// 3. Virtualize very long lists
-// Use react-virtual or @tanstack/react-virtual
-// to render only the items visible on screen
-```
-
-<Callout type="tip">
-Measure before you optimize. Open React DevTools, enable "Highlight updates when components render". You'll see which components re-render unnecessarily.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| It loads again each time `App` is drawn | `lazy` inside the component | Move it outside |
+| `A component suspended while responding to synchronous input` | There is no `Suspense` above it | Wrap it in `Suspense` |
+| Still one file | The component is also imported the ordinary way | Remove the ordinary `import` |
 
 ## Summary
 
 <Recap>
 
-- `React.lazy(() => import("./Component"))` loads a component on demand.
-- Wrap it with `<Suspense fallback={...}>` to show a loading state while it loads.
-- `React.memo` prevents re-renders when props haven't changed.
-- Measure performance first with React DevTools before optimizing.
+- `lazy(() => import("./X.jsx"))` outside the component.
+- `Suspense` with a `fallback`.
+- Split off pages and large packages.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-lazy-01" />
-<Exercise id="react-lazy-02" />
-<Exercise id="react-lazy-03" />
+<Exercise id="react-lazy-04" />
+
+<Exercise id="react-lazy-05" />
+
+<Exercise id="react-lazy-06" />

@@ -1,0 +1,82 @@
+---
+title: "Command injection"
+description: "See how input can become a terminal command on the server."
+track: cyber
+module: "Application defense"
+order: 8
+duration: 15
+level: pemula
+exercises: [cyber-p4-l08-02, cyber-p4-l08-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can demonstrate command injection with a harmless command, and fix it.
+
+## Before you start
+
+You have used `&&` to run two commands in order. The `;` sign separates commands too.
+
+## Where does it come from?
+
+A page checks whether another server is alive. Behind it is code like this:
+
+```js
+exec("ping -c 1 " + host);
+```
+
+`exec` hands one line of text to a **shell**, the same kind of program you use in a terminal. If `host` is `toko.lab; id`, the shell sees two commands:
+
+```bash
+ping -c 1 toko.lab; id
+```
+
+Characters with special meaning to a shell include `;`, `&&`, `|` and `$( )`.
+
+## Harmless proof
+
+Use `id` or `whoami`. Both only print a user name. Do not read secret files or change anything.
+
+## The fix in code
+
+```js
+if (!/^[a-z0-9.-]+$/i.test(host) || host.startsWith("-")) return res.status(400).end();
+execFile("ping", ["-c", "1", host]);
+```
+
+- `execFile` does not use a shell. Its arguments are passed separately.
+- The format check refuses anything that is not a host name. A leading `-` is refused so it is not read as an option.
+
+Best of all is not using terminal commands. Many jobs have their own library.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l08-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Removing `;` from the input | There are still `&&`, `\|` and `$( )`. Avoid the shell |
+| Wrapping input in quotes | The input can close them |
+| Running the app as an administrator | Give it as few rights as possible to limit damage |
+
+## Summary
+
+<Recap>
+
+- The hole appears when input is glued into a shell command.
+- Pass arguments separately with `execFile` and validate their form.
+- Prove it with `id`, not with a command that changes something.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l08-03" />

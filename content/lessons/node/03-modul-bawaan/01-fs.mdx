@@ -1,216 +1,145 @@
 ---
-title: Membaca dan Menulis File (fs)
-description: Memakai modul fs untuk membaca, menulis, menambah, dan mengecek file di komputer.
+title: "Membaca dan Menulis File"
+description: "Simpan pesanan ke file, dan baca lagi setelah program berhenti."
 track: node
 module: Modul Bawaan
 order: 1
-duration: 16
 level: pemula
-exercises: [node-fs-01, node-fs-02, node-fs-03]
 tags: [fs, file, readFile, writeFile, json]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [node-fs-04, node-fs-05, node-fs-06]
+updatedAt: 2026-12-24
 ---
 
-## Akhirnya bisa membuka lemari
+## Tujuan
 
-<Chat>
-<Say who="kamu">Di browser aku nggak bisa membuka file di komputer sembarangan. Di Node bisa?</Say>
-<Say who="bit">Bisa, lewat modul bawaan bernama **fs** (file system). Kamu bisa membaca catatan, menulis laporan, atau menyimpan data pesanan ke file. Kekuatan yang besar, jadi pakai dengan hati-hati.</Say>
-</Chat>
+Kamu bisa menyimpan data ke file, dan menangani file yang belum ada.
 
-## Analogi: lemari arsip
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="search" title="readFile">Mengambil map dari lemari dan membaca isinya</FlowStep>
-<FlowStep icon="code" title="writeFile">Menulis lembar baru. Kalau mapnya sudah ada, isinya diganti</FlowStep>
-<FlowStep icon="list" title="appendFile">Menambah satu baris di bagian bawah lembar yang sudah ada</FlowStep>
-<FlowStep icon="check" title="existsSync">Mengecek apakah mapnya ada di lemari</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-## Membaca file
+## Tulis, tambah, baca
 
-Misalkan ada file `menu.txt` berisi:
-
-```text
-Nasi goreng
-Mie ayam
-Es teh
-```
-
-Cara modern adalah memakai versi Promise dari fs, yaitu `node:fs/promises`, bersama `await`:
+Buat `write.js`:
 
 ```js
-// read-menu.js
-import { readFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 
-const text = await readFile("menu.txt", "utf8");
-const items = text.trim().split("\n");
+await mkdir("data", { recursive: true });
+await writeFile("data/orders.txt", "Sari: 2 donat\n");
+await appendFile("data/orders.txt", "Budi: 1 pai\n");
 
-console.log(`Ada ${items.length} menu:`);
-items.forEach((item, i) => console.log(`${i + 1}. ${item}`));
+const text = await readFile("data/orders.txt", "utf8");
+console.log(text.trim());
+console.log("Jumlah baris:", text.trim().split("\n").length);
+```
+
+```bash
+node write.js
 ```
 
 <Output>
-Ada 3 menu:
-1. Nasi goreng
-2. Mie ayam
-3. Es teh
+Sari: 2 donat
+Budi: 1 pai
+Jumlah baris: 2
 </Output>
 
-<Callout type="important">
-Jangan lupa argumen `"utf8"`. Tanpanya, `readFile` mengembalikan **Buffer**, yaitu deretan byte mentah seperti `<Buffer 4e 61 73 69 ...>`, bukan teks yang bisa dibaca.
-</Callout>
+| Fungsi | Yang dilakukan |
+|---|---|
+| `mkdir(..., { recursive: true })` | Membuat folder, dan diam saja kalau sudah ada |
+| `writeFile` | Menulis file baru, atau **menimpa** yang lama |
+| `appendFile` | Menambah di akhir |
+| `readFile(..., "utf8")` | Membaca sebagai teks |
 
-Awalan `node:` menandakan bahwa ini modul bawaan Node, bukan paket dari npm. Tanpa awalan pun tetap jalan, tapi dengan awalan kodenya lebih jelas.
+Tanpa `"utf8"`, kamu mendapat `Buffer`, yaitu deretan angka mentah. Itu berguna untuk gambar, bukan untuk teks.
 
-Bagian setelah membaca file adalah JavaScript biasa, jadi bisa dicoba di sini:
+## Simpan data sebagai JSON
 
-<TryIt>
-```js
-// pretend this string came from readFile("menu.txt", "utf8")
-const text = "Nasi goreng\nMie ayam\nEs teh\n";
-
-const items = text.trim().split("\n");
-console.log(items);
-console.log(`Ada ${items.length} menu`);
-```
-</TryIt>
-
-## Menulis dan menambah
-
-```js
-import { writeFile, appendFile } from "node:fs/promises";
-
-await writeFile("laporan.txt", "Laporan Warung Bu Siti\n");
-await appendFile("laporan.txt", "Senin: Rp450.000\n");
-await appendFile("laporan.txt", "Selasa: Rp520.000\n");
-
-console.log("Laporan tersimpan");
-```
-
-Isi `laporan.txt` sekarang:
-
-```text
-Laporan Warung Bu Siti
-Senin: Rp450.000
-Selasa: Rp520.000
-```
-
-<Compare>
-<Side title="writeFile" tone="coral">
-
-Menimpa. Kalau file sudah ada, isi lamanya **hilang** dan diganti isi baru. Kalau belum ada, file dibuat.
-
-</Side>
-<Side title="appendFile" tone="teal">
-
-Menambah. Isi lama tetap ada, isi baru ditempel di bagian akhir. Cocok untuk catatan harian atau log.
-
-</Side>
-</Compare>
-
-## Menyimpan data sebagai JSON
-
-File teks hanya bisa menyimpan string. Untuk menyimpan array atau object, ubah dulu menjadi teks JSON:
-
-<Flow>
-<FlowStep icon="list" title="Data di memori">Array object pesanan</FlowStep>
-<FlowStep icon="code" title="JSON.stringify">Diubah menjadi teks</FlowStep>
-<FlowStep icon="database" title="writeFile">Disimpan ke `orders.json`</FlowStep>
-<FlowStep icon="search" title="readFile + JSON.parse">Dibaca lagi dan dikembalikan menjadi data</FlowStep>
-</Flow>
+Buat `menu.js`. Jalankan dua kali:
 
 ```js
 import { readFile, writeFile } from "node:fs/promises";
 
-const orders = [{ menu: "Bakso", qty: 2 }];
-await writeFile("orders.json", JSON.stringify(orders, null, 2));
+async function loadMenu() {
+  try {
+    return JSON.parse(await readFile("menu.json", "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+}
 
-const saved = JSON.parse(await readFile("orders.json", "utf8"));
-console.log(saved[0].menu);
+const menu = await loadMenu();
+menu.push({ id: menu.length + 1, name: "Donat", price: 7000 });
+await writeFile("menu.json", JSON.stringify(menu, null, 2));
+console.log("Isi menu sekarang:", menu.length);
+```
+
+```bash
+node menu.js
 ```
 
 <Output>
-Bakso
+Isi menu sekarang: 1
 </Output>
 
-Proses bolak-balik JSON bisa kamu coba di sini:
-
-<TryIt>
-```js
-const orders = [{ menu: "Bakso", qty: 2 }, { menu: "Es jeruk", qty: 1 }];
-
-const asText = JSON.stringify(orders, null, 2);
-console.log(asText);
-
-const back = JSON.parse(asText);
-back.push({ menu: "Kerupuk", qty: 3 });
-console.log(back.length);
+```bash
+node menu.js
 ```
-</TryIt>
 
-## Menangani file yang tidak ada
+<Output>
+Isi menu sekarang: 2
+</Output>
 
-Membaca file yang tidak ada akan melempar error dengan kode `ENOENT` ("error, no entry"). Tangkap dengan `try...catch`:
+Variabel hilang saat program selesai. File tetap ada, jadi angkanya naik.
+
+Pada kali pertama, `menu.json` belum ada. `ENOENT` artinya file tidak ditemukan, dan di sini itu wajar. Error lain dilempar lagi, supaya masalah sungguhan tidak tersembunyi.
+
+## Kalau file-nya tidak ada
 
 ```js
 import { readFile } from "node:fs/promises";
 
-try {
-  const text = await readFile("tidak-ada.txt", "utf8");
-  console.log(text);
-} catch (err) {
-  if (err.code === "ENOENT") console.log("File belum ada, pakai data kosong");
-  else throw err;
-}
+await readFile("nothing.txt", "utf8");
+```
+
+```bash
+node nofile.js
 ```
 
 <Output>
-File belum ada, pakai data kosong
+[Error: ENOENT: no such file or directory, open 'nothing.txt'] &#123;
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'nothing.txt'
+&#125;
 </Output>
 
-## Versi Sync: kapan boleh?
-
-Setiap function di fs punya kembaran yang berakhiran `Sync`, misalnya `readFileSync`. Versi ini membuat seluruh program **berhenti menunggu** sampai file selesai dibaca.
-
-- Boleh: script kecil, atau membaca konfigurasi sekali saat program baru menyala.
-- Jangan: di dalam server yang sedang melayani banyak orang, karena semua pengunjung ikut menunggu.
-
-Alasannya akan terasa jelas di modul Async.
+<Exercise id="node-fs-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Lupa `"utf8"`, lalu yang tercetak adalah Buffer
-- Memakai `writeFile` untuk log harian, lalu data kemarin hilang
-- Menyimpan object langsung tanpa `JSON.stringify`, hasilnya `[object Object]`
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- `readFile("menu.txt", "utf8")`
-- `appendFile` untuk menambah, `writeFile` untuk mengganti
-- `JSON.stringify` saat menyimpan, `JSON.parse` saat membaca
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Isi lama hilang | `writeFile` menimpa | `appendFile`, atau baca dulu lalu tulis semuanya |
+| `<Buffer 44 6f ...>` | `"utf8"` kurang | Tambahkan |
+| `Unexpected end of JSON input` | File JSON-nya kosong atau terpotong | Buka file-nya dan periksa |
+| Data hilang saat dua permintaan menulis bersamaan | File bukan database | Pakai [SQLite](/belajar/node/data-dan-konfigurasi/sqlite) |
 
 ## Ringkasan
 
 <Recap>
 
-- Modul `node:fs/promises` membaca dan menulis file dengan `await`.
-- `readFile` butuh `"utf8"` supaya hasilnya teks.
-- `writeFile` mengganti isi, `appendFile` menambah di akhir.
-- Simpan data dengan `JSON.stringify` dan baca dengan `JSON.parse`.
-- File yang tidak ada memunculkan error `ENOENT`, tangkap dengan `try...catch`.
+- `readFile`, `writeFile`, dan `appendFile` dari `node:fs/promises`.
+- `JSON.stringify` untuk menulis, `JSON.parse` untuk membaca.
+- `ENOENT` berarti file tidak ada.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-fs-01" />
-<Exercise id="node-fs-02" />
-<Exercise id="node-fs-03" />
+<Exercise id="node-fs-05" />
+
+<Exercise id="node-fs-06" />

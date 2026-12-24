@@ -1,115 +1,138 @@
 ---
-title: Vec and HashMap
-description: Store lists with Vec, key-value pairs with HashMap, and process both with iterators.
+title: "Vec, HashMap and Iterators"
+description: "Keep lists that grow, look things up by key, and work with what is inside."
 track: rust
 module: Collections and Errors
 order: 1
-duration: 8
 level: menengah
-exercises: [rust-koleksi-01, rust-koleksi-02]
 tags: [Vec, HashMap, iter, map, filter, collect, closure]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-koleksi-03, rust-koleksi-04, rust-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## Vec
+## Goal
 
-```rust
-let mut scores = vec![70, 85];
-scores.push(92);
-println!("{:?} length {}", scores, scores.len());
+You can pick the right collection and work with its contents without writing loops.
 
-for s in &scores {
-    print!("{s} ");
-}
-println!();
+## Before you start
 
-if let Some(first) = scores.get(0) {
-    println!("first {first}");
-}
-```
+Rust from the [first lesson](/belajar/rust/dasar-rust/halo-rust), and the folder `learn-rust` open in VS Code together with its terminal.
 
-<Output>
-[70, 85, 92] length 3
-70 85 92 
-first 70
-</Output>
+## A list and a dictionary
 
-<Compare>
-<Side title="scores[10]" tone="coral" good={false}>
-
-An out-of-range index makes the program **panic** and stop.
-
-</Side>
-<Side title="scores.get(10)" tone="teal" good>
-
-Returns an `Option`: `None` when it's missing.
-
-</Side>
-</Compare>
-
-## Iterators and closures
-
-```rust
-let prices = vec![12000, 3000, 45000, 8000];
-
-let cheap: Vec<i32> = prices.iter()
-    .filter(|p| **p < 10000)
-    .cloned()
-    .collect();
-
-let total: i32 = prices.iter().map(|p| p * 2).sum();
-
-println!("{:?} {}", cheap, total);
-```
-
-<Output>
-[3000, 8000] 136000
-</Output>
-
-<Flow>
-<FlowStep icon="list" title="iter()">Walk the items</FlowStep>
-<FlowStep icon="search" title="filter">Keep some</FlowStep>
-<FlowStep icon="fix" title="map">Transform</FlowStep>
-<FlowStep icon="bag" title="collect / sum">Gather</FlowStep>
-</Flow>
-
-`|p| p * 2` is a **closure**: a small nameless function, like a lambda in other languages.
-
-## HashMap
+Create `src/bin/cakes.rs`:
 
 ```rust
 use std::collections::HashMap;
 
-let mut stock: HashMap<&str, i32> = HashMap::new();
-stock.insert("coffee", 10);
-*stock.entry("coffee").or_insert(0) += 5;
-*stock.entry("tea").or_insert(0) += 3;
+fn main() {
+    let mut cakes = vec!["Donut", "Pie"];
+    cakes.push("Tart");
+    cakes.retain(|cake| *cake != "Pie");
+    println!("{cakes:?} {}", cakes.len());
+    println!("{:?}", cakes.get(9));
 
-println!("{:?}", stock.get("coffee"));
-println!("{}", stock.get("milk").unwrap_or(&0));
+    let mut prices = HashMap::from([("Donut", 7000), ("Tart", 15000)]);
+    prices.insert("Pie", 12000);
+    println!("{:?}", prices.get("Pie"));
+    println!("{}", prices.contains_key("Sponge"));
+
+    let mut sold: HashMap<&str, u32> = HashMap::new();
+    for cake in ["Donut", "Tart", "Donut"] {
+        *sold.entry(cake).or_insert(0) += 1;
+    }
+    let mut names: Vec<_> = sold.iter().collect();
+    names.sort();
+    println!("{names:?}");
+}
+```
+
+```bash
+cargo run -q --bin cakes
 ```
 
 <Output>
-Some(15)
-0
+["Donut", "Tart"] 2
+None
+Some(12000)
+false
+[("Donut", 2), ("Tart", 1)]
 </Output>
 
-<Callout type="tip">
-`entry(k).or_insert(0)` means "take this key, or create it with 0 if it's missing". Great for counting.
-</Callout>
+| Collection | Use it when |
+|---|---|
+| `[u32; 3]` | The number of items is fixed |
+| `Vec<u32>` | It can grow |
+| `HashMap<&str, u32>` | You look up a value by key. The order is random |
+| `HashSet<&str>` | You only want the different ones |
+
+`cakes[9]` stops the program: `index out of bounds: the len is 2 but the index is 9`. `cakes.get(9)` gives `None`, which you can handle.
+
+Read `*sold.entry(cake).or_insert(0) += 1` as: find this cake, start at 0 when it is new, then add 1.
+
+## Iterators answer in one line
+
+Create `src/bin/chain.rs`:
+
+```rust
+fn main() {
+    let menu = [("Tart", 15000), ("Donut", 7000), ("Pie", 12000)];
+
+    let cheap: Vec<&str> = menu.iter().filter(|cake| cake.1 <= 12000).map(|cake| cake.0).collect();
+    println!("{}", cheap.join(", "));
+
+    let total: u32 = menu.iter().map(|cake| cake.1).sum();
+    println!("{total}");
+
+    println!("{:?}", menu.iter().max_by_key(|cake| cake.1));
+    println!("{}", menu.iter().any(|cake| cake.1 > 20000));
+}
+```
+
+```bash
+cargo run -q --bin chain
+```
+
+<Output>
+Donut, Pie
+34000
+Some(("Tart", 15000))
+false
+</Output>
+
+| Step | What it does |
+|---|---|
+| `iter()` | Starts reading the list |
+| `filter(test)` | Keeps what passes |
+| `map(change)` | Changes every item |
+| `collect()`, `sum()` | Collects or adds up. Only here the work is done |
+
+`collect` and `sum` need to know the result, so write its type: `let cheap: Vec<&str> = ...`.
+
+<Exercise id="rust-koleksi-03" />
+
+## Common mistakes
+
+| Message | Why | What to do |
+|---|---|---|
+| `index out of bounds` | A number past the end | `get(number)` |
+| `E0283: type annotations needed` | The type of the result is not clear | `let x: Vec<_> = ...` |
+| `unused Map that must be used` | There is no `collect` or `for` | Ask for the result |
+| `E0382: borrow of moved value` | `for x in cakes` uses up the list | `for x in &cakes` |
 
 ## Summary
 
 <Recap>
 
-- `vec![...]`, `push`, `len`, and the safe `get`.
-- `iter()` + `filter` / `map` + `collect` / `sum`.
-- `|x| ...` is a closure.
-- `HashMap`: `insert`, `get` (an Option), and `entry(k).or_insert(v)`.
+- A `Vec` grows, a `HashMap` has keys.
+- `get` gives an `Option`, `[ ]` may stop the program.
+- An iterator only works when you ask for the result.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="rust-koleksi-01" />
-<Exercise id="rust-koleksi-02" />
+<Exercise id="rust-koleksi-04" />
+
+<Exercise id="rust-koleksi-05" />

@@ -1,88 +1,103 @@
 ---
-title: Methods
-description: Write methods with parameters, default values, named arguments, and the short arrow form.
+title: "Methods"
+description: "Default values, named input and more than one result."
 track: csharp
 module: Program Flow
 order: 2
-duration: 7
 level: pemula
-exercises: [csharp-method-01, csharp-method-02]
 tags: [method, parameter, return, optional, named argument, expression-bodied]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [csharp-method-03, csharp-method-04, csharp-method-05]
+updatedAt: 2026-12-24
 ---
 
-## A basic method
+## Goal
+
+You can write methods that are easy to read and give several results at once.
+
+## Before you start
+
+The .NET SDK from the [first lesson](/belajar/csharp/dasar-csharp/halo-csharp), and the folder `learn-csharp` open in VS Code together with its terminal.
+
+## Four methods
+
+Create `total.cs`:
 
 ```csharp
-static int Damage(int attack, int defense)
+int Total(int price, int quantity = 1) => price * quantity;
+
+void PrintOrder(string customer, string cake = "donut", int quantity = 1)
 {
-    return Math.Max(0, attack - defense);
+    Console.WriteLine($"{customer}: {quantity} {cake}");
 }
 
-Console.WriteLine(Damage(40, 15));
-Console.WriteLine(Damage(10, 30));
+bool TrySell(int stock, int quantity, out int left)
+{
+    left = stock - quantity;
+    return left >= 0;
+}
+
+(int Cheapest, int Dearest) Range(int[] prices) => (prices.Min(), prices.Max());
+
+Console.WriteLine(Total(7000));
+Console.WriteLine(Total(12000, 2));
+PrintOrder("Sari", quantity: 3);
+
+if (TrySell(5, 2, out int rest))
+{
+    Console.WriteLine($"Left: {rest}");
+}
+
+var range = Range([12000, 7000, 15000]);
+Console.WriteLine($"{range.Cheapest} to {range.Dearest}");
+```
+
+```bash
+dotnet run total.cs
 ```
 
 <Output>
-25
-0
+7000
+24000
+Sari: 3 donut
+Left: 3
+7000 to 15000
 </Output>
 
-<Callout type="info">
-In C#, method names use **PascalCase**: `Damage`, `GetScore`, `SaveFile`. Variables use camelCase: `attack`, `totalScore`.
-</Callout>
+| You write | Meaning |
+|---|---|
+| `int Total(...)` | A method that gives an `int` |
+| `void PrintOrder(...)` | A method without a result |
+| `=> price * quantity` | Short for `{ return ...; }` |
+| `int quantity = 1` | You may leave it out |
+| `quantity: 3` | Given by name, so you can skip the middle one |
+| `out int left` | An extra result through the input |
+| `(int Cheapest, int Dearest)` | Two results at once, called a **tuple** |
 
-## The short form with =>
+Method names in C# start with a capital. `TrySell` follows a C# habit: a name with `Try` gives `true` or `false` and never stops the program.
 
-When the body is a single expression, use an arrow:
+<Exercise id="csharp-method-03" />
 
-```csharp
-static int Square(int x) => x * x;
-static bool IsEven(int n) => n % 2 == 0;
-```
+## Common mistakes
 
-## Default parameters and named arguments
-
-```csharp
-static void Order(string item, int qty = 1, bool takeAway = false)
-{
-    Console.WriteLine($"{qty}x {item} {(takeAway ? "to go" : "eat in")}");
-}
-
-Order("Fried rice");
-Order("Iced tea", 2);
-Order("Martabak", takeAway: true);
-```
-
-<Output>
-1x Fried rice eat in
-2x Iced tea eat in
-1x Martabak to go
-</Output>
-
-<Chat>
-<Say who="kamu">What's `takeAway: true`?</Say>
-<Say who="bit">A **named argument**. You can skip `qty`, which already has a default, and fill `takeAway` directly. It reads better too.</Say>
-</Chat>
-
-<Flow>
-<FlowStep icon="list" title="Required">item</FlowStep>
-<FlowStep icon="check" title="Default">qty = 1, takeAway = false</FlowStep>
-<FlowStep icon="search" title="Named">takeAway: true</FlowStep>
-</Flow>
+| What you see | Why | What to do |
+|---|---|---|
+| `CS0161: not all code paths return a value` | One path has no `return` | Add a `return` at the end |
+| `CS7036: There is no argument given that corresponds to the required parameter 'price'` | Required input is missing | Pass it, or give it a default |
+| `CS1503: cannot convert from 'string' to 'int'` | The inputs are in the wrong order | Swap them, or use names |
 
 ## Summary
 
 <Recap>
 
-- A method: result type, PascalCase name, parameters, `return`.
-- `=> expression` for one-line methods.
-- Parameters can have default values.
-- Named arguments (`name: value`) can skip default parameters.
+- `=>` for a method of one line.
+- Named input makes a call clear.
+- `out` and tuples give more than one result.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="csharp-method-01" />
-<Exercise id="csharp-method-02" />
+<Exercise id="csharp-method-04" />
+
+<Exercise id="csharp-method-05" />

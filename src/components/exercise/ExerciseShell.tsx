@@ -16,8 +16,7 @@ import type { Exercise } from "@/lib/exercise";
 import { trackMeta } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 import { confetti, SHAKE } from "./feedback";
-import { Guidance, Remedial } from "./Guidance";
-import { Rich } from "./Rich";
+import { plain, Rich } from "./Rich";
 
 export const SiblingsContext = createContext<string[]>([]);
 
@@ -57,7 +56,6 @@ export function useExerciseFeedback(id: string, xp: number, onResult?: (ok: bool
 }
 
 type ShellProps = {
-  exercise?: Exercise;attempt?:string;feedback?:string;boss?:boolean;
   id: string;
   track: string;
   type: Exercise["type"];
@@ -89,7 +87,6 @@ export function questionLook(id: string, tone: string) {
 }
 
 export function ExerciseShell({
-  exercise,attempt="",feedback="",boss=false,
   id,
   track,
   type,
@@ -115,7 +112,7 @@ export function ExerciseShell({
   const solved = mood === "happy";
   const talking = showHint || solved;
   const action = solved || (showHint && mood) ? mood! : look.pose;
-  const enter = reduce || type === "cyber" ? {} : { initial: look.from, whileInView: { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }, viewport: { once: true }, transition: SPRING };
+  const enter = reduce ? {} : { initial: look.from, whileInView: { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }, viewport: { once: true }, transition: SPRING };
 
   return (
     <section
@@ -160,7 +157,6 @@ export function ExerciseShell({
         <p className="text-body font-semibold">
           <Rich text={prompt} />
         </p>
-        {exercise && <Guidance exercise={exercise} attempt={attempt} feedback={feedback} boss={boss}/> }
       </div>
       {children}
       {solved ? (
@@ -184,7 +180,6 @@ export function ExerciseShell({
       ) : (
         showHint && <Bubble key={`hint-${misses}`} text={hint} title={m.exercise.hintTitle} icon={Lightbulb} tone="sun" action={action} />
       )}
-      {showHint && exercise && <Remedial exercise={exercise} misses={misses} boss={boss} />}
     </section>
   );
 }
@@ -226,7 +221,7 @@ function Bubble({ text, title, icon: Icon, tone, action }: { text: string; title
           {title}
         </p>
         <p role="status" className="min-h-12 px-4 py-3 text-body">
-          <span className="sr-only">{text.replaceAll("`", "")}</span>
+          <span className="sr-only">{plain(text)}</span>
           <span aria-hidden="true">
             <Rich text={typed} />
             {!done && <span className="ml-0.5 inline-block animate-blink">▌</span>}

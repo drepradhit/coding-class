@@ -1,108 +1,143 @@
 ---
-title: Kondisi dan Perulangan
-description: Ambil keputusan dengan if dan switch expression, lalu ulangi pekerjaan dengan for, while, dan foreach.
+title: "Kondisi dan Perulangan"
+description: "Pilih jalan dengan if dan switch, ulangi dengan for dan while."
 track: csharp
 module: Alur Program
 order: 1
-duration: 7
 level: pemula
-exercises: [csharp-alur-01, csharp-alur-02]
 tags: [if, switch, for, while, foreach]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [csharp-alur-03, csharp-alur-04, csharp-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if, else if, else
+## Tujuan
+
+Programmu bisa memilih, menghitung, dan menampilkan menu yang terus bertanya.
+
+## Sebelum mulai
+
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
+
+## Memilih dan mengulang
+
+Buat `stock.cs`:
 
 ```csharp
-int hp = 18;
-
-if (hp <= 0)
-    Console.WriteLine("Game over");
-else if (hp < 30)
-    Console.WriteLine("Darurat! Minum ramuan.");
-else
-    Console.WriteLine("Aman");
-```
-
-<Output>
-Darurat! Minum ramuan.
-</Output>
-
-## switch expression
-
-C# modern bisa memetakan nilai ke hasil dengan sangat ringkas:
-
-```csharp
-int score = 82;
-string grade = score switch
+foreach (int stock in new[] { 0, 4, 12 })
 {
-    >= 90 => "A",
-    >= 80 => "B",
-    >= 70 => "C",
-    _ => "D"
+    if (stock == 0)
+    {
+        Console.WriteLine("Habis");
+    }
+    else if (stock < 5)
+    {
+        Console.WriteLine($"Tinggal {stock}");
+    }
+    else
+    {
+        Console.WriteLine("Banyak");
+    }
+}
+
+for (int number = 1; number <= 3; number++)
+{
+    Console.WriteLine($"Antrean {number}");
+}
+
+string day = "Minggu";
+string hours = day switch
+{
+    "Sabtu" or "Minggu" => "10-15",
+    _ => "8-17",
 };
-Console.WriteLine(grade);
+Console.WriteLine($"{day}: {hours}");
+```
+
+```bash
+dotnet run stock.cs
 ```
 
 <Output>
-B
+Habis
+Tinggal 4
+Banyak
+Antrean 1
+Antrean 2
+Antrean 3
+Minggu: 10-15
 </Output>
 
-<Flow>
-<FlowStep icon="search" title=">= 90?">Tidak</FlowStep>
-<FlowStep icon="search" title=">= 80?">Ya → "B"</FlowStep>
-<FlowStep icon="check" title="_">Garis bawah = selain itu</FlowStep>
-</Flow>
+| Bentuk | Pakai kalau |
+|---|---|
+| `if`, `else if`, `else` | Syaratnya berbeda-beda |
+| `nilai switch { ... }` | Satu nilai dengan beberapa pilihan, dan kamu mau hasilnya |
+| `for` | Kamu tahu berapa kali |
+| `foreach` | Setiap isi daftar |
+| `while` | Kamu tidak tahu kapan berhenti |
 
-## Perulangan
+`_` di dalam `switch` berarti "selain itu".
+
+## Menu yang terus bertanya
+
+Buat `menu.cs`:
 
 ```csharp
-for (int i = 1; i <= 3; i++)
-    Console.Write($"{i} ");
-Console.WriteLine();
+while (true)
+{
+    Console.Write("p = pesan, x = keluar: ");
+    string? choice = Console.ReadLine();
 
-string[] items = { "pedang", "perisai", "peta" };
-foreach (string item in items)
-    Console.WriteLine($"- {item}");
+    if (choice is null or "x") break;
+    if (choice == "p")
+    {
+        Console.WriteLine("Satu donat dicatat");
+    }
+    else
+    {
+        Console.WriteLine("Tidak ada di menu");
+    }
+}
+Console.WriteLine("Sampai jumpa");
+```
 
-int energy = 7;
-while (energy > 0)
-    energy -= 3;
-Console.WriteLine(energy);
+```bash
+dotnet run menu.cs
 ```
 
 <Output>
-1 2 3 
-- pedang
-- perisai
-- peta
--2
+p = pesan, x = keluar: p
+Satu donat dicatat
+p = pesan, x = keluar: z
+Tidak ada di menu
+p = pesan, x = keluar: x
+Sampai jumpa
 </Output>
 
-<Compare>
-<Side title="for" tone="sky">
+`is null or "x"` memeriksa dua keadaan sekaligus. `string?` berarti teksnya mungkin tidak ada.
 
-Butuh nomor urut `i`, atau jumlah putaran tertentu.
+<Exercise id="csharp-alur-03" />
 
-</Side>
-<Side title="foreach" tone="teal" good>
+## Kesalahan yang sering terjadi
 
-Cukup ambil setiap isi koleksi. Lebih sedikit tempat untuk salah.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `CS0029: Cannot implicitly convert type 'int' to 'bool'` | `if (stock = 0)` atau `if (stock)` | `if (stock == 0)` |
+| `CS8509: The switch expression does not handle all possible values` | `_` kurang | Tambahkan `_ => ...` |
+| Program tidak berhenti | Tidak ada jalan keluar | Tekan **Ctrl + C**, lalu tambahkan `break` |
 
 ## Ringkasan
 
 <Recap>
 
-- `if` / `else if` / `else` memilih satu cabang.
-- `nilai switch { pola => hasil, _ => default }` memetakan nilai ke hasil.
-- `for` untuk hitungan, `while` untuk "selama", `foreach ... in` untuk setiap isi.
+- `switch` dengan `=>` langsung memberi nilai.
+- `foreach` untuk setiap isi, `for` untuk hitungan.
+- Setiap `while` harus punya jalan keluar.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-alur-01" />
-<Exercise id="csharp-alur-02" />
+<Exercise id="csharp-alur-04" />
+
+<Exercise id="csharp-alur-05" />

@@ -1,94 +1,127 @@
 ---
-title: Method
-description: Bungkus langkah jadi method yang menerima parameter dan mengembalikan nilai, lalu buat overload.
+title: "Method"
+description: "Beri nama pada pekerjaan yang dipakai berulang."
 track: java
 module: Alur Program
 order: 2
-duration: 7
 level: pemula
-exercises: [java-method-01, java-method-02]
 tags: [method, parameter, return, static, overloading]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [java-method-03, java-method-04, java-method-05]
+updatedAt: 2026-12-24
 ---
 
-## Method = fungsi milik class
+## Tujuan
+
+Kamu bisa membuat method dengan masukan dan hasil.
+
+## Sebelum mulai
+
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
+
+## Buat method
+
+Buat `Total.java`:
 
 ```java
-public class Main {
-    static int area(int width, int height) {
-        return width * height;
+public class Total {
+    static int total(int price, int quantity) {
+        return price * quantity;
     }
 
-    static void cheer(String name) {
-        System.out.println("Semangat, " + name + "!");
+    static int total(int price) {
+        return total(price, 1);
+    }
+
+    static void printLine(String name, int amount) {
+        System.out.println(name + ": Rp" + amount);
     }
 
     public static void main(String[] args) {
-        System.out.println(area(4, 5));
-        cheer("Bimo");
+        printLine("Donat", total(7000));
+        printLine("Pai", total(12000, 2));
     }
 }
 ```
 
-<Output>
-20
-Semangat, Bimo!
-</Output>
-
-<Flow>
-<FlowStep icon="list" title="static int">Tipe hasil</FlowStep>
-<FlowStep icon="code" title="area(int w, int h)">Nama dan parameter</FlowStep>
-<FlowStep icon="check" title="return">Kirim hasil balik</FlowStep>
-</Flow>
-
-<Compare>
-<Side title="Mengembalikan nilai" tone="teal">
-
-`int area(...)` → bisa dipakai di hitungan: `area(2, 3) + 1`.
-
-</Side>
-<Side title="void" tone="sky">
-
-`void cheer(...)` → hanya melakukan sesuatu, tidak ada hasil.
-
-</Side>
-</Compare>
-
-<Chat>
-<Say who="kamu">Kenapa ada `static`?</Say>
-<Say who="bit">Supaya bisa dipanggil langsung dari `main` tanpa membuat objek dulu. Method tanpa static akan kamu pakai di bab class.</Say>
-</Chat>
-
-## Overloading
-
-```java
-static int add(int a, int b) { return a + b; }
-static double add(double a, double b) { return a + b; }
-static int add(int a, int b, int c) { return a + b + c; }
-
-add(1, 2);        // 3
-add(1.5, 2.5);    // 4.0
-add(1, 2, 3);     // 6
+```bash
+java Total.java
 ```
 
-Java memilih versi yang cocok dari jumlah dan tipe argumennya.
+<Output>
+Donat: Rp7000
+Pai: Rp24000
+</Output>
 
-<Callout type="info">
-Java selalu mengirim argumen **by value**: method menerima salinan. Untuk objek, yang disalin adalah "alamat"-nya, jadi isi objek tetap bisa diubah dari dalam method.
-</Callout>
+| Bagian | Artinya |
+|---|---|
+| `static` | Milik class, bisa dipanggil tanpa membuat objek |
+| `int` di depan nama | Tipe hasilnya |
+| `void` | Tidak memberi hasil |
+| `(int price, int quantity)` | Masukannya, dengan tipe |
+
+Dua method boleh bernama sama kalau masukannya berbeda. Itu disebut **overloading**. Java memilih dari jumlah dan tipe isiannya.
+
+## Angka disalin
+
+Buat `Sell.java`:
+
+```java
+public class Sell {
+    static void sell(int stock) {
+        stock--;
+    }
+
+    static int afterSale(int stock) {
+        return stock - 1;
+    }
+
+    public static void main(String[] args) {
+        int stock = 10;
+        sell(stock);
+        System.out.println(stock);
+
+        stock = afterSale(stock);
+        System.out.println(stock);
+    }
+}
+```
+
+```bash
+java Sell.java
+```
+
+<Output>
+10
+9
+</Output>
+
+Method menerima **salinan** angka. Mengubahnya di dalam tidak berpengaruh di luar. Kembalikan nilai barunya, lalu simpan.
+
+Objek dan array berbeda: yang disalin adalah penunjuknya, jadi mengubah **isinya** terlihat di luar.
+
+<Exercise id="java-method-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `missing return statement` | Ada jalan tanpa `return` | Pastikan setiap jalan memberi hasil |
+| `non-static method cannot be referenced from a static context` | `static` kurang | Tambahkan, atau panggil lewat objek |
+| Hasilnya tidak terpakai | `afterSale(stock);` tanpa menyimpan | `stock = afterSale(stock);` |
 
 ## Ringkasan
 
 <Recap>
 
-- Method punya tipe hasil, nama, parameter, dan `return`.
-- `void` artinya tidak mengembalikan nilai.
-- `static` method bisa dipanggil tanpa objek.
-- Overloading: nama sama, parameter beda.
+- Tipe hasil, nama, lalu masukan.
+- Angka disalin saat dikirim ke method.
+- Nama sama boleh, asal masukannya berbeda.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-method-01" />
-<Exercise id="java-method-02" />
+<Exercise id="java-method-04" />
+
+<Exercise id="java-method-05" />

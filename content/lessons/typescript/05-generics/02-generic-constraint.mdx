@@ -1,212 +1,108 @@
 ---
-title: Membatasi Generic
-description: Memakai extends untuk mewajibkan bentuk tertentu pada T, keyof untuk nama properti, dan menggabungkan keduanya.
+title: "Membatasi Generic"
+description: "Beri syarat pada `T`, dan minta nama properti yang benar-benar ada."
 track: typescript
 module: Generics
 order: 2
-duration: 16
 level: menengah
-exercises: [typescript-batas-01, typescript-batas-02, typescript-batas-03]
 tags: [generics, extends, keyof, constraint]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-batas-04, typescript-batas-05, typescript-batas-06]
+updatedAt: 2026-12-24
 ---
 
-## T yang terlalu bebas
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku bikin fungsi generic yang mencari item berdasarkan `id`. Tapi TypeScript bilang `T` nggak punya `id`. Padahal semua data-ku punya id!</Say>
-<Say who="bit">TypeScript tidak tahu itu. Bagi dia, T bisa apa saja, termasuk angka atau string yang jelas tidak punya `id`. Kamu harus **membatasi** T: "T boleh apa saja, asalkan punya `id`". Caranya dengan `extends`.</Say>
-</Chat>
+Kamu bisa menulis `T extends ...` dan `keyof`.
 
-## Masalahnya
+## Sebelum mulai
+
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
+
+## `T` yang terlalu bebas
 
 ```ts
-function findById<T>(items: T[], id: number): T | undefined {
-  return items.find((item) => item.id === id);
+function longest<T>(items: T[]) {
+  return items.toSorted((a, b) => b.length - a.length)[0];
 }
 ```
 
 <Output>
-error TS2339: Property 'id' does not exist on type 'T'.
+src/main.ts:2:37 - error TS2339: Property 'length' does not exist on type 'T'.
+src/main.ts:2:48 - error TS2339: Property 'length' does not exist on type 'T'.
 </Output>
 
-TypeScript benar. Seseorang bisa memanggil `findById([1, 2, 3], 1)`, dan angka tidak punya `id`.
+`T` bisa apa saja, juga angka, dan angka tidak punya `length`.
 
-## extends: syarat untuk T
+## `extends` memberi syarat
+
+`T extends { length: number }` berarti "apa saja, asalkan punya `length`". Teks dan array lolos, angka tidak:
 
 ```ts
-function findById<T extends { id: number }>(items: T[], id: number): T | undefined {
-  return items.find((item) => item.id === id);
+function longest<T extends { length: number }>(items: T[]) {
+  return items.toSorted((a, b) => b.length - a.length)[0];
 }
-```
 
-`T extends { id: number }` dibaca: "T boleh tipe apa saja, **asalkan** punya properti `id` bertipe number".
-
-<Compare>
-<Side title="Tanpa batasan" tone="coral" good={false}>
-
-Lowongan kerja: "Dicari siapa saja." Lalu kamu kaget pelamarnya tidak bisa menyetir.
-
-</Side>
-<Side title="Dengan extends" tone="teal" good>
-
-Lowongan kerja: "Dicari siapa saja, **wajib punya SIM**." Semua yang diterima pasti bisa menyetir.
-
-</Side>
-</Compare>
-
-Sekarang fungsi ini bekerja untuk tipe apa pun yang punya `id`, dan hasilnya tetap tipe aslinya yang lengkap:
-
-```ts
-type User = { id: number; name: string };
-type Menu = { id: number; name: string; price: number };
-
-const users: User[] = [{ id: 1, name: "Rani" }, { id: 2, name: "Budi" }];
-const menus: Menu[] = [{ id: 7, name: "Kopi", price: 8000 }];
-
-const u = findById(users, 2);    // u: User | undefined
-const m = findById(menus, 7);    // m: Menu | undefined
-m?.price;                         // boleh, karena m tetap Menu, bukan hanya { id }
-
-findById([1, 2, 3], 1);
+console.log(longest(["Pai", "Donat"]));
+console.log(longest([7000, 12000]));
 ```
 
 <Output>
-error TS2345: Argument of type 'number[]' is not assignable to parameter of type `'{ id: number; }[]'`.
+src/main.ts:6:22 - error TS2322: Type 'number' is not assignable to type '&#123; length: number; &#125;'.
+src/main.ts:6:28 - error TS2322: Type 'number' is not assignable to type '&#123; length: number; &#125;'.
 </Output>
 
-Perhatikan: hasilnya tetap `Menu`, bukan sekadar `{ id: number }`. Itu keunggulan generic dibanding menulis `items: { id: number }[]` biasa.
+## `keyof`: nama yang benar-benar ada
 
-## keyof: daftar nama properti
-
-Sebelum lanjut, kenalan dengan operator tipe `keyof`. Ia menghasilkan union dari **nama-nama properti** sebuah tipe:
+`keyof Cake` untuk `{ name: string; price: number }` adalah `"name" | "price"`. Dengan itu, fungsi hanya menerima nama properti yang ada:
 
 ```ts
-type Menu = { id: number; name: string; price: number };
+function pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {
+  return items.map((item) => item[key]);
+}
 
-type MenuKey = keyof Menu;   // "id" | "name" | "price"
+const menu = [
+  { name: "Donat", price: 7000 },
+  { name: "Pai", price: 12000 },
+];
 
-let k: MenuKey = "price";    // boleh
-k = "stock";
+const names = pluck(menu, "name"); // string[]
+const prices = pluck(menu, "price"); // number[]
+pluck(menu, "prise");
 ```
 
 <Output>
-error TS2322: Type '"stock"' is not assignable to type 'keyof Menu'.
+src/main.ts:12:13 - error TS2345: Argument of type '"prise"' is not assignable to parameter of type '"name" | "price"'.
 </Output>
 
-## Menggabungkan: K extends keyof T
+| Tulisan | Artinya |
+|---|---|
+| `K extends keyof T` | `K` salah satu nama properti `T` |
+| `T[K]` | Tipe dari properti itu |
 
-Sekarang kita bisa menulis fungsi `getProp` yang aman: nama properti harus benar-benar ada, dan tipe hasilnya mengikuti properti yang diminta.
+VS Code juga menampilkan pilihan namanya saat kamu mengetik.
 
-```ts
-function getProp<T, K extends keyof T>(obj: T, key: K): T[K] {
-  return obj[key];
-}
+<Exercise id="typescript-batas-04" />
 
-const kopi = { id: 7, name: "Kopi", price: 8000 };
+## Kesalahan yang sering terjadi
 
-const n = getProp(kopi, "name");    // n: string
-const p = getProp(kopi, "price");   // p: number
-getProp(kopi, "stok");
-```
-
-<Output>
-error TS2345: Argument of type '"stok"' is not assignable to parameter of type '"id" | "name" | "price"'.
-</Output>
-
-Membacanya pelan-pelan:
-
-- `T`: tipe objeknya.
-- `K extends keyof T`: K harus salah satu nama properti T.
-- `T[K]`: tipe nilai di properti K. Ini disebut **indexed access type**. Kalau K adalah `"price"`, maka `T[K]` adalah number.
-
-Ikuti apa yang terjadi saat dipanggil:
-
-<MemorySteps code={`function getProp(obj, key) {\n  return obj[key];\n}\nconst kopi = { id: 7, name: "Kopi", price: 8000 };\nconst p = getProp(kopi, "price");\nconsole.log(p * 2);`} steps={[{ line: 4, vars: { kopi: "{ id: 7, name: 'Kopi', price: 8000 }" }, note: "T ditebak dari kopi." }, { line: 5, vars: { key: "'price'", p: "8000 (number)" }, note: "K = 'price', jadi T[K] = number. TypeScript tahu p adalah number." }, { line: 6, out: "16000", note: "Operasi angka pada p aman." }]} />
-
-Di JavaScript, fungsinya sangat sederhana. Semua kecerdasan ada di tipe:
-
-<TryIt>
-```js
-function getProp(obj, key) {
-  return obj[key];
-}
-
-const kopi = { id: 7, name: "Kopi", price: 8000 };
-console.log(getProp(kopi, "name"));
-console.log(getProp(kopi, "price") * 2);
-console.log(getProp(kopi, "stok"));   // JavaScript diam saja: undefined
-```
-</TryIt>
-
-Baris terakhir menghasilkan `undefined` tanpa pesan. Versi TypeScript menolaknya sebelum program dijalankan.
-
-## Batasan lain yang sering dipakai
-
-```ts
-function longest<T extends { length: number }>(a: T, b: T): T {
-  return a.length >= b.length ? a : b;
-}
-
-longest("kopi", "es teh");     // boleh: string punya length
-longest([1, 2], [1, 2, 3]);    // boleh: array punya length
-longest(10, 20);               // ditolak: number tidak punya length
-```
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-function findById<T>(items: T[], id: number) {
-  return items.find((i) => (i as any).id === id);
-}
-function getProp<T>(obj: T, key: string) {
-  return obj[key];
-}
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-function findById<T extends { id: number }>(items: T[], id: number) {
-  return items.find((i) => i.id === id);
-}
-function getProp<T, K extends keyof T>(obj: T, key: K): T[K] {
-  return obj[key];
-}
-```
-
-</Side>
-</Compare>
-
-Menambal dengan `as any` menghilangkan error, tapi juga menghilangkan perlindungan. Batasi T dengan benar.
-
-<Steps>
-
-1. Saat TypeScript bilang "Property X does not exist on type T", tanyakan: apa yang harus dimiliki T?
-2. Tulis syaratnya: `T extends { x: tipe }`.
-3. Untuk nama properti, pakai `K extends keyof T`.
-4. Untuk tipe nilai properti itu, pakai `T[K]`.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Property 'length' does not exist on type 'T'` | `T` belum diberi syarat | `T extends { length: number }` |
+| Nama properti dari `string` ditolak | `string` terlalu luas untuk `keyof T` | Tulis `K extends keyof T` |
+| `Object.keys(cake)` memberi `string[]` | Objeknya bisa punya isi tambahan saat berjalan | Tulis daftar kuncinya sendiri dengan `as const` |
 
 ## Ringkasan
 
 <Recap>
 
-- `T extends Bentuk` mewajibkan T memenuhi bentuk itu, tapi T tetap tipe aslinya.
-- Tanpa batasan, TypeScript tidak mengizinkan akses properti pada T.
-- `keyof T` menghasilkan union nama properti T.
-- `K extends keyof T` memastikan nama properti valid.
-- `T[K]` adalah tipe nilai di properti K (indexed access type).
+- `T extends X`: `T` boleh apa saja yang memenuhi `X`.
+- `keyof T` memberi nama propertinya, `T[K]` memberi tipenya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-batas-01" />
-<Exercise id="typescript-batas-02" />
-<Exercise id="typescript-batas-03" />
+<Exercise id="typescript-batas-05" />
+
+<Exercise id="typescript-batas-06" />

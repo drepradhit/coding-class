@@ -1,24 +1,48 @@
 ---
-title: Routing
-description: Map URLs to code with Route::get and Route::post, capture parameters, name routes, and group them.
+title: "Routing"
+description: "Decide which addresses your app has and what each one answers."
 track: laravel
 module: Getting Started with Laravel
 order: 2
-duration: 9
 level: menengah
-exercises: [laravel-route-01, laravel-route-02]
 tags: [route, routes/web.php, parameter, named route, http method]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [laravel-route-04, laravel-route-05, laravel-route-06, laravel-route-07]
+updatedAt: 2026-12-24
 ---
 
-## A URL comes in, code answers
+## Goal
 
-<Scene action="walk" say="Where should this URL go?">
-A route is a signpost. Every URL a user opens is matched against the list in `routes/web.php`, then sent to the code that answers it.
-</Scene>
+Your app has a page about the shop and a page for each cake number.
+
+## Before you start
+
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
+
+## An address comes in, code answers
+
+All addresses are written in `routes/web.php`. A route has three parts: the **method** (`get`), the **address** and the **answer**.
 
 ```php
-// routes/web.php
+Route::get('/about', function () {
+    return "Rani's cake shop";
+});
+```
+
+| Method | Used to |
+|---|---|
+| `Route::get` | Open a page |
+| `Route::post` | Send new data |
+| `Route::put` or `patch` | Change something |
+| `Route::delete` | Delete something |
+
+## 1. Write three routes
+
+Replace the contents of `routes/web.php` with:
+
+```php
+<?php
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -26,84 +50,84 @@ Route::get('/', function () {
 });
 
 Route::get('/about', function () {
-    return 'A small blog I built myself.';
-});
+    return 'Rani\'s cake shop, open at 08:00';
+})->name('about');
+
+Route::get('/cakes/{id}', function (int $id) {
+    return "Cake number $id";
+})->whereNumber('id')->name('cakes.show');
 ```
 
-Opening `/about` in the browser:
+## 2. Try them in the browser
 
-<Output>
-A small blog I built myself.
-</Output>
+<Steps>
 
-## HTTP methods
+1. [localhost:8000/about](http://localhost:8000/about) shows the opening hours.
+2. [localhost:8000/cakes/5](http://localhost:8000/cakes/5) shows "Cake number 5". Change the number.
+3. [localhost:8000/cakes/abc](http://localhost:8000/cakes/abc) shows **404 Not Found**.
 
-<Compare>
-<Side title="Route::get" tone="sky">
+</Steps>
 
-For **opening** pages: the post list, a detail page, an empty form.
+## The part that changes
 
-</Side>
-<Side title="Route::post" tone="coral">
+`{id}` catches a piece of the address and hands it to `$id`.
 
-For **sending** data: saving a form, logging in, uploading.
+| You write | Meaning |
+|---|---|
+| `{id}` | Has to be there |
+| `{id?}` | May be missing. Give it a default: `?int $id = null` |
+| `->whereNumber('id')` | Numbers only. Anything else becomes a 404 |
 
-</Side>
-</Compare>
+Without `whereNumber`, the address `/cakes/abc` gives an error 500, because `abc` is not an `int`.
 
-There's also `Route::put`/`patch` for changing data and `Route::delete` for removing it.
+## Give it a name
 
-## URL parameters
+`->name('about')` gives the route a name. In your pages, write the name and not the address:
 
 ```php
-Route::get('/posts/{id}', function ($id) {
-    return "You opened post number $id";
-});
-
-Route::get('/category/{slug?}', function ($slug = 'all') {
-    return "Category: $slug";
-});
+route('about');            // http://localhost:8000/about
+route('cakes.show', 5);    // http://localhost:8000/cakes/5
 ```
 
-`/posts/12` gives "You opened post number 12". The `?` makes a parameter optional, so `/category` still works with the default value.
+If the address changes later, every link changes with it.
 
-## Named routes
+## See all routes
 
-```php
-Route::get('/latest-posts', [PostController::class, 'index'])->name('posts.index');
+```bash
+php artisan route:list --except-vendor
 ```
 
-```blade
-<a href="{{ route('posts.index') }}">All posts</a>
-```
+It shows every address with its method and name. Use it whenever you get a 404 you do not understand.
 
-<Callout type="tip">
-Always use `route('name')` in links instead of hand-written URLs. If the URL changes one day, every link stays correct.
-</Callout>
+## Order matters
 
-## Grouping routes
+Laravel reads from the top and uses the first match. Without `whereNumber`, `/cakes/{id}` would also catch `/cakes/new`. Write fixed addresses **above** those with `{...}`.
 
-```php
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/posts', ...)->name('posts');   // URL /admin/posts, name admin.posts
-    Route::get('/users', ...)->name('users');   // URL /admin/users, name admin.users
-});
-```
+## Common mistakes
 
-Run `php artisan route:list` to see every route, its method, and its name in one table.
+| What you see | Why | What to do |
+|---|---|---|
+| 404 | The address is missing or misspelled | `php artisan route:list` |
+| `The POST method is not supported for route ...` | The form uses `post`, the route `get` | Make them the same |
+| `Route [abuot] not defined` | The route's name is misspelled | Compare it with `->name(...)` |
+| Your change does not show | The routes were cached | `php artisan route:clear` |
 
 ## Summary
 
 <Recap>
 
-- Routes live in `routes/web.php`: `Route::get(url, action)`.
-- GET opens, POST sends data.
-- `{id}` captures a URL segment; `{id?}` makes it optional.
-- `->name()` + `route('name')` keep links safe from URL changes.
+- A route connects a method and an address with an answer.
+- `{id}` catches part of the address, `whereNumber` limits it.
+- Name every route and use `route('name')`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-route-01" />
-<Exercise id="laravel-route-02" />
+<Exercise id="laravel-route-04" />
+
+<Exercise id="laravel-route-05" />
+
+<Exercise id="laravel-route-06" />
+
+<Exercise id="laravel-route-07" />

@@ -1,97 +1,120 @@
 ---
-title: LINQ
-description: Filter, sort, transform, and summarize collections in one chain with LINQ.
+title: "LINQ"
+description: "Filter, change and add up data without writing loops."
 track: csharp
 module: Collections and LINQ
 order: 2
-duration: 8
 level: menengah
-exercises: [csharp-linq-01, csharp-linq-02]
 tags: [LINQ, Where, Select, OrderBy, Sum, lambda]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-linq-03, csharp-linq-04, csharp-linq-05]
+updatedAt: 2026-12-24
 ---
 
-## Asking your data questions
+## Goal
 
-<Chat>
-<Say who="kamu">I have a list of scores. I want the passing ones, sorted, then their average.</Say>
-<Say who="bit">With **LINQ**, that's one short chain. It's like writing a question to your data.</Say>
-</Chat>
+You can answer a question about a list in one line.
+
+## Before you start
+
+The .NET SDK from the [first lesson](/belajar/csharp/dasar-csharp/halo-csharp), and the folder `learn-csharp` open in VS Code together with its terminal.
+
+## Questions about the menu
+
+Create `chain.cs`:
 
 ```csharp
-using System.Linq;
+List<Cake> menu = [new("Tart", 15000), new("Donut", 7000), new("Pie", 12000)];
 
-var scores = new List<int> { 55, 90, 72, 48, 81 };
+var cheap = menu.Where(cake => cake.Price <= 12000).Select(cake => cake.Name);
+Console.WriteLine(string.Join(", ", cheap));
 
-var passed = scores
-    .Where(s => s >= 70)
-    .OrderByDescending(s => s)
-    .ToList();
+Console.WriteLine(menu.Sum(cake => cake.Price));
+Console.WriteLine(menu.OrderBy(cake => cake.Price).First().Name);
+Console.WriteLine(menu.Any(cake => cake.Price > 20000));
 
-Console.WriteLine(string.Join(", ", passed));
-Console.WriteLine(passed.Average());
-Console.WriteLine(scores.Count(s => s < 70));
+foreach (var group in menu.GroupBy(cake => cake.Price > 10000 ? "dear" : "cheap"))
+{
+    Console.WriteLine($"{group.Key}: {group.Count()}");
+}
+
+record Cake(string Name, int Price);
+```
+
+```bash
+dotnet run chain.cs
 ```
 
 <Output>
-90, 81, 72
-81
+Donut, Pie
+34000
+Donut
+False
+dear: 2
+cheap: 1
+</Output>
+
+| Step | What it does |
+|---|---|
+| `Where(test)` | Keeps what passes |
+| `Select(change)` | Changes every item |
+| `Sum`, `Average`, `Max`, `Count` | Work something out |
+| `OrderBy`, `OrderByDescending` | Sort |
+| `Any`, `All` | Is there one? Are they all? |
+| `First`, `FirstOrDefault` | The first one. The second form gives `null` when empty |
+| `GroupBy` | Group them |
+
+Read `cake => cake.Price` as "for every cake, take its price". `record Cake(...)` is a small type for holding data. In a single-file program, types always go at the bottom.
+
+## LINQ waits until you need it
+
+Create `lazy.cs`:
+
+```csharp
+List<int> prices = [7000, 15000];
+
+var cheap = prices.Where(price => price < 10000);
+prices.Add(5000);
+Console.WriteLine(cheap.Count());
+
+var kept = prices.Where(price => price < 10000).ToList();
+prices.Add(6000);
+Console.WriteLine(kept.Count);
+```
+
+```bash
+dotnet run lazy.cs
+```
+
+<Output>
+2
 2
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="Where">Filter</FlowStep>
-<FlowStep icon="list" title="OrderBy">Sort</FlowStep>
-<FlowStep icon="fix" title="Select">Reshape</FlowStep>
-<FlowStep icon="bag" title="ToList / Sum / Average">Get the result</FlowStep>
-</Flow>
+`cheap` is only worked out when you call `Count()`, so the 5000 that came later counts too. `ToList()` works it out **now** and keeps the result, so the 6000 is not in it.
 
-## Select: change every item
+<Exercise id="csharp-linq-03" />
 
-```csharp
-var names = new[] { "rani", "bimo" };
-var upper = names.Select(n => n.ToUpper());
-Console.WriteLine(string.Join(" ", upper));
+## Common mistakes
 
-var shop = new[] { ("coffee", 15000), ("bread", 8000) };
-int total = shop.Sum(x => x.Item2);
-Console.WriteLine(total);
-```
-
-<Output>
-RANI BIMO
-23000
-</Output>
-
-<Compare>
-<Side title="Manual loop" tone="sky">
-
-Make an empty list, `foreach`, `if`, `Add`, then sort it yourself.
-
-</Side>
-<Side title="LINQ" tone="teal" good>
-
-Write **what** you want: `Where`, `OrderBy`, `ToList`.
-
-</Side>
-</Compare>
-
-<Callout type="info">
-`s => s >= 70` is a **lambda**: a small function that takes `s` and returns true/false.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| It shows `System.Linq.Enumerable+...` | That is the plan, not the result | `string.Join(", ", result)` or `ToList()` |
+| `InvalidOperationException: Sequence contains no elements` | `First()` or `Max()` on an empty list | `FirstOrDefault()`, or check `Any()` |
+| The result changes by itself | The list changed before it was worked out | `ToList()` |
 
 ## Summary
 
 <Recap>
 
-- `Where` filters, `Select` transforms, `OrderBy`/`OrderByDescending` sort.
-- `Count`, `Sum`, `Average`, `Max`, `Min` summarize.
-- `ToList()` gathers the result into a List.
-- LINQ doesn't change the original collection.
+- `Where` filters, `Select` changes.
+- LINQ only works when you ask for the result.
+- `ToList()` keeps the result as it is now.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="csharp-linq-01" />
-<Exercise id="csharp-linq-02" />
+<Exercise id="csharp-linq-04" />
+
+<Exercise id="csharp-linq-05" />

@@ -1,152 +1,119 @@
 ---
-title: Strict Mode and Reading Error Messages
-description: What strict turns on, how to read TypeScript errors from the bottom up, and fixing them without any.
+title: "Reading Error Messages"
+description: "Take long messages apart, and correct them without silencing the alarm."
 track: typescript
 module: TypeScript in Projects
 order: 3
-duration: 14
 level: menengah
-exercises: [typescript-strict-01, typescript-strict-02, typescript-strict-03]
 tags: [strict, tsconfig, error, "null", "noImplicitAny"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-strict-04, typescript-strict-05, typescript-strict-06]
+updatedAt: 2026-12-24
 ---
 
-## A strict checker is a friend
+## Goal
 
-<Chat>
-<Say who="kamu">TypeScript errors are long and the wording is odd. Can I just turn `strict` off?</Say>
-<Say who="bit">Please do not. `strict` catches the most expensive bugs: `null` and `undefined`. Error messages are readable, and there is a pattern. Let us learn it.</Say>
-</Chat>
+You stay calm when you see an error, and you know which corrections are real.
 
-Strict mode is like a quality inspector in a factory: annoying at first, but defective goods stop reaching customers.
+## Before you start
 
-## What strict contains
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
-```json
-{ "compilerOptions": { "strict": true } }
-```
-
-This one line turns on a group of checks, including:
-
-<Flow>
-<FlowStep icon="bug" title="strictNullChecks">`null` and `undefined` no longer slip quietly into other types</FlowStep>
-<FlowStep icon="search" title="noImplicitAny">untyped parameters do not silently become `any`</FlowStep>
-<FlowStep icon="puzzle" title="strictFunctionTypes">callback parameters are checked more carefully</FlowStep>
-<FlowStep icon="check" title="strictPropertyInitialization">class properties must have an initial value</FlowStep>
-</Flow>
-
-New projects should use `"strict": true` from day one.
-
-## Reading an error message
-
-The general format: a code, then a sentence. Example:
+## Read from left to right
 
 ```ts
-const price: number = "8000";
+type Customer = { name: string; phone?: string };
+type Order = { customer: Customer; total: number };
+
+const order: Order = { customer: { name: "Budi", phone: 812 }, total: 14000 };
 ```
 
 <Output>
-error TS2322: Type 'string' is not assignable to type 'number'.
+src/main.ts:4:50 - error TS2322: Type 'number' is not assignable to type 'string'.
 </Output>
 
-- `TS2322` is the error number; handy for searching.
-- "Type X is not assignable to type Y" means: you put X where Y is required.
+| Part | Meaning |
+|---|---|
+| `src/main.ts:4:50` | The file, line and letter. Start here |
+| `TS2322` | The problem's number. Handy to search for |
+| `Type 'number' is not assignable to type 'string'` | "You gave a number, it asks for text" |
 
-Long messages are read from the **last line**, because that is where the real cause is:
+Long messages have several lines, each further to the right. Read the **last** line first. The difference is usually there.
 
-<Output>
-error TS2345: Argument of type '...' is not assignable to parameter of type 'Menu'.
-  Property 'price' is missing in type '...' but required in type 'Menu'.
-</Output>
+With dozens of errors, correct the **first** one and run `npx tsc` again. The rest often go away too.
 
-It means: the object you passed lacks the `price` property.
+## Correct it, do not silence it
 
-## More example messages
+These three make the error go away without correcting anything:
 
-<Output>
-error TS7006: Parameter 'x' implicitly has an 'any' type.
-error TS18048: 'user.email' is possibly 'undefined'.
-error TS2339: Property 'nama' does not exist on type 'User'.
-</Output>
+| You write | What happens |
+|---|---|
+| `phone!` | "Trust me, this is not empty." If you are wrong, the program stops |
+| `data as Order` | "Just take it for an Order." Nothing is checked |
+| `// @ts-ignore` | Hides every problem on the next line |
 
-- TS7006: give the parameter a type.
-- TS18048: handle the possibly-empty case.
-- TS2339: check the spelling, maybe a typo like `nama` vs `name`.
-
-## Handling null properly
+A real correction answers the question: what happens when it is empty?
 
 ```ts
-function len(text: string | null): number {
-  return text?.length ?? 0;
+type Customer = { name: string; phone?: string };
+
+function call(customer: Customer) {
+  const { phone } = customer;
+  if (phone === undefined) return `${customer.name}: no number`;
+  return `${customer.name}: ${phone.replace(/^0/, "+62")}`;
+}
+
+console.log(call({ name: "Budi", phone: "0812" }));
+console.log(call({ name: "Sari" }));
+```
+
+<Output>
+Budi: +62812
+Sari: no number
+</Output>
+
+## `catch` gives `unknown`
+
+Anything can be thrown, so check first:
+
+```ts
+try {
+  JSON.parse("not json");
+} catch (error) {
+  console.log(error instanceof Error ? error.name : String(error));
 }
 ```
 
-- `?.` stops and gives `undefined` if the value is `null` or `undefined`.
-- `??` gives a fallback if its left side is `null` or `undefined`.
+<Output>
+SyntaxError
+</Output>
 
-<TryIt>
-```js
-function len(text) {
-  return text?.length ?? 0;
-}
-console.log(len("kopi"));
-console.log(len(null));
-console.log(len(""));
-```
-</TryIt>
+## What is in `strict`?
 
-Notice `len("")` gives 0 because an empty string really has length 0, not because of `??`. Compare with `||`, which treats 0 and empty text as "empty".
+`strict: true` turns on a group of checks. The two you notice most: you have to handle `null` and `undefined`, and parameters without a type are refused. Moving an old JavaScript project? Turn on `strict` from the start and move the files one by one.
 
-<Callout type="warning">
-Do not fix an error with `any` or `as`. That is like disabling the fire alarm. Fix the type, or check the value.
-</Callout>
+<Exercise id="typescript-strict-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| The editor shows no error, `npx tsc` does | You opened the file without its project folder | **File → Open Folder** on the folder with `tsconfig.json` |
+| VS Code still shows an old error | Its server has not reloaded | Open the Command Palette and pick **TypeScript: Restart TS Server** |
+| Code full of `!` | Every `null` is silenced instead of handled | Check once at the start, then `return` |
 
-```ts
-function show(x) { ... }
-const el = document.querySelector("a") as any;
-// @ts-ignore
-broken();
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-function show(x: string) { ... }
-const el = document.querySelector("a");
-if (el) el.click();
-```
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Read the error code and the last sentence.
-2. Find the marked line; compare the expected and given types.
-3. Fix the type or the value.
-4. If unsure, search the `TS....` code in the docs.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `"strict": true` turns on a group of strict checks, including null and implicit any.
-- Error messages: code, sentence, and the real cause is usually on the last line.
-- `?.` and `??` handle empty values safely.
-- Avoid `any`, `as` and `@ts-ignore` as shortcuts.
+- First read the file and line, then "what was given, what was asked for".
+- Correct the first error, then check again.
+- `!`, `as` and `@ts-ignore` silence the alarm. Only use them when you can explain why.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-strict-01" />
-<Exercise id="typescript-strict-02" />
-<Exercise id="typescript-strict-03" />
+<Exercise id="typescript-strict-05" />
+
+<Exercise id="typescript-strict-06" />

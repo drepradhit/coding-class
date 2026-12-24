@@ -1,148 +1,122 @@
 ---
-title: Promise
-description: Memahami Promise sebagai nilai yang akan tersedia nanti, menggunakan .then() dan .catch(), serta menggabungkan Promise dengan Promise.all.
+title: "Promise"
+description: "Kenali hasil yang belum datang, dan apa yang terjadi kalau gagal."
 track: javascript
 module: Asinkron
 order: 2
-duration: 15
 level: menengah
-exercises: [javascript-promise-01, javascript-promise-02, javascript-promise-03]
 tags: [Promise, then, catch, resolve, reject, "Promise.all"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-promise-05, javascript-promise-06, javascript-promise-07]
+updatedAt: 2026-12-24
 ---
 
-## Janji yang akan ditepati
+## Tujuan
 
-<Chat>
-<Say who="kamu">Callback hell membuatku pusing. Ada cara yang lebih rapi?</Say>
-<Say who="bit">**Promise** adalah solusinya! Bayangkan kamu memesan makanan online. Kamu mendapat **struk bukti pesan** (promise)—bukan makanannya langsung, tapi jaminan akan datang nanti. Saat datang, kamu terima. Kalau gagal, kamu komplain.</Say>
-</Chat>
+Kamu bisa memakai `.then()` dan `.catch()`, dan menunggu beberapa hal sekaligus.
 
-<Flow>
-<FlowStep icon="list" title="pending">Promise sedang menunggu, belum selesai</FlowStep>
-<FlowStep icon="check" title="fulfilled">Selesai berhasil — .then() dipanggil</FlowStep>
-<FlowStep icon="bug" title="rejected">Selesai dengan error — .catch() dipanggil</FlowStep>
-</Flow>
+## Sebelum mulai
 
-## Membuat Promise
+Kamu sudah mengenal `setTimeout` dari materi [setTimeout dan setInterval](/belajar/javascript/asinkron/callback-dan-timeout).
 
-```js
-const janji = new Promise((resolve, reject) => {
-  // kerjakan sesuatu yang async
-  const berhasil = true;
-  if (berhasil) {
-    resolve("Data berhasil!");
-  } else {
-    reject(new Error("Gagal mengambil data"));
-  }
-});
-```
+## Nomor antrean
 
-## Menggunakan .then() dan .catch()
+Kamu memesan kopi dan mendapat nomor. Kopinya belum ada, tapi nomornya adalah janji: nanti kamu mendapat kopi, atau kabar bahwa kopinya habis. Itulah **Promise**.
+
+| Keadaan | Artinya |
+|---|---|
+| *pending* | Masih menunggu |
+| *fulfilled* | Berhasil, ada hasilnya |
+| *rejected* | Gagal, ada error-nya |
 
 <TryIt>
+
 ```js
-function ambilHarga(nama) {
+function bake(cake, isOvenOn) {
   return new Promise((resolve, reject) => {
-    const harga = { Kopi: 15000, Teh: 8000 };
-    if (harga[nama]) {
-      resolve(harga[nama]);
-    } else {
-      reject(new Error(nama + " tidak ada di menu"));
-    }
+    setTimeout(() => {
+      if (isOvenOn) resolve(`${cake} matang`);
+      else reject(new Error("Oven mati"));
+    }, 500);
   });
 }
 
-ambilHarga("Kopi")
-  .then((harga) => {
-    console.log("Harga Kopi: Rp" + harga);
-    return ambilHarga("Teh"); // rantai promise berikutnya
-  })
-  .then((harga) => {
-    console.log("Harga Teh: Rp" + harga);
-  })
-  .catch((err) => {
-    console.log("Error:", err.message);
-  });
+bake("Donat", true)
+  .then((result) => console.log(result))
+  .catch((error) => console.log("Gagal:", error.message));
 ```
+
 </TryIt>
 
-Kunci penting: `.then()` mengembalikan Promise baru, sehingga bisa **dirantai**.
+- `resolve(hasil)` menepati janjinya, dan `.then` jalan.
+- `reject(error)` membatalkannya, dan `.catch` jalan.
 
-<MemorySteps code={`ambilHarga("Kopi")\n  .then(h => { return ambilHarga("Teh"); })\n  .then(h => console.log(h))\n  .catch(err => console.log(err.message));`} steps={[{ line: 1, vars: { status: "pending" }, note: "Promise dibuat, menunggu" }, { line: 2, vars: { h: "15000", status: "fulfilled" }, note: ".then pertama: Kopi berhasil" }, { line: 3, vars: { status: "pending" }, note: "Promise kedua dimulai" }, { line: 4, vars: { h: "8000" }, note: "Teh berhasil, dicetak" }]} />
+Ubah `true` menjadi `false`.
 
-## Promise.all — tunggu semua selesai
+Kamu jarang membuat Promise sendiri. Lebih sering kamu **menerima** dari browser, misalnya dari `fetch`.
+
+## Dirangkai
 
 <TryIt>
-```js
-function tunda(ms, nilai) {
-  return new Promise(resolve => setTimeout(() => resolve(nilai), ms));
-}
 
-Promise.all([
-  tunda(1000, "Nasi"),
-  tunda(500, "Ayam"),
-  tunda(300, "Sayur"),
-]).then((hasil) => {
-  console.log("Semua selesai:", hasil);
-  // ["Nasi", "Ayam", "Sayur"] — urutan sesuai array, bukan kecepatan
-});
+```js
+Promise.resolve(4000)
+  .then((price) => price * 6)
+  .then((total) => total + 10000)
+  .then((final) => console.log(final))
+  .catch((error) => console.log(error.message));
 ```
+
 </TryIt>
 
-`Promise.all` menunggu **semua** selesai. Kalau salah satu rejected, seluruhnya rejected.
+Yang diserahkan satu `.then` masuk ke `.then` berikutnya. Satu `.catch` di akhir menangkap kegagalan dari **semua** langkah di atasnya.
 
-## Promise.race — ambil yang tercepat
+## Beberapa sekaligus
+
+<TryIt>
 
 ```js
-Promise.race([
-  tunda(1000, "Lambat"),
-  tunda(100, "Cepat"),
-]).then((pemenang) => {
-  console.log("Pemenang:", pemenang); // "Cepat"
+const wait = (name, ms) => new Promise((resolve) => setTimeout(() => resolve(name), ms));
+
+const start = Date.now();
+Promise.all([wait("Donat", 300), wait("Bolu", 600)]).then((results) => {
+  console.log(results);
+  console.log(`Sekitar ${Math.round((Date.now() - start) / 100) * 100} ms`);
 });
 ```
 
-<Compare>
-<Side title="Callback (lama)" tone="coral" good={false}>
+</TryIt>
 
-```js
-ambil(id, (data) => {
-  proses(data, (hasil) => {
-    tampilkan(hasil, (ok) => { ... });
-  });
-});
-```
+Totalnya sekitar 600, bukan 900: keduanya berjalan bersamaan.
 
-Sulit dibaca, error sulit ditangkap terpusat.
+| Ditulis | Selesai saat |
+|---|---|
+| `Promise.all` | Semua berhasil. Satu gagal, semuanya dianggap gagal |
+| `Promise.allSettled` | Semua selesai, berhasil atau tidak |
+| `Promise.race` | Yang pertama selesai |
 
-</Side>
-<Side title="Promise (bersih)" tone="teal" good>
+## Kesalahan yang sering terjadi
 
-```js
-ambil(id)
-  .then(proses)
-  .then(tampilkan)
-  .catch(handleError);
-```
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Yang tampil `Promise {}` atau `{}` | Hasilnya belum ditunggu | Pakai `.then(...)` |
+| `.then` berikutnya menerima `undefined` | `return` lupa di dalam `{ }` | Tambahkan |
+| `Uncaught (in promise)` | Tidak ada `.catch` | Tambahkan di akhir |
 
-Rata ke kiri, satu `.catch()` untuk semua.
-
-</Side>
-</Compare>
+## Ringkasan
 
 <Recap>
 
-- Promise mewakili nilai yang belum tersedia—bisa fulfilled atau rejected.
-- `.then(fn)` dipanggil saat berhasil, `.catch(fn)` saat gagal.
-- `.then()` bisa dirantai karena mengembalikan Promise baru.
-- `Promise.all([...])` menunggu semua selesai; satu gagal = semua gagal.
-- `Promise.race([...])` mengembalikan hasil yang paling cepat.
+- Promise adalah hasil yang datang nanti, atau gagal.
+- `.then` untuk hasil, `.catch` untuk kegagalan.
+- `Promise.all` menunggu beberapa sekaligus.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-promise-01" />
-<Exercise id="javascript-promise-02" />
-<Exercise id="javascript-promise-03" />
+<Exercise id="javascript-promise-05" />
+
+<Exercise id="javascript-promise-06" />
+
+<Exercise id="javascript-promise-07" />

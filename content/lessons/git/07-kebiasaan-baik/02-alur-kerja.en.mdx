@@ -1,120 +1,77 @@
 ---
-title: Team Workflow
-description: The feature branch workflow many teams use, from a clean main to a merged feature.
+title: "The Everyday Workflow"
+description: "The same round for every piece of work, alone or in a team."
 track: git
 module: Good Habits
 order: 2
-duration: 12
 level: menengah
-exercises: [git-flow-01, git-flow-02, git-flow-03]
 tags: [workflow, feature branch, team, main]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-flow-04, git-flow-05, git-flow-06]
+updatedAt: 2026-12-24
 ---
 
-## Main must always stay healthy
+## Goal
 
-<Chat>
-<Say who="kamu">When I work alone, can I commit straight to main?</Say>
-<Say who="bit">You can. But using feature branches from the start prepares you for team work, and `main` always holds a version that surely runs.</Say>
-</Chat>
+You have a fixed order from starting work until your change is in `main`.
 
-<Scene action="ready" say="Main is the main stage, practice happens backstage.">
+## Before you start
 
-A band doesn't rehearse on stage during the concert. They practice backstage, and only polished songs go on stage. `main` is the stage, feature branches are the practice room.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## One round
 
-## The feature branch flow
+| Order | Command | Why |
+|---|---|---|
+| 1 | `git switch main`, `git pull` | Start from the latest |
+| 2 | `git switch -c add-tart` | `main` stays safe |
+| 3 | Work, then `git add` and `git commit` | One commit, one thing |
+| 4 | `git push -u origin add-tart` | A backup, and ready for a PR |
+| 5 | PR on GitHub, reviewed, merged | Someone looks at it |
+| 6 | Back to step 1 | |
 
-<Flow>
-<FlowStep icon="home" title="Start from main">`switch main`, then `pull`</FlowStep>
-<FlowStep icon="code" title="Feature branch">`switch -c feature-name`</FlowStep>
-<FlowStep icon="fix" title="Work and commit">Small, frequent commits</FlowStep>
-<FlowStep icon="globe" title="Push and PR">Send it and ask for review</FlowStep>
-<FlowStep icon="check" title="Merge">Merge into main, delete the branch</FlowStep>
-</Flow>
+<Run before={"git init -q --bare https://github.com/rani/shop.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit remote add origin https://github.com/rani/shop.git\ngit push -u origin main\ncd ..\ngit clone -q https://github.com/rani/shop.git budi\ncd budi\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Add tart\"\ngit push -q\ncd ../shop"} cmd={"git switch main\ngit pull\ngit switch -c add-bread\necho \"Bread 12000\" >> menu.txt\ngit commit -am \"Add bread\"\ngit push -u origin add-bread"} />
 
-```bash
-git switch main
-git pull
-git switch -c fitur-keranjang
-# work, then
-git add .
-git commit -m "Add cart button"
-git push -u origin fitur-keranjang
-```
+## main moves while you work
 
-After the PR is merged, repeat from `git switch main` and `git pull` for the next feature.
-
-## Drawing the flow
-
-```text
-main      o───o───────────o───────o
-               \         /       /
-feature-a       o───o───o       /
-                                /
-feature-b               o───o──
-```
-
-Each feature lives on its own path, then rejoins main when it's done.
-
-## Naming branches
-
-```text
-fitur-halaman-kontak      adding something
-perbaiki-harga-promo      fixing a bug
-dokumen-readme            documentation
-```
-
-Use lowercase and hyphens, no spaces. A name explains the purpose, not a person's name or "new2".
-
-## Sync often
-
-If your feature branch lives for a few days, bring in the latest main so conflicts show up early:
+If your branch is a few days old, bring the changes from `main` into it **before** the PR is merged. A small conflict now is easier than a big one later:
 
 ```bash
-git switch fitur-keranjang
-git merge main
+git fetch
+git merge origin/main
 ```
 
-<Output>
-Already up to date.
-</Output>
+## Rules that save time
 
-If there's a conflict, resolve it as in the conflicts lesson. A small conflict now is far easier than a big one on the last day.
+- `main` must always work.
+- A branch lives for days, not weeks.
+- Push before you go home. Laptops break.
+
+## Practice
+
+Press **Open terminal** and work through the steps one at a time.
+
+<Exercise id="git-flow-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Causes trouble" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| You committed on `main` but did not push | You forgot step 2 | `git switch -c name`, then `git branch -f main origin/main` |
+| A big conflict at the end | The branch was apart too long | Merge `origin/main` more often |
 
-- A feature branch living for weeks without syncing
-- One branch for all the work
-- Branch names like `branch1` or `test`
-
-</Side>
-<Side title="Better" tone="teal" good>
-
-- Short-lived branches that often merge main
-- One branch, one feature
-- Names that explain the purpose
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `main` is kept healthy. New work happens on feature branches.
-- Flow: pull main, branch, commit, push, PR, merge, repeat.
-- Name branches by purpose, lowercase with hyphens.
-- Merge main into your feature branch regularly so conflicts surface early.
+- Get, branch, commit, push, PR, repeat.
+- `main` always works.
+- Short branches mean small conflicts.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-flow-01" />
-<Exercise id="git-flow-02" />
-<Exercise id="git-flow-03" />
+<Exercise id="git-flow-05" />
+
+<Exercise id="git-flow-06" />

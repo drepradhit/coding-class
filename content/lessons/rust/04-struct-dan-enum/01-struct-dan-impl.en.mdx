@@ -1,86 +1,164 @@
 ---
-title: Structs and impl
-description: Group data with structs, add methods and constructors with impl, and print contents with derive Debug.
+title: "Structs, Impl and Traits"
+description: "Group data, give it methods, and keep different things in one list."
 track: rust
 module: Structs and Enums
 order: 1
-duration: 7
 level: menengah
-exercises: [rust-struct-01, rust-struct-02]
 tags: [struct, impl, method, self, derive, Debug]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-struct-03, rust-struct-04, rust-struct-05]
+updatedAt: 2026-12-24
 ---
 
-## Structs
+## Goal
+
+You can make types of your own with methods, and use a trait for different things.
+
+## Before you start
+
+Rust from the [first lesson](/belajar/rust/dasar-rust/halo-rust), and the folder `learn-rust` open in VS Code together with its terminal.
+
+## A cake that guards its stock
+
+Create `src/bin/cake.rs`:
 
 ```rust
-#[derive(Debug)]
-struct Hero {
+#[derive(Debug, Clone, PartialEq)]
+struct Cake {
     name: String,
-    hp: u32,
-    level: u8,
+    price: u32,
+    stock: u32,
 }
 
-let bit = Hero { name: String::from("Bit"), hp: 100, level: 1 };
-println!("{} HP {}", bit.name, bit.hp);
-println!("{:?}", bit);
+impl Cake {
+    fn new(name: &str, price: u32, stock: u32) -> Self {
+        Self { name: name.to_string(), price, stock }
+    }
+
+    fn value(&self) -> u32 {
+        self.price * self.stock
+    }
+
+    fn sell(&mut self, quantity: u32) -> bool {
+        if quantity == 0 || quantity > self.stock {
+            return false;
+        }
+        self.stock -= quantity;
+        true
+    }
+}
+
+fn main() {
+    let mut donut = Cake::new("Donut", 7000, 5);
+    println!("Sell 2: {}", donut.sell(2));
+    println!("Sell 9: {}", donut.sell(9));
+    println!("{} {}", donut.name, donut.value());
+    println!("{donut:?}");
+    println!("{}", donut == donut.clone());
+}
+```
+
+```bash
+cargo run -q --bin cake
 ```
 
 <Output>
-Bit HP 100
-Hero \{ name: "Bit", hp: 100, level: 1 \}
+Sell 2: true
+Sell 9: false
+Donut 21000
+Cake &#123; name: "Donut", price: 7000, stock: 3 &#125;
+true
 </Output>
 
-`#[derive(Debug)]` asks Rust to write the `{:?}` format for you.
+| Part | Meaning |
+|---|---|
+| `struct Cake { ... }` | Data that belongs together |
+| `impl Cake { ... }` | The methods of a `Cake` |
+| `Self { ... }` | A new cake |
+| `&self` | This method only reads |
+| `&mut self` | This method changes the cake |
+| `Cake::new(...)` | It has no `self`, so you call it with `::` |
 
-## impl: methods that belong to the struct
+`#[derive(...)]` asks Rust to write standard abilities for you: `Debug` for `{:?}`, `Clone` for `clone()` and `PartialEq` for `==`.
+
+## A trait is a promise for many types
+
+Create `src/bin/products.rs`:
 
 ```rust
-impl Hero {
-    fn new(name: &str) -> Self {
-        Self { name: name.to_string(), hp: 100, level: 1 }
-    }
+trait Product {
+    fn price(&self) -> u32;
 
-    fn is_alive(&self) -> bool {
-        self.hp > 0
-    }
-
-    fn take_hit(&mut self, dmg: u32) {
-        self.hp = self.hp.saturating_sub(dmg);
+    fn label(&self) -> String {
+        String::from("Cake")
     }
 }
 
-let mut rani = Hero::new("Rani");
-rani.take_hit(130);
-println!("{} alive? {}", rani.name, rani.is_alive());
+struct Plain;
+
+struct Gift {
+    cakes: u32,
+}
+
+impl Product for Plain {
+    fn price(&self) -> u32 {
+        7000
+    }
+}
+
+impl Product for Gift {
+    fn price(&self) -> u32 {
+        self.cakes * 7000 + 5000
+    }
+
+    fn label(&self) -> String {
+        format!("Gift of {}", self.cakes)
+    }
+}
+
+fn main() {
+    let order: Vec<Box<dyn Product>> = vec![Box::new(Plain), Box::new(Gift { cakes: 4 })];
+    for product in &order {
+        println!("{}: {}", product.label(), product.price());
+    }
+}
+```
+
+```bash
+cargo run -q --bin products
 ```
 
 <Output>
-Rani alive? false
+Cake: 7000
+Gift of 4: 33000
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="Hero::new">A function without self, called with ::</FlowStep>
-<FlowStep icon="search" title="&self">A method that reads</FlowStep>
-<FlowStep icon="fix" title="&mut self">A method that changes</FlowStep>
-</Flow>
+`Product` promises that there is a `price`. `label` already has a body, so `Plain` does not write one. `Box<dyn Product>` means "a product of any kind". Rust has no class inheritance. Traits take its place.
 
-<Callout type="info">
-`saturating_sub` subtracts but stops at 0. A `u32` can't be negative, so plain subtraction past 0 would make the program panic.
-</Callout>
+<Exercise id="rust-struct-03" />
+
+## Common mistakes
+
+| Message | Why | What to do |
+|---|---|---|
+| `E0277: Cake doesn't implement Debug` | `{:?}` without the ability | `#[derive(Debug)]` |
+| `E0596: cannot borrow donut as mutable` | A `&mut self` method on a plain variable | `let mut donut` |
+| `E0594: cannot assign to self.stock, which is behind a & reference` | The method has `&self` | `&mut self` |
+| `E0046: not all trait items implemented, missing: price` | The promise is not kept | Write `fn price` |
 
 ## Summary
 
 <Recap>
 
-- `struct Name { field: Type, ... }` groups data.
-- `impl Name { ... }` holds related methods and functions.
-- `&self` reads, `&mut self` changes, no self = a function like `new`.
-- `#[derive(Debug)]` turns on `{:?}`.
+- A `struct` for data, an `impl` for methods.
+- `&self` reads, `&mut self` changes.
+- A trait brings different types together.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="rust-struct-01" />
-<Exercise id="rust-struct-02" />
+<Exercise id="rust-struct-04" />
+
+<Exercise id="rust-struct-05" />

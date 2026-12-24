@@ -1,92 +1,132 @@
 ---
-title: Menyaring dengan WHERE
-description: Ambil hanya baris yang memenuhi syarat dengan WHERE, AND, OR, dan NOT.
+title: "Menyaring dengan WHERE"
+description: "Ambil hanya baris yang kamu butuhkan dengan syarat."
 track: sql
 module: Dasar Query
 order: 2
-duration: 6
 level: pemula
-exercises: [sql-where-01, sql-where-02]
 tags: [where, and, or, not, filter]
-updatedAt: 2026-12-06
+duration: 11
+exercises: [sql-where-04, sql-where-05, sql-where-06, sql-where-07]
+updatedAt: 2026-12-24
 ---
 
-## Saringan data
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku cuma mau pelanggan dari Jakarta.</Say>
-<Say who="bit">Tambahkan `WHERE`. Database hanya mengembalikan baris yang syaratnya benar.</Say>
-</Chat>
+Kamu bisa menampilkan hanya baris yang memenuhi syarat, juga dengan beberapa syarat sekaligus.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Satu syarat
 
 <TryIt>
+
+```sql
+SELECT name, price
+FROM products
+WHERE price < 10000;
+```
+
+</TryIt>
+
+Database memeriksa setiap baris: "Apakah harganya di bawah 10000?" Hanya yang benar yang ditampilkan.
+
+## Tanda perbandingan
+
+| Tanda | Artinya |
+|---|---|
+| `=` | Sama dengan (satu tanda, bukan dua) |
+| `<>` | Tidak sama dengan. `!=` juga boleh |
+| `<` `>` | Kurang dari, lebih dari |
+| `<=` `>=` | Paling banyak, paling sedikit |
+
+## Teks memakai kutip tunggal
+
+<TryIt>
+
 ```sql
 SELECT name, city
 FROM customers
 WHERE city = 'Jakarta';
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="database" title="FROM">Ambil tabel</FlowStep>
-<FlowStep icon="search" title="WHERE">Saring baris</FlowStep>
-<FlowStep icon="list" title="SELECT">Tampilkan kolom</FlowStep>
-</Flow>
+Angka ditulis tanpa kutip, teks dan tanggal dengan kutip. Huruf besarnya harus sama: `'jakarta'` tidak menemukan apa pun. Coba.
 
-## Operator pembanding
+Tanggal ditulis `'tahun-bulan-hari'`, jadi bisa dibandingkan seperti angka:
 
 <TryIt>
+
 ```sql
-SELECT name, price FROM products WHERE price >= 20000;
+SELECT id, order_date
+FROM orders
+WHERE order_date >= '2024-08-10';
 ```
+
 </TryIt>
 
-`=` sama, `<>` atau `!=` tidak sama, `>` `<` `>=` `<=` untuk angka dan tanggal.
+## `AND`, `OR`, `NOT`
 
-## Menggabungkan syarat
-
-<Compare>
-<Side title="AND" tone="teal" good>
-
-Semua syarat harus benar.
-
-</Side>
-<Side title="OR" tone="sky" good>
-
-Salah satu syarat benar sudah cukup.
-
-</Side>
-</Compare>
+| Kata | Barisnya ditampilkan kalau |
+|---|---|
+| `AND` | Kedua syarat benar |
+| `OR` | Paling sedikit satu syarat benar |
+| `NOT` | Syaratnya salah |
 
 <TryIt>
+
 ```sql
 SELECT name, category, price
 FROM products
-WHERE category = 'Minuman' AND price < 10000;
-
-SELECT name FROM customers
-WHERE city = 'Bandung' OR city = 'Medan';
-
-SELECT name, stock FROM products WHERE NOT stock > 0;
+WHERE category = 'Makanan' AND price <= 25000;
 ```
+
 </TryIt>
 
-Satu kali jalan bisa berisi beberapa query; setiap hasilnya muncul sebagai tabel sendiri.
+## Pakai kurung saat mencampur
 
-<Callout type="warning">
-Teks memakai kutip tunggal: `'Jakarta'`. Tanpa kutip, database mengira `Jakarta` adalah nama kolom.
-</Callout>
+Rani ingin camilan **atau** minuman, yang harganya di bawah 15000.
+
+<TryIt>
+
+```sql
+SELECT name, category, price
+FROM products
+WHERE (category = 'Camilan' OR category = 'Minuman')
+  AND price < 15000;
+```
+
+</TryIt>
+
+Hapus kurungnya dan jalankan lagi. Martabak seharga 35000 ikut muncul! `AND` dikerjakan sebelum `OR`, seperti kali sebelum tambah. Tanpa kurung, artinya menjadi: "semua camilan, **atau** minuman di bawah 15000".
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `no such column: Jakarta` | Teks tanpa kutip dikira nama kolom | `'Jakarta'` |
+| Hasilnya kosong | Huruf besar atau ejaannya berbeda | Lihat dulu isinya dengan `SELECT city FROM customers;` |
+| Terlalu banyak baris | `AND` dan `OR` dicampur tanpa kurung | Tambahkan kurung |
 
 ## Ringkasan
 
 <Recap>
 
-- `WHERE syarat` menyaring baris sebelum ditampilkan.
-- Pembanding: `= <> > < >= <=`.
-- Gabungkan dengan `AND`, `OR`, dan balik dengan `NOT`.
+- `WHERE` menyaring baris, dan ditulis setelah `FROM`.
+- Teks dan tanggal di dalam kutip tunggal, angka tidak.
+- Campur `AND` dan `OR`? Pakai kurung.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-where-01" />
-<Exercise id="sql-where-02" />
+<Exercise id="sql-where-04" />
+
+<Exercise id="sql-where-05" />
+
+<Exercise id="sql-where-06" />
+
+<Exercise id="sql-where-07" />

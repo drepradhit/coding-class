@@ -1,107 +1,159 @@
 ---
-title: Protocols, Extensions, and Closures
-description: Define ability contracts with protocols, add features to existing types with extensions, and pass functions as values with closures.
+title: "Protocols, Closures and Enums"
+description: "Promises many types keep, functions without a name and choices that carry data."
 track: swift
 module: Structs, Classes, and Protocols
 order: 2
-duration: 8
 level: lanjut
-exercises: [swift-protocol-01, swift-protocol-02]
 tags: [protocol, extension, closure, trailing closure]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [swift-protocol-03, swift-protocol-04, swift-protocol-05]
+updatedAt: 2026-12-24
 ---
 
-## protocol: a contract of abilities
+## Goal
+
+You can keep different things in one list and pass functions around as values.
+
+## Before you start
+
+Swift from the [first lesson](/belajar/swift/dasar-swift/halo-swift), and the folder `learn-swift` open in VS Code together with its terminal.
+
+## A protocol is a promise
+
+Create `shapes.swift`:
 
 ```swift
-protocol Describable {
-    var summary: String { get }
+protocol Product {
+    var price: Int { get }
+    var label: String { get }
 }
 
-struct Book: Describable {
-    let title: String
-    var summary: String { "Book: \(title)" }
+extension Product {
+    var label: String { "Product" }
 }
 
-struct Movie: Describable {
-    let title: String
-    let minutes: Int
-    var summary: String { "Movie: \(title) (\(minutes) min)" }
+struct PlainCake: Product {
+    let price = 7000
+    let label = "Cake"
 }
 
-let shelf: [Describable] = [Book(title: "Laskar Pelangi"), Movie(title: "Gundala", minutes: 123)]
-for item in shelf { print(item.summary) }
+struct GiftBox: Product {
+    let cakes: Int
+    var price: Int { cakes * 7000 + 5000 }
+}
+
+let order: [any Product] = [PlainCake(), GiftBox(cakes: 4)]
+for product in order {
+    print("\(product.label): \(product.price)")
+}
+```
+
+```bash
+swift shapes.swift
 ```
 
 <Output>
-Book: Laskar Pelangi
-Movie: Gundala (123 min)
+Cake: 7000
+Product: 33000
 </Output>
 
-<Chat>
-<Say who="kamu">Like an interface in Java?</Say>
-<Say who="bit">Yes. The difference is that in Swift, structs, classes, and enums can all adopt protocols.</Say>
-</Chat>
+Every `Product` promises a `price` and a `label`. The `extension` gives a default, so `GiftBox` need not write a `label`. The loop does not care what kind of thing it gets.
 
-## extension: add features to an existing type
+## A closure is a function without a name
+
+Create `closure.swift`:
 
 ```swift
-extension Int {
-    var isEven: Bool { self % 2 == 0 }
-    func times(_ action: () -> Void) {
-        for _ in 0..<self { action() }
+func whenReady(_ action: (String) -> Void) {
+    action("The cake is done")
+}
+
+whenReady({ (message: String) in print(message) })
+whenReady { print($0) }
+
+let names = ["Tart", "Donut", "Pie"]
+print(names.sorted { $0.count < $1.count })
+
+func makeCounter() -> () -> Int {
+    var count = 0
+    return {
+        count += 1
+        return count
     }
 }
+let next = makeCounter()
+print(next(), next())
+```
 
-print(10.isEven)
-3.times { print("Hi") }
+```bash
+swift closure.swift
 ```
 
 <Output>
-true
-Hi
-Hi
-Hi
+The cake is done
+The cake is done
+["Pie", "Tart", "Donut"]
+1 2
 </Output>
 
-## closure: functions as values
+Both `whenReady` calls mean the same. The second is the short form you will often see in SwiftUI: the last closure may go outside the brackets.
+
+`makeCounter` gives back a closure that **still remembers** its `count`.
+
+## An enum is one of several choices
+
+Create `payment.swift`:
 
 ```swift
-let double = { (x: Int) -> Int in x * 2 }
-print(double(21))
+enum Payment {
+    case cash(received: Int)
+    case transfer(bank: String)
+}
 
-let names = ["citra", "Bimo", "ani"]
-let sorted = names.sorted { $0.lowercased() < $1.lowercased() }
-print(sorted)
+func describe(_ payment: Payment) -> String {
+    switch payment {
+    case .cash(let received): "Cash Rp\(received)"
+    case .transfer(let bank): "Transfer \(bank)"
+    }
+}
+print(describe(.cash(received: 20000)))
+print(describe(.transfer(bank: "BCA")))
+```
+
+```bash
+swift payment.swift
 ```
 
 <Output>
-42
-["ani", "Bimo", "citra"]
+Cash Rp20000
+Transfer BCA
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="(x: Int) -> Int">Parameters and result</FlowStep>
-<FlowStep icon="code" title="in">Separates the body</FlowStep>
-<FlowStep icon="fix" title="$0, $1">Short parameter names</FlowStep>
-</Flow>
+Each choice may carry its own data. When you add a choice later, the `switch` does not compile until you handle it. The compiler reminds you.
 
-<Callout type="tip">
-When a closure is the last argument, write it outside the parentheses: `names.sorted { ... }`. This is a **trailing closure** and it's everywhere in SwiftUI.
-</Callout>
+<Exercise id="swift-protocol-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `type 'GiftBox' does not conform to protocol 'Product'` | A promise is not kept | Read which name it gives, then write it |
+| `anonymous closure argument not contained in a closure` | `$0` outside `{ }` | Move it into the closure |
+| `switch must be exhaustive` with an enum | A choice is not handled | Add its `case` |
 
 ## Summary
 
 <Recap>
 
-- A `protocol` lists abilities; structs, classes, and enums can adopt it.
-- An `extension` adds properties and methods to an existing type.
-- Closure: `{ (param) -> Result in ... }`, or shorthand with `$0`.
-- Trailing closures go outside the parentheses.
+- A protocol holds promises, an `extension` gives defaults.
+- `{ $0 }` is a short closure.
+- An enum can carry data, and a `switch` opens it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="swift-protocol-01" />
-<Exercise id="swift-protocol-02" />
+<Exercise id="swift-protocol-04" />
+
+<Exercise id="swift-protocol-05" />

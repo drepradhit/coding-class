@@ -1,136 +1,148 @@
 ---
-title: Routing Manual
-description: Membedakan alamat dan method dengan if sederhana, lalu melihat kenapa routing manual cepat jadi merepotkan.
+title: "Banyak Alamat"
+description: "Jawab setiap alamat dengan isi yang tepat, dan terima data baru."
 track: node
 module: Server HTTP
 order: 2
-duration: 13
 level: menengah
-exercises: [node-route-01, node-route-02, node-route-03]
 tags: [routing, req.url, req.method, "404"]
-updatedAt: 2026-12-07
+duration: 25
+exercises: [node-route-04, node-route-05, node-route-06]
+updatedAt: 2026-12-24
 ---
 
-## Satu pintu, banyak tujuan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Servernya menjawab sama saja untuk semua alamat. Padahal aku mau `/menu` berbeda dari `/kontak`.</Say>
-<Say who="bit">Itu pekerjaan **routing**: memilih jawaban berdasarkan **method** dan **alamat** request. Mari kita buat dulu dengan tangan, supaya kamu paham apa yang nanti dilakukan Express.</Say>
-</Chat>
+Servermu membedakan alamat dan metode, dan bisa menerima kue baru.
 
-## Analogi: resepsionis hotel
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="user" title="Tamu bertanya">"Saya mau ke restoran."</FlowStep>
-<FlowStep icon="search" title="Resepsionis mencocokkan">Melihat daftar: restoran lantai 2</FlowStep>
-<FlowStep icon="walk" title="Tamu diarahkan">Ke handler yang tepat</FlowStep>
-<FlowStep icon="bug" title="Tidak ada di daftar">Jawab 404, tidak ketemu</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-<KeyTerm term="Route">Pasangan method dan alamat yang punya handler sendiri, misalnya `GET /menu`.</KeyTerm>
+## Metode dan alamat
 
-## Routing dengan if
+Permintaan dibedakan dari dua hal: **metode** dan **alamat**.
+
+| Permintaan | Artinya |
+|---|---|
+| `GET /menu` | Minta daftar menu |
+| `GET /menu?max=10000` | Minta yang paling mahal 10000 |
+| `POST /menu` | Tambah kue baru |
+
+Ganti `server.js`:
 
 ```js
 import http from "node:http";
 
-const server = http.createServer((req, res) => {
-  if (req.method === "GET" && req.url === "/") {
-    res.end("Beranda warung");
-    return;
+const menu = [{ id: 1, name: "Donat", price: 7000 }];
+
+function send(response, status, data) {
+  response.writeHead(status, { "content-type": "application/json" });
+  response.end(JSON.stringify(data));
+}
+
+async function readJson(request) {
+  let text = "";
+  for await (const chunk of request) text += chunk;
+  return JSON.parse(text);
+}
+
+const server = http.createServer(async (request, response) => {
+  const url = new URL(request.url, "http://localhost");
+  const route = `${request.method} ${url.pathname}`;
+
+  try {
+    if (route === "GET /menu") {
+      const max = Number(url.searchParams.get("max") ?? Infinity);
+      return send(response, 200, menu.filter((cake) => cake.price <= max));
+    }
+    if (route === "POST /menu") {
+      const { name, price } = await readJson(request);
+      const cake = { id: menu.length + 1, name, price };
+      menu.push(cake);
+      return send(response, 201, cake);
+    }
+    send(response, 404, { error: "Alamat tidak ada" });
+  } catch {
+    send(response, 400, { error: "Isi permintaan bukan JSON" });
   }
-  if (req.method === "GET" && req.url === "/menu") {
-    res.setHeader("Content-Type", "application/json");
-    res.end(JSON.stringify(["Soto", "Bakso"]));
-    return;
-  }
-  res.statusCode = 404;
-  res.end("Tidak ketemu");
 });
 
-server.listen(3000);
+server.listen(3000, () => console.log("http://localhost:3000"));
+```
+
+```bash
+node server.js
+```
+
+Buka [http://localhost:3000/menu](http://localhost:3000/menu), lalu [http://localhost:3000/abc](http://localhost:3000/abc):
+
+<Output>
+&#123;"error":"Alamat tidak ada"&#125;
+</Output>
+
+`new URL(...)` memisahkan alamat dari bagian setelah `?`. Tanpa itu, `/menu?max=10000` tidak cocok dengan `/menu`.
+
+## Mengirim data ke server
+
+Browser hanya mengirim `GET` dari kotak alamat. Untuk `POST`, buat `try.js`:
+
+```js
+const response = await fetch("http://localhost:3000/menu", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ name: "Pai", price: 12000 }),
+});
+
+console.log(response.status, await response.json());
+```
+
+Buka **terminal kedua** di folder yang sama. Yang pertama masih dipakai server:
+
+```bash
+node try.js
 ```
 
 <Output>
-GET /          -> Beranda warung
-GET /menu      -> ["Soto","Bakso"]
-GET /kopi      -> Tidak ketemu (404)
-POST /menu     -> Tidak ketemu (404)
+201 &#123; id: 2, name: 'Pai', price: 12000 &#125;
 </Output>
 
-Perhatikan dua hal. Method ikut diperiksa: `POST /menu` tidak cocok dengan `GET /menu`. Dan jalur cadangan 404 ada di paling akhir.
+Muat ulang `/menu`. Pai sudah ada. Isi permintaan datang sepotong demi sepotong, karena itu `readJson` mengumpulkannya dengan `for await`.
 
-## Jalur dengan parameter
+## Kode status
 
-Bagaimana dengan `/notes/7`? Alamatnya berubah-ubah. Kamu perlu mencocokkan bentuknya dan mengambil bagian dinamis. Logikanya bisa dicoba tanpa server:
+| Kode | Artinya |
+|---|---|
+| 200 | Berhasil |
+| 201 | Berhasil, dan sesuatu dibuat |
+| 400 | Permintaannya salah |
+| 404 | Tidak ada |
+| 500 | Servernya yang salah |
 
-<TryIt>
-```js
-function match(pattern, path) {
-  const p = pattern.split("/");
-  const parts = path.split("/");
-  if (p.length !== parts.length) return null;
-  const params = {};
-  for (let i = 0; i < p.length; i++) {
-    if (p[i].startsWith(":")) params[p[i].slice(1)] = parts[i];
-    else if (p[i] !== parts[i]) return null;
-  }
-  return params;
-}
+Deretan `if` ini cepat menjadi panjang. [Express](/belajar/node/express/mulai-express) mengurusnya untukmu.
 
-console.log(match("/notes/:id", "/notes/7"));
-console.log(match("/notes/:id", "/menu/7"));
-console.log(match("/notes/:id/tags/:tag", "/notes/3/tags/penting"));
-```
-</TryIt>
-
-Segmen yang diawali titik dua menjadi parameter. Persis seperti inilah Express bekerja di balik layar.
-
-## Kenapa lama-lama merepotkan
-
-Bayangkan 20 rute, masing-masing dengan if panjang, ditambah membaca body, memeriksa login, dan mencatat log. Kodenya menjadi tumpukan if yang sulit dirawat. Karena itu orang memakai **framework**. Pelajaran berikutnya memperkenalkan Express.
-
-<Steps>
-
-1. Baca `req.method` dan `req.url`.
-2. Cocokkan dengan daftar rute yang kamu kenal.
-3. `return` setelah menjawab.
-4. Taruh jawaban 404 di paling akhir.
-
-</Steps>
+<Exercise id="node-route-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Hanya memeriksa `req.url` dan lupa method
-- Lupa `return`, sehingga `res.end` terpanggil dua kali
-- Membandingkan `req.url` yang punya query, misalnya `/menu?x=1`, dengan `"/menu"` lalu gagal cocok
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- Periksa method dan alamat bersama-sama
-- `return` setiap kali sudah menjawab
-- Pisahkan path dari query lebih dulu, atau biarkan Express yang mengurusnya
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `ERR_HTTP_HEADERS_SENT` | Dua jawaban untuk satu permintaan | `return` setelah mengirim |
+| `/menu?max=5000` memberi 404 | Membandingkan `request.url` utuh | Pakai `url.pathname` |
+| Data baru hilang setelah server dinyalakan ulang | Hanya disimpan di memori | Simpan di [database](/belajar/node/data-dan-konfigurasi/sqlite) |
 
 ## Ringkasan
 
 <Recap>
 
-- Routing memilih jawaban dari method dan alamat.
-- Alamat tak dikenal dijawab 404.
-- Segmen dinamis seperti `:id` dicocokkan lewat bentuk path.
-- Routing manual cepat melelahkan, itulah alasan adanya Express.
+- Cocokkan metode **dan** alamat.
+- `searchParams` untuk bagian setelah `?`.
+- Pilih kode status yang jujur.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-route-01" />
-<Exercise id="node-route-02" />
-<Exercise id="node-route-03" />
+<Exercise id="node-route-05" />
+
+<Exercise id="node-route-06" />

@@ -1,235 +1,176 @@
 ---
-title: "Mini Project: Movie Search"
-description: Building a movie search app using a free public API with debounce and a watchlist feature.
+title: "Small Project: Find a Show"
+description: "Search real TV shows without flooding the server."
 track: react
 module: Mini Projects
 order: 2
-duration: 20
 level: menengah
-exercises: [react-movie-search-01, react-movie-search-02, react-movie-search-03]
 tags: [mini project, fetch, API, debounce, watchlist, useCallback]
-updatedAt: 2026-12-07
+duration: 40
+exercises: [react-movie-search-04, react-movie-search-05, react-movie-search-06]
+updatedAt: 2026-12-24
 ---
 
-## Searching movies with a real API
+## Goal
 
-<Chat>
-<Say who="kamu">How do I fetch data from a real API and display results as the user types?</Say>
-<Say who="bit">That's exactly this project! We'll use The Movie Database API (TMDB) which is free, add debounce so we don't spam requests, and build a watchlist with Zustand.</Say>
-</Chat>
+You build a search on a real API, including loading, empty and failed.
 
-## Features to build
+## Before you start
 
-- Search box with debounce (500ms delay)
-- Movie list from the TMDB API
-- Movie cards with poster, title, and rating
-- Add/remove movies to a watchlist
-- Watchlist saved to localStorage
+You have finished [Get Data from a Server](/belajar/react/useeffect/fetch-data) and [Making Your Own Hook](/belajar/react/custom-hooks/membuat-custom-hook). The example needs the internet.
 
-## Getting an API key
+## Look at the data first
 
-Sign up for free at [themoviedb.org](https://www.themoviedb.org/), go to Settings → API, and copy your API key.
+TVmaze gives away data about TV shows, without a key. Open this address in your browser:
 
-Save it in a `.env` file:
+[https://api.tvmaze.com/search/shows?q=bake](https://api.tvmaze.com/search/shows?q=bake)
 
-```text
-VITE_TMDB_KEY=your_api_key_here
+The answer is an array. The show itself is inside `show`:
+
+```json
+[
+  {
+    "score": 0.66,
+    "show": {
+      "id": 56812,
+      "name": "Bake Squad",
+      "premiered": "2021-08-11",
+      "image": { "medium": "https://..." }
+    }
+  }
+]
 ```
 
-## Custom hook: useDebounce
+`image` and `premiered` can be `null`. Your code has to be ready for that.
 
-```js
-// src/hooks/useDebounce.js
-import { useState, useEffect } from "react";
+## The app
 
-export function useDebounce(value, delay = 500) {
-  const [debouncedValue, setDebouncedValue] = useState(value);
+<TryIt>
+
+```jsx
+import { useEffect, useState } from "react";
+
+function useDebounced(value, delay) {
+  const [later, setLater] = useState(value);
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedValue(value), delay);
+    const timer = setTimeout(() => setLater(value), delay);
     return () => clearTimeout(timer);
   }, [value, delay]);
 
-  return debouncedValue;
+  return later;
 }
-```
 
-## Custom hook: useMovieSearch
-
-```js
-// src/hooks/useMovieSearch.js
-import { useState, useEffect } from "react";
-import { useDebounce } from "./useDebounce";
-
-const BASE = "https://api.themoviedb.org/3";
-const KEY = import.meta.env.VITE_TMDB_KEY;
-
-export function useMovieSearch(query) {
-  const [movies, setMovies] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const debouncedQuery = useDebounce(query);
+function useShows(query) {
+  const [state, setState] = useState({ status: "idle", shows: [] });
 
   useEffect(() => {
-    if (!debouncedQuery.trim()) {
-      setMovies([]);
+    if (query === "") {
+      setState({ status: "idle", shows: [] });
       return;
     }
-
     const controller = new AbortController();
+    setState((current) => ({ ...current, status: "loading" }));
 
-    async function search() {
+    async function load() {
       try {
-        setLoading(true);
-        const res = await fetch(
-          `${BASE}/search/movie?api_key=${KEY}&query=${encodeURIComponent(debouncedQuery)}`,
-          { signal: controller.signal }
-        );
-        if (!res.ok) throw new Error("Failed to fetch movies");
-        const data = await res.json();
-        setMovies(data.results ?? []);
-      } catch (err) {
-        if (err.name !== "AbortError") setError(err.message);
-      } finally {
-        setLoading(false);
+        const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`;
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const results = await response.json();
+        setState({ status: "ready", shows: results.map((result) => result.show) });
+      } catch (error) {
+        if (error.name !== "AbortError") setState({ status: "error", shows: [] });
       }
     }
 
-    search();
+    load();
     return () => controller.abort();
-  }, [debouncedQuery]);
+  }, [query]);
 
-  return { movies, loading, error };
+  return state;
 }
-```
 
-## Zustand store for the watchlist
-
-```js
-// src/stores/watchlistStore.js
-import { create } from "zustand";
-
-const saveLS = (items) => localStorage.setItem("watchlist", JSON.stringify(items));
-const loadLS = () => {
-  try { return JSON.parse(localStorage.getItem("watchlist") ?? "[]"); }
-  catch { return []; }
-};
-
-export const useWatchlist = create((set) => ({
-  items: loadLS(),
-
-  add: (movie) =>
-    set((state) => {
-      if (state.items.find((m) => m.id === movie.id)) return state;
-      const next = [...state.items, movie];
-      saveLS(next);
-      return { items: next };
-    }),
-
-  remove: (id) =>
-    set((state) => {
-      const next = state.items.filter((m) => m.id !== id);
-      saveLS(next);
-      return { items: next };
-    }),
-}));
-```
-
-## MovieCard component
-
-```jsx
-// src/components/MovieCard.jsx
-import { useWatchlist } from "../stores/watchlistStore";
-
-const IMG = "https://image.tmdb.org/t/p/w200";
-
-export function MovieCard({ movie }) {
-  const { items, add, remove } = useWatchlist();
-  const isAdded = items.some((m) => m.id === movie.id);
-
+function ShowCard({ show }) {
   return (
-    <div>
-      {movie.poster_path ? (
-        <img src={`${IMG}${movie.poster_path}`} alt={movie.title} width={120} />
-      ) : (
-        <div aria-label="No poster">?</div>
-      )}
-      <h3>{movie.title}</h3>
-      <p>⭐ {movie.vote_average?.toFixed(1) ?? "N/A"}</p>
-      <p>{movie.release_date?.slice(0, 4) ?? ""}</p>
-      <button onClick={() => isAdded ? remove(movie.id) : add(movie)}>
-        {isAdded ? "✓ In list" : "+ Watch later"}
-      </button>
-    </div>
+    <li>
+      {show.image ? <img src={show.image.medium} alt="" width="80" /> : <span>🎬</span>}{" "}
+      <strong>{show.name}</strong> ({show.premiered?.slice(0, 4) ?? "?"})
+    </li>
   );
 }
-```
-
-## Main App
-
-```jsx
-// src/App.jsx
-import { useState } from "react";
-import { useMovieSearch } from "./hooks/useMovieSearch";
-import { useWatchlist } from "./stores/watchlistStore";
-import { MovieCard } from "./components/MovieCard";
 
 export default function App() {
-  const [query, setQuery] = useState("");
-  const { movies, loading, error } = useMovieSearch(query);
-  const { items } = useWatchlist();
+  const [text, setText] = useState("");
+  const query = useDebounced(text.trim(), 400);
+  const { status, shows } = useShows(query);
 
   return (
-    <div>
-      <h1>Movie Search</h1>
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search movies..."
-        aria-label="Search movies"
-      />
-      {loading && <p>Searching...</p>}
-      {error && <p>Error: {error}</p>}
-      <div>
-        {movies.map((m) => <MovieCard key={m.id} movie={m} />)}
-      </div>
-      {items.length > 0 && (
-        <aside>
-          <h2>Watchlist ({items.length})</h2>
-          <ul>{items.map((m) => <li key={m.id}>{m.title}</li>)}</ul>
-        </aside>
-      )}
-    </div>
+    <main>
+      <h1>Find a show</h1>
+      <label htmlFor="search">Title</label>
+      <input id="search" type="search" value={text} onChange={(event) => setText(event.target.value)} />
+      <p role="status">
+        {status === "idle" && "Type a title, for example bake."}
+        {status === "loading" && "Searching..."}
+        {status === "error" && "The search failed. Check your internet."}
+        {status === "ready" && (shows.length === 0 ? "Nothing found." : `Found: ${shows.length}`)}
+      </p>
+      <ul>
+        {shows.map((show) => (
+          <ShowCard key={show.id} show={show} />
+        ))}
+      </ul>
+    </main>
   );
 }
 ```
 
-<Output>
-[Search movies...]
+</TryIt>
 
-(after typing "Avengers", 500ms later)
-Results for "Avengers":
-[Poster] Avengers: Endgame ⭐ 8.4 (2019) [+ Watch later]
-[Poster] The Avengers ⭐ 7.9 (2012) [+ Watch later]
-...
+## The parts that matter
 
-Watchlist (1):
-- Avengers: Endgame
-</Output>
+| Part | Why |
+|---|---|
+| `useDebounced(text, 400)` | Waits 400 milliseconds after the last key. "bake" becomes one request, not four |
+| `controller.abort()` | An old answer does not overwrite a new one |
+| `encodeURIComponent` | Spaces and `&` do not break the address |
+| `show.image ? ... : ...` | Some shows have no picture |
+| `role="status"` | A screen reader says the result |
 
-## Concepts used
+## Check it yourself
+
+- An empty box shows a hint, not an error.
+- `zzzzzz` shows "Nothing found".
+- In your project, open **DevTools → Network**, choose **Offline** and search. The failed message shows.
+- Typing fast sends only one request.
+
+## Change it yourself
+
+Show the genres too: `show.genres` is an array of text.
+
+<Exercise id="react-movie-search-04" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Cannot read properties of null (reading 'medium')` | A show without a picture | Check `show.image` first |
+| `undefined` everywhere | You forgot that it is inside `result.show` | `results.map((result) => result.show)` |
+| The answer is 429 | Too many requests | Use `useDebounced` |
+
+## Summary
 
 <Recap>
 
-- Custom hook `useDebounce` delays API requests to avoid spamming.
-- `AbortController` cancels old requests when the query changes.
-- Zustand for a global watchlist that persists to localStorage.
-- Small, focused separate components.
+- Look at an API's answer before you write code.
+- Wait until typing stops, then search.
+- Data from outside can be empty. Prepare for it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-movie-search-01" />
-<Exercise id="react-movie-search-02" />
-<Exercise id="react-movie-search-03" />
+<Exercise id="react-movie-search-05" />
+
+<Exercise id="react-movie-search-06" />

@@ -1,167 +1,153 @@
 ---
-title: React Router
-description: Building multi-page applications with React Router, navigating between pages without reloading.
+title: "Several Pages"
+description: "Give the home page and the menu their own address, without reloading."
 track: react
 module: Routing
 order: 1
-duration: 14
 level: menengah
-exercises: [react-router-01, react-router-02, react-router-03]
 tags: [routing, React Router, Link, BrowserRouter, Route]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-router-04, react-router-05, react-router-06]
+updatedAt: 2026-12-24
 ---
 
-## Navigation without reloading
+## Goal
 
-<Chat>
-<Say who="kamu">My React app only has one page. How do I make multiple pages like a normal website, but without reloading?</Say>
-<Say who="bit">Use React Router. Think of a restaurant map: every table has a number, and you can move between tables without leaving and coming back in.</Say>
-</Chat>
+Your shop has several pages, and the browser's back button works.
 
-React Router is the most popular routing library for React. Routing here means displaying different components based on the current URL, without reloading the page.
+## Before you start
 
-## Installation
+Do this in the project `shop-react` on your laptop. No project yet? Follow [Create a React Project](/belajar/react/pengenalan/setup-vite).
+
+## 1. Install it
 
 ```bash
-npm install react-router-dom
+npm install react-router
 ```
 
-## Basic setup
+## 2. Wrap your app
+
+Replace `src/main.jsx`:
 
 ```jsx
-// main.jsx
-import { BrowserRouter } from "react-router-dom";
-import App from "./App";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import "./index.css";
+import App from "./App.jsx";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>,
 );
 ```
 
-```jsx
-// App.jsx
-import { Routes, Route } from "react-router-dom";
-import Home from "./pages/Home";
-import About from "./pages/About";
-import NotFound from "./pages/NotFound";
+`BrowserRouter` watches the address in the browser.
 
-function App() {
+## 3. Connect addresses to components
+
+Replace `src/App.jsx`:
+
+```jsx
+import { NavLink, Route, Routes } from "react-router";
+
+function Home() {
+  return <h1>Rani's Shop</h1>;
+}
+
+function Menu() {
+  return <h1>Menu</h1>;
+}
+
+function NotFound() {
+  return <h1>Page not found</h1>;
+}
+
+export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/about" element={<About />} />
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+    <>
+      <nav>
+        <NavLink to="/">Home</NavLink> <NavLink to="/menu">Menu</NavLink>
+      </nav>
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/menu" element={<Menu />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+    </>
   );
 }
 ```
 
-<Output>
-URL: /        → shows Home
-URL: /about   → shows About
-URL: /anything → shows NotFound
-</Output>
+Open `/menu` with the link, then press the back button. Try a made-up address such as `/abc` too.
 
-## Link: navigation without reloading
+| Part | What it is for |
+|---|---|
+| `<Route path="/menu" element={...} />` | The component for that address |
+| `path="*"` | All other addresses |
+| `<Link to="...">` | Goes there without reloading |
+| `<NavLink to="...">` | The same, and it gets the class `active` when open |
 
-Don't use `<a href>` for navigation between pages in React Router. Use `<Link>`:
+Mark the open page in `src/index.css`:
 
-```jsx
-import { Link } from "react-router-dom";
-
-function NavBar() {
-  return (
-    <nav>
-      <Link to="/">Home</Link>
-      <Link to="/about">About Us</Link>
-      <Link to="/products">Products</Link>
-    </nav>
-  );
+```css
+nav a.active {
+  font-weight: 700;
 }
 ```
 
-`<a href>` reloads the whole page and destroys React state. `<Link>` only changes the URL and re-renders the components that need to change.
+## Going somewhere from code
 
-## NavLink: a link that knows where it is
-
-`<NavLink>` is like `<Link>` but automatically adds an `active` class when the URL matches:
+After a form is sent, use `useNavigate`:
 
 ```jsx
-import { NavLink } from "react-router-dom";
+import { useNavigate } from "react-router";
 
-function NavBar() {
-  return (
-    <nav>
-      <NavLink to="/" end style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>
-        Home
-      </NavLink>
-      <NavLink to="/about" style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>
-        About
-      </NavLink>
-    </nav>
-  );
-}
-```
-
-The `end` prop on the Home link makes it active only at exactly `/`, not at `/about` or `/products`.
-
-## Programmatic navigation
-
-To navigate from code (after a form submit, for example):
-
-```jsx
-import { useNavigate } from "react-router-dom";
-
-function LoginForm() {
+export default function Checkout() {
   const navigate = useNavigate();
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    // ... process login
-    navigate("/dashboard"); // go to the dashboard page
+  function handleSubmit(event) {
+    event.preventDefault();
+    navigate("/menu");
   }
 
-  return <form onSubmit={handleSubmit}>...</form>;
+  return (
+    <form onSubmit={handleSubmit}>
+      <button>Order</button>
+    </form>
+  );
 }
 ```
 
-<Compare>
-<Side title="Don't use a href" tone="coral" good={false}>
+For things people click, keep using `Link`. Visitors can open it in a new tab.
 
-```jsx
-<a href="/about">About</a>
-```
+## Common mistakes
 
-The page reloads. React state is lost. Like leaving and re-entering the app.
-
-</Side>
-<Side title="Use Link" tone="teal" good>
-
-```jsx
-<Link to="/about">About</Link>
-```
-
-Only the URL changes. State stays intact. Only the components that need to change re-render.
-
-</Side>
-</Compare>
+| What you see | Why | What to do |
+|---|---|---|
+| `useRoutes() may be used only in the context of a <Router> component` | There is no `BrowserRouter` | Add it in `main.jsx` |
+| The page reloads and state is lost | You used `<a href>` | `<Link to>` |
+| A 404 when you open `/menu` directly on your host | The server looks for a file `menu` | Set your host to answer every address with `index.html` |
 
 ## Summary
 
 <Recap>
 
-- Wrap the app with `BrowserRouter` in `main.jsx`.
-- Use `Routes` and `Route` to define pages based on URL.
-- Use `<Link to="/path">` for navigation to avoid page reloads.
-- `<NavLink>` provides `isActive` for styling the currently active link.
-- `useNavigate()` for navigating from code, like after a successful login.
+- `BrowserRouter` outside, `Routes` and `Route` inside.
+- `Link` to go somewhere, `NavLink` for menus.
+- `path="*"` for pages that do not exist.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-router-01" />
-<Exercise id="react-router-02" />
-<Exercise id="react-router-03" />
+<Exercise id="react-router-04" />
+
+<Exercise id="react-router-05" />
+
+<Exercise id="react-router-06" />

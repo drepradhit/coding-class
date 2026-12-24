@@ -1,139 +1,110 @@
 ---
-title: Responsive Images
-description: Send small images to phones and big ones to laptops with srcset, sizes and picture.
+title: "Responsive images"
+description: "Send a small photo to phones and a large one to laptops."
 track: html
 module: Links and Media
 order: 4
-duration: 12
 level: menengah
-exercises: [html-responsif-01, html-responsif-02, html-responsif-03]
 tags: [srcset, sizes, picture, source, responsive]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [html-responsif-05, html-responsif-06, html-responsif-07]
+updatedAt: 2026-12-24
 ---
 
-## One image for every screen?
+## Goal
 
-<Chat>
-<Say who="kamu">I used a 3000-pixel photo so it's sharp on laptops. That's fine, right?</Say>
-<Say who="bit">On laptops, sure. But on a phone with a 400-pixel screen, the visitor still downloads all 3000 pixels. Their data plan pays for detail they can't even see.</Say>
-</Chat>
+You can offer several photo sizes and let the browser choose the one that fits.
 
-Think about ordering pizza. You don't order the family size when you're eating alone. **Responsive images** work the same way: you prepare a few sizes, and the browser picks the right one for the visitor's screen.
+## Before you start
 
-<Flow>
-<FlowStep icon="hp" title="Small phone">Gets the 400 px photo, about 40 KB</FlowStep>
-<FlowStep icon="desktop" title="Tablet">Gets the 800 px photo, about 120 KB</FlowStep>
-<FlowStep icon="desktop" title="Big laptop">Gets the 1600 px photo, about 350 KB</FlowStep>
-</Flow>
+You need `donut.jpg` from [Images](/belajar/html/link-dan-media/gambar). Make two copies with **Resize image** or **Adjust Size**:
 
-## `srcset`: a list of sizes
+| File name | Width |
+|---|---|
+| `donut-480.jpg` | 480 pixels |
+| `donut-1200.jpg` | 1200 pixels |
 
-The `srcset` attribute lists files with their real widths. The `w` after a number means *width* (the file's actual width in pixels).
+## The problem
 
-<TryIt>
+A phone screen is about 400 pixels wide. Sending it a 1200-pixel photo wastes data and time. Sending a 480-pixel photo to a wide screen makes it blurry.
+
+## `srcset`: a list of choices
+
 ```html
 <img
-  src="https://picsum.photos/seed/sawah/800/450"
-  srcset="https://picsum.photos/seed/sawah/400/225 400w,
-          https://picsum.photos/seed/sawah/800/450 800w,
-          https://picsum.photos/seed/sawah/1600/900 1600w"
-  sizes="(max-width: 600px) 100vw, 600px"
-  alt="Green terraced rice fields on a hillside"
-  width="800"
-  height="450"
-  style="max-width: 100%; height: auto"
->
+  src="images/donut-480.jpg"
+  srcset="images/donut-480.jpg 480w, images/donut-1200.jpg 1200w"
+  sizes="(min-width: 800px) 600px, 100vw"
+  alt="Six sugar donuts on a white plate"
+  width="600"
+  height="400"
+/>
 ```
+
+| Attribute | Meaning |
+|---|---|
+| `srcset` | The files and their widths. `480w` means that file is 480 pixels wide |
+| `sizes` | How wide the photo will show. On screens of at least 800px, 600px. Otherwise as wide as the screen (`100vw`) |
+| `src` | A fallback for old browsers |
+
+The browser decides. Sharp screens, as on most phones, show 2 to 3 pixels for every point, so even a phone may choose the 1200 one.
+
+## `<picture>`: a different image
+
+`srcset` chooses the **size** of the same photo. `<picture>` chooses a different **image**, such as an upright crop for phones:
+
+<TryIt>
+
+```html
+<picture>
+  <source
+    media="(min-width: 600px)"
+    srcset="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='200'%3E%3Crect width='600' height='200' fill='%2399f6e4'/%3E%3Ctext x='300' y='115' font-size='40' text-anchor='middle'%3EWide%3C/text%3E%3C/svg%3E"
+  />
+  <img
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='260'%3E%3Crect width='200' height='260' fill='%23fecaca'/%3E%3Ctext x='100' y='140' font-size='34' text-anchor='middle'%3ETall%3C/text%3E%3C/svg%3E"
+    alt="Rani's Cake Shop banner"
+  />
+</picture>
+```
+
 </TryIt>
 
-Read it like this:
+Drag the edge of the result to make it wider or narrower. The image changes at 600px. The `<img>` inside is required, because that is what gets shown.
+
+## Check it in DevTools
 
 <Steps>
 
-1. `srcset`: "I have three files: 400, 800 and 1600 pixels wide."
-2. `sizes`: "If the screen is at most 600 px, this image is as wide as the screen (`100vw`). Otherwise it's shown at 600 px."
-3. The browser does the math and downloads **one** file that fits best. Sharp phone screens are taken into account too.
-4. `src` is still there as a fallback for very old browsers.
+1. Put the `srcset` code in your project, then open DevTools and the **Network** tab.
+2. Turn on the phone view and refresh.
+3. See which file was downloaded.
+4. Go back to the wide screen, tick **Disable cache** and refresh again.
 
 </Steps>
 
-<Callout type="info">
-`vw` means *viewport width*: `100vw` is 100% of the screen width. You'll meet this unit again in CSS.
-</Callout>
+## Common mistakes
 
-### A simpler version for sharp screens
-
-If your image always shows at the same size, like a 200 px logo, use the `x` descriptor (screen density):
-
-```html
-<img src="logo.png" srcset="logo.png 1x, logo@2x.png 2x" alt="Mom's Cake Shop" width="200" height="60">
-```
-
-Regular screens take `logo.png`; sharp screens like iPhones take `logo@2x.png`, which is twice as big.
-
-## `<picture>`: different images for different conditions
-
-`srcset` picks a **size** of the same image. Sometimes you need a **different** image, like a wide photo on laptops but a crop focused on a face for phones. That's what `<picture>` is for:
-
-<TryIt>
-```html
-<picture>
-  <source media="(max-width: 500px)" srcset="https://picsum.photos/seed/wajah/300/300">
-  <source media="(max-width: 900px)" srcset="https://picsum.photos/seed/sedang/600/300">
-  <img src="https://picsum.photos/seed/lebar/900/300" alt="A busy morning market" width="900" height="300" style="max-width: 100%; height: auto">
-</picture>
-```
-</TryIt>
-
-Click the screen-size buttons in the result window (phone, tablet, laptop) and watch the image switch.
-
-<DomTree html={`<picture><source media="(max-width: 500px)" srcset="small.jpg"><source media="(max-width: 900px)" srcset="medium.jpg"><img src="wide.jpg" alt="A busy morning market"></picture>`} />
-
-Rules for `<picture>`:
-
-- The browser reads `<source>`s from top to bottom and uses **the first match**.
-- `<img>` must come last. It's the fallback and the place for `alt`, `width` and `height`.
-- `<source>` can also pick a format: `type="image/avif"` or `type="image/webp"` for browsers that support modern formats.
-
-```html
-<picture>
-  <source srcset="cake.avif" type="image/avif">
-  <source srcset="cake.webp" type="image/webp">
-  <img src="cake.jpg" alt="Rich layered spice cake" width="600" height="400">
-</picture>
-```
-
-<Compare>
-<Side title="srcset + sizes" tone="teal">
-
-- Same image, different sizes.
-- The browser chooses.
-- Used most often.
-
-</Side>
-<Side title="picture + source" tone="sky">
-
-- Different images or formats.
-- You set the rules.
-- For different crops or modern formats.
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| The browser always takes the big one | There is no `sizes`, so it assumes the full screen width | Write the width it really shows at |
+| It still picks the big one on a small screen | The big file is already in the cache | Tick **Disable cache** |
+| No image at all | The `<img>` inside `<picture>` is missing | Add it at the end |
 
 ## Summary
 
 <Recap>
 
-- Responsive images send the right size, so phones don't download giant files.
-- `srcset` lists files with their real width (`400w`) or screen density (`2x`).
-- `sizes` tells the browser how wide the image will display.
-- `<picture>` with several `<source>`s picks different images or formats. The first match wins.
-- `<img>` is still required, with `alt`, `width` and `height`.
+- `srcset` offers sizes, `sizes` says how wide it shows.
+- `<picture>` is for different images on different screens.
+- Check the result in the Network tab.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-responsif-01" />
-<Exercise id="html-responsif-02" />
-<Exercise id="html-responsif-03" />
+<Exercise id="html-responsif-05" />
+
+<Exercise id="html-responsif-06" />
+
+<Exercise id="html-responsif-07" />

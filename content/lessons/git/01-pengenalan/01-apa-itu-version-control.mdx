@@ -1,149 +1,86 @@
 ---
-title: Apa Itu Version Control?
-description: Kenalan dengan Git lewat analogi save point di game, dan alasan semua developer memakainya.
+title: "Apa Itu Version Control?"
+description: "Kenapa pembuat kode tidak menyimpan file bernama final-fix-banget.html."
 track: git
 module: Kenalan dengan Git
 order: 1
-duration: 10
 level: pemula
-exercises: [git-vcs-01, git-vcs-02, git-vcs-03]
 tags: [git, "version control", github, commit]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [git-vcs-04, git-vcs-05, git-vcs-06]
+updatedAt: 2026-12-24
 ---
 
-## File bernama final_final_BENERAN.html
+## Tujuan
 
-<Chat>
-<Say who="kamu">Folder tugasku isinya `index.html`, `index_baru.html`, `index_final.html`, sama `index_final_revisi2.html`. Aku sendiri bingung mana yang terbaru.</Say>
-<Say who="bit">Klasik! Kamu sedang membuat **version control** manual: menyimpan versi lama dengan nama berbeda. Git melakukan hal yang sama, tapi rapi, otomatis, dan tanpa satu pun file kembar.</Say>
-</Chat>
+Kamu tahu masalah apa yang diselesaikan Git, dan sudah mengembalikan file yang rusak dengan tanganmu sendiri.
 
-**Version control** adalah sistem yang mencatat setiap perubahan pada file dari waktu ke waktu. Kamu bisa melihat siapa mengubah apa, kapan, dan kenapa. Kamu juga bisa kembali ke versi mana pun kapan saja.
+## Sebelum mulai
 
-**Git** adalah version control yang paling banyak dipakai di dunia. Ia gratis, open source, dan berjalan di komputermu sendiri.
+Tidak perlu memasang apa pun. Semua latihan di course ini punya terminal di halamannya. Belum pernah memakai terminal? Baca dulu [Perintah Dasar Terminal](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
 
-## Analogi: save point di game
+## Masalahnya
 
-<Scene action="ready" say="Simpan dulu sebelum lawan bos!">
-
-Bayangkan kamu main game RPG. Sebelum masuk ruang bos, kamu **menyimpan permainan**. Kalau kalah, kamu tidak mengulang dari awal, cukup kembali ke save point terakhir.
-
-Git bekerja persis seperti itu. Setiap kali kodemu sampai di keadaan yang bagus, kamu membuat save point. Di Git, save point ini disebut **commit**.
-
-</Scene>
-
-Bedanya dengan game: di Git kamu bisa punya ratusan save point, memberi setiap save point catatan ("tambah menu kontak"), dan membandingkan dua save point untuk melihat apa saja yang berubah.
+Rani mengubah halaman toko kuenya, lalu menyimpan salinan sebelum setiap perubahan besar:
 
 ```text
-Save point di Git (commit):
-
-  ●──────●──────●──────●  ← kamu di sini
-  │      │      │      │
-  awal   tambah tambah  perbaiki
-         header menu    typo
+toko.html
+toko-baru.html
+toko-baru-fix.html
+toko-baru-fix-banget.html
 ```
 
-## Cara lama vs cara Git
+Minggu depan, tidak ada yang tahu mana yang benar, apa bedanya, dan siapa yang mengubahnya.
 
-<Compare>
-<Side title="Tanpa Git" tone="coral" good={false}>
+## Cara Git
 
-- File kembar: `tugas_final2.html`
-- Tidak tahu apa yang berubah di antara versi
-- Salah hapus? Hilang selamanya
-- Kerja kelompok lewat kirim file di chat
+Folder Rani tetap berisi **satu** `toko.html`. Git menyimpan titik-titik riwayatnya di belakang layar:
 
-</Side>
-<Side title="Dengan Git" tone="teal" good>
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\""} cmd={"git log --oneline"} />
 
-- Satu file, riwayatnya tersimpan rapi
-- Bisa lihat baris mana yang berubah
-- Salah hapus? Kembalikan dari commit
-- Kerja kelompok lewat GitHub, tanpa saling timpa
+Setiap baris adalah **commit**: keadaan semua file pada satu saat, dengan pesan yang menjelaskan apa yang berubah. Yang terbaru ada di atas.
 
-</Side>
-</Compare>
+| Tanpa Git | Dengan Git |
+|---|---|
+| Banyak salinan file | Satu file, banyak commit |
+| "Apa bedanya, ya?" | `git diff` menunjukkan barisnya |
+| "Siapa yang mengubah ini?" | `git log` mencatat nama dan waktunya |
+| Terhapus berarti hilang | Bisa dikembalikan dari commit |
 
-## Git dan GitHub itu beda
+## Praktik
 
-Banyak pemula mengira keduanya sama. Padahal:
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-<KeyTerm term="Git">Program di komputermu yang mencatat riwayat perubahan file. Bisa dipakai tanpa internet.</KeyTerm>
+<Exercise id="git-vcs-04" />
 
-<KeyTerm term="GitHub">Situs web untuk menyimpan proyek Git secara online, supaya bisa dibagikan dan dikerjakan bersama orang lain.</KeyTerm>
+Toko Rani sudah punya dua commit. Kamu akan merusak sebuah file dengan sengaja, lalu mengembalikannya.
 
-Analogi sederhananya: Git adalah **kamera**, GitHub adalah **album online** tempat kamu mengunggah fotonya. Kamera tetap bisa memotret walau tanpa album. Selain GitHub, ada juga layanan serupa seperti GitLab dan Bitbucket.
+## Git dan GitHub berbeda
 
-<Flow>
-<FlowStep icon="code" title="Kamu menulis kode">Di VS Code, seperti biasa</FlowStep>
-<FlowStep icon="terminal" title="Git mencatat">Membuat commit di komputermu</FlowStep>
-<FlowStep icon="globe" title="GitHub menyimpan">Salinan online yang bisa dibagikan</FlowStep>
-<FlowStep icon="user" title="Tim ikut bekerja">Teman mengambil dan menambah perubahan</FlowStep>
-</Flow>
+- **Git** adalah program di laptopmu. Ia bekerja tanpa internet.
+- **GitHub** adalah website untuk menyimpan salinan riwayat itu dan bekerja bersama orang lain.
 
-## Kenapa semua developer memakai Git?
+Course ini mulai dari Git. GitHub datang di modul kelima.
 
-1. **Berani bereksperimen.** Mau mencoba ide gila? Kalau gagal, tinggal kembali ke commit sebelumnya.
-2. **Riwayat yang jelas.** Tiga bulan lagi kamu bisa tahu kenapa sebuah baris ditulis, karena ada pesan commit-nya.
-3. **Kerja tim.** Lima orang bisa mengubah proyek yang sama di waktu bersamaan, lalu Git membantu menggabungkannya.
-4. **Cadangan.** Proyek yang ada di GitHub tetap aman walau laptopmu rusak.
-5. **Syarat kerja.** Hampir semua lowongan developer mencantumkan Git. Profil GitHub juga sering dipakai sebagai portofolio.
+## Kesalahan yang sering terjadi
 
-## Seperti apa wujudnya?
-
-Git dipakai lewat **terminal** dengan perintah yang selalu diawali kata `git`. Kamu belum perlu mengetik apa pun sekarang, cukup lihat bentuknya:
-
-```bash
-git status
-git add index.html
-git commit -m "Tambah halaman menu"
-git log --oneline
-```
-
-<Output>
-c41f9a2 Tambah halaman menu
-8e02b1d Buat halaman awal
-</Output>
-
-Dua baris di atas adalah dua save point. Kode acak di depannya (`c41f9a2`) adalah nomor identitas setiap commit, disebut **hash**. Kamu akan belajar semua perintah ini satu per satu.
-
-<Callout type="info">
-Di Coding Class tidak ada terminal Git yang berjalan di browser. Setiap perintah ditampilkan bersama hasilnya, jadi kamu bisa mengikuti dulu dengan membaca, lalu mencobanya sendiri di terminal komputermu.
-</Callout>
-
-## Kesalahan umum pemula
-
-<Compare>
-<Side title="Salah kaprah" tone="coral" good={false}>
-
-- "Git itu sama dengan GitHub."
-- "Git hanya untuk tim besar."
-- "Commit sekali saja di akhir proyek."
-
-</Side>
-<Side title="Yang benar" tone="teal" good>
-
-- Git di komputermu, GitHub di internet.
-- Proyek sendirian pun sangat terbantu Git.
-- Commit sering, setiap ada kemajuan kecil.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Mengira Git menyimpan otomatis | Hanya yang kamu commit yang tersimpan | Commit setiap kali satu hal selesai |
+| Mengira perlu internet | Tertukar dengan GitHub | Commit tetap bisa dibuat saat offline |
 
 ## Ringkasan
 
 <Recap>
 
-- Version control mencatat setiap perubahan file dan memungkinkanmu kembali ke versi lama.
-- Git adalah version control paling populer, gratis, dan berjalan di komputermu.
-- Commit adalah save point: keadaan proyek pada satu waktu, lengkap dengan pesannya.
-- GitHub adalah tempat menyimpan proyek Git secara online untuk dibagikan dan dikerjakan bersama.
-- Git dipakai lewat terminal dengan perintah yang diawali `git`.
+- Git menyimpan riwayat folder sebagai commit.
+- Satu file, bukan banyak salinan.
+- Git ada di laptop, GitHub ada di internet.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-vcs-01" />
-<Exercise id="git-vcs-02" />
-<Exercise id="git-vcs-03" />
+<Exercise id="git-vcs-05" />
+
+<Exercise id="git-vcs-06" />

@@ -1,150 +1,104 @@
 ---
-title: Path File
-description: Cara menunjuk file lain di website-mu, dengan path relatif dan absolut, lengkap dengan peta folder.
+title: "Path file"
+description: "Buat halaman kedua, lalu hubungkan keduanya bolak-balik."
 track: html
 module: Link dan Media
 order: 2
-duration: 12
 level: pemula
-exercises: [html-path-01, html-path-02, html-path-03]
 tags: [path, relatif, absolut, folder]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [html-path-05, html-path-06, html-path-07]
+updatedAt: 2026-12-24
 ---
 
-## Memberi petunjuk arah
+## Tujuan
 
-<Chat>
-<Say who="kamu">Gambarku nggak muncul, padahal file-nya ada!</Say>
-<Say who="bit">Itu masalah paling umum di dunia web. Biasanya file-nya memang ada, tapi **petunjuk arahnya** salah. Petunjuk arah itu namanya **path**.</Say>
-</Chat>
+Web Rani punya dua halaman di folder berbeda yang saling terhubung.
 
-Setiap kali kamu menulis `href` di link atau `src` di gambar, kamu sedang memberi petunjuk arah ke browser: "file yang kumaksud ada di sini". Kalau petunjuknya salah, browser tersesat dan gambar tidak muncul.
+## Sebelum mulai
 
-## Peta folder kita
+Kamu butuh proyek `toko-rani`. Path relatif juga dibahas di [Path relatif dan absolut](/belajar/mulai-ngoding/terminal-dasar/path-relatif-absolut), tapi di sini kita ulang dari awal.
 
-Sepanjang materi ini, kita pakai proyek website toko kue dengan susunan folder seperti ini:
+## Susunan proyek
 
 ```text
-toko-kue/
+toko-rani
 ├── index.html
-├── tentang.html
-├── gambar/
-│   ├── logo.png
-│   └── kue/
-│       └── lapis.jpg
-└── menu/
-    ├── kue-basah.html
-    └── kue-kering.html
+├── gambar
+│   └── donat.jpg
+└── halaman
+    ├── menu.html
+    └── kontak.html
 ```
 
-Baca tanda `├──` sebagai "di dalam folder ini ada...". Jadi `logo.png` ada di dalam folder `gambar`, dan `lapis.jpg` ada di dalam folder `kue` yang ada di dalam `gambar`.
+**Path** adalah petunjuk jalan dari file yang sedang kamu tulis ke file tujuan. Titik awalnya selalu letak file HTML-nya, bukan folder proyeknya.
 
-## Path relatif: arah dari posisimu sekarang
+| Kamu menulis di | Tujuan | Path |
+|---|---|---|
+| `index.html` | `halaman/menu.html` | `halaman/menu.html` |
+| `index.html` | `gambar/donat.jpg` | `gambar/donat.jpg` |
+| `halaman/menu.html` | `halaman/kontak.html` | `kontak.html` |
+| `halaman/menu.html` | `index.html` | `../index.html` |
+| `halaman/menu.html` | `gambar/donat.jpg` | `../gambar/donat.jpg` |
 
-Path relatif seperti memberi arah ke tetangga: "dari rumahku, belok kiri, rumah ketiga". Titik awalnya adalah **file tempat kamu menulis kode**.
+`../` berarti keluar satu folder.
 
-Ada tiga gerakan dasar:
-
-<Flow>
-<FlowStep icon="home" title="Di folder yang sama">Tulis nama file saja: `tentang.html`</FlowStep>
-<FlowStep icon="walk" title="Masuk ke folder">Nama folder lalu `/`: `gambar/logo.png`</FlowStep>
-<FlowStep icon="list" title="Naik satu folder">Dua titik lalu `/`: `../index.html`</FlowStep>
-</Flow>
-
-### Contoh dari `index.html`
-
-`index.html` ada di folder paling atas, `toko-kue/`.
-
-```html
-<a href="tentang.html">Tentang</a>            <!-- folder yang sama -->
-<img src="gambar/logo.png" alt="Logo toko">    <!-- masuk ke gambar/ -->
-<img src="gambar/kue/lapis.jpg" alt="Kue lapis"> <!-- masuk dua kali -->
-<a href="menu/kue-basah.html">Kue basah</a>   <!-- masuk ke menu/ -->
-```
-
-### Contoh dari `menu/kue-basah.html`
-
-Sekarang kita menulis di file yang ada **di dalam** folder `menu/`. Titik awalnya berubah!
-
-```html
-<a href="kue-kering.html">Kue kering</a>           <!-- sesama di menu/ -->
-<a href="../index.html">Beranda</a>                <!-- naik ke toko-kue/ -->
-<img src="../gambar/kue/lapis.jpg" alt="Kue lapis"> <!-- naik, lalu masuk -->
-```
-
-<Scene action="walk" say="Naik dulu ke ../ , baru masuk ke gambar/kue/">
-
-Bayangkan karakter ini sedang berdiri di folder `menu/`. Untuk mengambil `lapis.jpg`, ia harus **keluar** dulu dari `menu/` (itulah `../`), baru **masuk** ke `gambar/`, lalu ke `kue/`.
-
-</Scene>
-
-`../` boleh diulang. `../../` artinya naik dua folder.
-
-## Path absolut: alamat lengkap
-
-Path absolut seperti alamat lengkap di paket: "Jl. Kenanga 7, Yogyakarta". Dari mana pun kamu berada, alamat itu tetap sama.
-
-Ada dua bentuk:
-
-- **URL lengkap**: `https://tokokue.id/gambar/logo.png`. Wajib dipakai untuk file di website **orang lain**.
-- **Dimulai dari akar website**: `/gambar/logo.png`. Garis miring di depan artinya "mulai dari folder paling atas website ini".
-
-<Compare>
-<Side title="Relatif" tone="teal">
-
-- `gambar/logo.png`, `../index.html`
-- Tergantung posisi file yang sedang kamu tulis.
-- Tetap jalan saat file dibuka langsung dari komputer.
-- Paling cocok untuk file di dalam proyekmu sendiri.
-
-</Side>
-<Side title="Absolut" tone="sky">
-
-- `https://...` atau `/gambar/logo.png`
-- Sama dari file mana pun.
-- `https://` wajib untuk website lain.
-- Bentuk `/...` hanya jalan kalau website dijalankan di server, bukan dibuka dengan klik dua kali.
-
-</Side>
-</Compare>
-
-## Tiga aturan anti-tersesat
+## Cara menemukannya
 
 <Steps>
 
-1. **Huruf besar dan kecil berbeda.** `Logo.png` dan `logo.png` dianggap file berbeda di server. Biasakan semua nama file huruf kecil.
-2. **Jangan pakai spasi.** Ganti spasi dengan tanda strip: `kue-lapis.jpg`, bukan `kue lapis.jpg`.
-3. **Selalu pakai garis miring biasa `/`.** Bukan `\` seperti di Windows, dan bukan alamat komputer seperti `C:\Users\...`. Alamat itu tidak ada di komputer pengunjung.
+1. Di folder mana file yang sedang kamu tulis?
+2. Apakah tujuannya ada di folder itu atau lebih dalam? Tulis langsung namanya.
+3. Kalau tidak, keluar dengan `../`, lalu ulangi langkah 2.
 
 </Steps>
 
-## Cara memeriksa path yang salah
-
-Kalau gambar tidak muncul:
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Klik kanan area gambar, lalu pilih **Inspect**.
-2. Lihat nilai `src`-nya. Bandingkan dengan peta folder proyekmu.
-3. Buka tab **Console** di DevTools. Biasanya ada pesan merah `404 (Not Found)` yang menyebut alamat yang dicari browser.
-4. Periksa huruf besar dan kecil, ekstensi (`.jpg` atau `.jpeg`?), dan apakah perlu `../`.
+1. Buat folder `halaman`, lalu file `menu.html` di dalamnya.
+2. Isi dengan kerangka HTML (`!` lalu `Tab`) dan `<h1>Menu Lengkap</h1>`.
+3. Di `index.html`, buat link:
+
+```html
+<a href="halaman/menu.html">Lihat menu lengkap</a>
+```
+
+4. Di `halaman/menu.html`, buat link kembali:
+
+```html
+<a href="../index.html">Kembali ke beranda</a>
+```
+
+5. Tekan link itu bolak-balik di browser.
 
 </Steps>
+
+Link tidak bekerja? Lihat alamat di browser setelah menekannya. Di sana terlihat file mana yang dicari.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `File not found` | Path dihitung dari folder proyek | Hitung dari file yang sedang kamu tulis |
+| Bekerja di laptop, tidak setelah online | Besar kecil huruf berbeda | Pakai huruf kecil di semua nama file |
+| `C:\Users\...` di `href` | Itu path di laptopmu saja | Pakai path relatif |
 
 ## Ringkasan
 
 <Recap>
 
-- Path adalah petunjuk arah ke sebuah file, dipakai di `href` dan `src`.
-- Path relatif dihitung dari file yang sedang kamu tulis: `nama.html`, `folder/nama.html`, `../nama.html`.
-- `../` artinya naik satu folder.
-- Path absolut sama dari mana pun: URL lengkap `https://...` atau dari akar website `/...`.
-- Pakai huruf kecil, tanpa spasi, dan selalu `/`.
+- Path dimulai dari letak file yang sedang ditulis.
+- Nama langsung untuk yang sefolder, `../` untuk keluar.
+- Alamat di browser menunjukkan file yang dicari.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-path-01" />
-<Exercise id="html-path-02" />
-<Exercise id="html-path-03" />
+<Exercise id="html-path-05" />
+
+<Exercise id="html-path-06" />
+
+<Exercise id="html-path-07" />

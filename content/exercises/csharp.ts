@@ -1,305 +1,393 @@
-import { blank, quiz } from "@/lib/exercise-pack";
+import type { Exercise } from "@/lib/exercise";
+import { ask, gap, order } from "@/lib/exercise-pack";
 
-const pack = [
-  quiz("csharp-halo-01", 2, {
-    title: "Sisipkan nilai",
-    prompt: "`int hp = 80;` Baris mana yang menampilkan `HP: 80`?",
-    hint: "String interpolation diawali satu tanda khusus sebelum kutip.",
-    options: [
-      ["`Console.WriteLine(\"HP: {hp}\");`", "Tanpa tanda $, kurung kurawal ditampilkan apa adanya."],
-      ["`Console.WriteLine(\"HP: \" hp);`", "Kurang tanda + di antara teks dan hp."],
-      ["`Console.WriteLine($\"HP: {hp}\");`", "Betul. $ di depan kutip mengaktifkan interpolation."],
-      ["`Console.WriteLine(HP: hp);`", "Teks harus di dalam tanda kutip."],
+export const csharp: Exercise[] = [
+  gap(
+    "csharp-halo-03",
+    [
+      ["Sisipkan hasil hitungan", "Put a result in the text"],
+      ["Lengkapi supaya tampil `Rp7000`.", "Complete it so that it shows `Rp7000`."],
+      ["Satu tanda di depan kutip menyalakan penyisipan.", "One sign before the quotes switches it on."],
+      ["Tanpa tanda itu, yang tampil adalah tulisan `{3500 * 2}`.", "Without that sign it shows the text `{3500 * 2}`."],
     ],
-  }, {
-    title: "Drop in a value",
-    prompt: "`int hp = 80;` Which line prints `HP: 80`?",
-    hint: "String interpolation starts with a special sign before the quote.",
-    options: [
-      ["`Console.WriteLine(\"HP: {hp}\");`", "Without the $, the braces print as they are."],
-      ["`Console.WriteLine(\"HP: \" hp);`", "Missing a + between the text and hp."],
-      ["`Console.WriteLine($\"HP: {hp}\");`", "Right. A $ before the quote turns on interpolation."],
-      ["`Console.WriteLine(HP: hp);`", "Text has to be inside quotes."],
+    'Console.[[0]]([[1]]"Rp{3500 * 2}")[[2]]',
+    [["WriteLine"], ["$"], [";"]],
+  ),
+  ask(
+    "csharp-halo-04",
+    ["Baca pesannya", "Read the message"],
+    ["`Program.cs(3,28): error CS1002: ; expected`. Di mana kamu mencari?", "`Program.cs(3,28): error CS1002: ; expected`. Where do you look?"],
+    ["Angka di dalam kurung adalah baris, lalu kolom.", "The numbers in brackets are the line, then the column."],
+    [
+      [["Akhir baris 3", "The end of line 3"], ["Titik komanya kurang di sana.", "The semicolon is missing there."]],
+      [["Baris 28", "Line 28"], ["28 adalah kolomnya.", "28 is the column."]],
+      [["File `CS1002`", "The file `CS1002`"], ["Itu nomor jenis errornya. Berguna untuk dicari di internet.", "That is the error's number. Useful for searching the web."]],
+      [["File `.csproj`", "The `.csproj` file"], ["Pesannya menyebut `Program.cs`.", "The message names `Program.cs`."]],
     ],
-  }),
-  blank("csharp-halo-02", "Console.Write(\"Kota: \");\nstring? city = Console.[[0]]();\nConsole.WriteLine([[1]]\"Kamu dari {city}\");", [["ReadLine"], ["$"]], {
-    title: "Tanya kota",
-    prompt: "Baca satu baris input, lalu tampilkan dengan string interpolation.",
-    hint: "Method pembaca satu baris, lalu tanda pembuka interpolation.",
-  }, {
-    title: "Ask for a city",
-    prompt: "Read one line of input, then print it with string interpolation.",
-    hint: "The read-one-line method, then the sign that starts interpolation.",
-  }),
-  quiz("csharp-variabel-01", 0, {
-    title: "Tipe untuk uang",
-    prompt: "Kamu menyimpan harga barang di toko online. Tipe paling tepat adalah...",
-    hint: "Tipe yang tidak menghasilkan selisih kecil seperti 0.30000000000000004.",
-    options: [
-      ["`decimal`", "Betul. decimal tepat untuk angka desimal basis 10 seperti uang."],
-      ["`double`", "double bisa menghasilkan selisih kecil pada pecahan."],
-      ["`int`", "int tidak bisa menyimpan sen atau pecahan."],
-      ["`string`", "Harga sebagai teks tidak bisa langsung dihitung."],
+  ),
+  order(
+    "csharp-halo-05",
+    [
+      ["Proyek baru", "A new project"],
+      ["Susun dari terminal kosong sampai programmu tampil.", "Arrange the steps from an empty terminal to your program on screen."],
+      ["`dotnet run` mencari proyek di folder tempat terminal berada.", "`dotnet run` looks for a project in the folder the terminal is in."],
+      ["`dotnet run` meng-compile sendiri setiap kali kode berubah.", "`dotnet run` compiles by itself each time the code changed."],
     ],
-  }, {
-    title: "A type for money",
-    prompt: "You store product prices for an online shop. The best type is...",
-    hint: "The type that doesn't produce tiny errors like 0.30000000000000004.",
-    options: [
-      ["`decimal`", "Right. decimal is exact for base-10 decimals like money."],
-      ["`double`", "double can produce tiny errors with fractions."],
-      ["`int`", "int can't hold cents or fractions."],
-      ["`string`", "A price as text can't be used in math directly."],
+    ["dotnet new console -o hello", "cd hello", "Ubah Program.cs", "Simpan file", "dotnet run"],
+    ["dotnet new console -o hello", "cd hello", "Change Program.cs", "Save the file", "dotnet run"],
+  ),
+
+  gap(
+    "csharp-variabel-03",
+    [
+      ["Pilih tipenya", "Pick the type"],
+      ["Isi tipe yang paling tepat.", "Fill in the best type."],
+      ["Uang punya tipe sendiri, dan angkanya diakhiri `m`.", "Money has a type of its own, and its numbers end with `m`."],
+      ["`double` bisa salah sedikit di belakang koma. Untuk uang itu tidak boleh.", "A `double` can be off by a tiny bit. For money that is not acceptable."],
     ],
-  }),
-  blank("csharp-variabel-02", "if (int.[[0]](input, out int qty))\n    Console.WriteLine(qty * 2);\n\nint? bonus = null;\nConsole.WriteLine(bonus [[1]] 0);", [["TryParse"], ["??"]], {
-    title: "Aman dari input aneh",
-    prompt: "Ubah input jadi angka tanpa risiko error, lalu tampilkan bonus dengan cadangan 0 kalau null.",
-    hint: "Versi \"coba ubah\" dari Parse, lalu operator nilai cadangan.",
-  }, {
-    title: "Safe from odd input",
-    prompt: "Turn the input into a number with no risk of crashing, then print bonus with a fallback of 0 when it's null.",
-    hint: "The \"try to convert\" version of Parse, then the fallback operator.",
-  }),
-  quiz("csharp-alur-01", 3, {
-    title: "Garis bawah",
-    prompt: "Di dalam switch expression, pola `_ => \"D\"` berarti...",
-    hint: "Biasanya ditaruh paling bawah.",
-    options: [
-      ["Nilai sama dengan garis bawah", "Garis bawah bukan nilai yang dicocokkan."],
-      ["Error compile", "Pola ini sah dan sangat umum."],
-      ["Lewati baris ini", "Pola ini justru dipakai kalau tidak ada yang cocok."],
-      ["Selain semua pola di atasnya", "Betul. `_` cocok dengan apa saja yang belum tertangkap."],
+    '[[0]] name = "Sari";\n[[1]] quantity = 3;\n[[2]] discount = 0.1m;',
+    [["string"], ["int"], ["decimal"]],
+  ),
+  ask(
+    "csharp-variabel-04",
+    ["Ketikan yang salah", "The wrong thing typed"],
+    ["Pengguna mengetik `tiga` saat diminta jumlah. Program harus tetap jalan. Mana yang dipakai?", "The user types `three` when asked for a quantity. The program has to keep going. What do you use?"],
+    ["Yang satu melempar error, yang lain memberi `false`.", "One throws an error, the other gives `false`."],
+    [
+      [["`int.TryParse(text, out int quantity)`", "`int.TryParse(text, out int quantity)`"], ["Hasilnya `false`, dan kamu bisa bertanya lagi.", "It gives `false`, and you can ask again."]],
+      [["`int.Parse(text)`", "`int.Parse(text)`"], ["Berhenti dengan `FormatException`.", "It stops with a `FormatException`."]],
+      [["`(int)text`", "`(int)text`"], ["Teks tidak bisa diubah seperti itu.", "You cannot convert text like that."]],
+      [["`text.Length`", "`text.Length`"], ["Itu jumlah hurufnya.", "That is the number of letters."]],
     ],
-  }, {
-    title: "The underscore",
-    prompt: "Inside a switch expression, the pattern `_ => \"D\"` means...",
-    hint: "It usually goes last.",
-    options: [
-      ["The value equals an underscore", "The underscore isn't a value to match."],
-      ["A compile error", "This pattern is valid and very common."],
-      ["Skip this line", "It's used exactly when nothing else matched."],
-      ["Anything not matched above", "Right. `_` matches whatever hasn't been caught yet."],
+  ),
+  gap(
+    "csharp-variabel-05",
+    [
+      ["Bagi dan sisa", "Divide and remainder"],
+      ["17 donat dimasukkan ke kotak berisi 5. Tebak hasilnya.", "17 donuts go into boxes of 5. Guess the results."],
+      ["Dua `int` memberi `int`.", "Two `int`s give an `int`."],
+      ["3 kotak penuh, dan 2 donat tersisa.", "3 full boxes, and 2 donuts left."],
     ],
-  }),
-  blank("csharp-alur-02", "string[] quests = { \"Cari kunci\", \"Buka pintu\" };\n[[0]] (string q [[1]] quests)\n    Console.WriteLine(q);", [["foreach"], ["in"]], {
-    title: "Daftar misi",
-    prompt: "Tampilkan setiap misi tanpa memakai indeks.",
-    hint: "Loop \"untuk setiap\", lalu kata \"di dalam\" versi C#.",
-  }, {
-    title: "Quest list",
-    prompt: "Print every quest without using an index.",
-    hint: "The \"for each\" loop, then C#'s word for \"in\".",
-  }),
-  quiz("csharp-method-01", 1, {
-    title: "Argumen bernama",
-    prompt: "`static void Spawn(string type, int count = 1, bool boss = false)` Panggilan mana yang membuat 1 boss naga?",
-    hint: "Lewati count yang sudah punya default.",
-    options: [
-      ["`Spawn(\"naga\", true);`", "true akan dicoba masuk ke count, yang bertipe int."],
-      ["`Spawn(\"naga\", boss: true);`", "Betul. Argumen bernama melompati count, yang tetap 1."],
-      ["`Spawn(boss = true, \"naga\");`", "Sintaksnya `nama: nilai`, dan argumen posisi harus duluan."],
-      ["`Spawn(\"naga\", 1, \"boss\");`", "boss bertipe bool, bukan string."],
+    "Console.WriteLine(17 / 5); // [[0]]\nConsole.WriteLine(17 % 5); // [[1]]",
+    [["3"], ["2"]],
+  ),
+
+  gap(
+    "csharp-alur-03",
+    [
+      ["Jam buka", "Opening hours"],
+      ["Lengkapi `switch` yang memberi hasil.", "Complete a `switch` that gives a result."],
+      ["Setiap pilihan memakai panah. \"Selain itu\" ditulis dengan satu garis.", "Every option uses an arrow. \"Anything else\" is a single line character."],
+      ["`or` menggabungkan dua pilihan.", "`or` combines two options."],
     ],
-  }, {
-    title: "Named arguments",
-    prompt: "`static void Spawn(string type, int count = 1, bool boss = false)` Which call spawns 1 boss dragon?",
-    hint: "Skip count, which already has a default.",
-    options: [
-      ["`Spawn(\"dragon\", true);`", "true would try to go into count, which is an int."],
-      ["`Spawn(\"dragon\", boss: true);`", "Right. The named argument skips count, which stays 1."],
-      ["`Spawn(boss = true, \"dragon\");`", "The syntax is `name: value`, and positional arguments come first."],
-      ["`Spawn(\"dragon\", 1, \"boss\");`", "boss is a bool, not a string."],
+    'string hours = day [[0]]\n{\n    "Saturday" or "Sunday" [[1]] "10-15",\n    [[2]] => "8-17",\n};',
+    [["switch"], ["=>"], ["_"]],
+  ),
+  ask(
+    "csharp-alur-04",
+    ["for atau foreach?", "for or foreach?"],
+    ["Kamu mau menampilkan setiap nama kue dari sebuah `List`. Nomornya tidak dibutuhkan. Mana yang paling sederhana?", "You want to show the name of every cake in a `List`. You do not need the numbers. What is simplest?"],
+    ["Yang satu tidak bisa keluar dari batas daftar.", "One of them can never run past the end."],
+    [
+      [["`foreach (string cake in cakes)`", "`foreach (string cake in cakes)`"], ["Tidak ada nomor yang bisa salah.", "There is no number to get wrong."]],
+      [["`for (int i = 0; i <= cakes.Count; i++)`", "`for (int i = 0; i <= cakes.Count; i++)`"], ["`<=` satu terlalu jauh.", "`<=` goes one too far."]],
+      [["`while (cakes)`", "`while (cakes)`"], ["Daftar bukan `true` atau `false`.", "A list is not `true` or `false`."]],
+      [["`if (cakes.Count > 0)`", "`if (cakes.Count > 0)`"], ["Itu hanya jalan sekali.", "That runs only once."]],
     ],
-  }),
-  blank("csharp-method-02", "static int Triple(int x) [[0]] x * 3;\nstatic string Hi(string name = [[1]]) => $\"Hai {name}\";", [["=>"], ["\"teman\"", "\"kawan\"", "\"friend\""]], {
-    title: "Method singkat",
-    prompt: "Tulis Triple dalam bentuk panah, dan beri name nilai default \"teman\".",
-    hint: "Panah untuk badan satu ekspresi, lalu teks dalam tanda kutip.",
-  }, {
-    title: "Short methods",
-    prompt: "Write Triple in arrow form, and give name a default of \"friend\".",
-    hint: "The arrow for a one-expression body, then text in quotes.",
-  }),
-  quiz("csharp-koleksi-01", 2, {
-    title: "Jumlah isi",
-    prompt: "`var xs = new List<int> { 4, 5 }; xs.Add(6);` Cara benar mengambil jumlah isinya adalah...",
-    hint: "Untuk List, bukan array.",
-    options: [
-      ["`xs.Length`", "Length milik array, bukan List."],
-      ["`xs.Size()`", "C# tidak punya Size()."],
-      ["`xs.Count`", "Betul. List memakai Count, hasilnya 3."],
-      ["`xs.Count()` saja yang bisa", "Count() dari LINQ juga jalan, tapi property Count adalah cara langsung."],
+  ),
+  gap(
+    "csharp-alur-05",
+    [
+      ["Ikuti perulangannya", "Follow the loop"],
+      ["Berapa `sum` di akhir?", "What is `sum` at the end?"],
+      ["Perulangan berhenti saat jumlahnya mencapai 6.", "The loop stops once the sum reaches 6."],
+      ["1 + 2 + 3 = 6, lalu `break`.", "1 + 2 + 3 = 6, then `break`."],
     ],
-  }, {
-    title: "How many items",
-    prompt: "`var xs = new List<int> { 4, 5 }; xs.Add(6);` The right way to get its item count is...",
-    hint: "For a List, not an array.",
-    options: [
-      ["`xs.Length`", "Length belongs to arrays, not Lists."],
-      ["`xs.Size()`", "C# has no Size()."],
-      ["`xs.Count`", "Right. Lists use Count, which gives 3."],
-      ["Only `xs.Count()` works", "LINQ's Count() works too, but the Count property is the direct way."],
+    "int sum = 0;\nfor (int i = 1; i <= 10; i++)\n{\n    sum += i;\n    if (sum >= 6) break;\n}\nConsole.WriteLine(sum); // [[0]]",
+    [["6"]],
+  ),
+
+  gap(
+    "csharp-method-03",
+    [
+      ["Method satu baris", "A one-line method"],
+      ["`Total(7000)` harus memberi 7000.", "`Total(7000)` has to give 7000."],
+      ["Tipe hasil ditulis paling depan.", "The type of the result comes first."],
+      ["`=>` sudah berisi `return`.", "`=>` already includes the `return`."],
     ],
-  }),
-  blank("csharp-koleksi-02", "var hp = new Dictionary<string, int>();\nhp[\"Bit\"] = 100;\nif (hp.[[0]](\"Rani\", out int value))\n    Console.WriteLine(value);\nvar team = new List<string>();\nteam.[[1]](\"Bit\");", [["TryGetValue"], ["Add"]], {
-    title: "Kamus dan daftar",
-    prompt: "Baca HP Rani dengan aman, lalu tambahkan Bit ke tim.",
-    hint: "\"Coba ambil nilai\", lalu method penambah List.",
-  }, {
-    title: "Dictionary and list",
-    prompt: "Read Rani's HP safely, then add Bit to the team.",
-    hint: "\"Try to get the value\", then the List's add method.",
-  }),
-  quiz("csharp-linq-01", 0, {
-    title: "Hasil LINQ",
-    prompt: "`new[] { 3, 8, 1, 6 }.Where(n => n > 2).OrderBy(n => n).First()` hasilnya...",
-    hint: "Saring, urutkan naik, ambil yang pertama.",
-    options: [
-      ["3", "Betul. Tersisa 3, 8, 6 → urut 3, 6, 8 → pertama 3."],
-      ["1", "1 tidak lolos syarat n > 2."],
-      ["8", "Itu yang terbesar; OrderBy mengurutkan dari kecil."],
-      ["6", "Setelah diurutkan, 6 ada di posisi kedua."],
+    "[[0]] Total(int price, int quantity = [[1]]) [[2]] price * quantity;",
+    [["int"], ["1"], ["=>"]],
+  ),
+  ask(
+    "csharp-method-04",
+    ["Lewati yang di tengah", "Skip the middle one"],
+    ["`void Order(string customer, string cake = \"donut\", int quantity = 1)`. Kamu mau 3 donat untuk Sari. Pemanggilan mana yang benar?", "`void Order(string customer, string cake = \"donut\", int quantity = 1)`. You want 3 donuts for Sari. Which call is right?"],
+    ["Sebut nama masukan yang kamu isi.", "Name the input you are filling in."],
+    [
+      [["`Order(\"Sari\", quantity: 3)`", "`Order(\"Sari\", quantity: 3)`"], ["`cake` memakai nilai bawaannya.", "`cake` uses its default."]],
+      [["`Order(\"Sari\", 3)`", "`Order(\"Sari\", 3)`"], ["3 masuk ke `cake`, yang harus teks.", "The 3 goes to `cake`, which has to be text."]],
+      [["`Order(\"Sari\", quantity = 3)`", "`Order(\"Sari\", quantity = 3)`"], ["Di C# pakai titik dua.", "In C# you use a colon."]],
+      [["`Order(quantity: 3)`", "`Order(quantity: 3)`"], ["`customer` wajib diisi.", "`customer` is required."]],
     ],
-  }, {
-    title: "LINQ result",
-    prompt: "`new[] { 3, 8, 1, 6 }.Where(n => n > 2).OrderBy(n => n).First()` gives...",
-    hint: "Filter, sort ascending, take the first.",
-    options: [
-      ["3", "Right. 3, 8, 6 remain → sorted 3, 6, 8 → first is 3."],
-      ["1", "1 fails the n > 2 condition."],
-      ["8", "That's the largest; OrderBy sorts smallest first."],
-      ["6", "After sorting, 6 is second."],
+  ),
+  ask(
+    "csharp-method-05",
+    ["Kebiasaan nama Try", "The Try habit"],
+    ["Kamu melihat method `bool TryFind(int number, out Cake cake)`. Apa yang bisa kamu harapkan tanpa membaca isinya?", "You see a method `bool TryFind(int number, out Cake cake)`. What can you expect without reading it?"],
+    ["Ingat `int.TryParse`.", "Think of `int.TryParse`."],
+    [
+      [["`false` kalau tidak ketemu, tanpa melempar error", "`false` when it is not found, without throwing an error"], ["Kuenya ada di `cake` kalau `true`.", "The cake is in `cake` when it is `true`."]],
+      [["Melempar error kalau tidak ketemu", "It throws an error when it is not found"], ["Nama dengan `Try` justru menghindari itu.", "A name with `Try` avoids exactly that."]],
+      [["Mencoba berkali-kali sampai berhasil", "It tries again until it works"], ["Hanya sekali.", "Only once."]],
+      [["Selalu memberi `true`", "It always gives `true`"], ["Lalu tidak ada gunanya memberi `bool`.", "Then the `bool` would be useless."]],
     ],
-  }),
-  blank("csharp-linq-02", "var names = players\n    .[[0]](p => p.Level >= 10)\n    .[[1]](p => p.Name)\n    .ToList();", [["Where"], ["Select"]], {
-    title: "Nama pemain senior",
-    prompt: "Ambil pemain dengan level minimal 10, lalu ubah jadi daftar namanya saja.",
-    hint: "Langkah \"saring\", lalu langkah \"ubah bentuk\".",
-  }, {
-    title: "Senior player names",
-    prompt: "Keep players at level 10 or above, then turn them into a list of just their names.",
-    hint: "The \"filter\" step, then the \"reshape\" step.",
-  }),
-  quiz("csharp-class-01", 1, {
-    title: "Hanya get",
-    prompt: "`public string Name { get; }` diisi di constructor. Apa yang terjadi pada `pet.Name = \"Baru\";` di luar class?",
-    hint: "Tidak ada set.",
-    options: [
-      ["Nama berganti", "Tanpa set, property tidak bisa diisi dari luar."],
-      ["Error compile", "Betul. Property tanpa set hanya bisa diisi di constructor."],
-      ["Diabaikan diam-diam", "C# tidak mengabaikan; compiler menolaknya."],
-      ["Nama jadi null", "Tidak ada yang mengubahnya menjadi null."],
+  ),
+
+  gap(
+    "csharp-koleksi-03",
+    [
+      ["Daftar yang bisa bertambah", "A list that can grow"],
+      ["Tambahkan tart, lalu tampilkan jumlahnya.", "Add a tart, then show how many there are."],
+      ["`Length` milik array. `List` memakai kata lain.", "`Length` belongs to arrays. A `List` uses another word."],
+      ["Method-nya diawali huruf besar.", "Method names start with a capital."],
     ],
-  }, {
-    title: "get only",
-    prompt: "`public string Name { get; }` is set in the constructor. What happens with `pet.Name = \"New\";` outside the class?",
-    hint: "There's no set.",
-    options: [
-      ["The name changes", "Without set, the property can't be assigned from outside."],
-      ["Compile error", "Right. A property without set can only be filled in the constructor."],
-      ["Silently ignored", "C# doesn't ignore it; the compiler rejects it."],
-      ["The name becomes null", "Nothing sets it to null."],
+    '[[0]]<string> cakes = ["donut", "pie"];\ncakes.[[1]]("tart");\nConsole.WriteLine(cakes.[[2]]); // 3',
+    [["List"], ["Add"], ["Count"]],
+  ),
+  ask(
+    "csharp-koleksi-04",
+    ["Kunci yang tidak ada", "A key that is not there"],
+    ["`prices[\"pie\"]` berhenti dengan `KeyNotFoundException`. Kamu mau tahu apakah pai dijual, dan harganya. Mana yang dipakai?", "`prices[\"pie\"]` stops with a `KeyNotFoundException`. You want to know whether pie is sold, and its price. What do you use?"],
+    ["Satu pemanggilan yang menjawab keduanya.", "One call that answers both."],
+    [
+      [["`prices.TryGetValue(\"pie\", out int price)`", "`prices.TryGetValue(\"pie\", out int price)`"], ["`true` atau `false`, dan harganya di `price`.", "`true` or `false`, with the price in `price`."]],
+      [["`prices.Add(\"pie\", 0)`", "`prices.Add(\"pie\", 0)`"], ["Itu menambah pai gratis.", "That adds a free pie."]],
+      [["`prices.Count`", "`prices.Count`"], ["Itu jumlah isinya.", "That is how many there are."]],
+      [["`prices[0]`", "`prices[0]`"], ["Kuncinya teks, bukan nomor.", "Its keys are text, not numbers."]],
     ],
-  }),
-  blank("csharp-class-02", "class Coin\n{\n    public int Value { [[0]]; [[1]]; }\n}\n\nvar c = [[2]] Coin { Value = 5 };", [["get"], ["set", "init"], ["new"]], {
-    title: "Property lengkap",
-    prompt: "Buat property Value yang bisa dibaca dan diisi, lalu buat objeknya.",
-    hint: "Pembaca, pengisi, lalu kata kunci pembuat objek.",
-  }, {
-    title: "A full property",
-    prompt: "Make a Value property that can be read and set, then create the object.",
-    hint: "The reader, the setter, then the object-creating keyword.",
-  }),
-  quiz("csharp-warisan-01", 3, {
-    title: "Wajib diganti",
-    prompt: "Kata kunci mana di class induk yang memaksa setiap turunan menulis versinya sendiri?",
-    hint: "Method tanpa isi.",
-    options: [
-      ["`virtual`", "virtual hanya mengizinkan, tidak mewajibkan."],
-      ["`override`", "override ditulis di turunan, bukan di induk."],
-      ["`sealed`", "sealed justru melarang pewarisan lebih lanjut."],
-      ["`abstract`", "Betul. Method abstract tidak punya isi dan wajib di-override."],
+  ),
+  ask(
+    "csharp-koleksi-05",
+    ["Dari belakang", "From the end"],
+    ["`int[] sales = [12, 7, 15];` Apa isi `sales[^1]`?", "`int[] sales = [12, 7, 15];` What is `sales[^1]`?"],
+    ["`^` menghitung dari belakang, mulai dari 1.", "`^` counts from the end, starting at 1."],
+    [
+      [["15", "15"], ["Yang terakhir.", "The last one."]],
+      [["7", "7"], ["Itu `sales[1]`.", "That is `sales[1]`."]],
+      [["12", "12"], ["Itu `sales[0]`, atau `sales[^3]`.", "That is `sales[0]`, or `sales[^3]`."]],
+      [["Error", "An error"], ["`^1` selalu ada kalau array tidak kosong.", "`^1` exists whenever the array is not empty."]],
     ],
-  }, {
-    title: "Must be replaced",
-    prompt: "Which base-class keyword forces every child class to write its own version?",
-    hint: "A method with no body.",
-    options: [
-      ["`virtual`", "virtual allows it but doesn't require it."],
-      ["`override`", "override goes in the child, not the base."],
-      ["`sealed`", "sealed actually blocks further inheritance."],
-      ["`abstract`", "Right. An abstract method has no body and must be overridden."],
+  ),
+
+  gap(
+    "csharp-linq-03",
+    [
+      ["Kue yang murah", "Cheap cakes"],
+      ["Ambil nama kue yang harganya paling banyak 12000, lalu simpan sebagai daftar.", "Take the names of cakes up to 12000, then keep them as a list."],
+      ["Di LINQ, menyaring dan mengubah punya nama seperti di SQL.", "In LINQ, filtering and changing have names like in SQL."],
+      ["`ToList()` menghitungnya sekarang.", "`ToList()` works it out now."],
     ],
-  }),
-  blank("csharp-warisan-02", "enum Level { Easy, Normal, Hard }\n\nclass Boss : Enemy\n{\n    public [[0]] int Attack() => base.Attack() * 3;\n}\n\nConsole.WriteLine((int)Level.Hard);  // [[1]]", [["override"], ["2"]], {
-    title: "Boss dan level",
-    prompt: "Ganti versi Attack milik induk, lalu tebak angka di balik Level.Hard.",
-    hint: "Kata kunci pengganti method, lalu enum mulai dari 0.",
-  }, {
-    title: "Boss and levels",
-    prompt: "Replace the parent's Attack, then work out the number behind Level.Hard.",
-    hint: "The method-replacing keyword, then enums start at 0.",
-  }),
-  quiz("csharp-exception-01", 0, {
-    title: "Urutan catch",
-    prompt: "Kamu punya `catch (Exception)` dan `catch (FormatException)`. Urutan yang benar adalah...",
-    hint: "Yang paling umum menangkap semuanya.",
-    options: [
-      ["FormatException dulu, baru Exception", "Betul. Spesifik dulu, jaring umum di akhir."],
-      ["Exception dulu, baru FormatException", "Exception menangkap semuanya, jadi catch kedua tidak akan pernah tercapai."],
-      ["Urutan tidak berpengaruh", "Berpengaruh: catch dicek dari atas."],
-      ["Hanya boleh satu catch", "Boleh banyak catch untuk satu try."],
+    "var cheap = menu\n    .[[0]](cake => cake.Price <= 12000)\n    .[[1]](cake => cake.Name)\n    .[[2]]();",
+    [["Where"], ["Select"], ["ToList"]],
+  ),
+  gap(
+    "csharp-linq-04",
+    [
+      ["Sekarang atau nanti?", "Now or later?"],
+      ["`prices` berisi 7000 dan 15000. Isi yang tampil.", "`prices` holds 7000 and 15000. Fill in what shows."],
+      ["Yang tanpa `ToList()` baru dihitung saat ditampilkan.", "The one without `ToList()` is only worked out when you show it."],
+      ["`later` ikut menghitung 5000 yang datang belakangan.", "`later` includes the 5000 that came afterwards."],
     ],
-  }, {
-    title: "Order of catches",
-    prompt: "You have `catch (Exception)` and `catch (FormatException)`. The right order is...",
-    hint: "The most general one catches everything.",
-    options: [
-      ["FormatException first, then Exception", "Right. Specific first, general safety net last."],
-      ["Exception first, then FormatException", "Exception catches everything, so the second catch is never reached."],
-      ["Order doesn't matter", "It does: catches are checked top to bottom."],
-      ["Only one catch is allowed", "One try can have many catches."],
+    "var later = prices.Where(p => p < 10000);\nvar now = prices.Where(p => p < 10000).ToList();\nprices.Add(5000);\n\nConsole.WriteLine(later.Count()); // [[0]]\nConsole.WriteLine(now.Count);     // [[1]]",
+    [["2"], ["1"]],
+  ),
+  ask(
+    "csharp-linq-05",
+    ["Daftar yang kosong", "An empty list"],
+    ["`menu.First(cake => cake.Price > 20000)` berhenti: `Sequence contains no matching element`. Tidak ada kue semahal itu. Apa gantinya?", "`menu.First(cake => cake.Price > 20000)` stops: `Sequence contains no matching element`. No cake costs that much. What do you use instead?"],
+    ["Ada versi yang memberi `null`.", "There is a version that gives `null`."],
+    [
+      [["`FirstOrDefault`, lalu periksa apakah `null`", "`FirstOrDefault`, then check for `null`"], ["Program lanjut, dan kamu bisa memberi tahu pembeli.", "The program goes on, and you can tell the customer."]],
+      [["`Last`", "`Last`"], ["Tetap tidak ada yang cocok.", "Still nothing matches."]],
+      [["`Sum`", "`Sum`"], ["Itu menjumlahkan.", "That adds things up."]],
+      [["`First` dua kali", "`First` twice"], ["Hasilnya sama.", "You get the same result."]],
     ],
-  }),
-  blank("csharp-exception-02", "if (qty < 0)\n    [[0]] new ArgumentException(\"Jumlah tidak boleh negatif\");\n\n[[1]] var file = new StreamWriter(\"log.txt\");", [["throw"], ["using"]], {
-    title: "Lempar dan tutup",
-    prompt: "Lempar error untuk jumlah negatif, dan pastikan file ditutup otomatis.",
-    hint: "Kata pelempar error, lalu kata yang membersihkan sumber daya di akhir blok.",
-  }, {
-    title: "Throw and close",
-    prompt: "Throw an error for a negative amount, and make sure the file closes automatically.",
-    hint: "The error-throwing word, then the word that cleans up resources at the end of the block.",
-  }),
-  quiz("csharp-async-01", 2, {
-    title: "Paling cepat",
-    prompt: "Tiga Task masing-masing butuh 2 detik. Cara mana yang selesai sekitar 2 detik?",
-    hint: "Mulai semuanya dulu, baru tunggu bersamaan.",
-    options: [
-      ["`await A(); await B(); await C();`", "Berurutan: sekitar 6 detik."],
-      ["`A().Wait(); B().Wait(); C().Wait();`", "Berurutan dan memblokir: sekitar 6 detik."],
-      ["`await Task.WhenAll(A(), B(), C());`", "Betul. Ketiganya berjalan bersamaan."],
-      ["Tidak mungkin di bawah 6 detik", "Mungkin, kalau dijalankan bersamaan."],
+  ),
+
+  gap(
+    "csharp-class-03",
+    [
+      ["Jaga stoknya", "Guard the stock"],
+      ["Stok boleh dibaca dari luar, tapi hanya class ini yang mengubahnya.", "Others may read the stock, but only this class changes it."],
+      ["Yang ditutup hanya `set`-nya.", "Only the `set` is closed off."],
+      ["Tanpa `public` di depan, stok tidak bisa dibaca sama sekali.", "Without `public` in front, nobody could read it at all."],
     ],
-  }, {
-    title: "The fastest",
-    prompt: "Three Tasks each take 2 seconds. Which finishes in about 2 seconds?",
-    hint: "Start them all first, then wait together.",
-    options: [
-      ["`await A(); await B(); await C();`", "In sequence: about 6 seconds."],
-      ["`A().Wait(); B().Wait(); C().Wait();`", "In sequence and blocking: about 6 seconds."],
-      ["`await Task.WhenAll(A(), B(), C());`", "Right. All three run at the same time."],
-      ["Under 6 seconds is impossible", "It's possible if they run together."],
+    "class Cake\n{\n    [[0]] int Stock { get; [[1]] [[2]]; } = 5;\n}",
+    [["public"], ["private"], ["set"]],
+  ),
+  ask(
+    "csharp-class-04",
+    ["Class atau record?", "A class or a record?"],
+    ["Mana yang cocok menjadi `record`?", "Which one suits a `record`?"],
+    ["Cari yang isinya tidak pernah berubah setelah dibuat.", "Look for the one that never changes once it exists."],
+    [
+      [["Satu baris struk: nama kue dan jumlah", "A line on a receipt: a cake's name and a quantity"], ["Struk yang sudah dicetak tidak berubah.", "A printed receipt does not change."]],
+      [["Kue dengan stok yang berkurang", "A cake whose stock goes down"], ["Isinya berubah setiap ada penjualan.", "It changes with every sale."]],
+      [["Toko dengan pemasukan yang bertambah", "A shop whose income grows"], ["Pemasukannya berubah.", "The income changes."]],
+      [["Keranjang yang bisa diisi", "A basket you can fill"], ["Isinya berubah.", "Its contents change."]],
     ],
-  }),
-  blank("csharp-async-02", "static [[0]] Task<int> LoadScoreAsync()\n{\n    [[1]] Task.Delay(500);\n    return 42;\n}", [["async"], ["await"]], {
-    title: "Method async",
-    prompt: "Tandai method sebagai async, lalu tunggu Task.Delay tanpa memblokir.",
-    hint: "Dua kata kunci pasangan.",
-  }, {
-    title: "An async method",
-    prompt: "Mark the method as async, then wait for Task.Delay without blocking.",
-    hint: "Two keywords that go together.",
-  }),
+  ),
+  ask(
+    "csharp-class-05",
+    ["Yang tampil hanya Cake", "It only shows Cake"],
+    ["`Console.WriteLine(donut);` menampilkan `Cake`. Kamu mau `Donut (3 left)`. Apa yang ditambahkan ke class?", "`Console.WriteLine(donut);` shows `Cake`. You want `Donut (3 left)`. What do you add to the class?"],
+    ["`WriteLine` meminta objek mengubah dirinya menjadi teks.", "`WriteLine` asks the object to turn itself into text."],
+    [
+      [["`public override string ToString()`", "`public override string ToString()`"], ["Di dalamnya kamu menyusun teksnya.", "Inside it, you build the text."]],
+      [["`public string Print()`", "`public string Print()`"], ["`WriteLine` tidak tahu tentang method ini.", "`WriteLine` does not know this method."]],
+      [["Nama class baru: `Donut3Left`", "A new class name: `Donut3Left`"], ["Stoknya berubah, nama class tidak.", "The stock changes, a class name does not."]],
+      [["`private set`", "`private set`"], ["Itu mengatur siapa yang boleh mengubah.", "That decides who may change it."]],
+    ],
+  ),
+
+  gap(
+    "csharp-warisan-03",
+    [
+      ["Boleh diganti", "May be replaced"],
+      ["`BirthdayCake` mewarisi `PlainCake`, dan mengganti harganya.", "`BirthdayCake` inherits from `PlainCake` and changes the price."],
+      ["Induk mengizinkan dengan satu kata, turunan mengganti dengan kata lain.", "The parent allows it with one word, the child replaces it with another."],
+      ["Tanpa kata pertama: `CS0506`, tidak ditandai `virtual`.", "Without the first word: `CS0506`, not marked `virtual`."],
+    ],
+    "class PlainCake\n{\n    public [[0]] int Price => 7000;\n}\n\nclass BirthdayCake [[1]] PlainCake\n{\n    public [[2]] int Price => 70000;\n}",
+    [["virtual"], [":"], ["override"]],
+  ),
+  ask(
+    "csharp-warisan-04",
+    ["Versi yang mana?", "Which version?"],
+    ["`IProduct product = new GiftBox(4);` lalu `product.Price`. Harga milik siapa yang dipakai?", "`IProduct product = new GiftBox(4);` and then `product.Price`. Whose price is used?"],
+    ["Yang penting objeknya, bukan tipe variabelnya.", "The object matters, not the variable's type."],
+    [
+      [["Milik `GiftBox`", "The one in `GiftBox`"], ["Itu polimorfisme.", "That is polymorphism."]],
+      [["Milik `IProduct`", "The one in `IProduct`"], ["`IProduct` hanya berisi janji.", "`IProduct` only holds a promise."]],
+      [["Milik `PlainCake`", "The one in `PlainCake`"], ["Tidak ada `PlainCake` di sini.", "There is no `PlainCake` here."]],
+      [["Error, tipenya berbeda", "An error, the types differ"], ["`GiftBox` memenuhi `IProduct`, jadi boleh.", "A `GiftBox` fulfils `IProduct`, so it is fine."]],
+    ],
+  ),
+  ask(
+    "csharp-warisan-05",
+    ["Kenapa bukan teks?", "Why not text?"],
+    ["Cara bayar disimpan sebagai `Payment.Cash`, bukan `\"cash\"`. Apa untungnya?", "The way to pay is stored as `Payment.Cash`, not `\"cash\"`. What is the benefit?"],
+    ["Apa yang terjadi kalau kamu salah ketik?", "What happens when you make a typo?"],
+    [
+      [["`Payment.Csah` langsung ditolak, `\"csah\"` tidak", "`Payment.Csah` is refused at once, `\"csah\"` is not"], ["Compiler tahu semua pilihannya.", "The compiler knows every choice."]],
+      [["Teks tidak bisa disimpan di class", "A class cannot hold text"], ["Bisa.", "It can."]],
+      [["Enum bisa berisi apa saja", "An enum can hold anything"], ["Justru hanya pilihan yang kamu tulis.", "Only the choices you wrote."]],
+      [["Enum otomatis diterjemahkan", "Enums are translated for you"], ["Tidak, kamu sendiri yang mengatur teksnya.", "No, you choose the text yourself."]],
+    ],
+  ),
+
+  order(
+    "csharp-exception-03",
+    [
+      ["Jalan yang dilewati", "The path it takes"],
+      ["`try { Log(\"A\"); int.Parse(\"x\"); Log(\"B\"); } catch (FormatException) { Log(\"C\"); } finally { Log(\"D\"); } Log(\"E\");` Susun yang tampil.", "`try { Log(\"A\"); int.Parse(\"x\"); Log(\"B\"); } catch (FormatException) { Log(\"C\"); } finally { Log(\"D\"); } Log(\"E\");` Arrange what shows."],
+      ["Setelah gagal, sisa `try` dilewati. Itu sebabnya `B` tidak ada di daftar.", "After a failure the rest of the `try` is skipped. That is why `B` is not in the list."],
+      ["Setelah ditangkap, program lanjut seperti biasa.", "Once caught, the program goes on as usual."],
+    ],
+    ["A", "C", "D", "E"],
+  ),
+  gap(
+    "csharp-exception-04",
+    [
+      ["Tolak pesanan", "Refuse an order"],
+      ["Laporkan masalah kalau jumlahnya melebihi stok, lalu tampilkan pesannya.", "Report a problem when the quantity is above the stock, then show the message."],
+      ["Satu kata melempar, satu kata menangkap.", "One word throws, one word catches."],
+      ["Pesan yang jelas bisa langsung ditampilkan ke pembeli.", "A clear message can go straight to the customer."],
+    ],
+    'void Sell(int stock, int quantity)\n{\n    if (quantity > stock) [[0]] new SoldOutException($"only {stock}");\n}\n\ntry\n{\n    Sell(4, 10);\n}\n[[1]] (SoldOutException error)\n{\n    Console.WriteLine(error.[[2]]);\n}',
+    [["throw"], ["catch"], ["Message"]],
+  ),
+  ask(
+    "csharp-exception-05",
+    ["Tangkapan yang terlalu lebar", "A net that is too wide"],
+    ["`catch (Exception) { }` membuat semua pesan error hilang. Kenapa ini masalah?", "`catch (Exception) { }` makes every error message disappear. Why is that a problem?"],
+    ["Bagaimana kamu menemukan bug yang tidak bersuara?", "How do you find a bug that makes no sound?"],
+    [
+      [["Bug sungguhan ikut tersembunyi, dan program lanjut dengan data yang salah", "Real bugs are hidden too, and the program goes on with wrong data"], ["Tangkap jenis yang kamu harapkan saja.", "Catch only the kind you expect."]],
+      [["`Exception` tidak boleh ditangkap", "You may not catch `Exception`"], ["Boleh, tapi jarang tepat.", "You may, but it is rarely right."]],
+      [["`{ }` kosong ditolak compiler", "The compiler refuses an empty `{ }`"], ["Compiler tidak keberatan, dan itulah bahayanya.", "The compiler does not mind, and that is the danger."]],
+      [["Programnya menjadi lambat", "The program becomes slow"], ["Bukan itu masalahnya.", "That is not the issue."]],
+    ],
+  ),
+
+  gap(
+    "csharp-async-03",
+    [
+      ["Tunggu harganya", "Wait for the price"],
+      ["`LoadPrice()` butuh waktu. Tunggu hasilnya.", "`LoadPrice()` takes time. Wait for the result."],
+      ["Hasil yang datang nanti punya tipe sendiri.", "A result that comes later has its own type."],
+      ["Tanpa `await`, `price` berisi janjinya, bukan angkanya.", "Without `await`, `price` holds the promise, not the number."],
+    ],
+    "[[0]] [[1]]<int> LoadPrice()\n{\n    await Task.Delay(100);\n    return 7000;\n}\n\nint price = [[2]] LoadPrice();",
+    [["async"], ["Task"], ["await"]],
+  ),
+  ask(
+    "csharp-async-04",
+    ["Dua kue sekaligus", "Two cakes at once"],
+    ["Pai butuh 3 detik, tart 1 detik. `await Task.WhenAll(Bake(pie), Bake(tart))` selesai setelah berapa lama?", "A pie takes 3 seconds, a tart 1. How long does `await Task.WhenAll(Bake(pie), Bake(tart))` take?"],
+    ["Keduanya mulai pada saat yang sama.", "Both start at the same moment."],
+    [
+      [["Sekitar 3 detik", "About 3 seconds"], ["Selama yang paling lama.", "As long as the slowest one."]],
+      [["Sekitar 4 detik", "About 4 seconds"], ["Itu dengan dua `await` berurutan.", "That is with two `await`s in a row."]],
+      [["Sekitar 1 detik", "About 1 second"], ["Painya belum selesai.", "The pie is not done yet."]],
+      [["Sekitar 2 detik", "About 2 seconds"], ["Waktunya tidak dirata-rata.", "Times are not averaged."]],
+    ],
+  ),
+  ask(
+    "csharp-async-05",
+    ["async void", "async void"],
+    ["Kenapa `async Task Save()` lebih baik daripada `async void Save()`?", "Why is `async Task Save()` better than `async void Save()`?"],
+    ["Apa yang bisa dilakukan pemanggilnya?", "What can the caller do?"],
+    [
+      [["Pemanggil bisa menunggu selesai, dan menangkap errornya", "The caller can wait for it and catch its errors"], ["Dengan `void` tidak ada yang bisa di-`await`.", "With `void` there is nothing to `await`."]],
+      [["`Task` lebih cepat", "`Task` is faster"], ["Kecepatannya bukan alasannya.", "Speed is not the reason."]],
+      [["`async void` tidak ada", "`async void` does not exist"], ["Ada, untuk tombol di aplikasi. Selain itu hindari.", "It does, for buttons in apps. Avoid it elsewhere."]],
+      [["`Task` menyimpan file dua kali", "`Task` saves the file twice"], ["Hanya sekali.", "Only once."]],
+    ],
+  ),
+
+  ask(
+    "csharp-proyek-01",
+    ["File yang mana?", "Which file?"],
+    ["Kamu mau menambah aturan \"diskon 10% di atas Rp50.000\". Di mana menulisnya?", "You want to add the rule \"10% off above Rp50,000\". Where does it go?"],
+    ["Tes harus bisa memeriksanya tanpa membuka menu.", "A test should be able to check it without opening the menu."],
+    [
+      [["`Shop.cs`", "`Shop.cs`"], ["Aturan toko ada di sini, dan tes bisa memakainya.", "The shop's rules are here, and the tests can use them."]],
+      [["`Program.cs`", "`Program.cs`"], ["Itu hanya menu. Tes tidak bisa memeriksanya dengan mudah.", "That is only the menu. A test cannot easily check it."]],
+      [["`Cashier.csproj`", "`Cashier.csproj`"], ["Itu pengaturan proyek.", "That holds the project's settings."]],
+      [["`income.txt`", "`income.txt`"], ["Itu catatan pemasukan.", "That is the record of the income."]],
+    ],
+  ),
+  gap(
+    "csharp-proyek-02",
+    [
+      ["Hanya penolakan", "Only refusals"],
+      ["Tampilkan alasan kalau pesanan ditolak, tanpa menyembunyikan bug lain.", "Show the reason when an order is refused, without hiding other bugs."],
+      ["Tangkap jenis error yang kamu buat sendiri.", "Catch the kind of error you made yourself."],
+      ["Error lain tetap menghentikan program, jadi kamu tahu ada bug.", "Any other error still stops the program, so you know there is a bug."],
+    ],
+    "[[0]]\n{\n    Console.WriteLine(shop.Sell(number, quantity));\n}\ncatch ([[1]] error)\n{\n    Console.WriteLine(error.[[2]]);\n}",
+    [["try"], ["RefusedException"], ["Message"]],
+  ),
+  order(
+    "csharp-proyek-03",
+    [
+      ["Pesanan yang ditolak", "An order that is refused"],
+      ["Pembeli minta 5 tart, padahal stoknya 2. Susun yang terjadi.", "A customer asks for 5 tarts, but there are only 2. Arrange what happens."],
+      ["Dari menu ke toko, ke kue, lalu kembali.", "From the menu to the shop, to the cake, and back."],
+      ["Pemasukan ditambah setelah `Take`, jadi tidak berubah kalau ditolak.", "The income is added after `Take`, so a refusal never changes it."],
+    ],
+    ["Menu memanggil shop.Sell(3, 5)", "Shop menemukan kue nomor 3", "Cake.Take(5) melempar RefusedException", "catch menampilkan pesannya", "Menu tampil lagi"],
+    ["The menu calls shop.Sell(3, 5)", "Shop finds cake number 3", "Cake.Take(5) throws a RefusedException", "The catch shows the message", "The menu shows again"],
+  ),
 ];
-export default pack;

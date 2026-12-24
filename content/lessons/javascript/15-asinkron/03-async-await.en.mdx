@@ -1,132 +1,134 @@
 ---
-title: async/await and the Event Loop
-description: Writing asynchronous code that reads like synchronous code with async/await, handling errors with try/catch, and understanding how JavaScript's event loop works.
+title: "async and await"
+description: "Wait for results with code you read from top to bottom."
 track: javascript
 module: Asinkron
 order: 3
-duration: 16
 level: menengah
-exercises: [javascript-asyncawait-01, javascript-asyncawait-02, javascript-asyncawait-03]
 tags: [async, await, "event loop", try, catch, Promise]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-asyncawait-05, javascript-asyncawait-06, javascript-asyncawait-07]
+updatedAt: 2026-12-24
 ---
 
-## Async code that feels sync
+## Goal
 
-<Chat>
-<Say who="kamu">Promise .then().then() chains still feel confusing. Is there a way that looks more like regular code?</Say>
-<Say who="bit">Yes! **async/await** is a way to write Promises that reads like ordinary synchronous code. Under the hood it's still using Promises.</Say>
-</Chat>
+You can write code that waits, handle its failures and predict the order it runs in.
 
-Imagine calling a bank. Without async/await you keep calling back ("done yet?"). With async/await you say "call me when you're done" and go about your day — when the phone rings, you pick it up.
+## Before you start
 
-## async/await syntax
+You know Promises from [Promises](/belajar/javascript/asinkron/promise).
+
+## `await` unwraps the result
 
 <TryIt>
+
 ```js
-// simulate data fetching
-function fetchData(id) {
-  return new Promise((resolve) =>
-    setTimeout(() => resolve({ id, name: "Rani" }), 500)
-  );
+const bake = (cake) =>
+  new Promise((resolve) => setTimeout(() => resolve(`${cake} is done`), 500));
+
+async function morning() {
+  console.log("Start");
+  const first = await bake("Donut");
+  console.log(first);
+  const second = await bake("Sponge");
+  console.log(second);
 }
 
-async function showUser(id) {
-  const user = await fetchData(id); // wait for promise
-  console.log("Name:", user.name);
-  return user;
-}
-
-showUser(1);
-console.log("This prints before data is ready");
+morning();
 ```
+
 </TryIt>
 
-`await` **can only be used inside an `async function`**. It pauses that function only — code outside keeps running.
+- `await` waits for a Promise and gives its **result**.
+- `await` is only allowed inside an `async` function, or at the top level of a module.
+- An `async` function always hands back a Promise, even if you write `return 5`.
 
-## Handling errors with try/catch
+Only `morning` waits. The rest of the page keeps going.
+
+## Failure
 
 <TryIt>
-```js
-function getPrice(name) {
-  return new Promise((resolve, reject) => {
-    const menu = { Coffee: 15000 };
-    if (menu[name]) resolve(menu[name]);
-    else reject(new Error(name + " is not available"));
-  });
-}
 
-async function order(name) {
+```js
+const bake = async (isOvenOn) => {
+  if (!isOvenOn) throw new Error("The oven is off");
+  return "Done";
+};
+
+async function morning() {
   try {
-    const price = await getPrice(name);
-    console.log(`${name}: Rp${price}`);
-  } catch (err) {
-    console.log("Failed:", err.message);
+    console.log(await bake(false));
+  } catch (error) {
+    console.log("Failed:", error.message);
+  } finally {
+    console.log("The oven is cleaned");
   }
 }
 
-order("Coffee");
-order("Juice");
+morning();
 ```
+
 </TryIt>
 
-## Combining multiple awaits
+The `try` and `catch` you know work here too. If you forget `await` inside `try`, the failure slips past.
+
+## One by one or together?
 
 ```js
-async function orderSummary(ids) {
-  // run concurrently — faster than sequential awaits
-  const prices = await Promise.all(ids.map(id => fetchData(id)));
-  return prices;
-}
+// One by one: 1 second
+const a = await bake("Donut");
+const b = await bake("Sponge");
+
+// Together: half a second
+const [c, d] = await Promise.all([bake("Donut"), bake("Sponge")]);
 ```
 
-<Callout type="tip">
-Don't `await` one by one when operations are independent — use `Promise.all` so they all run at the same time.
-</Callout>
+If the second does not need the first one's result, run them together.
 
-## Event loop — how it works under the hood
+## The order
 
-JavaScript runs on a **single thread**. The event loop is what makes it feel multitasking:
-
-<Flow>
-<FlowStep icon="code" title="Call Stack">Synchronous code runs here, one at a time</FlowStep>
-<FlowStep icon="list" title="Web APIs">setTimeout, fetch, etc. are handled outside the call stack</FlowStep>
-<FlowStep icon="terminal" title="Task Queue">Finished callbacks wait here</FlowStep>
-<FlowStep icon="check" title="Event Loop">When call stack is empty, move a task to it</FlowStep>
-</Flow>
+<TryIt>
 
 ```js
-console.log("A");
-setTimeout(() => console.log("B"), 0); // even 0ms is still async
-Promise.resolve().then(() => console.log("C")); // microtask
-console.log("D");
-// Output: A D C B
+console.log("1");
+setTimeout(() => console.log("4"), 0);
+Promise.resolve().then(() => console.log("3"));
+console.log("2");
 ```
 
-Microtasks (Promises) are processed before regular tasks (setTimeout).
+</TryIt>
 
-<Steps>
+JavaScript does one thing at a time:
 
-1. Mark a function with `async`.
-2. Use `await` before an expression that returns a Promise.
-3. Wrap in `try/catch` to catch errors.
-4. For many parallel operations, use `Promise.all([...])` then `await` once.
-5. Remember: `await` only pauses its own async function, not the whole program.
+1. All ordinary code first.
+2. Then Promise callbacks.
+3. Then `setTimeout` and the user's clicks.
 
-</Steps>
+That is why a very long loop freezes the page: nothing else gets a turn.
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `await is only valid in async functions` | The function is not `async` | Add `async` |
+| The result is `{}` or `Promise` | `await` is missing | Put it in front |
+| `await` inside `forEach` does not wait | `forEach` ignores Promises | Use `for...of` |
+
+## Summary
 
 <Recap>
 
-- `async function` always returns a Promise.
-- `await` waits for a Promise to settle, making code read synchronously.
-- Errors from `await` can be caught with `try/catch`.
-- For parallel operations, use `Promise.all` not sequential awaits.
-- Event loop: call stack empty → take microtask (Promise) → take macrotask (setTimeout).
+- `await` waits and gives the result, inside `async`.
+- `try` and `catch` handle failure.
+- `Promise.all` for what can run together.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-asyncawait-01" />
-<Exercise id="javascript-asyncawait-02" />
-<Exercise id="javascript-asyncawait-03" />
+<Exercise id="javascript-asyncawait-05" />
+
+<Exercise id="javascript-asyncawait-06" />
+
+<Exercise id="javascript-asyncawait-07" />

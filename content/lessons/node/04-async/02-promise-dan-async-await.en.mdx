@@ -1,212 +1,156 @@
 ---
-title: Promises and async/await in Node
-description: Replace nested callbacks with Promises and async/await, handle errors with try...catch, and run tasks in parallel.
+title: "Promises and async/await"
+description: "Wait for files and servers with code you read from top to bottom."
 track: node
 module: Async in Node
 order: 2
-duration: 16
 level: pemula
-exercises: [node-promise-01, node-promise-02, node-promise-03]
 tags: [promise, async, await, "Promise.all", "try catch"]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [node-promise-04, node-promise-05, node-promise-06]
+updatedAt: 2026-12-24
 ---
 
-## A queue buzzer, not a handwritten note
+## Goal
 
-<Chat>
-<Say who="kamu">Callback hell makes my head spin. Is there a tidier way?</Say>
-<Say who="bit">There is: the **Promise**. Imagine ordering at a food court and getting a buzzer. The buzzer is a promise: "I'll buzz when your order is ready, or if something goes wrong." You hold the promise instead of leaving a note with the cook.</Say>
-</Chat>
+You can wait for slow work, catch its errors and run several things at once.
 
-## The three states of a Promise
+## Before you start
 
-<Flow>
-<FlowStep icon="hp" title="pending">The buzzer is quiet, the order is being made</FlowStep>
-<FlowStep icon="check" title="fulfilled">Green buzz: the order is ready, here's the result</FlowStep>
-<FlowStep icon="bug" title="rejected">Red buzz: there's a problem, here's the error</FlowStep>
-</Flow>
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-Once a Promise is fulfilled or rejected, its state never changes again.
+## Wait with `await`
 
-## async/await: writing it the normal way
+Create `stock.json`:
 
-With `await`, async code reads top to bottom like normal code. The callback hell from the previous lesson becomes this:
+```json
+{ "donut": 12, "pie": 3 }
+```
+
+Then `order.js`:
 
 ```js
-async function processOrder() {
-  try {
-    const menu = await readMenu();
-    const price = await calculatePrice(menu);
-    const receipt = await saveReceipt(price);
-    await sendMessage(receipt);
-    console.log("Done!");
-  } catch (err) {
-    console.error("Failed:", err.message);
-  }
+import { readFile } from "node:fs/promises";
+
+async function loadStock() {
+  const text = await readFile("stock.json", "utf8");
+  return JSON.parse(text);
+}
+
+try {
+  const stock = await loadStock();
+  console.log("Donuts in stock:", stock.donut);
+} catch (error) {
+  console.log("Could not read the stock:", error.code ?? error.message);
 }
 ```
 
-No more pyramid, and an error from any step is caught by one `catch`.
-
-Run an imitation version:
-
-<TryIt>
-```js
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function readMenu() {
-  await wait(200);
-  return { name: "Chicken noodles", price: 15000 };
-}
-
-async function calculatePrice(menu, qty) {
-  await wait(200);
-  if (qty <= 0) throw new Error("Quantity must be more than 0");
-  return menu.price * qty;
-}
-
-async function processOrder(qty) {
-  try {
-    const menu = await readMenu();
-    const total = await calculatePrice(menu, qty);
-    console.log(`${qty} ${menu.name}: Rp${total}`);
-  } catch (err) {
-    console.log("Failed:", err.message);
-  }
-}
-
-processOrder(2);
-processOrder(0);
-```
-</TryIt>
-
-<KeyTerm term="async function">A function that always returns a Promise. Inside it you can use `await` to wait for other Promises without blocking the program.</KeyTerm>
-
-## Promise versions of Node modules
-
-Nearly every Node built-in has a Promise version:
-
-```js
-import { readFile, writeFile } from "node:fs/promises";
-import { setTimeout as sleep } from "node:timers/promises";
-
-await sleep(500);
-const text = await readFile("menu.txt", "utf8");
-await writeFile("copy.txt", text);
-console.log("Copied!");
+```bash
+node order.js
 ```
 
 <Output>
-Copied!
+Donuts in stock: 12
 </Output>
 
-Notice `await` outside any function. In ESM files, Node allows **top-level await**, so you don't need to wrap it in an `async function`.
+One `try` catches two kinds of trouble: a missing file and broken JSON.
 
-## One after another, or together?
-
-If three tasks don't depend on each other, waiting for them one at a time wastes time:
-
-<Compare>
-<Side title="One after another" tone="coral">
-
-Fry chicken for 3 minutes, **then** boil noodles for 3 minutes, **then** make iced tea for 3 minutes.
-
-9 minutes total.
-
-</Side>
-<Side title="Together (Promise.all)" tone="teal">
-
-Chicken, noodles and iced tea on three stoves at once.
-
-3 minutes total.
-
-</Side>
-</Compare>
-
-<TryIt>
-```js
-const cook = (name, ms) =>
-  new Promise((resolve) => setTimeout(() => resolve(name), ms));
-
-async function oneByOne() {
-  const start = Date.now();
-  await cook("chicken", 300);
-  await cook("noodles", 300);
-  await cook("iced tea", 300);
-  console.log("One by one:", Date.now() - start, "ms");
-}
-
-async function together() {
-  const start = Date.now();
-  const dishes = await Promise.all([
-    cook("chicken", 300),
-    cook("noodles", 300),
-    cook("iced tea", 300),
-  ]);
-  console.log("Together:", Date.now() - start, "ms", dishes);
-}
-
-await oneByOne();
-await together();
-```
-</TryIt>
-
-`Promise.all` waits for everything and returns the results in the same order. If even one fails, the whole thing fails. If you still want the successful results, use `Promise.allSettled`.
-
-## Turning old callbacks into Promises
-
-If you meet an old error-first function, `util.promisify` can convert it:
+## One by one or together?
 
 ```js
-import { promisify } from "node:util";
-import fs from "node:fs";
+import { setTimeout as wait } from "node:timers/promises";
 
-const readFileAsync = promisify(fs.readFile);
-const text = await readFileAsync("menu.txt", "utf8");
+async function bake(name) {
+  await wait(300);
+  return name;
+}
+
+let start = Date.now();
+await bake("donut");
+await bake("pie");
+console.log("One by one:", Date.now() - start, "ms");
+
+start = Date.now();
+const cakes = await Promise.all([bake("donut"), bake("pie")]);
+console.log("Together:", Date.now() - start, "ms", cakes);
 ```
 
-<Steps>
+```bash
+node together.js
+```
 
-1. Mark the function `async`.
-2. Put `await` in front of every Promise you need to wait for.
-3. Wrap it in `try...catch` to catch errors.
-4. Run independent tasks together with `Promise.all`.
+<Output>
+One by one: 604 ms
+Together: 302 ms [ 'donut', 'pie' ]
+</Output>
 
-</Steps>
+| Situation | Use |
+|---|---|
+| Step two needs the result of step one | `await` one by one |
+| They do not depend on each other | `Promise.all([...])` |
+
+`Promise.all` fails as soon as **one** of them fails. When you want every result, including the failures:
+
+```js
+const results = await Promise.allSettled([
+  Promise.resolve("The donut is ready"),
+  Promise.reject(new Error("The oven is off")),
+]);
+
+for (const result of results) {
+  console.log(result.status, result.value ?? result.reason.message);
+}
+```
+
+```bash
+node settled.js
+```
+
+<Output>
+fulfilled The donut is ready
+rejected The oven is off
+</Output>
+
+## A forgotten `await`
+
+```js
+import { readFile } from "node:fs/promises";
+
+const text = readFile("stock.json", "utf8");
+console.log(text);
+```
+
+```bash
+node forgot.js
+```
+
+<Output>
+Promise &#123; &lt;pending> &#125;
+</Output>
+
+`Promise { <pending> }` means "not done yet". When you see it, an `await` is missing.
+
+<Exercise id="node-promise-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Promise { <pending> }` | A missing `await` | Add it |
+| `await is only valid in async functions` | The function is not `async` | Write `async` in front of it |
+| `forEach` does not wait | `forEach` ignores promises | `for (const x of list)`, or `Promise.all(list.map(...))` |
 
-- Forgetting `await`, so `Promise { pending }` gets printed
-- Using `await` in a function that isn't `async`
-- Skipping `try...catch`, so an uncaught error kills the program
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `const text = await readFile(...)`
-- Add `async` to the function, or use top-level await in ESM
-- Always have a `catch` for Promises that can fail
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A Promise has three states: pending, fulfilled, rejected.
-- `async`/`await` makes async code read top to bottom.
-- Errors are caught with `try...catch`.
-- `node:fs/promises` and `node:timers/promises` are Promise versions of built-ins.
-- `Promise.all` runs several tasks together.
+- `await` waits, `try` and `catch` catch.
+- `Promise.all` for work that does not depend on each other.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-promise-01" />
-<Exercise id="node-promise-02" />
-<Exercise id="node-promise-03" />
+<Exercise id="node-promise-05" />
+
+<Exercise id="node-promise-06" />

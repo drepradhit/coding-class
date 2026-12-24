@@ -1,92 +1,171 @@
 ---
-title: Halo, C!
-description: Kenali struktur program C, fungsi main, printf, dan proses compile.
+title: "Pasang compiler dan jalankan program pertama"
+description: "Dari laptop kosong sampai program C pertamamu tampil di terminal."
 track: c
 module: Dasar C
 order: 1
-duration: 7
 level: pemula
-exercises: [c-halo-01, c-halo-02]
 tags: [c, main, printf, compile, include]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [c-halo-03, c-halo-04, c-halo-05]
+updatedAt: 2026-12-24
 ---
 
-C lahir tahun 1972 dan sampai sekarang dipakai untuk sistem operasi, driver, dan perangkat kecil. Banyak kampus memakainya sebagai bahasa pertama karena C memperlihatkan cara kerja komputer dari dekat.
+## Tujuan
 
-## Program C pertama
+Di akhir materi ini, laptopmu punya compiler C, dan kamu sudah menulis, meng-compile, dan menjalankan program sendiri.
+
+## Sebelum mulai
+
+- Laptop atau komputer dengan Windows, macOS, atau Linux. HP tidak bisa dipakai untuk course ini.
+- [VS Code](https://code.visualstudio.com) untuk menulis kode.
+- Bisa membuka terminal dan memakai `cd`. Kalau belum, kerjakan dulu [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## Kenapa perlu compiler?
+
+Komputer tidak mengerti teks C. **Compiler** menerjemahkan file `.c` menjadi program yang bisa dijalankan.
+
+```text
+halo.c  →  gcc  →  halo  →  dijalankan
+(teks)   (compiler) (program)
+```
+
+Artinya setiap kali kodenya berubah, kamu harus compile lagi.
+
+## 1. Pasang compiler
+
+Ikuti hanya bagian untuk sistem operasimu.
+
+### Windows
+
+<Steps>
+
+1. Buka [msys2.org](https://www.msys2.org), unduh installer-nya, lalu jalankan. Biarkan foldernya `C:\msys64`.
+2. Buka aplikasi **MSYS2 UCRT64** dari menu Start.
+3. Ketik perintah ini, lalu tekan Enter. Kalau ditanya, tekan Enter lagi untuk setuju.
+
+   ```bash
+   pacman -S mingw-w64-ucrt-x86_64-gcc
+   ```
+
+4. Buka menu Start, cari **environment variables**, lalu pilih **Edit the system environment variables**.
+5. Tekan **Environment Variables**, pilih **Path** di bagian atas, tekan **Edit**, lalu **New**.
+6. Isi dengan `C:\msys64\ucrt64\bin`, lalu tekan **OK** di semua jendela.
+7. Tutup semua terminal dan VS Code, lalu buka lagi. Path baru hanya terbaca oleh jendela yang baru dibuka.
+
+</Steps>
+
+### macOS
+
+<Steps>
+
+1. Buka aplikasi **Terminal**.
+2. Ketik `xcode-select --install`, lalu tekan Enter.
+3. Tekan **Install** di jendela yang muncul, dan tunggu sampai selesai.
+
+</Steps>
+
+### Linux (Ubuntu atau Debian)
+
+```bash
+sudo apt update
+sudo apt install build-essential
+```
+
+## 2. Pastikan sudah terpasang
+
+Buka terminal baru, lalu ketik:
+
+```bash
+gcc --version
+```
+
+Kalau muncul nomor versi, compiler siap. Di macOS tulisannya `Apple clang`, dan itu tidak masalah. Kalau muncul `not recognized` atau `command not found`, lihat tabel di bagian Kesalahan.
+
+## 3. Tulis programnya
+
+<Steps>
+
+1. Buat folder `belajar-c` di Documents.
+2. Di VS Code, pilih **File > Open Folder** dan buka folder itu.
+3. Buat file baru bernama `halo.c`. Akhirannya harus `.c`.
+4. Ketik kode di bawah, lalu simpan dengan `Ctrl` + `S` (Mac: `Command` + `S`).
+
+</Steps>
 
 ```c
 #include <stdio.h>
 
 int main(void) {
     printf("Halo, C!\n");
+    printf("Warung Rani buka.\n");
     return 0;
 }
 ```
 
+| Baris | Artinya |
+|---|---|
+| `#include <stdio.h>` | Meminjam alat untuk menampilkan dan membaca teks |
+| `int main(void)` | Tempat program mulai berjalan |
+| `printf("...")` | Menampilkan teks |
+| `\n` | Pindah ke baris baru |
+| `return 0;` | Memberi tahu sistem bahwa program selesai tanpa masalah |
+
+## 4. Compile dan jalankan
+
+Di VS Code, buka **Terminal > New Terminal**. Terminalnya langsung berada di folder `belajar-c`.
+
+```bash
+gcc -Wall halo.c -o halo
+```
+
+Kalau berhasil, tidak ada tulisan apa pun. Diam berarti berhasil. `-Wall` meminta peringatan, dan `-o halo` memberi nama programnya.
+
+Lalu jalankan:
+
+| Sistem | Perintah |
+|---|---|
+| macOS dan Linux | `./halo` |
+| Windows (PowerShell) | `.\halo` |
+
 <Output>
 Halo, C!
+Warung Rani buka.
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="#include">Ambil library input/output</FlowStep>
-<FlowStep icon="home" title="main()">Pintu masuk program</FlowStep>
-<FlowStep icon="terminal" title="printf">Tampilkan teks</FlowStep>
-<FlowStep icon="check" title="return 0">Selesai tanpa error</FlowStep>
-</Flow>
+## 5. Rusak dengan sengaja
 
-<Chat>
-<Say who="kamu">`\n` itu apa?</Say>
-<Say who="bit">Tanda **baris baru**. Tanpa itu, teks berikutnya menempel di baris yang sama.</Say>
-</Chat>
+Hapus titik koma setelah `printf("Halo, C!\n")`, simpan, lalu compile lagi. Kamu akan melihat pesan seperti ini:
 
-## C harus di-compile
+```text
+halo.c:4:25: error: expected ';' after expression
+```
 
-<Compare>
-<Side title="Python / JS" tone="sky" good>
+Bacanya dari kiri: file `halo.c`, **baris 4**, huruf ke-25, lalu masalahnya. Susunan kata di `gcc` bisa sedikit berbeda. Kembalikan titik komanya, compile, dan jalankan lagi.
 
-Kode dibaca dan dijalankan langsung oleh interpreter.
+## Kesalahan yang sering terjadi
 
-</Side>
-<Side title="C" tone="sun" good>
-
-Kode diterjemahkan dulu oleh **compiler** jadi file program, baru dijalankan.
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Simpan kode sebagai `halo.c`.
-2. Compile: `gcc halo.c -o halo`
-3. Jalankan: `./halo` (Windows: `halo.exe`)
-
-</Steps>
-
-Kode C tidak bisa dijalankan di browser ini, jadi setiap contoh disertai **Output** yang akan kamu lihat di komputermu. Untuk mencoba sendiri, pasang `gcc` atau pakai compiler online.
-
-## Aturan menulis
-
-- Setiap perintah diakhiri titik koma `;`.
-- Blok kode dibungkus kurung kurawal.
-- Komentar: `// satu baris` atau `/* beberapa baris */`.
-
-<Chat>
-<Say who="komputer">`error: expected ';' before 'return'`</Say>
-<Say who="bit">Lupa titik koma adalah error C paling sering. Cek baris di atas yang ditunjuk.</Say>
-</Chat>
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `gcc` is not recognized | Path belum diisi, atau terminalnya belum dibuka ulang | Ulangi langkah 4 sampai 7 bagian Windows |
+| `no such file or directory: 'halo.c'` | Terminal berada di folder lain, atau file belum disimpan | Ketik `ls`. `halo.c` harus terlihat |
+| Hasilnya masih yang lama | Kamu menjalankan tanpa compile ulang | Simpan, compile, baru jalankan |
+| `undefined reference to main`, atau `_main` tidak ditemukan | `main` salah ketik, atau file-nya kosong saat di-compile | Cek ejaan `main`, lalu simpan filenya |
 
 ## Ringkasan
 
 <Recap>
 
-- Program C dimulai dari `main()`; `#include <stdio.h>` memberi akses ke `printf`.
-- C di-compile dulu (misalnya dengan `gcc`), baru dijalankan.
-- Akhiri perintah dengan `;`, kelompokkan dengan kurung kurawal.
+- Compiler mengubah file `.c` menjadi program.
+- Urutannya selalu: simpan, compile, jalankan.
+- Pesan error menyebut nomor baris. Mulai membaca dari sana.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-halo-01" />
-<Exercise id="c-halo-02" />
+<Exercise id="c-halo-03" />
+
+<Exercise id="c-halo-04" />
+
+<Exercise id="c-halo-05" />

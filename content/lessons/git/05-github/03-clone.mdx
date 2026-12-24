@@ -1,190 +1,73 @@
 ---
-title: git clone
-description: Mengunduh salinan lengkap repository dari GitHub, termasuk seluruh riwayatnya, lalu mulai bekerja di sana.
+title: "git clone"
+description: "Ambil proyek yang sudah ada di GitHub, lengkap dengan riwayatnya."
 track: git
 module: GitHub
 order: 3
-duration: 12
 level: pemula
-exercises: [git-clone-01, git-clone-02, git-clone-03]
 tags: [github, clone, download, remote]
-updatedAt: 2026-12-07
+duration: 8
+exercises: [git-clone-04, git-clone-05, git-clone-06]
+updatedAt: 2026-12-24
 ---
 
-## Bergabung dengan proyek yang sudah ada
+## Tujuan
 
-<Chat>
-<Say who="kamu">Budi mengajakku ikut mengerjakan website warungnya. Repo-nya sudah ada di GitHub. Aku harus `git init` juga?</Say>
-<Say who="bit">Tidak perlu. Untuk proyek yang sudah ada, pakai `git clone`. Satu perintah itu mengunduh semua file, **seluruh riwayat commit**, dan langsung menyambungkan remote `origin`.</Say>
-</Chat>
+Kamu bisa menyalin repo dari GitHub ke laptop, dan langsung bekerja di dalamnya.
 
-<Scene action="happy" say="Login di konsol baru, semua progres kembali!">
+## Sebelum mulai
 
-Kamu ganti laptop baru. Login ke akun game, dan seluruh progres, level, dan item kembali seperti semula. `git clone` melakukan hal yang sama untuk repository: semua save point ikut terunduh.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Menyalin repo
 
-## init vs clone
+<Run before={"git init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit remote add origin https://github.com/rani/toko.git\ngit push -q -u origin main\ncd .."} cmd={"git clone https://github.com/rani/toko.git salinan\ncd salinan\nls\ngit log --oneline\ngit remote -v"} />
 
-<Compare>
-<Side title="git init" tone="sky">
+`clone` membuat folder baru, mengambil semua commit, dan menyambungkan `origin` untukmu. Jadi tidak perlu `git init` atau `git remote add`.
 
-Memulai proyek **baru** dari nol di laptopmu. Belum ada riwayat dan belum ada remote.
+`salinan` adalah nama folder pilihanmu. Tanpa itu, namanya sama dengan nama repo-nya.
 
-</Side>
-<Side title="git clone" tone="sun">
+## clone atau pull?
 
-Mengunduh proyek yang **sudah ada** di GitHub. Riwayat lengkap ikut, remote `origin` sudah tersambung.
+| Keadaan | Pakai |
+|---|---|
+| Belum punya proyeknya di laptop ini | `git clone`, satu kali |
+| Sudah punya, ingin yang terbaru | `git pull` di dalam foldernya |
 
-</Side>
-</Compare>
+## Setelah clone
 
-## Mengambil alamat repo
+Baca `README.md`-nya. Folder seperti `node_modules` tidak ikut, karena diabaikan. README biasanya menyebutkan perintah untuk memasangnya, misalnya `npm install`.
 
-Di halaman repo GitHub, klik tombol hijau **Code**. Pilih tab HTTPS (atau SSH kalau kamu sudah mengatur SSH key), lalu salin alamatnya.
-
-```text
-┌────────────────── Code ▾ ──────────────────┐
-│ Local                                      │
-│  HTTPS   SSH   GitHub CLI                  │
-│  https://github.com/budisantoso/warung.git │ ⧉
-│  Download ZIP                              │
-└────────────────────────────────────────────┘
-```
-
-<Callout type="tip">
-**Download ZIP** hanya mengunduh file, tanpa riwayat dan tanpa remote. Untuk ikut bekerja, selalu pakai `git clone`.
+<Callout type="warning">
+Menjalankan proyek orang lain berarti menjalankan kodenya di laptopmu. Pastikan kamu percaya sumbernya.
 </Callout>
 
-## Clone langkah demi langkah
+## Praktik
 
-<Steps>
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-1. Pindah ke folder tempat kamu menyimpan proyek, misalnya `cd ~/proyek`.
-2. Jalankan `git clone` dengan alamat yang disalin.
-3. Masuk ke folder hasil clone.
-4. Lihat riwayat dan remote-nya.
+<Exercise id="git-clone-04" />
 
-</Steps>
+## Kesalahan yang sering terjadi
 
-```bash
-cd ~/proyek
-git clone https://github.com/budisantoso/warung.git
-```
-
-<Output>
-Cloning into 'warung'...
-remote: Enumerating objects: 48, done.
-remote: Counting objects: 100% (48/48), done.
-Receiving objects: 100% (48/48), 12.80 KiB, done.
-Resolving deltas: 100% (15/15), done.
-</Output>
-
-Git membuat folder baru bernama sama dengan repo:
-
-```bash
-cd warung
-git log --oneline -3
-git remote -v
-```
-
-<Output>
-b72e5d8 (HEAD -> main, origin/main) Tambah halaman promo
-c41f9a2 Tambah halaman menu
-8e02b1d Buat halaman awal
-origin  https://github.com/budisantoso/warung.git (fetch)
-origin  https://github.com/budisantoso/warung.git (push)
-</Output>
-
-Semua commit Budi sudah ada di laptopmu, dan `origin` langsung menunjuk ke repo Budi.
-
-## Nama folder sendiri
-
-Mau nama folder yang berbeda? Tambahkan namanya di akhir:
-
-```bash
-git clone https://github.com/budisantoso/warung.git website-warung
-```
-
-Kalau ingin isi repo langsung masuk ke folder yang sedang kamu tempati (folder itu harus kosong), pakai titik:
-
-```bash
-git clone https://github.com/budisantoso/warung.git .
-```
-
-## Apa yang ikut, apa yang tidak
-
-```text
-ikut terunduh                     tidak ikut
-─────────────                     ──────────
-semua file yang di-commit         file di .gitignore (misalnya .env)
-seluruh riwayat commit            folder node_modules
-semua branch (sebagai origin/…)   pengaturan git config pribadi
-remote origin                     editan Budi yang belum di-push
-```
-
-Karena `.env` dan `node_modules` tidak ikut, proyek sungguhan biasanya punya petunjuk di README, misalnya "salin `.env.example` menjadi `.env`, lalu jalankan `npm install`".
-
-## Melihat branch lain
-
-```bash
-git branch -a
-```
-
-```text
-* main
-  remotes/origin/HEAD -> origin/main
-  remotes/origin/fitur-keranjang
-  remotes/origin/main
-```
-
-Branch milik GitHub tampil sebagai `remotes/origin/...`. Untuk ikut bekerja di `fitur-keranjang`, cukup:
-
-```bash
-git switch fitur-keranjang
-```
-
-Git otomatis membuat branch lokal yang berpasangan dengan `origin/fitur-keranjang`.
-
-## Bisa push ke repo orang?
-
-Clone **tidak** otomatis memberimu izin push. Kamu bisa push ke repo Budi hanya kalau Budi menambahkanmu sebagai **collaborator** (di repo, Settings, Collaborators). Untuk repo orang asing, misalnya proyek open source, caranya lewat **fork**, yang dibahas di modul Kolaborasi.
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Bikin repot" tone="coral" good={false}>
-
-- `git clone` di dalam folder repo lain, sehingga ada repo di dalam repo
-- Memakai Download ZIP lalu bingung kenapa tidak ada riwayat
-- Lupa `cd` ke folder hasil clone sebelum menjalankan perintah Git
-- Menjalankan `git init` setelah clone
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- Clone di folder biasa, misalnya `~/proyek`
-- Selalu `git clone` untuk ikut bekerja
-- `cd nama-repo` setelah clone
-- Clone sudah lengkap, tidak perlu `git init`
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `destination path already exists` | Folder dengan nama itu sudah ada | Beri nama lain, atau pakai `git pull` di sana |
+| `not a git repository` setelah clone | Belum masuk ke foldernya | `cd nama-repo` |
+| Repo di dalam repo | Clone di dalam proyek lain | Pindah dulu ke folder luar |
 
 ## Ringkasan
 
 <Recap>
 
-- `git clone alamat` mengunduh repo lengkap dengan seluruh riwayat dan remote `origin`.
-- Alamat repo didapat dari tombol hijau Code di GitHub.
-- File di `.gitignore` tidak ikut terunduh. Ikuti petunjuk di README.
-- `git branch -a` menampilkan branch lokal dan branch di origin.
-- Clone tidak memberi izin push. Butuh status collaborator atau memakai fork.
+- `git clone <alamat>` sekali per laptop.
+- Riwayat dan `origin` ikut terbawa.
+- Berikutnya cukup `git pull`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-clone-01" />
-<Exercise id="git-clone-02" />
-<Exercise id="git-clone-03" />
+<Exercise id="git-clone-05" />
+
+<Exercise id="git-clone-06" />

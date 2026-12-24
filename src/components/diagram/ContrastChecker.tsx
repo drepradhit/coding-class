@@ -2,29 +2,9 @@
 
 import { useState } from "react";
 import { useMessages } from "@/components/i18n/I18nProvider";
+import { contrastRatio, hexToRgb } from "@/lib/contrast";
 import { cn } from "@/lib/utils";
 import { DiagramFrame } from "./DiagramFrame";
-
-function hexToRgb(hex: string): [number, number, number] | null {
-  const m = /^#?([0-9a-f]{3,6})$/i.exec(hex.trim());
-  if (!m) return null;
-  const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-}
-
-function linearise(c: number) {
-  const s = c / 255;
-  return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-}
-
-function luminance([r, g, b]: [number, number, number]) {
-  return 0.2126 * linearise(r) + 0.7152 * linearise(g) + 0.0722 * linearise(b);
-}
-
-function contrastRatio(a: [number, number, number], b: [number, number, number]) {
-  const [l1, l2] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (l1 + 0.05) / (l2 + 0.05);
-}
 
 type Swatch = { label: string; fg: string; bg: string };
 const PRESETS: Swatch[] = [

@@ -1,33 +1,83 @@
 ---
 title: "Access control"
-description: "Tentukan akses dokumen berdasarkan identitas, pemilik, dan izin."
+description: "Buktikan apakah server benar-benar mengecek siapa yang boleh melihat dan mengubah data."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 1
-duration: 10
-level: menengah
-exercises: [cyber-p4-l01-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l01-02, cyber-p4-l01-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Tentukan akses dokumen berdasarkan identitas, pemilik, dan izin.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji apakah satu akun bisa menjangkau data akun lain, dan tahu di mana pemeriksaannya harus ditulis.
 
-<CyberScene id="cyber-p4-l01-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah paham bedanya login dan izin dari [Authentication dan authorization](/belajar/cyber/web/p2-l06). Di area ini ada dua toko: `toko.lab` yang lemah dan `aman.lab` yang sudah diperbaiki.
 
-<Exercise id="cyber-p4-l01-01" />
+## Dua arah pelanggaran
+
+| Jenis | Artinya | Contoh |
+|---|---|---|
+| Horizontal | Mengambil milik pengguna lain yang setara | Budi membuka pesanan Siti |
+| Vertikal | Memakai kemampuan yang lebih tinggi | Budi membuka panel admin |
+
+Kasus pertama sering disebut **IDOR**: nomor objek di alamat diganti, dan server langsung memberikannya.
+
+## Cara mengujinya
+
+1. Pakai dua akun latihan, misalnya Budi dan Siti.
+2. Catat request normal dari Budi.
+3. Ganti nomornya dengan milik Siti, sesinya tetap milik Budi.
+4. Baca isinya, jangan hanya melihat statusnya.
+
+<Run cmd={"curl -b \"sesi=7f3a-budi\" http://aman.lab/pesanan/1002"} />
+
+Toko yang aman menjawab "tidak ada", bukan "ada tapi terlarang". Dengan begitu, orang tidak tahu nomor mana yang benar-benar dipakai.
+
+## Perbaikannya di kode
+
+```js
+// Lemah: siapa pun yang tahu nomornya bisa masuk
+const pesanan = await db.pesanan.find(id);
+
+// Benar: pemilik ikut menjadi syarat pencarian
+const pesanan = await db.pesanan.find({ id, pemilik: sesi.userId });
+if (!pesanan) return res.status(404).end();
+```
+
+`sesi.userId` diambil dari sesi di server. Jangan pernah mengambilnya dari cookie, URL, atau body yang bisa ditulis pengguna.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l01-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menguji dengan satu akun saja | Butuh dua akun supaya jelas data siapa yang terbuka |
+| Menyembunyikan tombol lalu merasa aman | Cek di server pada setiap request |
+| Menyimpan peran di cookie biasa | Simpan peran di server, cari lewat sesi |
 
 ## Ringkasan
 
 <Recap>
 
-- Authorization harus memeriksa izin resource.
-- Login bukan izin untuk semua objek.
+- Horizontal: milik orang lain. Vertikal: kemampuan yang lebih tinggi.
+- Pemilik dan peran diperiksa di server, di setiap request.
+- Kalau tidak berhak, `404` tidak membocorkan bahwa datanya ada.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l01-03" />

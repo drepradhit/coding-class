@@ -1,122 +1,160 @@
 ---
-title: Inheritance, Interfaces, and Polymorphism
-description: Derive classes with extends, replace methods with @Override, and define contracts with interfaces.
+title: "Inheritance and Interfaces"
+description: "One list with cakes and gift boxes, each working out its own price."
 track: java
 module: Object-Oriented Programming
 order: 2
-duration: 9
 level: menengah
-exercises: [java-warisan-01, java-warisan-02]
 tags: [extends, super, Override, interface, implements, abstract, polymorphism]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-warisan-03, java-warisan-04, java-warisan-05]
+updatedAt: 2026-12-24
 ---
 
-## extends: inheriting from a parent
+## Goal
+
+You can keep different things in one list and call the same method on all of them.
+
+## Before you start
+
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
+
+## One promise, many ways
+
+Create `Shapes.java`:
 
 ```java
-class Animal {
-    protected String name;
+import java.util.List;
 
-    Animal(String name) { this.name = name; }
-
-    String sound() { return "..."; }
-
-    String introduce() { return name + " says " + sound(); }
+public class Shapes {
+    public static void main(String[] args) {
+        List<Product> order = List.of(new PlainCake(), new BirthdayCake(), new GiftBox(4));
+        for (Product product : order) {
+            System.out.println(product.label() + ": " + product.price());
+        }
+    }
 }
 
-class Cat extends Animal {
-    Cat(String name) { super(name); }
+interface Product {
+    int price();
 
-    @Override
-    String sound() { return "meow"; }
+    default String label() {
+        return "Product";
+    }
 }
 
-class Duck extends Animal {
-    Duck(String name) { super(name); }
+class PlainCake implements Product {
+    @Override
+    public int price() {
+        return 7000;
+    }
 
     @Override
-    String sound() { return "quack"; }
+    public String label() {
+        return "Cake";
+    }
+}
+
+class BirthdayCake extends PlainCake {
+    @Override
+    public int price() {
+        return super.price() * 10;
+    }
+}
+
+class GiftBox implements Product {
+    private final int cakes;
+
+    GiftBox(int cakes) {
+        this.cakes = cakes;
+    }
+
+    @Override
+    public int price() {
+        return cakes * 7000 + 5000;
+    }
 }
 ```
 
-<Flow>
-<FlowStep icon="user" title="Animal">name, sound(), introduce()</FlowStep>
-<FlowStep icon="home" title="Cat extends Animal">super(name) calls the parent constructor</FlowStep>
-<FlowStep icon="fix" title="@Override">sound() replaced with its own version</FlowStep>
-</Flow>
-
-## Polymorphism
-
-```java
-Animal[] zoo = { new Cat("Ginger"), new Duck("Donal") };
-for (Animal a : zoo) {
-    System.out.println(a.introduce());
-}
+```bash
+java Shapes.java
 ```
 
 <Output>
-Ginger says meow
-Donal says quack
+Cake: 7000
+Cake: 70000
+Product: 33000
 </Output>
 
-<Scene action="happy" say="One call, every animal has its own sound!">
-The variable's type is `Animal`, but Java calls the real object's `sound()`. That's **polymorphism**: the same code works for many kinds of objects.
-</Scene>
+An **interface** is a promise: "I have a `price()`". The loop does not know which is a cake and which is a box. The object's own version runs, and that is called **polymorphism**.
 
-## interface: a contract of abilities
+| Word | Meaning |
+|---|---|
+| `implements Product` | I keep the promise of `Product` |
+| `extends PlainCake` | I inherit everything `PlainCake` has |
+| `super.price()` | Call the parent's version |
+| `default` | A ready-made body inside an interface |
+| `@Override` | I am replacing a method from above |
+
+## `@Override` catches typing mistakes
+
+Create `Typo.java`:
 
 ```java
-interface Payable {
+interface Product {
     int price();
 }
 
-class Ticket implements Payable {
-    public int price() { return 25000; }
-}
+class Cake implements Product {
+    public int price() { return 7000; }
 
-class Snack implements Payable {
-    public int price() { return 8000; }
+    @Override
+    public int prise() { return 9000; }
 }
+```
 
-Payable[] cart = { new Ticket(), new Snack() };
-int total = 0;
-for (Payable p : cart) total += p.price();
-System.out.println(total);
+```bash
+javac Typo.java
 ```
 
 <Output>
-33000
+Typo.java:8: error: method does not override or implement a method from a supertype
+    @Override
+    ^
 </Output>
 
-<Compare>
-<Side title="extends (class)" tone="sky">
+## `extends` or `implements`?
 
-"**is a** kind of". Only one parent allowed.
+| | `extends` | `implements` |
+|---|---|---|
+| How many | One | Several |
+| What you get | The parent's code and data | A list of promises |
+| Good for | "X **is a** Y" with the same code | "X **can** Y" |
 
-</Side>
-<Side title="implements (interface)" tone="teal">
+When in doubt, start with an interface.
 
-"**can** do". One class may fulfil many interfaces.
+<Exercise id="java-warisan-03" />
 
-</Side>
-</Compare>
+## Common mistakes
 
-<Callout type="info">
-An `abstract` class sits in between: it can have fields and full methods, plus bodiless methods its children must fill in. You can't create an abstract class's object with `new`.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| `is not abstract and does not override abstract method price()` | The promise is not kept yet | Write the method |
+| `attempting to assign weaker access privileges; was public` | `public` is missing | What an interface has is always `public` |
+| `method does not override or implement a method from a supertype` | The name or the input differs | Match them |
 
 ## Summary
 
 <Recap>
 
-- `class B extends A` inherits from A; `super(...)` calls the parent constructor.
-- `@Override` marks a method that replaces the parent's version.
-- Polymorphism: a parent-typed variable, behavior from the real object.
-- An `interface` is a contract; a class fulfils it with `implements`.
+- An interface holds promises, a class keeps them.
+- Store them as a `List<Product>` and each object uses its own version.
+- Always write `@Override`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="java-warisan-01" />
-<Exercise id="java-warisan-02" />
+<Exercise id="java-warisan-04" />
+
+<Exercise id="java-warisan-05" />

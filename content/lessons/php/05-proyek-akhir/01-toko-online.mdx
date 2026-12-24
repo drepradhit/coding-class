@@ -1,0 +1,317 @@
+---
+title: "Proyek Akhir: Toko Kue Online"
+description: "Pelanggan memesan lewat form, Rani login untuk melihat pesanannya. Semua dari database."
+track: php
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, pdo, session, csrf, login]
+duration: 40
+exercises: [php-proyek-04, php-proyek-05, php-proyek-06, php-proyek-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu punya toko yang bekerja: menu dari database, form pesanan yang aman, dan halaman admin di balik login.
+
+## Sebelum mulai
+
+Kamu sudah mengerjakan [Form](/belajar/php/php-untuk-web/form), [Session](/belajar/php/php-untuk-web/session-dan-cookie), dan [PDO](/belajar/php/php-untuk-web/database-pdo). Proyek ini menyatukan ketiganya.
+
+```text
+toko/
+├── app.php       koneksi, session, dan fungsi bersama
+├── setup.php     membuat tabel dan akun Rani
+├── index.php     menu dan form pesanan
+├── login.php     pintu masuk Rani
+└── orders.php    daftar pesanan, hanya untuk Rani
+```
+
+## 1. Bagian bersama
+
+Buat folder baru `toko`, buka di VS Code, lalu buat `app.php`:
+
+```php
+<?php
+session_start();
+
+$db = new PDO("sqlite:" . __DIR__ . "/shop.db");
+$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+$db->exec("PRAGMA foreign_keys = ON");
+
+$_SESSION["token"] ??= bin2hex(random_bytes(16));
+
+function e(string|int $value): string
+{
+    return htmlspecialchars((string) $value);
+}
+
+function rupiah(int $amount): string
+{
+    return "Rp" . number_format($amount, 0, ",", ".");
+}
+
+function redirect(string $to): never
+{
+    header("Location: $to");
+    exit;
+}
+
+function checkToken(): void
+{
+    if (!hash_equals($_SESSION["token"], $_POST["token"] ?? "")) {
+        http_response_code(403);
+        exit("Form ini sudah kedaluwarsa. Muat ulang halamannya.");
+    }
+}
+```
+
+`$_SESSION["token"]` adalah kode rahasia yang ikut di setiap form. Situs lain tidak tahu kodenya, jadi tidak bisa mengirim form atas nama pengunjungmu. Serangan itu disebut **CSRF**. `??=` hanya mengisi kalau belum ada.
+
+## 2. Database
+
+Buat `setup.php`:
+
+```php
+<?php
+$db = new PDO("sqlite:" . __DIR__ . "/shop.db");
+
+$db->exec("DROP TABLE IF EXISTS orders");
+$db->exec("DROP TABLE IF EXISTS cakes");
+$db->exec("DROP TABLE IF EXISTS users");
+
+$db->exec("CREATE TABLE cakes (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL,
+  stock INTEGER NOT NULL CHECK (stock >= 0)
+)");
+$db->exec("CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  customer TEXT NOT NULL,
+  cake_id INTEGER NOT NULL REFERENCES cakes(id),
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)");
+$db->exec("CREATE TABLE users (name TEXT PRIMARY KEY, password TEXT NOT NULL)");
+
+$db->exec("INSERT INTO cakes (name, price, stock) VALUES ('Donat', 7000, 12), ('Lapis', 15000, 4), ('Pai', 12000, 0)");
+
+$password = readline("Kata sandi untuk rani: ");
+$add = $db->prepare("INSERT INTO users VALUES ('rani', ?)");
+$add->execute([password_hash($password, PASSWORD_DEFAULT)]);
+
+echo "Database siap\n";
+```
+
+```bash
+php setup.php
+```
+
+Ketik kata sandi pilihanmu, lalu Enter. Kata sandinya tidak pernah ditulis di dalam kode.
+
+## 3. Toko
+
+Buat `index.php`:
+
+```php
+<?php
+require __DIR__ . "/app.php";
+
+$customer = trim($_POST["customer"] ?? "");
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    checkToken();
+    $cakeId = (int) ($_POST["cake_id"] ?? 0);
+    $quantity = (int) ($_POST["quantity"] ?? 0);
+
+    if ($customer === "" || $quantity < 1) {
+        $error = "Isi nama dan jumlah yang benar.";
+    } else {
+        $db->beginTransaction();
+        $take = $db->prepare("UPDATE cakes SET stock = stock - ? WHERE id = ? AND stock >= ?");
+        $take->execute([$quantity, $cakeId, $quantity]);
+
+        if ($take->rowCount() === 1) {
+            $db->prepare("INSERT INTO orders (customer, cake_id, quantity) VALUES (?, ?, ?)")
+                ->execute([$customer, $cakeId, $quantity]);
+            $db->commit();
+            redirect("index.php?ok=1");
+        }
+        $db->rollBack();
+        $error = "Stoknya tidak cukup.";
+    }
+}
+
+$cakes = $db->query("SELECT * FROM cakes ORDER BY name")->fetchAll();
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toko Kue Rani</title>
+</head>
+<body>
+  <h1>Toko Kue Rani</h1>
+  <?php if (isset($_GET["ok"])): ?><p>Pesanan diterima. Terima kasih!</p><?php endif; ?>
+  <?php if ($error): ?><p style="color: crimson"><?= e($error) ?></p><?php endif; ?>
+
+  <?php foreach ($cakes as $cake): ?>
+    <h2><?= e($cake["name"]) ?>, <?= rupiah($cake["price"]) ?></h2>
+    <?php if ($cake["stock"] === 0): ?>
+      <p>Habis</p>
+    <?php else: ?>
+      <form method="post" action="index.php">
+        <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
+        <input type="hidden" name="cake_id" value="<?= $cake["id"] ?>">
+        <label>Nama: <input name="customer" value="<?= e($customer) ?>" required></label>
+        <label>Jumlah: <input name="quantity" type="number" min="1" max="<?= $cake["stock"] ?>" value="1"></label>
+        <button>Pesan</button>
+      </form>
+    <?php endif; ?>
+  <?php endforeach; ?>
+
+  <p><a href="orders.php">Halaman Rani</a></p>
+</body>
+</html>
+```
+
+Lihat `UPDATE ... AND stock >= ?`. Pemeriksaan dan pengurangan stok terjadi dalam satu perintah. Kalau dua orang memesan kue terakhir bersamaan, hanya satu yang berhasil. `rowCount()` memberi tahu apakah ada baris yang berubah.
+
+Jalankan dan coba memesan:
+
+```bash
+php -S localhost:8000
+```
+
+## 4. Login dan daftar pesanan
+
+Buat `login.php`:
+
+```php
+<?php
+require __DIR__ . "/app.php";
+
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    checkToken();
+    $find = $db->prepare("SELECT password FROM users WHERE name = ?");
+    $find->execute([$_POST["name"] ?? ""]);
+    $hash = $find->fetchColumn();
+
+    if ($hash !== false && password_verify($_POST["password"] ?? "", $hash)) {
+        session_regenerate_id(true);
+        $_SESSION["user"] = $_POST["name"];
+        redirect("orders.php");
+    }
+    $error = "Nama atau kata sandi salah.";
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Login</title></head>
+<body>
+  <h1>Login</h1>
+  <?php if ($error): ?><p style="color: crimson"><?= e($error) ?></p><?php endif; ?>
+  <form method="post">
+    <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
+    <p><label>Nama: <input name="name" autocomplete="username"></label></p>
+    <p><label>Kata sandi: <input type="password" name="password" autocomplete="current-password"></label></p>
+    <button>Masuk</button>
+  </form>
+</body>
+</html>
+```
+
+Buat `orders.php`:
+
+```php
+<?php
+require __DIR__ . "/app.php";
+
+if (!isset($_SESSION["user"])) {
+    redirect("login.php");
+}
+
+$orders = $db->query("
+  SELECT o.id, o.customer, c.name AS cake, o.quantity, o.quantity * c.price AS total
+  FROM orders o
+  JOIN cakes c ON c.id = o.cake_id
+  ORDER BY o.id DESC
+")->fetchAll();
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Pesanan</title></head>
+<body>
+  <h1>Pesanan</h1>
+  <table>
+    <tr><th>No</th><th>Pelanggan</th><th>Kue</th><th>Jumlah</th><th>Total</th></tr>
+    <?php foreach ($orders as $order): ?>
+      <tr>
+        <td><?= $order["id"] ?></td>
+        <td><?= e($order["customer"]) ?></td>
+        <td><?= e($order["cake"]) ?></td>
+        <td><?= $order["quantity"] ?></td>
+        <td><?= rupiah($order["total"]) ?></td>
+      </tr>
+    <?php endforeach; ?>
+  </table>
+  <p>Pemasukan: <?= rupiah(array_sum(array_column($orders, "total"))) ?></p>
+</body>
+</html>
+```
+
+## 5. Uji seperti orang jahil
+
+<Steps>
+
+1. Buka `orders.php` tanpa login. Kamu harus dilempar ke `login.php`.
+2. Pesan 4 Lapis. Lapis harus menjadi "Habis".
+3. Pesan dengan nama `<b>Budi</b>`. Di `orders.php` harus tampil sebagai teks, bukan tulisan tebal.
+4. Kirim form tanpa kode rahasia. Jawabannya harus "Form ini sudah kedaluwarsa":
+
+   ```bash
+   curl -d "customer=X&cake_id=1&quantity=1" http://localhost:8000/index.php
+   ```
+
+</Steps>
+
+## Tantangan
+
+- Tambahkan tombol **Keluar** seperti di materi Session.
+- Tambahkan form di `orders.php` untuk menambah stok.
+- Simpan di Git. Tulis `shop.db` di `.gitignore`, karena isinya data pelanggan.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `no such table: cakes` | `setup.php` belum dijalankan di folder ini | `php setup.php` |
+| Selalu "Form ini sudah kedaluwarsa" | Input `token` tidak ada di form | Tambahkan `<input type="hidden" name="token" ...>` |
+| `Call to undefined function readline()` | PHP-mu tanpa readline | Ganti dengan `trim(fgets(STDIN))` |
+| Stok berkurang, tapi pesanannya tidak ada | `commit()` atau `INSERT` terlewat | Keduanya ada di antara `beginTransaction()` dan `commit()` |
+
+## Ringkasan
+
+<Recap>
+
+- Satu file bersama, dan setiap halaman mulai dengan `require`.
+- Setiap form POST: periksa kodenya, periksa isinya, simpan, lalu redirect.
+- Kalau dua perubahan harus terjadi bersama, pakai transaksi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="php-proyek-04" />
+
+<Exercise id="php-proyek-05" />
+
+<Exercise id="php-proyek-06" />
+
+<Exercise id="php-proyek-07" />

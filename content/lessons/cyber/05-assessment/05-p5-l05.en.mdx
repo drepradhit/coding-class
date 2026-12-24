@@ -1,0 +1,82 @@
+---
+title: "Automation and retest"
+description: "Turn a finding into a repeatable test and understand the limits of tools."
+track: cyber
+module: "Assessment and reporting"
+order: 5
+duration: 20
+level: pemula
+exercises: [cyber-p5-l05-02, cyber-p5-l05-03]
+tags: [cyber, assessment]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can prove that a fix works and make the test run automatically.
+
+## Before you start
+
+You can already summarise status codes with `curl -w`.
+
+## A retest has two sides
+
+1. The request that used to get through **must be refused**.
+2. Normal use **must still work**.
+
+If you only test the first, the feature may be broken for everyone. Then check other paths to the same data, such as the API.
+
+## Make it a script
+
+Save the test so it can run after every change. On your laptop create `test-orders.sh`:
+
+```bash
+#!/usr/bin/env bash
+code() { curl -s -o /dev/null -w "%{http_code}" -b "sesi=$BUDI_SESSION" "$1"; }
+
+[ "$(code "$SITE/pesanan/1001")" = 200 ] || { echo "FAIL: own order does not open"; exit 1; }
+[ "$(code "$SITE/pesanan/1002")" = 404 ] || { echo "FAIL: someone else's order opens"; exit 1; }
+echo "PASS"
+```
+
+`$SITE` and `$BUDI_SESSION` come from outside, so no secret is written in the file. `exit 1` tells other systems the test failed.
+
+## Automated tools
+
+| Tool | Good for | Cannot |
+|---|---|---|
+| `npm audit` | Libraries with known weaknesses | Weaknesses in your own code |
+| ZAP | Headers and common patterns on pages | Understand who may see what |
+| Your own test | Findings that already happened | Find what you have not thought of |
+
+Prove every tool result before it goes in a report. Run tools only against applications you own or may test.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p5-l05-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Marking it done because the developer said so | Run the same request again |
+| Keeping tokens in the script | Pass them in from outside |
+| Treating a clean result as safe | Write what the tool actually checked |
+
+## Summary
+
+<Recap>
+
+- Retest: attack refused, normal use still working.
+- Save it as a script so old holes do not return.
+- Tools help but do not understand your business rules.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p5-l05-03" />

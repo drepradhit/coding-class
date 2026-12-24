@@ -1,170 +1,122 @@
 ---
-title: Closure and this
-description: Understanding closure as a function that remembers its creation scope, and understanding the value of this that depends on how a function is called.
+title: "Closures and this"
+description: "Make functions that remember, and see why this can get lost."
 track: javascript
 module: Konsep Lanjutan
 order: 1
-duration: 15
 level: lanjut
-exercises: [javascript-closure-01, javascript-closure-02, javascript-closure-03]
 tags: [closure, this, scope, lexical, context]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-closure-05, javascript-closure-06, javascript-closure-07]
+updatedAt: 2026-12-24
 ---
 
-## Functions that remember
+## Goal
 
-<Chat>
-<Say who="kamu">I made a counter inside a function, then returned the inner function. Strangely, the counter still remembers its value even after the outer function finished. Why?</Say>
-<Say who="bit">That's a **closure**! Functions carry a reference to the scope where they were created. Even after the outer function is done, its variables stay alive as long as the inner function still holds them.</Say>
-</Chat>
+You can make a function that remembers a value, and repair a lost `this`.
 
-## Basic closure
+## Before you start
+
+You know scope from [Scope](/belajar/javascript/function/scope).
+
+## A function that remembers
 
 <TryIt>
-```js
-function makeCounter(start = 0) {
-  let count = start; // this variable is "closed over" by the inner functions
 
-  return {
-    increment() { count++; return count; },
-    decrement() { count--; return count; },
-    reset()     { count = start; },
-    value()     { return count; },
+```js
+function makeCounter() {
+  let count = 0;
+  return () => {
+    count++;
+    return count;
   };
 }
 
-const c1 = makeCounter(10);
-const c2 = makeCounter();  // start 0
+const queueA = makeCounter();
+const queueB = makeCounter();
 
-console.log(c1.increment()); // 11
-console.log(c1.increment()); // 12
-console.log(c2.increment()); // 1 — separate from c1
-c1.reset();
-console.log(c1.value());     // 10
+console.log(queueA(), queueA(), queueA());
+console.log(queueB());
 ```
+
 </TryIt>
 
-`count` belongs to each `makeCounter` call. Two counters have separate `count` values because each call creates a new scope.
+`makeCounter` has finished, yet `count` lives on. The function inside still holds it, like a backpack it carries away. This is called a **closure**.
 
-## Closure for private data
+Each `makeCounter()` call makes a new backpack, so the two queues are separate. Nobody outside can touch `count`.
+
+## What is it good for?
 
 <TryIt>
+
 ```js
-function makeAccount(initial) {
-  let balance = initial; // inaccessible from outside
+const withDiscount = (percent) => (price) => price - (price * percent) / 100;
 
-  return {
-    deposit(amount) {
-      if (amount > 0) balance += amount;
-    },
-    withdraw(amount) {
-      if (amount > balance) throw new Error("Insufficient funds");
-      balance -= amount;
-    },
-    check() { return balance; },
-  };
-}
+const memberPrice = withDiscount(10);
+const partnerPrice = withDiscount(25);
 
-const account = makeAccount(500000);
-account.deposit(100000);
-console.log(account.check());    // 600000
-// console.log(balance);          // ReferenceError!
+console.log(memberPrice(50000), partnerPrice(50000));
+console.log([4000, 38000].map(memberPrice));
 ```
+
 </TryIt>
 
-## this — a shifting context
+You fill in one part now and the rest later. Every `addEventListener` callback that uses a variable from outside is a closure too. You have used them since module 11.
 
-The value of `this` depends on **how a function is called**, not where it's written:
+## Why `this` gets lost
 
 <TryIt>
+
 ```js
 const shop = {
-  name: "Warung Bu Siti",
-  greet() {
-    console.log("Welcome to", this.name);
-  }
+  name: "Rani's Shop",
+  hello() {
+    return `Hello from ${this?.name}`;
+  },
 };
 
-shop.greet(); // this = shop → "Warung Bu Siti"
+console.log(shop.hello());
 
-const fn = shop.greet;
-fn(); // this = undefined (strict) or window → name is undefined
+const hello = shop.hello;
+console.log(hello());
+
+const fixed = () => shop.hello();
+console.log(fixed());
 ```
+
 </TryIt>
 
-Solution: use an **arrow function** which has no `this` of its own — it uses `this` from the outer scope:
+`this` is decided by **how you call it**: whatever is before the dot. `hello()` has no dot, so `this` is lost.
 
-<TryIt>
-```js
-class Timer {
-  constructor() {
-    this.seconds = 0;
-  }
+The same happens when you pass `shop.hello` as a callback. Two ways to fix it:
 
-  start() {
-    // arrow function: this refers to the Timer instance
-    this.interval = setInterval(() => {
-      this.seconds++;
-      console.log(this.seconds);
-    }, 1000);
-  }
+| Way | Example |
+|---|---|
+| Wrap it in an arrow | `button.addEventListener("click", () => shop.hello())` |
+| Tie it with `bind` | `button.addEventListener("click", shop.hello.bind(shop))` |
 
-  stop() {
-    clearInterval(this.interval);
-  }
-}
-```
-</TryIt>
+## Common mistakes
 
-Or use `.bind(this)` to "lock in" this:
+| What you see | Cause | Fix |
+|---|---|---|
+| Every counter always says 1 | `makeCounter()` is called again each time | Store its result in a variable |
+| `Cannot read properties of undefined` in a method | `this` was lost | Wrap it in an arrow |
+| `this` is the button | An ordinary function as a listener | Use an arrow |
 
-```js
-this.interval = setInterval(this.tick.bind(this), 1000);
-```
-
-<Compare>
-<Side title="Regular function (this can get lost)" tone="coral" good={false}>
-
-```js
-class A {
-  constructor() { this.x = 42; }
-  go() {
-    setTimeout(function() {
-      console.log(this.x); // undefined!
-    }, 100);
-  }
-}
-```
-
-</Side>
-<Side title="Arrow function (this is safe)" tone="teal" good>
-
-```js
-class A {
-  constructor() { this.x = 42; }
-  go() {
-    setTimeout(() => {
-      console.log(this.x); // 42
-    }, 100);
-  }
-}
-```
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- **Closure**: a function carries a reference to variables from its creation scope.
-- Closures are useful for private data and factory functions.
-- `this` depends on how the function is called, not where it was written.
-- Arrow functions have no `this` of their own — they use `this` from the outer scope.
-- Use arrow functions or `.bind(this)` in callbacks to keep `this` safe.
+- A closure is a function that remembers the variables around it.
+- Every call makes a new memory.
+- `this` is what stands before the dot when you call.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-closure-01" />
-<Exercise id="javascript-closure-02" />
-<Exercise id="javascript-closure-03" />
+<Exercise id="javascript-closure-05" />
+
+<Exercise id="javascript-closure-06" />
+
+<Exercise id="javascript-closure-07" />

@@ -1,0 +1,85 @@
+---
+title: "Decoder and encoding"
+description: "Read encoded values, and why encoding is not protection."
+track: cyber
+module: "Reading evidence"
+order: 6
+duration: 15
+level: pemula
+exercises: [cyber-p3-l06-02, cyber-p3-l06-03]
+tags: [cyber, evidence]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can recognise and read Base64 and URL encoding, even when applied twice.
+
+## Before you start
+
+Nothing is required. If Burp is open, you can try this in its Decoder tab.
+
+## Encoding, encryption, hashing
+
+| | Reversible? | Needs a key? | Purpose |
+|---|---|---|---|
+| Encoding | Yes | No | Send data safely as text |
+| Encryption | Yes | **Yes** | Keep it secret |
+| Hashing | No | No | Check for a match |
+
+Encoding only changes how something is written. If an application "protects" data with Base64, that data is in the open.
+
+## Recognising it
+
+- **Base64**: letters, digits, `+` and `/`, sometimes ending in `=`. Example `aGFsbw==`.
+- **URL encoding**: many percent signs. Example `bolu%20pandan`.
+
+<Run cmd={"echo aGFsbw== | base64 -d"} />
+
+## Using Burp's Decoder
+
+<Steps>
+
+1. Open the **Decoder** tab.
+2. Paste the text into **Before**.
+3. Click the wand icon (**Suggest recipe**). Burp guesses the encoding and fills the **Recipe** panel.
+4. Press **Run**. The result appears in **After**.
+5. If it still looks encoded, add the same step to the Recipe and run again.
+
+</Steps>
+
+You can also highlight a value in any request, right-click and choose **Send to Decoder**.
+
+<Callout type="warning">
+Never paste a real person's token or cookie into an online decoder. Use tools on your own computer.
+</Callout>
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p3-l06-02" />
+
+## Common mistakes
+
+| Message or symptom | Meaning | What to do |
+|---|---|---|
+| `error decoding base64 input stream` | The text is cut off or is not Base64 | Copy it again in full |
+| Your encoded result ends differently from the example | `echo` added a line break | Use `echo -n` |
+| The result is still gibberish | It may be encoded twice, or be binary data | Try once more |
+
+## Summary
+
+<Recap>
+
+- Encoding can be read without a key, so it protects nothing.
+- `base64` encodes, `base64 -d` decodes.
+- For URLs, let `--data-urlencode` or the Inspector handle it.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p3-l06-03" />

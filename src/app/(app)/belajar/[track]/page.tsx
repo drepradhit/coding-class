@@ -98,7 +98,7 @@ export default async function TrackPage({
             {m.course.summary(world, lessons.length, modules.length)}
           </span>
           <h1 className="relative text-h1 [overflow-wrap:anywhere] max-md:-mt-2">{t.title}</h1>
-          <div className="col-span-full max-w-[60ch] text-secondary max-sm:[&_.lesson-prose]:text-body">
+          <div className="col-span-full max-w-[60ch] text-secondary max-md:order-1 max-sm:[&_.lesson-prose]:text-body">
             <MDXContent code={t.body} />
           </div>
           <div className="col-span-full max-w-sm">

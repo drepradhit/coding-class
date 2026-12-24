@@ -1,86 +1,164 @@
 ---
-title: Struct dan impl
-description: Kelompokkan data dengan struct, tambahkan method dan fungsi pembuat dengan impl, dan tampilkan isinya dengan derive Debug.
+title: "Struct, Impl, dan Trait"
+description: "Satukan data, beri method, dan simpan benda berbeda dalam satu daftar."
 track: rust
 module: Struct dan Enum
 order: 1
-duration: 7
 level: menengah
-exercises: [rust-struct-01, rust-struct-02]
 tags: [struct, impl, method, self, derive, Debug]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-struct-03, rust-struct-04, rust-struct-05]
+updatedAt: 2026-12-24
 ---
 
-## Struct
+## Tujuan
+
+Kamu bisa membuat tipe sendiri dengan method, dan memakai trait untuk benda yang berbeda.
+
+## Sebelum mulai
+
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
+
+## Kue yang menjaga stoknya
+
+Buat `src/bin/cake.rs`:
 
 ```rust
-#[derive(Debug)]
-struct Hero {
+#[derive(Debug, Clone, PartialEq)]
+struct Cake {
     name: String,
-    hp: u32,
-    level: u8,
+    price: u32,
+    stock: u32,
 }
 
-let bit = Hero { name: String::from("Bit"), hp: 100, level: 1 };
-println!("{} HP {}", bit.name, bit.hp);
-println!("{:?}", bit);
+impl Cake {
+    fn new(name: &str, price: u32, stock: u32) -> Self {
+        Self { name: name.to_string(), price, stock }
+    }
+
+    fn value(&self) -> u32 {
+        self.price * self.stock
+    }
+
+    fn sell(&mut self, quantity: u32) -> bool {
+        if quantity == 0 || quantity > self.stock {
+            return false;
+        }
+        self.stock -= quantity;
+        true
+    }
+}
+
+fn main() {
+    let mut donut = Cake::new("Donat", 7000, 5);
+    println!("Jual 2: {}", donut.sell(2));
+    println!("Jual 9: {}", donut.sell(9));
+    println!("{} {}", donut.name, donut.value());
+    println!("{donut:?}");
+    println!("{}", donut == donut.clone());
+}
+```
+
+```bash
+cargo run -q --bin cake
 ```
 
 <Output>
-Bit HP 100
-Hero \{ name: "Bit", hp: 100, level: 1 \}
+Jual 2: true
+Jual 9: false
+Donat 21000
+Cake &#123; name: "Donat", price: 7000, stock: 3 &#125;
+true
 </Output>
 
-`#[derive(Debug)]` meminta Rust membuatkan format `{:?}` secara otomatis.
+| Bagian | Artinya |
+|---|---|
+| `struct Cake { ... }` | Data yang selalu bersama |
+| `impl Cake { ... }` | Method untuk `Cake` |
+| `Self { ... }` | Kue yang baru |
+| `&self` | Method ini hanya membaca |
+| `&mut self` | Method ini mengubah kuenya |
+| `Cake::new(...)` | Tanpa `self`, jadi dipanggil dengan `::` |
 
-## impl: method milik struct
+`#[derive(...)]` meminta Rust menulis kemampuan standar untukmu: `Debug` untuk `{:?}`, `Clone` untuk `clone()`, dan `PartialEq` untuk `==`.
+
+## Trait: janji untuk banyak tipe
+
+Buat `src/bin/products.rs`:
 
 ```rust
-impl Hero {
-    fn new(name: &str) -> Self {
-        Self { name: name.to_string(), hp: 100, level: 1 }
-    }
+trait Product {
+    fn price(&self) -> u32;
 
-    fn is_alive(&self) -> bool {
-        self.hp > 0
-    }
-
-    fn take_hit(&mut self, dmg: u32) {
-        self.hp = self.hp.saturating_sub(dmg);
+    fn label(&self) -> String {
+        String::from("Kue")
     }
 }
 
-let mut rani = Hero::new("Rani");
-rani.take_hit(130);
-println!("{} hidup? {}", rani.name, rani.is_alive());
+struct Plain;
+
+struct Gift {
+    cakes: u32,
+}
+
+impl Product for Plain {
+    fn price(&self) -> u32 {
+        7000
+    }
+}
+
+impl Product for Gift {
+    fn price(&self) -> u32 {
+        self.cakes * 7000 + 5000
+    }
+
+    fn label(&self) -> String {
+        format!("Paket isi {}", self.cakes)
+    }
+}
+
+fn main() {
+    let order: Vec<Box<dyn Product>> = vec![Box::new(Plain), Box::new(Gift { cakes: 4 })];
+    for product in &order {
+        println!("{}: {}", product.label(), product.price());
+    }
+}
+```
+
+```bash
+cargo run -q --bin products
 ```
 
 <Output>
-Rani hidup? false
+Kue: 7000
+Paket isi 4: 33000
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="Hero::new">Fungsi tanpa self, dipanggil dengan ::</FlowStep>
-<FlowStep icon="search" title="&self">Method yang membaca</FlowStep>
-<FlowStep icon="fix" title="&mut self">Method yang mengubah</FlowStep>
-</Flow>
+`Product` berjanji ada `price`. `label` sudah punya isi, jadi `Plain` tidak perlu menulisnya. `Box<dyn Product>` berarti "sebuah produk, jenisnya apa saja". Rust tidak punya pewarisan class. Trait adalah penggantinya.
 
-<Callout type="info">
-`saturating_sub` mengurangi tapi berhenti di 0. Tipe `u32` tidak boleh negatif, jadi pengurangan biasa yang melewati 0 akan membuat program panik.
-</Callout>
+<Exercise id="rust-struct-03" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `E0277: Cake doesn't implement Debug` | `{:?}` tanpa kemampuannya | `#[derive(Debug)]` |
+| `E0596: cannot borrow donut as mutable` | Method `&mut self` pada variabel biasa | `let mut donut` |
+| `E0594: cannot assign to self.stock, which is behind a & reference` | Method-nya `&self` | `&mut self` |
+| `E0046: not all trait items implemented, missing: price` | Janjinya belum dipenuhi | Tulis `fn price` |
 
 ## Ringkasan
 
 <Recap>
 
-- `struct Nama { field: Tipe, ... }` mengelompokkan data.
-- `impl Nama { ... }` berisi method dan fungsi terkait.
-- `&self` membaca, `&mut self` mengubah, tanpa self = fungsi seperti `new`.
-- `#[derive(Debug)]` mengaktifkan `{:?}`.
+- `struct` untuk data, `impl` untuk method.
+- `&self` membaca, `&mut self` mengubah.
+- Trait menyatukan tipe yang berbeda.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-struct-01" />
-<Exercise id="rust-struct-02" />
+<Exercise id="rust-struct-04" />
+
+<Exercise id="rust-struct-05" />

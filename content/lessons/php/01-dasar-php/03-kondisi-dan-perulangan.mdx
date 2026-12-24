@@ -1,130 +1,194 @@
 ---
-title: Kondisi dan Perulangan
-description: Ambil keputusan dengan if, elseif, dan match, lalu ulangi kode dengan for, while, dan foreach.
+title: "Kondisi dan Perulangan"
+description: "Beri diskon, tampilkan daftar menu, dan pakai nilai cadangan."
 track: php
 module: Dasar PHP
 order: 3
-duration: 10
 level: pemula
-exercises: [php-kondisi-01, php-kondisi-02, php-kondisi-03]
 tags: [if, elseif, match, for, while, foreach, ??]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [php-kondisi-04, php-kondisi-05, php-kondisi-06, php-kondisi-07]
+updatedAt: 2026-12-24
 ---
 
-## if, elseif, else
+## Tujuan
+
+Kamu bisa membuat halaman yang menampilkan semua kue, dengan tulisan "Habis" untuk yang stoknya 0.
+
+## Sebelum mulai
+
+PHP sudah terpasang, dan folder `belajar-php` terbuka di VS Code. Belum? Ikuti [Pasang PHP](/belajar/php/dasar-php/halo-php). Simpan setiap contoh sebagai file, lalu jalankan dengan `php nama-file.php`.
+
+## `if`, `elseif`, `else`
 
 ```php
-$score = 82;
+<?php
+$total = 120000;
 
-if ($score >= 90) {
-    $grade = "A";
-} elseif ($score >= 75) {
-    $grade = "B";
+if ($total >= 200000) {
+    $discount = 20;
+} elseif ($total >= 100000) {
+    $discount = 10;
 } else {
-    $grade = "C";
+    $discount = 0;
 }
-echo "Nilai kamu: $grade";
+
+echo "Diskon $discount%\n";
 ```
 
 <Output>
-Nilai kamu: B
+Diskon 10%
 </Output>
 
-Perhatikan: PHP menulis `elseif` sebagai satu kata.
+Diperiksa dari atas. Yang pertama benar dipakai, sisanya dilewati.
 
-## match: pilihan yang rapi
+| Tanda | Artinya |
+|---|---|
+| `===` `!==` | Sama, tidak sama |
+| `>=` `<=` | Paling sedikit, paling banyak |
+| `&&` | Dan |
+| `!` | Tidak |
+
+Untuk "atau", tulis dua garis tegak: `$a || $b`.
+
+## `match`: memilih dari beberapa nilai
 
 ```php
-$day = "sabtu";
+<?php
+$status = "paid";
 
-$info = match ($day) {
-    "sabtu", "minggu" => "Libur, toko buka sampai malam",
-    "jumat"           => "Buka setelah salat Jumat",
-    default           => "Buka 08.00 - 21.00",
+$label = match ($status) {
+    "new" => "Menunggu pembayaran",
+    "paid", "packed" => "Sedang disiapkan",
+    "sent" => "Dalam perjalanan",
+    default => "Tidak dikenal",
 };
-echo $info;
+
+echo $label, "\n";
 ```
 
 <Output>
-Libur, toko buka sampai malam
+Sedang disiapkan
 </Output>
 
-<Compare>
-<Side title="match" tone="teal" good>
+`match` membandingkan dengan `===` dan menghasilkan nilai. Jangan lupa titik koma setelah `}`.
 
-Mengembalikan nilai, membandingkan dengan `===`, tidak perlu `break`.
-
-</Side>
-<Side title="switch" tone="sky">
-
-Gaya lama: membandingkan dengan `==` dan butuh `break` di setiap `case`.
-
-</Side>
-</Compare>
-
-## Nilai cadangan dengan ??
+## Nilai cadangan: `??`
 
 ```php
-$name = $_GET['name'] ?? 'Tamu';
-echo "Halo, $name";
+<?php
+$user = ["name" => "Budi"];
+
+echo $user["name"] ?? "Tamu", "\n";
+echo $user["city"] ?? "Kota belum diisi", "\n";
 ```
 
-`??` memakai nilai kanan kalau nilai kiri tidak ada atau `null`. Sangat sering dipakai untuk input form.
+<Output>
+Budi
+Kota belum diisi
+</Output>
 
-## Perulangan
+`??` memakai sisi kanan kalau sisi kiri tidak ada atau `null`. Kamu akan sering memakainya untuk isian form.
+
+## Mengulang
 
 ```php
+<?php
 for ($i = 1; $i <= 3; $i++) {
-    echo "Antrean ke-$i\n";
+    echo "Antrean $i\n";
 }
 
-$stock = 3;
+$stock = 5;
 while ($stock > 0) {
-    echo "Sisa stok: $stock\n";
-    $stock--;
+    $stock -= 2;
+    echo "Sisa $stock\n";
 }
 ```
 
 <Output>
-Antrean ke-1
-Antrean ke-2
-Antrean ke-3
-Sisa stok: 3
-Sisa stok: 2
-Sisa stok: 1
+Antrean 1
+Antrean 2
+Antrean 3
+Sisa 3
+Sisa 1
+Sisa -1
 </Output>
 
-## foreach: teman akrab array
+Sisa minus? Syarat `while` diperiksa **sebelum** setiap putaran, dan 1 masih lebih dari 0. Ganti syaratnya menjadi `$stock >= 2`.
+
+## `foreach`: satu per satu
 
 ```php
-$menu = ["Kopi" => 18000, "Teh" => 12000, "Roti" => 15000];
+<?php
+$menu = ["Donat" => 7000, "Lapis" => 15000];
 
 foreach ($menu as $name => $price) {
-    if ($price > 16000) continue;   // lewati yang mahal
     echo "$name: Rp$price\n";
 }
 ```
 
 <Output>
-Teh: Rp12000
-Roti: Rp15000
+Donat: Rp7000
+Lapis: Rp15000
 </Output>
 
-`continue` melompat ke putaran berikutnya, `break` menghentikan perulangan sepenuhnya.
+## Di dalam HTML
+
+Buat `menu.php`. Di dalam HTML, bentuk dengan titik dua lebih mudah dibaca: kamu melihat `endforeach`, bukan `}` yang entah milik siapa.
+
+```php
+<?php
+$menu = [
+    ["name" => "Donat", "price" => 7000, "stock" => 12],
+    ["name" => "Lapis", "price" => 15000, "stock" => 0],
+];
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Menu</title></head>
+<body>
+  <h1>Menu</h1>
+  <ul>
+    <?php foreach ($menu as $cake): ?>
+      <li>
+        <?= $cake["name"] ?>: Rp<?= $cake["price"] ?>
+        <?php if ($cake["stock"] === 0): ?>
+          <strong>Habis</strong>
+        <?php endif; ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+</body>
+</html>
+```
+
+Jalankan `php -S localhost:8000`, lalu buka [http://localhost:8000/menu.php](http://localhost:8000/menu.php). Tambah satu kue ke array-nya, simpan, dan muat ulang.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Selalu masuk ke `if` | `=` mengisi, bukan membandingkan | `===` |
+| `Unhandled match case` | Tidak ada pilihan yang cocok | Tambahkan `default` |
+| Halamannya tidak pernah selesai | Syarat `while` tidak pernah salah | Ubah nilainya di dalam loop |
+| `Undefined array key "stok"` | Nama key-nya berbeda | Samakan, atau pakai `??` |
 
 ## Ringkasan
 
 <Recap>
 
-- `if / elseif / else` untuk keputusan bertingkat.
-- `match` mengembalikan nilai dan membandingkan secara ketat.
-- `??` memberi nilai cadangan kalau data tidak ada.
-- `for`, `while`, dan `foreach ($arr as $key => $value)` untuk mengulang.
+- `if` untuk syarat, `match` untuk memilih dari beberapa nilai.
+- `foreach ($array as $key => $value)` membaca array.
+- `??` memberi nilai cadangan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="php-kondisi-01" />
-<Exercise id="php-kondisi-02" />
-<Exercise id="php-kondisi-03" />
+<Exercise id="php-kondisi-04" />
+
+<Exercise id="php-kondisi-05" />
+
+<Exercise id="php-kondisi-06" />
+
+<Exercise id="php-kondisi-07" />

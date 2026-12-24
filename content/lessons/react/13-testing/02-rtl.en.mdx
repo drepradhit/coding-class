@@ -1,150 +1,173 @@
 ---
-title: React Testing Library
-description: Testing React components from the user's perspective with React Testing Library.
+title: "Test Components"
+description: "Test a form the way visitors use it: find the label, type, click."
 track: react
 module: Testing React
 order: 2
-duration: 13
 level: menengah
-exercises: [react-rtl-01, react-rtl-02, react-rtl-03]
 tags: [RTL, React Testing Library, render, screen, userEvent]
-updatedAt: 2026-12-07
+duration: 25
+exercises: [react-rtl-04, react-rtl-05, react-rtl-06]
+updatedAt: 2026-12-24
 ---
 
-## Test like a user
+## Goal
 
-<Chat>
-<Say who="kamu">How do I test React components, not just functions?</Say>
-<Say who="bit">With React Testing Library. The principle: test the way a user uses your app. Find elements by the text they can see, not by implementation details.</Say>
-</Chat>
+You can test a component through what people see and click.
 
-**React Testing Library (RTL)** is a library for testing React components by finding and interacting with elements the way a real user would.
+## Before you start
 
-## Installation
+You carry on with the project `shop-react` from [Test Logic with Vitest](/belajar/react/testing/vitest).
+
+## 1. Install it
 
 ```bash
-npm install -D @testing-library/react @testing-library/user-event @testing-library/jest-dom
+npm install -D jsdom @testing-library/react @testing-library/jest-dom @testing-library/user-event
 ```
 
-## First test
+| Package | What it is for |
+|---|---|
+| `jsdom` | A pretend page, without opening a browser |
+| `@testing-library/react` | Shows a component and finds things in it |
+| `@testing-library/user-event` | Types and clicks like a person |
+| `@testing-library/jest-dom` | Checks such as `toBeInTheDocument` |
 
-```tsx
-// src/components/Button.tsx
-interface ButtonProps {
-  onClick: () => void;
-  children: React.ReactNode;
-  disabled?: boolean;
-}
+## 2. Set it up
 
-export function Button({ onClick, children, disabled }: ButtonProps) {
+Replace `vite.config.js`. Note that `defineConfig` now comes from `vitest/config`:
+
+```js
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [react()],
+  test: {
+    environment: "jsdom",
+    setupFiles: "./src/setupTests.js",
+  },
+});
+```
+
+Create `src/setupTests.js`:
+
+```js
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
+
+afterEach(cleanup);
+```
+
+`cleanup` clears the page after each test, so tests do not get in each other's way.
+
+## 3. The component
+
+Create `src/OrderForm.jsx`:
+
+```jsx
+import { useState } from "react";
+
+export default function OrderForm({ onOrder }) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (name.trim() === "") {
+      setError("Enter a name");
+      return;
+    }
+    setError("");
+    onOrder(name);
+  }
+
   return (
-    <button onClick={onClick} disabled={disabled}>
-      {children}
-    </button>
+    <form onSubmit={handleSubmit}>
+      <label htmlFor="name">Name</label>
+      <input id="name" value={name} onChange={(event) => setName(event.target.value)} />
+      <button>Order</button>
+      {error && <p role="alert">{error}</p>}
+    </form>
   );
 }
 ```
 
-```tsx
-// src/components/Button.test.tsx
+## 4. The tests
+
+Create `src/OrderForm.test.jsx`:
+
+```jsx
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { vi, it, expect } from "vitest";
-import { Button } from "./Button";
+import { expect, test, vi } from "vitest";
+import OrderForm from "./OrderForm.jsx";
 
-it("calls onClick when clicked", async () => {
-  const handleClick = vi.fn(); // mock function
-  render(<Button onClick={handleClick}>Order</Button>);
+test("sends the name you type", async () => {
+  const user = userEvent.setup();
+  const onOrder = vi.fn();
+  render(<OrderForm onOrder={onOrder} />);
 
-  const button = screen.getByRole("button", { name: "Order" });
-  await userEvent.click(button);
+  await user.type(screen.getByLabelText("Name"), "Sari");
+  await user.click(screen.getByRole("button", { name: "Order" }));
 
-  expect(handleClick).toHaveBeenCalledOnce();
+  expect(onOrder).toHaveBeenCalledWith("Sari");
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
 });
 
-it("disabled button cannot be clicked", async () => {
-  const handleClick = vi.fn();
-  render(<Button onClick={handleClick} disabled>Order</Button>);
+test("refuses an empty name", async () => {
+  const user = userEvent.setup();
+  const onOrder = vi.fn();
+  render(<OrderForm onOrder={onOrder} />);
 
-  const button = screen.getByRole("button", { name: "Order" });
-  expect(button).toBeDisabled();
-});
-```
+  await user.click(screen.getByRole("button", { name: "Order" }));
 
-## Queries: how to find elements
-
-```tsx
-// getBy: fails if not found (good for things that must be there)
-screen.getByRole("button", { name: "Submit" });
-screen.getByText("Welcome");
-screen.getByLabelText("Email");
-screen.getByPlaceholderText("Enter your name");
-
-// queryBy: returns null if not found (good for checking absence)
-screen.queryByText("Loading...");
-
-// findBy: async, waits for element to appear
-await screen.findByText("Data loaded successfully");
-```
-
-## Testing a form
-
-```tsx
-// src/components/LoginForm.tsx
-export function LoginForm({ onLogin }: { onLogin: (data: { email: string; password: string }) => void }) {
-  // ... form implementation
-}
-```
-
-```tsx
-// src/components/LoginForm.test.tsx
-it("submits the correct form data", async () => {
-  const handleLogin = vi.fn();
-  render(<LoginForm onLogin={handleLogin} />);
-
-  await userEvent.type(screen.getByLabelText("Email"), "rani@example.com");
-  await userEvent.type(screen.getByLabelText("Password"), "secret123");
-  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-
-  expect(handleLogin).toHaveBeenCalledWith({
-    email: "rani@example.com",
-    password: "secret123",
-  });
+  expect(screen.getByRole("alert")).toHaveTextContent("Enter a name");
+  expect(onOrder).not.toHaveBeenCalled();
 });
 ```
 
-## Testing async components
+Run `npm test`. There are always three parts: **show**, **do**, **check**. `vi.fn()` is a pretend function that notes how it was called.
 
-```tsx
-it("shows data after loading", async () => {
-  render(<UserList />);
+## Search like a visitor
 
-  // Check the loading state
-  expect(screen.getByText("Loading...")).toBeInTheDocument();
+| Order | Query | Example |
+|---|---|---|
+| 1 | `getByRole` | Buttons, headings, links |
+| 2 | `getByLabelText` | Form fields |
+| 3 | `getByText` | Paragraphs |
+| Last | `getByTestId` | When there is no other way |
 
-  // Wait for the data to appear
-  const name = await screen.findByText("Rani Susanti");
-  expect(name).toBeInTheDocument();
-});
-```
+If `getByRole` cannot find your button, a screen reader cannot either.
 
-<Callout type="tip">
-The most recommended queries: `getByRole` and `getByLabelText`. They reflect how users (and screen readers) identify elements. Avoid `getByTestId` when possible — it tests implementation details, not the visible interface.
-</Callout>
+| Starts with | When it is not there |
+|---|---|
+| `getBy` | The test fails |
+| `queryBy` | Gives `null`. To check that something does **not** show |
+| `findBy` | Waits first. For things that arrive later |
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `document is not defined` | `environment: "jsdom"` is not set | Check step 2 |
+| `Found multiple elements` | Two things match, or `cleanup` is missing | Add a `name`, check `setupTests.js` |
+| A click seems to do nothing | You forgot `await` | `await user.click(...)` |
 
 ## Summary
 
 <Recap>
 
-- RTL tests components from the user's perspective: find by text, role, and label.
-- `render` draws the component, `screen` finds elements, `userEvent` interacts with them.
-- `getBy*` for elements that must be there, `queryBy*` for ones that might not be, `findBy*` for async.
-- Use `vi.fn()` for mock functions and check if they were called with `toHaveBeenCalled`.
+- Show, do, check.
+- Search by role and label, not by class.
+- `queryBy` for what should not be there.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-rtl-01" />
-<Exercise id="react-rtl-02" />
-<Exercise id="react-rtl-03" />
+<Exercise id="react-rtl-04" />
+
+<Exercise id="react-rtl-05" />
+
+<Exercise id="react-rtl-06" />

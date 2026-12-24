@@ -1,99 +1,142 @@
 ---
-title: map, set, and algorithm
-description: Look up data by key with map, keep unique values with set, and sort with sort.
+title: "Maps, Sets and Algorithms"
+description: "Look up a price by name, drop doubles and sort."
 track: cpp
 module: Standard Library
 order: 2
-duration: 8
 level: menengah
-exercises: [cpp-stl-01, cpp-stl-02]
 tags: [map, set, sort, algorithm, STL]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-stl-03, cpp-stl-04, cpp-stl-05]
+updatedAt: 2026-12-24
 ---
 
-## Pick the container that fits the question
+## Goal
 
-<Flow>
-<FlowStep icon="list" title="vector">"What's item #3?" Ordered, access by number.</FlowStep>
-<FlowStep icon="search" title="map">"What's Rani's score?" Access by key.</FlowStep>
-<FlowStep icon="check" title="set">"Have we visited this city?" Unique items, no duplicates.</FlowStep>
-</Flow>
+You can pick the right container and use ready-made functions instead of writing your own loops.
 
-## map: a key → value dictionary
+## Before you start
+
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
+
+## Map and set
+
+Create `prices.cpp`:
 
 ```cpp
+#include <iostream>
 #include <map>
-
-std::map<std::string, int> score;
-score["Rani"] = 90;
-score["Bimo"] = 75;
-score["Rani"] += 5;
-
-for (const auto& [name, value] : score) {
-    std::cout << name << ": " << value << "\n";
-}
-std::cout << score.count("Dewi") << "\n";
-```
-
-<Output>
-Bimo: 75
-Rani: 95
-0
-</Output>
-
-`std::map` is always sorted by key. `count(k)` is 1 if the key exists, 0 if not.
-
-<Callout type="warning">
-Reading `score["Dewi"]` when Dewi isn't there **creates** a new entry worth 0. Check first with `count` or `find`.
-</Callout>
-
-## set: no duplicates
-
-```cpp
 #include <set>
+#include <string>
 
-std::set<std::string> visited = {"Bogor", "Solo"};
-visited.insert("Bogor");
-visited.insert("Medan");
-std::cout << visited.size() << "\n";
+int main() {
+    std::map<std::string, int> prices = {{"Pie", 12000}, {"Donut", 7000}};
+    prices["Tart"] = 15000;
+
+    for (const auto& [name, price] : prices) {
+        std::cout << name << " = " << price << "\n";
+    }
+
+    if (prices.contains("Sponge")) {
+        std::cout << "There is sponge cake\n";
+    } else {
+        std::cout << "No sponge cake\n";
+    }
+
+    std::set<std::string> customers = {"Sari", "Budi", "Sari"};
+    std::cout << "Different customers: " << customers.size() << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall prices.cpp -o prices
+```
+
+```bash
+./prices
 ```
 
 <Output>
-3
+Donut = 7000
+Pie = 12000
+Tart = 15000
+No sponge cake
+Different customers: 2
 </Output>
 
-## algorithm: ready-made tools
+A `std::map` keeps pairs of a key and a value, always sorted by key. A `std::set` refuses doubles.
+
+**Careful:** `prices["Sponge"]` with a key that is not there **creates** it with the value 0. To check, use `contains`.
+
+| You need | Use |
+|---|---|
+| A list whose order matters | `std::vector` |
+| To look things up by name | `std::map` |
+| Only the different ones | `std::set` |
+| To look up by name in a lot of data, in any order | `std::unordered_map` |
+
+## Ready-made functions
+
+Create `sorted.cpp`:
 
 ```cpp
 #include <algorithm>
+#include <iostream>
+#include <numeric>
 #include <vector>
 
-std::vector<int> v = {40, 10, 30, 20};
-std::sort(v.begin(), v.end());
-// v = 10 20 30 40
+int main() {
+    std::vector<int> prices = {12000, 7000, 15000, 7000};
 
-auto biggest = *std::max_element(v.begin(), v.end());   // 40
-bool has30 = std::find(v.begin(), v.end(), 30) != v.end(); // true
+    std::sort(prices.begin(), prices.end());
+    std::cout << "Cheapest: " << prices.front() << ", dearest: " << prices.back() << "\n";
+
+    std::cout << "Total: " << std::accumulate(prices.begin(), prices.end(), 0) << "\n";
+    std::cout << "At 7000: " << std::count(prices.begin(), prices.end(), 7000) << "\n";
+
+    auto found = std::find(prices.begin(), prices.end(), 9000);
+    std::cout << (found == prices.end() ? "No 9000" : "Found 9000") << "\n";
+}
 ```
 
-<Flow>
-<FlowStep icon="list" title="begin()">Start of the range</FlowStep>
-<FlowStep icon="list" title="end()">One step past the end</FlowStep>
-<FlowStep icon="cpu" title="std::sort">Works on that range</FlowStep>
-</Flow>
+```bash
+g++ -std=c++20 -Wall sorted.cpp -o sorted
+```
+
+```bash
+./sorted
+```
+
+<Output>
+Cheapest: 7000, dearest: 15000
+Total: 41000
+At 7000: 2
+No 9000
+</Output>
+
+`begin()` and `end()` mark the start and the end. `end()` points **past** the last item, so `found == prices.end()` means it was not found.
+
+<Exercise id="cpp-stl-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| A new key shows up with the value 0 | You checked with `[]` | `contains(key)` |
+| `no member named 'contains'` | You compiled without `-std=c++20` | Add it |
+| The program stops after a `find` | `*found` when nothing was found | Compare with `end()` first |
 
 ## Summary
 
 <Recap>
 
-- `map<K, V>`: look values up by key, sorted by key.
-- `set<T>`: a collection of unique values.
-- `<algorithm>` has `sort`, `find`, `max_element`, and much more.
-- Algorithms work on the range from `begin()` to `end()`.
+- `map` to look up, `set` for unique items.
+- `sort`, `find`, `count` and `accumulate` take `begin()` and `end()`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-stl-01" />
-<Exercise id="cpp-stl-02" />
+<Exercise id="cpp-stl-04" />
+
+<Exercise id="cpp-stl-05" />

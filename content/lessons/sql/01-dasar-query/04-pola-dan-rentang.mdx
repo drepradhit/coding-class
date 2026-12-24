@@ -1,83 +1,143 @@
 ---
-title: LIKE, IN, BETWEEN, NULL
-description: Cari teks dengan pola, cocokkan daftar nilai, ambil rentang, dan tangani data kosong.
+title: "LIKE, IN, BETWEEN, NULL"
+description: "Cari sebagian kata, pilih dari daftar, dan temukan data yang kosong."
 track: sql
 module: Dasar Query
 order: 4
-duration: 7
 level: pemula
-exercises: [sql-pola-01, sql-pola-02]
 tags: [like, in, between, "null", wildcard]
-updatedAt: 2026-12-06
+duration: 11
+exercises: [sql-pola-04, sql-pola-05, sql-pola-06, sql-pola-07]
+updatedAt: 2026-12-24
 ---
 
-## LIKE: cari dengan pola
+## Tujuan
 
-<Flow>
-<FlowStep icon="search" title="%">Nol atau lebih huruf apa saja</FlowStep>
-<FlowStep icon="puzzle" title="_">Tepat satu huruf apa saja</FlowStep>
-</Flow>
+Kamu bisa membuat kotak pencarian sederhana, dan menemukan baris yang datanya belum diisi.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Cari sebagian kata: `LIKE`
+
+`%` berarti "apa saja, sepanjang apa pun, boleh juga kosong".
 
 <TryIt>
+
 ```sql
-SELECT name FROM products WHERE name LIKE '%Goreng';  -- ends with Goreng
-SELECT name FROM customers WHERE name LIKE '_i%';     -- second letter is i
+SELECT name FROM products
+WHERE name LIKE '%Ayam%';
 ```
+
 </TryIt>
 
-## IN dan BETWEEN: lebih ringkas
+| Pola | Cocok dengan |
+|---|---|
+| `'Mie%'` | Diawali Mie |
+| `'%Goreng'` | Diakhiri Goreng |
+| `'%an%'` | Mengandung "an" di mana saja |
+| `'_oko'` | Tepat satu huruf, lalu "oko": Joko, Toko |
 
-<Compare>
-<Side title="Panjang" tone="coral" good={false}>
+Di SQLite, `LIKE` tidak membedakan huruf besar dan kecil untuk huruf A sampai Z. Database lain bisa berbeda.
 
-`city = 'Bandung' OR city = 'Jakarta' OR city = 'Medan'`
-
-</Side>
-<Side title="Ringkas" tone="teal" good>
-
-`city IN ('Bandung', 'Jakarta', 'Medan')`
-
-</Side>
-</Compare>
+## Pilih dari daftar: `IN`
 
 <TryIt>
+
 ```sql
 SELECT name, city FROM customers
 WHERE city IN ('Bandung', 'Medan');
-
-SELECT name, price FROM products
-WHERE price BETWEEN 10000 AND 20000;  -- both ends included
 ```
+
 </TryIt>
 
-## NULL: datanya kosong
+Lebih pendek dari `city = 'Bandung' OR city = 'Medan'`. Kebalikannya `NOT IN`.
 
-<Chat>
-<Say who="kamu">Tono kotanya kosong. Aku cari `city = NULL` kok nggak ketemu?</Say>
-<Say who="bit">`NULL` artinya "tidak diketahui", jadi tidak bisa dibandingkan dengan `=`. Pakai `IS NULL`.</Say>
-</Chat>
+## Rentang: `BETWEEN`
 
 <TryIt>
+
 ```sql
-SELECT name FROM customers WHERE city IS NULL;
-SELECT name FROM customers WHERE city IS NOT NULL;
-SELECT name, COALESCE(city, 'belum diisi') AS city FROM customers;
+SELECT name, price FROM products
+WHERE price BETWEEN 10000 AND 18000
+ORDER BY price;
 ```
+
 </TryIt>
 
-`COALESCE` mengganti `NULL` dengan nilai cadangan.
+Kedua ujungnya **ikut**: 10000 dan 18000 juga ditampilkan. Yang kecil ditulis dulu. Bisa juga untuk tanggal.
+
+## Data yang kosong: `NULL`
+
+Kota Tono tidak diketahui. Coba cari dengan `=`:
+
+<TryIt>
+
+```sql
+SELECT name FROM customers WHERE city = NULL;
+```
+
+</TryIt>
+
+Tidak ada hasil! `NULL` berarti "tidak diketahui". "Apakah kota yang tidak diketahui sama dengan yang tidak diketahui?" Jawabannya juga: tidak diketahui. Pakai `IS NULL`:
+
+<TryIt>
+
+```sql
+SELECT name FROM customers WHERE city IS NULL;
+```
+
+</TryIt>
+
+`IS NOT NULL` untuk kebalikannya. Untuk menampilkan pengganti, pakai `COALESCE`, yang mengambil nilai pertama yang tidak kosong:
+
+<TryIt>
+
+```sql
+SELECT name, COALESCE(city, 'belum diisi') AS city
+FROM customers;
+```
+
+</TryIt>
+
+## Jebakan `<>`
+
+<TryIt>
+
+```sql
+SELECT name, city FROM customers
+WHERE city <> 'Jakarta';
+```
+
+</TryIt>
+
+Tono tidak muncul, padahal dia bukan dari Jakarta. Kotanya tidak diketahui, jadi database tidak berani menjawab "benar". Tambahkan `OR city IS NULL` kalau dia harus ikut.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `LIKE` hanya menemukan yang sama persis | Tidak ada `%` | `'%kata%'` |
+| `BETWEEN` tidak menghasilkan apa pun | Angka besarnya ditulis dulu | Kecil dulu, lalu besar |
+| `= NULL` selalu kosong | `NULL` tidak bisa dibandingkan | `IS NULL` |
 
 ## Ringkasan
 
 <Recap>
 
-- `LIKE` dengan `%` (banyak huruf) dan `_` (satu huruf).
-- `IN (...)` untuk daftar nilai; `BETWEEN a AND b` untuk rentang (ujungnya ikut).
-- Cek data kosong dengan `IS NULL` / `IS NOT NULL`, bukan `=`.
+- `LIKE` dengan `%` mencari sebagian teks.
+- `IN` untuk daftar, `BETWEEN` untuk rentang dengan kedua ujungnya.
+- `NULL` dicari dengan `IS NULL`, tidak pernah dengan `=`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-pola-01" />
-<Exercise id="sql-pola-02" />
+<Exercise id="sql-pola-04" />
+
+<Exercise id="sql-pola-05" />
+
+<Exercise id="sql-pola-06" />
+
+<Exercise id="sql-pola-07" />

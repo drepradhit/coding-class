@@ -1,0 +1,75 @@
+---
+title: "Sessions and tokens"
+description: "Two ways a site remembers a login, and why logout must happen on the server."
+track: cyber
+module: "How the web works"
+order: 8
+duration: 18
+level: pemula
+exercises: [cyber-p2-l08-02, cyber-p2-l08-03]
+tags: [cyber, web]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can check whether logging out really ends a session, and read what is inside a token.
+
+## Before you start
+
+Do [Cookies and Set-Cookie](/belajar/cyber/web/p2-l07) first. Cookies are used throughout.
+
+## Session: a locker number
+
+A session cookie holds only a random number, like a locker number. The data stays on the server: that locker is Budi's. At logout the server empties the locker, so the old number is useless.
+
+## Token: an ID card
+
+A token carries its own data. A common form is the **JWT**, three parts separated by dots:
+
+```text
+eyJhbGci...  .  eyJ1c2Vy...  .  bGFiMj...
+   header         content        signature
+```
+
+The first two parts are only Base64, not locked. Anyone can read them (*peran* = role, *pelanggan* = customer):
+
+<Run cmd={"echo eyJ1c2VyIjoic2l0aSIsInBlcmFuIjoicGVsYW5nZ2FuIn0 | base64 -d"} />
+
+What protects a token is the **signature** in the third part. Change the content and the signature no longer matches. That is why the server must check it.
+
+| | Session | Token (JWT) |
+|---|---|---|
+| Data lives | On the server | Inside the token |
+| Logout | Delete it on the server | Harder. Tokens are usually made short-lived |
+| Main risk | Stolen cookie | Stolen token, or an unchecked signature |
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p2-l08-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Testing logout only by seeing the login page again | Reuse the old cookie. It must be refused |
+| Storing secrets in a JWT | Anyone holding the token can read it |
+| Copying the dots along with the token part | Copy only the text between the two dots |
+
+## Summary
+
+<Recap>
+
+- Session: the number is in the cookie, the data on the server.
+- Token: the data is inside and readable by anyone.
+- A proper logout makes the server refuse the old cookie.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p2-l08-03" />

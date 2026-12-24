@@ -1,0 +1,193 @@
+---
+title: "Final project: the shop's cash book"
+description: "Build a cash book in the terminal that remembers its entries, from an empty file."
+track: python
+module: Proyek Akhir
+order: 1
+level: lanjut
+tags: [proyek, json, file, fungsi, "final project"]
+duration: 25
+exercises: [python-final-05, python-final-06, python-final-07, python-final-08]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You have a cash book that records money in and out, works out the balance and still knows it tomorrow.
+
+## Before you start
+
+You need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python). This program uses functions, dictionaries, `try` and a JSON file. Run it at the end of every step, do not wait until it is finished.
+
+## What you will have
+
+<Output>
+{`1. Money in
+2. Money out
+3. Show entries
+4. Done
+Choose: 1
+Amount: 50000
+Note: Morning sales
+Saved.`}
+</Output>
+
+## Step 1: the shape of the data
+
+Each entry is a dictionary, and all of them go in one list:
+
+```py
+entries = [
+    {"kind": "in", "amount": 50000, "note": "Morning sales"},
+    {"kind": "out", "amount": 20000, "note": "Flour"},
+]
+```
+
+Amounts are always positive. `kind` decides whether it is in or out.
+
+## Step 2: the sums
+
+Create `cash.py`:
+
+```py
+def summarize(entries):
+    income = sum(e["amount"] for e in entries if e["kind"] == "in")
+    expense = sum(e["amount"] for e in entries if e["kind"] == "out")
+    return income, expense, income - expense
+
+def rupiah(amount):
+    return f"Rp{amount:,}".replace(",", ".")
+```
+
+Try it by adding two temporary lines below:
+
+```py
+print(summarize([{"kind": "in", "amount": 50000}, {"kind": "out", "amount": 20000}]))
+print(rupiah(30000))
+```
+
+You get `(50000, 20000, 30000)` and `Rp30.000`. Remove those two lines again.
+
+## Step 3: store and read
+
+Write this at the **very top** of the file:
+
+```py
+import json
+
+FILE = "cash.json"
+
+def load():
+    try:
+        with open(FILE, encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return []
+
+def save(entries):
+    with open(FILE, "w", encoding="utf-8") as file:
+        json.dump(entries, file, indent=2, ensure_ascii=False)
+```
+
+The first time, `cash.json` does not exist, so `load` hands back an empty list. If the file is **damaged**, `json.load` still stops with an error. That is on purpose: if we treated it as empty, the next save would overwrite your old entries.
+
+## Step 4: ask for a number safely
+
+```py
+def ask_amount():
+    while True:
+        try:
+            amount = int(input("Amount: ").replace(".", ""))
+        except ValueError:
+            print("Write a number, such as 50000.")
+            continue
+        if amount > 0:
+            return amount
+        print("It must be more than 0.")
+```
+
+`replace(".", "")` makes `50.000` acceptable too.
+
+## Step 5: the menu
+
+Write at the very bottom:
+
+```py
+def show(entries):
+    for number, entry in enumerate(entries, start=1):
+        sign = "+" if entry["kind"] == "in" else "-"
+        print(f"{number}. {sign} {rupiah(entry['amount']):>12}  {entry['note']}")
+    income, expense, balance = summarize(entries)
+    print(f"In {rupiah(income)}, out {rupiah(expense)}, balance {rupiah(balance)}")
+
+def main():
+    entries = load()
+    while True:
+        print("\n1. Money in\n2. Money out\n3. Show entries\n4. Done")
+        choice = input("Choose: ").strip()
+        if choice in ("1", "2"):
+            entries.append({
+                "kind": "in" if choice == "1" else "out",
+                "amount": ask_amount(),
+                "note": input("Note: ").strip() or "No note",
+            })
+            save(entries)
+            print("Saved.")
+        elif choice == "3":
+            show(entries)
+        elif choice == "4":
+            break
+        else:
+            print("Choose 1 to 4.")
+
+if __name__ == "__main__":
+    main()
+```
+
+## Step 6: test it like a stranger
+
+Run `python3 cash.py` and try these one by one:
+
+| Try | What must happen |
+|---|---|
+| In 50.000, out 20000, then 3 | Balance `Rp30.000` |
+| Amount `abc`, `0`, `-5` | Refused, then asked again |
+| Choice `9` or nothing | `Choose 1 to 4.` |
+| An empty note | `No note` |
+| Choose 4, run it again, then 3 | The entries are still there |
+
+Open `cash.json` in VS Code to see what is in it.
+
+## Take it further
+
+- Add a date with `date.today().isoformat()`.
+- Add a choice to remove an entry by its number. Ask "Are you sure?" first.
+- Show only the money that went out.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| Nothing appears | `main()` is not called | Check the last two lines |
+| `JSONDecodeError` | `cash.json` is damaged or empty | Repair it, or move the file away and start afresh |
+| The entries are gone after changing folders | `cash.json` is made in the folder your terminal is in | `cd` to the same folder |
+
+## Summary
+
+<Recap>
+
+- Decide the shape of the data first, then the sums, then what people see.
+- Save on every change.
+- Test wrong answers too, and run the program again.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="python-final-05" />
+
+<Exercise id="python-final-06" />
+
+<Exercise id="python-final-07" />
+
+<Exercise id="python-final-08" />

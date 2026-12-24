@@ -1,96 +1,166 @@
 ---
-title: Variabel, auto, dan string
-description: Simpan data dengan tipe yang tepat, biarkan auto menebak tipe, dan olah teks dengan std::string.
+title: "Variabel, String, dan Input"
+description: "Simpan nama, jumlah, dan harga, lalu tanyakan ke pengguna."
 track: cpp
 module: Dasar C++
 order: 2
-duration: 7
 level: pemula
-exercises: [cpp-variabel-01, cpp-variabel-02]
 tags: [int, double, bool, auto, string, const]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-variabel-03, cpp-variabel-04, cpp-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Kotak dengan label tipe
+## Tujuan
 
-<Flow>
-<FlowStep icon="list" title="int">Bilangan bulat: 42</FlowStep>
-<FlowStep icon="money" title="double">Pecahan: 3.14</FlowStep>
-<FlowStep icon="check" title="bool">true / false</FlowStep>
-<FlowStep icon="user" title="char">Satu huruf: 'A'</FlowStep>
-<FlowStep icon="code" title="std::string">Teks: "Halo"</FlowStep>
-</Flow>
+Kamu bisa menyimpan data dengan tipe yang tepat, dan membaca ketikan pengguna.
+
+## Sebelum mulai
+
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
+
+## Simpan sebuah pesanan
+
+Buat `order.cpp`:
 
 ```cpp
-int coins = 120;
-double price = 12.5;
-bool isMember = true;
-char grade = 'A';
-std::string city = "Bandung";
-const int MAX_HP = 100;   // tidak bisa diubah lagi
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name = "Sari";
+    int quantity = 3;
+    const int price = 7000;
+    double discount = 0.1;
+    bool member = true;
+    auto total = quantity * price;
+
+    std::cout << name << " (" << name.size() << " huruf)\n";
+    std::cout << "Total: " << total << "\n";
+    std::cout << "Anggota: " << std::boolalpha << member << "\n";
+    std::cout << "Setelah diskon: " << total * (1 - discount) << "\n";
+}
 ```
 
-## auto: biar compiler yang menebak
-
-```cpp
-auto level = 3;        // int
-auto speed = 2.5;      // double
-auto hero = std::string("Bit");
+```bash
+g++ -std=c++20 -Wall order.cpp -o order
 ```
 
-<Chat>
-<Say who="kamu">Jadi tipenya hilang?</Say>
-<Say who="bit">Tidak. Tipenya tetap ada dan tetap ketat, hanya compiler yang menuliskannya untukmu dari nilai awal.</Say>
-</Chat>
-
-## std::string jauh lebih nyaman dari char[]
-
-<Compare>
-<Side title="C: char[]" tone="coral" good={false}>
-
-Ukuran tetap, gabung teks pakai `strcat`, gampang kelebihan.
-
-</Side>
-<Side title="C++: std::string" tone="teal" good>
-
-Ukuran menyesuaikan, gabung cukup pakai `+`, banyak fungsi siap pakai.
-
-</Side>
-</Compare>
-
-```cpp
-std::string first = "Coding";
-std::string full = first + " Class";
-
-std::cout << full << "\n";
-std::cout << full.size() << "\n";
-std::cout << full.substr(0, 6) << "\n";
-std::cout << (full.find("Class") != std::string::npos) << "\n";
+```bash
+./order
 ```
 
 <Output>
-Coding Class
-12
-Coding
-1
+Sari (4 huruf)
+Total: 21000
+Anggota: true
+Setelah diskon: 18900
 </Output>
 
-<Callout type="warning">
-`std::cin >> s` hanya membaca satu kata. Untuk satu baris penuh pakai `std::getline(std::cin, s);`.
-</Callout>
+| Tipe | Untuk |
+|---|---|
+| `int` | Bilangan bulat |
+| `double` | Bilangan dengan koma |
+| `bool` | `true` atau `false`. Tanpa `std::boolalpha` tampil 1 atau 0 |
+| `char` | Satu huruf, dengan kutip satu: `'A'` |
+| `std::string` | Teks, dengan kutip dua |
+| `auto` | Compiler yang menentukan, dari nilai di kanannya |
+
+`const` berarti nilainya tidak boleh berubah lagi.
+
+## Pembagian yang mengejutkan
+
+Buat `share.cpp`:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int cookies = 7;
+    int people = 2;
+    std::cout << cookies / people << " sisa " << cookies % people << "\n";
+    std::cout << static_cast<double>(cookies) / people << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall share.cpp -o share
+```
+
+```bash
+./share
+```
+
+<Output>
+3 sisa 1
+3.5
+</Output>
+
+`int` dibagi `int` selalu `int`. Ubah salah satunya ke `double` kalau kamu butuh koma.
+
+## Bertanya ke pengguna
+
+Buat `ask.cpp`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name;
+    int quantity;
+
+    std::cout << "Nama: ";
+    std::getline(std::cin, name);
+
+    std::cout << "Jumlah: ";
+    if (!(std::cin >> quantity)) {
+        std::cout << "Itu bukan angka.\n";
+        return 1;
+    }
+
+    std::cout << name << ": Rp" << quantity * 7000 << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall ask.cpp -o ask
+```
+
+```bash
+./ask
+```
+
+<Output>
+Nama: Sari Dewi
+Jumlah: 3
+Sari Dewi: Rp21000
+</Output>
+
+`std::getline` membaca satu baris penuh. `std::cin >>` berhenti di spasi. Kalau ketikannya bukan angka, `std::cin >> quantity` gagal, dan `if` menangkapnya.
+
+<Exercise id="cpp-variabel-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Hanya kata pertama yang terbaca | `std::cin >> name` | `std::getline(std::cin, name)` |
+| `getline` setelah `cin >>` langsung kosong | Enter dari angka tadi masih tersisa | `std::cin.ignore()` sebelum `getline` |
+| Angka aneh yang berubah-ubah | Variabel dipakai sebelum diisi | Beri nilai awal: `int quantity = 0;` |
 
 ## Ringkasan
 
 <Recap>
 
-- Tipe dasar: `int`, `double`, `bool`, `char`, dan `std::string` untuk teks.
-- `const` membuat nilai tidak bisa diubah.
-- `auto` meminta compiler menebak tipe dari nilai awal.
-- `std::string` bisa digabung dengan `+` dan punya `size()`, `substr()`, `find()`.
+- Pilih tipe, beri nama, beri nilai awal.
+- `int / int` membuang koma.
+- `getline` untuk teks, `cin >>` untuk angka, dan periksa hasilnya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-variabel-01" />
-<Exercise id="cpp-variabel-02" />
+<Exercise id="cpp-variabel-04" />
+
+<Exercise id="cpp-variabel-05" />

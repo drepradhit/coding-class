@@ -5,7 +5,8 @@ test("the landing animation collects all logos and loops without input", async (
   const pause = page.getByRole("button", { name: "Jeda animasi" });
   await pause.scrollIntoViewIfNeeded();
   await expect(page.getByRole("button", { name: /Jalan ke kiri|Jalan ke kanan|Loncat/ })).toHaveCount(0);
-  await expect(page.getByText("Logo 5/5")).toBeVisible();
+  // The last logo is about ten seconds into the level.
+  await expect(page.getByText("Logo 5/5")).toBeVisible({ timeout: 25_000 });
   await expect(page.getByText("Logo 0/5")).toBeVisible();
   await expect(page.getByText("Logo 1/5")).toBeVisible();
 

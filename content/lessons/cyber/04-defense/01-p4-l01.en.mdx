@@ -1,0 +1,83 @@
+---
+title: "Access control"
+description: "Prove whether the server really checks who may see and change data."
+track: cyber
+module: "Application defense"
+order: 1
+duration: 20
+level: pemula
+exercises: [cyber-p4-l01-02, cyber-p4-l01-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test whether one account reaches another's data, and you know where the check belongs.
+
+## Before you start
+
+You know the difference between login and permission from [Authentication and authorization](/belajar/cyber/web/p2-l06). This area has two shops: the weak `toko.lab` and the fixed `aman.lab`.
+
+## Two directions
+
+| Type | Meaning | Example |
+|---|---|---|
+| Horizontal | Taking something from another user at the same level | Budi opens Siti's order |
+| Vertical | Using higher powers | Budi opens the admin panel |
+
+The first is often called **IDOR**: the object number in the address is swapped and the server simply hands it over.
+
+## How to test it
+
+1. Use two practice accounts, such as Budi and Siti.
+2. Record a normal request from Budi.
+3. Swap the number for Siti's while keeping Budi's session.
+4. Read the content, not only the status.
+
+<Run cmd={"curl -b \"sesi=7f3a-budi\" http://aman.lab/pesanan/1002"} />
+
+The safe shop answers "does not exist", not "exists but forbidden". That way nobody learns which numbers are real.
+
+## The fix in code
+
+```js
+// Weak: anyone who knows the number gets in
+const order = await db.orders.find(id);
+
+// Right: the owner is part of the search
+const order = await db.orders.find({ id, owner: session.userId });
+if (!order) return res.status(404).end();
+```
+
+`session.userId` comes from the session on the server. Never take it from a cookie, URL or body the user can write.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l01-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Testing with one account | You need two to show whose data opened |
+| Hiding a button and feeling safe | Check on the server for every request |
+| Keeping the role in a plain cookie | Keep it on the server and look it up by session |
+
+## Summary
+
+<Recap>
+
+- Horizontal: someone else's. Vertical: higher powers.
+- Owner and role are checked on the server, on every request.
+- For things a user may not see, `404` does not reveal that they exist.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l01-03" />

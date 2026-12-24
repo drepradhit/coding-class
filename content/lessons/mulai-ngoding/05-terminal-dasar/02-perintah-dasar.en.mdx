@@ -1,30 +1,46 @@
 ---
 title: Basic Terminal Commands
-description: Move between folders, list contents, create and delete files with cd, ls, mkdir, touch and rm.
+description: Move between folders and create, move and delete files from the terminal, with practice right on this page.
 track: mulai-ngoding
 module: Terminal Basics
 order: 2
-duration: 9
+duration: 25
 level: pemula
-exercises: [mulai-ngoding-perintah-01, mulai-ngoding-perintah-02, mulai-ngoding-perintah-03]
-tags: [terminal, cd, ls, mkdir, touch, rm, pwd]
-updatedAt: 2026-12-07
+exercises: [mulai-ngoding-perintah-04, mulai-ngoding-perintah-05, mulai-ngoding-perintah-06, mulai-ngoding-perintah-07]
+tags: [terminal, pwd, ls, cd, mkdir, touch, mv, rm]
+updatedAt: 2026-12-24
 ---
 
-With just five or six commands you can manage project files from the terminal. In this lesson we'll build the folder structure of a website project from scratch.
+## Goal
 
-<Chat>
-<Say who="kamu">If I can't click folders, how do I move around?</Say>
-<Say who="bit">You type the name. `cd` is like walking into a room, and `ls` is like switching on the light to see what's inside.</Say>
-</Chat>
+After this lesson you can prepare the folders of a website project just by typing: create folders, go into them, create files, move misplaced files, and delete what you no longer need.
 
-<Callout type="info">
-The commands here work on macOS, Linux and Git Bash on Windows. Most also work in PowerShell, except `touch` (an alternative is below).
-</Callout>
+You only need seven commands.
+
+| Command | What it does |
+|---|---|
+| `pwd` | Shows which folder you are in |
+| `ls` | Shows what is in a folder |
+| `cd` | Changes folder |
+| `mkdir` | Creates a folder |
+| `touch` | Creates an empty file |
+| `mv` | Moves or renames |
+| `rm` | Deletes |
+
+## Before you start
+
+- You know what a terminal is. If not, read [What Is the Terminal?](/belajar/mulai-ngoding/terminal-dasar/apa-itu-terminal) first.
+- You **do not need to install anything**. The exercises use a terminal on this page, and it never touches the files on your device.
+
+Read the explanations up to the practice section. There you will find an **Open terminal** button, and you will type all of these commands yourself.
+
+In every example, the first box is what you type. The **Output** box is the terminal's answer. Press Enter after each line.
 
 ## pwd: where am I?
 
-`pwd` (*print working directory*) shows the folder you are in right now.
+In a terminal you are always inside one folder. The commands you type apply to that folder. So the first question is always: where am I?
+
+`pwd` (*print working directory*) answers it.
 
 ```bash
 pwd
@@ -34,23 +50,27 @@ pwd
 /home/budi
 </Output>
 
-## ls: look inside a folder
+Read it like this: there is a folder `home`, inside it a folder `budi`, and that is where you are. The slash `/` separates folder names.
 
-`ls` (*list*) shows the contents of the current folder.
+This folder is called **home**, your personal folder. The terminal shortens it to `~`.
+
+## ls: what is in here?
+
+`ls` (*list*) shows what is in the folder you are in.
 
 ```bash
 ls
 ```
 
 <Output>
-Desktop  Documents  Downloads  Music  Pictures
+Documents  Downloads
 </Output>
 
-Add `-a` to also show hidden files (names starting with a dot), and `-l` for details like size and date: `ls -la`.
+So there are two folders inside home. To look inside another folder without entering it, add its name: `ls Documents`. If that folder is empty, nothing appears. That is not an error.
 
 ## cd: change folder
 
-`cd` (*change directory*) moves you to another folder.
+`cd` (*change directory*) moves you to another folder. Write the folder's name after `cd`, separated by a space.
 
 ```bash
 cd Documents
@@ -61,75 +81,174 @@ pwd
 /home/budi/Documents
 </Output>
 
-Some special forms you'll use often:
+`cd` itself prints nothing when it works. The `pwd` on the second line proves that you moved.
 
-- `cd ..` goes up one level to the parent folder.
-- `cd ~` returns to the home folder.
-- `cd -` returns to the previous folder.
-
-## mkdir: make a folder
-
-`mkdir` (*make directory*) creates new folders. Let's create a project folder and step inside:
+To go back, move up one level with `cd ..`. Two dots mean "the folder outside this one".
 
 ```bash
-mkdir toko-kue
-cd toko-kue
-mkdir css js gambar
-ls
+cd ..
+pwd
 ```
 
 <Output>
-css  gambar  js
+/home/budi
 </Output>
 
-Notice that one `mkdir` can create several folders at once.
-
-## touch: make an empty file
-
-`touch` creates an empty file.
-
-```bash
-touch index.html css/style.css js/app.js
-ls
-```
-
-<Output>
-css  gambar  index.html  js
-</Output>
-
-In PowerShell, use `New-Item index.html` instead of `touch`.
-
-## rm: delete files
-
-`rm` (*remove*) deletes files. To delete a folder with its contents, add the `-r` option (*recursive*).
-
-```bash
-rm js/app.js
-rm -r gambar
-```
-
-<Callout type="warning">
-Files deleted with `rm` do **not** go to the Recycle Bin or Trash. They are gone immediately. Double-check the name before pressing Enter, especially with `rm -r`.
+<Callout type="tip">
+Lost? Type `cd` on its own, without a folder name. It takes you straight home.
 </Callout>
 
-## File name tips
+## mkdir: create a folder
 
-Avoid spaces in project file and folder names. Use hyphens like `toko-kue` or `profile-photo.jpg`. Names with spaces need quotes in the terminal and often cause trouble in URLs.
+`mkdir` (*make directory*) creates a new folder **in the place you are now**.
 
-## Recap
+```bash
+mkdir recipes
+ls
+```
+
+<Output>
+Documents  Downloads  recipes
+</Output>
+
+The `recipes` folder exists, but you are **still outside it**. Creating a folder does not put you inside. To go in, use `cd`:
+
+```bash
+cd recipes
+mkdir photos notes
+ls
+```
+
+<Output>
+notes  photos
+</Output>
+
+One `mkdir` can create several folders. Separate the names with spaces.
+
+<Callout type="info">
+Because spaces act as separators, avoid them in project folder names. `mkdir cake shop` creates **two** folders, `cake` and `shop`. Use a hyphen: `cake-shop`.
+</Callout>
+
+## touch: create an empty file
+
+`touch` creates an empty file. To create a file inside another folder, write the folder's name first, then `/`, then the file's name.
+
+```bash
+touch sponge.txt photos/list.txt
+ls
+ls photos
+```
+
+<Output>
+notes  photos  sponge.txt
+
+list.txt
+</Output>
+
+Read `photos/list.txt` as: the file `list.txt` inside the folder `photos`.
+
+## mv: move or rename
+
+`mv` (*move*) always needs two things: the **source**, then the **destination**.
+
+If the destination is an existing folder, the file **moves** there:
+
+```bash
+mv sponge.txt notes
+ls notes
+```
+
+<Output>
+sponge.txt
+</Output>
+
+If the destination is a name that does not exist yet, the file is **renamed**:
+
+```bash
+mv photos/list.txt photos/photo-list.txt
+ls photos
+```
+
+<Output>
+photo-list.txt
+</Output>
+
+The file's contents do not change. You can also move and rename in one go, for example `mv sponge.txt notes/sponge-cake.txt`.
+
+## rm: delete
+
+`rm` (*remove*) deletes a file. To delete a folder and everything in it, add `-r`.
+
+```bash
+rm notes/sponge.txt
+rm -r notes
+ls
+```
+
+<Output>
+photos
+</Output>
+
+<Callout type="warning">
+Files deleted with `rm` do **not** go to the Recycle Bin or Trash, and the terminal does not ask "are you sure?". Make a habit of typing `ls folder-name` to see what is inside before `rm -r folder-name`.
+</Callout>
+
+## Step-by-step practice
+
+Now try it yourself. Press **Open terminal**. On a laptop, the terminal appears on the right. On a phone, it fills the screen and the current step is at the top.
+
+A typo breaks nothing. The terminal will explain what went wrong.
+
+<Exercise id="mulai-ngoding-perintah-04" />
+
+## Try it on your computer
+
+Skip this part if you are on a phone. The commands are the ones you just practised.
+
+<Steps>
+
+1. **Open the terminal.** On macOS, press `Cmd + Space`, type `Terminal`, then Enter. On Linux it is usually `Ctrl + Alt + T`. On Windows, install Git from [git-scm.com](https://git-scm.com/downloads) with its default options, then open **Git Bash** from the Start menu.
+2. **Check where you are.** Type `pwd`. The address will differ from the example, for example `/Users/yourname` on macOS or `/c/Users/yourname` in Git Bash. That is normal.
+3. **Create a practice folder.** Type `mkdir terminal-practice`, then `cd terminal-practice`.
+4. **Create a file.** Type `touch hello.txt`, then `ls`. You should see `hello.txt`.
+5. **See it for yourself.** Open your home folder in Finder or File Explorer. The `terminal-practice` folder is there, because the terminal and the normal view manage the same files.
+
+</Steps>
+
+<Callout type="info">
+Why Git Bash on Windows? PowerShell uses some different commands; it has no `touch`, for example. With Git Bash, your commands match this lesson exactly.
+</Callout>
+
+## Common mistakes
+
+Error messages always follow the same pattern: the command, its target, then the problem. The wording can differ slightly between computers.
+
+| Message | What it means | What to do |
+|---|---|---|
+| `cd: no such file or directory: tokoo` | There is no `tokoo` folder where you are now | Type `ls` and check the spelling. If the folder is somewhere else, check where you are with `pwd` |
+| `mkdir: css: File exists` | `css` is already there | No need to create it again, just use it |
+| `rm: gambar: is a directory` | `gambar` is a folder, and plain `rm` only deletes files | Look inside with `ls gambar`, then `rm -r gambar` |
+| `zsh: command not found: mkdr` | There is no command called `mkdr` | Check the spelling: `mkdir` |
+| `zsh: command not found: cd..` | A space is missing | Write `cd ..` with a space |
+
+One mistake shows no message at all: creating a folder in the wrong place. If `ls` does not show what you expect, type `pwd`. Usually you forgot to `cd` into the project folder.
+
+## Summary
 
 <Recap>
 
-- `pwd` shows the current folder, `ls` shows its contents.
-- `cd folder-name` moves in, `cd ..` goes up one level.
-- `mkdir` creates folders, `touch` creates empty files.
-- `rm` deletes files, `rm -r` deletes folders. Deletion is permanent.
-- Use hyphens, not spaces, in project file names.
+- You are always inside one folder. `pwd` shows which one, `ls` shows what is in it.
+- `cd name` enters a folder, `cd ..` goes up one level, and `cd` alone takes you home.
+- `mkdir` creates a folder, `touch` creates an empty file. Creating a folder does not move you into it.
+- `mv source destination` moves or renames without changing the contents.
+- `rm` deletes files and `rm -r` deletes folders, both permanently. Check with `ls` first.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-perintah-01" />
-<Exercise id="mulai-ngoding-perintah-02" />
-<Exercise id="mulai-ngoding-perintah-03" />
+The first two use the terminal again. The second has no steps, so you decide the order.
+
+<Exercise id="mulai-ngoding-perintah-05" />
+<Exercise id="mulai-ngoding-perintah-06" />
+<Exercise id="mulai-ngoding-perintah-07" />

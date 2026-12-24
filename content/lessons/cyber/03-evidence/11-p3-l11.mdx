@@ -1,33 +1,82 @@
 ---
-title: "DevTools dan curl sebagai pembanding"
-description: "Pilih bukti yang menjawab pertanyaan tentang browser atau jaringan."
+title: "DevTools dan curl"
+description: "Salin request dari browser ke terminal, lalu cari tahu bagian mana yang penting."
 track: cyber
 module: "Membaca bukti"
 order: 11
-duration: 12
-level: menengah
-exercises: [cyber-p3-l11-01]
+duration: 15
+level: pemula
+exercises: [cyber-p3-l11-02, cyber-p3-l11-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Pilih bukti yang menjawab pertanyaan tentang browser atau jaringan.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa memindahkan request dari browser ke `curl` dan memilih alat yang tepat untuk tiap pertanyaan.
 
-<CyberScene id="cyber-p3-l11-01" />
+## Sebelum mulai
 
-## Latihan
+Pakai Chrome, Edge, atau Firefox di laptop. DevTools sudah ada di dalamnya, tidak perlu dipasang.
 
-<Exercise id="cyber-p3-l11-01" />
+## Buka DevTools
+
+<Steps>
+
+1. Buka `http://localhost:3000` (Juice Shop) di browser.
+2. Tekan `F12`, atau `Cmd + Option + I` di macOS.
+3. Pilih tab **Network**. Centang **Preserve log** supaya catatan tidak hilang saat pindah halaman.
+4. Muat ulang halamannya. Daftar request akan terisi.
+5. Klik salah satu. Bagian **Headers** menampilkan request dan response, **Response** menampilkan isinya.
+
+</Steps>
+
+## Salin ke terminal
+
+Klik kanan request, pilih **Copy**, lalu **Copy as cURL**. Di Windows ada dua pilihan. Pilih **Copy as cURL (bash)** kalau memakai Git Bash.
+
+Tempel di terminal dan jalankan. Hasilnya sama dengan yang diterima browser.
+
+<Callout type="warning">
+Hasil salinan memuat cookie sesimu. Hapus cookie itu sebelum menempelkannya di laporan atau chat.
+</Callout>
+
+## Kenapa hasilnya kadang berbeda?
+
+Browser punya aturan tambahan yang tidak dimiliki `curl`: cache, CORS, dan JavaScript. Kalau `curl` berhasil tapi browser gagal, penyebabnya kemungkinan di aturan browser.
+
+| Pertanyaan | Alat |
+|---|---|
+| Kenapa browser menolak? | DevTools, tab Console |
+| Apa yang dijawab server? | `curl -i` atau Burp |
+| Apakah paketnya sampai? | Wireshark |
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l11-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Daftar Network kosong | DevTools dibuka setelah halaman dimuat. Muat ulang |
+| Menempel versi `cmd` di Git Bash | Pilih versi **bash** |
+| Menghapus semua header sekaligus | Buang satu per satu untuk tahu mana yang penting |
 
 ## Ringkasan
 
 <Recap>
 
-- Status sukses bukan audit keamanan.
-- Wireshark tidak langsung menjelaskan script pemicu request browser.
+- **Copy as cURL** memindahkan request lengkap ke terminal.
+- Buang bagian satu per satu untuk menemukan yang menentukan.
+- Pilih alat sesuai pertanyaan: browser, server, atau jaringan.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l11-03" />

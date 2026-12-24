@@ -1,126 +1,281 @@
 ---
-title: Form dan Validasi
-description: Kirim form dengan aman memakai CSRF, validasi input, tampilkan pesan error, dan isi ulang nilai lama.
+title: "Form dan Validasi"
+description: "Tambah, ubah, dan hapus kue lewat halaman, dengan pesan yang jelas saat isiannya salah."
 track: laravel
 module: Membangun Aplikasi
 order: 1
-duration: 11
 level: menengah
-exercises: [laravel-form-01, laravel-form-02, laravel-form-03]
 tags: [form, validasi, csrf, old, error, redirect]
-updatedAt: 2026-12-06
+duration: 35
+exercises: [laravel-form-04, laravel-form-05, laravel-form-06, laravel-form-07]
+updatedAt: 2026-12-24
 ---
 
-## Form tulisan baru
+## Tujuan
 
-```blade
-{{-- resources/views/posts/create.blade.php --}}
-<x-layout title="Tulis">
-  <form method="POST" action="{{ route('posts.store') }}">
-    @csrf
+Rani bisa mengatur menunya dari browser, tanpa Tinker.
 
-    <label for="title">Judul</label>
-    <input id="title" name="title" value="{{ old('title') }}">
-    @error('title')
-      <p class="error">{{ $message }}</p>
-    @enderror
+## Sebelum mulai
 
-    <label for="body">Isi</label>
-    <textarea id="body" name="body">{{ old('body') }}</textarea>
-    @error('body')
-      <p class="error">{{ $message }}</p>
-    @enderror
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
 
-    <button>Terbitkan</button>
-  </form>
-</x-layout>
-```
+## Tujuh aksi yang selalu sama
 
-<Flow>
-<FlowStep icon="check" title="@csrf">Token rahasia, wajib di setiap form POST</FlowStep>
-<FlowStep icon="list" title="old('title')">Isi ulang kalau validasi gagal</FlowStep>
-<FlowStep icon="bug" title="@error">Pesan di bawah input yang salah</FlowStep>
-</Flow>
-
-<Callout type="important">
-Tanpa `@csrf`, Laravel menolak form dengan halaman **419 Page Expired**. Token ini mencegah situs lain mengirim form atas nama penggunamu.
-</Callout>
-
-## Validasi di controller
+Mengelola data hampir selalu butuh tujuh aksi ini. Satu baris route membuat semuanya:
 
 ```php
-public function store(Request $request)
+Route::resource('cakes', CakeController::class);
+```
+
+| Method dan alamat | Aksi | Tugasnya |
+|---|---|---|
+| GET `/cakes` | `index` | Daftar |
+| GET `/cakes/create` | `create` | Form kosong |
+| POST `/cakes` | `store` | Simpan yang baru |
+| GET `/cakes/1` | `show` | Satu kue |
+| GET `/cakes/1/edit` | `edit` | Form berisi |
+| PUT `/cakes/1` | `update` | Simpan perubahan |
+| DELETE `/cakes/1` | `destroy` | Hapus |
+
+## 1. Route
+
+Ganti isi `routes/web.php`:
+
+```php
+<?php
+
+use App\Http\Controllers\CakeController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/cakes');
+Route::resource('cakes', CakeController::class);
+```
+
+## 2. Controller
+
+Ganti isi `app/Http/Controllers/CakeController.php`:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cake;
+use App\Models\Category;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class CakeController extends Controller
 {
-    $data = $request->validate([
-        'title' => 'required|max:100',
-        'body'  => 'required|min:20',
-        'slug'  => 'required|alpha_dash|unique:posts,slug',
-    ]);
+    public function index()
+    {
+        return view('cakes.index', ['cakes' => Cake::with('category')->orderBy('name')->get()]);
+    }
 
-    $post = Post::create($data);
+    public function show(Cake $cake)
+    {
+        return view('cakes.show', ['cake' => $cake]);
+    }
 
-    return redirect()
-        ->route('posts.show', $post)
-        ->with('status', 'Tulisan terbit!');
+    public function create()
+    {
+        return view('cakes.form', ['cake' => new Cake(), 'categories' => Category::orderBy('name')->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $cake = Cake::create($this->check($request));
+
+        return redirect()->route('cakes.show', $cake)->with('status', 'Kue ditambahkan.');
+    }
+
+    public function edit(Cake $cake)
+    {
+        return view('cakes.form', ['cake' => $cake, 'categories' => Category::orderBy('name')->get()]);
+    }
+
+    public function update(Request $request, Cake $cake)
+    {
+        $cake->update($this->check($request, $cake));
+
+        return redirect()->route('cakes.show', $cake)->with('status', 'Perubahan disimpan.');
+    }
+
+    public function destroy(Cake $cake)
+    {
+        $cake->delete();
+
+        return redirect()->route('cakes.index')->with('status', 'Kue dihapus.');
+    }
+
+    private function check(Request $request, ?Cake $cake = null): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:100', Rule::unique('cakes')->ignore($cake)],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'price' => ['required', 'integer', 'min:1'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+        ]);
+    }
 }
 ```
 
-<Compare>
-<Side title="Validasi lolos" tone="teal" good>
+Yang penting ada di `check()`. `validate` memeriksa isian. Kalau ada yang salah, Laravel kembali ke form dengan pesannya, dan kode di bawahnya tidak berjalan.
 
-`$data` berisi hanya field yang divalidasi. Kode lanjut ke `create` dan `redirect`.
+| Aturan | Artinya |
+|---|---|
+| `required`, `nullable` | Wajib, boleh kosong |
+| `integer`, `min:1` | Bilangan bulat, paling kecil 1 |
+| `max:100` | Teks paling panjang 100 huruf |
+| `Rule::unique('cakes')->ignore($cake)` | Nama belum dipakai kue lain |
+| `exists:categories,id` | Kategorinya memang ada |
 
-</Side>
-<Side title="Validasi gagal" tone="coral">
+## 3. Satu form untuk dua halaman
 
-Laravel berhenti di baris `validate`, kembali ke form, dan membawa pesan error serta isian lama.
+Buat `resources/views/cakes/form.blade.php`:
 
-</Side>
-</Compare>
+```html
+<x-layout :title="$cake->exists ? 'Ubah kue' : 'Kue baru'">
+    <form method="POST" action="{{ $cake->exists ? route('cakes.update', $cake) : route('cakes.store') }}">
+        @csrf
+        @if ($cake->exists)
+            @method('PUT')
+        @endif
 
-Aturan yang sering dipakai: `required`, `max:100`, `min:8`, `email`, `numeric`, `confirmed`, `unique:tabel,kolom`, `exists:tabel,kolom`, `image`, `nullable`.
+        <p>
+            <label>Nama: <input name="name" value="{{ old('name', $cake->name) }}"></label>
+            @error('name') <strong>{{ $message }}</strong> @enderror
+        </p>
+        <p>
+            <label>Harga: <input name="price" type="number" value="{{ old('price', $cake->price) }}"></label>
+            @error('price') <strong>{{ $message }}</strong> @enderror
+        </p>
+        <p>
+            <label>Stok: <input name="stock" type="number" value="{{ old('stock', $cake->stock ?? 0) }}"></label>
+            @error('stock') <strong>{{ $message }}</strong> @enderror
+        </p>
+        <p>
+            <label>Kategori:
+                <select name="category_id">
+                    <option value="">-</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected(old('category_id', $cake->category_id) == $category->id)>
+                            {{ $category->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </label>
+        </p>
+        <p><label>Keterangan: <textarea name="description">{{ old('description', $cake->description) }}</textarea></label></p>
 
-## Pesan sekali tampil
-
-```blade
-@if (session('status'))
-  <div class="alert">{{ session('status') }}</div>
-@endif
+        <button>Simpan</button>
+    </form>
+</x-layout>
 ```
 
-`->with('status', ...)` menyimpan pesan untuk **satu** permintaan berikutnya saja, cocok untuk notifikasi "berhasil disimpan".
+| Tulisan | Artinya |
+|---|---|
+| `@csrf` | Kode rahasia, supaya situs lain tidak bisa mengirim form ini |
+| `@method('PUT')` | Form HTML hanya mengenal GET dan POST. Ini memberi tahu Laravel maksudmu |
+| `old('name', ...)` | Isian yang tadi diketik, kalau form kembali karena salah |
+| `@error('name')` | Tampilkan pesan untuk kolom ini |
 
-## Mengubah dan menghapus
+## 4. Tombol dan pesan
 
-Browser hanya mengenal GET dan POST. Untuk PUT dan DELETE, Blade menyelipkan field tersembunyi:
+Tambahkan link dan pesan sukses di `resources/views/components/layout.blade.php`:
 
-```blade
-<form method="POST" action="{{ route('posts.update', $post) }}">
-  @csrf
-  @method('PUT')
-  ...
-</form>
+```html
+@props(['title'])
 
-<form method="POST" action="{{ route('posts.destroy', $post) }}">
-  @csrf
-  @method('DELETE')
-  <button>Hapus</button>
-</form>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | Toko Rani</title>
+</head>
+<body>
+    <nav>
+        <a href="{{ route('cakes.index') }}">Menu</a>
+        <a href="{{ route('cakes.create') }}">Kue baru</a>
+    </nav>
+
+    @if (session('status'))
+        <p role="status">{{ session('status') }}</p>
+    @endif
+
+    <h1>{{ $title }}</h1>
+
+    {{ $slot }}
+</body>
+</html>
 ```
+
+Dan tombol ubah serta hapus di `resources/views/cakes/show.blade.php`:
+
+```html
+<x-layout :title="$cake->name">
+    <p><x-price :amount="$cake->price" /></p>
+    <p>Stok: {{ $cake->stock }}</p>
+    <p>{{ $cake->description }}</p>
+
+    <a href="{{ route('cakes.edit', $cake) }}">Ubah</a>
+    <form method="POST" action="{{ route('cakes.destroy', $cake) }}">
+        @csrf
+        @method('DELETE')
+        <button>Hapus</button>
+    </form>
+</x-layout>
+```
+
+## 5. Coba semuanya
+
+<Steps>
+
+1. Klik **Kue baru**, kosongkan nama, isi harga `0`, lalu simpan. Dua pesan muncul, dan isian lain tidak hilang.
+2. Isi dengan benar. Kamu pindah ke halaman kue itu, dengan tulisan "Kue ditambahkan."
+3. Muat ulang. Pesannya hilang, dan kuenya tidak dobel.
+4. Ubah harganya. Lalu hapus kuenya.
+
+</Steps>
+
+Pesan kesalahannya berbahasa Inggris. Untuk mengubahnya, kirim pesanmu sebagai isian kedua: `validate([...], ['name.required' => 'Nama belum diisi.'])`.
+
+## Kenapa `$fillable` dan `validate`?
+
+Bayangkan tabel pengguna punya kolom `is_admin`, dan kamu menulis `User::create($request->all())`. Siapa pun bisa menambahkan `is_admin=1` ke kirimannya. Dua pagar mencegahnya:
+
+- `validate` hanya mengembalikan kolom yang kamu sebut.
+- `$fillable` menolak kolom di luar daftar.
+
+Jangan pernah memakai `$request->all()` untuk menyimpan.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `419 Page Expired` | `@csrf` lupa ditulis | Tambahkan di dalam `<form>` |
+| Form diam saja, tidak ada pesan | `@error` belum ditulis untuk kolom yang salah | `{{ dump($errors->all()) }}` untuk melihat semuanya |
+| `The PUT method is not supported` | Form dikirim ke alamat yang salah | `route('cakes.update', $cake)` |
+| "The name has already been taken" saat mengubah harga | `ignore($cake)` lupa | Pakai `Rule::unique('cakes')->ignore($cake)` |
 
 ## Ringkasan
 
 <Recap>
 
-- Setiap form POST butuh `@csrf`; PUT/DELETE tambah `@method`.
-- `$request->validate([...])` memeriksa input dan otomatis kembali ke form kalau gagal.
-- `@error('field')` + `$message` menampilkan pesan; `old('field')` mengisi ulang.
-- `redirect()->route(...)->with(...)` mengarahkan dan membawa pesan sekali tampil.
+- `Route::resource` membuat tujuh route.
+- `validate` memeriksa, `@error` dan `old()` menampilkan kembali.
+- `@csrf` di setiap form, `@method` untuk PUT dan DELETE.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-form-01" />
-<Exercise id="laravel-form-02" />
-<Exercise id="laravel-form-03" />
+<Exercise id="laravel-form-04" />
+
+<Exercise id="laravel-form-05" />
+
+<Exercise id="laravel-form-06" />
+
+<Exercise id="laravel-form-07" />

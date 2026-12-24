@@ -1,148 +1,118 @@
 ---
-title: Tailwind CSS in React
-description: Using Tailwind CSS inside React components for fast, consistent styling.
+title: "Tailwind CSS in React"
+description: "Install Tailwind and build a button with two looks."
 track: react
 module: Styling in React
 order: 2
-duration: 11
 level: pemula
-exercises: [react-tailwind-01, react-tailwind-02, react-tailwind-03]
 tags: [Tailwind, utility-first, className, cn, conditional]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-tailwind-04, react-tailwind-05, react-tailwind-06]
+updatedAt: 2026-12-24
 ---
 
-## Utilities inside JSX
+## Goal
 
-<Chat>
-<Say who="kamu">I already learned Tailwind in the CSS track. How do I use it in React? Is it the same or different?</Say>
-<Say who="bit">Almost the same. The difference is you use `className` instead of `class`, and you can combine classes conditionally using JavaScript.</Say>
-</Chat>
+You can write styles right in your JSX, without a separate CSS file.
 
-Tailwind works great with React because JavaScript logic can dynamically determine which classes are active.
+## Before you start
 
-## Setup in Vite
+Do this in the project `shop-react` on your laptop. You know basic [CSS](/belajar/css).
+
+## 1. Install it
 
 ```bash
 npm install tailwindcss @tailwindcss/vite
 ```
 
+## 2. Connect it to Vite
+
+Replace `vite.config.js`:
+
 ```js
-// vite.config.js
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 });
 ```
 
+Replace everything in `src/index.css`:
+
 ```css
-/* src/index.css */
 @import "tailwindcss";
 ```
 
-## Using it in a component
+Stop `npm run dev` and start it again.
+
+## 3. Build the button
+
+Create `src/Button.jsx`:
 
 ```jsx
-function ProductCard({ name, price, stock }) {
+const looks = {
+  primary: "bg-green-700 text-white hover:bg-green-800",
+  quiet: "bg-white text-green-800 ring-1 ring-green-800",
+};
+
+export default function Button({ look = "primary", className = "", ...props }) {
+  return <button className={`rounded-lg px-4 py-2 font-semibold ${looks[look]} ${className}`} {...props} />;
+}
+```
+
+Replace `src/App.jsx`:
+
+```jsx
+import Button from "./Button.jsx";
+
+export default function App() {
   return (
-    <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
-      <h3 className="text-lg font-semibold text-gray-800">{name}</h3>
-      <p className="text-green-600 font-bold mt-2">Rp {price}</p>
-      <span className={`text-sm mt-1 ${stock > 0 ? "text-blue-500" : "text-red-500"}`}>
-        {stock > 0 ? `Stock: ${stock}` : "Out of stock"}
-      </span>
-    </div>
+    <main className="mx-auto grid max-w-md gap-4 p-6">
+      <h1 className="text-2xl font-bold">Rani's Shop</h1>
+      <Button>Order</Button>
+      <Button look="quiet">See the menu</Button>
+    </main>
   );
 }
 ```
 
-<Output>
-[White card with rounded corners]
-Premium Rice
-Rp 60,000
-Stock: 15     (blue) or Out of stock (red)
-</Output>
+| Class | Its CSS |
+|---|---|
+| `p-6` | `padding: 1.5rem` |
+| `grid gap-4` | `display: grid; gap: 1rem` |
+| `max-w-md mx-auto` | A limited width, in the middle |
+| `hover:bg-green-800` | Only under the mouse |
 
-## Conditional classes with clsx / cn
+`{...props}` passes on the rest, such as `onClick` and `disabled`.
 
-The `clsx` or `cn` library (from shadcn/ui) makes conditional classes cleaner:
+## Write whole class names
 
-```jsx
-import { clsx } from "clsx";
+Tailwind looks for class names as text in your files. It will not find `bg-${color}-700`. That is why `looks` holds complete names.
 
-function Button({ variant = "primary", disabled, children }) {
-  return (
-    <button
-      disabled={disabled}
-      className={clsx(
-        "px-4 py-2 rounded-lg font-medium transition-colors",
-        variant === "primary" && "bg-blue-600 text-white hover:bg-blue-700",
-        variant === "secondary" && "bg-gray-100 text-gray-800 hover:bg-gray-200",
-        disabled && "opacity-50 cursor-not-allowed"
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-```
+## Common mistakes
 
-<Output>
-[Blue button]   variant="primary"
-[Gray button]   variant="secondary"
-[Faded button]  disabled={true}
-</Output>
-
-## Avoid dynamic class strings
-
-```jsx
-// DON'T — Tailwind won't find this class at build time
-const color = isDanger ? "red" : "green";
-<p className={`text-${color}-500`}>Text</p>
-
-// DO — full class names always present in code
-<p className={isDanger ? "text-red-500" : "text-green-500"}>Text</p>
-```
-
-Tailwind scans static text to find classes in use. If a class is built from string pieces, Tailwind can't find it and won't generate its CSS.
-
-## Reusable components with variants
-
-```jsx
-function Badge({ status }) {
-  const classes = {
-    active: "bg-green-100 text-green-800",
-    inactive: "bg-gray-100 text-gray-600",
-    pending: "bg-yellow-100 text-yellow-800",
-  };
-
-  return (
-    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${classes[status] ?? classes.inactive}`}>
-      {status}
-    </span>
-  );
-}
-```
-
-<Callout type="tip">
-For a serious project, build base UI components (`Button`, `Card`, `Badge`) once and reuse them everywhere. Don't copy-paste the same Tailwind classes in many places.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| No styles at all | The plugin or `@import` is missing, or the server was not restarted | Check step 2 |
+| One color does not show | Its name is put together from pieces | Write it in full in an object |
+| The same classes everywhere | It is not a component yet | Make one, like `Button` |
 
 ## Summary
 
 <Recap>
 
-- Use `className` (not `class`) in JSX for Tailwind.
-- Use JavaScript expressions for conditional classes, but make sure the full class name is in the code.
-- The `clsx` or `cn` library makes combining conditional classes cleaner.
-- Build reusable components for class patterns you use repeatedly.
+- Add the Vite plugin and `@import "tailwindcss"`.
+- One class, one style.
+- Class names have to be complete in your code.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-tailwind-01" />
-<Exercise id="react-tailwind-02" />
-<Exercise id="react-tailwind-03" />
+<Exercise id="react-tailwind-04" />
+
+<Exercise id="react-tailwind-05" />
+
+<Exercise id="react-tailwind-06" />

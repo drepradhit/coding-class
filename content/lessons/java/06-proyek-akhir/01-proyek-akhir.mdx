@@ -1,0 +1,272 @@
+---
+title: "Proyek Akhir: Kasir Toko Rani"
+description: "Program kasir dengan beberapa class, tes, dan catatan pemasukan."
+track: java
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [java-proyek-01, java-proyek-02, java-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu membuat program kasir yang lengkap, dari folder kosong sampai jadi.
+
+## Sebelum mulai
+
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
+
+## 1. Folder baru
+
+```bash
+mkdir kasir
+cd kasir
+```
+
+Buka folder itu di VS Code. Setiap class punya file sendiri:
+
+| File | Tugasnya |
+|---|---|
+| `Cake.java` | Satu kue, menjaga stoknya |
+| `Shop.java` | Menjual dan menghitung pemasukan |
+| `ShopTest.java` | Bukti bahwa tokonya benar |
+| `Main.java` | Menu dan pertanyaan |
+
+## 2. `Cake.java`
+
+```java
+public class Cake {
+    private final String name;
+    private final int price;
+    private int stock;
+
+    public Cake(String name, int price, int stock) {
+        this.name = name;
+        this.price = price;
+        this.stock = stock;
+    }
+
+    public String getName() { return name; }
+    public int getPrice() { return price; }
+    public int getStock() { return stock; }
+
+    void take(int quantity) {
+        if (quantity < 1 || quantity > stock) {
+            throw new IllegalArgumentException("Jumlah harus 1 sampai " + stock);
+        }
+        stock -= quantity;
+    }
+}
+```
+
+`take` tidak `public`, jadi hanya class di folder yang sama yang bisa memanggilnya.
+
+## 3. `Shop.java`
+
+```java
+import java.util.List;
+
+public class Shop {
+    private final List<Cake> cakes;
+    private int income;
+
+    public Shop(List<Cake> cakes) {
+        this.cakes = List.copyOf(cakes);
+    }
+
+    public List<Cake> getCakes() { return cakes; }
+    public int getIncome() { return income; }
+
+    public int sell(int number, int quantity) {
+        if (number < 1 || number > cakes.size()) {
+            throw new IllegalArgumentException("Tidak ada kue nomor " + number);
+        }
+        Cake cake = cakes.get(number - 1);
+        cake.take(quantity);
+
+        int total = cake.getPrice() * quantity;
+        income += total;
+        return total;
+    }
+}
+```
+
+`List.copyOf` membuat salinan yang tidak bisa diubah, supaya orang lain tidak bisa menambah kue diam-diam.
+
+## 4. Tes dulu: `ShopTest.java`
+
+```java
+import java.util.List;
+
+public class ShopTest {
+    static void check(String name, boolean ok) {
+        if (!ok) throw new AssertionError("GAGAL: " + name);
+        System.out.println("ok: " + name);
+    }
+
+    static boolean refuses(Runnable action) {
+        try {
+            action.run();
+            return false;
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
+    }
+
+    public static void main(String[] args) {
+        Shop shop = new Shop(List.of(new Cake("Donut", 7000, 3)));
+
+        check("total benar", shop.sell(1, 2) == 14000);
+        check("stok berkurang", shop.getCakes().get(0).getStock() == 1);
+        check("melebihi stok ditolak", refuses(() -> shop.sell(1, 2)));
+        check("nomor salah ditolak", refuses(() -> shop.sell(9, 1)));
+        check("jumlah minus ditolak", refuses(() -> shop.sell(1, -5)));
+        check("pemasukan benar", shop.getIncome() == 14000);
+    }
+}
+```
+
+```bash
+javac ShopTest.java Shop.java Cake.java
+```
+
+```bash
+java ShopTest
+```
+
+<Output>
+ok: total benar
+ok: stok berkurang
+ok: melebihi stok ditolak
+ok: nomor salah ditolak
+ok: jumlah minus ditolak
+ok: pemasukan benar
+</Output>
+
+Ganti `14000` menjadi `1`, compile, lalu jalankan. Lihat pesannya, lalu kembalikan. Di proyek yang lebih besar, tugas `check` diambil alih oleh alat bernama **JUnit**.
+
+## 5. `Main.java`
+
+```java
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
+import java.util.Scanner;
+
+public class Main {
+    static int readNumber(Scanner scanner, String question) {
+        System.out.print(question);
+        while (scanner.hasNextLine()) {
+            try {
+                return Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.print("Ketik angka: ");
+            }
+        }
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        Shop shop = new Shop(List.of(
+            new Cake("Donat", 7000, 10), new Cake("Pai", 12000, 4), new Cake("Tart", 15000, 2)));
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            int number = 1;
+            for (Cake cake : shop.getCakes()) {
+                System.out.printf("%d. %s Rp%d (stok %d)%n", number++, cake.getName(), cake.getPrice(), cake.getStock());
+            }
+
+            int choice = readNumber(scanner, "Nomor kue, 0 untuk selesai: ");
+            if (choice == 0) break;
+
+            int quantity = readNumber(scanner, "Jumlah: ");
+            try {
+                System.out.println("Rp" + shop.sell(choice, quantity));
+            } catch (IllegalArgumentException e) {
+                System.out.println("Tidak bisa: " + e.getMessage());
+            }
+            System.out.println();
+        }
+
+        System.out.println("Pemasukan hari ini: Rp" + shop.getIncome());
+        try {
+            Files.writeString(Path.of("income.txt"), shop.getIncome() + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            System.err.println("Gagal menyimpan income.txt: " + e.getMessage());
+        }
+    }
+}
+```
+
+```bash
+javac Main.java Shop.java Cake.java
+```
+
+```bash
+java Main
+```
+
+<Output>
+1. Donat Rp7000 (stok 10)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 1
+Jumlah: 2
+Rp14000
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 3
+Jumlah: 5
+Tidak bisa: Jumlah harus 1 sampai 2
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: abc
+Ketik angka: 0
+Pemasukan hari ini: Rp14000
+</Output>
+
+Pesan dari `throw` di `Cake` dan `Shop` langsung sampai ke pembeli lewat `getMessage()`. Pemasukan ditambahkan ke `income.txt`.
+
+## 6. Kembangkan sendiri
+
+Pilih satu atau lebih:
+
+- Tampilkan kue terlaris dengan `HashMap`.
+- Baca daftar kue dari file dengan `Files.readAllLines`.
+- Beri diskon 10% untuk pembelian di atas Rp50.000. Tulis tesnya **dulu**.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `cannot find symbol class Shop` | File-nya di folder lain, atau salah nama | Semua file di `kasir`, nama sama dengan class |
+| Perubahan tidak terlihat | `java Main` memakai `.class` yang lama | `javac` lagi |
+| `income.txt` tidak ada | Program dijalankan dari folder lain | Jalankan dari dalam `kasir` |
+
+## Ringkasan
+
+<Recap>
+
+- Satu class, satu tugas, satu file.
+- Aturan ada di `Cake` dan `Shop`, bukan di menu.
+- Tes menunjukkan bahwa yang salah memang ditolak.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="java-proyek-01" />
+
+<Exercise id="java-proyek-02" />
+
+<Exercise id="java-proyek-03" />

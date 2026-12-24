@@ -1,203 +1,125 @@
 ---
-title: Backgrounds and Gradients
-description: Setting background colors and images, their size, position and repetition, and making gradients without any image.
+title: "Backgrounds"
+description: "Give the shop's opening section a photo background that stays readable."
 track: css
 module: Backgrounds and Borders
 order: 1
-duration: 15
 level: pemula
-exercises: [css-bg-01, css-bg-02, css-bg-03]
 tags: [background, background-image, background-size, gradient, cover]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-bg-05, css-bg-06, css-bg-07]
+updatedAt: 2026-12-24
 ---
 
-## Backgrounds with life
+## Goal
 
-<Chat>
-<Say who="kamu">I want a big food photo at the top of my page, with the heading on top of it. Do I use an `img` tag?</Say>
-<Say who="bit">If the photo is just **background decoration**, `background-image` fits better. Think of wallpaper: it sits behind, and the furniture (text) goes in front of it.</Say>
-</Chat>
+You can use colours, gradients and photos as backgrounds without losing the text.
 
-<Compare>
-<Side title="An img tag" tone="sky">
+## Before you start
 
-The image is page **content**: a product photo, a profile picture, a diagram. It needs `alt` and is read by screen readers.
+Open `style.css`. Have a photo ready at `images/donut.jpg`.
 
-</Side>
-<Side title="background-image" tone="sun">
-
-The image is **decoration**: a texture, a mood photo behind a heading, a pattern. It isn't read aloud and text can sit on top.
-
-</Side>
-</Compare>
-
-## background-color
-
-The simplest background. It fills the content and padding up to the border.
-
-```css
-.card { background-color: #fdf6e3; }
-```
-
-## background-image and friends
+## Gradients
 
 <TryIt>
+
 ```html
 <style>
   .hero {
-    height: 200px;
-    background-color: #264653; /* shown while the image loads */
-    background-image: url(https://picsum.photos/id/292/800/400);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    display: grid;
-    place-items: center;
-  }
-  .hero h1 {
+    padding: 40px 16px;
     color: white;
-    background: rgb(0 0 0 / 0.5);
-    padding: 8px 16px;
+    background: linear-gradient(to right, #7c2d12, #b45309);
   }
 </style>
 
-<div class="hero"><h1>Rani's Kitchen</h1></div>
+<div class="hero">
+  <h1>Warm donuts every morning</h1>
+</div>
 ```
+
 </TryIt>
 
-```text
-background-size      cover   → covers the whole box, some of the image is cropped
-                     contain → the whole image shows, maybe with empty space
-                     200px   → a specific size
-background-position  center, top, bottom left, 50% 20%
-background-repeat    repeat (default), no-repeat, repeat-x, repeat-y
-```
+`linear-gradient(direction, first colour, last colour)`. The direction is `to right`, `to bottom` or degrees such as `45deg`.
 
-Change `cover` to `contain`, then remove `background-repeat` to see the image tile like floor tiles.
-
-<Callout type="tip">
-Always set a fallback `background-color` behind the image. If the image loads slowly or fails, white text on top stays readable.
-</Callout>
-
-## The background shorthand
-
-All of those properties can be combined. The size comes after the position, separated by a slash:
+## A photo as background
 
 ```css
 .hero {
-  background: #264653 url(photo.jpg) center / cover no-repeat;
+  background-image: url("images/donut.jpg");
+  background-size: cover;
+  background-position: center;
 }
 ```
 
-## Gradients: color blends without images
+| Property | Value | Meaning |
+|---|---|---|
+| `background-size` | `cover` | Fill the whole box, edges may be cut |
+| | `contain` | Show the whole image, there may be gaps |
+| `background-position` | `center` | Keep the middle |
+| `background-repeat` | `no-repeat` | Do not repeat it like tiles |
 
-A gradient is an "image" made by CSS, so it goes in `background` or `background-image`.
+A path in `url()` counts from where the **CSS file** is, not the HTML.
 
-<TryIt>
-```html
-<style>
-  div { height: 70px; margin: 8px 0; border-radius: 8px; color: white; padding: 8px; }
-  .linear { background: linear-gradient(to right, #2a9d8f, #e9c46a); }
-  .angle { background: linear-gradient(135deg, tomato, gold, seagreen); }
-  .radial { background: radial-gradient(circle, gold, darkorange); }
-  .stripes { background: repeating-linear-gradient(45deg, #eee 0 10px, #ccc 10px 20px); color: #333; }
-</style>
+## Keep the text readable
 
-<div class="linear">linear: left to right</div>
-<div class="angle">linear at 135 degrees, three colors</div>
-<div class="radial">radial: from the center outward</div>
-<div class="stripes">repeating: a diagonal stripe pattern</div>
-```
-</TryIt>
-
-<Flow>
-<FlowStep icon="walk" title="Direction">`to right`, `to bottom`, or an angle like `135deg`</FlowStep>
-<FlowStep icon="idea" title="Colors">Two or more colors, from start to end</FlowStep>
-<FlowStep icon="list" title="Stops">Optional: `gold 30%` puts a color at a specific point</FlowStep>
-</Flow>
-
-## Layering backgrounds
-
-One element can have several backgrounds, separated by commas. The one written **first** sits **on top**. A popular trick: a dark gradient over a photo so the text reads better.
+Put a dark layer over the photo. Several backgrounds are separated by commas, and the first is on top:
 
 <TryIt>
+
 ```html
 <style>
-  .banner {
-    height: 180px;
-    background:
-      linear-gradient(to top, rgb(0 0 0 / 0.8), transparent),
-      url(https://picsum.photos/id/429/800/400) center / cover;
-    display: flex;
-    align-items: flex-end;
-    padding: 16px;
+  .hero {
+    padding: 40px 16px;
     color: white;
+    background:
+      linear-gradient(rgb(0 0 0 / 60%), rgb(0 0 0 / 60%)),
+      repeating-linear-gradient(45deg, #fde68a 0 20px, #f9a8d4 20px 40px);
   }
 </style>
 
-<div class="banner"><h2>Palm Sugar Iced Coffee Rp18.000</h2></div>
+<div class="hero"><h1>Still readable</h1></div>
 ```
+
 </TryIt>
 
-## Building a hero section
+The coloured stripes stand in for a photo. Remove the black gradient line and the text is hard to read at once.
+
+## Background or `<img>`?
+
+If the photo is **content**, like a cake on the menu, use `<img>` with an `alt`. CSS backgrounds are only for decoration, because they have no `alt`.
+
+## Do it in your project
 
 <Steps>
 
-1. Give the box a minimum height, such as `min-height: 50vh`.
-2. Add a fallback color and a `background-image`.
-3. Add `background-size: cover` and `background-position: center`.
-4. If the text is hard to read, layer a dark gradient over the photo.
+1. Wrap the main title and opening sentence in `<section class="hero">`.
+2. Add a photo with a dark layer on top: `background: linear-gradient(...), url("images/donut.jpg") center / cover;`
+3. Also add a dark `background-color` in case the photo fails to load.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| The photo does not show | The path was counted from the HTML | Count from the CSS file |
+| The box is invisible | It is empty, so its height is zero | Add `padding` or `min-height` |
+| The photo repeats | It is small | `background-size: cover` |
 
-```css
-.hero {
-  background-image: photo.jpg;
-  background-size: 100% 100%;
-}
-.product { background-image: url(shoe.jpg); }
-```
-
-`url()` is missing. A `100% 100%` size squashes the photo. An important product photo is used as a background, so it has no `alt`.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```css
-.hero {
-  background-image: url(photo.jpg);
-  background-size: cover;
-}
-```
-
-```html
-<img src="shoe.jpg" alt="White canvas shoe">
-```
-
-Backgrounds use `url()` and `cover`. Meaningful images still use `img`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Use `background-image` for decoration, and an `img` tag for meaningful images.
-- `background-size: cover` fills the box, `contain` shows the whole image.
-- `background-position` and `background-repeat` control placement and tiling.
-- `linear-gradient` and `radial-gradient` make blends without image files.
-- Backgrounds can be layered with commas, the first one on top.
+- `cover` fills the box, `contain` shows everything.
+- A dark layer over a photo keeps text readable.
+- Important photos use `<img>`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-bg-01" />
-<Exercise id="css-bg-02" />
-<Exercise id="css-bg-03" />
+<Exercise id="css-bg-05" />
+
+<Exercise id="css-bg-06" />
+
+<Exercise id="css-bg-07" />

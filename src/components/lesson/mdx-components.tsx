@@ -1,4 +1,3 @@
-import { CyberScene, CyberNotes } from "../cyber/LessonTools";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import { CodeBlock } from "@/components/code/CodeBlock";
@@ -20,6 +19,7 @@ import { Chat, Say } from "./Chat";
 import { Compare, Side } from "./Compare";
 import { Flow, FlowStep } from "./Flow";
 import { Recap } from "./Recap";
+import { Run } from "./Run";
 import { Scene } from "./Scene";
 import { CodeTabs } from "./CodeTabs";
 import { KeyTerm } from "./KeyTerm";
@@ -39,8 +39,7 @@ export const mdxComponents = {
       <table {...props} />
     </div>
   ),
-  CyberScene,
-  CyberNotes,
+  Run,
   TryIt,
   Exercise,
   Callout,

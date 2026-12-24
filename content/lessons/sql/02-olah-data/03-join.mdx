@@ -1,89 +1,153 @@
 ---
-title: JOIN
-description: Gabungkan data dari beberapa tabel lewat kolom yang saling terhubung.
+title: "JOIN"
+description: "Sambungkan tabel lewat id, supaya pesanan punya nama pelanggan dan nama produk."
 track: sql
 module: Mengolah Data
 order: 3
-duration: 8
 level: menengah
-exercises: [sql-join-01, sql-join-02]
 tags: [join, inner join, left join, relasi]
-updatedAt: 2026-12-06
+duration: 14
+exercises: [sql-join-04, sql-join-05, sql-join-06, sql-join-07]
+updatedAt: 2026-12-24
 ---
 
-## Tabel yang saling menunjuk
+## Tujuan
 
-<Chat>
-<Say who="kamu">Di tabel orders cuma ada `customer_id` dan `product_id`. Namanya mana?</Say>
-<Say who="bit">Namanya ada di tabel lain. Angka id itu "penunjuk". `JOIN` menyambungkan penunjuk ke barisnya.</Say>
-</Chat>
+Kamu bisa menggabungkan `orders`, `customers`, dan `products` menjadi satu laporan yang bisa dibaca orang.
 
-<Flow>
-<FlowStep icon="shop" title="orders">customer_id = 1</FlowStep>
-<FlowStep icon="puzzle" title="ON">cocokkan dengan customers.id</FlowStep>
-<FlowStep icon="user" title="customers">id 1 = Budi</FlowStep>
-</Flow>
+## Sebelum mulai
 
-## INNER JOIN
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Kenapa namanya tidak ada di `orders`?
 
 <TryIt>
+
+```sql
+SELECT * FROM orders LIMIT 3;
+```
+
+</TryIt>
+
+Hanya ada nomor. `customer_id = 1` menunjuk ke baris dengan `id = 1` di `customers`, yaitu Budi. Kalau nama Budi disimpan di setiap pesanan, menggantinya berarti mengubah banyak baris.
+
+```text
+orders                         customers
+id  customer_id  product_id    id  name
+1   1 ─────────────────────→   1   Budi
+2   1 ─────────────────────→   1   Budi
+3   2 ─────────────────────→   2   Siti
+```
+
+## Sambungkan dua tabel
+
+<TryIt>
+
 ```sql
 SELECT orders.id, customers.name, orders.quantity
 FROM orders
 JOIN customers ON orders.customer_id = customers.id;
 ```
+
 </TryIt>
 
-Nama tabel bisa disingkat dengan alias supaya lebih pendek:
+- `JOIN customers`: ambil juga tabel ini.
+- `ON ...`: baris mana yang cocok satu sama lain.
+- `customers.name`: tabel, titik, kolom. Wajib kalau nama kolomnya ada di kedua tabel, seperti `id`.
+
+## Nama pendek dan tabel ketiga
 
 <TryIt>
+
 ```sql
-SELECT c.name, p.name AS product, o.quantity, p.price * o.quantity AS total
+SELECT c.name AS customer,
+       p.name AS product,
+       o.quantity,
+       o.quantity * p.price AS total
 FROM orders o
 JOIN customers c ON o.customer_id = c.id
 JOIN products p ON o.product_id = p.id
 ORDER BY total DESC;
 ```
+
 </TryIt>
 
-## LEFT JOIN: jangan ada yang ketinggalan
+`orders o` memberi tabel itu nama pendek `o` di query ini. Setelah disambung, kolom dari ketiga tabel bisa dipakai bersama.
 
-<Compare>
-<Side title="INNER JOIN" tone="sky" good>
+## Yang tidak punya pasangan
 
-Hanya baris yang punya pasangan di kedua tabel.
-
-</Side>
-<Side title="LEFT JOIN" tone="sun" good>
-
-Semua baris tabel kiri. Yang tidak punya pasangan diisi `NULL`.
-
-</Side>
-</Compare>
+`JOIN` hanya menampilkan baris yang cocok. Tono belum pernah memesan, jadi dia hilang. `LEFT JOIN` menyimpan **semua** baris dari tabel kiri:
 
 <TryIt>
+
 ```sql
-SELECT c.name, COUNT(o.id) AS orders_count
+SELECT c.name, o.id AS order_id
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+ORDER BY o.id
+LIMIT 5;
+```
+
+</TryIt>
+
+Tono muncul dengan `order_id` yang `NULL`. Itu juga cara menemukan yang **tidak punya** pasangan:
+
+<TryIt>
+
+```sql
+SELECT p.name
+FROM products p
+LEFT JOIN orders o ON o.product_id = p.id
+WHERE o.id IS NULL;
+```
+
+</TryIt>
+
+| | `JOIN` | `LEFT JOIN` |
+|---|---|---|
+| Menampilkan | Hanya yang cocok | Semua dari kiri, yang cocok dari kanan |
+| Dipakai untuk | "Pesanan dengan nama pembelinya" | "Semua pelanggan, juga yang belum memesan" |
+
+## Gabungkan dengan `GROUP BY`
+
+<TryIt>
+
+```sql
+SELECT c.name, COUNT(o.id) AS orders
 FROM customers c
 LEFT JOIN orders o ON o.customer_id = c.id
 GROUP BY c.id
-ORDER BY orders_count;
+ORDER BY orders DESC, c.name;
 ```
+
 </TryIt>
 
-Maya punya satu pesanan, sedangkan Tono belum pernah memesan. Dengan `LEFT JOIN`, Tono tetap muncul dengan 0.
+Pakai `COUNT(o.id)`, bukan `COUNT(*)`. Baris Tono tetap satu baris, jadi `COUNT(*)` akan menghitungnya sebagai 1.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Terlalu banyak baris, semua dipasangkan dengan semua | Lupa `ON` | Tambahkan `ON` dengan kedua id |
+| `ambiguous column name: id` | `id` ada di kedua tabel | `orders.id` |
+| Yang tanpa pesanan tetap hilang | `LEFT JOIN`, tapi `WHERE` menyaring tabel kanan | Pindahkan syarat itu ke `ON` |
 
 ## Ringkasan
 
 <Recap>
 
-- `JOIN tabel ON a.kolom = b.kolom` menyambungkan baris yang saling cocok.
-- Alias (`orders o`) membuat query lebih pendek.
-- `INNER JOIN` hanya yang punya pasangan; `LEFT JOIN` menyimpan semua baris tabel kiri.
+- `JOIN tabel ON a.id = b.a_id` menyambungkan baris yang cocok.
+- `LEFT JOIN` menyimpan semua baris kiri, dengan `NULL` untuk yang tidak cocok.
+- Nama pendek membuat query dengan banyak tabel tetap terbaca.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-join-01" />
-<Exercise id="sql-join-02" />
+<Exercise id="sql-join-04" />
+
+<Exercise id="sql-join-05" />
+
+<Exercise id="sql-join-06" />
+
+<Exercise id="sql-join-07" />

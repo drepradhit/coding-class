@@ -1,224 +1,117 @@
 ---
-title: State Is a Photo, Not a Video
-description: Understand that state within one render is fixed, why setState doesn't change the variable right away, and when to use an updater function.
+title: "State Is a Snapshot"
+description: "Why calling `setCount` three times adds only one, and how to correct it."
 track: react
 module: State and Events
 order: 3
-duration: 16
 level: menengah
-exercises: [react-snapshot-01, react-snapshot-02, react-snapshot-03]
 tags: [state, snapshot, batching, "updater function"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-snapshot-04, react-snapshot-05, react-snapshot-06]
+updatedAt: 2026-12-24
 ---
 
-## Add three times, goes up by one
+## Goal
 
-<Chat>
-<Say who="kamu">I wrote `setCount(count + 1)` three times in a row in one click. It should go up by 3, right? Why only 1?</Say>
-<Say who="bit">Because state in React is like a **photo**. During one render, `count` is the number printed on that photo, and it doesn't change until the next photo is taken. All three lines read the same number from the same photo.</Say>
-</Chat>
+You know why state does not change right away, and when to use the function form.
 
-## See for yourself
+## Before you start
+
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
+
+## Three times, but only one more
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Counter() {
-    const [count, setCount] = useState(0);
-
-    function addThree() {
-      setCount(count + 1);
-      setCount(count + 1);
-      setCount(count + 1);
-      console.log("count inside the handler:", count);
-    }
-
-    return (
-      <>
-        <p>Fritters: {count}</p>
-        <button onClick={addThree}>+3 (broken)</button>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
-</script>
-```
-</TryIt>
-
-Click once. The screen shows 1 and the console shows `0`. Even after calling `setCount`, the `count` variable inside the handler is **still 0**.
-
-## Why?
-
-Every render is one photo. In the first render, `count` is `0`. All the code in that render, handlers included, sees `count` as `0`.
-
-<MemorySteps code={`// render #1: count = 0\nsetCount(count + 1); // setCount(0 + 1)\nsetCount(count + 1); // setCount(0 + 1)\nsetCount(count + 1); // setCount(0 + 1)\n// render #2: count = 1`} steps={[{ line: 1, vars: { count: "0" }, note: "The first render's photo: count is printed as 0" }, { line: 2, note: "Ask React to replace the state with 1" }, { line: 3, note: "count is still 0 in this photo, so it asks for 1 again" }, { line: 4, note: "Same: asks for 1" }, { line: 5, vars: { count: "1" }, note: "Next render: the result is 1, not 3" }]} />
-
-`setCount` doesn't change the current `count` variable. It **asks** React to use a new value on the next render.
-
-## Batching: React waits for the handler to finish
-
-React doesn't redraw every time `setCount` is called. It collects all requests while the handler runs, then redraws **once** at the end. This is called **batching**.
-
-Like a waiter who writes down the whole table's order first and then goes to the kitchen once, instead of running back and forth for every dish.
-
-<Flow>
-<FlowStep icon="user" title="Click">The `addThree` handler starts</FlowStep>
-<FlowStep icon="list" title="Queueing">Three requests go into React's queue</FlowStep>
-<FlowStep icon="check" title="Handler ends">React processes the queue</FlowStep>
-<FlowStep icon="desktop" title="One render">The screen redraws once</FlowStep>
-</Flow>
-
-## The fix: an updater function
-
-When the new value depends on the previous one, pass a **function** to the setter instead of a value:
 
 ```jsx
-setCount((c) => c + 1);
-```
+import { useState } from "react";
 
-This is called an **updater function**. React queues it, then runs the queue in order, and each function receives the result of the one before.
+export default function App() {
+  const [count, setCount] = useState(0);
 
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Counter() {
-    const [count, setCount] = useState(0);
-
-    function addThree() {
-      setCount((c) => c + 1);
-      setCount((c) => c + 1);
-      setCount((c) => c + 1);
-    }
-
-    return (
-      <>
-        <p>Fritters: {count}</p>
-        <button onClick={addThree}>+3 (works)</button>
-      </>
-    );
+  function addThree() {
+    setCount(count + 1);
+    setCount(count + 1);
+    setCount(count + 1);
+    console.log("inside the handler:", count);
   }
 
-  ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
-</script>
+  return <button onClick={addThree}>Add 3: {count}</button>;
+}
 ```
+
 </TryIt>
 
-```text
-Queue       receives   returns
-c => c + 1      0          1
-c => c + 1      1          2
-c => c + 1      2          3
-```
+Each time `App` runs, `count` is a **snapshot** of the value at that moment. While the handler runs, the snapshot stays 0. So all three lines say "make it 1".
 
-The name is up to you. Many people use the state's first letter (`c` for `count`) or a `prev` prefix, like `prevCount`.
+The console shows 0 as well, because you still read the old snapshot.
 
-## Which one when?
+## Use the latest value
 
-<Steps>
-
-1. The new value **doesn't depend** on the old one? Pass the value: `setName("Rani")`, `setCount(0)`.
-2. The new value is **computed from** the old one? An updater function is safer: `setCount((c) => c + 1)`.
-3. Updating several times in one handler, or inside `setTimeout`? You need an updater function.
-
-</Steps>
-
-## The photo inside setTimeout
-
-Snapshots also explain this confusing behavior:
+Pass a function. React gives it the newest value:
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Order() {
-    const [qty, setQty] = useState(1);
-
-    function confirmLater() {
-      setTimeout(() => {
-        alert(`Order sent: ${qty} portions`);
-      }, 3000);
-    }
-
-    return (
-      <>
-        <p>Portions: {qty}</p>
-        <button onClick={() => setQty(qty + 1)}>Add a portion</button>
-        <button onClick={confirmLater}>Send (3 seconds)</button>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Order />);
-</script>
-```
-</TryIt>
-
-Click Send, then quickly click Add a portion a few times. The alert still shows the amount **from when Send was clicked**. The function inside `setTimeout` holds the photo from the render it was created in.
-
-## Common mistakes
-
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
 
 ```jsx
-setCount(count + 1);
-console.log(count); // still the old value
+import { useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  function addThree() {
+    setCount((current) => current + 1);
+    setCount((current) => current + 1);
+    setCount((current) => current + 1);
+  }
+
+  return <button onClick={addThree}>Add 3: {count}</button>;
+}
 ```
 
-Expecting `count` to change right after calling the setter.
+</TryIt>
 
-</Side>
-<Side title="Right" tone="teal" good>
+| Form | Use it when |
+|---|---|
+| `setCount(5)` | The new value does not depend on the old one |
+| `setCount((current) => current + 1)` | The new value is worked out from the old one |
+
+## Why does React wait?
+
+React collects all changes in one handler and then draws **once**. Three `set...` calls do not mean drawing three times.
+
+Need the new value in the same handler? Work it out first and keep it in a variable:
 
 ```jsx
 const next = count + 1;
 setCount(next);
-console.log(next); // the new value
+save(next);
 ```
 
-Keep the new value in a variable if you need it again in the same handler.
+## Change it yourself
 
-</Side>
-</Compare>
+In the first example, change the second line to the function form. Guess the result before you click.
 
-## Recap
+<Exercise id="react-snapshot-04" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `console.log(count)` after `setCount` shows the old value | The snapshot has not been replaced | Keep the new value in a variable |
+| Fast clicks get lost in a `setTimeout` | It uses an old snapshot | Use the function form |
+
+## Summary
 
 <Recap>
 
-- Within one render, state is a fixed value, like a photo.
-- The setter doesn't change the current variable. It requests a new value for the next render.
-- React collects all updates in one handler and renders once (batching).
-- If the new value is computed from the old one, use an updater function: `setCount((c) => c + 1)`.
-- A function in `setTimeout` sees the state from the render where it was created.
+- Inside one handler the state's value does not change.
+- The function form uses the latest value.
+- React draws once, after the handler is done.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-snapshot-01" />
-<Exercise id="react-snapshot-02" />
-<Exercise id="react-snapshot-03" />
+<Exercise id="react-snapshot-05" />
+
+<Exercise id="react-snapshot-06" />

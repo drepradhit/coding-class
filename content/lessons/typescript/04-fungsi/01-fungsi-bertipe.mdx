@@ -1,196 +1,121 @@
 ---
-title: Fungsi Bertipe
-description: Tipe parameter dan hasil, void, tipe fungsi untuk callback, arrow function, dan fungsi async.
+title: "Fungsi Bertipe"
+description: "Beri tipe pada yang masuk dan yang keluar."
 track: typescript
 module: Fungsi
 order: 1
-duration: 15
 level: pemula
-exercises: [typescript-fungsi-02, typescript-fungsi-03, typescript-fungsi-04]
 tags: [function, parameter, "return type", void, callback, async]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-fungsi-05, typescript-fungsi-06, typescript-fungsi-07]
+updatedAt: 2026-12-24
 ---
 
-## Kontrak di pintu masuk dan pintu keluar
+## Tujuan
 
-<Chat>
-<Say who="kamu">Fungsi itu bagian paling sering kutulis. Tipenya ditaruh di mana saja?</Say>
-<Say who="bit">Di dua pintu: **pintu masuk** (parameter) dan **pintu keluar** (hasil). Bayangkan mesin jus: masukannya buah, keluarannya segelas jus. Kalau ada yang memasukkan batu, mesin harus menolak di pintu.</Say>
-</Chat>
+Fungsimu menolak masukan yang salah, dan tidak pernah lupa mengembalikan hasil.
 
-<Flow>
-<FlowStep icon="bag" title="Masuk: parameter">price: number, qty: number</FlowStep>
-<FlowStep icon="cpu" title="Proses">price * qty</FlowStep>
-<FlowStep icon="check" title="Keluar: hasil">: number</FlowStep>
-</Flow>
+## Sebelum mulai
 
-## Tipe parameter dan hasil
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
+
+## Yang masuk dan yang keluar
 
 ```ts
-function subtotal(price: number, qty: number): number {
-  return price * qty;
+function total(price: number, quantity: number): number {
+  return price * quantity;
 }
 
-function rupiah(amount: number): string {
-  return "Rp" + amount.toLocaleString("id-ID");
-}
+const withTax = (amount: number): number => Math.round(amount * 1.11);
 
-rupiah(subtotal(18000, 2));   // "Rp36.000"
+console.log(withTax(total(7000, 2)));
 ```
 
-- Setiap parameter **wajib** diberi tipe. Tanpa tipe, strict mode menolak dengan TS7006.
-- Tipe hasil ditulis setelah kurung tutup: `): string`. Ini **opsional**, karena TypeScript bisa menebaknya dari `return`.
+<Output>
+15540
+</Output>
 
-Lalu kenapa menulis tipe hasil? Karena ia menangkap kesalahan **di dalam** fungsi:
+Tipe setelah tanda kurung, `: number`, adalah tipe **hasil**.
+
+## Kenapa hasilnya ditulis?
+
+TypeScript bisa menebaknya. Tapi kalau kamu menulisnya, dia memeriksa janjimu:
 
 ```ts
 function discount(total: number): number {
   if (total > 100000) {
     return total * 0.9;
   }
-  return "tanpa diskon";
 }
 ```
 
 <Output>
-error TS2322: Type 'string' is not assignable to type 'number'.
+src/main.ts:1:35 - error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
 </Output>
 
-Tanpa `: number`, TypeScript akan menebak hasilnya `number | string` dan kesalahannya baru terasa di tempat lain yang memakai fungsi ini.
+Untuk total di bawah 100000, fungsi ini tidak mengembalikan apa-apa. Tambahkan `return total;` di akhir.
 
-<Callout type="tip">
-Tulis tipe hasil untuk fungsi yang dipakai di banyak tempat atau diekspor. Untuk fungsi kecil di satu tempat, biarkan ditebak.
-</Callout>
-
-## void: tidak mengembalikan apa-apa
-
-Fungsi yang hanya melakukan sesuatu (mencetak, menyimpan) tanpa `return` nilai bertipe `void`:
+## Jumlah argumen ikut dijaga
 
 ```ts
-function printReceipt(total: number): void {
-  console.log("Total bayar: " + rupiah(total));
-}
-```
-
-`void` artinya "jangan mengandalkan hasil fungsi ini".
-
-## Arrow function
-
-Arrow function memakai tipe dengan cara yang sama:
-
-```ts
-const tax = (amount: number): number => amount * 0.11;
-
-const greet = (name: string) => `Halo, ${name}!`;   // hasil ditebak: string
-```
-
-## Tipe fungsi dan callback
-
-Fungsi juga nilai, jadi fungsi juga punya tipe. Tipe fungsi ditulis seperti arrow function, tapi isinya tipe:
-
-```ts
-type PriceRule = (price: number) => number;
-
-const halfPrice: PriceRule = (p) => p / 2;
-const plusPacking: PriceRule = (p) => p + 2000;
-```
-
-Perhatikan `(p) => p / 2`: kamu tidak menulis `p: number`, karena TypeScript sudah tahu dari `PriceRule`. Ini **contextual typing** lagi.
-
-Tipe fungsi paling sering dipakai untuk **callback**, fungsi yang dikirim ke fungsi lain:
-
-```ts
-function applyRule(prices: number[], rule: (price: number) => number): number[] {
-  return prices.map(rule);
+function total(price: number, quantity: number): number {
+  return price * quantity;
 }
 
-applyRule([10000, 20000], halfPrice);       // [5000, 10000]
-applyRule([10000, 20000], (p) => p * 2);    // [20000, 40000]
-applyRule([10000, 20000], (p) => "murah");
+total(7000);
+total(7000, 2, 3);
 ```
 
 <Output>
-error TS2322: Type 'string' is not assignable to type 'number'.
+src/main.ts:5:1 - error TS2554: Expected 2 arguments, but got 1.
+src/main.ts:6:16 - error TS2554: Expected 2 arguments, but got 3.
 </Output>
 
-Lihat cara nilai mengalir dalam callback itu:
-
-<MemorySteps code={`function applyRule(prices, rule) {\n  return prices.map(rule);\n}\nconst halfPrice = (p) => p / 2;\nconst result = applyRule([10000, 20000], halfPrice);\nconsole.log(result);`} steps={[{ line: 4, vars: { halfPrice: "fungsi (number) => number" }, note: "Fungsi disimpan di variabel, seperti nilai lain." }, { line: 5, vars: { prices: "[10000, 20000]", rule: "halfPrice" }, note: "halfPrice dikirim sebagai argumen rule." }, { line: 2, note: "map memanggil rule(10000) lalu rule(20000)." }, { line: 5, vars: { result: "[5000, 10000]" } }, { line: 6, out: "[ 5000, 10000 ]" }]} />
-
-Callback bawaan seperti `map`, `filter`, dan `addEventListener` sudah punya tipe, jadi parameter callback-nya otomatis bertipe:
+## Tanpa hasil, dan hasil yang menunggu
 
 ```ts
-["kopi", "teh"].map((item) => item.toUpperCase());   // item: string
-```
-
-## Fungsi async
-
-Fungsi `async` selalu mengembalikan `Promise`. Tipe hasilnya ditulis `Promise<...>` dengan tipe isi di dalam kurung siku:
-
-```ts
-async function getStock(item: string): Promise<number> {
-  const res = await fetch(`/api/stock/${item}`);
-  const data = await res.json();
-  return data.stock;
+function print(line: string): void {
+  console.log(`| ${line}`);
 }
 
-const stock = await getStock("kopi");   // stock: number
-```
-
-Kamu akan mengerti arti `<...>` sepenuhnya di modul Generics.
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-function total(price, qty) { ... }
-function log(msg: string): string {
-  console.log(msg);
+async function stock(name: string): Promise<number> {
+  return name === "Donat" ? 12 : 0;
 }
-async function load(): number { ... }
+
+print(`Sisa: ${await stock("Donat")}`);
 ```
 
-</Side>
-<Side title="Benar" tone="teal" good>
+<Output>
+| Sisa: 12
+</Output>
 
-```ts
-function total(price: number, qty: number) { ... }
-function log(msg: string): void {
-  console.log(msg);
-}
-async function load(): Promise<number> { ... }
-```
+| Tipe hasil | Artinya |
+|---|---|
+| `void` | Tidak ada hasil yang dipakai |
+| `Promise<number>` | Angka, tapi nanti. Ambil dengan `await` |
 
-</Side>
-</Compare>
+<Exercise id="typescript-fungsi-05" />
 
-Fungsi `log` yang keliru akan memunculkan TS2355: fungsi yang menjanjikan `string` harus mengembalikan nilai.
+## Kesalahan yang sering terjadi
 
-<Steps>
-
-1. Beri tipe pada setiap parameter.
-2. Untuk fungsi penting, tulis tipe hasil setelah `)`.
-3. Fungsi tanpa nilai kembali: `void`. Fungsi async: `Promise<T>`.
-4. Untuk callback, tulis tipe fungsi `(x: A) => B`.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Function lacks ending return statement` | Ada jalan tanpa `return` | Tambahkan `return` di akhir |
+| `Expected 2 arguments, but got 1` | Argumen kurang | Lengkapi, atau beri nilai bawaan |
+| `Operator '+' cannot be applied to types 'Promise<number>' and '1'` | `await` kurang | `await stock("Donat")` |
 
 ## Ringkasan
 
 <Recap>
 
-- Parameter wajib bertipe; tipe hasil opsional tapi menangkap salah `return`.
-- `void` untuk fungsi yang tidak mengembalikan nilai.
-- Tipe fungsi ditulis `(price: number) => number`.
-- Callback otomatis bertipe dari konteksnya (contextual typing).
-- Fungsi async mengembalikan `Promise<T>`.
+- Parameter selalu bertipe. Tulis tipe hasil untuk fungsi yang dipakai di tempat lain.
+- `void` untuk yang hanya melakukan sesuatu.
+- Fungsi `async` selalu memberi `Promise<...>`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-fungsi-02" />
-<Exercise id="typescript-fungsi-03" />
-<Exercise id="typescript-fungsi-04" />
+<Exercise id="typescript-fungsi-06" />
+
+<Exercise id="typescript-fungsi-07" />

@@ -1,5 +1,5 @@
-export type RunnerId = "html" | "js" | "python" | "sql";
-export type FileKind = "html" | "css" | "js" | "py" | "sql";
+export type RunnerId = "html" | "js" | "python" | "react" | "sql";
+export type FileKind = "html" | "jsx" | "css" | "js" | "py" | "sql";
 export type Files = Partial<Record<FileKind, string>>;
 export type LogLevel = "log" | "info" | "warn" | "error";
 export type LogEntry = { level: LogLevel; text: string };

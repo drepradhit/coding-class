@@ -1,172 +1,122 @@
 ---
-title: Details and Dialog
-description: Collapsible boxes for FAQs and pop-up windows, both built into HTML and keyboard-friendly out of the box.
+title: "Details and dialog"
+description: "Build questions that open and a confirmation window."
 track: html
 module: Advanced HTML
 order: 3
-duration: 12
 level: menengah
-exercises: [html-details-01, html-details-02, html-details-03]
 tags: [details, summary, dialog, modal, popover]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [html-details-05, html-details-06, html-details-07]
+updatedAt: 2026-12-24
 ---
 
-## Interactive features without JavaScript
+## Goal
 
-<Chat>
-<Say who="kamu">Those FAQ sections that open and close must use JavaScript, right?</Say>
-<Say who="bit">They used to. Now HTML has a built-in element for it: `<details>`. It's clickable, works with the keyboard, and is announced correctly by screen readers, without a single line of JavaScript.</Say>
-</Chat>
+You can build content that opens and closes, and a small window on top of the page.
 
-## `<details>` and `<summary>`: a collapsible box
+## Before you start
+
+Open `index.html` in your `rani-shop` project.
+
+## `<details>`: open and close without JavaScript
 
 <TryIt>
+
 ```html
 <details>
-  <summary>Is Coding Class free?</summary>
-  <p>Yes, every lesson and exercise is free to use.</p>
-</details>
-
-<details>
-  <summary>Do I need to install anything?</summary>
-  <p>No. All code runs right in your browser.</p>
+  <summary>Do you deliver?</summary>
+  <p>Yes, within Bandung. Delivery costs 10,000.</p>
 </details>
 
 <details open>
-  <summary>Where do I start?</summary>
-  <p>Start with the Mulai Ngoding course, then HTML.</p>
+  <summary>How long do the cakes keep?</summary>
+  <p>Donuts 1 day, pineapple tarts 2 weeks.</p>
 </details>
 ```
+
 </TryIt>
 
-<DomTree html={`<details open><summary>Where do I start?</summary><p>Start with the Mulai Ngoding course.</p></details>`} />
+- `<summary>` is the text that always shows and can be pressed.
+- `open` starts it opened.
+- Several `<details>` with the same `name` open one at a time.
 
-How it works:
+The keyboard and screen readers already work, with nothing extra.
 
-<Steps>
-
-1. `<details>` wraps the whole box.
-2. `<summary>` is the **first child**, holding the heading that's always visible and clickable.
-3. Everything else stays hidden until the heading is clicked.
-4. The `open` attribute makes the box start open.
-
-</Steps>
-
-### Accordion: only one open at a time
-
-Give several `<details>` the same `name` attribute. Opening one closes the others automatically, just like radio buttons:
+## `<dialog>`: a window on top of the page
 
 <TryIt>
+
 ```html
-<details name="faq">
-  <summary>Opening hours?</summary>
-  <p>Every day, 07.00 to 21.00.</p>
-</details>
-<details name="faq">
-  <summary>Do you deliver?</summary>
-  <p>Yes, order through WhatsApp.</p>
-</details>
-<details name="faq">
-  <summary>Which payments do you accept?</summary>
-  <p>Cash, bank transfer, and e-wallets.</p>
-</details>
-```
-</TryIt>
-
-## `<dialog>`: a pop-up window
-
-A confirmation window like "Are you sure you want to delete?" is called a **dialog** or **modal**. HTML has an element just for it.
-
-<TryIt>
-```html
-<button id="open">Delete recipe</button>
+<button type="button" id="open">Delete order</button>
 
 <dialog id="confirm">
-  <h2>Delete this recipe?</h2>
-  <p>A deleted recipe can't be restored.</p>
+  <h2>Delete the order?</h2>
+  <p>A deleted order cannot be brought back.</p>
   <form method="dialog">
     <button value="cancel">Cancel</button>
-    <button value="delete">Yes, delete</button>
+    <button value="delete">Delete</button>
   </form>
 </dialog>
 
-<p id="result"></p>
-
 <script>
-  const dialog = document.querySelector("#confirm");
-  document.querySelector("#open").addEventListener("click", () => dialog.showModal());
-  dialog.addEventListener("close", () => {
-    document.querySelector("#result").textContent = "You chose: " + dialog.returnValue;
-  });
+  const box = document.querySelector("#confirm");
+  document.querySelector("#open").addEventListener("click", () => box.showModal());
+  box.addEventListener("close", () => console.log("Answer:", box.returnValue));
 </script>
 ```
+
 </TryIt>
 
-Opening the dialog takes one line of JavaScript, `showModal()`. The browser handles the rest:
+| Part | What it does |
+|---|---|
+| `showModal()` | Opens the window and locks the page behind it |
+| `<form method="dialog">` | Its buttons close the window without sending data |
+| `returnValue` | The `value` of the button that was pressed |
+| The `Esc` key | Closes the window by itself |
 
-- The background is dimmed and can't be clicked while the dialog is open.
-- Keyboard focus moves into the dialog.
-- The `Esc` key closes it.
-- `<form method="dialog">` makes its buttons close the dialog and report their `value`, without reloading the page.
+The JavaScript is only three lines. You will understand it in the JavaScript course. For now, just copy it.
 
-<Compare>
-<Side title="showModal()" tone="teal">
+## When to use which
 
-- A **modal** dialog: the page behind is locked.
-- For important confirmations.
-- Closes with `Esc`.
+| You need | Use |
+|---|---|
+| Questions and answers, extra detail | `<details>` |
+| A confirmation that needs an answer | `<dialog>` |
+| Important information | Write it on the page, do not hide it |
 
-</Side>
-<Side title="show()" tone="sky">
+## Do it in your project
 
-- A regular dialog: the page behind stays usable.
-- For small info that shouldn't get in the way.
+<Steps>
 
-</Side>
-</Compare>
+1. Add a **Questions** `<section>` to `index.html` with three `<details>`.
+2. Give all three `name="faq"` and open them one by one.
+3. In `pages/order.html`, copy the dialog example and change its text to "Clear the form?".
 
-## Bonus: `popover` with no JavaScript at all
+</Steps>
 
-For a small menu or extra info that pops up over the page, there's the `popover` attribute. The button that opens it just uses `popovertarget`:
+## Common mistakes
 
-<TryIt>
-```html
-<button popovertarget="info">Shipping info</button>
-
-<div id="info" popover>
-  <p>Free shipping on orders over Rp100.000.</p>
-</div>
-```
-</TryIt>
-
-Click outside the box or press `Esc`, and the popover closes itself.
-
-<Callout type="info">
-`popover` and `details name` are fairly new. Modern browsers support them, but very old browsers may not.
-</Callout>
-
-## Which one when?
-
-```text
-<details>          FAQs, "show more", collapsible sections
-<dialog> modal     important confirmations, forms that must be filled first
-popover            small menus, large tooltips, extra info
-```
+| What you see | Cause | Fix |
+|---|---|---|
+| The text only says "Details" | There is no `<summary>` | Add it as the first thing inside |
+| The dialog is invisible | It was not opened with `showModal()` | Call it from a button |
+| The page behind can still be clicked | It was opened with the `open` attribute | Use `showModal()` |
 
 ## Summary
 
 <Recap>
 
-- `<details>` and `<summary>` make a collapsible box without JavaScript. `open` starts it open.
-- Several `<details>` with the same `name` form an accordion: only one stays open.
-- `<dialog>` is a pop-up window. `showModal()` opens it as a modal, `Esc` closes it.
-- `<form method="dialog">` closes the dialog and keeps the `value` of the button pressed.
-- The `popover` and `popovertarget` attributes show a box without JavaScript.
+- `<details>` and `<summary>` open content without JavaScript.
+- `<dialog>` is opened with `showModal()`.
+- `<form method="dialog">` closes the window.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-details-01" />
-<Exercise id="html-details-02" />
-<Exercise id="html-details-03" />
+<Exercise id="html-details-05" />
+
+<Exercise id="html-details-06" />
+
+<Exercise id="html-details-07" />

@@ -1,206 +1,111 @@
 ---
-title: Form Basics
-description: How websites take data from visitors, with forms, inputs, labels and buttons, plus the name, action and method attributes.
+title: "Form basics"
+description: "Build an order form and see exactly what it sends."
 track: html
 module: Forms
 order: 1
-duration: 16
 level: pemula
-exercises: [html-form-01, html-form-02, html-form-03]
 tags: [form, input, label, button, name, action, method]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [html-form-05, html-form-06, html-form-07]
+updatedAt: 2026-12-24
 ---
 
-## A website that listens
+## Goal
 
-<Chat>
-<Say who="kamu">So far my pages can only be read. How can visitors send me something?</Say>
-<Say who="bit">With a **form**! Logins, sign-ups, search boxes, comments, checkout... they're all forms. Forms are how a website **listens** to its users.</Say>
-</Chat>
+You can build a form with proper labels and read the data it sends.
 
-A form is like a **paper form** at a government office: boxes to fill in, a label beside each box, and when you're done you hand it to the clerk.
+## Before you start
 
-<Flow>
-<FlowStep icon="user" title="The visitor fills it in">Types a name, picks an option</FlowStep>
-<FlowStep icon="check" title="Presses submit">The form bundles everything into one package</FlowStep>
-<FlowStep icon="globe" title="Data is sent">To the address in the `action` attribute</FlowStep>
-<FlowStep icon="database" title="The server handles it">Saves, searches, or replies</FlowStep>
-</Flow>
-
-HTML handles steps 1 to 3. Step 4 is done by a backend language like PHP or Node.js, which you'll learn later.
+Open your `rani-shop` project. Create a new file `pages/order.html` with the HTML skeleton and `<h1>Order Cakes</h1>`.
 
 ## Your first form
 
 <TryIt>
+
 ```html
 <form>
-  <label for="name">Your name</label>
-  <input type="text" id="name" name="name">
+  <label for="buyer">Name</label>
+  <input id="buyer" name="buyer" type="text" />
 
-  <button type="submit">Send</button>
+  <label for="amount">Number of donuts</label>
+  <input id="amount" name="amount" type="number" />
+
+  <button type="submit">Send order</button>
 </form>
 ```
+
 </TryIt>
 
-Four elements, four jobs:
+| Part | What it does |
+|---|---|
+| `<form>` | Wraps all fields that are sent together |
+| `<label>` | The field's name, for people |
+| `<input>` | A field to fill in |
+| `name` | The data's name when it is sent |
+| `<button type="submit">` | Sends the form |
+
+## Labels and fields come in pairs
+
+The label's `for` must match the field's `id`. Press the word "Name" in the example. The cursor moves into the field. On a phone this helps a lot, and a screen reader knows what the field is for.
+
+A `placeholder` does not replace a label. It disappears as soon as someone types.
+
+## `id` and `name` have different jobs
+
+| Attribute | Used by |
+|---|---|
+| `id` | The label, CSS and JavaScript on the page |
+| `name` | The server that receives the data |
+
+A field **without a `name` is not sent**. This is the most common mistake in forms.
+
+## Watch the data being sent
+
+```html
+<form action="thanks.html" method="get">
+```
+
+- `action` is the destination.
+- `method="get"` puts the data in the address. It suits searching.
+- `method="post"` sends it inside the request. It is used for orders and logins.
+
+HTML cannot store data. A server does that, which you learn on the backend path. But with `get` you can see the data.
+
+## Do it in your project
 
 <Steps>
 
-1. **`<form>`** wraps the fields. Only fields inside the form get sent.
-2. **`<label>`** is the text that explains a field.
-3. **`<input>`** is the field itself. It's a void element, no closing tag.
-4. **`<button type="submit">`** is the button that sends the form.
+1. Copy the form into `pages/order.html` and add `action="thanks.html" method="get"`.
+2. Create `pages/thanks.html` with `<h1>Thank you!</h1>`.
+3. Open `order.html`, fill in `Budi` and `6`, then send it.
+4. Look at the browser's address. It ends in `?buyer=Budi&amount=6`.
+5. Remove `name` from the amount field, send it again and see `amount` disappear. Put the `name` back.
 
 </Steps>
 
-## The `name` attribute: a name for each piece of data
+## Common mistakes
 
-This is the attribute beginners forget most, yet without it **the data isn't sent**.
-
-<TagAnatomy code='<input type="email" id="mail" name="email" placeholder="you@example.com">' />
-
-When a form is submitted, the browser builds a `name=value` pair for each field. Fill in the form below and press Send. The green box shows the data the browser would send:
-
-<TryIt>
-```html
-<form id="signup">
-  <p>
-    <label for="name">Name</label><br>
-    <input type="text" id="name" name="name">
-  </p>
-  <p>
-    <label for="city">City</label><br>
-    <input type="text" id="city" name="city">
-  </p>
-  <p>
-    <label for="hobby">Hobby (no name)</label><br>
-    <input type="text" id="hobby">
-  </p>
-  <button type="submit">Send</button>
-</form>
-
-<pre id="result" style="background: #d9f2e6; padding: 8px"></pre>
-
-<script>
-  // Only here to show the data. You'll learn JavaScript later.
-  document.querySelector("#signup").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new URLSearchParams(new FormData(e.target));
-    document.querySelector("#result").textContent = "Data sent:\n" + data.toString();
-  });
-</script>
-```
-</TryIt>
-
-Notice: the Hobby field doesn't appear in the result, because it has no `name`. That's why every field whose data you want sent needs a `name`.
-
-<Callout type="info">
-`id` and `name` often get the same value, but they do different jobs. `id` is used inside the page (by `<label>`, CSS and JavaScript). `name` is the name of the data sent to the server.
-</Callout>
-
-## Labels: more than just text
-
-A `<label>` connects to its field through a matching `for` and `id`. The values must be **exactly the same**:
-
-```html
-<label for="phone">Phone number</label>
-<input type="tel" id="phone" name="phone">
-```
-
-That connection gives three benefits:
-
-- Clicking the label text focuses the field. Very helpful on phones, because the target gets bigger.
-- Screen readers say "Phone number, edit text" when the field is focused.
-- Without a label, blind users only hear "edit text" with no idea what to type.
-
-There's a second, equally valid way: wrap the field inside the label.
-
-```html
-<label>
-  Phone number
-  <input type="tel" name="phone">
-</label>
-```
-
-<Callout type="warning">
-`placeholder` (the grey text inside a field) is **not a replacement** for a label. It disappears as soon as the user starts typing, so they forget what the field was for.
-</Callout>
-
-## Where does the data go? `action` and `method`
-
-```html
-<form action="/signup" method="post">
-  ...
-</form>
-```
-
-- **`action`**: where the data goes. Leave it out and the data goes to the same page.
-- **`method`**: how it's sent. There are two main options.
-
-<Compare>
-<Side title='method="get"' tone="sky">
-
-- Data is attached to the address: `/search?q=soto`
-- Visible in the address bar and browser history.
-- Can be bookmarked and shared.
-- Good for **search** and filters.
-
-</Side>
-<Side title='method="post"' tone="teal">
-
-- Data travels hidden in the request body.
-- Not visible in the address bar.
-- Good for **logins**, sign-ups and anything that changes data.
-- Required for passwords.
-
-</Side>
-</Compare>
-
-<Scene action="think" say="A password in the address bar? Dangerous! Use post.">
-
-Picture a login form with `method="get"`: the address becomes `/login?password=secret123`. That password is saved in browser history and visible to anyone glancing at your screen.
-
-</Scene>
-
-## Buttons
-
-A `<button>` inside a form comes in three kinds via its `type` attribute:
-
-```text
-type="submit"  sends the form (the default if type is missing)
-type="reset"   clears every field
-type="button"  does nothing by itself, used with JavaScript
-```
-
-<TryIt>
-```html
-<form>
-  <label for="q">Search recipes</label>
-  <input type="search" id="q" name="q">
-  <button type="submit">Search</button>
-  <button type="reset">Clear</button>
-</form>
-```
-</TryIt>
-
-<Callout type="tip">
-Always write a `type` on every `<button>`. A button with no `type` inside a form counts as `submit`, which often sends forms by accident.
-</Callout>
+| What you see | Cause | Fix |
+|---|---|---|
+| One value is not sent | It has no `name` | Add a `name` |
+| Pressing the label does not move the cursor | `for` and `id` differ | Make them match |
+| Another button also sends the form | Buttons in a form are `submit` by default | Write `type="button"` |
 
 ## Summary
 
 <Recap>
 
-- `<form>` wraps the fields whose data you want to send.
-- `<input>` is a field, `<label>` explains it, `<button type="submit">` sends the form.
-- Every field needs a `name`. Without one, its data isn't sent.
-- `<label for="x">` connects to the field with `id="x"`. Placeholders don't replace labels.
-- `action` sets where data goes; `method="get"` for search, `method="post"` for logins and private data.
+- Every field needs `<label for>`, `id` and `name`.
+- A field without a `name` is not sent.
+- `get` for searching, `post` for sending data.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-form-01" />
-<Exercise id="html-form-02" />
-<Exercise id="html-form-03" />
+<Exercise id="html-form-05" />
+
+<Exercise id="html-form-06" />
+
+<Exercise id="html-form-07" />

@@ -1,126 +1,136 @@
 ---
-title: Queue
-description: "Antrean FIFO: yang datang duluan dilayani duluan, plus deque dan cara menghindari shift yang lambat."
+title: "Queue"
+description: "Yang pertama datang, pertama dilayani: buat antrean pesanan yang tetap cepat."
 track: dsa
 module: Linked List, Stack, Queue
 order: 3
-duration: 13
 level: pemula
-exercises: [dsa-queue-01, dsa-queue-02, dsa-queue-03]
 tags: [queue, FIFO, enqueue, dequeue]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [dsa-queue-04, dsa-queue-05, dsa-queue-06, dsa-queue-07]
+updatedAt: 2026-12-24
 ---
 
-## Antre di kasir
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau stack itu tumpukan, queue itu apa?</Say>
-<Say who="bit">Antrean di kasir warung. Yang datang pertama dilayani pertama. Masuk lewat belakang, keluar lewat depan.</Say>
-</Chat>
+Kamu bisa membuat antrean pesanan, dan tahu kenapa `shift` lambat untuk antrean yang panjang.
 
-```text
-keluar <-- [Rani][Budi][Sari] <-- masuk
-          depan            belakang
-```
+## Sebelum mulai
 
-<KeyTerm term="FIFO">First In, First Out: yang pertama masuk adalah yang pertama keluar.</KeyTerm>
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
 
-## Operasi dasar
+## Antrean di kasir
+
+Yang datang pertama, dilayani pertama (*first in, first out*, FIFO). Masuk dari belakang, keluar dari depan.
 
 <TryIt>
+
 ```js
-const queue = [];
-queue.push("Rani");  // enqueue at the back
-queue.push("Budi");
-queue.push("Sari");
-console.log(queue.shift()); // dequeue from the front: Rani
-console.log(queue[0]);      // peek: Budi
-console.log(queue.length);
+const line = [];
+line.push("Rani");
+line.push("Budi");
+line.push("Sari");
+
+console.log(line.shift());
+console.log(line.shift());
+console.log(line);
 ```
+
 </TryIt>
 
-<MemorySteps code={`queue.push("A");\nqueue.push("B");\nqueue.push("C");\nqueue.shift();\nqueue.shift();`} steps={[{ line: 1, vars: { queue: "[A]" } }, { line: 2, vars: { queue: "[A, B]" } }, { line: 3, vars: { queue: "[A, B, C]" } }, { line: 4, vars: { queue: "[B, C]" }, note: "A keluar duluan karena masuk duluan." }, { line: 5, vars: { queue: "[C]" } }]} />
+| Operasi | Nama umumnya | Kode |
+|---|---|---|
+| Masuk di belakang | *enqueue* | `push(x)` |
+| Keluar dari depan | *dequeue* | `shift()` |
+| Lihat yang terdepan | *peek* | `line[0]` |
 
-## Masalah: shift itu O(n)
+## Masalah dengan `shift`
 
-Pada array besar, `shift` menggeser semua item. Solusi sederhana: simpan indeks `head` dan tidak benar-benar menggeser.
+Dari materi array: mengambil item pertama membuat semua sisanya bergeser. Untuk 10 pembeli tidak terasa. Untuk ratusan ribu pesan, setiap `shift` bisa memindahkan semuanya: `O(n)`.
+
+## Antrean dengan penunjuk
+
+Jangan geser orangnya. Geser penunjuk "siapa berikutnya".
+
+```text
+isi  : [Rani] [Budi] [Sari]
+head :          ↑ berikutnya
+```
 
 <TryIt>
+
 ```js
 class Queue {
   constructor() {
-    this.items = [];
-    this.head = 0;
+    this.items = {};
+    this.head = 0; // nomor yang dilayani berikutnya
+    this.tail = 0; // nomor kosong berikutnya
   }
-  enqueue(x) {
-    this.items.push(x); // O(1)
+  enqueue(item) {
+    this.items[this.tail] = item;
+    this.tail++;
   }
   dequeue() {
-    if (this.head >= this.items.length) return undefined;
-    return this.items[this.head++]; // O(1): just move the pointer
+    if (this.size === 0) return undefined;
+    const item = this.items[this.head];
+    delete this.items[this.head];
+    this.head++;
+    return item;
   }
   get size() {
-    return this.items.length - this.head;
+    return this.tail - this.head;
   }
 }
 
-const q = new Queue();
-q.enqueue(1);
-q.enqueue(2);
-console.log(q.dequeue(), q.size);
+const orders = new Queue();
+orders.enqueue("donat");
+orders.enqueue("pai");
+console.log(orders.dequeue(), orders.size);
+orders.enqueue("tart");
+console.log(orders.dequeue(), orders.dequeue(), orders.dequeue());
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="Stack" tone="sky">
+| Langkah | `head` | `tail` | `size` |
+|---|---|---|---|
+| Masuk donat, pai | 0 | 2 | 2 |
+| Keluar donat | 1 | 2 | 1 |
+| Masuk tart | 1 | 3 | 2 |
+| Keluar pai, tart | 3 | 3 | 0 |
 
-Masuk dan keluar di **sisi yang sama**. LIFO.
+Sekarang keduanya `O(1)`, seperti mesin nomor antrean di bank.
 
-</Side>
-<Side title="Queue" tone="sun">
+## Kapan memakai queue?
 
-Masuk di belakang, keluar di depan. FIFO.
+- Pesanan, chat, dan dokumen di printer: adil berdasarkan waktu datang.
+- Tugas yang dikerjakan satu per satu di belakang layar.
+- Mencari jalan terpendek. Ada di materi graf.
 
-</Side>
-</Compare>
+## Kesalahan yang sering terjadi
 
-<Callout type="info">
-**Deque** (double-ended queue) boleh masuk dan keluar dari kedua ujung. **Priority queue** melayani yang paling penting dulu, bukan yang paling awal. Priority queue kita bahas di bab Heap.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Yang terakhir datang dilayani duluan | Memakai `pop` | Pakai `shift` atau `dequeue` |
+| Makin lambat saat antreannya panjang | `shift` di array yang sangat besar | Pakai penunjuk `head` |
+| `size` menjadi negatif | `dequeue` saat kosong | Periksa `size === 0` dulu |
 
-<Steps>
-
-1. `enqueue`: tambah di belakang.
-2. `dequeue`: ambil dari depan.
-3. Dipakai untuk antrean tugas dan, nanti, BFS pada graph.
-
-</Steps>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Memakai pop untuk antrean" tone="coral" good={false}>
-
-`pop` mengambil dari belakang: itu perilaku stack.
-
-</Side>
-<Side title="push lalu shift" tone="teal" good>
-
-`push` untuk masuk, `shift` untuk keluar.
-
-</Side>
-</Compare>
+## Ringkasan
 
 <Recap>
 
-- Queue: FIFO, masuk belakang, keluar depan.
-- Array `shift` `O(n)`, gunakan indeks `head` untuk `O(1)`.
-- Deque dan priority queue adalah variasinya.
+- Queue: pertama masuk, pertama keluar.
+- `push` dan `shift` cukup untuk antrean pendek.
+- Untuk yang panjang, geser penunjuknya, bukan isinya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-queue-01" />
-<Exercise id="dsa-queue-02" />
-<Exercise id="dsa-queue-03" />
+<Exercise id="dsa-queue-04" />
+
+<Exercise id="dsa-queue-05" />
+
+<Exercise id="dsa-queue-06" />
+
+<Exercise id="dsa-queue-07" />

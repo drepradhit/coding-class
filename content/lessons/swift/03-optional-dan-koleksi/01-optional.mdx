@@ -1,114 +1,129 @@
 ---
-title: Optional
-description: Tangani nilai yang mungkin tidak ada dengan optional, if let, guard let, dan operator ??.
+title: "Optional"
+description: "Nilai yang mungkin tidak ada, dan cara aman membukanya."
 track: swift
 module: Optional dan Koleksi
 order: 1
-duration: 7
 level: menengah
-exercises: [swift-optional-01, swift-optional-02]
 tags: [optional, nil, if let, guard let, "??", optional chaining]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [swift-optional-03, swift-optional-04, swift-optional-05]
+updatedAt: 2026-12-24
 ---
+
+## Tujuan
+
+Kamu bisa memakai nilai yang mungkin kosong tanpa membuat program berhenti.
+
+## Sebelum mulai
+
+Swift dari [materi pertama](/belajar/swift/dasar-swift/halo-swift), dan folder `belajar-swift` terbuka di VS Code bersama terminalnya.
 
 ## Kotak yang mungkin kosong
 
-<Compare>
-<Side title="String" tone="teal">
-
-Pasti ada isinya.
-
-</Side>
-<Side title="String?" tone="sun">
-
-**Optional**: bisa berisi teks, bisa juga `nil` (kosong). Harus dibuka dulu sebelum dipakai.
-
-</Side>
-</Compare>
+Buat `note.swift`:
 
 ```swift
-var nickname: String? = nil
-let age = Int("tujuh belas")   // Int?, hasilnya nil
+let note: String? = nil
+print(note.count)
+```
 
-print(nickname ?? "tanpa julukan")
-print(age ?? 0)
+```bash
+swift note.swift
 ```
 
 <Output>
-tanpa julukan
+note.swift:2:7: error: value of optional type 'String?' must be unwrapped to refer to member 'count' of wrapped base type 'String'
+1 | let note: String? = nil
+2 | print(note.count)
+  |       |- error: value of optional type 'String?' must be unwrapped to refer to member 'count' of wrapped base type 'String'
+  |       |- note: chain the optional using '?' to access member 'count' only for non-'nil' base values
+  |       `- note: force-unwrap using '!' to abort execution if the optional value contains 'nil'
+3 | 
+</Output>
+
+`String?` adalah sebuah kotak. Isinya teks, atau `nil` (tidak ada). Swift meminta kamu membukanya dulu.
+
+## Empat cara membuka
+
+Buat `safe.swift`:
+
+```swift
+let prices = ["Donat": 7000]
+
+if let price = prices["Donat"] {
+    print("Donat: \(price)")
+}
+
+print(prices["Bolu"] ?? 0)
+
+func greet(_ name: String?) -> String {
+    guard let name else { return "Halo, pelanggan" }
+    return "Halo, \(name)"
+}
+print(greet(nil))
+print(greet("Sari"))
+
+let note: String? = "Tanpa gula"
+print(note?.uppercased() ?? "-")
+```
+
+```bash
+swift safe.swift
+```
+
+<Output>
+Donat: 7000
 0
+Halo, pelanggan
+Halo, Sari
+TANPA GULA
 </Output>
 
-## Membuka dengan aman
+| Cara | Pakai kalau |
+|---|---|
+| `if let price = ...` | Kamu butuh isinya di dalam `{ }` |
+| `guard let name else { return }` | Tanpa isinya, sisa fungsi tidak berguna |
+| `?? 0` | Ada pengganti yang masuk akal |
+| `note?.uppercased()` | Lanjutkan hanya kalau ada |
+
+## Hati-hati dengan `!`
+
+Buat `bang.swift`:
 
 ```swift
-let input = "25"
-
-if let n = Int(input) {
-    print("Tahun depan \(n + 1)")
-} else {
-    print("Bukan angka")
-}
-
-func welcome(_ name: String?) {
-    guard let name else {
-        print("Nama kosong")
-        return
-    }
-    print("Selamat datang, \(name)")
-}
-
-welcome(nil)
-welcome("Citra")
+let prices = ["donut": 7000]
+print(prices["pie"]!)
 ```
 
-<Output>
-Tahun depan 26
-Nama kosong
-Selamat datang, Citra
-</Output>
-
-<Flow>
-<FlowStep icon="search" title="if let">Kalau ada isinya, pakai di dalam blok</FlowStep>
-<FlowStep icon="fix" title="guard let">Kalau kosong, keluar lebih awal</FlowStep>
-<FlowStep icon="check" title="??">Kalau kosong, pakai cadangan</FlowStep>
-<FlowStep icon="bug" title="!">Paksa buka; crash kalau nil</FlowStep>
-</Flow>
-
-## Optional chaining
-
-```swift
-struct Pet { var name: String }
-struct Owner { var pet: Pet? }
-
-let rani = Owner(pet: Pet(name: "Moci"))
-let bimo = Owner(pet: nil)
-
-print(rani.pet?.name ?? "-")
-print(bimo.pet?.name ?? "-")
+```bash
+swift bang.swift
 ```
 
-<Output>
-Moci
--
-</Output>
+Program berhenti dengan `Fatal error: Unexpectedly found nil while unwrapping an Optional value`. Tanda `!` membuka paksa. Kalau kotaknya kosong, programnya mati. Pakai salah satu dari empat cara di atas.
 
-<Callout type="warning">
-Tanda `!` (force unwrap) membuat aplikasi crash kalau isinya `nil`. Pakai `if let`, `guard let`, atau `??` sebagai kebiasaan.
-</Callout>
+<Exercise id="swift-optional-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `value of optional type 'Int?' must be unwrapped` | Kotaknya belum dibuka | `if let`, `guard let`, atau `??` |
+| `Unexpectedly found nil` | `!` pada kotak kosong | Ganti dengan `??` |
+| Yang tampil `Optional(7000)` | Kotaknya ditampilkan, bukan isinya | Buka dulu |
 
 ## Ringkasan
 
 <Recap>
 
-- `Tipe?` adalah optional: berisi nilai atau `nil`.
-- `if let` dan `guard let` membuka optional dengan aman.
-- `a ?? b` memakai b kalau a kosong.
-- `a?.b` berhenti dengan nil kalau a kosong.
+- `?` di tipe berarti mungkin `nil`.
+- `if let` dan `guard let` membuka, `??` memberi pengganti.
+- Hindari `!`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="swift-optional-01" />
-<Exercise id="swift-optional-02" />
+<Exercise id="swift-optional-04" />
+
+<Exercise id="swift-optional-05" />

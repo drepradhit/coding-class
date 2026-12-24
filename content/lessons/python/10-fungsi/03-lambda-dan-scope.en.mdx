@@ -1,130 +1,141 @@
 ---
-title: Scope, Lambda, and Helper Functions
-description: Understand local and global variables, write short functions with lambda, and use them with sorted, map, and filter.
+title: "Scope and Lambda"
+description: "Know where a name is valid and sort data with a lambda."
 track: python
 module: Functions
 order: 3
-duration: 14
 level: menengah
-exercises: [python-lambda-01, python-lambda-02, python-lambda-03]
 tags: [scope, lambda, sorted, map, filter]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-lambda-05, python-lambda-06, python-lambda-07]
+updatedAt: 2026-12-24
 ---
 
-## A function's own room
+## Goal
 
-<Chat>
-<Say who="kamu">Why can't I use a variable I made inside a function from the outside?</Say>
-<Say who="bit">That's scope. A variable inside a function is local: it lives only while the function runs, then disappears.</Say>
-</Chat>
+You know why a variable is "not defined", and can sort data by any part of it.
 
-Think of a stall's kitchen as a function. Spices on the kitchen counter are only for the cook inside. Customers outside can't grab them. But the cook can **see** the menu board in the front room, which is a global variable.
+## Before you start
 
-<TryIt>
-```python
-shop = "Warung Rani"   # global
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-def show():
-    note = "stok tipis"   # local
-    print(shop, "-", note)
-
-show()
-print(shop)
-# print(note)  # would be a NameError
-```
-</TryIt>
-
-<Callout type="warning">
-Assigning to a global name inside a function doesn't change it, it creates a new local variable with the same name. Better to pass values in through parameters and get results out through `return`.
-</Callout>
-
-## lambda: a one-line function
-
-`lambda` makes a small nameless function. The shape is `lambda parameter: expression`, and the expression's result is returned right away.
+## Names inside stay inside
 
 <TryIt>
-```python
-double = lambda n: n * 2
-print(double(6))
 
-def double2(n):
-    return n * 2
-print(double2(6))   # same behaviour
+```py
+def get_total():
+    amount = 24000
+    return amount
+
+print(get_total())
+print(amount)
 ```
+
 </TryIt>
 
-## Used with sorted, map, filter
+`NameError`: `amount` exists only while `get_total` runs. Only what you `return` comes out.
 
-Lambda shines as a small rule handed to another function.
+## Reading is fine, changing is not
 
 <TryIt>
-```python
-items = [("kopi", 18000), ("teh", 8000), ("roti", 12000)]
 
-by_price = sorted(items, key=lambda it: it[1])
-print(by_price)
+```py
+total = 1000
 
-prices = [it[1] for it in items]
-print(list(map(lambda p: p * 2, prices)))
-print(list(filter(lambda p: p > 10000, prices)))
+def add(amount):
+    total = total + amount
+    return total
+
+print(add(500))
 ```
+
 </TryIt>
 
-<MemorySteps code={`x = 10\ndef show():\n    x = 3\n    print(x)\nshow()\nprint(x)`} steps={[{ line: 1, vars: { x: "10 (global)" }, note: "The global x sits in the front room." }, { line: 5, note: "show() is called, the kitchen opens." }, { line: 3, vars: { x: "3 (local)" }, note: "This is a new x owned by the kitchen, the global x is untouched." }, { line: 4, out: "3" }, { line: 6, vars: { x: "10 (global)" }, note: "Back outside, the visible x is still 10." }, { line: 6, out: "10" }]} />
+`UnboundLocalError`. As soon as there is a `total = ...` inside, Python treats `total` as the function's own, and it has no value yet. Send the value in and take the result out:
+
+<TryIt>
+
+```py
+def add(total, amount):
+    return total + amount
+
+total = 1000
+total = add(total, 500)
+print(total)
+```
+
+</TryIt>
+
+## Lambda: a small function without a name
+
+<TryIt>
+
+```py
+def by_price(cake):
+    return cake[1]
+
+menu = [("Pie", 15000), ("Donut", 4000), ("Brownie", 38000)]
+print(sorted(menu, key=by_price))
+print(sorted(menu, key=lambda cake: cake[1]))
+```
+
+</TryIt>
+
+`lambda cake: cake[1]` means "take `cake`, hand back `cake[1]`". `sorted` calls it for every item and compares the results.
+
+## Where you use it most
+
+<TryIt>
+
+```py
+orders = [
+    {"name": "Sari", "total": 24000},
+    {"name": "Budi", "total": 90000},
+]
+top = max(orders, key=lambda o: o["total"])
+print(top["name"])
+
+for o in sorted(orders, key=lambda o: o["name"]):
+    print(o["name"], o["total"])
+```
+
+</TryIt>
+
+If the function needs more than one line, or you use it twice, write a `def`.
+
+## Do it in your project
 
 <Steps>
 
-1. Variables inside a function are local.
-2. Send data in through parameters, out through `return`.
-3. Use `lambda` for rules as short as one expression.
-4. For longer logic, stick with `def`.
+1. In `menu.py`, show the menu from cheapest up: `sorted(menu.items(), key=lambda item: item[1])`.
+2. Add `reverse=True` to start with the most expensive.
+3. Make sure none of your functions changes a variable outside itself.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `NameError` outside the function | That name exists only inside | `return` the value |
+| `UnboundLocalError` | You changed a name from outside | Pass it as a parameter |
+| It shows `<function <lambda> ...>` | You did not call the lambda | Give it to `key=` |
 
-```python
-def add():
-    total = 5
-
-add()
-print(total)
-```
-
-`total` only exists inside `add`, so a `NameError` appears.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-def add():
-    return 5
-
-total = add()
-print(total)
-```
-
-The result is sent out through `return`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Variables inside a function are local and vanish when it ends.
-- `lambda p: expression` is a short nameless function.
-- `key=lambda ...` controls how `sorted`, `min`, and `max` compare.
-- `map` transforms each item, `filter` keeps some items.
+- A name made inside a function is valid only there.
+- In through parameters, out through `return`.
+- `key=lambda x: ...` decides the order.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-lambda-01" />
-<Exercise id="python-lambda-02" />
-<Exercise id="python-lambda-03" />
+<Exercise id="python-lambda-05" />
+
+<Exercise id="python-lambda-06" />
+
+<Exercise id="python-lambda-07" />

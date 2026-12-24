@@ -1,157 +1,135 @@
 ---
-title: URL Parameters and Nested Routes
-description: Reading parameters from the URL and building nested routes for layouts with persistent navigation.
+title: "Addresses with Data"
+description: "A detail page for each cake, and a search you can share."
 track: react
 module: Routing
 order: 2
-duration: 13
 level: menengah
-exercises: [react-params-01, react-params-02, react-params-03]
 tags: [useParams, nested routes, Outlet, useSearchParams]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-params-04, react-params-05, react-params-06]
+updatedAt: 2026-12-24
 ---
 
-## Pages that depend on the URL
+## Goal
 
-<Chat>
-<Say who="kamu">My product detail page needs the product ID from the URL, like `/product/42`. How do I read it?</Say>
-<Say who="bit">With `useParams`. Think of a receipt with an order number: you open `/order/123` and React Router hands you that 123.</Say>
-</Chat>
+`/menu/donut` shows the donut, and `/menu?q=pie` shows search results.
 
-## URL parameters with useParams
+## Before you start
 
-Define a parameter in the route with a colon, like `:id`:
+You carry on with the project `shop-react` from [Several Pages](/belajar/react/routing/react-router). `BrowserRouter` is already in `main.jsx`.
+
+## Everything in one example
+
+Replace `src/App.jsx`:
 
 ```jsx
-// App.jsx
-import { Routes, Route } from "react-router-dom";
-import ProductsPage from "./pages/ProductsPage";
-import ProductDetail from "./pages/ProductDetail";
+import { Link, Outlet, Route, Routes, useParams, useSearchParams } from "react-router";
 
-function App() {
+const cakes = [
+  { id: "donut", name: "Donut", price: 7000 },
+  { id: "pie", name: "Pie", price: 12000 },
+];
+
+function MenuLayout() {
   return (
-    <Routes>
-      <Route path="/products" element={<ProductsPage />} />
-      <Route path="/products/:id" element={<ProductDetail />} />
-    </Routes>
+    <>
+      <h1>Menu</h1>
+      <Outlet />
+    </>
   );
 }
-```
 
-```jsx
-// ProductDetail.jsx
-import { useParams } from "react-router-dom";
-
-function ProductDetail() {
-  const { id } = useParams(); // read the parameter from the URL
-
-  return <h1>Product Detail #{id}</h1>;
-}
-```
-
-<Output>
-URL: /products/42  → "Product Detail #42"
-URL: /products/99  → "Product Detail #99"
-</Output>
-
-Values from `useParams` are always strings. Convert with `Number(id)` if you need a number.
-
-## Query strings with useSearchParams
-
-Query strings like `/products?category=food&sort=price` are read with `useSearchParams`:
-
-```jsx
-import { useSearchParams } from "react-router-dom";
-
-function ProductsPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const category = searchParams.get("category") ?? "all";
+function CakeList() {
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const found = cakes.filter((cake) => cake.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div>
-      <p>Category: {category}</p>
-      <button onClick={() => setSearchParams({ category: "drinks" })}>
-        View Drinks
-      </button>
-    </div>
+    <>
+      <input
+        aria-label="Search cakes"
+        value={query}
+        onChange={(event) => setParams(event.target.value ? { q: event.target.value } : {}, { replace: true })}
+      />
+      <ul>
+        {found.map((cake) => (
+          <li key={cake.id}>
+            <Link to={cake.id}>{cake.name}</Link>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
-```
 
-<Output>
-URL: /products                  → Category: all
-URL: /products?category=food    → Category: food
-(after clicking View Drinks, URL becomes /products?category=drinks)
-</Output>
+function CakeDetail() {
+  const { cakeId } = useParams();
+  const cake = cakes.find((item) => item.id === cakeId);
 
-## Nested Routes and Outlet
+  if (!cake) return <p>There is no such cake.</p>;
 
-Nested routes allow a shared layout that stays in place while navigating between sub-pages:
+  return (
+    <>
+      <h2>{cake.name}</h2>
+      <p>Rp{cake.price}</p>
+      <Link to="/menu">Back</Link>
+    </>
+  );
+}
 
-```jsx
-// App.jsx
-function App() {
+export default function App() {
   return (
     <Routes>
-      <Route path="/dashboard" element={<DashboardLayout />}>
-        <Route index element={<DashboardSummary />} />
-        <Route path="products" element={<DashboardProducts />} />
-        <Route path="orders" element={<DashboardOrders />} />
+      <Route path="/menu" element={<MenuLayout />}>
+        <Route index element={<CakeList />} />
+        <Route path=":cakeId" element={<CakeDetail />} />
       </Route>
     </Routes>
   );
 }
 ```
 
-```jsx
-// DashboardLayout.jsx
-import { Outlet, NavLink } from "react-router-dom";
+Try `/menu`, `/menu/donut` and `/menu/abc`, and type something in the search box while you watch the address.
 
-function DashboardLayout() {
-  return (
-    <div>
-      <aside>
-        <NavLink to="/dashboard">Summary</NavLink>
-        <NavLink to="/dashboard/products">Products</NavLink>
-        <NavLink to="/dashboard/orders">Orders</NavLink>
-      </aside>
-      <main>
-        <Outlet /> {/* sub-pages render here */}
-      </main>
-    </div>
-  );
-}
-```
+## What happens
 
-<Output>
-URL: /dashboard          → sidebar + DashboardSummary
-URL: /dashboard/products → same sidebar + DashboardProducts
-URL: /dashboard/orders   → same sidebar + DashboardOrders
-</Output>
+| Address | What shows |
+|---|---|
+| `/menu` | `MenuLayout`, with `CakeList` where the `<Outlet />` is |
+| `/menu/pie` | `MenuLayout`, with `CakeDetail` where the `<Outlet />` is |
 
-`<Outlet />` is the "slot" in the parent layout where sub-pages appear. The sidebar and header stay in place; only the main content changes.
+- `:cakeId` catches part of the address. `useParams()` gives it to you as text.
+- `<Outlet />` is the place for the child page. You write the title "Menu" only once.
+- `index` is the page that shows at its parent's address.
+- `useSearchParams` reads and changes the part after the `?`.
 
-## Index route
+## Why keep a search in the address?
 
-`<Route index element={<Component />} />` is the default route when the URL exactly matches the parent. In the example above, `/dashboard` shows `DashboardSummary`.
+So people can share the result, and it survives a reload. With `replace: true` the back button does not go through every letter.
 
-<Callout type="tip">
-Build logical URLs: `/products` for the list, `/products/:id` for the detail, `/products/:id/reviews` for a specific product's reviews. A good URL hierarchy mirrors the data hierarchy.
-</Callout>
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| A cake is not found, although it exists | The `id` is a number in the data and text in the address | Compare with `String(item.id)` |
+| The child page does not show | There is no `<Outlet />` | Add it to the layout |
+| The page breaks for a made-up address | `cake` is `undefined` | Handle the missing case, as in the example |
 
 ## Summary
 
 <Recap>
 
-- Define parameters with `:name` in the path; read them with `useParams()`.
-- `useSearchParams` reads and updates query strings without reloading.
-- Nested routes enable shared layouts with `<Outlet />` as the slot for sub-pages.
-- `<Route index>` is the default route for the parent path.
+- `:name` in the `path`, read with `useParams`.
+- `<Outlet />` for a page inside a page.
+- Keep in the address what people may want to share.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-params-01" />
-<Exercise id="react-params-02" />
-<Exercise id="react-params-03" />
+<Exercise id="react-params-04" />
+
+<Exercise id="react-params-05" />
+
+<Exercise id="react-params-06" />

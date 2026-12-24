@@ -1,103 +1,121 @@
 ---
-title: Borrowing dan Referensi
-description: Pinjamkan nilai dengan & tanpa memindahkan kepemilikan, ubah lewat &mut, dan pahami aturan peminjaman.
+title: "Borrowing"
+description: "Pinjamkan nilai tanpa kehilangan kepemilikannya."
 track: rust
 module: Ownership
 order: 2
-duration: 8
 level: menengah
-exercises: [rust-borrow-01, rust-borrow-02]
 tags: [borrowing, reference, "&", "&mut", "&str", slice]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-borrow-03, rust-borrow-04, rust-borrow-05]
+updatedAt: 2026-12-24
 ---
 
-## Pinjam, jangan ambil
+## Tujuan
+
+Kamu bisa meminjamkan data ke fungsi, untuk dibaca atau untuk diubah.
+
+## Sebelum mulai
+
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
+
+## Pinjam untuk baca atau ubah
+
+Buat `src/bin/borrow.rs`:
 
 ```rust
-fn count_letters(text: &String) -> usize {
+fn length(text: &str) -> usize {
     text.len()
 }
 
-let name = String::from("Rani");
-let n = count_letters(&name);
-println!("{name} punya {n} huruf");
-```
-
-<Output>
-Rani punya 4 huruf
-</Output>
-
-`&name` meminjamkan nama ke fungsi. Kepemilikan tetap di `name`, jadi masih bisa dipakai setelahnya.
-
-## Pinjaman yang bisa mengubah
-
-```rust
-fn add_star(text: &mut String) {
-    text.push_str(" ★");
+fn add_sugar(cake: &mut String) {
+    cake.push_str(" gula");
 }
 
-let mut title = String::from("Juara");
-add_star(&mut title);
-println!("{title}");
+fn main() {
+    let mut cake = String::from("Donat");
+    println!("{}", length(&cake));
+    add_sugar(&mut cake);
+    println!("{cake}");
+
+    let mut prices = vec![7000, 12000];
+    for price in &mut prices {
+        *price += 500;
+    }
+    println!("{prices:?}");
+
+    let first = &cake[..5];
+    println!("{first}");
+}
+```
+
+```bash
+cargo run -q --bin borrow
 ```
 
 <Output>
-Juara ★
+5
+Donat gula
+[7500, 12500]
+Donat
 </Output>
 
-## Aturan peminjaman
+| Tulisan | Artinya |
+|---|---|
+| `&cake` | Pinjam untuk dibaca |
+| `&mut cake` | Pinjam untuk diubah. `cake` harus `let mut` |
+| `*price` | Nilai yang ditunjuk pinjaman itu |
+| `&cake[..5]` | Pinjam sebagian. Disebut **slice** |
 
-<Compare>
-<Side title="Banyak &" tone="teal" good>
+| Tipe masukan | Menerima |
+|---|---|
+| `&str` | Semua teks, juga `&String` |
+| `&[u32]` | Semua daftar, juga `&Vec<u32>` |
 
-Boleh banyak peminjam **baca** sekaligus.
+## Satu yang mengubah, atau banyak yang membaca
 
-</Side>
-<Side title="Satu &mut" tone="sun" good>
-
-Atau tepat **satu** peminjam yang boleh **mengubah**, dan saat itu tidak ada peminjam lain.
-
-</Side>
-</Compare>
-
-<Chat>
-<Say who="kamu">Kenapa ribet begitu?</Say>
-<Say who="bit">Bayangkan satu orang menulis di buku sementara orang lain sedang membacanya. Aturan ini mencegah **data race** sejak compile, bahkan di program yang berjalan paralel.</Say>
-</Chat>
-
-## &str: potongan teks
+Buat `src/bin/clash.rs`:
 
 ```rust
-fn first_word(s: &str) -> &str {
-    s.split(' ').next().unwrap_or("")
+fn main() {
+    let mut prices = vec![7000, 12000];
+    let first = &prices[0];
+    prices.push(15000);
+    println!("{first}");
 }
-
-let line = String::from("halo dunia");
-println!("{}", first_word(&line));
-println!("{}", first_word("selamat pagi"));
 ```
 
-<Output>
-halo
-selamat
-</Output>
+```bash
+cargo run -q --bin clash
+```
 
-<Callout type="tip">
-Untuk parameter teks yang hanya dibaca, pakai `&str`. Fungsi itu bisa menerima `&String` maupun teks literal.
-</Callout>
+Rust menolak: `error[E0502]: cannot borrow prices as mutable because it is also borrowed as immutable`. Alasannya nyata: saat `push`, daftar bisa pindah ke tempat lain di memori, dan `first` menunjuk ke tempat yang sudah kosong. Di C program ini jalan, dan kadang memberi angka sampah.
+
+Solusinya: pakai `first` **sebelum** `push`, atau salin angkanya dengan `let first = prices[0];`.
+
+<Exercise id="rust-borrow-03" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `E0502: cannot borrow as mutable because it is also borrowed as immutable` | Masih ada yang membaca | Selesaikan bacaannya dulu |
+| `E0596: cannot borrow as mutable` | Variabelnya tidak `mut` | `let mut` |
+| `E0106: missing lifetime specifier` | Fungsi memberi pinjaman tanpa sumber yang jelas | Kembalikan `String`, bukan `&str` |
+| `byte index is not a char boundary` | Slice memotong huruf seperti `é` di tengah | `text.chars().take(5)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `&x` meminjam untuk dibaca, `&mut x` meminjam untuk diubah.
-- Peminjaman tidak memindahkan kepemilikan.
-- Boleh banyak `&` atau satu `&mut`, tidak keduanya sekaligus.
-- `&str` adalah potongan teks; cocok untuk parameter.
+- `&` membaca, `&mut` mengubah.
+- Banyak pembaca, atau satu pengubah. Tidak keduanya.
+- Fungsi yang hanya membaca menerima `&str` atau `&[T]`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-borrow-01" />
-<Exercise id="rust-borrow-02" />
+<Exercise id="rust-borrow-04" />
+
+<Exercise id="rust-borrow-05" />

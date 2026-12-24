@@ -1,168 +1,109 @@
 ---
-title: Partial, Required, Pick and Omit
-description: Building new types from old ones with built-in utility types, without copying properties.
+title: "Partial, Pick and Omit"
+description: "Make new types from one you have, without writing them again."
 track: typescript
 module: Utility Types
 order: 1
-duration: 14
 level: menengah
-exercises: [typescript-utility-01, typescript-utility-02, typescript-utility-03]
 tags: [utility, Partial, Pick, Omit, Required]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-utility-04, typescript-utility-05, typescript-utility-06]
+updatedAt: 2026-12-24
 ---
 
-## Changing a type without rewriting it
+## Goal
 
-<Chat>
-<Say who="kamu">My profile edit form only sends some fields. Do I copy the User interface and mark everything optional?</Say>
-<Say who="bit">No need. TypeScript has **utility types**: functions for types. You give it an old type, it returns a new one. `Partial<User>` means "User, but every property optional".</Say>
-</Chat>
+From one type `Cake` you make types for a new form, a card and a change.
 
-Like a copier with settings: one original document, and the copy can be shrunk, marked, or cropped.
+## Before you start
 
-```ts
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  password: string;
-}
-```
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
-## Partial and Required
+## One source, three types
 
-`Partial<T>` makes every property optional. `Required<T>` does the opposite.
+A cake that was just typed in has no `id` yet. A card only needs a name and a price. For a change you only send what changes:
 
 ```ts
-type UserEdit = Partial<User>;
-// { id?: number; name?: string; email?: string; password?: string }
+type Cake = { id: number; name: string; price: number; note?: string };
 
-function updateUser(id: number, changes: Partial<User>) {
-  // merge changes into the stored user
+type NewCake = Omit<Cake, "id">;            // without id
+type CakeCard = Pick<Cake, "name" | "price">; // only these two
+type CakeChange = Partial<NewCake>;         // all optional
+
+const menu: Cake[] = [{ id: 1, name: "Donut", price: 7000 }];
+
+function add(cake: NewCake): Cake {
+  const saved = { id: menu.length + 1, ...cake };
+  menu.push(saved);
+  return saved;
 }
 
-updateUser(1, { name: "Rani" });   // ok, only one field
-updateUser(1, { age: 20 });
+function change(id: number, changes: CakeChange) {
+  const index = menu.findIndex((cake) => cake.id === id);
+  const old = menu[index];
+  if (old) menu[index] = { ...old, ...changes };
+}
+
+add({ name: "Pie", price: 12000 });
+change(1, { price: 7500 });
+
+const cards: CakeCard[] = menu;
+console.log(cards.map((card) => `${card.name} ${card.price}`));
 ```
 
 <Output>
-error TS2353: Object literal may only specify known properties, and 'age' does not exist in type 'Partial\<User\>'.
+[ 'Donut 7500', 'Pie 12000' ]
 </Output>
 
-Partial still keeps names and types: the `age` typo is caught.
+| You write | What you get |
+|---|---|
+| `Omit<Cake, "id">` | Everything except `id` |
+| `Pick<Cake, "name" \| "price">` | Only those two |
+| `Partial<Cake>` | Everything becomes optional |
+| `Required<Cake>` | Everything becomes required |
 
-## Pick: keep some
+Add `photo: string` to `Cake`, and all three change with it.
 
-```ts
-type UserCard = Pick<User, "id" | "name">;
-// { id: number; name: string }
-
-const card: UserCard = { id: 1, name: "Rani" };
-```
-
-The second argument is a union of literal property names you keep.
-
-## Omit: drop some
+## Still guarded
 
 ```ts
-type PublicUser = Omit<User, "password">;
-// { id: number; name: string; email: string }
+type Cake = { id: number; name: string; price: number };
+type NewCake = Omit<Cake, "id">;
+
+const pie: NewCake = { id: 9, name: "Pie", price: 12000 };
+const tart: NewCake = { name: "Tart" };
 ```
 
-<Compare>
-<Side title="Pick" tone="teal" good>
+<Output>
+src/main.ts:4:24 - error TS2353: Object literal may only specify known properties, and 'id' does not exist in type 'NewCake'.
+src/main.ts:5:7 - error TS2741: Property 'price' is missing in type '&#123; name: string; &#125;' but required in type 'NewCake'.
+</Output>
 
-Name what to **keep**. Good when you need only a few.
+## When not to
 
-```ts
-type A = Pick<User, "id" | "name">;
-```
+When two shapes only **happen** to look alike, write them separately. Only derive one when it has to change along with the other.
 
-</Side>
-<Side title="Omit" tone="sun" good>
-
-Name what to **drop**. Good when only a few are unwanted.
-
-```ts
-type B = Omit<User, "password">;
-```
-
-</Side>
-</Compare>
-
-## A real habit: data to create vs stored data
-
-```ts
-type NewUser = Omit<User, "id">;   // id is made by the server
-
-function createUser(data: NewUser): User {
-  return { id: Date.now(), ...data };
-}
-```
-
-<MemorySteps code={`type NewUser = Omit<User, "id">;\nconst data: NewUser = { name: "Budi", email: "b@x.id", password: "123" };\nconst user = { id: 7, ...data };`} steps={[{ line: 1, note: "New type: every User property except id." }, { line: 2, vars: { data: "{ name, email, password }" } }, { line: 3, vars: { user: "{ id: 7, name, email, password }" }, note: "The server adds the id." }]} />
-
-Utility types vanish when compiled; only plain JavaScript runs:
-
-<TryIt>
-```js
-const data = { name: "Budi", email: "b@x.id", password: "123" };
-const user = { id: 7, ...data };
-console.log(user);
-```
-</TryIt>
-
-<Callout type="tip">
-One more shows up often, `Record<K, V>`: an object with keys of type K and values of type V, for example `Record<string, number>` for stock. The next lesson covers it.
-</Callout>
+<Exercise id="typescript-utility-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| A typing mistake in `Omit<Cake, "idd">` is not caught | `Omit` accepts any name | Move the mouse over it to check, or use `Pick` |
+| A cake without a name gets saved | `Partial` was used for a new cake | `Partial` for changes, `Omit` for new ones |
+| The old values win | You wrote `{ ...changes, ...cake }` | Put the changes last |
 
-```ts
-type A = Pick<User>;
-type B = Omit<User, password>;
-type C = Partial<User, "name">;
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-type A = Pick<User, "id">;
-type B = Omit<User, "password">;
-type C = Partial<Pick<User, "name">>;
-```
-
-</Side>
-</Compare>
-
-Partial takes only one type. To make only some optional, combine it with Pick.
-
-<Steps>
-
-1. Start from the existing original type.
-2. Need all optional? `Partial<T>`.
-3. Need only a few properties? `Pick<T, ...>`.
-4. Need almost all? `Omit<T, ...>`.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Utility types build new types from old ones.
-- `Partial` makes everything optional, `Required` makes everything mandatory.
-- `Pick` keeps certain properties, `Omit` drops them.
-- All of them disappear when compiled.
+- `Omit` drops, `Pick` takes, `Partial` makes optional.
+- One source type, and the rest is made from it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-utility-01" />
-<Exercise id="typescript-utility-02" />
-<Exercise id="typescript-utility-03" />
+<Exercise id="typescript-utility-05" />
+
+<Exercise id="typescript-utility-06" />

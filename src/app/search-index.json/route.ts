@@ -1,3 +1,4 @@
+import { plain } from "@/components/exercise/Rich";
 import { lessonSummaries } from "@/lib/content";
 import { allExercises } from "@/lib/exercises";
 import { toLocale } from "@/lib/i18n/locale";
@@ -12,7 +13,7 @@ export function GET(req: Request) {
     ...(Object.keys(REF_LANGS) as RefLang[]).flatMap((lang) =>
       refEntries(lang, locale).map((e) => ({ type: "Referensi" as const, title: e.name, href: `/referensi/${lang}/${e.slug}`, text: e.summary, track: REF_LANGS[lang].track })),
     ),
-    ...allExercises(locale).map((e) => ({ type: "Latihan" as const, title: e.title, href: `/latihan/${e.id}`, text: e.prompt, track: e.track })),
+    ...allExercises(locale).map((e) => ({ type: "Latihan" as const, title: e.title, href: `/latihan/${e.id}`, text: plain(e.prompt), track: e.track })),
   ];
   return Response.json(items);
 }

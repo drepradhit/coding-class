@@ -1,120 +1,148 @@
 ---
-title: Call Stack Rekursi
-description: Melihat bagaimana setiap panggilan fungsi menumpuk di call stack dan keluar satu per satu.
+title: "Call Stack"
+description: "Lihat apa yang ditunggu setiap panggilan, dan kenapa rekursi bisa kehabisan tempat."
 track: dsa
 module: Rekursi
 order: 2
-duration: 15
 level: pemula
-exercises: [dsa-stackcall-01, dsa-stackcall-02, dsa-stackcall-03]
 tags: [call stack, rekursi, "stack overflow"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [dsa-stackcall-04, dsa-stackcall-05, dsa-stackcall-06]
+updatedAt: 2026-12-24
 ---
 
-## Tumpukan catatan tugas
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kok fungsi yang sama bisa jalan banyak kali sekaligus tanpa tertukar nilainya?</Say>
-<Say who="bit">Tiap panggilan punya lembar catatan sendiri, berisi nilai `n`-nya. Lembar baru ditaruh di atas tumpukan. Ya, itu stack yang tadi kita pelajari: **call stack**.</Say>
-</Chat>
+Kamu bisa menebak urutan hasil sebuah fungsi rekursif, dan menjelaskan pesan `Maximum call stack size exceeded`.
 
-<KeyTerm term="Call stack">Tumpukan frame panggilan fungsi. Panggilan baru ditaruh di atas, dan saat selesai frame itu diambil.</KeyTerm>
+## Sebelum mulai
 
-## Menelusuri fact(3)
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
 
-```text
-fact(3)  menunggu 3 * fact(2)
-  fact(2)  menunggu 2 * fact(1)
-    fact(1)  base case: return 1
-```
+## Tumpukan pekerjaan yang menunggu
 
-<MemorySteps code={`function fact(n) {\n  if (n <= 1) return 1;\n  return n * fact(n - 1);\n}\nfact(3);`} steps={[{ line: 5, vars: { stack: "[fact(3)]" }, note: "Frame pertama masuk stack." }, { line: 3, vars: { stack: "[fact(3), fact(2)]" }, note: "fact(3) belum selesai, fact(2) ditaruh di atasnya." }, { line: 3, vars: { stack: "[fact(3), fact(2), fact(1)]" }, note: "Stack makin tinggi." }, { line: 2, vars: { stack: "[fact(3), fact(2)]", hasil: "1" }, note: "fact(1) mengembalikan 1 dan dicabut dari stack." }, { line: 3, vars: { stack: "[fact(3)]", hasil: "2" }, note: "fact(2) = 2 * 1 = 2, dicabut." }, { line: 3, vars: { stack: "[]", hasil: "6" }, note: "fact(3) = 3 * 2 = 6. Stack kosong." }]} />
+Saat fungsi A memanggil B, A **berhenti sebentar** dan menunggu. Komputer mencatat yang menunggu di sebuah tumpukan: *call stack*. Ini stack yang sama dengan materi sebelumnya: yang terakhir masuk, selesai pertama.
 
-## Stack overflow
+## Sebelum dan sesudah panggilan
 
-Memori call stack terbatas. Rekursi tanpa berhenti atau terlalu dalam menghabiskannya.
+Baris di atas panggilan rekursif dikerjakan saat turun. Baris di bawahnya dikerjakan saat naik kembali.
 
 <TryIt>
+
 ```js
-function forever(n) {
-  return forever(n + 1); // no base case
+function box(n) {
+  if (n === 0) return;
+  console.log("buka kotak", n);
+  box(n - 1);
+  console.log("tutup kotak", n);
+}
+
+box(3);
+```
+
+</TryIt>
+
+| Yang terjadi | Tumpukan (paling kanan = teratas) |
+|---|---|
+| `box(3)` mencetak "buka 3", lalu menunggu | `3` |
+| `box(2)` mencetak "buka 2", lalu menunggu | `3, 2` |
+| `box(1)` mencetak "buka 1", lalu menunggu | `3, 2, 1` |
+| `box(0)` langsung selesai | `3, 2, 1` |
+| `box(1)` melanjutkan: "tutup 1" | `3, 2` |
+| `box(2)` melanjutkan: "tutup 2" | `3` |
+| `box(3)` melanjutkan: "tutup 3" | kosong |
+
+Setiap panggilan punya `n`-nya sendiri. `n` milik `box(3)` tetap 3, walaupun `box(1)` sudah selesai.
+
+## Baca call stack di pesan error
+
+<TryIt>
+
+```js
+function pay(order) {
+  return total(order);
+}
+function total(order) {
+  return order.items.length * 4000;
 }
 
 try {
-  forever(0);
-} catch (err) {
-  console.log("Error:", err.name);
+  pay({});
+} catch (error) {
+  console.log(error.message);
 }
 ```
+
 </TryIt>
 
-## Rekursi pada array: jumlahkan
+Di Console browser, error yang tidak ditangkap menampilkan tumpukannya: `total` di atas, `pay` di bawahnya. Baca dari atas: baris paling atas adalah tempat error terjadi, dan di bawahnya siapa yang memanggil.
+
+## Tempatnya terbatas
 
 <TryIt>
+
 ```js
-function sum(list) {
-  if (list.length === 0) return 0;          // base case
-  return list[0] + sum(list.slice(1));      // first + sum of the rest
+function depth(n) {
+  try {
+    return depth(n + 1);
+  } catch {
+    return n;
+  }
 }
-console.log(sum([5, 10, 20]));
+
+console.log("dalamnya kira-kira", depth(0));
 ```
+
 </TryIt>
 
-<MemorySteps code={`sum([5,10,20]) = 5 + sum([10,20])\nsum([10,20]) = 10 + sum([20])\nsum([20]) = 20 + sum([])\nsum([]) = 0`} steps={[{ line: 1, vars: { stack: "[sum(5,10,20)]" } }, { line: 2, vars: { stack: "[..., sum(10,20)]" } }, { line: 3, vars: { stack: "[..., sum(20)]" } }, { line: 4, vars: { stack: "[..., sum()]", hasil: "0" }, note: "Base case." }, { line: 3, vars: { hasil: "20" }, note: "20 + 0." }, { line: 2, vars: { hasil: "30" }, note: "10 + 20." }, { line: 1, vars: { hasil: "35" }, note: "5 + 30 = 35." }]} />
+Hasilnya biasanya ribuan sampai belasan ribu, dan berbeda di setiap browser. Tanpa base case, kamu selalu sampai di batas ini.
 
-## Rekursi vs loop
+## Ubah menjadi loop
 
-<Compare>
-<Side title="Rekursi" tone="sky">
+Untuk data yang bisa sangat dalam, pakai tumpukanmu sendiri. Isinya disimpan di memori biasa, yang jauh lebih besar.
 
-- Natural untuk pohon dan masalah bersarang
-- Memakai ruang stack: `O(n)` untuk kedalaman n
-- Bisa stack overflow
+<TryIt>
 
-</Side>
-<Side title="Loop" tone="sun">
+```js
+function countAll(shop) {
+  const waiting = [shop];
+  let total = 0;
+  while (waiting.length > 0) {
+    const item = waiting.pop();
+    total++;
+    waiting.push(...item.children);
+  }
+  return total;
+}
 
-- Sederhana untuk pengulangan lurus
-- Ruang `O(1)`
-- Tidak ada overflow
+const leaf = { children: [] };
+console.log(countAll({ children: [leaf, { children: [leaf, leaf] }] }));
+```
 
-</Side>
-</Compare>
+</TryIt>
 
-<Steps>
+## Kesalahan yang sering terjadi
 
-1. Gambar tumpukan panggilan dengan tangan.
-2. Cari panggilan yang mencapai base case.
-3. Telusuri kembali ke atas, gabungkan hasilnya.
+| Salah paham | Yang benar |
+|---|---|
+| "`n` berubah untuk semua panggilan" | Setiap panggilan punya `n` sendiri |
+| "Kode setelah panggilan dikerjakan duluan" | Ditunda sampai panggilannya selesai |
+| "Batasnya karena angkanya terlalu besar" | Batasnya jumlah panggilan yang **menunggu** |
 
-</Steps>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Mengira semua panggilan jalan bersamaan" tone="coral" good={false}>
-
-Hanya frame paling atas yang aktif, sisanya menunggu.
-
-</Side>
-<Side title="Satu frame aktif, sisanya menunggu" tone="teal" good>
-
-Hasil baru terkumpul saat stack dicabut dari atas.
-
-</Side>
-</Compare>
+## Ringkasan
 
 <Recap>
 
-- Setiap panggilan = satu frame di call stack.
-- Base case memulai proses mencabut frame dan menggabungkan hasil.
-- Terlalu dalam = stack overflow.
-- Rekursi memakai ruang `O(kedalaman)`.
+- Fungsi yang memanggil akan menunggu di call stack.
+- Sebelum panggilan: saat turun. Sesudahnya: saat naik, dengan urutan terbalik.
+- Terlalu banyak yang menunggu: `Maximum call stack size exceeded`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-stackcall-01" />
-<Exercise id="dsa-stackcall-02" />
-<Exercise id="dsa-stackcall-03" />
+<Exercise id="dsa-stackcall-04" />
+
+<Exercise id="dsa-stackcall-05" />
+
+<Exercise id="dsa-stackcall-06" />

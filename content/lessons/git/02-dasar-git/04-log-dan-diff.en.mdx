@@ -1,195 +1,81 @@
 ---
-title: Viewing History with log and diff
-description: Reading the list of save points with git log and seeing exactly which lines changed with git diff.
+title: "Reading the History"
+description: "Find when something changed, and which lines."
 track: git
 module: First Steps
 order: 4
-duration: 14
 level: pemula
-exercises: [git-log-01, git-log-02, git-log-03]
 tags: [git, log, diff, show, history]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [git-log-04, git-log-05, git-log-06]
+updatedAt: 2026-12-24
 ---
 
-## Opening the project's diary
+## Goal
 
-<Chat>
-<Say who="kamu">I have a few commits now. How do I see them again? And how do I know what I just changed?</Say>
-<Say who="bit">Two commands: `git log` opens the **list of save points**, and `git diff` shows **which lines changed**. One is a diary, the other is a highlighter.</Say>
-</Chat>
+You can find the commit that changed a file and read what it changed.
 
-<Compare>
-<Side title="git log = diary" tone="sky">
+## Before you start
 
-A list of every commit: who, when, and the message. It answers "what has happened so far?"
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Side>
-<Side title="git diff = highlighter" tone="sun">
+## The list of commits
 
-Marks the lines added and removed. It answers "what exactly changed?"
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\""} cmd={"git log\ngit log --oneline"} />
 
-</Side>
-</Compare>
+The long code after `commit` is its number, called a **hash**. The first seven characters are enough to point at it. `HEAD` means the commit you are at now.
 
-## git log: the list of save points
+On your laptop a long history appears one screen at a time. Press **space** to go on and **q** to leave.
 
-```bash
-git log
-```
+## What is in one commit
 
-```text
-commit c41f9a2e7b1d0f8a9c3e5b2d4f6a8c0e1b3d5f7a (HEAD -> main)
-Author: Rani Putri <rani@example.com>
-Date:   Sat Dec 7 14:20:11 2026 +0700
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\""} cmd={"git show HEAD"} />
 
-    Add menu page
+| Sign | Means |
+|---|---|
+| `+` | A line that was added |
+| `-` | A line that was removed |
+| no sign | Lines around it that did not change |
 
-commit 3a7c210d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b
-Author: Rani Putri <rani@example.com>
-Date:   Sat Dec 7 13:05:42 2026 +0700
+A changed line appears as one `-` and one `+`.
 
-    Add colors and fonts to the recipe page
+## Comparing and filtering
 
-commit 8e02b1d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8
-Author: Rani Putri <rani@example.com>
-Date:   Sat Dec 7 11:30:00 2026 +0700
+| Command | For |
+|---|---|
+| `git show HEAD~1` | The commit one step before the last |
+| `git diff HEAD~1 HEAD` | The difference between two commits |
+| `git log --oneline -- menu.txt` | Only commits that touched `menu.txt` |
+| `git log --oneline --grep "pie"` | Messages that contain `pie` |
+| `git log --oneline -5` | The last five |
 
-    Create the recipe home page
-```
+`HEAD~1` means one step back, `HEAD~2` two steps.
 
-The newest commit is **at the top**. Each commit has a long hash (40 characters), the author's name and email, a timestamp and a message.
+## Practice
 
-<KeyTerm term="HEAD">The "you are here" marker. It usually points at the latest commit on the branch you're using.</KeyTerm>
+Press **Open terminal** and work through the steps one at a time.
 
-<Callout type="tip">
-When the log is long, the terminal shows it one page at a time. Press `Space` for the next page and `q` to quit.
-</Callout>
-
-## The short version you'll use most
-
-```bash
-git log --oneline
-```
-
-<Output>
-c41f9a2 (HEAD -> main) Add menu page
-3a7c210 Add colors and fonts to the recipe page
-8e02b1d Create the recipe home page
-</Output>
-
-One line per commit, with a 7-character short hash. The short hash is enough to refer to a commit in other commands.
-
-Some handy variations:
-
-```text
-git log --oneline -5        only the last 5 commits
-git log --oneline --graph   draws branch lines (useful later)
-git log --author="Rani"     only Rani's commits
-git log -- index.html       only commits that touched index.html
-```
-
-## git diff: what changed?
-
-Rani changed a price in `menu.html` but hasn't run `git add` yet. She wants to see her changes:
-
-```bash
-git diff
-```
-
-```text
-diff --git a/menu.html b/menu.html
-index 4b1e2a0..9c7d3f1 100644
---- a/menu.html
-+++ b/menu.html
-@@ -3,4 +3,5 @@
- <ul>
--  <li>Fried rice: Rp15.000</li>
-+  <li>Fried rice: Rp17.000</li>
-   <li>Chicken noodles: Rp12.000</li>
-+  <li>Iced tea: Rp4.000</li>
- </ul>
-```
-
-How to read it:
-
-<Steps>
-
-1. `--- a/menu.html` is the old version, `+++ b/menu.html` is the new one.
-2. `@@ -3,4 +3,5 @@` means this chunk starts at line 3.
-3. Lines starting with `-` (red) were **removed**.
-4. Lines starting with `+` (green) were **added**.
-5. Lines with no sign are context: unchanged, shown so you know where you are.
-
-</Steps>
-
-Git has no idea of "changing a line". Changing a price is recorded as removing the old line and adding a new one.
-
-## diff and the three areas
-
-Plain `git diff` only compares the **working directory with the staging area**. After `git add`, `git diff` goes empty. Beginners often panic here, but the changes just moved onto the tray.
-
-```text
- working directory      staging area        repository (last commit)
-        │                    │                     │
-        └──── git diff ──────┘                     │
-                             └─ git diff --staged ─┘
-```
-
-```bash
-git add menu.html
-git diff
-git diff --staged
-```
-
-The second command prints nothing, the third shows the same diff as before. Run `git diff --staged` before committing to double-check what's on your tray.
-
-## Looking inside one commit
-
-Want to know what a particular commit changed? Use `git show` with its hash:
-
-```bash
-git show 3a7c210
-```
-
-You get the commit info (as in `git log`) followed by its diff. You can also compare two commits:
-
-```bash
-git diff 8e02b1d c41f9a2
-```
+<Exercise id="git-log-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Panic" tone="coral" good={false}>
-
-- "`git diff` is empty, my changes are gone!" They were already added.
-- Getting stuck in the log view and closing the terminal
-- Copying a long hash with a typo
-
-</Side>
-<Side title="Calm" tone="teal" good>
-
-- Already added? Use `git diff --staged`.
-- Leave the log view with `q`
-- Use the short hash from `git log --oneline`
-
-</Side>
-</Compare>
+| What you see | Why | Fix |
+|---|---|---|
+| The terminal "hangs" with a `:` at the bottom | It shows one screen at a time | Press `q` |
+| `unknown revision` | The commit's number is wrong or cut off | Copy it from `git log --oneline` |
 
 ## Summary
 
 <Recap>
 
-- `git log` shows the commit history, newest first. `--oneline` makes it compact.
-- HEAD marks where you are now, usually the latest commit.
-- `git diff` shows changes not yet added. `-` lines were removed, `+` lines added.
-- `git diff --staged` shows changes already added and ready to commit.
-- `git show hash` shows the contents of one commit.
+- `git log --oneline` for the list, `git show` for the content.
+- `HEAD` is where you are, `HEAD~1` one step before.
+- `-- filename` filters by file.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-log-01" />
-<Exercise id="git-log-02" />
-<Exercise id="git-log-03" />
+<Exercise id="git-log-05" />
+
+<Exercise id="git-log-06" />

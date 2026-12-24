@@ -1,93 +1,119 @@
 ---
-title: Array
-description: Simpan banyak nilai bertipe sama dalam array, akses lewat indeks, dan pakai bantuan class Arrays.
+title: "Array"
+description: "Deretan nilai dengan panjang yang tetap."
 track: java
 module: Array dan Koleksi
 order: 1
-duration: 6
 level: pemula
-exercises: [java-array-01, java-array-02]
 tags: [array, index, length, Arrays.sort]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [java-array-03, java-array-04, java-array-05]
+updatedAt: 2026-12-24
 ---
 
-## Deretan loker bernomor
+## Tujuan
 
-<Flow>
-<FlowStep icon="list" title="[0]">80</FlowStep>
-<FlowStep icon="list" title="[1]">65</FlowStep>
-<FlowStep icon="list" title="[2]">92</FlowStep>
-<FlowStep icon="list" title="[3]">74</FlowStep>
-</Flow>
+Kamu bisa menyimpan penjualan seminggu, menjumlahkan, dan mengurutkannya.
 
-```java
-int[] scores = {80, 65, 92, 74};
-System.out.println(scores[0]);
-System.out.println(scores.length);
+## Sebelum mulai
 
-scores[1] = 70;
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
 
-String[] days = new String[3];   // isinya null, null, null
-days[0] = "Senin";
-```
+## Penjualan beberapa hari
 
-<Output>
-80
-4
-</Output>
-
-<Callout type="warning">
-Indeks mulai dari **0**, jadi indeks terakhir adalah `length - 1`. Mengakses `scores[4]` membuat program berhenti dengan `ArrayIndexOutOfBoundsException`.
-</Callout>
-
-## Ukurannya tetap
-
-<Chat>
-<Say who="kamu">Kalau mau nambah isi ke-5?</Say>
-<Say who="bit">Array Java tidak bisa memanjang. Untuk daftar yang berubah-ubah, pakai `ArrayList` di materi berikutnya.</Say>
-</Chat>
-
-## Bantuan dari class Arrays
+Buat `Week.java`:
 
 ```java
 import java.util.Arrays;
 
-int[] nums = {42, 7, 19};
-Arrays.sort(nums);
-System.out.println(Arrays.toString(nums));
-System.out.println(nums);
+public class Week {
+    public static void main(String[] args) {
+        int[] sales = {12, 7, 15};
+        sales[1] = 9;
+
+        System.out.println("Hari pertama: " + sales[0] + ", jumlah hari: " + sales.length);
+
+        int sum = 0;
+        for (int sold : sales) {
+            sum += sold;
+        }
+        System.out.println("Total: " + sum);
+
+        Arrays.sort(sales);
+        System.out.println(Arrays.toString(sales));
+
+        int[] empty = new int[4];
+        System.out.println(Arrays.toString(empty));
+    }
+}
+```
+
+```bash
+java Week.java
 ```
 
 <Output>
-[7, 19, 42]
-[I@1b6d3586
+Hari pertama: 12, jumlah hari: 3
+Total: 36
+[9, 12, 15]
+[0, 0, 0, 0]
 </Output>
 
-<Compare>
-<Side title="println(nums)" tone="coral" good={false}>
+| Kode | Artinya |
+|---|---|
+| `int[] sales = {...}` | Array dengan isi awal |
+| `new int[4]` | Empat tempat, semuanya 0 |
+| `sales[0]` | Yang pertama. Nomornya mulai dari 0 |
+| `sales.length` | Panjangnya, tanpa kurung |
+| `for (int sold : sales)` | Setiap isi, satu per satu |
 
-Menampilkan kode alamat objek yang aneh.
+Panjang array tidak bisa berubah. Butuh yang bisa bertambah? Pakai [ArrayList](/belajar/java/array-dan-koleksi/arraylist-dan-hashmap).
 
-</Side>
-<Side title="Arrays.toString(nums)" tone="teal" good>
+## Di luar batas
 
-Menampilkan isinya dengan rapi.
+Buat `Outside.java`:
 
-</Side>
-</Compare>
+```java
+public class Outside {
+    public static void main(String[] args) {
+        int[] sales = {12, 7, 15};
+        System.out.println(sales[3]);
+    }
+}
+```
+
+```bash
+java Outside.java
+```
+
+<Output>
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3
+	at Outside.main(Outside.java:4)
+</Output>
+
+Array berisi 3 punya nomor 0, 1, dan 2. Pesannya menyebut nomor yang diminta dan panjangnya.
+
+<Exercise id="java-array-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Index 3 out of bounds for length 3` | `i <= sales.length` | Pakai `<` |
+| Yang tampil `[I@6d06d69c` | Array ditampilkan langsung | `Arrays.toString(sales)` |
+| Mengubah satu array ikut mengubah yang lain | `b = a` menunjuk array yang sama | `Arrays.copyOf(a, a.length)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `tipe[] nama = {...}` atau `new tipe[ukuran]`.
-- Indeks mulai 0, panjang ada di `.length` (tanpa kurung).
-- Ukuran array tetap setelah dibuat.
-- `Arrays.sort` mengurutkan, `Arrays.toString` menampilkan isi.
+- Panjang tetap, nomor mulai dari 0.
+- `Arrays.sort` mengurutkan, `Arrays.toString` menampilkan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-array-01" />
-<Exercise id="java-array-02" />
+<Exercise id="java-array-04" />
+
+<Exercise id="java-array-05" />

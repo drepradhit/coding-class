@@ -1,33 +1,84 @@
 ---
 title: "Inspector dan struktur request"
-description: "Temukan sumber setiap nilai dalam rekaman pesan."
+description: "Temukan setiap nilai di dalam request, lalu susun ulang dengan tanganmu sendiri."
 track: cyber
 module: "Membaca bukti"
 order: 5
-duration: 12
-level: menengah
-exercises: [cyber-p3-l05-01]
+duration: 15
+level: pemula
+exercises: [cyber-p3-l05-02, cyber-p3-l05-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Temukan sumber setiap nilai dalam rekaman pesan.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menunjuk asal setiap nilai dalam request dan mengirim ulang request yang sama dari terminal.
 
-<CyberScene id="cyber-p3-l05-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah bisa mengirim request ke Repeater. Buka satu request yang punya cookie, misalnya saat kamu sudah login di Juice Shop.
 
-<Exercise id="cyber-p3-l05-01" />
+## Empat tempat menaruh nilai
+
+```http
+POST /pesanan?promo=lebaran HTTP/1.1
+Host: toko.lab
+Cookie: sesi=7f3a-budi
+Content-Type: application/x-www-form-urlencoded
+
+id=1&jumlah=2
+```
+
+| Tempat | Di contoh ini |
+|---|---|
+| Query | `promo=lebaran` |
+| Header | `Host`, `Content-Type` |
+| Cookie | `sesi=7f3a-budi` |
+| Body | `id=1&jumlah=2` |
+
+## Memakai Inspector
+
+Inspector adalah panel di sisi kanan Burp yang menguraikan request untukmu.
+
+<Steps>
+
+1. Buka request di **Repeater**. Panel **Inspector** ada di samping. Kalau tertutup, klik ikonnya di tepi kanan.
+2. Buka bagian **Request attributes** untuk melihat method dan path.
+3. Buka **Request query parameters** dan **Request cookies**. Setiap nilai tampil dalam tabel, sudah dibaca dari bentuk tersandinya.
+4. Klik salah satu nilai, ubah, lalu terapkan. Teks request di kiri ikut berubah, dan penyandiannya diurus otomatis.
+5. Tekan **Send**.
+
+</Steps>
+
+Inspector hanya bisa mengubah request yang memang bisa diedit, yaitu di Repeater atau yang sedang ditahan Intercept. Di HTTP history, isinya hanya untuk dibaca.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l05-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Mencoba mengedit di HTTP history | Kirim dulu ke Repeater |
+| Mengubah body tapi `Content-Length` lama | Burp memperbaruinya otomatis di Repeater. Jangan diubah manual |
+| Mengira nama yang sama pasti dibaca dari satu tempat | Uji satu per satu: query dulu, lalu body |
 
 ## Ringkasan
 
 <Recap>
 
-- Header adalah metadata pesan.
-- Nama field sama tidak berarti sumber atau prioritas sama.
+- Nilai bisa berada di query, header, cookie, atau body.
+- Inspector menguraikan dan menyandikan ulang untukmu.
+- Setiap bagian request bisa ditulis ulang dengan `curl`.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l05-03" />

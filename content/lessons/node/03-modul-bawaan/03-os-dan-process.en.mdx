@@ -1,191 +1,115 @@
 ---
-title: os and process
-description: Learn about the computer your program runs on with the os module, and control the program itself with process.
+title: "os and process"
+description: "Get to know the computer your program runs on, and close it neatly."
 track: node
 module: Built-in Modules
 order: 3
-duration: 12
 level: pemula
-exercises: [node-os-01, node-os-02, node-os-03]
 tags: [os, process, "exit code", memory, cwd]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-os-04, node-os-05, node-os-06]
+updatedAt: 2026-12-24
 ---
 
-## A program that knows itself
+## Goal
 
-<Chat>
-<Say who="kamu">Can my program find out which computer it's running on, and how much memory is left?</Say>
-<Say who="bit">Yes. The **os** module tells you about the computer, while the **process** object tells you about the running program. One is like a building's info board, the other like a worker's ID card.</Say>
-</Chat>
+You can read settings from outside your program, and tidy up before it stops.
 
-<Compare>
-<Side title="os: the building info board" tone="sky">
+## Before you start
 
-- Which operating system
-- How many CPU cores
-- Total and free memory
-- The user's home folder
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-</Side>
-<Side title="process: the worker's ID card" tone="sun">
-
-- The Node version in use
-- The current working folder
-- Arguments and environment variables
-- How to stop with a specific code
-
-</Side>
-</Compare>
-
-## The os module
+## About the computer
 
 ```js
 import os from "node:os";
 
 console.log("System:", os.platform());
-console.log("CPU cores:", os.cpus().length);
-console.log("Total memory (GB):", (os.totalmem() / 1024 ** 3).toFixed(1));
-console.log("Free memory (GB):", (os.freemem() / 1024 ** 3).toFixed(1));
-console.log("Home folder:", os.homedir());
+console.log("Processor cores:", os.availableParallelism());
+console.log("Memory:", os.totalmem() / 1024 ** 3, "GB");
+```
+
+```bash
+node info.js
 ```
 
 <Output>
 System: darwin
-CPU cores: 8
-Total memory (GB): 16.0
-Free memory (GB): 3.4
-Home folder: /Users/rani
+Processor cores: 8
+Memory: 8 GB
 </Output>
 
-`darwin` is the name for macOS. Windows reports `win32`, and Linux reports `linux`.
+| You call | It gives |
+|---|---|
+| `os.platform()` | `darwin` for a Mac, `win32` for Windows, `linux` |
+| `os.availableParallelism()` | How many processor cores you can use |
+| `os.totalmem()` | The memory in bytes |
 
-Memory is reported in **bytes**. The raw numbers are very long, so we usually divide by `1024 ** 3` to get gigabytes. Try the conversion:
+The numbers on your laptop will differ.
 
-<TryIt>
-```js
-// numbers like os.totalmem() and os.freemem() would return
-const total = 17179869184;
-const free = 3650722201;
-
-const toGB = (bytes) => (bytes / 1024 ** 3).toFixed(1);
-const usedPercent = Math.round(((total - free) / total) * 100);
-
-console.log(`Total: ${toGB(total)} GB`);
-console.log(`Free: ${toGB(free)} GB`);
-console.log(`Used: ${usedPercent}%`);
-```
-</TryIt>
-
-## The process object
-
-`process` is available everywhere without an `import`. Some of its most useful parts:
+## About the program
 
 ```js
-console.log(process.version);   // Node version
-console.log(process.platform);  // same as os.platform()
-console.log(process.cwd());     // folder where you ran the command
-console.log(process.argv);      // command line arguments
-console.log(process.env.HOME);  // an environment variable
-```
-
-<Output>
-v22.11.0
-darwin
-/Users/rani/shop
-[ '/usr/local/bin/node', '/Users/rani/shop/info.js' ]
-/Users/rani
-</Output>
-
-`process.cwd()` (current working directory) is the terminal's folder when the program started. That's the starting point for relative paths from the path lesson. `process.env` gets a full lesson later, in environment variables.
-
-## Exit codes: the program's final report
-
-Every program that finishes sends a number to the operating system, called the **exit code**:
-
-<Flow>
-<FlowStep icon="check" title="0">Finished successfully</FlowStep>
-<FlowStep icon="bug" title="Anything else">Something failed, usually 1</FlowStep>
-</Flow>
-
-Other tools, like deploy systems or CI, read this number to decide whether the next step may go ahead.
-
-```js
-// check-stock.js
-const stock = 0;
-
-if (stock === 0) {
-  console.error("Out of stock! Stopping.");
-  process.exitCode = 1;
-} else {
-  console.log("Stock is fine");
-}
+const shop = process.env.SHOP_NAME ?? "Nameless shop";
+console.log(shop);
+console.log("Arguments:", process.argv.slice(2));
 ```
 
 ```bash
-node check-stock.js
-echo $?
+node hello-env.js morning
 ```
 
 <Output>
-Out of stock! Stopping.
-1
+Nameless shop
+Arguments: [ 'morning' ]
 </Output>
 
-`echo $?` shows the last program's exit code. There's also `process.exit(1)`, which kills the program on the spot. Setting `process.exitCode` is safer because unfinished work, like writing a file, still gets a chance to complete.
+`process.env` holds settings from outside the program. The value after `??` is used when there is no such setting. You learn to fill it in [Settings with .env](/belajar/node/data-dan-konfigurasi/pengaturan-env).
 
-## Measuring memory use
+| You use | It holds |
+|---|---|
+| `process.argv` | The words of the command |
+| `process.env` | Settings |
+| `process.cwd()` | The terminal's folder |
+| `process.exitCode = 1` | Marks a failure, then ends normally |
+
+## Stop neatly
+
+Run `node stop.js`, wait a moment, then press **Ctrl + C**:
 
 ```js
-const used = process.memoryUsage().heapUsed;
-console.log(`The program uses ${(used / 1024 / 1024).toFixed(1)} MB`);
+process.on("SIGINT", () => {
+  console.log("Closing the shop...");
+  clearInterval(timer);
+});
+
+const timer = setInterval(() => console.log("open"), 1000);
 ```
 
-<Output>
-The program uses 4.2 MB
-</Output>
+Ctrl + C sends the signal `SIGINT`. This is where a server closes its database before it stops.
 
-This helps monitor servers: if the number keeps rising and never drops, data may be piling up and never released.
-
-<Steps>
-
-1. Use `os` for computer info: platform, CPU, memory.
-2. Use `process` for program info: version, working folder, arguments, env.
-3. Set `process.exitCode = 1` when the program fails, so other tools know.
-
-</Steps>
+<Exercise id="node-os-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| Ctrl + C does not stop the program | You handle `SIGINT`, but something still runs | Stop timers and servers, or call `process.exit()` |
+| A file is cut off | `process.exit()` was called while writing | `await` first, or use `process.exitCode` |
+| `process.env.PORT + 1` becomes `30001` | It is always text | `Number(process.env.PORT)` |
 
-- Showing memory as raw bytes, like `17179869184`
-- Calling `process.exit()` mid file-write, leaving the file cut off
-- Assuming `process.cwd()` always equals the `.js` file's folder
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Divide by `1024 ** 3` for gigabytes
-- Set `process.exitCode` and let the program finish on its own
-- `cwd()` is the terminal's folder. For the file's folder, use `import.meta.dirname`
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `os` gives computer info: `platform()`, `cpus()`, `totalmem()`, `freemem()`, `homedir()`.
-- `process` gives program info: `version`, `cwd()`, `argv`, `env`, `memoryUsage()`.
-- Exit code 0 means success, anything else means failure.
-- `process.exitCode = 1` is safer than `process.exit(1)`.
+- `os` is about the computer, `process` about your program.
+- `process.env` always holds text.
+- Handle `SIGINT` to tidy up.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-os-01" />
-<Exercise id="node-os-02" />
-<Exercise id="node-os-03" />
+<Exercise id="node-os-05" />
+
+<Exercise id="node-os-06" />

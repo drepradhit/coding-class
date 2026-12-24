@@ -1,112 +1,157 @@
 ---
-title: Controller
-description: Pindahkan logika dari route ke controller, kirim data ke view, pakai resource controller dan route model binding.
+title: "Controller"
+description: "Pindahkan kode dari route ke controller, lalu kirim data ke halaman."
 track: laravel
 module: Mulai Laravel
 order: 3
-duration: 10
 level: menengah
-exercises: [laravel-controller-01, laravel-controller-02]
 tags: [controller, resource, route model binding, view]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [laravel-controller-04, laravel-controller-05, laravel-controller-06, laravel-controller-07]
+updatedAt: 2026-12-24
 ---
 
-## Route jangan kegemukan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau semua kode kutaruh di fungsi route, file-nya bakal panjang banget dong?</Say>
-<Say who="bit">Betul. Itu sebabnya ada controller: kelas yang mengumpulkan semua aksi untuk satu hal, misalnya semua urusan tulisan.</Say>
-</Chat>
+Daftar kue dan halaman setiap kue diatur oleh satu controller.
+
+## Sebelum mulai
+
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
+
+## Kenapa controller?
+
+Kalau semua kode ditulis di `routes/web.php`, file itu cepat menjadi ratusan baris. Route sebaiknya hanya berkata "alamat ini, tanyakan ke sana". **Controller** adalah class yang menjawab.
+
+## 1. Buat controller
 
 ```bash
-php artisan make:controller PostController
+php artisan make:controller CakeController
 ```
 
+File baru ada di `app/Http/Controllers/CakeController.php`. Ganti isinya:
+
 ```php
-// app/Http/Controllers/PostController.php
+<?php
+
 namespace App\Http\Controllers;
 
-use App\Models\Post;
-
-class PostController extends Controller
+class CakeController extends Controller
 {
+    private array $cakes = [
+        1 => ['name' => 'Donat', 'price' => 7000, 'stock' => 12],
+        2 => ['name' => 'Lapis', 'price' => 15000, 'stock' => 0],
+        3 => ['name' => 'Pai', 'price' => 12000, 'stock' => 4],
+    ];
+
     public function index()
     {
-        $posts = Post::latest()->get();
-        return view('posts.index', ['posts' => $posts]);
+        return view('cakes.index', ['cakes' => $this->cakes]);
     }
 
-    public function show(Post $post)
+    public function show(int $id)
     {
-        return view('posts.show', compact('post'));
+        $cake = $this->cakes[$id] ?? abort(404);
+
+        return view('cakes.show', ['cake' => $cake]);
     }
 }
 ```
 
-```php
-// routes/web.php
-use App\Http\Controllers\PostController;
+| Bagian | Artinya |
+|---|---|
+| `index` | Menampilkan semua |
+| `show` | Menampilkan satu |
+| `view('cakes.index', [...])` | Pakai file `resources/views/cakes/index.blade.php`, dan kirim data ke sana |
+| `?? abort(404)` | Kue tidak ada? Berhenti dengan 404 |
 
-Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
-Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
-```
+`index` dan `show` hanya kebiasaan nama, tapi hampir semua proyek Laravel memakainya.
 
-## Route model binding
+Untuk sementara datanya ditulis di controller. Di modul berikutnya datanya pindah ke database.
 
-<Flow>
-<FlowStep icon="globe" title="/posts/5">Parameter `{post}` = 5</FlowStep>
-<FlowStep icon="search" title="Laravel mencari">`Post` dengan id 5</FlowStep>
-<FlowStep icon="check" title="show(Post $post)">Model sudah siap pakai</FlowStep>
-</Flow>
+## 2. Hubungkan dengan route
 
-Karena nama parameter `{post}` sama dengan variabel `Post $post`, Laravel mencarikan datanya sendiri. Kalau id-nya tidak ada, pengunjung otomatis mendapat halaman 404.
-
-## Mengirim data ke view
+Ganti isi `routes/web.php`:
 
 ```php
-return view('posts.index', ['posts' => $posts]);
-return view('posts.show', compact('post'));   // sama dengan ['post' => $post]
+<?php
+
+use App\Http\Controllers\CakeController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/cakes');
+
+Route::get('/cakes', [CakeController::class, 'index'])->name('cakes.index');
+Route::get('/cakes/{id}', [CakeController::class, 'show'])->whereNumber('id')->name('cakes.show');
 ```
 
-Titik di `posts.index` berarti folder: file-nya `resources/views/posts/index.blade.php`.
+`[CakeController::class, 'index']` berarti: class ini, method itu. Baris `use` di atas memberi tahu di mana class-nya.
 
-## Resource controller: CRUD lengkap
+## 3. Buat dua halaman
 
-```bash
-php artisan make:controller PostController --resource --model=Post
+Buat folder `resources/views/cakes`, lalu dua file di dalamnya.
+
+`index.blade.php`:
+
+```html
+<h1>Menu</h1>
+<p>{{ count($cakes) }} kue</p>
 ```
+
+`show.blade.php`:
+
+```html
+<h1>{{ $cake['name'] }}</h1>
+<p>Rp{{ $cake['price'] }}</p>
+```
+
+`{{ ... }}` menampilkan nilai. Materi berikutnya membahasnya lebih dalam.
+
+## 4. Coba
+
+<Steps>
+
+1. [localhost:8000](http://localhost:8000) pindah ke `/cakes` dan menampilkan "3 kue".
+2. [localhost:8000/cakes/1](http://localhost:8000/cakes/1) menampilkan Donat dan harganya.
+3. [localhost:8000/cakes/9](http://localhost:8000/cakes/9) menampilkan 404.
+
+</Steps>
+
+## Kalau bingung, berhenti di tengah
+
+`dd()` menampilkan nilai lalu menghentikan program. Taruh di controller sebelum `return`:
 
 ```php
-Route::resource('posts', PostController::class);
+dd($cake);
 ```
 
-```text
-Method     URL                 Aksi     Nama route
-GET        /posts              index    posts.index
-GET        /posts/create       create   posts.create
-POST       /posts              store    posts.store
-GET        /posts/{post}       show     posts.show
-GET        /posts/{post}/edit  edit     posts.edit
-PUT/PATCH  /posts/{post}       update   posts.update
-DELETE     /posts/{post}       destroy  posts.destroy
-```
+Muat ulang halamannya, lihat isinya, lalu hapus lagi.
 
-<Callout type="tip">
-Satu baris `Route::resource` membuat tujuh route di atas sekaligus. Kalau hanya butuh sebagian, pakai `->only(['index', 'show'])`.
-</Callout>
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Target class [CakeController] does not exist` | Baris `use` di `routes/web.php` belum ada | Tambahkan `use App\Http\Controllers\CakeController;` |
+| `View [cakes.index] not found` | Nama folder atau file salah | Harus `resources/views/cakes/index.blade.php` |
+| `Undefined variable $cakes` | Data tidak dikirim ke view | `view('cakes.index', ['cakes' => ...])` |
+| `Method ... does not exist` | Nama method di route berbeda dengan di controller | Samakan |
 
 ## Ringkasan
 
 <Recap>
 
-- Controller mengelompokkan aksi; buat dengan `php artisan make:controller`.
-- Route memanggilnya dengan `[PostController::class, 'index']`.
-- Route model binding: `{post}` + `Post $post` mengambil data otomatis atau 404.
-- `Route::resource` membuat 7 route CRUD.
+- Route menunjuk, controller mengerjakan.
+- `view('folder.file', ['nama' => $nilai])` mengirim data ke halaman.
+- `abort(404)` untuk yang tidak ada, `dd()` untuk melihat isi variabel.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-controller-01" />
-<Exercise id="laravel-controller-02" />
+<Exercise id="laravel-controller-04" />
+
+<Exercise id="laravel-controller-05" />
+
+<Exercise id="laravel-controller-06" />
+
+<Exercise id="laravel-controller-07" />

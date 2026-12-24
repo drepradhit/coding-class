@@ -1,245 +1,323 @@
-import { blank, quiz } from "@/lib/exercise-pack";
+import type { Exercise } from "@/lib/exercise";
+import { ask, gap, order } from "@/lib/exercise-pack";
 
-const pack = [
-  quiz("go-halo-01", 1, {
-    title: "Program gagal",
-    prompt: "Kamu menulis `import \"os\"` tapi tidak memakai os di mana pun. Apa yang terjadi saat `go run`?",
-    hint: "Go sangat tegas soal kode yang tidak terpakai.",
-    options: [
-      ["Jalan normal", "Go menolak import yang tidak dipakai."],
-      ["Gagal compile", "Betul. Import yang tidak dipakai adalah error di Go."],
-      ["Hanya muncul peringatan", "Di Go, ini bukan sekadar peringatan."],
-      ["os dihapus otomatis saat jalan", "go run tidak mengubah kodemu. (Alat editor seperti goimports bisa, tapi itu terpisah.)"],
+export const go: Exercise[] = [
+  gap(
+    "go-halo-03",
+    [
+      ["Program terkecil", "The smallest program"],
+      ["Lengkapi program yang menampilkan `Hello`.", "Complete the program that shows `Hello`."],
+      ["Paket untuk sebuah program, dan fungsi tempat mulai, punya nama yang sama.", "The package of a program and the function it starts in share a name."],
+      ["`Println` diawali huruf besar karena datang dari paket lain.", "`Println` has a capital because it comes from another package."],
     ],
-  }, {
-    title: "A failed build",
-    prompt: "You wrote `import \"os\"` but never use os. What happens on `go run`?",
-    hint: "Go is very strict about unused code.",
-    options: [
-      ["It runs normally", "Go rejects unused imports."],
-      ["The build fails", "Right. An unused import is an error in Go."],
-      ["Just a warning", "In Go this is more than a warning."],
-      ["os is removed automatically at runtime", "go run doesn't edit your code. (Editor tools like goimports can, but that's separate.)"],
+    'package [[0]]\n\n[[1]] "fmt"\n\nfunc [[2]]() {\n\tfmt.Println("Hello")\n}',
+    [["main"], ["import"], ["main"]],
+  ),
+  ask(
+    "go-halo-04",
+    ["Tidak dipakai", "Not used"],
+    ["`hello/main.go:5:2: \"os\" imported and not used`. Programnya tidak jalan. Apa yang dilakukan?", "`hello/main.go:5:2: \"os\" imported and not used`. The program does not run. What do you do?"],
+    ["Bagi Go ini error, bukan peringatan.", "To Go this is an error, not a warning."],
+    [
+      [["Hapus `\"os\"` dari `import`", "Delete `\"os\"` from `import`"], ["Tambahkan lagi kalau nanti dibutuhkan.", "Add it again when you need it."]],
+      [["Pasang paket `os`", "Install the package `os`"], ["Paket itu sudah ada di dalam Go.", "It already comes with Go."]],
+      [["Abaikan, dan jalankan lagi", "Ignore it and run again"], ["Hasilnya akan sama.", "You get the same result."]],
+      [["Hapus baris 5 di `go.mod`", "Delete line 5 of `go.mod`"], ["Pesannya menyebut `hello/main.go`.", "The message names `hello/main.go`."]],
     ],
-  }),
-  blank("go-halo-02", "package [[0]]\n\nimport \"fmt\"\n\nfunc main() {\n    fmt.[[1]](\"Halo dari Go\")\n}", [["main"], ["Println"]], {
-    title: "Lengkapi program",
-    prompt: "Jadikan ini program yang bisa dijalankan, lalu tampilkan teks dengan baris baru.",
-    hint: "Nama package untuk program, lalu fungsi cetak + line.",
-  }, {
-    title: "Complete the program",
-    prompt: "Make this a runnable program, then print the text with a new line.",
-    hint: "The package name for programs, then the print + line function.",
-  }),
-  quiz("go-variabel-01", 3, {
-    title: "Zero value",
-    prompt: "`var name string; var ok bool; var n int` lalu `fmt.Println(n, ok, name == \"\")`. Hasilnya...",
-    hint: "Variabel tanpa nilai awal mendapat zero value.",
-    options: [
-      ["Error: belum diisi", "Go selalu memberi zero value, jadi tidak error."],
-      ["`nil nil true`", "int dan bool punya zero value 0 dan false, bukan nil."],
-      ["`0 true false`", "Zero value bool adalah false, dan string kosong sama dengan \"\"."],
-      ["`0 false true`", "Betul. int → 0, bool → false, string → \"\"."],
+  ),
+  order(
+    "go-halo-05",
+    [
+      ["Proyek baru", "A new project"],
+      ["Susun dari folder kosong sampai programmu jalan.", "Arrange the steps from an empty folder to a running program."],
+      ["Folder harus menjadi proyek Go sebelum programnya dijalankan.", "The folder has to be a Go project before you run anything."],
+      ["`go mod init` hanya sekali untuk setiap proyek.", "`go mod init` is needed only once per project."],
     ],
-  }, {
-    title: "Zero values",
-    prompt: "`var name string; var ok bool; var n int` then `fmt.Println(n, ok, name == \"\")`. The output is...",
-    hint: "Variables with no starting value get a zero value.",
-    options: [
-      ["Error: not set", "Go always gives a zero value, so no error."],
-      ["`nil nil true`", "int and bool have zero values 0 and false, not nil."],
-      ["`0 true false`", "bool's zero value is false, and an empty string equals \"\"."],
-      ["`0 false true`", "Right. int → 0, bool → false, string → \"\"."],
+    ["Buat folder dan buka di VS Code", "go mod init learn", "Buat file hello/main.go", "Tulis kodenya, lalu simpan", "go run ./hello"],
+    ["Create a folder and open it in VS Code", "go mod init learn", "Create the file hello/main.go", "Write the code and save it", "go run ./hello"],
+  ),
+
+  gap(
+    "go-variabel-03",
+    [
+      ["Buat, lalu ubah", "Create, then change"],
+      ["Buat `quantity`, ubah isinya, lalu tebak hasilnya.", "Create `quantity`, change it, then guess the result."],
+      ["Membuat dan mengubah memakai tanda yang berbeda.", "Creating and changing use different signs."],
+      ["`:=` hanya untuk pertama kali.", "`:=` is only for the first time."],
     ],
-  }),
-  blank("go-variabel-02", "price := 12000\ntax := 0.11\ntotal := [[0]](price) * (1 + tax)\nlevel [[1]] 5", [["float64"], [":="]], {
-    title: "Konversi dan deklarasi",
-    prompt: "Ubah price ke pecahan supaya bisa dikalikan, lalu buat variabel level dengan cara singkat.",
-    hint: "Tipe pecahan Go, lalu operator deklarasi singkat.",
-  }, {
-    title: "Convert and declare",
-    prompt: "Convert price to a decimal so it can be multiplied, then declare level the short way.",
-    hint: "Go's decimal type, then the short declaration operator.",
-  }),
-  quiz("go-alur-01", 0, {
-    title: "Pengganti while",
-    prompt: "Bagaimana menulis \"ulang selama x < 10\" di Go?",
-    hint: "Go hanya punya satu kata kunci loop.",
-    options: [
-      ["`for x < 10 { ... }`", "Betul. for dengan satu syarat bekerja seperti while."],
-      ["`while x < 10 { ... }`", "Go tidak punya while."],
-      ["`loop x < 10 { ... }`", "Go tidak punya kata kunci loop."],
-      ["`for (x < 10) do { ... }`", "Tidak ada do, dan kurung biasa tidak dipakai."],
+    "quantity [[0]] 3\nquantity [[1]] 4\nfmt.Println(quantity * 7000) // [[2]]",
+    [[":="], ["="], ["28000"]],
+  ),
+  ask(
+    "go-variabel-04",
+    ["Belum diisi", "Not filled in yet"],
+    ["`var stock int` dan `var name string`, tanpa isi. Apa nilainya?", "`var stock int` and `var name string`, without a value. What do they hold?"],
+    ["Go tidak pernah membiarkan variabel tanpa isi.", "Go never leaves a variable without a value."],
+    [
+      [["`0` dan teks kosong", "`0` and empty text"], ["Itu zero value untuk kedua tipe.", "Those are the zero values of the two types."]],
+      [["`nil` dan `nil`", "`nil` and `nil`"], ["`int` dan `string` tidak pernah `nil`.", "An `int` or `string` is never `nil`."]],
+      [["Angka acak dan teks acak", "A random number and random text"], ["Itu terjadi di C, bukan di Go.", "That happens in C, not in Go."]],
+      [["Error saat dibaca", "An error when you read them"], ["Boleh dibaca, isinya zero value.", "You may read them, they hold the zero value."]],
     ],
-  }, {
-    title: "Instead of while",
-    prompt: "How do you write \"repeat while x < 10\" in Go?",
-    hint: "Go has just one loop keyword.",
-    options: [
-      ["`for x < 10 { ... }`", "Right. for with one condition works like while."],
-      ["`while x < 10 { ... }`", "Go has no while."],
-      ["`loop x < 10 { ... }`", "Go has no loop keyword."],
-      ["`for (x < 10) do { ... }`", "There's no do, and parentheses aren't used."],
+  ),
+  ask(
+    "go-variabel-05",
+    ["Dua hasil", "Two results"],
+    ["`quantity := strconv.Atoi(\"3\")` ditolak: `assignment mismatch: 1 variable but strconv.Atoi returns 2 values`. Apa yang ditulis?", "`quantity := strconv.Atoi(\"3\")` is refused: `assignment mismatch: 1 variable but strconv.Atoi returns 2 values`. What do you write?"],
+    ["Hasil kedua memberi tahu apakah berhasil.", "The second result tells you whether it worked."],
+    [
+      [["`quantity, err := strconv.Atoi(\"3\")`", "`quantity, err := strconv.Atoi(\"3\")`"], ["Lalu periksa `err`.", "Then check `err`."]],
+      [["`quantity = strconv.Atoi(\"3\")`", "`quantity = strconv.Atoi(\"3\")`"], ["Masih satu tempat untuk dua hasil.", "Still one place for two results."]],
+      [["`int quantity = strconv.Atoi(\"3\")`", "`int quantity = strconv.Atoi(\"3\")`"], ["Itu gaya Java, dan tetap satu tempat.", "That is Java style, and still one place."]],
+      [["`quantity := \"3\"`", "`quantity := \"3\"`"], ["Itu tetap teks.", "That is still text."]],
     ],
-  }),
-  blank("go-alur-02", "names := []string{\"Ana\", \"Bo\"}\nfor [[0]], n := [[1]] names {\n    fmt.Println(n)\n}", [["_"], ["range"]], {
-    title: "Tanpa indeks",
-    prompt: "Telusuri semua nama, abaikan indeksnya.",
-    hint: "Tanda \"abaikan\", lalu kata kunci penelusur koleksi.",
-  }, {
-    title: "No index",
-    prompt: "Walk through every name and ignore the index.",
-    hint: "The \"ignore\" sign, then the collection-walking keyword.",
-  }),
-  quiz("go-fungsi-01", 2, {
-    title: "Cek error",
-    prompt: "`n, err := strconv.Atoi(input)` Kapan konversinya berhasil?",
-    hint: "Kosongnya error di Go punya nama khusus.",
-    options: [
-      ["Saat `n != 0`", "0 bisa jadi hasil yang sah, misalnya input \"0\"."],
-      ["Saat `err == true`", "err bukan bool."],
-      ["Saat `err == nil`", "Betul. nil berarti tidak ada error."],
-      ["Selalu berhasil", "Input seperti \"abc\" akan gagal."],
+  ),
+
+  gap(
+    "go-alur-03",
+    [
+      ["Setiap kue", "Every cake"],
+      ["Tampilkan setiap nama kue, tanpa nomornya.", "Show the name of every cake, without its number."],
+      ["`range` memberi dua hal. Yang tidak dipakai diganti satu garis.", "`range` gives two things. A single line character replaces the one you do not use."],
+      ["Dengan satu variabel saja, yang kamu dapat adalah nomornya.", "With only one variable you get the number."],
     ],
-  }, {
-    title: "Checking the error",
-    prompt: "`n, err := strconv.Atoi(input)` When did the conversion succeed?",
-    hint: "Go has a special name for \"no error\".",
-    options: [
-      ["When `n != 0`", "0 can be a valid result, such as for input \"0\"."],
-      ["When `err == true`", "err isn't a bool."],
-      ["When `err == nil`", "Right. nil means no error."],
-      ["It always succeeds", "Input like \"abc\" fails."],
+    "[[0]] [[1]], cake := [[2]] cakes {\n\tfmt.Println(cake)\n}",
+    [["for"], ["_"], ["range"]],
+  ),
+  ask(
+    "go-alur-04",
+    ["Tidak ada while", "There is no while"],
+    ["Bagaimana menulis \"selama stok masih ada\" di Go?", "How do you write \"while there is stock\" in Go?"],
+    ["Go hanya punya satu kata untuk semua perulangan.", "Go has one word for every loop."],
+    [
+      [["`for stock > 0 { ... }`", "`for stock > 0 { ... }`"], ["`for` dengan syarat saja.", "A `for` with only a condition."]],
+      [["`while stock > 0 { ... }`", "`while stock > 0 { ... }`"], ["Kata `while` tidak ada di Go.", "Go has no word `while`."]],
+      [["`if stock > 0 { ... }`", "`if stock > 0 { ... }`"], ["Itu hanya sekali.", "That runs only once."]],
+      [["`range stock > 0 { ... }`", "`range stock > 0 { ... }`"], ["`range` dipakai bersama `for`.", "`range` goes together with `for`."]],
     ],
-  }),
-  blank("go-fungsi-02", "func open(name string) (string, [[0]]) {\n    if name == \"\" {\n        return \"\", errors.New(\"nama kosong\")\n    }\n    return \"isi \" + name, [[1]]\n}", [["error"], ["nil"]], {
-    title: "Kembalikan error",
-    prompt: "Fungsi mengembalikan teks dan error. Lengkapi tipe kedua dan nilai \"tidak ada error\".",
-    hint: "Tipe bawaan untuk kegagalan, lalu nilai kosong untuk error.",
-  }, {
-    title: "Return an error",
-    prompt: "The function returns text and an error. Fill in the second type and the \"no error\" value.",
-    hint: "The built-in type for failure, then the empty value for errors.",
-  }),
-  quiz("go-slice-01", 1, {
-    title: "append yang hilang",
-    prompt: "`xs := []int{1}; append(xs, 2); fmt.Println(len(xs))` Apa yang terjadi?",
-    hint: "append mengembalikan slice baru.",
-    options: [
-      ["Tampil 2", "Hasil append tidak disimpan ke xs."],
-      ["Gagal compile", "Betul. Hasil append yang tidak dipakai ditolak compiler Go. Tulis `xs = append(xs, 2)`."],
-      ["Tampil 1 tanpa masalah", "Go tidak membiarkan hasil append dibuang begitu saja."],
-      ["Program panik", "Masalahnya ketahuan saat compile, sebelum program jalan."],
+  ),
+  gap(
+    "go-alur-05",
+    [
+      ["Ikuti perulangannya", "Follow the loop"],
+      ["Berapa `sum` di akhir?", "What is `sum` at the end?"],
+      ["`i` mulai dari 0, dan berhenti sebelum 5. Satu di antaranya dilewati.", "`i` starts at 0 and stops before 5. One of them is skipped."],
+      ["0 + 1 + 2 + 4 = 7.", "0 + 1 + 2 + 4 = 7."],
     ],
-  }, {
-    title: "The lost append",
-    prompt: "`xs := []int{1}; append(xs, 2); fmt.Println(len(xs))` What happens?",
-    hint: "append returns a new slice.",
-    options: [
-      ["It prints 2", "The result of append isn't stored in xs."],
-      ["The build fails", "Right. Go rejects an unused append result. Write `xs = append(xs, 2)`."],
-      ["It prints 1, no problem", "Go doesn't let you throw away append's result."],
-      ["The program panics", "It's caught at compile time, before the program runs."],
+    "sum := 0\nfor i := 0; i < 5; i++ {\n\tif i == 3 {\n\t\tcontinue\n\t}\n\tsum += i\n}\nfmt.Println(sum) // [[0]]",
+    [["7"]],
+  ),
+
+  gap(
+    "go-fungsi-03",
+    [
+      ["Berhasil atau gagal", "Success or failure"],
+      ["Fungsi ini memberi harga dan error. Lengkapi.", "This function gives a price and an error. Complete it."],
+      ["Kalau berhasil, errornya kosong. Go punya kata sendiri untuk kosong.", "When it works, the error is empty. Go has its own word for that."],
+      ["Error selalu ditulis sebagai hasil terakhir.", "The error is always the last result."],
     ],
-  }),
-  blank("go-slice-02", "stock := map[string]int{\"teh\": 3}\nqty, [[0]] := stock[\"kopi\"]\nif !ok {\n    fmt.Println(\"kopi habis\")\n}\n[[1]](stock, \"teh\")", [["ok"], ["delete"]], {
-    title: "Cek dan hapus",
-    prompt: "Ambil nilai kedua untuk mengecek kunci ada atau tidak, lalu hapus teh dari map.",
-    hint: "Nama variabel yang dipakai di if, lalu fungsi bawaan penghapus.",
-  }, {
-    title: "Check and remove",
-    prompt: "Take the second value to check whether the key exists, then remove tea from the map.",
-    hint: "The variable name used in the if, then the built-in removal function.",
-  }),
-  quiz("go-struct-01", 3, {
-    title: "HP tidak berubah",
-    prompt: "`func (h Hero) Hurt(n int) { h.HP -= n }` dipanggil, tapi HP pemain tidak berkurang. Kenapa?",
-    hint: "Lihat receiver-nya.",
-    options: [
-      ["HP harus huruf kecil", "Huruf besar hanya soal ekspor, bukan soal perubahan."],
-      ["Harus memakai return", "return tidak dibutuhkan untuk mengubah data asli."],
-      ["Go tidak punya method", "Go punya method, dengan receiver."],
-      ["Receiver-nya value, jadi yang diubah salinan", "Betul. Pakai `(h *Hero)` supaya aslinya berubah."],
+    'func price(name string) (int, [[0]]) {\n\tif name == "" {\n\t\treturn 0, errors.[[1]]("no name")\n\t}\n\treturn 7000, [[2]]\n}',
+    [["error"], ["New"], ["nil"]],
+  ),
+  order(
+    "go-fungsi-04",
+    [
+      ["Pola yang selalu sama", "Always the same pattern"],
+      ["Susun baris-baris ini: panggil, periksa, lalu pakai.", "Arrange these lines: call, check, then use."],
+      ["Hasilnya baru boleh dipakai setelah errornya diperiksa.", "You may use the result only after checking the error."],
+      ["Kalau `err` tidak kosong, `left` belum tentu benar.", "When `err` is not empty, `left` may be wrong."],
     ],
-  }, {
-    title: "HP didn't change",
-    prompt: "`func (h Hero) Hurt(n int) { h.HP -= n }` is called, but the player's HP doesn't drop. Why?",
-    hint: "Look at the receiver.",
-    options: [
-      ["HP should be lowercase", "Capital letters are about exporting, not changing values."],
-      ["It needs a return", "No return is needed to change the original."],
-      ["Go has no methods", "Go does have methods, with receivers."],
-      ["It's a value receiver, so a copy changes", "Right. Use `(h *Hero)` so the original changes."],
+    ["left, err := sell(5, 2)", "if err != nil {", "    return err", "}", "fmt.Println(left)"],
+  ),
+  ask(
+    "go-fungsi-05",
+    ["Error yang dibuang", "The error thrown away"],
+    ["`quantity, _ := strconv.Atoi(text)`. Pengguna mengetik `tiga`. Apa yang terjadi?", "`quantity, _ := strconv.Atoi(text)`. The user types `three`. What happens?"],
+    ["`_` berarti \"tidak kupakai\".", "`_` means \"I do not use this\"."],
+    [
+      [["`quantity` menjadi 0, dan tidak ada yang tahu ada masalah", "`quantity` becomes 0, and nobody knows something is wrong"], ["Karena itu `err` harus diperiksa.", "That is why you have to check `err`."]],
+      [["Program berhenti dengan pesan", "The program stops with a message"], ["Go hanya memberi error, tidak menghentikan program.", "Go only gives you an error, it does not stop."]],
+      [["`quantity` menjadi 3", "`quantity` becomes 3"], ["Go tidak membaca kata sebagai angka.", "Go does not read words as numbers."]],
+      [["Kodenya ditolak compiler", "The compiler refuses the code"], ["`_` boleh, dan itulah bahayanya.", "`_` is allowed, and that is the danger."]],
     ],
-  }),
-  blank("go-struct-02", "type Pet [[0]] {\n    Name string\n}\n\nfunc (p [[1]]Pet) Rename(n string) {\n    p.Name = n\n}", [["struct"], ["*"]], {
-    title: "Ganti nama hewan",
-    prompt: "Definisikan Pet sebagai struct, dan buat Rename benar-benar mengubah nama aslinya.",
-    hint: "Kata kunci kumpulan data, lalu tanda pointer.",
-  }, {
-    title: "Rename a pet",
-    prompt: "Define Pet as a struct, and make Rename really change the original name.",
-    hint: "The data-bundle keyword, then the pointer sign.",
-  }),
-  quiz("go-interface-01", 0, {
-    title: "Memenuhi interface",
-    prompt: "`type Speaker interface { Speak() string }`. Bagaimana tipe Cat memenuhi Speaker?",
-    hint: "Go tidak memakai kata implements.",
-    options: [
-      ["Cukup punya method `Speak() string`", "Betul. Interface di Go dipenuhi otomatis."],
-      ["Menulis `type Cat implements Speaker`", "Go tidak punya implements."],
-      ["Menulis `Cat extends Speaker`", "Go tidak punya pewarisan dengan extends."],
-      ["Mendaftarkan Cat di dalam interface", "Interface tidak mendaftar tipe-tipe yang memenuhinya."],
+  ),
+
+  gap(
+    "go-slice-03",
+    [
+      ["Tambah kue", "Add a cake"],
+      ["Tambahkan tart ke daftar, lalu tampilkan jumlahnya.", "Add a tart to the list, then show how many there are."],
+      ["Hasil penambahan harus disimpan ke variabel yang sama.", "Store the result in the same variable."],
+      ["Tanpa `cakes =` di depan, Go menolak.", "Without `cakes =` in front, Go refuses."],
     ],
-  }, {
-    title: "Satisfying an interface",
-    prompt: "`type Speaker interface { Speak() string }`. How does type Cat satisfy Speaker?",
-    hint: "Go doesn't use the word implements.",
-    options: [
-      ["It just has a `Speak() string` method", "Right. Go interfaces are satisfied automatically."],
-      ["Write `type Cat implements Speaker`", "Go has no implements."],
-      ["Write `Cat extends Speaker`", "Go has no extends-style inheritance."],
-      ["Register Cat inside the interface", "Interfaces don't list the types that satisfy them."],
+    'cakes := []string{"donut", "pie"}\n[[0]] = [[1]](cakes, "tart")\nfmt.Println([[2]](cakes)) // 3',
+    [["cakes"], ["append"], ["len"]],
+  ),
+  ask(
+    "go-slice-04",
+    ["Gratis atau tidak ada?", "Free, or not there?"],
+    ["`prices[\"sponge\"]` memberi 0. Bagaimana tahu apakah bolu gratis atau tidak dijual?", "`prices[\"sponge\"]` gives 0. How do you know whether sponge cake is free or not sold?"],
+    ["Map bisa memberi dua hal.", "A map can give two things."],
+    [
+      [["`price, ok := prices[\"sponge\"]`", "`price, ok := prices[\"sponge\"]`"], ["`ok` bernilai `false` kalau kuncinya tidak ada.", "`ok` is `false` when the key is not there."]],
+      [["`prices[\"sponge\"] == nil`", "`prices[\"sponge\"] == nil`"], ["Angka tidak pernah `nil`.", "A number is never `nil`."]],
+      [["`len(prices[\"sponge\"])`", "`len(prices[\"sponge\"])`"], ["Angka tidak punya panjang.", "A number has no length."]],
+      [["Bisa dilihat dari angka 0", "You can tell from the 0"], ["Harga 0 juga mungkin sengaja.", "A price of 0 may also be on purpose."]],
     ],
-  }),
-  blank("go-interface-02", "type Shape [[0]] {\n    Area() float64\n}\n\nfunc (s Square) [[1]]() float64 { return s.Side * s.Side }", [["interface"], ["Area"]], {
-    title: "Persegi adalah Shape",
-    prompt: "Definisikan Shape sebagai interface, lalu beri Square method yang membuatnya memenuhi Shape.",
-    hint: "Kata kunci daftar kemampuan, lalu nama method yang diminta.",
-  }, {
-    title: "A square is a Shape",
-    prompt: "Define Shape as an interface, then give Square the method that makes it a Shape.",
-    hint: "The ability-list keyword, then the required method's name.",
-  }),
-  quiz("go-goroutine-01", 2, {
-    title: "main selesai duluan",
-    prompt: "`func main() { go fmt.Println(\"hai\") }` Kenapa \"hai\" sering tidak tampil?",
-    hint: "Apa yang terjadi pada goroutine saat main selesai?",
-    options: [
-      ["fmt tidak bisa dipakai di goroutine", "fmt bisa dipakai di goroutine mana pun."],
-      ["go hanya untuk fungsi buatan sendiri", "go bisa menjalankan fungsi apa pun."],
-      ["main selesai sebelum goroutine sempat jalan, dan program berhenti", "Betul. Tunggu dengan WaitGroup atau channel."],
-      ["Goroutine butuh kata kunci await", "Go tidak punya await."],
+  ),
+  ask(
+    "go-slice-05",
+    ["Daftar kemarin ikut berubah", "Yesterday's list changed too"],
+    ["`today := yesterday`, lalu `today[0] = \"tart\"`. Sekarang `yesterday[0]` juga `tart`. Bagaimana menyalin sungguhan?", "`today := yesterday`, then `today[0] = \"tart\"`. Now `yesterday[0]` is a `tart` too. How do you make a real copy?"],
+    ["Paket `slices` punya fungsinya.", "The package `slices` has a function for it."],
+    [
+      [["`today := slices.Clone(yesterday)`", "`today := slices.Clone(yesterday)`"], ["Isinya disalin ke daftar baru.", "The contents go into a new list."]],
+      [["`var today = yesterday`", "`var today = yesterday`"], ["Sama saja dengan `:=`.", "That is the same as `:=`."]],
+      [["`today := yesterday[:]`", "`today := yesterday[:]`"], ["Tetap melihat daftar yang sama.", "It still looks at the same list."]],
+      [["`today := len(yesterday)`", "`today := len(yesterday)`"], ["Itu jumlahnya.", "That is how many there are."]],
     ],
-  }, {
-    title: "main finishes first",
-    prompt: "`func main() { go fmt.Println(\"hi\") }` Why does \"hi\" often not appear?",
-    hint: "What happens to goroutines when main ends?",
-    options: [
-      ["fmt can't be used in goroutines", "fmt works in any goroutine."],
-      ["go only works with your own functions", "go can run any function."],
-      ["main ends before the goroutine runs, and the program stops", "Right. Wait with a WaitGroup or a channel."],
-      ["Goroutines need an await keyword", "Go has no await."],
+  ),
+
+  gap(
+    "go-struct-03",
+    [
+      ["Method yang mengubah", "A method that changes"],
+      ["Tambahkan stok ke kue, dan pastikan perubahannya tersimpan.", "Add stock to a cake, and make sure the change is kept."],
+      ["Satu tanda membedakan salinan dan yang asli.", "One sign separates a copy from the original."],
+      ["Penerima method ditulis sebelum namanya.", "What the method belongs to comes before its name."],
     ],
-  }),
-  blank("go-goroutine-02", "ch := make([[0]] string)\n[[1]] func() {\n    ch <- \"selesai\"\n}()\nfmt.Println(<-ch)", [["chan"], ["go"]], {
-    title: "Kirim lewat pipa",
-    prompt: "Buat channel teks, lalu jalankan fungsi sebagai goroutine yang mengirim pesan.",
-    hint: "Kata kunci tipe channel, lalu kata untuk menjalankan goroutine.",
-  }, {
-    title: "Send through the pipe",
-    prompt: "Make a channel of strings, then run a function as a goroutine that sends a message.",
-    hint: "The channel type keyword, then the word that starts a goroutine.",
-  }),
+    "type Cake [[0]] {\n\tStock int\n}\n\nfunc (c [[1]]Cake) Restock(amount int) {\n\t[[2]].Stock += amount\n}",
+    [["struct"], ["*"], ["c"]],
+  ),
+  ask(
+    "go-struct-04",
+    ["Tidak pernah berkurang", "It never goes down"],
+    ["`func (c Cake) Sell() { c.Stock-- }`. Setelah `donut.Sell()` stoknya tetap 5. Kenapa?", "`func (c Cake) Sell() { c.Stock-- }`. After `donut.Sell()` the stock is still 5. Why?"],
+    ["Apa yang diterima method tanpa bintang?", "What does a method without a star receive?"],
+    [
+      [["`c` adalah salinan, yang asli tidak disentuh", "`c` is a copy, the original is untouched"], ["Tulis `(c *Cake)`.", "Write `(c *Cake)`."]],
+      [["`--` tidak ada di Go", "Go has no `--`"], ["Ada, dan sudah benar.", "It does, and it is right."]],
+      [["`Stock` harus huruf kecil", "`Stock` needs a small letter"], ["Itu hanya mengatur siapa yang boleh melihat.", "That only decides who can see it."]],
+      [["`Sell` harus memberi hasil", "`Sell` has to return something"], ["Method boleh tanpa hasil.", "A method may return nothing."]],
+    ],
+  ),
+  ask(
+    "go-struct-05",
+    ["Huruf besar", "A capital letter"],
+    ["`main.go` memakai `cake.stock` dari paket `shop`, dan ditolak: `cannot refer to unexported field stock`. Kenapa pembuat paketnya menulis huruf kecil?", "`main.go` uses `cake.stock` from the package `shop` and is refused: `cannot refer to unexported field stock`. Why did the package's author use a small letter?"],
+    ["Siapa yang boleh mengubah stok?", "Who may change the stock?"],
+    [
+      [["Supaya stok hanya berubah lewat method yang memeriksanya", "So the stock only changes through a method that checks it"], ["Untuk membacanya, sediakan `Stock()`.", "To read it, offer a `Stock()`."]],
+      [["Karena stok adalah angka", "Because the stock is a number"], ["Tipe tidak menentukan huruf besar.", "The type does not decide on capitals."]],
+      [["Karena huruf besar lebih lambat", "Because capitals are slower"], ["Tidak ada bedanya.", "There is no difference."]],
+      [["Itu salah ketik", "It is a typo"], ["Itu cara Go menutup data.", "It is how Go closes data off."]],
+    ],
+  ),
+
+  gap(
+    "go-interface-03",
+    [
+      ["Siapa pun yang punya harga", "Anyone with a price"],
+      ["Buat interface, lalu penuhi untuk `Candle`.", "Create an interface, then fulfil it for `Candle`."],
+      ["Yang harus sama persis: nama dan tipe hasilnya.", "The name and the type of the result have to match exactly."],
+      ["Tidak ada kata `implements`. Punya method-nya sudah cukup.", "There is no word `implements`. Having the method is enough."],
+    ],
+    "type Product [[0]] {\n\tPrice() int\n}\n\ntype Candle struct{}\n\nfunc (Candle) [[1]]() [[2]] { return 2000 }",
+    [["interface"], ["Price"], ["int"]],
+  ),
+  ask(
+    "go-interface-04",
+    ["Baca bagian terakhir", "Read the last part"],
+    ["`Candle does not implement Product (wrong type for method Price)`, `have Price() string`, `want Price() int`. Apa yang diubah?", "`Candle does not implement Product (wrong type for method Price)`, `have Price() string`, `want Price() int`. What do you change?"],
+    ["`have` adalah yang kamu tulis, `want` yang diminta.", "`have` is what you wrote, `want` is what it needs."],
+    [
+      [["`Price` di `Candle` harus memberi `int`", "`Price` in `Candle` has to give an `int`"], ["Nama dan tipenya harus sama persis.", "The name and types have to match exactly."]],
+      [["`Product` harus dihapus", "`Product` has to go"], ["Yang lain masih memakainya.", "Others still use it."]],
+      [["`Price` harus diganti namanya", "`Price` needs another name"], ["Namanya sudah benar.", "The name is right."]],
+      [["`Candle` harus diberi `implements`", "`Candle` needs `implements`"], ["Kata itu tidak ada di Go.", "Go has no such word."]],
+    ],
+  ),
+  ask(
+    "go-interface-05",
+    ["Tipe baru", "A new type"],
+    ["Kamu menambah `Tea` dengan `Price() int`. Apa yang harus diubah di `func total(order []Product) int`?", "You add `Tea` with a `Price() int`. What has to change in `func total(order []Product) int`?"],
+    ["Apa yang dibutuhkan `total` dari setiap isi?", "What does `total` need from every item?"],
+    [
+      [["Tidak ada", "Nothing"], ["`Tea` sudah punya kemampuan yang diminta.", "`Tea` already has the ability it asks for."]],
+      [["Tambahkan `case Tea`", "Add a `case Tea`"], ["`total` tidak memeriksa jenis.", "`total` does not check kinds."]],
+      [["Ganti `[]Product` menjadi `[]Tea`", "Change `[]Product` to `[]Tea`"], ["Lalu kue tidak bisa ikut dihitung.", "Then cakes no longer count."]],
+      [["Daftarkan `Tea` di `Product`", "Sign `Tea` up in `Product`"], ["Go mengenalinya sendiri.", "Go recognises it by itself."]],
+    ],
+  ),
+
+  gap(
+    "go-goroutine-03",
+    [
+      ["Kirim dan terima", "Send and receive"],
+      ["Hitung di goroutine, lalu kirim hasilnya ke `main`.", "Work it out in a goroutine, then send the result to `main`."],
+      ["Panahnya selalu menunjuk ke kiri, ke arah data mengalir.", "The arrow always points left, the way the data flows."],
+      ["Menerima menunggu sampai ada yang mengirim.", "Receiving waits until someone sends."],
+    ],
+    "results := make([[0]] int)\n\n[[1]] func() {\n\tresults [[2]] 7000 * 3\n}()\n\nfmt.Println(<-results) // 21000",
+    [["chan"], ["go"], ["<-"]],
+  ),
+  ask(
+    "go-goroutine-04",
+    ["Selesai sebelum mulai", "Done before it starts"],
+    ["`func main() { go bake(\"tart\") }` tidak menampilkan apa pun. Kenapa?", "`func main() { go bake(\"tart\") }` shows nothing. Why?"],
+    ["Apa yang terjadi kalau `main` selesai?", "What happens when `main` ends?"],
+    [
+      [["`main` selesai lebih dulu, dan program berhenti", "`main` ends first, and the program stops"], ["Tunggu dengan `WaitGroup` atau channel.", "Wait with a `WaitGroup` or a channel."]],
+      [["`go` hanya bekerja di server", "`go` only works on a server"], ["Bekerja di mana saja.", "It works anywhere."]],
+      [["`bake` harus dipanggil dua kali", "You have to call `bake` twice"], ["Lalu keduanya tidak sempat selesai.", "Then neither gets to finish."]],
+      [["Goroutine tidak boleh menampilkan teks", "A goroutine may not show text"], ["Boleh.", "It may."]],
+    ],
+  ),
+  ask(
+    "go-goroutine-05",
+    ["Seribu penjualan", "A thousand sales"],
+    ["1000 goroutine menjalankan `sold++`. Hasilnya 968, lalu 991, lalu 974. Apa yang terjadi?", "1000 goroutines run `sold++`. The result is 968, then 991, then 974. What is going on?"],
+    ["`sold++` berarti baca, tambah, lalu simpan.", "`sold++` means read, add, then store."],
+    [
+      [["Dua goroutine membaca angka yang sama, dan satu tambahan hilang", "Two goroutines read the same number, and one addition is lost"], ["Kunci dengan `sync.Mutex`.", "Lock it with a `sync.Mutex`."]],
+      [["Go hanya menjalankan sebagian goroutine", "Go runs only some of the goroutines"], ["Semuanya jalan.", "They all run."]],
+      [["`sold` terlalu kecil", "`sold` is too small"], ["`int` jauh lebih besar dari 1000.", "An `int` holds far more than 1000."]],
+      [["Komputernya terlalu lambat", "The computer is too slow"], ["Komputer cepat pun mengalaminya.", "It happens on a fast one too."]],
+    ],
+  ),
+
+  gap(
+    "go-proyek-01",
+    [
+      ["Tolak nomor yang salah", "Refuse a wrong number"],
+      ["Tolak nomor kue di luar daftar, sebelum kuenya diambil.", "Refuse a cake number outside the list, before taking the cake."],
+      ["Pembeli menghitung dari 1. Nomor terakhir sama dengan jumlahnya.", "Customers count from 1. The last number equals how many there are."],
+      ["Error dibuat dengan nomor yang salah di dalam pesannya.", "The error's message includes the wrong number."],
+    ],
+    'if number < [[0]] || number > [[1]](s.Cakes) {\n\treturn 0, fmt.[[2]]("there is no cake number %d", number)\n}',
+    [["1"], ["len"], ["Errorf"]],
+  ),
+  ask(
+    "go-proyek-02",
+    ["Tes satu baris", "A one-line test"],
+    ["Kamu mau menguji bahwa jumlah 0 juga ditolak. Apa cara termudah di `TestSellRefuses`?", "You want to test that a quantity of 0 is refused as well. What is the easiest way in `TestSellRefuses`?"],
+    ["Lihat daftar `cases`.", "Look at the list `cases`."],
+    [
+      [["Tambahkan `{\"zero\", 1, 0},` ke `cases`", "Add `{\"zero\", 1, 0},` to `cases`"], ["Sisanya sudah dikerjakan perulangannya.", "The loop does the rest."]],
+      [["Salin seluruh fungsi tesnya", "Copy the whole test function"], ["Bisa, tapi 15 baris untuk satu angka.", "It works, but 15 lines for one number."]],
+      [["Coba sekali lewat menu", "Try it once in the menu"], ["Minggu depan tidak ada yang mencobanya lagi.", "Next week nobody tries it again."]],
+      [["Hapus tes yang lain", "Delete the other tests"], ["Yang lain masih berguna.", "The others are still useful."]],
+    ],
+  ),
+  order(
+    "go-proyek-03",
+    [
+      ["Pesanan yang ditolak", "An order that is refused"],
+      ["Pembeli minta 5 tart, padahal stoknya 2. Susun yang terjadi.", "A customer asks for 5 tarts, but there are only 2. Arrange what happens."],
+      ["Dari menu ke toko, lalu kembali membawa error.", "From the menu to the shop, and back with an error."],
+      ["Stok dan pemasukan baru berubah setelah semua pemeriksaan.", "The stock and income only change after every check."],
+    ],
+    ["main memanggil rani.Sell(3, 5)", "Sell memeriksa nomor kue", "Sell memeriksa jumlah dan memberi error", "main melihat err tidak nil", "Pesan tampil, dan menu diulang"],
+    ["main calls rani.Sell(3, 5)", "Sell checks the cake number", "Sell checks the quantity and gives an error", "main sees that err is not nil", "The message shows, and the menu repeats"],
+  ),
 ];
-export default pack;

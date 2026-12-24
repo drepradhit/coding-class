@@ -1,33 +1,76 @@
 ---
 title: "CIA Triad"
-description: "Tentukan bagian CIA yang terdampak oleh sebuah insiden."
+description: "Tiga pertanyaan untuk menilai kejadian keamanan apa pun, dan cara membuktikan jawabannya."
 track: cyber
 module: "Fondasi keamanan"
 order: 4
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p1-l04-01]
+exercises: [cyber-p1-l04-02, cyber-p1-l04-03]
 tags: [cyber, foundation]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Tentukan bagian CIA yang terdampak oleh sebuah insiden.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menentukan bagian mana yang terganggu dalam sebuah insiden, lengkap dengan buktinya.
 
-<CyberScene id="cyber-p1-l04-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah mengenal `cat` dan `curl`. Di sini kamu menambah satu alat: `diff`.
 
-<Exercise id="cyber-p1-l04-01" />
+## Tiga pertanyaan
+
+| Bagian | Pertanyaan | Contoh gangguan |
+|---|---|---|
+| **C**onfidentiality (kerahasiaan) | Apakah hanya yang berhak yang bisa melihat? | Alamat pelanggan terbaca orang lain |
+| **I**ntegrity (keutuhan) | Apakah datanya masih benar? | Harga kue berubah sendiri |
+| **A**vailability (ketersediaan) | Apakah layanannya bisa dipakai? | Toko tidak bisa dibuka |
+
+Satu kejadian bisa mengganggu lebih dari satu. Ransomware, misalnya, mengunci data (A) dan sering juga mencurinya (C).
+
+## Cara membuktikan masing-masing
+
+**Confidentiality:** coba buka tanpa hak. Yang benar adalah ditolak.
+
+<Run cmd={"curl -i http://toko.lab/pesanan/1001"} />
+
+`401 Unauthorized` artinya server meminta kamu login dulu. Ini hasil yang kita harapkan.
+
+**Integrity:** bandingkan dengan salinan yang dipercaya. `diff` hanya menampilkan baris yang berbeda.
+
+<Run before={"echo \"Stok 10\" > asli.txt\necho \"Stok 99\" > sekarang.txt"} cmd={"diff asli.txt sekarang.txt"} />
+
+`1c1` artinya baris 1 berubah. Tanda `<` dari file pertama, tanda `>` dari file kedua. Kalau tidak ada yang berbeda, `diff` tidak menampilkan apa pun.
+
+**Availability:** minta halamannya dan lihat apakah kodenya `200`.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p1-l04-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Mengira backup melindungi kerahasiaan | Backup membantu availability dan integrity. Backup yang bocor justru masalah confidentiality |
+| Mengira `diff` tanpa hasil berarti error | Artinya kedua file sama persis |
+| Berhenti setelah menemukan satu gangguan | Periksa ketiganya, karena bisa lebih dari satu |
 
 ## Ringkasan
 
 <Recap>
 
-- Confidentiality membatasi siapa yang membaca.
-- Integrity menjaga perubahan tetap sah.
+- Confidentiality: siapa yang bisa melihat. Integrity: apakah masih benar. Availability: apakah bisa dipakai.
+- Setiap kesimpulan butuh bukti yang bisa diulang.
+- `diff lama baru` menampilkan baris yang berubah.
 
 </Recap>
 
-<CyberNotes area="foundation" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p1-l04-03" />

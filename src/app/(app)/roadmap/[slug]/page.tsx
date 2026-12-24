@@ -63,7 +63,7 @@ export default async function RoadmapPage({
     <div className="flex flex-col gap-4">
       <Link
         href="/roadmap"
-        className="w-fit font-pixel text-body-lg hover:underline"
+        className="-my-2 flex min-h-11 w-fit items-center font-pixel text-body-lg hover:underline"
       >
         ← {m.roadmap.title}
       </Link>

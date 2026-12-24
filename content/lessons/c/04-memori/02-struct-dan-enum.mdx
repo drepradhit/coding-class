@@ -1,117 +1,131 @@
 ---
-title: Struct dan Enum
-description: Kelompokkan data yang berkaitan dengan struct, dan beri nama pada pilihan tetap dengan enum.
+title: "Struct dan enum"
+description: "Satukan nama, harga, dan stok menjadi satu barang."
 track: c
 module: Memori dan Struktur Data
 order: 2
-duration: 7
 level: menengah
-exercises: [c-struct-01, c-struct-02]
 tags: [struct, enum, typedef]
-updatedAt: 2026-12-06
+duration: 17
+exercises: [c-struct-03, c-struct-04, c-struct-05]
+updatedAt: 2026-12-24
 ---
 
-## Struct: satu paket data
+## Tujuan
 
-<Chat>
-<Say who="kamu">Data siswa ada nama, umur, dan nilai. Tiga variabel terpisah?</Say>
-<Say who="bit">Bungkus jadi satu **struct**. Mirip class tanpa method.</Say>
-</Chat>
+Kamu bisa membuat tipe sendiri untuk sebuah barang, menyimpannya dalam array, dan mengubahnya lewat fungsi.
+
+## Sebelum mulai
+
+Buat file `gudang.c`. Kamu butuh array dan pointer dari materi sebelumnya.
+
+## Kenapa struct?
+
+Tanpa struct, satu barang tersebar di tiga array: `nama[]`, `harga[]`, `stok[]`. Kalau salah satunya bergeser, semuanya kacau. **Struct** mengikat datanya menjadi satu.
+
+```c
+typedef struct {
+    char nama[20];
+    int harga;
+    int stok;
+} Barang;
+```
+
+`typedef` membuat kamu cukup menulis `Barang`, tanpa `struct` di depannya.
+
+## Enum: pilihan yang punya nama
+
+Daripada mengingat bahwa 0 berarti habis dan 1 berarti sedikit, beri nama:
+
+```c
+typedef enum { HABIS, SEDIKIT, CUKUP } Status;
+```
+
+`HABIS` bernilai 0, `SEDIKIT` 1, dan `CUKUP` 2.
+
+## Gudang kecil
 
 ```c
 #include <stdio.h>
-#include <string.h>
 
-struct Student {
-    char name[30];
-    int age;
-    float score;
-};
+typedef struct {
+    char nama[20];
+    int harga;
+    int stok;
+} Barang;
+
+typedef enum { HABIS, SEDIKIT, CUKUP } Status;
+
+Status cek(const Barang *b) {
+    if (b->stok == 0) return HABIS;
+    if (b->stok < 5) return SEDIKIT;
+    return CUKUP;
+}
 
 int main(void) {
-    struct Student s1;
-    strcpy(s1.name, "Dina");
-    s1.age = 17;
-    s1.score = 88.5f;
+    const char *teks[] = {"habis", "sedikit", "cukup"};
+    Barang gudang[] = {
+        {"Kopi", 15000, 12},
+        {"Teh", 8000, 3},
+        {"Roti", 12000, 0},
+    };
+    int n = sizeof gudang / sizeof gudang[0];
 
-    struct Student s2 = {"Eko", 16, 79.0f};
-
-    printf("%s, %d tahun, nilai %.1f\n", s1.name, s1.age, s1.score);
-    printf("%s, %d tahun, nilai %.1f\n", s2.name, s2.age, s2.score);
+    for (int i = 0; i < n; i++) {
+        printf("%s: %d, %s\n", gudang[i].nama, gudang[i].harga, teks[cek(&gudang[i])]);
+    }
     return 0;
 }
 ```
 
 <Output>
-Dina, 17 tahun, nilai 88.5
-Eko, 16 tahun, nilai 79.0
+Kopi: 15000, cukup
+Teh: 8000, sedikit
+Roti: 12000, habis
 </Output>
 
-## typedef dan panah ->
+## Titik atau panah?
 
-<Compare>
-<Side title="Lewat variabel" tone="sky" good>
+| Yang kamu punya | Tulis | Contoh |
+|---|---|---|
+| Struct-nya langsung | Titik | `gudang[0].stok` |
+| Pointer ke struct | Panah | `b->stok` |
 
-`s.age` memakai titik.
+`b->stok` adalah singkatan dari `(*b).stok`. `const` di `const Barang *b` berjanji bahwa fungsi itu hanya membaca.
 
-</Side>
-<Side title="Lewat pointer" tone="sun" good>
+## Coba ubah
 
-`p->age` memakai panah, sama dengan `(*p).age`.
+<Steps>
 
-</Side>
-</Compare>
+1. Tambahkan barang keempat dengan stok 4. Statusnya harus "sedikit".
+2. Buat fungsi `void jual(Barang *b, int jumlah)` yang mengurangi stok, tapi tidak sampai minus.
+3. Tambahkan `char rak;` ke `Barang`, lalu perbaiki semua isian yang ikut berubah.
 
-```c
-typedef struct {
-    int x, y;
-} Point;
+</Steps>
 
-void move_right(Point *p) {
-    p->x += 1;
-}
+## Kesalahan yang sering terjadi
 
-Point hero = {0, 0};
-move_right(&hero);
-printf("(%d, %d)\n", hero.x, hero.y);
-```
-
-<Output>
-(1, 0)
-</Output>
-
-`typedef` memberi nama pendek, jadi cukup menulis `Point` alih-alih `struct Point`.
-
-## Enum: pilihan bernama
-
-<Scene action="ready" say="Arah: UTARA, TIMUR, SELATAN, BARAT.">
-Enum memberi nama pada angka-angka tetap supaya kode lebih mudah dibaca.
-</Scene>
-
-```c
-enum Level { EASY, MEDIUM, HARD };   // 0, 1, 2
-
-enum Level current = MEDIUM;
-if (current == MEDIUM) {
-    printf("Level sedang (%d)\n", current);
-}
-```
-
-<Output>
-Level sedang (1)
-</Output>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `expected ';' after struct`, atau error aneh di baris setelahnya | Lupa titik koma setelah `}` | Akhiri dengan `};` atau `} Barang;` |
+| `member reference type ... is a pointer` | Memakai titik di pointer | Pakai `->` |
+| Stok tidak berkurang | Fungsi menerima `Barang`, bukan `Barang *` | Kirim `&gudang[i]` |
+| `gudang[0].nama = "Teh"` ditolak | Array tidak bisa diisi dengan `=` | Pakai `snprintf(gudang[0].nama, sizeof gudang[0].nama, "Teh")` |
 
 ## Ringkasan
 
 <Recap>
 
-- `struct` mengelompokkan beberapa data jadi satu tipe; akses dengan `.`, lewat pointer dengan `->`.
-- `typedef` memberi nama pendek pada tipe.
-- `enum` memberi nama pada sekumpulan angka tetap, dimulai dari 0.
+- Struct mengikat data yang memang satu paket.
+- Enum memberi nama pada pilihan, supaya kode mudah dibaca.
+- Titik untuk struct, panah untuk pointer ke struct.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-struct-01" />
-<Exercise id="c-struct-02" />
+<Exercise id="c-struct-03" />
+
+<Exercise id="c-struct-04" />
+
+<Exercise id="c-struct-05" />

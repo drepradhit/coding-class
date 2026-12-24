@@ -1,120 +1,148 @@
 ---
-title: The Recursion Call Stack
-description: See how each function call piles onto the call stack and comes off one at a time.
+title: "The Call Stack"
+description: "See what every call is waiting for, and why recursion can run out of room."
 track: dsa
 module: Recursion
 order: 2
-duration: 15
 level: pemula
-exercises: [dsa-stackcall-01, dsa-stackcall-02, dsa-stackcall-03]
 tags: [call stack, recursion, "stack overflow"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [dsa-stackcall-04, dsa-stackcall-05, dsa-stackcall-06]
+updatedAt: 2026-12-24
 ---
 
-## A pile of task notes
+## Goal
 
-<Chat>
-<Say who="kamu">How can the same function run many times at once without mixing up values?</Say>
-<Say who="bit">Each call has its own note sheet holding its own `n`. A new sheet goes on top of the pile. Yes, that's the stack we just learned: the **call stack**.</Say>
-</Chat>
+You can predict the order in which a recursive function prints, and explain the message `Maximum call stack size exceeded`.
 
-<KeyTerm term="Call stack">A stack of function-call frames. A new call goes on top, and when it finishes its frame is removed.</KeyTerm>
+## Before you start
 
-## Tracing fact(3)
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
-```text
-fact(3)  waits for 3 * fact(2)
-  fact(2)  waits for 2 * fact(1)
-    fact(1)  base case: return 1
-```
+## A pile of waiting jobs
 
-<MemorySteps code={`function fact(n) {\n  if (n <= 1) return 1;\n  return n * fact(n - 1);\n}\nfact(3);`} steps={[{ line: 5, vars: { stack: "[fact(3)]" }, note: "The first frame enters the stack." }, { line: 3, vars: { stack: "[fact(3), fact(2)]" }, note: "fact(3) isn't done, fact(2) goes on top." }, { line: 3, vars: { stack: "[fact(3), fact(2), fact(1)]" }, note: "The stack keeps growing." }, { line: 2, vars: { stack: "[fact(3), fact(2)]", result: "1" }, note: "fact(1) returns 1 and is popped." }, { line: 3, vars: { stack: "[fact(3)]", result: "2" }, note: "fact(2) = 2 * 1 = 2, popped." }, { line: 3, vars: { stack: "[]", result: "6" }, note: "fact(3) = 3 * 2 = 6. Stack empty." }]} />
+When function A calls B, A **pauses** and waits. The computer keeps what is waiting on a pile: the *call stack*. It is the same stack as in the earlier lesson: the last one in finishes first.
 
-## Stack overflow
+## Before and after the call
 
-Call stack memory is limited. Recursion that never stops or goes too deep uses it all up.
+Lines above the recursive call run on the way down. Lines below it run on the way back up.
 
 <TryIt>
+
 ```js
-function forever(n) {
-  return forever(n + 1); // no base case
+function box(n) {
+  if (n === 0) return;
+  console.log("open box", n);
+  box(n - 1);
+  console.log("close box", n);
+}
+
+box(3);
+```
+
+</TryIt>
+
+| What happens | Pile (rightmost = top) |
+|---|---|
+| `box(3)` prints "open 3", then waits | `3` |
+| `box(2)` prints "open 2", then waits | `3, 2` |
+| `box(1)` prints "open 1", then waits | `3, 2, 1` |
+| `box(0)` is done at once | `3, 2, 1` |
+| `box(1)` goes on: "close 1" | `3, 2` |
+| `box(2)` goes on: "close 2" | `3` |
+| `box(3)` goes on: "close 3" | empty |
+
+Every call has its own `n`. The `n` of `box(3)` is still 3, even after `box(1)` has finished.
+
+## Read the call stack in an error
+
+<TryIt>
+
+```js
+function pay(order) {
+  return total(order);
+}
+function total(order) {
+  return order.items.length * 4000;
 }
 
 try {
-  forever(0);
-} catch (err) {
-  console.log("Error:", err.name);
+  pay({});
+} catch (error) {
+  console.log(error.message);
 }
 ```
+
 </TryIt>
 
-## Recursion on arrays: sum
+In the browser's Console, an error that nobody catches shows its stack: `total` on top, `pay` below it. Read from the top: the first line is where it went wrong, and below it is who made the call.
+
+## The room is limited
 
 <TryIt>
+
 ```js
-function sum(list) {
-  if (list.length === 0) return 0;          // base case
-  return list[0] + sum(list.slice(1));      // first + sum of the rest
+function depth(n) {
+  try {
+    return depth(n + 1);
+  } catch {
+    return n;
+  }
 }
-console.log(sum([5, 10, 20]));
+
+console.log("it goes about this deep:", depth(0));
 ```
+
 </TryIt>
 
-<MemorySteps code={`sum([5,10,20]) = 5 + sum([10,20])\nsum([10,20]) = 10 + sum([20])\nsum([20]) = 20 + sum([])\nsum([]) = 0`} steps={[{ line: 1, vars: { stack: "[sum(5,10,20)]" } }, { line: 2, vars: { stack: "[..., sum(10,20)]" } }, { line: 3, vars: { stack: "[..., sum(20)]" } }, { line: 4, vars: { stack: "[..., sum()]", result: "0" }, note: "Base case." }, { line: 3, vars: { result: "20" }, note: "20 + 0." }, { line: 2, vars: { result: "30" }, note: "10 + 20." }, { line: 1, vars: { result: "35" }, note: "5 + 30 = 35." }]} />
+The result is usually in the thousands, up to ten thousand or more, and differs between browsers. Without a base case you always reach this limit.
 
-## Recursion vs loops
+## Turn it into a loop
 
-<Compare>
-<Side title="Recursion" tone="sky">
+For data that may be very deep, use your own pile. It lives in ordinary memory, which is much larger.
 
-- Natural for trees and nested problems
-- Uses stack space: `O(n)` for depth n
-- Can overflow the stack
+<TryIt>
 
-</Side>
-<Side title="Loop" tone="sun">
+```js
+function countAll(shop) {
+  const waiting = [shop];
+  let total = 0;
+  while (waiting.length > 0) {
+    const item = waiting.pop();
+    total++;
+    waiting.push(...item.children);
+  }
+  return total;
+}
 
-- Simple for straight repetition
-- Space `O(1)`
-- No overflow
+const leaf = { children: [] };
+console.log(countAll({ children: [leaf, { children: [leaf, leaf] }] }));
+```
 
-</Side>
-</Compare>
-
-<Steps>
-
-1. Draw the pile of calls by hand.
-2. Find the call that reaches the base case.
-3. Trace back up, combining the results.
-
-</Steps>
+</TryIt>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Thinking all calls run at once" tone="coral" good={false}>
+| Mix-up | What is true |
+|---|---|
+| "`n` changes for all calls" | Each call has its own `n` |
+| "Code after the call runs first" | It waits until the call is done |
+| "The limit is about big numbers" | The limit is the number of calls that are **waiting** |
 
-Only the top frame is active, the rest wait.
-
-</Side>
-<Side title="One active frame, the rest wait" tone="teal" good>
-
-Results are gathered as the stack is popped from the top.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- Every call = one frame on the call stack.
-- The base case starts the process of popping frames and combining results.
-- Too deep = stack overflow.
-- Recursion uses `O(depth)` space.
+- A function that calls another waits on the call stack.
+- Before the call: on the way down. After it: on the way up, in reverse order.
+- Too many waiting: `Maximum call stack size exceeded`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-stackcall-01" />
-<Exercise id="dsa-stackcall-02" />
-<Exercise id="dsa-stackcall-03" />
+<Exercise id="dsa-stackcall-04" />
+
+<Exercise id="dsa-stackcall-05" />
+
+<Exercise id="dsa-stackcall-06" />

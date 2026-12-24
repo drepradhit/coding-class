@@ -1,97 +1,120 @@
 ---
-title: LINQ
-description: Saring, urutkan, ubah, dan rangkum koleksi dalam satu rantai dengan LINQ.
+title: "LINQ"
+description: "Saring, ubah, dan jumlahkan data tanpa menulis perulangan."
 track: csharp
 module: Koleksi dan LINQ
 order: 2
-duration: 8
 level: menengah
-exercises: [csharp-linq-01, csharp-linq-02]
 tags: [LINQ, Where, Select, OrderBy, Sum, lambda]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-linq-03, csharp-linq-04, csharp-linq-05]
+updatedAt: 2026-12-24
 ---
 
-## Bertanya pada data
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku punya daftar nilai. Mau ambil yang lulus, urutkan, lalu hitung rata-ratanya.</Say>
-<Say who="bit">Dengan **LINQ**, itu satu rantai pendek. Mirip menulis pertanyaan ke data.</Say>
-</Chat>
+Kamu bisa menjawab pertanyaan tentang sebuah daftar dalam satu baris.
+
+## Sebelum mulai
+
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
+
+## Tanya jawab dengan menu
+
+Buat `chain.cs`:
 
 ```csharp
-using System.Linq;
+List<Cake> menu = [new("Tart", 15000), new("Donat", 7000), new("Pai", 12000)];
 
-var scores = new List<int> { 55, 90, 72, 48, 81 };
+var cheap = menu.Where(cake => cake.Price <= 12000).Select(cake => cake.Name);
+Console.WriteLine(string.Join(", ", cheap));
 
-var passed = scores
-    .Where(s => s >= 70)
-    .OrderByDescending(s => s)
-    .ToList();
+Console.WriteLine(menu.Sum(cake => cake.Price));
+Console.WriteLine(menu.OrderBy(cake => cake.Price).First().Name);
+Console.WriteLine(menu.Any(cake => cake.Price > 20000));
 
-Console.WriteLine(string.Join(", ", passed));
-Console.WriteLine(passed.Average());
-Console.WriteLine(scores.Count(s => s < 70));
+foreach (var group in menu.GroupBy(cake => cake.Price > 10000 ? "mahal" : "murah"))
+{
+    Console.WriteLine($"{group.Key}: {group.Count()}");
+}
+
+record Cake(string Name, int Price);
+```
+
+```bash
+dotnet run chain.cs
 ```
 
 <Output>
-90, 81, 72
-81
+Donat, Pai
+34000
+Donat
+False
+mahal: 2
+murah: 1
+</Output>
+
+| Langkah | Yang dilakukan |
+|---|---|
+| `Where(syarat)` | Simpan yang lolos |
+| `Select(ubah)` | Ubah setiap isi |
+| `Sum`, `Average`, `Max`, `Count` | Hitung |
+| `OrderBy`, `OrderByDescending` | Urutkan |
+| `Any`, `All` | Adakah? Semuanyakah? |
+| `First`, `FirstOrDefault` | Yang pertama. Yang kedua memberi `null` kalau kosong |
+| `GroupBy` | Kelompokkan |
+
+`cake => cake.Price` dibaca "untuk setiap kue, ambil harganya". `record Cake(...)` adalah tipe kecil untuk menyimpan data. Di program satu file, tipe selalu ditulis paling bawah.
+
+## LINQ menunggu sampai dibutuhkan
+
+Buat `lazy.cs`:
+
+```csharp
+List<int> prices = [7000, 15000];
+
+var cheap = prices.Where(price => price < 10000);
+prices.Add(5000);
+Console.WriteLine(cheap.Count());
+
+var kept = prices.Where(price => price < 10000).ToList();
+prices.Add(6000);
+Console.WriteLine(kept.Count);
+```
+
+```bash
+dotnet run lazy.cs
+```
+
+<Output>
+2
 2
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="Where">Saring</FlowStep>
-<FlowStep icon="list" title="OrderBy">Urutkan</FlowStep>
-<FlowStep icon="fix" title="Select">Ubah bentuk</FlowStep>
-<FlowStep icon="bag" title="ToList / Sum / Average">Ambil hasil</FlowStep>
-</Flow>
+`cheap` baru dihitung saat `Count()` dipanggil, jadi harga 5000 yang ditambahkan belakangan ikut terhitung. `ToList()` menghitung **sekarang** dan menyimpan hasilnya, jadi 6000 tidak ikut.
 
-## Select: ubah setiap isi
+<Exercise id="csharp-linq-03" />
 
-```csharp
-var names = new[] { "rani", "bimo" };
-var upper = names.Select(n => n.ToUpper());
-Console.WriteLine(string.Join(" ", upper));
+## Kesalahan yang sering terjadi
 
-var shop = new[] { ("kopi", 15000), ("roti", 8000) };
-int total = shop.Sum(x => x.Item2);
-Console.WriteLine(total);
-```
-
-<Output>
-RANI BIMO
-23000
-</Output>
-
-<Compare>
-<Side title="Loop manual" tone="sky">
-
-Buat list kosong, `foreach`, `if`, `Add`, lalu urutkan sendiri.
-
-</Side>
-<Side title="LINQ" tone="teal" good>
-
-Tulis **apa** yang kamu mau: `Where`, `OrderBy`, `ToList`.
-
-</Side>
-</Compare>
-
-<Callout type="info">
-`s => s >= 70` adalah **lambda**: fungsi kecil yang menerima `s` dan menghasilkan true/false.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Yang tampil `System.Linq.Enumerable+...` | Itu rencananya, bukan hasilnya | `string.Join(", ", hasil)` atau `ToList()` |
+| `InvalidOperationException: Sequence contains no elements` | `First()` atau `Max()` pada daftar kosong | `FirstOrDefault()`, atau periksa `Any()` |
+| Hasilnya berubah sendiri | Daftarnya berubah sebelum dihitung | `ToList()` |
 
 ## Ringkasan
 
 <Recap>
 
-- `Where` menyaring, `Select` mengubah, `OrderBy`/`OrderByDescending` mengurutkan.
-- `Count`, `Sum`, `Average`, `Max`, `Min` merangkum.
-- `ToList()` mengumpulkan hasil menjadi List.
-- LINQ tidak mengubah koleksi aslinya.
+- `Where` menyaring, `Select` mengubah.
+- LINQ baru bekerja saat hasilnya diminta.
+- `ToList()` menyimpan hasil saat ini.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-linq-01" />
-<Exercise id="csharp-linq-02" />
+<Exercise id="csharp-linq-04" />
+
+<Exercise id="csharp-linq-05" />

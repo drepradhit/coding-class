@@ -1,164 +1,126 @@
 ---
-title: addEventListener dan Event Object
-description: Mendengarkan aksi pengguna dengan addEventListener, memahami event object, dan menangani event umum seperti click, input, submit, dan keydown.
+title: "Event"
+description: "Jalankan kode saat tombol ditekan atau kolom diisi."
 track: javascript
 module: Events
 order: 1
-duration: 15
 level: pemula
-exercises: [javascript-event-01, javascript-event-02, javascript-event-03]
 tags: [events, addEventListener, "event object", click, input, submit]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-event-05, javascript-event-06, javascript-event-07]
+updatedAt: 2026-12-24
 ---
 
-## Halaman yang mendengarkan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Saya sudah bisa mengubah teks dengan JavaScript. Tapi gimana caranya supaya perubahan terjadi *saat* tombol diklik, bukan langsung waktu halaman dibuka?</Say>
-<Say who="bit">Itulah kegunaan **event**! Kamu mendaftarkan pendengar (listener) ke elemen. Ketika pengguna melakukan sesuatu—klik, ketik, kirim form—listener itu dipanggil.</Say>
-</Chat>
+Tombol di halamanmu mengerjakan sesuatu saat ditekan.
 
-Bayangkan warung dengan bel di pintu. Kamu tidak perlu berdiri di pintu terus; kamu cukup pasang bel dan tunggu bunyi. `addEventListener` adalah cara kamu "memasang bel" di elemen HTML.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="user" title="Pengguna bertindak">Klik tombol, ketik teks, tekan tombol keyboard</FlowStep>
-<FlowStep icon="code" title="Browser membuat event">Objek berisi info: target, posisi, tombol apa</FlowStep>
-<FlowStep icon="terminal" title="Listener dipanggil">Fungsi handler berjalan dengan event sebagai argumen</FlowStep>
-<FlowStep icon="fix" title="Halaman bereaksi">Tambah item, ubah warna, kirim data</FlowStep>
-</Flow>
+Kamu sudah bisa memilih dan mengubah elemen dari modul [DOM](/belajar/javascript/dom/mengubah-halaman), dan mengenal callback.
 
-## Sintaks addEventListener
-
-```js
-elemen.addEventListener("namaEvent", handlerFunction);
-```
+## Dengarkan sebuah tombol
 
 <TryIt>
+
 ```html
-<button id="tombol">Klik saya</button>
-<p id="hasil">Belum diklik.</p>
+<button id="add">Tambah donat</button>
+<p>Jumlah: <strong id="count">0</strong></p>
 
 <script>
-  const btn = document.getElementById("tombol");
-  const hasil = document.getElementById("hasil");
+  const button = document.querySelector("#add");
+  const output = document.querySelector("#count");
+  let count = 0;
 
-  btn.addEventListener("click", () => {
-    hasil.textContent = "Tombol diklik!";
+  button.addEventListener("click", () => {
+    count++;
+    output.textContent = count;
   });
 </script>
 ```
+
 </TryIt>
 
-Kamu bisa juga menulis fungsinya terpisah:
+`addEventListener(kejadian, callback)` dibaca: "Kalau tombol ini ditekan, jalankan ini." Callback-nya menunggu, dan jalan setiap kali ditekan.
 
-```js
-function handleKlik() {
-  console.log("Diklik!");
-}
-btn.addEventListener("click", handleKlik);
-```
+Polanya selalu tiga langkah:
 
-Perhatikan: kita menulis `handleKlik` bukan `handleKlik()`. Kita mengoper **fungsinya**, bukan **hasilnya**.
+1. Ambil elemennya.
+2. Ubah **data**-nya (`count`).
+3. Tampilkan datanya (`textContent`).
 
-## Event object
+## Kejadian yang sering dipakai
 
-Handler menerima satu argumen: **event object**. Objek ini berisi semua informasi tentang kejadian tersebut.
+| Nama | Kapan |
+|---|---|
+| `click` | Ditekan, termasuk dengan `Enter` di tombol |
+| `input` | Isi kolom berubah, setiap ketikan |
+| `change` | Pilihan berubah |
+| `submit` | Form dikirim |
+| `keydown` | Tombol keyboard ditekan |
+
+## Object event
 
 <TryIt>
+
 ```html
-<button id="btn">Klik di mana saja</button>
+<label>Nama: <input id="name" /></label>
+<p id="hello"></p>
 
 <script>
-  document.getElementById("btn").addEventListener("click", (e) => {
-    console.log("Elemen diklik:", e.target.tagName);
-    console.log("Posisi X:", e.clientX);
-    console.log("Posisi Y:", e.clientY);
+  const input = document.querySelector("#name");
+
+  input.addEventListener("input", (event) => {
+    document.querySelector("#hello").textContent = `Halo, ${event.target.value}`;
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") input.value = "";
   });
 </script>
 ```
+
 </TryIt>
 
-Properti event yang sering dipakai:
+Browser mengirim keterangan ke callback-mu. `event.target` adalah elemennya, `event.key` tombol keyboardnya.
 
-- `e.target` — elemen yang langsung diklik
-- `e.currentTarget` — elemen tempat listener dipasang
-- `e.type` — nama event ("click", "input", dll.)
-- `e.key` — tombol keyboard yang ditekan (untuk keydown/keyup)
+## Pakai `<button>`
 
-## Event umum
+`<div>` yang diberi `click` tidak bisa dicapai dengan `Tab`. `<button>` sudah bisa, tanpa kode tambahan.
 
-<TryIt>
-```html
-<input id="cari" placeholder="Ketik sesuatu..." />
-<p id="live"></p>
-
-<script>
-  const input = document.getElementById("cari");
-  const live = document.getElementById("live");
-
-  // event: input — terpicu setiap karakter ketik
-  input.addEventListener("input", (e) => {
-    live.textContent = "Kamu mengetik: " + e.target.value;
-  });
-</script>
-```
-</TryIt>
-
-<TryIt>
-```html
-<input id="kotak" placeholder="Tekan Enter" />
-<p id="pesan"></p>
-
-<script>
-  document.getElementById("kotak").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      document.getElementById("pesan").textContent =
-        "Enter ditekan! Nilai: " + e.target.value;
-    }
-  });
-</script>
-```
-</TryIt>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Pilih elemen dengan `querySelector` atau `getElementById`.
-2. Panggil `.addEventListener("namaEvent", handler)`.
-3. Handler menerima event object `e` sebagai argumen.
-4. Gunakan `e.target.value` untuk nilai input, `e.key` untuk keyboard.
+1. Tambahkan `<button id="add">` dan `<strong id="count">0</strong>`.
+2. Buat jumlahnya bertambah setiap kali ditekan.
+3. Tambahkan tombol kurang. Jumlahnya tidak boleh di bawah 0: `Math.max(0, count - 1)`.
+4. Coba dengan keyboard: `Tab`, lalu `Enter`.
 
 </Steps>
 
-## Kesalahan umum
+## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Langsung jalan saat halaman dibuka | `addEventListener("click", add())` | Kirim `add` tanpa kurung |
+| Tidak terjadi apa pun | Ditulis `"onclick"` | Namanya `"click"` |
+| Satu klik jalan dua kali | Listener dipasang dua kali | Pasang di luar function yang berulang |
 
-- `btn.addEventListener("click", handleKlik())` — memanggil fungsinya langsung, bukan mengoper.
-- `btn.onClick = fn` — menimpa handler sebelumnya, hanya bisa satu.
-- Memakai nama event dengan kapital: `"Click"` seharusnya `"click"`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `btn.addEventListener("click", handleKlik)` — tanpa kurung.
-- `addEventListener` bisa dipasang berkali-kali pada event yang sama.
-- Nama event huruf kecil semua: `"click"`, `"input"`, `"keydown"`.
-
-</Side>
-</Compare>
+## Ringkasan
 
 <Recap>
 
-- `addEventListener(event, fn)` mendaftarkan fungsi yang berjalan saat event terjadi.
-- Event object berisi info: `target`, `key`, `clientX`, dan lainnya.
-- Event umum: `click`, `input`, `change`, `keydown`, `keyup`, `submit`, `focus`, `blur`.
-- Tulis nama handler tanpa `()` saat mengoper ke `addEventListener`.
+- `addEventListener("click", callback)`.
+- Ubah datanya dulu, lalu tampilkan.
+- `event.target` adalah elemen yang mengalaminya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-event-01" />
-<Exercise id="javascript-event-02" />
-<Exercise id="javascript-event-03" />
+<Exercise id="javascript-event-05" />
+
+<Exercise id="javascript-event-06" />
+
+<Exercise id="javascript-event-07" />

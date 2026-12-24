@@ -1,33 +1,77 @@
 ---
 title: "HTTP headers dan body"
-description: "Bedakan informasi tentang pesan dari data yang dibawanya."
+description: "Bedakan label pesan dari isinya, lalu kirim header buatan sendiri."
 track: cyber
 module: "Cara kerja web"
 order: 5
-duration: 14
+duration: 12
 level: pemula
-exercises: [cyber-p2-l05-01]
+exercises: [cyber-p2-l05-02, cyber-p2-l05-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bedakan informasi tentang pesan dari data yang dibawanya.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa membaca header yang penting dan menambahkan header ke request.
 
-<CyberScene id="cyber-p2-l05-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah tahu bahwa header ada di atas baris kosong dan body ada di bawahnya.
 
-<Exercise id="cyber-p2-l05-01" />
+## Label dan isi kotak
+
+Bayangkan paket kiriman. **Header** adalah label di luar kotak: jenis isi, berat, dan tujuan. **Body** adalah barang di dalamnya.
+
+| Header | Arah | Gunanya |
+|---|---|---|
+| `Content-Type` | Dua arah | Jenis isi body, misalnya `text/html` atau `application/json` |
+| `Content-Length` | Dua arah | Panjang body dalam byte |
+| `Accept` | Request | Format yang diinginkan client |
+| `User-Agent` | Request | Nama client |
+| `Location` | Response | Alamat baru saat dialihkan |
+| `Set-Cookie` | Response | Titipan cookie untuk disimpan browser |
+
+## Melihat header saja
+
+`-I` (huruf i besar) mengirim method `HEAD`: server hanya mengirim labelnya.
+
+<Run cmd={"curl -I http://aman.lab/produk/1"} />
+
+## Menulis header sendiri
+
+<Run cmd={"curl -v -H \"Accept: application/json\" http://aman.lab/produk/1"} />
+
+Lihat baris `> Accept: application/json`. Kamu baru saja mengganti header bawaan `curl`.
+
+Artinya header apa pun dari client bisa dibuat-buat, termasuk `User-Agent`. Server boleh memakainya sebagai petunjuk, tidak sebagai bukti.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l05-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Tertukar `-i` dan `-I` | `-i` header dan body, `-I` header saja |
+| Menulis `-H X-Kelas: Pentest` tanpa kutip | Ada spasi, jadi harus dibungkus kutip |
+| Mengira `Accept` menentukan jenis balasan | `Accept` itu permintaan. Yang diterima tertulis di `Content-Type` |
 
 ## Ringkasan
 
 <Recap>
 
-- Header membawa metadata.
-- Content-Type menjelaskan media type, bukan hak akses.
+- Header menjelaskan pesan, body membawa datanya.
+- `Content-Type` memberi tahu cara membaca body.
+- Semua header request bisa ditulis client, jadi bukan bukti.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l05-03" />

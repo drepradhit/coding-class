@@ -1,94 +1,97 @@
 ---
-title: Fungsi
-description: Tulis fungsi Dart dengan tipe, versi panah, parameter bernama yang wajib atau opsional, dan fungsi sebagai nilai.
+title: "Fungsi"
+description: "Masukan dengan nama, nilai bawaan, dan fungsi pendek dengan panah."
 track: dart
 module: Alur dan Fungsi
 order: 2
-duration: 7
 level: pemula
-exercises: [dart-fungsi-01, dart-fungsi-02]
 tags: [function, arrow, named parameter, required, optional, anonymous function]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [dart-fungsi-03, dart-fungsi-04, dart-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Fungsi dasar dan versi panah
+## Tujuan
+
+Kamu bisa membuat fungsi yang pemanggilannya mudah dibaca.
+
+## Sebelum mulai
+
+Dart SDK dari [materi pertama](/belajar/dart/dasar-dart/halo-dart), dan folder `belajar-dart` terbuka di VS Code bersama terminalnya.
+
+## Empat bentuk fungsi
+
+Buat `total.dart`:
 
 ```dart
-int damage(int attack, int defense) {
-  return attack > defense ? attack - defense : 0;
+int total(int price, [int quantity = 1]) => price * quantity;
+
+void printOrder({required String customer, String cake = 'donat', int quantity = 1}) {
+  print('$customer: $quantity $cake');
 }
 
-int square(int x) => x * x;
+int Function(int) discountOf(int percent) {
+  return (price) => price * (100 - percent) ~/ 100;
+}
 
 void main() {
-  print(damage(40, 15));
-  print(square(8));
+  print(total(7000));
+  print(total(12000, 2));
+
+  printOrder(customer: 'Sari', quantity: 3);
+  printOrder(customer: 'Budi', cake: 'pai');
+
+  final memberPrice = discountOf(10);
+  print(memberPrice(7000));
 }
 ```
 
-<Output>
-25
-64
-</Output>
-
-## Parameter bernama
-
-Flutter memakai pola ini di mana-mana. Parameter di dalam kurung kurawal dipanggil dengan namanya:
-
-```dart
-String order({required String item, int qty = 1, bool spicy = false}) {
-  return '$qty $item${spicy ? ' pedas' : ''}';
-}
-
-print(order(item: 'mi goreng'));
-print(order(item: 'ayam geprek', spicy: true, qty: 2));
+```bash
+dart run total.dart
 ```
 
 <Output>
-1 mi goreng
-2 ayam geprek pedas
+7000
+24000
+Sari: 3 donat
+Budi: 1 pai
+6300
 </Output>
 
-<Flow>
-<FlowStep icon="check" title="required">Wajib diisi saat memanggil</FlowStep>
-<FlowStep icon="list" title="qty = 1">Punya nilai default</FlowStep>
-<FlowStep icon="search" title="spicy: true">Urutan bebas karena pakai nama</FlowStep>
-</Flow>
+| Tulisan | Artinya |
+|---|---|
+| `=> price * quantity` | Singkatan dari `{ return ...; }` |
+| `[int quantity = 1]` | Boleh dilewati. Urutannya penting |
+| `{required String customer}` | Dipanggil dengan nama, dan wajib |
+| `{int quantity = 1}` | Dipanggil dengan nama, dan boleh dilewati |
+| `(price) => ...` | Fungsi tanpa nama |
 
-<Chat>
-<Say who="kamu">Kenapa Flutter suka parameter bernama?</Say>
-<Say who="bit">Karena widget punya banyak pengaturan. `Text('Halo', style: ..., maxLines: 2)` jauh lebih jelas daripada deretan nilai tanpa nama.</Say>
-</Chat>
+`printOrder(customer: 'Sari', quantity: 3)` langsung jelas artinya. `printOrder('Sari', 3)` memaksa orang menebak. Flutter memakai bentuk bernama ini di mana-mana.
 
-## Fungsi sebagai nilai
+`discountOf(10)` memberi sebuah **fungsi**. Fungsi itu tetap ingat angka 10-nya.
 
-```dart
-var scores = [55, 90, 72];
-scores.forEach((s) => print('Skor $s'));
+<Exercise id="dart-fungsi-03" />
 
-var passed = scores.where((s) => s >= 70).toList();
-print(passed);
-```
+## Kesalahan yang sering terjadi
 
-<Output>
-Skor 55
-Skor 90
-Skor 72
-[90, 72]
-</Output>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `The named parameter 'customer' is required` | Belum diisi | Tambahkan `customer: ...` |
+| `Too many positional arguments` | Masukan bernama ditulis tanpa nama | `quantity: 3` |
+| `The body might complete normally, causing 'null' to be returned` | Ada jalan tanpa `return` | Pastikan setiap jalan memberi hasil |
 
 ## Ringkasan
 
 <Recap>
 
-- `TipeHasil nama(Tipe param) { ... }` atau `=> ekspresi`.
-- Parameter bernama ditulis dalam kurung kurawal; `required` membuatnya wajib.
-- Parameter bisa punya nilai default.
-- Fungsi tanpa nama `(x) => ...` bisa dikirim ke fungsi lain.
+- `=>` untuk fungsi satu baris.
+- `{ }` untuk masukan bernama, `required` kalau wajib.
+- Fungsi bisa disimpan dan dikembalikan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dart-fungsi-01" />
-<Exercise id="dart-fungsi-02" />
+<Exercise id="dart-fungsi-04" />
+
+<Exercise id="dart-fungsi-05" />

@@ -1,157 +1,135 @@
 ---
-title: Parameter URL dan Nested Routes
-description: Membaca parameter dari URL dan membuat rute bersarang untuk layout dengan navigasi tetap.
+title: "Alamat yang Berisi Data"
+description: "Halaman detail untuk setiap kue, dan pencarian yang bisa dibagikan."
 track: react
 module: Routing
 order: 2
-duration: 13
 level: menengah
-exercises: [react-params-01, react-params-02, react-params-03]
 tags: [useParams, nested routes, Outlet, useSearchParams]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-params-04, react-params-05, react-params-06]
+updatedAt: 2026-12-24
 ---
 
-## Halaman yang bergantung pada URL
+## Tujuan
 
-<Chat>
-<Say who="kamu">Halaman detail produk butuh ID produk dari URL, misalnya `/produk/42`. Bagaimana cara membacanya?</Say>
-<Say who="bit">Dengan `useParams`. Seperti struk belanja yang punya nomor order: kamu buka `/order/123` dan React Router memberikan angka 123 itu kepadamu.</Say>
-</Chat>
+`/menu/donut` menampilkan donat, dan `/menu?q=pai` menampilkan hasil pencarian.
 
-## Parameter URL dengan useParams
+## Sebelum mulai
 
-Definisikan parameter di route dengan titik dua, misalnya `:id`:
+Kamu melanjutkan proyek `toko-react` dari [Beberapa Halaman](/belajar/react/routing/react-router). `BrowserRouter` sudah ada di `main.jsx`.
+
+## Semuanya dalam satu contoh
+
+Ganti `src/App.jsx`:
 
 ```jsx
-// App.jsx
-import { Routes, Route } from "react-router-dom";
-import HalamanProduk from "./pages/HalamanProduk";
-import DetailProduk from "./pages/DetailProduk";
+import { Link, Outlet, Route, Routes, useParams, useSearchParams } from "react-router";
 
-function App() {
+const cakes = [
+  { id: "donut", name: "Donat", price: 7000 },
+  { id: "pie", name: "Pai", price: 12000 },
+];
+
+function MenuLayout() {
   return (
-    <Routes>
-      <Route path="/produk" element={<HalamanProduk />} />
-      <Route path="/produk/:id" element={<DetailProduk />} />
-    </Routes>
+    <>
+      <h1>Menu</h1>
+      <Outlet />
+    </>
   );
 }
-```
 
-```jsx
-// DetailProduk.jsx
-import { useParams } from "react-router-dom";
-
-function DetailProduk() {
-  const { id } = useParams(); // ambil parameter dari URL
-
-  return <h1>Detail Produk #{id}</h1>;
-}
-```
-
-<Output>
-URL: /produk/42  → "Detail Produk #42"
-URL: /produk/99  → "Detail Produk #99"
-</Output>
-
-Nilai dari `useParams` selalu string. Konversi dengan `Number(id)` kalau butuh angka.
-
-## Query string dengan useSearchParams
-
-Query string seperti `/produk?kategori=makanan&urut=harga` dibaca dengan `useSearchParams`:
-
-```jsx
-import { useSearchParams } from "react-router-dom";
-
-function HalamanProduk() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const kategori = searchParams.get("kategori") ?? "semua";
+function CakeList() {
+  const [params, setParams] = useSearchParams();
+  const query = params.get("q") ?? "";
+  const found = cakes.filter((cake) => cake.name.toLowerCase().includes(query.toLowerCase()));
 
   return (
-    <div>
-      <p>Kategori: {kategori}</p>
-      <button onClick={() => setSearchParams({ kategori: "minuman" })}>
-        Lihat Minuman
-      </button>
-    </div>
+    <>
+      <input
+        aria-label="Cari kue"
+        value={query}
+        onChange={(event) => setParams(event.target.value ? { q: event.target.value } : {}, { replace: true })}
+      />
+      <ul>
+        {found.map((cake) => (
+          <li key={cake.id}>
+            <Link to={cake.id}>{cake.name}</Link>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
-```
 
-<Output>
-URL: /produk                → Kategori: semua
-URL: /produk?kategori=makanan → Kategori: makanan
-(setelah klik Lihat Minuman, URL jadi /produk?kategori=minuman)
-</Output>
+function CakeDetail() {
+  const { cakeId } = useParams();
+  const cake = cakes.find((item) => item.id === cakeId);
 
-## Nested Routes dan Outlet
+  if (!cake) return <p>Kue ini tidak ada.</p>;
 
-Nested routes memungkinkan layout bersama yang tetap ada saat navigasi antar sub-halaman:
+  return (
+    <>
+      <h2>{cake.name}</h2>
+      <p>Rp{cake.price}</p>
+      <Link to="/menu">Kembali</Link>
+    </>
+  );
+}
 
-```jsx
-// App.jsx
-function App() {
+export default function App() {
   return (
     <Routes>
-      <Route path="/dasbor" element={<LayoutDasbor />}>
-        <Route index element={<RingkasanDasbor />} />
-        <Route path="produk" element={<ProdukDasbor />} />
-        <Route path="pesanan" element={<PesananDasbor />} />
+      <Route path="/menu" element={<MenuLayout />}>
+        <Route index element={<CakeList />} />
+        <Route path=":cakeId" element={<CakeDetail />} />
       </Route>
     </Routes>
   );
 }
 ```
 
-```jsx
-// LayoutDasbor.jsx
-import { Outlet, NavLink } from "react-router-dom";
+Coba `/menu`, `/menu/donut`, `/menu/abc`, dan ketik sesuatu di kotak cari sambil melihat alamatnya.
 
-function LayoutDasbor() {
-  return (
-    <div>
-      <aside>
-        <NavLink to="/dasbor">Ringkasan</NavLink>
-        <NavLink to="/dasbor/produk">Produk</NavLink>
-        <NavLink to="/dasbor/pesanan">Pesanan</NavLink>
-      </aside>
-      <main>
-        <Outlet /> {/* sub-halaman tampil di sini */}
-      </main>
-    </div>
-  );
-}
-```
+## Yang terjadi
 
-<Output>
-URL: /dasbor         → sidebar + RingkasanDasbor
-URL: /dasbor/produk  → sidebar yang sama + ProdukDasbor
-URL: /dasbor/pesanan → sidebar yang sama + PesananDasbor
-</Output>
+| Alamat | Yang tampil |
+|---|---|
+| `/menu` | `MenuLayout`, dengan `CakeList` di tempat `<Outlet />` |
+| `/menu/pie` | `MenuLayout`, dengan `CakeDetail` di tempat `<Outlet />` |
 
-`<Outlet />` adalah "lubang" di layout induk tempat sub-halaman tampil. Sidebar dan header tetap ada, hanya konten utama yang berganti.
+- `:cakeId` menangkap bagian alamat. `useParams()` memberikannya sebagai teks.
+- `<Outlet />` adalah tempat untuk halaman anak. Judul "Menu" cukup ditulis sekali.
+- `index` adalah halaman yang tampil di alamat induknya.
+- `useSearchParams` membaca dan mengubah bagian setelah `?`.
 
-## Route index
+## Kenapa pencarian disimpan di alamat?
 
-`<Route index element={<Komponen />} />` adalah rute default saat URL persis cocok dengan induk. Di contoh di atas, `/dasbor` menampilkan `RingkasanDasbor`.
+Supaya hasilnya bisa dibagikan dan tetap ada setelah dimuat ulang. `replace: true` membuat tombol kembali tidak mengulang setiap huruf.
 
-<Callout type="tip">
-Susun URL yang logis: `/produk` untuk daftar, `/produk/:id` untuk detail, `/produk/:id/ulasan` untuk ulasan produk tertentu. Hierarki URL yang baik mencerminkan hierarki data.
-</Callout>
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Kue tidak ditemukan padahal ada | `id` di data angka, di alamat teks | Bandingkan dengan `String(item.id)` |
+| Halaman anak tidak tampil | `<Outlet />` lupa ditulis | Tambahkan di layout-nya |
+| Halaman rusak untuk alamat asal | `cake` bernilai `undefined` | Tangani yang tidak ada, seperti di contoh |
 
 ## Ringkasan
 
 <Recap>
 
-- Definisikan parameter dengan `:nama` di path, baca dengan `useParams()`.
-- `useSearchParams` membaca dan mengubah query string tanpa reload.
-- Nested routes memungkinkan layout bersama dengan `<Outlet />` sebagai tempat sub-halaman.
-- `<Route index>` adalah rute default untuk path induk.
+- `:nama` di `path`, dibaca dengan `useParams`.
+- `<Outlet />` untuk halaman di dalam halaman.
+- Yang ingin dibagikan, simpan di alamat.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-params-01" />
-<Exercise id="react-params-02" />
-<Exercise id="react-params-03" />
+<Exercise id="react-params-04" />
+
+<Exercise id="react-params-05" />
+
+<Exercise id="react-params-06" />

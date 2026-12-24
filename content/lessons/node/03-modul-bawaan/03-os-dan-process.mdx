@@ -1,191 +1,115 @@
 ---
-title: os dan process
-description: Mengenal komputer tempat program berjalan lewat modul os, dan mengendalikan program itu sendiri lewat process.
+title: "os dan process"
+description: "Kenali komputer tempat programmu berjalan, dan tutup program dengan rapi."
 track: node
 module: Modul Bawaan
 order: 3
-duration: 12
 level: pemula
-exercises: [node-os-01, node-os-02, node-os-03]
 tags: [os, process, "exit code", memory, cwd]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-os-04, node-os-05, node-os-06]
+updatedAt: 2026-12-24
 ---
 
-## Program yang mengenal dirinya
+## Tujuan
 
-<Chat>
-<Say who="kamu">Bisa nggak programku tahu dia jalan di komputer apa, dan memorinya tinggal berapa?</Say>
-<Say who="bit">Bisa. Modul **os** bercerita tentang komputernya, sedangkan object **process** bercerita tentang program yang sedang berjalan. Yang satu seperti papan info gedung, yang satu seperti kartu identitas pekerjanya.</Say>
-</Chat>
+Kamu bisa membaca pengaturan dari luar program, dan membereskan sesuatu sebelum berhenti.
 
-<Compare>
-<Side title="os: papan info gedung" tone="sky">
+## Sebelum mulai
 
-- Sistem operasi apa
-- Berapa inti prosesor
-- Berapa total dan sisa memori
-- Folder rumah pengguna
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-</Side>
-<Side title="process: kartu pekerja" tone="sun">
-
-- Versi Node yang dipakai
-- Folder kerja saat ini
-- Argumen dan variabel lingkungan
-- Cara berhenti dengan kode tertentu
-
-</Side>
-</Compare>
-
-## Modul os
+## Tentang komputernya
 
 ```js
 import os from "node:os";
 
 console.log("Sistem:", os.platform());
-console.log("Inti CPU:", os.cpus().length);
-console.log("Total memori (GB):", (os.totalmem() / 1024 ** 3).toFixed(1));
-console.log("Memori bebas (GB):", (os.freemem() / 1024 ** 3).toFixed(1));
-console.log("Folder rumah:", os.homedir());
+console.log("Inti prosesor:", os.availableParallelism());
+console.log("Memori:", os.totalmem() / 1024 ** 3, "GB");
+```
+
+```bash
+node info.js
 ```
 
 <Output>
 Sistem: darwin
-Inti CPU: 8
-Total memori (GB): 16.0
-Memori bebas (GB): 3.4
-Folder rumah: /Users/rani
+Inti prosesor: 8
+Memori: 8 GB
 </Output>
 
-`darwin` adalah nama untuk macOS. Windows dilaporkan sebagai `win32`, dan Linux sebagai `linux`.
+| Yang dipanggil | Isinya |
+|---|---|
+| `os.platform()` | `darwin` untuk Mac, `win32` untuk Windows, `linux` |
+| `os.availableParallelism()` | Jumlah inti prosesor yang bisa dipakai |
+| `os.totalmem()` | Memori dalam byte |
 
-Memori dilaporkan dalam satuan **byte**. Angka mentahnya panjang sekali, jadi biasanya dibagi `1024 ** 3` untuk mendapat gigabyte. Konversinya bisa kamu coba:
+Angka di laptopmu tentu berbeda.
 
-<TryIt>
-```js
-// numbers like os.totalmem() and os.freemem() would return
-const total = 17179869184;
-const free = 3650722201;
-
-const toGB = (bytes) => (bytes / 1024 ** 3).toFixed(1);
-const usedPercent = Math.round(((total - free) / total) * 100);
-
-console.log(`Total: ${toGB(total)} GB`);
-console.log(`Bebas: ${toGB(free)} GB`);
-console.log(`Terpakai: ${usedPercent}%`);
-```
-</TryIt>
-
-## Object process
-
-`process` tersedia di mana saja tanpa perlu `import`. Beberapa isinya yang paling berguna:
+## Tentang programnya
 
 ```js
-console.log(process.version);   // Node version
-console.log(process.platform);  // same as os.platform()
-console.log(process.cwd());     // folder where you ran the command
-console.log(process.argv);      // command line arguments
-console.log(process.env.HOME);  // an environment variable
-```
-
-<Output>
-v22.11.0
-darwin
-/Users/rani/toko
-[ '/usr/local/bin/node', '/Users/rani/toko/info.js' ]
-/Users/rani
-</Output>
-
-`process.cwd()` (current working directory) adalah folder terminal saat program dijalankan. Inilah titik awal jalur relatif yang kamu pelajari di materi path. `process.env` akan dibahas panjang di materi variabel lingkungan.
-
-## Exit code: laporan akhir program
-
-Setiap program yang selesai mengirim angka ke sistem operasi, yang disebut **exit code**:
-
-<Flow>
-<FlowStep icon="check" title="0">Selesai dengan sukses</FlowStep>
-<FlowStep icon="bug" title="Selain 0">Ada yang gagal, biasanya 1</FlowStep>
-</Flow>
-
-Alat lain, misalnya sistem deploy atau CI, membaca angka ini untuk tahu apakah langkah berikutnya boleh lanjut.
-
-```js
-// check-stock.js
-const stock = 0;
-
-if (stock === 0) {
-  console.error("Stok habis! Hentikan proses.");
-  process.exitCode = 1;
-} else {
-  console.log("Stok aman");
-}
+const shop = process.env.SHOP_NAME ?? "Toko tanpa nama";
+console.log(shop);
+console.log("Argumen:", process.argv.slice(2));
 ```
 
 ```bash
-node check-stock.js
-echo $?
+node hello-env.js pagi
 ```
 
 <Output>
-Stok habis! Hentikan proses.
-1
+Toko tanpa nama
+Argumen: [ 'pagi' ]
 </Output>
 
-`echo $?` menampilkan exit code program terakhir. Ada juga `process.exit(1)` yang langsung mematikan program saat itu juga. Mengisi `process.exitCode` lebih aman karena tugas yang belum selesai, seperti menulis file, masih diberi kesempatan selesai.
+`process.env` berisi pengaturan dari luar program. Nilai setelah `??` dipakai kalau pengaturannya tidak ada. Cara mengisinya ada di [Pengaturan dengan .env](/belajar/node/data-dan-konfigurasi/pengaturan-env).
 
-## Mengukur memori program
+| Yang dipakai | Isinya |
+|---|---|
+| `process.argv` | Kata-kata di perintah |
+| `process.env` | Pengaturan |
+| `process.cwd()` | Folder terminal |
+| `process.exitCode = 1` | Tandai gagal, lalu selesai dengan wajar |
+
+## Berhenti dengan rapi
+
+Jalankan `node stop.js`, tunggu sebentar, lalu tekan **Ctrl + C**:
 
 ```js
-const used = process.memoryUsage().heapUsed;
-console.log(`Program memakai ${(used / 1024 / 1024).toFixed(1)} MB`);
+process.on("SIGINT", () => {
+  console.log("Menutup toko...");
+  clearInterval(timer);
+});
+
+const timer = setInterval(() => console.log("buka"), 1000);
 ```
 
-<Output>
-Program memakai 4.2 MB
-</Output>
+Ctrl + C mengirim tanda `SIGINT`. Di sinilah server menutup database sebelum berhenti.
 
-Ini berguna untuk memantau server: kalau angkanya terus naik tanpa turun, mungkin ada data yang terus menumpuk dan tidak pernah dibuang.
-
-<Steps>
-
-1. Pakai `os` untuk informasi komputer: platform, CPU, memori.
-2. Pakai `process` untuk informasi program: versi, folder kerja, argumen, env.
-3. Isi `process.exitCode = 1` kalau program gagal, supaya alat lain tahu.
-
-</Steps>
+<Exercise id="node-os-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Menampilkan memori dalam byte mentah, misalnya `17179869184`
-- Memakai `process.exit()` di tengah penulisan file, lalu file terpotong
-- Mengira `process.cwd()` selalu sama dengan folder file `.js`
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- Bagi dengan `1024 ** 3` untuk gigabyte
-- Isi `process.exitCode` dan biarkan program selesai sendiri
-- `cwd()` adalah folder terminal. Untuk folder file, pakai `import.meta.dirname`
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Ctrl + C tidak menghentikan program | `SIGINT` ditangani, tapi masih ada yang berjalan | Hentikan timer dan servernya, atau panggil `process.exit()` |
+| Isi file terpotong | `process.exit()` dipanggil saat masih menulis | `await` dulu, atau pakai `process.exitCode` |
+| `process.env.PORT + 1` menjadi `30001` | Isinya selalu teks | `Number(process.env.PORT)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `os` memberi info komputer: `platform()`, `cpus()`, `totalmem()`, `freemem()`, `homedir()`.
-- `process` memberi info program: `version`, `cwd()`, `argv`, `env`, `memoryUsage()`.
-- Exit code 0 berarti sukses, selain 0 berarti gagal.
-- `process.exitCode = 1` lebih aman daripada `process.exit(1)`.
+- `os` tentang komputer, `process` tentang programmu.
+- `process.env` selalu berisi teks.
+- Tangani `SIGINT` untuk beres-beres.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-os-01" />
-<Exercise id="node-os-02" />
-<Exercise id="node-os-03" />
+<Exercise id="node-os-05" />
+
+<Exercise id="node-os-06" />

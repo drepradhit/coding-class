@@ -7,14 +7,13 @@ import { python } from "@codemirror/lang-python";
 import { sql } from "@codemirror/lang-sql";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { Prec } from "@codemirror/state";
-import { EditorView, keymap } from "@codemirror/view";
+import { EditorView, keymap, ViewPlugin } from "@codemirror/view";
 import { tags as t } from "@lezer/highlight";
 import CodeMirror from "@uiw/react-codemirror";
 import { useMemo } from "react";
 import type { FileKind } from "@/lib/runners/types";
-import { slots as slotBoxes } from "./slots";
 
-const LANGS = { html: () => html(), css: () => css(), js: () => javascript(), py: () => python(), sql: () => sql() };
+const LANGS = { html: () => html(), css: () => css(), js: () => javascript(), jsx: () => javascript({ jsx: true }), py: () => python(), sql: () => sql() };
 
 const highlight = HighlightStyle.define([
   { tag: t.comment, color: "#9AA1BB", fontStyle: "italic" },
@@ -29,7 +28,7 @@ const highlight = HighlightStyle.define([
 
 const theme = EditorView.theme(
   {
-    "&": { backgroundColor: "#1B2033", color: "#E8E9F0", height: "100%", fontSize: "14px" },
+    "&": { backgroundColor: "#1B2033", color: "#E8E9F0", height: "100%", fontSize: "var(--editor-size)" },
     ".cm-content": { fontFamily: "var(--font-mono)", padding: "16px 0", caretColor: "#E8E9F0" },
     ".cm-gutters": { backgroundColor: "#1B2033", color: "#8A92AD", border: "none" },
     ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#ffffff0a" },
@@ -41,26 +40,32 @@ const theme = EditorView.theme(
   { dark: true },
 );
 
-type EditorProps = { value: string; lang: FileKind; label: string; onChange: (v: string) => void; onRun: () => void; onView?: (view: EditorView) => void; slots?: number[]; slotLabel?: string };
+/** The code font can arrive after the first measurement; without a second one the line numbers slip away from their lines. */
+const measureAfterFonts = ViewPlugin.define((view) => {
+  const measure = () => view.requestMeasure();
+  document.fonts.addEventListener("loadingdone", measure);
+  return { destroy: () => document.fonts.removeEventListener("loadingdone", measure) };
+});
 
-export default function Editor({ value, lang, label, onChange, onRun, onView, slots, slotLabel = "" }: EditorProps) {
+type EditorProps = { value: string; lang: FileKind; label: string; onChange: (v: string) => void; onRun: () => void };
+
+export default function Editor({ value, lang, label, onChange, onRun }: EditorProps) {
   const extensions = useMemo(
     () => [
       LANGS[lang](),
       theme,
+      measureAfterFonts,
       syntaxHighlighting(highlight),
       EditorView.lineWrapping,
       EditorView.contentAttributes.of({ "aria-label": label }),
       Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => (onRun(), true) }])),
-      ...(slots?.length ? [slotBoxes(slots, slotLabel)] : []),
     ],
-    [lang, label, onRun, slots, slotLabel],
+    [lang, label, onRun],
   );
   return (
     <CodeMirror
       value={value}
       onChange={onChange}
-      onCreateEditor={onView}
       extensions={extensions}
       theme="none"
       height="100%"

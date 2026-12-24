@@ -1,19 +1,64 @@
 ---
-title: Hello, Go
-description: Write your first Go program, meet package main and fmt, and run it with go run.
+title: "Install Go and Run Your First Program"
+description: "From an empty laptop to your first Go program in the terminal."
 track: go
 module: Go Basics
 order: 1
-duration: 6
 level: pemula
-exercises: [go-halo-01, go-halo-02]
 tags: [package, import, fmt, Println, go run]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [go-halo-03, go-halo-04, go-halo-05]
+updatedAt: 2026-12-24
 ---
 
-Go was made at Google for fast servers and code that big teams can read easily. Docker and Kubernetes are written in Go.
+## Goal
 
-## Your first program
+Your laptop has Go, and you have written and run a program of your own.
+
+## Before you start
+
+- A laptop or computer. A phone will not work for this course.
+- [VS Code](https://code.visualstudio.com).
+- You can use `cd` in a terminal. Not yet? See [Basic commands](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## 1. Install Go
+
+<Steps>
+
+1. Open [go.dev/dl](https://go.dev/dl/).
+2. Under **Featured downloads**, download the installer for your system: `.msi` for Windows, `.pkg` for macOS. A Mac with an Apple chip uses **ARM64**.
+3. Open the file and press **Next** or **Continue** until it is done.
+
+</Steps>
+
+**Linux:** follow the Linux tab on [go.dev/doc/install](https://go.dev/doc/install).
+
+Close the terminal, open a new one and check:
+
+```bash
+go version
+```
+
+This course needs Go **1.23 or newer**. In VS Code, install the **Go** extension. If it offers to install extra tools, choose **Install All**.
+
+## 2. Create a project folder
+
+<Steps>
+
+1. Create a folder `learn-go` and open it with **File → Open Folder**.
+2. Open **Terminal → New Terminal** and run this **only once**:
+
+   ```bash
+   go mod init learn
+   ```
+
+   A file `go.mod` appears. It marks this folder as a Go project.
+
+</Steps>
+
+## 3. Write it and run it
+
+Create a folder `hello` with a file `main.go` inside:
 
 ```go
 package main
@@ -21,77 +66,80 @@ package main
 import "fmt"
 
 func main() {
-    fmt.Println("Hello, Go!")
-    fmt.Println("6 x 7 =", 6*7)
+	fmt.Println("Hello, Go!")
+	fmt.Printf("A donut costs: Rp%d\n", 3500*2)
 }
+```
+
+```bash
+go run ./hello
 ```
 
 <Output>
 Hello, Go!
-6 x 7 = 42
+A donut costs: Rp7000
 </Output>
 
-<Flow>
-<FlowStep icon="home" title="package main">This is a runnable program</FlowStep>
-<FlowStep icon="bag" title='import "fmt"'>Grab the text-formatting tools</FlowStep>
-<FlowStep icon="walk" title="func main()">The program starts here</FlowStep>
-</Flow>
+| Part | Meaning |
+|---|---|
+| `package main` | This file is a program, not just a helper |
+| `import "fmt"` | Use the package that shows text |
+| `func main()` | The program starts here |
+| `fmt.Println(...)` | Show one line |
+| `fmt.Printf("... %d\n", 7000)` | Show with a format. `%d` becomes the number, `\n` starts a new line |
 
-<Chat>
-<Say who="kamu">No semicolons?</Say>
-<Say who="bit">Go adds them automatically at line ends. You don't have to think about style either: the `gofmt` command formats all Go code the same way.</Say>
-</Chat>
+Every example in this course has its own folder, because a folder may hold only one `main`.
 
-## Running it
+## Go dislikes what you do not use
 
-```bash
-go run main.go      # compile and run right away
-go build main.go    # make a program file you can share
-```
-
-<Callout type="warning">
-Go is strict: **an unused import or variable makes the build fail**. It keeps code clean.
-</Callout>
-
-## Println and Printf
+Change `hello/main.go` to:
 
 ```go
-name := "Rani"
-level := 7
-fmt.Println("Player:", name, "level", level)
-fmt.Printf("%s reached level %d\n", name, level+1)
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	fmt.Println("Hello, Go!")
+}
+```
+
+```bash
+go run ./hello
 ```
 
 <Output>
-Player: Rani level 7
-Rani reached level 8
+hello/main.go:5:2: "os" imported and not used
 </Output>
 
-<Compare>
-<Side title="Println" tone="teal">
+This is not a warning but an error. Variables you do not use are refused as well. Delete the line `"os"` and the program runs again. The Go extension in VS Code does this for you when you save.
 
-Puts spaces between values and a new line at the end.
+<Exercise id="go-halo-03" />
 
-</Side>
-<Side title="Printf" tone="sky">
+## Common mistakes
 
-Follows a pattern: `%s` text, `%d` whole number, `%v` any value, `%.2f` decimal with 2 digits.
-
-</Side>
-</Compare>
+| Message | Why | What to do |
+|---|---|---|
+| `go` is not recognized, or `command not found` | You opened the terminal before installing Go | Close all terminals and open one again |
+| `go: go.mod file not found` | The terminal is in another folder, or you skipped `go mod init` | Go to `learn-go` |
+| `"os" imported and not used` | A package you do not use | Delete it from `import` |
+| `main redeclared in this block` | Two `main` functions in one folder | One folder for one program |
 
 ## Summary
 
 <Recap>
 
-- A Go program starts at `func main()` in `package main`.
-- `fmt.Println` prints values, `fmt.Printf` uses patterns like `%s`, `%d`, `%v`.
-- `go run` runs, `go build` builds.
-- Unused imports and variables are errors.
+- `go mod init` once for every project.
+- `go run ./folder` runs a program.
+- Imports and variables you do not use are errors.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="go-halo-01" />
-<Exercise id="go-halo-02" />
+<Exercise id="go-halo-04" />
+
+<Exercise id="go-halo-05" />

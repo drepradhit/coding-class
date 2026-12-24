@@ -1,33 +1,75 @@
 ---
 title: "Session dan token"
-description: "Baca perubahan status sesi saat pengguna masuk dan keluar."
+description: "Dua cara web mengingat login, dan kenapa logout harus terjadi di server."
 track: cyber
 module: "Cara kerja web"
 order: 8
-duration: 14
+duration: 18
 level: pemula
-exercises: [cyber-p2-l08-01]
+exercises: [cyber-p2-l08-02, cyber-p2-l08-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Baca perubahan status sesi saat pengguna masuk dan keluar.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa mengecek apakah logout benar-benar mengakhiri sesi, dan membaca isi sebuah token.
 
-<CyberScene id="cyber-p2-l08-01" />
+## Sebelum mulai
 
-## Latihan
+Kerjakan dulu [Cookie dan Set-Cookie](/belajar/cyber/web/p2-l07). Cookie dipakai terus di sini.
 
-<Exercise id="cyber-p2-l08-01" />
+## Session: nomor loker
+
+Cookie sesi hanya berisi nomor acak, seperti nomor loker. Datanya disimpan di server: loker nomor sekian milik Budi. Saat logout, server mengosongkan lokernya, jadi nomor lama tidak berguna lagi.
+
+## Token: kartu identitas
+
+Token membawa datanya sendiri. Bentuk yang umum adalah **JWT**, tiga bagian yang dipisahkan titik:
+
+```text
+eyJhbGci...  .  eyJ1c2Vy...  .  bGFiMj...
+   header          isi          tanda tangan
+```
+
+Dua bagian pertama hanya di-Base64, bukan dikunci. Siapa pun bisa membacanya:
+
+<Run cmd={"echo eyJ1c2VyIjoic2l0aSIsInBlcmFuIjoicGVsYW5nZ2FuIn0 | base64 -d"} />
+
+Yang menjaga token adalah **tanda tangan** di bagian ketiga. Kalau isinya diubah, tanda tangannya tidak cocok lagi. Itu sebabnya server wajib memeriksanya.
+
+| | Session | Token (JWT) |
+|---|---|---|
+| Data disimpan di | Server | Di dalam token |
+| Logout | Hapus di server | Lebih sulit. Biasanya umur token dibuat pendek |
+| Risiko utama | Cookie dicuri | Token dicuri, atau tanda tangan tidak diperiksa |
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l08-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menguji logout hanya dengan melihat halaman kembali ke login | Pakai lagi cookie lama. Harus ditolak |
+| Menyimpan rahasia di isi JWT | Semua orang yang memegang token bisa membacanya |
+| Ikut menyalin titik saat membaca token | Salin hanya teks di antara dua titik |
 
 ## Ringkasan
 
 <Recap>
 
-- Session menyimpan keadaan autentikasi.
-- Validitas session harus diperiksa server.
+- Session: nomornya di cookie, datanya di server.
+- Token: datanya ada di dalam dan bisa dibaca siapa saja.
+- Logout yang benar membuat cookie lama ditolak server.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l08-03" />

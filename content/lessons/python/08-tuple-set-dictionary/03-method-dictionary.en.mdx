@@ -1,172 +1,137 @@
 ---
-title: Dictionary Methods and Loops
-description: Read a dictionary safely with get, walk through it with keys, values and items, and merge and copy dictionaries.
+title: "Working with Dictionaries"
+description: "Read safely with get and go through keys and values."
 track: python
 module: Tuples, Sets & Dictionaries
 order: 3
-duration: 14
 level: pemula
-exercises: [python-dictmethod-01, python-dictmethod-02, python-dictmethod-03]
 tags: [dictionary, get, items, keys, values]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-dictmethod-05, python-dictmethod-06, python-dictmethod-07]
+updatedAt: 2026-12-24
 ---
 
-## Opening every drawer
+## Goal
 
-<Chat>
-<Say who="kamu">I want to print the whole menu with prices from a dictionary. How?</Say>
-<Say who="bit">Walk through it with `for` and `items()`. Each round gives you a pair: the key and its value. There's also `get()` for reading without fear of a `KeyError`.</Say>
-</Chat>
+You can read a dictionary without a `KeyError` and go through everything in it.
 
-Imagine a filing cabinet with labelled drawers. `keys()` is the list of every label. `values()` is the contents of every drawer. `items()` is each label with its contents, in pairs.
+## Before you start
 
-## get: reading safely
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-`d.get(key)` returns `None` when the key is missing, instead of an error. You can also give a fallback value.
+## Read with a fallback
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000}
-print(prices.get("teh"))
-print(prices.get("jus"))          # None, no error
-print(prices.get("jus", 0))       # fallback value
+
+```py
+prices = {"Donut": 4000}
+print(prices.get("Donut", 0))
+print(prices.get("Muffin", 0))
+print(prices.get("Muffin"))
 ```
+
 </TryIt>
 
-`get` makes the counter pattern much shorter:
+`get(key, fallback)` hands back the fallback when the key is missing. Without one you get `None`.
+
+## Counting in one line
 
 <TryIt>
-```python
-votes = ["bakso", "soto", "bakso", "sate", "bakso"]
-count = {}
-for food in votes:
-    count[food] = count.get(food, 0) + 1
-print(count)
+
+```py
+sold = ["Donut", "Pie", "Donut", "Donut"]
+counts = {}
+for cake in sold:
+    counts[cake] = counts.get(cake, 0) + 1
+print(counts)
 ```
+
 </TryIt>
 
-<MemorySteps code={`count = {}\nfor food in ["soto", "sate", "soto"]:\n    count[food] = count.get(food, 0) + 1\nprint(count)`} steps={[{ line: 1, vars: { count: "{}" }, note: "The counter starts empty." }, { line: 2, vars: { food: "'soto'" } }, { line: 3, vars: { count: "{'soto': 1}" }, note: "soto isn't there, so get gives 0. 0 + 1 = 1." }, { line: 2, vars: { food: "'sate'" } }, { line: 3, vars: { count: "{'soto': 1, 'sate': 1}" } }, { line: 2, vars: { food: "'soto'" } }, { line: 3, vars: { count: "{'soto': 2, 'sate': 1}" }, note: "soto already holds 1. 1 + 1 = 2." }, { line: 4, out: "{'soto': 2, 'sate': 1}" }]} />
-
-## keys, values, items
+## Going through it all
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
+
+```py
+prices = {"Donut": 4000, "Pie": 15000, "Brownie": 38000}
+for name, price in prices.items():
+    print(f"{name:<10}{price:>7}")
+
 print(list(prices.keys()))
-print(list(prices.values()))
-print(list(prices.items()))
+print(sum(prices.values()))
 ```
+
 </TryIt>
 
-## Looping through a dictionary
+| Use | Gives |
+|---|---|
+| `items()` | Keys with their values |
+| `keys()` | Only the keys |
+| `values()` | Only the values |
 
-Looping directly over a dictionary gives you its **keys**. For keys and values together, use `items()` with unpacking.
+## The most expensive
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
 
-for menu in prices:
-    print(menu)
+```py
+prices = {"Donut": 4000, "Pie": 15000, "Brownie": 38000}
+best = max(prices, key=prices.get)
+print(best, prices[best])
 
-print("---")
-for menu, price in prices.items():
-    print(f"{menu:<6} Rp{price:,}")
-
-print("---")
-print("Total semua menu:", sum(prices.values()))
+for name in sorted(prices, key=prices.get, reverse=True):
+    print(name)
 ```
+
 </TryIt>
 
-<MemorySteps code={`prices = {"kopi": 18000, "teh": 8000}\nfor menu, price in prices.items():\n    print(menu, price)`} steps={[{ line: 1, vars: { prices: "{'kopi': 18000, 'teh': 8000}" } }, { line: 2, vars: { menu: "'kopi'", price: "18000" }, note: "items hands over the first pair, unpacked into two variables." }, { line: 3, out: "kopi 18000" }, { line: 2, vars: { menu: "'teh'", price: "8000" }, note: "The next pair." }, { line: 3, out: "teh 8000" }]} />
+`key=prices.get` means: "compare by price, not by name".
 
-## Finding the largest value
-
-To find the priciest item, loop through `items()`, or use `max` with `key`:
+## Merging
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
-priciest = max(prices, key=prices.get)
-print("Termahal:", priciest, prices[priciest])
 
-cheap = []
-for menu, price in prices.items():
-    if price < 15000:
-        cheap.append(menu)
-print("Di bawah 15 ribu:", cheap)
+```py
+basic = {"Donut": 4000, "Pie": 15000}
+holiday = {"Pie": 18000, "Muffin": 45000}
+print(basic | holiday)
 ```
+
 </TryIt>
 
-## Merging and copying
+When a key is in both, the one on the **right** wins.
 
-<TryIt>
-```python
-drinks = {"kopi": 18000, "teh": 8000}
-foods = {"roti": 12000, "teh": 9000}
-
-menu = drinks.copy()
-menu.update(foods)   # adds new keys, overwrites existing ones
-print(menu)
-print(drinks)        # the original is untouched
-
-combined = drinks | foods   # same idea, new dictionary
-print(combined)
-```
-</TryIt>
-
-<Callout type="info">
-Since Python 3.7, dictionaries **remember the order** keys were added. When you loop, the order matches how you filled it.
-</Callout>
+## Do it in your project
 
 <Steps>
 
-1. Not sure the key exists? Use `d.get(k, fallback)`.
-2. Keys only: `for k in d`. Keys and values: `for k, v in d.items()`.
-3. Maths on values: `sum(d.values())`, `max(d.values())`.
-4. Merge with `update` or `|`, copy with `copy()`.
+1. In `menu.py`, show the whole menu with `items()` and an f-string.
+2. Make a basket `cart = {}`. Each order adds one with `get(..., 0) + 1`.
+3. Work out the total: for every `name, qty in cart.items()`, add `menu[name] * qty`.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `too many values to unpack` | `for name, price in prices` | Add `.items()` |
+| `dictionary changed size during iteration` | You removed one while looping | `for name in list(prices):` |
+| `None` appears | `get` without a fallback | `get(name, 0)` |
 
-```python
-for menu, price in prices:
-    print(menu, price)
-```
-
-Without `items()`, each round only gives a key. Unpacking it into two variables raises a `ValueError`.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-for menu, price in prices.items():
-    print(menu, price)
-```
-
-`items()` gives key-value pairs.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `get(k, fallback)` reads without a `KeyError`.
-- `keys()`, `values()`, `items()` give keys, values or pairs.
-- `for k, v in d.items()` is the most common way to loop over a dictionary.
-- `update` and `|` merge, `copy()` copies.
-- Dictionaries remember insertion order.
+- `get(key, fallback)` reads safely.
+- `items()` gives keys and values together.
+- `max(d, key=d.get)` finds the key with the largest value.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="python-dictmethod-01" />
-<Exercise id="python-dictmethod-02" />
-<Exercise id="python-dictmethod-03" />
+<Exercise id="python-dictmethod-05" />
+
+<Exercise id="python-dictmethod-06" />
+
+<Exercise id="python-dictmethod-07" />

@@ -1,33 +1,79 @@
 ---
 title: "API security"
-description: "Tentukan keputusan API untuk objek, kolom, dan batas permintaan."
+description: "Uji pemilik objek, kolom yang boleh diubah, dan data yang dikirim berlebihan."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 11
-duration: 10
-level: menengah
-exercises: [cyber-p4-l11-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l11-02, cyber-p4-l11-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Tentukan keputusan API untuk objek, kolom, dan batas permintaan.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji API tanpa melewati tampilannya, dan menyebut tiga kelemahan yang paling sering muncul.
 
-<CyberScene id="cyber-p4-l11-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah mengerjakan [API dan JSON](/belajar/cyber/web/p2-l03) dan [Access control](/belajar/cyber/defense/p4-l01).
 
-<Exercise id="cyber-p4-l11-01" />
+## Tampilan bukan batas
+
+Aplikasi HP hanya memanggil API. Siapa pun bisa memanggil API yang sama langsung, termasuk dengan cara yang tidak disediakan tombolnya.
+
+## Tiga kelemahan umum
+
+**1. Objek milik orang lain.** Nomor diganti, server memberikannya. Ini sama dengan IDOR.
+
+**2. Kolom yang tidak seharusnya bisa diubah.** Aplikasi hanya mengirim `email`, tapi server menyimpan apa pun yang datang, termasuk `peran`. Namanya **mass assignment**.
+
+**3. Data berlebihan.** Aplikasi menampilkan nama, tapi response-nya berisi alamat dan nomor telepon juga.
+
+<Run cmd={"curl -b \"sesi=7f3a-budi\" http://aman.lab/api/saya"} />
+
+Response yang baik hanya berisi kolom yang dibutuhkan.
+
+## Perbaikannya di kode
+
+```js
+// Lemah: semua kolom dari pengguna langsung disimpan
+await db.pengguna.update(sesi.userId, req.body);
+
+// Benar: hanya kolom yang diizinkan
+const { email } = SkemaProfil.parse(req.body);
+await db.pengguna.update(sesi.userId, { email });
+```
+
+Lakukan hal yang sama saat mengirim jawaban: pilih kolomnya satu per satu, jangan mengirim seluruh baris dari database.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l11-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menguji lewat aplikasi saja | Panggil API langsung |
+| Hanya menguji `GET` | Uji juga `PATCH`, `PUT`, dan `DELETE` |
+| Lupa versi lama seperti `/v1` | Versi lama sering masih hidup tanpa perbaikan |
 
 ## Ringkasan
 
 <Recap>
 
-- Backend menentukan akses.
-- HTTP 200 tidak membuktikan semua kontrol benar.
+- API bisa dipanggil tanpa aplikasinya.
+- Periksa pemilik objek, kolom yang boleh diubah, dan kolom yang dikirim.
+- Tulis daftar kolom yang diizinkan, untuk masuk dan keluar.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l11-03" />

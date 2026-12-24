@@ -1,33 +1,93 @@
 ---
 title: "JWT dan OAuth"
-description: "Nilai apakah token bisa diterima berdasarkan tanda tangan dan penerimanya."
+description: "Baca isi token, lalu uji apakah server benar-benar memeriksa tanda tangannya."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 10
-duration: 10
-level: menengah
-exercises: [cyber-p4-l10-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l10-02, cyber-p4-l10-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Nilai apakah token bisa diterima berdasarkan tanda tangan dan penerimanya.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa membaca JWT, menguji pemeriksaannya, dan menjelaskan alur login lewat layanan lain.
 
-<CyberScene id="cyber-p4-l10-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu butuh Base64 dari [Decoder dan encoding](/belajar/cyber/evidence/p3-l06).
 
-<Exercise id="cyber-p4-l10-01" />
+## Tiga bagian JWT
+
+JWT adalah token yang membawa isi. Bentuknya tiga bagian dipisah titik:
+
+```text
+eyJhbGci...  .  eyJ1c2Vy...  .  bGFiMjYz...
+   header          isi          tanda tangan
+```
+
+- **Header** menyebut cara tanda tangannya dibuat.
+- **Isi** membawa data, misalnya nama dan peran.
+- **Tanda tangan** dihitung dari dua bagian pertama memakai kunci rahasia server.
+
+Isi JWT **bisa dibaca siapa saja**. Tanda tangannya yang membuktikan isinya belum diubah.
+
+## Yang harus diperiksa server
+
+| Pemeriksaan | Kalau dilewatkan |
+|---|---|
+| Tanda tangan cocok | Isi bisa diubah, misalnya peran menjadi admin |
+| Belum kedaluwarsa (`exp`) | Token lama berlaku selamanya |
+| Penerbit (`iss`) | Token dari sistem lain diterima |
+| Penerima (`aud`) | Token untuk aplikasi lain diterima |
+
+```js
+// Lemah: hanya membaca
+const isi = jwt.decode(token);
+
+// Benar: memeriksa dulu, dengan cara yang ditentukan server
+const isi = jwt.verify(token, kunci, { algorithms: ["HS256"], issuer: "toko", audience: "app" });
+```
+
+## OAuth secara singkat
+
+"Login dengan Google" memakai **OAuth** dan OpenID Connect. Alurnya:
+
+1. Aplikasi mengirimmu ke Google, sambil membawa kode acak bernama `state`.
+2. Kamu login di Google, bukan di aplikasi itu.
+3. Google mengirimmu kembali dengan sebuah kode sekali pakai.
+4. Server aplikasi menukar kode itu dengan token.
+
+Dua hal yang sering salah: `state` tidak diperiksa saat kembali, dan alamat kembali (`redirect_uri`) terlalu longgar. Alamat kembali harus sama persis dengan yang didaftarkan.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l10-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menaruh data rahasia di isi JWT | Isinya terbaca. Simpan hanya yang perlu |
+| Memakai `decode` untuk izin | Pakai `verify` |
+| Token berlaku berbulan-bulan | Buat singkat, dan sediakan cara mencabutnya |
 
 ## Ringkasan
 
 <Recap>
 
-- Decode tidak membuktikan keaslian.
-- Base64 bukan enkripsi.
+- Isi JWT terbaca siapa saja. Tanda tangan membuktikan keasliannya.
+- Periksa tanda tangan, masa berlaku, penerbit, dan penerima.
+- Di OAuth, cocokkan `state` dan alamat kembali.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l10-03" />

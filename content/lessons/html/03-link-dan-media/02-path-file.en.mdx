@@ -1,150 +1,104 @@
 ---
-title: File Paths
-description: How to point at other files in your website, with relative and absolute paths and a folder map.
+title: "File paths"
+description: "Create a second page and link the two in both directions."
 track: html
 module: Links and Media
 order: 2
-duration: 12
 level: pemula
-exercises: [html-path-01, html-path-02, html-path-03]
 tags: [path, relative, absolute, folder]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [html-path-05, html-path-06, html-path-07]
+updatedAt: 2026-12-24
 ---
 
-## Giving directions
+## Goal
 
-<Chat>
-<Say who="kamu">My image won't show, but the file is right there!</Say>
-<Say who="bit">That's the most common problem on the web. The file usually exists, but the **directions** are wrong. Those directions are called a **path**.</Say>
-</Chat>
+Rani's site has two pages in different folders that link to each other.
 
-Every time you write `href` on a link or `src` on an image, you're giving the browser directions: "the file I mean is here". Wrong directions get the browser lost, and the image doesn't appear.
+## Before you start
 
-## Our folder map
+You need the `rani-shop` project. Relative paths also appear in [Relative and absolute paths](/belajar/mulai-ngoding/terminal-dasar/path-relatif-absolut), but we start from the beginning here.
 
-Throughout this lesson we'll use a cake shop website with this folder layout (the folder names are Indonesian: `gambar` means images, `kue` means cakes):
+## The project layout
 
 ```text
-toko-kue/
+rani-shop
 ├── index.html
-├── tentang.html
-├── gambar/
-│   ├── logo.png
-│   └── kue/
-│       └── lapis.jpg
-└── menu/
-    ├── kue-basah.html
-    └── kue-kering.html
+├── images
+│   └── donut.jpg
+└── pages
+    ├── menu.html
+    └── contact.html
 ```
 
-Read `├──` as "inside this folder there's...". So `logo.png` is inside the `gambar` folder, and `lapis.jpg` is inside `kue`, which is inside `gambar`.
+A **path** gives directions from the file you are writing to the file you want. The starting point is always where the HTML file is, not the project folder.
 
-## Relative paths: directions from where you are
+| You write in | You want | Path |
+|---|---|---|
+| `index.html` | `pages/menu.html` | `pages/menu.html` |
+| `index.html` | `images/donut.jpg` | `images/donut.jpg` |
+| `pages/menu.html` | `pages/contact.html` | `contact.html` |
+| `pages/menu.html` | `index.html` | `../index.html` |
+| `pages/menu.html` | `images/donut.jpg` | `../images/donut.jpg` |
 
-A relative path is like directions to a neighbor: "from my house, turn left, third house". The starting point is **the file you're writing code in**.
+`../` means go out one folder.
 
-There are three basic moves:
-
-<Flow>
-<FlowStep icon="home" title="Same folder">Just the file name: `tentang.html`</FlowStep>
-<FlowStep icon="walk" title="Into a folder">Folder name then `/`: `gambar/logo.png`</FlowStep>
-<FlowStep icon="list" title="Up one folder">Two dots then `/`: `../index.html`</FlowStep>
-</Flow>
-
-### Examples from `index.html`
-
-`index.html` sits in the top folder, `toko-kue/`.
-
-```html
-<a href="tentang.html">About</a>                  <!-- same folder -->
-<img src="gambar/logo.png" alt="Shop logo">        <!-- into gambar/ -->
-<img src="gambar/kue/lapis.jpg" alt="Layer cake">  <!-- in twice -->
-<a href="menu/kue-basah.html">Cakes</a>           <!-- into menu/ -->
-```
-
-### Examples from `menu/kue-basah.html`
-
-Now we're writing in a file **inside** the `menu/` folder. The starting point changes!
-
-```html
-<a href="kue-kering.html">Cookies</a>                <!-- also in menu/ -->
-<a href="../index.html">Home</a>                    <!-- up to toko-kue/ -->
-<img src="../gambar/kue/lapis.jpg" alt="Layer cake"> <!-- up, then in -->
-```
-
-<Scene action="walk" say="Up with ../ first, then into gambar/kue/">
-
-Picture this character standing in the `menu/` folder. To fetch `lapis.jpg`, it has to **leave** `menu/` first (that's `../`), then **enter** `gambar/`, then `kue/`.
-
-</Scene>
-
-`../` can repeat. `../../` means up two folders.
-
-## Absolute paths: the full address
-
-An absolute path is like the full address on a parcel: "7 Kenanga Street, Yogyakarta". Wherever you are, the address stays the same.
-
-There are two forms:
-
-- **A full URL**: `https://cakeshop.example/gambar/logo.png`. Required for files on **someone else's** website.
-- **From the site root**: `/gambar/logo.png`. The leading slash means "start from this website's top folder".
-
-<Compare>
-<Side title="Relative" tone="teal">
-
-- `gambar/logo.png`, `../index.html`
-- Depends on where the current file is.
-- Still works when you open the file straight from your computer.
-- Best for files inside your own project.
-
-</Side>
-<Side title="Absolute" tone="sky">
-
-- `https://...` or `/gambar/logo.png`
-- The same from any file.
-- `https://` is required for other websites.
-- The `/...` form only works when the site runs on a server, not when you double-click the file.
-
-</Side>
-</Compare>
-
-## Three rules for never getting lost
+## How to work it out
 
 <Steps>
 
-1. **Upper and lower case differ.** `Logo.png` and `logo.png` are different files on a server. Keep every file name lowercase.
-2. **No spaces.** Use dashes instead: `layer-cake.jpg`, not `layer cake.jpg`.
-3. **Always use a forward slash `/`.** Not `\` like Windows, and never a computer address like `C:\Users\...`. That address doesn't exist on visitors' computers.
+1. Which folder holds the file you are writing?
+2. Is the target in that folder or deeper? Write its name directly.
+3. If not, go out with `../` and repeat step 2.
 
 </Steps>
 
-## Finding a broken path
-
-If an image doesn't show:
+## Do it in your project
 
 <Steps>
 
-1. Right-click where the image should be and choose **Inspect**.
-2. Look at its `src`. Compare it with your project's folder map.
-3. Open the **Console** tab in DevTools. There's usually a red `404 (Not Found)` message naming the address the browser tried.
-4. Check upper and lower case, the extension (`.jpg` or `.jpeg`?), and whether you need `../`.
+1. Create a folder `pages` and a file `menu.html` inside it.
+2. Fill it with the HTML skeleton (`!` then `Tab`) and `<h1>Full Menu</h1>`.
+3. In `index.html`, add a link:
+
+```html
+<a href="pages/menu.html">See the full menu</a>
+```
+
+4. In `pages/menu.html`, add a link back:
+
+```html
+<a href="../index.html">Back to home</a>
+```
+
+5. Press the links back and forth in the browser.
 
 </Steps>
+
+A link does not work? Look at the browser's address after you press it. It shows which file it was looking for.
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `File not found` | The path was counted from the project folder | Count from the file you are writing |
+| It works on the laptop but not online | Upper and lower case differ | Use lower case in every file name |
+| `C:\Users\...` in `href` | That path exists only on your laptop | Use a relative path |
 
 ## Summary
 
 <Recap>
 
-- A path is directions to a file, used in `href` and `src`.
-- Relative paths start from the file you're writing: `name.html`, `folder/name.html`, `../name.html`.
-- `../` means up one folder.
-- Absolute paths are the same everywhere: a full URL `https://...` or from the site root `/...`.
-- Use lowercase, no spaces, and always `/`.
+- A path starts where the file you are writing is.
+- Use the name directly within a folder, `../` to go out.
+- The browser's address shows the file it looked for.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-path-01" />
-<Exercise id="html-path-02" />
-<Exercise id="html-path-03" />
+<Exercise id="html-path-05" />
+
+<Exercise id="html-path-06" />
+
+<Exercise id="html-path-07" />

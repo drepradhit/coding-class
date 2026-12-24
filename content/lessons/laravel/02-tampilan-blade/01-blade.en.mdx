@@ -1,105 +1,123 @@
 ---
-title: Blade Basics
-description: Print data with double curly braces, use if, foreach, and forelse, and see why Blade is safe from XSS.
+title: "Blade Basics"
+description: "Show data, build a list and mark the cakes that are sold out."
 track: laravel
 module: Views with Blade
 order: 1
-duration: 9
 level: menengah
-exercises: [laravel-blade-01, laravel-blade-02, laravel-blade-03]
 tags: [blade, view, foreach, if, escape, xss]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [laravel-blade-04, laravel-blade-05, laravel-blade-06, laravel-blade-07]
+updatedAt: 2026-12-24
 ---
 
-## HTML that can think
+## Goal
 
-Blade is Laravel's template language. Its files end in `.blade.php` and live in `resources/views`. They're plain HTML plus a little syntax for data and logic.
+The menu page shows every cake, its price, and a mark for those that are sold out or almost gone.
 
-```php
-// controller
-return view('posts.show', ['post' => $post, 'views' => 1204]);
-```
+## Before you start
 
-```blade
-{{-- resources/views/posts/show.blade.php --}}
-<article>
-  <h1>{{ $post->title }}</h1>
-  <p>Read {{ number_format($views) }} times</p>
-  <p>{{ $post->created_at->diffForHumans() }}</p>
-</article>
-```
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
 
-<Output>
-Learning Laravel, Day One
-Read 1,204 times
-2 hours ago
-</Output>
+## HTML that can calculate
 
-`{{ ... }}` prints the result of a PHP expression. Blade comments are written `{{-- ... --}}` and never reach the browser.
+A `.blade.php` file is ordinary HTML plus two things:
 
-## Safe from bad scripts
+| You write | Meaning |
+|---|---|
+| `{{ $name }}` | Show this value, safely |
+| `@if`, `@foreach`, ... | A command |
 
-<Compare>
-<Side title="{{ $text }}" tone="teal" good>
+## 1. Write the menu
 
-Escapes HTML. `<` and `>` become plain text, so scripts sent by users can't run.
+Replace the contents of `resources/views/cakes/index.blade.php`:
 
-</Side>
-<Side title="{!! $text !!}" tone="coral" good={false}>
+```html
+<h1>Menu</h1>
 
-Prints raw HTML. Only for HTML you wrote yourself, never user input.
-
-</Side>
-</Compare>
-
-## Conditions
-
-```blade
-@if ($post->published)
-  <span class="badge">Published</span>
-@elseif ($post->scheduled_at)
-  <span class="badge">Scheduled</span>
-@else
-  <span class="badge">Draft</span>
-@endif
-
-@unless ($user->verified)
-  <p>Check your email to verify your account.</p>
-@endunless
-```
-
-## Loops
-
-```blade
 <ul>
-  @foreach ($posts as $post)
-    <li>
-      {{ $loop->iteration }}. {{ $post->title }}
-      @if ($loop->last) (newest) @endif
-    </li>
-  @endforeach
+    @forelse ($cakes as $id => $cake)
+        <li>
+            <a href="{{ route('cakes.show', $id) }}">{{ $cake['name'] }}</a>:
+            Rp{{ number_format($cake['price'], 0, ',', '.') }}
+
+            @if ($cake['stock'] === 0)
+                <strong>Sold out</strong>
+            @elseif ($cake['stock'] < 5)
+                <em>Only {{ $cake['stock'] }} left</em>
+            @endif
+        </li>
+    @empty
+        <li>No cakes yet.</li>
+    @endforelse
 </ul>
 ```
 
-Inside `@foreach` you get a free `$loop` variable: `iteration` (starts at 1), `first`, `last`, `count`.
+Open [localhost:8000/cakes](http://localhost:8000/cakes). Layer cake is marked **Sold out**, and Pie says *Only 4 left*.
 
-<Callout type="tip">
-If the list can be empty, use `@forelse ... @empty ... @endforelse`. You get a spot for the "nothing yet" message without an extra `@if`.
-</Callout>
+## 2. Read it piece by piece
+
+**Conditions.** Every `@if` closes with `@endif`:
+
+```html
+@if ($cake['stock'] === 0)
+    Sold out
+@elseif ($cake['stock'] < 5)
+    Almost gone
+@else
+    Available
+@endif
+```
+
+**Lists.** `@forelse` is `@foreach` plus `@empty` for an empty list. Try it now: in `CakeController::index` change `$this->cakes` to `[]`, reload, then change it back.
+
+**Links.** `route('cakes.show', $id)` makes an address from the route's name.
+
+## 3. Prove that it is safe
+
+<Steps>
+
+1. In `CakeController`, change the name `Donut` to `<b>Donut</b>`.
+2. Reload. The `<b>` shows as plain text and nothing turns bold.
+3. Change it back.
+
+</Steps>
+
+`{{ }}` runs `htmlspecialchars` for you, so what visitors type cannot become code. `{!! !!}` shows a value without that protection. Do not use it for anything other people type.
+
+## Also useful
+
+| You write | Meaning |
+|---|---|
+| `{{ $name ?? 'Guest' }}` | A fallback value |
+| `$loop->first`, `$loop->iteration` | The first round, the number of the round. Only inside `@foreach` |
+| `{{-- note --}}` | A comment that is not sent to the browser |
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `{{ $name }}` shows as it is | The file name does not end in `.blade.php` | Rename the file |
+| `syntax error, unexpected end of file` | An `@endif` or `@endforelse` is missing | Count the opening and closing ones |
+| `Undefined array key "price"` | The key's name is wrong | `{{ dd($cake) }}` shows what it holds |
+| `Array to string conversion` | You show a whole array | Pick a part: `$cake['name']` |
 
 ## Summary
 
 <Recap>
 
-- `{{ $x }}` prints data and escapes HTML; `{!! $x !!}` doesn't.
-- `@if / @elseif / @else / @endif` and `@unless` for conditions.
-- `@foreach` + `$loop`, or `@forelse` with `@empty` for lists that can be empty.
-- Blade comments: `{{-- ... --}}`.
+- `{{ }}` shows safely. Stay away from `{!! !!}`.
+- `@if ... @endif`, `@forelse ... @empty ... @endforelse`.
+- `route('name', $id)` for every link.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-blade-01" />
-<Exercise id="laravel-blade-02" />
-<Exercise id="laravel-blade-03" />
+<Exercise id="laravel-blade-04" />
+
+<Exercise id="laravel-blade-05" />
+
+<Exercise id="laravel-blade-06" />
+
+<Exercise id="laravel-blade-07" />

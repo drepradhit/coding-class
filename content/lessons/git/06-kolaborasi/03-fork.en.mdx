@@ -1,143 +1,80 @@
 ---
-title: Forks and Open Source
-description: Copying someone else's repo to your account, changing it, proposing the change, and keeping your copy up to date.
+title: "Forks and Open Source"
+description: "Contribute to a project that is not yours."
 track: git
 module: Collaboration
 order: 3
-duration: 15
 level: menengah
-exercises: [git-fork-01, git-fork-02, git-fork-03]
 tags: [github, fork, open source, upstream]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-fork-04, git-fork-05, git-fork-06]
+updatedAt: 2026-12-24
 ---
 
-## Joining a stranger's project
+## Goal
 
-<Chat>
-<Say who="kamu">I found a typo in an open source repo. I have no push permission there. How do I fix it?</Say>
-<Say who="bit">With a **fork**. You copy that repo to your own GitHub account, fix it in your copy, then open a pull request to the original repo.</Say>
-</Chat>
+You can suggest a change to someone else's repo and keep your copy up to date.
 
-<Scene action="carry" say="I copy the map, fix it, then show the mapmaker.">
+## Before you start
 
-Imagine a dungeon map owned by another guild. You can't scribble on it, so you copy it, fix the wrong path in your copy, and show the mapmaker. If it checks out, they copy your fix.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Why a fork?
 
-<KeyTerm term="Fork">A copy of a repo under your own GitHub account. You're free to change it without the original owner's permission.</KeyTerm>
+You may not push to someone else's repo. A **fork** is a copy of it in your own account. You push to the fork and suggest the change through a PR.
 
-## Three repos, two names
+| Name | Address | May you push? |
+|---|---|---|
+| `upstream` | The original repo | No |
+| `origin` | The fork in your account | Yes |
 
-```text
-owner/project   ← the original   (on your laptop called: upstream)
-      │ Fork (on GitHub)
-      ▼
-rani/project    ← your fork       (on your laptop called: origin)
-      │ git clone
-      ▼
-Rani's laptop   ← working copy
-```
+## The steps on GitHub
 
-Your changes go to `origin` (your fork), then are proposed to the original through a pull request.
+<Steps>
 
-## The contribution flow
+1. Read the project's `README.md` and `CONTRIBUTING.md`. Look at the tab **Issues**, above all those labelled `good first issue`.
+2. Press **Fork** at the top right, then **Create fork**.
+3. In the terminal: `git clone` the address of **your fork** and go into the folder.
+4. Connect the original: `git remote add upstream <original-address>`.
+5. Make a branch, commit, and `git push -u origin branch-name`.
+6. On GitHub, press **Compare & pull request**. It points at the original repo.
 
-<Flow>
-<FlowStep icon="globe" title="Fork">Click Fork on the original repo page</FlowStep>
-<FlowStep icon="desktop" title="Clone">Download your fork to the laptop</FlowStep>
-<FlowStep icon="code" title="Branch and commit">Fix it on your own branch</FlowStep>
-<FlowStep icon="list" title="PR">Push to your fork, open a PR to the original</FlowStep>
-</Flow>
+</Steps>
 
-```bash
-git clone https://github.com/rani/project.git
-cd project
-git switch -c fix-readme-typo
-# edit README.md
-git add README.md
-git commit -m "Fix typo in README"
-git push -u origin fix-readme-typo
-```
+## Keeping your fork up to date
 
-On GitHub, open your fork's page and click **Contribute**, then **Open pull request**. The target is the original repo.
+The original keeps moving. Get its changes and send them to your fork:
 
-## Connecting to the original
+<Run before={"git init -q --bare https://github.com/budi/shop.git\ngit init -q --bare https://github.com/rani/shop.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\ngit remote add origin https://github.com/rani/shop.git\ngit push -q -u origin main\ngit remote add upstream https://github.com/budi/shop.git\ngit push -q upstream main\ncd ..\ngit clone -q https://github.com/budi/shop.git budi\ncd budi\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Add tart\"\ngit push -q\ncd ../shop"} cmd={"git remote -v\ngit fetch upstream\ngit merge upstream/main\ngit push"} />
 
-The original keeps changing. So your fork can catch up, add a second remote:
+Do this on `main` before you make a new branch.
 
-```bash
-git remote add upstream https://github.com/owner/project.git
-git remote -v
-```
+## Practice
 
-<Output>
-origin    https://github.com/rani/project.git (fetch)
-origin    https://github.com/rani/project.git (push)
-upstream  https://github.com/owner/project.git (fetch)
-upstream  https://github.com/owner/project.git (push)
-</Output>
+Press **Open terminal** and work through the steps one at a time.
 
-## Syncing your fork
-
-```bash
-git switch main
-git fetch upstream
-git merge upstream/main
-git push origin main
-```
-
-<Output>
-Updating a1b2c3d..f4e5d6c
-Fast-forward
- README.md | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
-</Output>
-
-Now the `main` of your fork matches the original. Do this before starting any new contribution.
-
-## Open source etiquette
-
-- Read `README.md` and `CONTRIBUTING.md`, since many projects have their own rules.
-- Look for the **good first issue** label for a first contribution.
-- Pick small changes and explain your reason politely.
-- Be patient. Maintainers often work in their spare time.
-
-<Callout type="tip">
-A first contribution doesn't have to be code. Fixing typos, translating or clarifying documentation is highly valued.
-</Callout>
+<Exercise id="git-fork-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Causes trouble" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `Permission denied` or `403` when you push | You push to the original | `git remote -v`. `origin` must be your fork |
+| Your PR holds dozens of foreign commits | The branch came from an old `main` | Update `main` first, then make a new branch |
+| Nobody answers your PR | Its maintainers are volunteers | Wait patiently, or ask once, politely |
 
-- Working directly on your fork's `main`
-- Not syncing the fork before starting, so the PR is full of conflicts
-- Sending a giant PR to someone else's project
-
-</Side>
-<Side title="Better" tone="teal" good>
-
-- One new branch per contribution
-- `git fetch upstream` and merge before starting
-- Small PRs with a clear explanation
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A fork copies someone else's repo to your account, and you can change it freely.
-- `origin` is your fork, `upstream` is the original.
-- Flow: fork, clone, branch, commit, push, pull request to the original.
-- Sync your fork with `git fetch upstream` then `git merge upstream/main`.
+- A fork is a copy in your account.
+- `origin` to push, `upstream` to get.
+- Start small: fixing a typo in the docs helps too.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-fork-01" />
-<Exercise id="git-fork-02" />
-<Exercise id="git-fork-03" />
+<Exercise id="git-fork-05" />
+
+<Exercise id="git-fork-06" />

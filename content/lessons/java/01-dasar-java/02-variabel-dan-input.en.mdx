@@ -1,115 +1,131 @@
 ---
-title: Variables, Types, and Input
-description: Store data with primitive types and String, then read keyboard input with Scanner.
+title: "Variables and Input"
+description: "Store a name, a quantity and a price, then ask the user."
 track: java
 module: Java Basics
 order: 2
-duration: 8
 level: pemula
-exercises: [java-variabel-01, java-variabel-02]
 tags: [int, double, boolean, String, var, Scanner, final]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-variabel-03, java-variabel-04, java-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Data types
+## Goal
 
-<Flow>
-<FlowStep icon="list" title="int">Whole number: 42</FlowStep>
-<FlowStep icon="money" title="double">Decimal: 9.5</FlowStep>
-<FlowStep icon="check" title="boolean">true / false</FlowStep>
-<FlowStep icon="user" title="char">One letter: 'J'</FlowStep>
-<FlowStep icon="code" title="String">Text: "Java"</FlowStep>
-</Flow>
+You can store data in the right type and read what a user types.
 
-```java
-int level = 3;
-double price = 9.5;
-boolean active = true;
-char grade = 'A';
-String name = "Rani";
-final int MAX_LEVEL = 99;   // can't change
-var coins = 150;            // compiler infers: int
+## Before you start
 
-System.out.println(name + " level " + level);
-System.out.println(7 / 2);
-System.out.println(7 / 2.0);
-```
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
 
-<Output>
-Rani level 3
-3
-3.5
-</Output>
+## Store an order
 
-<Callout type="warning">
-Dividing two `int`s gives an `int`; the remainder is dropped. Make one of them a decimal (`2.0`) to get a decimal result.
-</Callout>
-
-## A String is an object
+Create `Order.java`:
 
 ```java
-String city = "Surabaya";
-System.out.println(city.length());
-System.out.println(city.toUpperCase());
-System.out.println(city.charAt(0));
-System.out.println(city.equals("Surabaya"));
-```
-
-<Output>
-8
-SURABAYA
-S
-true
-</Output>
-
-<Compare>
-<Side title="a == b" tone="coral" good={false}>
-
-For Strings, checks whether they're **the same object**, not the same text. It can be false even when the text matches.
-
-</Side>
-<Side title="a.equals(b)" tone="teal" good>
-
-Compares **the text**. Use this for Strings.
-
-</Side>
-</Compare>
-
-## Reading input with Scanner
-
-```java
-import java.util.Scanner;
-
-public class Main {
+public class Order {
     public static void main(String[] args) {
-        Scanner in = new Scanner(System.in);
-        System.out.print("Name: ");
-        String name = in.nextLine();
-        System.out.print("Age: ");
-        int age = in.nextInt();
-        System.out.println("Hi " + name + ", next year " + (age + 1));
+        String name = "Sari";
+        int quantity = 3;
+        final int price = 7000;
+        double discount = 0.1;
+        boolean member = true;
+        var total = quantity * price;
+
+        System.out.println(name + " (" + name.length() + " letters)");
+        System.out.println("Total: " + total);
+        System.out.println("Member: " + member);
+        System.out.println("After discount: " + total * (1 - discount));
+        System.out.println(7 / 2 + " and " + 7 / 2.0);
     }
 }
 ```
 
+```bash
+java Order.java
+```
+
 <Output>
-Name: Bimo Saputra
-Age: 17
-Hi Bimo Saputra, next year 18
+Sari (4 letters)
+Total: 21000
+Member: true
+After discount: 18900.0
+3 and 3.5
 </Output>
+
+| Type | For |
+|---|---|
+| `int` | Whole numbers |
+| `double` | Numbers with decimals |
+| `boolean` | `true` or `false` |
+| `char` | One letter, in single quotes |
+| `String` | Text, in double quotes. It has a capital `S` |
+| `var` | The compiler decides, from the value on the right |
+
+`final` means the value cannot change any more. `7 / 2` gives 3 because both are `int`. One `double` is enough to keep the decimals.
+
+## Ask the user
+
+Create `Ask.java`:
+
+```java
+import java.util.Scanner;
+
+public class Ask {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("Name: ");
+        String name = scanner.nextLine();
+
+        System.out.print("Quantity: ");
+        if (!scanner.hasNextInt()) {
+            System.out.println("That is not a number.");
+            return;
+        }
+        int quantity = scanner.nextInt();
+
+        System.out.println(name + ": Rp" + quantity * 7000);
+    }
+}
+```
+
+```bash
+java Ask.java
+```
+
+<Output>
+Name: Sari Dewi
+Quantity: 3
+Sari Dewi: Rp21000
+</Output>
+
+`print` does not go to a new line, so you type the answer next to the question. `hasNextInt()` first checks whether a number was typed.
+
+<Exercise id="java-variabel-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `incompatible types: possible lossy conversion from double to int` | The decimals would be lost | Use `double`, or write `(int)` if you do want to drop them |
+| A `nextLine()` after `nextInt()` is empty at once | The Enter from the number is still waiting | Call `nextLine()` one extra time |
+| `InputMismatchException` | Someone typed letters for a number | `hasNextInt()` first |
+| `"Total: " + 2 + 3` becomes `Total: 23` | After text, `+` joins | `"Total: " + (2 + 3)` |
 
 ## Summary
 
 <Recap>
 
-- Primitive types: `int`, `double`, `boolean`, `char`. Text uses `String`.
-- `final` fixes a value, `var` asks the compiler to infer the type.
-- Compare Strings with `.equals()`, not `==`.
-- `Scanner` reads input: `nextLine()` for text, `nextInt()` for numbers.
+- The type, the name, then the value.
+- `int / int` drops the decimals.
+- A `Scanner` reads what is typed. Check before you use it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="java-variabel-01" />
-<Exercise id="java-variabel-02" />
+<Exercise id="java-variabel-04" />
+
+<Exercise id="java-variabel-05" />

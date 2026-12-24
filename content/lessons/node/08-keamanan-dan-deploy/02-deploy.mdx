@@ -1,0 +1,123 @@
+---
+title: "Pasang di Internet"
+description: "Siapkan server, kirim ke GitHub, dan nyalakan di hosting."
+track: node
+module: Keamanan dan Deploy
+order: 2
+level: menengah
+tags: [deploy, hosting, port]
+duration: 25
+exercises: [node-deploy-01, node-deploy-02, node-deploy-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Servermu berjalan di internet, dan diperbarui setiap kali kamu melakukan `git push`.
+
+## Sebelum mulai
+
+- Proyek Express yang jalan di laptop.
+- Akun [GitHub](https://github.com), dan bisa memakai `git push`. Belum? Lihat course [Git](/belajar/git).
+
+## 1. Siapkan kodenya
+
+Hosting menentukan port-nya sendiri, dan mengirim tanda sebelum mematikan server. Contoh `server.js`:
+
+```js
+import express from "express";
+
+const app = express();
+const port = Number(process.env.PORT ?? 3000);
+
+app.get("/health", (req, res) => res.json({ ok: true }));
+
+const server = app.listen(port, () => console.log("Siap di port", port));
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    console.log("Menyelesaikan permintaan terakhir...");
+    server.close(() => process.exit(0));
+  });
+}
+```
+
+```bash
+node server.js
+```
+
+<Output>
+&#123;"ok":true&#125;
+</Output>
+
+| Bagian | Kenapa |
+|---|---|
+| `process.env.PORT` | Port dari hosting |
+| `/health` | Hosting memeriksa apakah servermu hidup |
+| `SIGTERM` | Permintaan yang sedang jalan diselesaikan dulu |
+
+## 2. Lengkapi `package.json`
+
+```bash
+npm pkg set scripts.start="node server.js"
+npm pkg set engines.node=">=22.13"
+```
+
+## 3. Periksa sebelum mengirim
+
+```bash
+git status
+```
+
+`node_modules` dan `.env` **tidak boleh** muncul di daftar. Kalau muncul, tambahkan ke `.gitignore`. Setelah itu:
+
+```bash
+git add .
+git commit -m "Siap dipasang"
+git push
+```
+
+## 4. Nyalakan di hosting
+
+Langkah ini memakai [Render](https://render.com). Hosting lain mirip.
+
+1. Daftar, lalu hubungkan akun GitHub-mu.
+2. Pilih **New → Web Service**, lalu pilih repository-nya.
+3. **Build Command:** `npm install`. **Start Command:** `npm start`.
+4. Pilih paket gratis.
+5. Di **Environment**, isi yang ada di `.env`, kecuali `PORT`.
+6. Tekan tombol untuk membuatnya, lalu tunggu sampai catatannya menampilkan pesan siap.
+
+Buka alamat yang diberikan, ditambah `/health`.
+
+## Yang perlu kamu tahu
+
+- Paket gratis menidurkan server yang lama tidak dipakai. Permintaan pertama setelahnya lambat.
+- Disk di paket gratis dikosongkan setiap kali server dinyalakan ulang. **File SQLite ikut hilang.** Untuk data sungguhan, pakai disk berbayar atau database terpisah seperti PostgreSQL.
+
+<Exercise id="node-deploy-01" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Missing script: "start"` | `scripts` belum lengkap | Ulangi langkah 2 |
+| Hosting berkata tidak ada port yang terbuka | Port ditulis tetap `3000` | `process.env.PORT` |
+| Jalan di laptop, `ERR_MODULE_NOT_FOUND` di hosting | Huruf besar dan kecil nama file berbeda | Samakan dengan `import`-nya. Linux membedakannya |
+| Berhenti karena pengaturan belum diisi | `.env` memang tidak ikut terkirim | Isi di **Environment** |
+
+## Ringkasan
+
+<Recap>
+
+- Port dari `process.env.PORT`.
+- `.env` diisi di hosting, bukan dikirim lewat Git.
+- Disk gratis tidak menyimpan data.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-deploy-02" />
+
+<Exercise id="node-deploy-03" />

@@ -1,167 +1,106 @@
 ---
-title: Modul, import type, dan File Deklarasi
-description: Memecah kode ke banyak file dengan export dan import, import type, type guard, dan file .d.ts untuk library JavaScript.
+title: "Modul dan Tipe dari Paket"
+description: "Pecah proyek menjadi beberapa file, dan pakai paket yang punya atau tidak punya tipe."
 track: typescript
 module: TypeScript di Proyek
 order: 1
-duration: 15
 level: menengah
-exercises: [typescript-modul-01, typescript-config-02, typescript-config-03]
 tags: [module, import, export, "d.ts", "type guard", tsconfig]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-modul-04, typescript-modul-05, typescript-modul-06]
+updatedAt: 2026-12-24
 ---
 
-## Satu proyek, banyak file
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kodeku sudah ratusan baris di satu file. Bagaimana membaginya tanpa tipe-tipenya hilang?</Say>
-<Say who="bit">Pakai **modul**. Setiap file yang punya `export` atau `import` adalah satu modul. Tipe pun bisa diekspor dan diimpor persis seperti fungsi.</Say>
-</Chat>
+Kodemu terbagi di beberapa file, dan kamu tahu apa yang dilakukan saat sebuah paket tidak punya tipe.
 
-Bayangkan lemari arsip. Tiap laci (file) berisi dokumen sejenis, dan kamu menulis memo "ambil dokumen X dari laci Y" (import).
+## Sebelum mulai
 
-## export dan import
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
 
-```ts
-// types.ts
-export type Menu = { id: number; name: string; price: number };
-export const taxRate = 0.11;
+## 1. Ekspor dari satu file
 
-// price.ts
-import { Menu, taxRate } from "./types";
-
-export function withTax(item: Menu): number {
-  return item.price * (1 + taxRate);
-}
-```
-
-Ada juga `export default`, yang diimpor tanpa kurung kurawal: `import withTax from "./price"`. Tim biasanya memilih salah satu gaya agar konsisten.
-
-## import type
-
-Tipe hanya ada saat kompilasi. Agar jelas bahwa sebuah impor akan terhapus sepenuhnya, tulis `import type`:
+Buat `src/cart.ts`:
 
 ```ts
-import type { Menu } from "./types";
-import { taxRate } from "./types";
+export type Line = { name: string; price: number; quantity: number };
+
+export function total(lines: Line[]): number {
+  return lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+}
 ```
 
-Hasil JavaScript hanya menyimpan impor `taxRate`. Baris `import type` lenyap tanpa jejak.
+## 2. Impor di file lain
 
-## Type guard buatan sendiri
-
-Fungsi yang memeriksa bentuk data dan memberi tahu TypeScript hasilnya disebut type guard. Tanda tangan `value is User` adalah janjinya:
+Buat `src/main.ts`:
 
 ```ts
-type User = { name: string };
+import { total, type Line } from "./cart.ts";
 
-function isUser(value: unknown): value is User {
-  return typeof value === "object" && value !== null && "name" in value;
-}
+const lines: Line[] = [{ name: "Donat", price: 7000, quantity: 3 }];
 
-const data: unknown = JSON.parse('{"name":"Rani"}');
-if (isUser(data)) {
-  console.log(data.name);   // data: User here
-}
+console.log(total(lines));
 ```
 
-Versi JavaScript-nya berjalan di browser:
+<Output>
+21000
+</Output>
 
-<TryIt>
-```js
-function isUser(value) {
-  return typeof value === "object" && value !== null && "name" in value;
-}
+Jalankan `npx tsc`, lalu `node src/main.ts`. Akhiran `.ts` wajib ditulis, karena Node membuka file itu apa adanya.
 
-const data = JSON.parse('{"name":"Rani"}');
-if (isUser(data)) {
-  console.log("Halo,", data.name);
-}
-console.log(isUser(42));
-```
-</TryIt>
+## 3. Tandai yang hanya tipe
 
-## File deklarasi .d.ts
-
-Library JavaScript lama tidak punya tipe. File `.d.ts` hanya berisi **deklarasi**: penjelasan bentuk kode tanpa menjalankan apa pun.
+`Line` tidak ada saat program berjalan. Kata `type` memberi tahu bahwa baris itu boleh dibuang. Tanpa kata itu:
 
 ```ts
-// pricelib.d.ts
-declare module "pricelib" {
-  export function rupiah(n: number): string;
+import { Line } from "./cart.ts";
+```
+
+<Output>
+src/main.ts:1:10 - error TS1484: 'Line' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+</Output>
+
+## Paket dari npm
+
+| Keadaan | Yang dilakukan |
+|---|---|
+| Paketnya sudah punya tipe | Tidak ada. Langsung pakai |
+| `Could not find a declaration file for module 'x'` | `npm install --save-dev @types/x` |
+| `@types/x` juga tidak ada | Tulis sendiri, sesedikit yang kamu pakai |
+
+Untuk yang terakhir, buat `src/types.d.ts`:
+
+```ts
+declare module "rupiah-kecil" {
+  export function format(amount: number): string;
 }
 ```
 
-Banyak library populer sudah punya paketnya di `@types/...`, misalnya `@types/node`. Kamu tinggal memasangnya dan editor langsung paham library itu.
+File `.d.ts` hanya berisi keterangan tipe, tanpa kode yang berjalan.
 
-<Callout type="tip">
-Mengimpor file `.js` atau library tanpa tipe memunculkan error `Could not find a declaration file`. Cari paket `@types/nama` atau tulis `.d.ts` sederhana.
-</Callout>
+## Kesalahan yang sering terjadi
 
-## tsconfig.json
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot find module './cart'` | Akhiran tidak ditulis | `./cart.ts` |
+| `Line is a type and must be imported using a type-only import` | Kata `type` kurang | `import { type Line }` |
+| `does not provide an export named` | Lupa `export` | Tambahkan di file asalnya |
 
-File ini mengatur kompiler untuk seluruh proyek:
-
-```json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "strict": true,
-    "outDir": "dist"
-  },
-  "include": ["src"]
-}
-```
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-import { Menu } from "./types.ts";
-function isUser(v: unknown): boolean { ... }
-declare module pricelib;
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-import type { Menu } from "./types";
-function isUser(v: unknown): v is User { ... }
-declare module "pricelib";
-```
-
-</Side>
-</Compare>
-
-Tipe kembalian `boolean` tidak mempersempit tipe di pemanggil; hanya `v is User` yang melakukannya.
-
-<Steps>
-
-1. Pindahkan tipe dan fungsi ke file sendiri, lalu `export`.
-2. Impor dengan `import \{ ... \} from "./file"`.
-3. Impor tipe saja dengan `import type`.
-4. Library tanpa tipe: pasang `@types/...` atau buat `.d.ts`.
-
-</Steps>
+<Exercise id="typescript-modul-04" />
 
 ## Ringkasan
 
 <Recap>
 
-- File dengan `import` atau `export` adalah modul.
-- `import type` terhapus sepenuhnya saat kompilasi.
-- `value is User` membuat type guard buatan sendiri.
-- `.d.ts` menjelaskan tipe untuk kode JavaScript.
-- `tsconfig.json` mengatur kompiler proyek.
+- `export` di satu file, `import ... from "./file.ts"` di file lain.
+- `type` untuk yang hanya tipe.
+- Paket tanpa tipe: cari `@types/...` dulu.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-modul-01" />
-<Exercise id="typescript-config-02" />
-<Exercise id="typescript-config-03" />
+<Exercise id="typescript-modul-05" />
+
+<Exercise id="typescript-modul-06" />

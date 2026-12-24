@@ -1,115 +1,122 @@
 ---
-title: Functions and Errors
-description: Write functions that return several values, and handle failure with Go's error-value pattern.
+title: "Functions and Errors"
+description: "Functions with two results, and how Go deals with failure."
 track: go
 module: Flow and Functions
 order: 2
-duration: 8
 level: pemula
-exercises: [go-fungsi-01, go-fungsi-02]
 tags: [func, multiple return, error, nil, defer]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-fungsi-03, go-fungsi-04, go-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Functions
+## Goal
+
+You can write functions that report failure, and handle it without stopping the program.
+
+## Before you start
+
+Go from the [first lesson](/belajar/go/dasar-go/halo-go), and the folder `learn-go` open in VS Code together with its terminal.
+
+## Two results at once
+
+Create `total/main.go`:
 
 ```go
-func add(a int, b int) int {
-    return a + b
-}
+package main
 
-func divmod(a, b int) (int, int) {
-    return a / b, a % b
-}
-
-func main() {
-    fmt.Println(add(2, 3))
-    q, r := divmod(17, 5)
-    fmt.Println(q, r)
-}
-```
-
-<Output>
-5
-3 2
-</Output>
-
-<Flow>
-<FlowStep icon="code" title="func name">The func keyword</FlowStep>
-<FlowStep icon="list" title="(a, b int)">Types come after names</FlowStep>
-<FlowStep icon="bag" title="(int, int)">May return more than one value</FlowStep>
-</Flow>
-
-## Errors are ordinary values
-
-Go doesn't use try/catch. A function that can fail returns an `error` as its last value:
-
-```go
 import (
-    "errors"
-    "fmt"
-    "strconv"
+	"errors"
+	"fmt"
 )
 
-func withdraw(balance, amount int) (int, error) {
-    if amount > balance {
-        return balance, errors.New("not enough balance")
-    }
-    return balance - amount, nil
+var errSoldOut = errors.New("sold out")
+
+func total(price, quantity int) int {
+	return price * quantity
+}
+
+func sell(stock, quantity int) (int, error) {
+	if stock == 0 {
+		return 0, errSoldOut
+	}
+	if quantity > stock {
+		return stock, fmt.Errorf("asked for %d, only %d", quantity, stock)
+	}
+	return stock - quantity, nil
 }
 
 func main() {
-    left, err := withdraw(50000, 80000)
-    if err != nil {
-        fmt.Println("Failed:", err)
-    } else {
-        fmt.Println("Left:", left)
-    }
+	fmt.Println(total(7000, 3))
 
-    n, err := strconv.Atoi("12a")
-    fmt.Println(n, err)
+	for _, quantity := range []int{2, 9} {
+		left, err := sell(5, quantity)
+		if err != nil {
+			fmt.Println("Refused:", err)
+			continue
+		}
+		fmt.Println("Left:", left)
+	}
+
+	_, err := sell(0, 1)
+	fmt.Println(errors.Is(err, errSoldOut))
 }
 ```
 
+```bash
+go run ./total
+```
+
 <Output>
-Failed: not enough balance
-0 strconv.Atoi: parsing "12a": invalid syntax
+21000
+Left: 3
+Refused: asked for 9, only 5
+true
 </Output>
 
-<Scene action="think" say="if err != nil ... again?">
-You'll write `if err != nil` a lot. It's wordy, but every way things can fail is plain to see in the code, not hidden.
-</Scene>
+| You write | Meaning |
+|---|---|
+| `(price, quantity int)` | Two inputs of the same type |
+| `(int, error)` | Two results: a number and an error |
+| `return stock - quantity, nil` | It worked: the error is empty |
+| `fmt.Errorf("... %d", stock)` | An error whose message holds a value |
+| `errors.New("...")` | An error with a name, so you can recognise it |
+| `errors.Is(err, errSoldOut)` | Is it that error? |
 
-## defer: do it later, when the function ends
+## The pattern you will write hundreds of times
 
 ```go
-func visit() {
-    fmt.Println("Open the door")
-    defer fmt.Println("Close the door")
-    fmt.Println("Look around")
+left, err := sell(5, 2)
+if err != nil {
+	return err
 }
 ```
 
-<Output>
-Open the door
-Look around
-Close the door
-</Output>
+Go has no `try` and `catch`. A failure is an ordinary value you have to look at. Check `err` **before** you use the other result.
 
-`defer` is often used to close files: `defer f.Close()` right after opening one.
+<Exercise id="go-fungsi-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `assignment mismatch: 1 variable but sell returns 2 values` | You took only one result | `left, err := sell(...)` |
+| `missing return` | One path gives no result | Add a `return` at the end |
+| Something fails and nobody notices | `left, _ := sell(...)` | Take the `err` and check it |
 
 ## Summary
 
 <Recap>
 
-- `func name(a, b int) int`, with types after names.
-- Functions can return several values.
-- Failure comes back as an `error`; `nil` means no error.
-- `defer` postpones a statement until the function finishes.
+- A function that can fail gives `(result, error)`.
+- `nil` means there is no problem.
+- Check `err` on the very next line.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="go-fungsi-01" />
-<Exercise id="go-fungsi-02" />
+<Exercise id="go-fungsi-04" />
+
+<Exercise id="go-fungsi-05" />

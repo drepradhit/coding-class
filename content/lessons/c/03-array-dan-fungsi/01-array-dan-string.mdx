@@ -1,99 +1,140 @@
 ---
-title: Array dan String
-description: Simpan banyak nilai bertipe sama dalam array, dan kenali string sebagai array karakter.
+title: "Array dan string"
+description: "Simpan banyak nilai dalam satu nama, lalu baca dan bandingkan teks dengan aman."
 track: c
 module: Array dan Fungsi
 order: 1
-duration: 8
 level: pemula
-exercises: [c-array-01, c-array-02]
 tags: [array, string, strlen, strcpy, sizeof]
-updatedAt: 2026-12-06
+duration: 19
+exercises: [c-array-03, c-array-04, c-array-05]
+updatedAt: 2026-12-24
 ---
 
-## Deretan kotak bernomor
+## Tujuan
 
-<Scene action="carry" say="Lima loker, nomor 0 sampai 4.">
-Array adalah deretan kotak bertipe sama yang berdempetan di memori. Ukurannya ditentukan saat dibuat dan tidak bisa berubah.
-</Scene>
+Kamu bisa menyimpan daftar harga, menelusurinya dengan perulangan, dan membandingkan teks.
+
+## Sebelum mulai
+
+Buat file `daftar.c`. Kamu butuh `for` dari materi sebelumnya.
+
+## Array: satu nama, banyak tempat
 
 ```c
-int scores[5] = {80, 75, 90, 60, 85};
-int total = 0;
+int harga[3] = {15000, 8000, 12000};
+```
 
-for (int i = 0; i < 5; i++) {
-    total += scores[i];
+| Tulisan | Nilainya |
+|---|---|
+| `harga[0]` | `15000` |
+| `harga[1]` | `8000` |
+| `harga[2]` | `12000` |
+| `harga[3]` | **Tidak ada.** Ini di luar array |
+
+Nomornya mulai dari **0**. Array berisi 3 nilai punya nomor 0, 1, dan 2.
+
+## Mencari yang termahal
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int harga[] = {15000, 8000, 12000};
+    int n = sizeof harga / sizeof harga[0];
+    int total = 0, termahal = harga[0];
+
+    for (int i = 0; i < n; i++) {
+        total += harga[i];
+        if (harga[i] > termahal) termahal = harga[i];
+    }
+
+    printf("Jumlah: %d\n", n);
+    printf("Total: %d\n", total);
+    printf("Termahal: %d\n", termahal);
+    return 0;
 }
-printf("Pertama: %d\n", scores[0]);
-printf("Rata-rata: %.1f\n", total / 5.0);
 ```
 
 <Output>
-Pertama: 80
-Rata-rata: 78.0
+Jumlah: 3
+Total: 35000
+Termahal: 15000
 </Output>
 
-<Callout type="warning">
-C tidak mengecek batas array. `scores[5]` atau `scores[10]` tetap di-compile, tapi membaca memori sembarangan. Ini salah satu sumber bug paling berbahaya.
-</Callout>
+`sizeof harga / sizeof harga[0]` menghitung banyaknya isi, jadi kamu tidak perlu mengubah angka 3 saat menambah barang. Cara ini hanya berlaku di tempat array-nya dibuat.
 
-## Panjang array
+## String adalah array huruf
 
-```c
-int len = sizeof(scores) / sizeof(scores[0]);
-printf("%d\n", len);
-```
+Teks `"Teh"` memakai **empat** tempat: `T`, `e`, `h`, dan penanda akhir `\0`. Karena itu, sediakan satu tempat lebih.
 
-<Output>
-5
-</Output>
-
-## String = array char + '\0'
-
-<Flow>
-<FlowStep icon="list" title="'H' 'a' 'i'">Huruf-hurufnya</FlowStep>
-<FlowStep icon="check" title="'\0'">Penanda akhir string</FlowStep>
-</Flow>
-
-<Chat>
-<Say who="kamu">`char name[] = "Hai";` ukurannya 3?</Say>
-<Say who="bit">4. Ada satu karakter tersembunyi `\0` di akhir sebagai tanda "string selesai di sini".</Say>
-</Chat>
+## Membaca dan membandingkan teks
 
 ```c
 #include <stdio.h>
 #include <string.h>
 
 int main(void) {
-    char first[20] = "Budi";
-    char full[40];
+    char nama[20];
 
-    strcpy(full, first);        // copy
-    strcat(full, " Santoso");   // append
-    printf("%s (%zu huruf)\n", full, strlen(full));
-    printf("%d\n", strcmp("abc", "abc"));  // 0 means equal
+    printf("Nama: ");
+    if (fgets(nama, sizeof nama, stdin) == NULL) return 1;
+    nama[strcspn(nama, "\n")] = '\0';
+
+    if (strcmp(nama, "Rani") == 0) {
+        printf("Selamat datang, pemilik warung.\n");
+    } else {
+        printf("Halo, %s (%zu huruf).\n", nama, strlen(nama));
+    }
     return 0;
 }
 ```
 
 <Output>
-Budi Santoso (12 huruf)
-0
+Nama: Rani
+Selamat datang, pemilik warung.
 </Output>
 
-String tidak bisa dibandingkan dengan `==`; pakai `strcmp`, yang menghasilkan 0 kalau sama.
+| Fungsi | Gunanya |
+|---|---|
+| `fgets` | Membaca satu baris, tidak pernah melebihi tempatnya |
+| `strcspn(nama, "\n")` | Mencari letak Enter, supaya bisa dihapus |
+| `strcmp(a, b)` | Membandingkan teks. Hasil `0` berarti sama |
+| `strlen(a)` | Menghitung panjang teks |
+
+## Coba ubah
+
+<Steps>
+
+1. Tambahkan harga keempat. Jumlah dan total harus ikut benar.
+2. Cari harga termurah.
+3. Ketik nama yang lebih panjang dari 19 huruf. Program tetap aman, tapi sisanya terpotong.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Nilai aneh di akhir daftar | Perulangan memakai `i <= n` | Pakai `i < n` |
+| `nama == "Rani"` tidak pernah benar | Yang dibandingkan alamatnya, bukan isinya | Pakai `strcmp(nama, "Rani") == 0` |
+| Sapaan pindah baris di tengah | Enter ikut tersimpan oleh `fgets` | Hapus dengan `strcspn` seperti di contoh |
+| Program rusak saat nama panjang | Memakai `scanf("%s", nama)` tanpa batas | Pakai `fgets` |
 
 ## Ringkasan
 
 <Recap>
 
-- `tipe nama[ukuran] = {...};`, index dari 0 sampai ukuran − 1, tanpa pengecekan batas.
-- Panjang array: `sizeof(arr) / sizeof(arr[0])`.
-- String adalah array `char` diakhiri `'\0'`; pakai `string.h`: `strlen`, `strcpy`, `strcat`, `strcmp`.
+- Nomor array mulai dari 0 dan berakhir di `n - 1`.
+- String diakhiri `\0`, jadi butuh satu tempat lebih.
+- Bandingkan teks dengan `strcmp`, bukan `==`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-array-01" />
-<Exercise id="c-array-02" />
+<Exercise id="c-array-03" />
+
+<Exercise id="c-array-04" />
+
+<Exercise id="c-array-05" />

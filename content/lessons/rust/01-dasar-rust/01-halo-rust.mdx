@@ -1,85 +1,156 @@
 ---
-title: Halo, Rust
-description: Buat proyek dengan cargo, tampilkan teks dengan println!, dan kenali kenapa Rust disebut aman sekaligus cepat.
+title: "Pasang Rust dan Program Pertama"
+description: "Dari laptop kosong sampai program Rust pertamamu tampil di terminal."
 track: rust
 module: Dasar Rust
 order: 1
-duration: 6
 level: pemula
-exercises: [rust-halo-01, rust-halo-02]
 tags: [cargo, println!, macro, fn main]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [rust-halo-03, rust-halo-04, rust-halo-05]
+updatedAt: 2026-12-24
 ---
 
-Rust secepat C dan C++, tapi compiler-nya menolak kode yang bisa merusak memori. Dipakai di Firefox, Discord, dan bagian dari Linux.
+## Tujuan
 
-## Proyek pertama dengan cargo
+Laptopmu punya Rust, dan kamu sudah menulis serta menjalankan programmu sendiri.
+
+## Sebelum mulai
+
+- Laptop atau komputer. HP tidak bisa dipakai untuk course ini.
+- [VS Code](https://code.visualstudio.com).
+- Bisa memakai `cd` di terminal. Belum? Lihat [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## 1. Pasang Rust
+
+Rust dipasang dengan **rustup**, alat resminya. Ikuti hanya bagian untuk sistemmu.
+
+**Windows:**
+
+<Steps>
+
+1. Buka [halaman instalasi Rust](https://www.rust-lang.org/tools/install) dan unduh **rustup-init.exe (x64)**.
+2. Jalankan file-nya. Sebuah jendela terminal terbuka.
+3. Rust juga butuh alat C++ dari Microsoft. Kalau belum ada, installer menawarkannya. Pilih pemasangan otomatis, lalu tunggu sampai selesai. Ukurannya beberapa GB.
+4. Saat ditanya cara memasang Rust, tekan **Enter** untuk pilihan standar.
+
+</Steps>
+
+**macOS**, di Terminal. Perintah pertama membuka jendela, tekan **Install** dan tunggu:
 
 ```bash
-cargo new halo
-cd halo
-cargo run
+xcode-select --install
 ```
 
-<Flow>
-<FlowStep icon="bag" title="cargo new">Buat folder proyek</FlowStep>
-<FlowStep icon="code" title="src/main.rs">Kode utamamu</FlowStep>
-<FlowStep icon="cpu" title="cargo run">Compile lalu jalankan</FlowStep>
-</Flow>
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+**Linux** (Ubuntu dan Debian):
+
+```bash
+sudo apt install build-essential curl
+```
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Di macOS dan Linux, tekan **Enter** saat ditanya. Tutup terminal, buka yang baru, lalu periksa:
+
+```bash
+rustc --version
+cargo --version
+```
+
+Di VS Code, pasang extension **rust-analyzer** supaya kesalahan ditandai saat kamu mengetik.
+
+## 2. Buat proyek
+
+**Cargo** membuat, menjalankan, dan menguji proyek Rust.
+
+```bash
+cargo new learn
+cd learn
+```
+
+Buka folder `learn` di VS Code:
+
+| File | Isinya |
+|---|---|
+| `src/main.rs` | Kodemu |
+| `Cargo.toml` | Nama dan pengaturan proyek |
+
+## 3. Tulis dan jalankan
+
+Ganti isi `src/main.rs`, lalu simpan:
 
 ```rust
 fn main() {
     println!("Halo, Rust!");
-    let name = "Rani";
-    let level = 5;
-    println!("{} ada di level {}", name, level);
-    println!("{name} butuh {} XP lagi", 100 - level * 10);
+    println!("Harga donat: Rp{}", 3500 * 2);
 }
+```
+
+Buka **Terminal → New Terminal**:
+
+```bash
+cargo run -q
 ```
 
 <Output>
 Halo, Rust!
-Rani ada di level 5
-Rani butuh 50 XP lagi
+Harga donat: Rp7000
 </Output>
 
-<Chat>
-<Say who="kamu">Kenapa `println` ada tanda serunya?</Say>
-<Say who="bit">Tanda `!` artinya itu **macro**, bukan fungsi biasa. Macro bisa menerima jumlah argumen yang berubah-ubah dan memeriksa pola `{}` saat compile.</Say>
-</Chat>
+| Bagian | Artinya |
+|---|---|
+| `fn main()` | Program mulai dari sini |
+| `println!(...)` | Tampilkan satu baris. Tanda `!` wajib |
+| `{}` | Tempat untuk nilai yang ditulis setelah koma |
+| `;` | Akhir perintah |
 
-<Compare>
-<Side title="{}" tone="teal">
+`-q` menyembunyikan catatan Cargo. Tanpa itu kamu juga melihat `Compiling` dan `Running`.
 
-Tempat nilai berikutnya, atau tulis nama variabelnya langsung: `{name}`.
+## 4. Mencoba contoh kecil
 
-</Side>
-<Side title="{:?}" tone="sky">
+Mulai materi berikutnya, setiap contoh punya file sendiri di folder `src/bin`:
 
-Format debug, untuk melihat isi array, struct, dan lainnya.
+<Steps>
 
-</Side>
-</Compare>
+1. Di dalam `src`, buat folder `bin`.
+2. Buat file `src/bin/test.rs` berisi `fn main() { println!("Jalan!"); }`
+3. Jalankan dengan namanya, tanpa `.rs`:
 
-## Compiler yang cerewet tapi baik
+</Steps>
 
-<Chat>
-<Say who="komputer">`error[E0384]: cannot assign twice to immutable variable 'level'` … `help: consider making this binding mutable: 'mut level'`</Say>
-<Say who="bit">Pesan error Rust panjang, tapi hampir selalu memberi tahu cara memperbaikinya. Baca bagian `help`.</Say>
-</Chat>
+```bash
+cargo run -q --bin test
+```
+
+<Exercise id="rust-halo-03" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `cargo` is not recognized, atau `command not found` | Terminalnya dibuka sebelum Rust dipasang | Tutup semua terminal, buka lagi |
+| `could not find Cargo.toml` | Terminal ada di folder lain | `cd learn` |
+| `linker link.exe not found` | Alat C++ dari Microsoft belum ada | Jalankan rustup-init lagi dan terima tawarannya |
+| `cannot find function println` | `!` kurang | `println!` |
 
 ## Ringkasan
 
 <Recap>
 
-- `cargo new` membuat proyek, `cargo run` menjalankannya.
-- Program mulai dari `fn main()`.
-- `println!` adalah macro; `{}` diisi nilai, `{:?}` untuk debug.
-- Pesan error Rust biasanya berisi saran perbaikan.
+- `cargo new` membuat, `cargo run` menjalankan.
+- `println!("{}", nilai)` menampilkan nilai.
+- Contoh kecil ada di `src/bin`, dijalankan dengan `--bin`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-halo-01" />
-<Exercise id="rust-halo-02" />
+<Exercise id="rust-halo-04" />
+
+<Exercise id="rust-halo-05" />

@@ -1,237 +1,126 @@
 ---
-title: State Berisi Object dan Array
-description: Mengubah object dan array di state tanpa mengubah aslinya, memakai spread, map, dan filter.
+title: "State Berisi Objek dan Array"
+description: "Ubah keranjang dengan membuat salinan, bukan mencoret yang lama."
 track: react
 module: State dan Event
 order: 4
-duration: 20
 level: menengah
-exercises: [react-immutable-01, react-immutable-02, react-immutable-03]
 tags: [state, immutable, spread, array, object]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-immutable-04, react-immutable-05, react-immutable-06]
+updatedAt: 2026-12-24
 ---
 
-## Mencoret buku pesanan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku punya state array pesanan. Aku pakai `orders.push(baru)` lalu `setOrders(orders)`. Kok layarnya tidak berubah?</Say>
-<Say who="bit">Karena kamu mencoret buku pesanan yang **sama**. React membandingkan buku lama dan buku baru, dan karena itu buku yang sama persis, React menyimpulkan tidak ada yang berubah. Aturannya: jangan ubah buku lama, **salin** ke buku baru lalu tulis perubahannya di situ.</Say>
-</Chat>
+Kamu bisa menambah, mengubah, dan menghapus isi keranjang di state.
 
-## Kenapa harus membuat salinan?
+## Sebelum mulai
 
-React memutuskan apakah perlu render ulang dengan membandingkan nilai lama dan baru memakai `Object.is`, kira-kira seperti `===`. Untuk object dan array, yang dibandingkan adalah **alamatnya**, bukan isinya.
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
 
-<Compare>
-<Side title="Mutasi: alamat sama" tone="coral" good={false}>
-
-```jsx
-orders.push("Bakso");
-setOrders(orders);
-// old === new → React skips
-```
-
-</Side>
-<Side title="Salinan baru: alamat beda" tone="teal" good>
-
-```jsx
-setOrders([...orders, "Bakso"]);
-// old !== new → React re-renders
-```
-
-</Side>
-</Compare>
-
-Data yang tidak diubah langsung, melainkan diganti dengan salinan baru, disebut **immutable**.
-
-<KeyTerm term="Immutable">Tidak diubah di tempatnya. Untuk mengubah, buat salinan baru yang berisi perubahan, lalu berikan salinan itu ke setter.</KeyTerm>
-
-## Mengubah object di state
-
-Pakai spread `...` untuk menyalin semua properti lama, lalu timpa yang berubah:
+## Objek: salin, lalu timpa
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Profile() {
-    const [user, setUser] = useState({ name: "Rani", city: "Bandung", points: 10 });
-
-    function moveCity() {
-      setUser({ ...user, city: "Surabaya" });
-    }
-
-    function addPoints() {
-      setUser((u) => ({ ...u, points: u.points + 5 }));
-    }
-
-    return (
-      <>
-        <p>{user.name} dari {user.city}, poin {user.points}</p>
-        <button onClick={moveCity}>Pindah ke Surabaya</button>
-        <button onClick={addPoints}>+5 poin</button>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Profile />);
-</script>
-```
-</TryIt>
-
-`{ ...user, city: "Surabaya" }` berarti: buat object baru, salin semua isi `user`, lalu ganti `city`. Kalau lupa `...user`, properti `name` dan `points` akan hilang.
-
-### Object bersarang
-
-Spread hanya menyalin satu tingkat. Kalau ada object di dalam object, salin juga tingkat yang berubah:
 
 ```jsx
-const [order, setOrder] = useState({
-  customer: "Budi",
-  address: { street: "Jl. Melati 5", city: "Depok" },
-});
+import { useState } from "react";
 
-setOrder({
-  ...order,
-  address: { ...order.address, city: "Bogor" },
-});
+export default function App() {
+  const [order, setOrder] = useState({ name: "Donat", quantity: 1 });
+
+  return (
+    <main>
+      <p>
+        {order.quantity} × {order.name}
+      </p>
+      <button onClick={() => setOrder({ ...order, quantity: order.quantity + 1 })}>Tambah</button>
+    </main>
+  );
+}
 ```
 
-## Mengubah array di state
-
-Hindari method yang mengubah array asli: `push`, `pop`, `splice`, `sort`, `reverse`, dan penugasan `arr[i] = x`. Pakai versi yang membuat array baru:
-
-```text
-Tujuan        Hindari (mutasi)     Pakai (array baru)
-menambah      push, unshift        [...arr, item]  /  [item, ...arr]
-menghapus     splice, pop          arr.filter(...)
-mengubah      arr[i] = x           arr.map(...)
-mengurutkan   arr.sort()           [...arr].sort()  /  arr.toSorted()
-```
-
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<style>
-  body { font-family: sans-serif; }
-  li { margin: 4px 0; }
-  .done { text-decoration: line-through; color: gray; }
-</style>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-  let nextId = 4;
-
-  function Orders() {
-    const [orders, setOrders] = useState([
-      { id: 1, dish: "Soto ayam", done: false },
-      { id: 2, dish: "Nasi uduk", done: true },
-      { id: 3, dish: "Es teh", done: false },
-    ]);
-
-    function addOrder() {
-      setOrders([...orders, { id: nextId++, dish: "Gado-gado", done: false }]);
-    }
-
-    function removeOrder(id) {
-      setOrders(orders.filter((o) => o.id !== id));
-    }
-
-    function toggleDone(id) {
-      setOrders(orders.map((o) => (o.id === id ? { ...o, done: !o.done } : o)));
-    }
-
-    return (
-      <>
-        <button onClick={addOrder}>+ Gado-gado</button>
-        <ul>
-          {orders.map((o) => (
-            <li key={o.id}>
-              <span className={o.done ? "done" : ""}>{o.dish}</span>{" "}
-              <button onClick={() => toggleDone(o.id)}>{o.done ? "Batal" : "Selesai"}</button>{" "}
-              <button onClick={() => removeOrder(o.id)}>Hapus</button>
-            </li>
-          ))}
-        </ul>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Orders />);
-</script>
-```
 </TryIt>
 
-Tiga pola dari contoh ini akan kamu pakai terus-menerus:
+`{ ...order, quantity: 2 }` menyalin semua isi, lalu menimpa `quantity`.
 
-<Steps>
+Kenapa tidak `order.quantity = 2`? React membandingkan objek lama dengan yang baru. Kalau objeknya **sama**, React menganggap tidak ada yang berubah.
 
-1. **Tambah**: `[...orders, itemBaru]`. Salin semua, tambahkan di akhir.
-2. **Hapus**: `orders.filter((o) => o.id !== id)`. Simpan semua kecuali yang dihapus.
-3. **Ubah satu**: `orders.map((o) => (o.id === id ? { ...o, done: !o.done } : o))`. Item yang cocok diganti salinan baru, sisanya dibiarkan.
+## Array: tiga pola
 
-</Steps>
+<TryIt>
 
-<Flow>
-<FlowStep icon="database" title="Array lama">Tetap utuh, tidak disentuh</FlowStep>
-<FlowStep icon="cpu" title="filter / map / spread">Menghasilkan array baru</FlowStep>
-<FlowStep icon="fix" title="setOrders(baru)">Alamat berbeda dari yang lama</FlowStep>
-<FlowStep icon="desktop" title="Render ulang">React melihat perubahan</FlowStep>
-</Flow>
+```jsx
+import { useState } from "react";
 
-## Bonus: kenapa immutable itu bagus?
+let nextId = 1;
 
-- **Mudah dibandingkan.** React cukup mengecek alamat, tidak perlu memeriksa isi satu per satu.
-- **Riwayat aman.** Versi lama tetap utuh, sehingga fitur seperti "undo" jadi mudah.
-- **Tidak ada efek samping tersembunyi.** Komponen lain yang memegang data lama tidak ikut berubah diam-diam.
+export default function App() {
+  const [items, setItems] = useState([]);
+
+  function add(name) {
+    setItems([...items, { id: nextId++, name, quantity: 1 }]);
+  }
+  function more(id) {
+    setItems(items.map((item) => (item.id === id ? { ...item, quantity: item.quantity + 1 } : item)));
+  }
+  function remove(id) {
+    setItems(items.filter((item) => item.id !== id));
+  }
+
+  return (
+    <main>
+      <button onClick={() => add("Donat")}>+ Donat</button>
+      <button onClick={() => add("Pai")}>+ Pai</button>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            {item.quantity} × {item.name} <button onClick={() => more(item.id)}>+1</button>
+            <button onClick={() => remove(item.id)}>Hapus</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+| Mau apa | Pakai | Jangan |
+|---|---|---|
+| Menambah | `[...items, baru]` | `items.push(baru)` |
+| Mengubah satu | `items.map(...)` | `items[0].quantity = 2` |
+| Menghapus | `items.filter(...)` | `items.splice(...)` |
+| Mengurutkan | `items.toSorted(...)` | `items.sort(...)` |
+
+`map`, `filter`, dan `toSorted` memberi array baru. Kolom "Jangan" mengubah array yang lama.
+
+## Coba ubah
+
+Tambahkan tombol **Kosongkan** yang memanggil `setItems([])`.
+
+<Exercise id="react-immutable-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Mutasi" tone="coral" good={false}>
-
-- `user.city = "Bogor"; setUser(user);`
-- `orders.push(item); setOrders(orders);`
-- `orders[0].done = true;`
-- `setUser({ city: "Bogor" })`: properti lain hilang.
-
-</Side>
-<Side title="Salinan baru" tone="teal" good>
-
-- `setUser({ ...user, city: "Bogor" })`
-- `setOrders([...orders, item])`
-- `orders.map(...)` dengan `{ ...o, done: true }`
-- Selalu mulai dengan `...user`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Klik tidak mengubah tampilan | `items.push(...)` lalu `setItems(items)` | `setItems([...items, baru])` |
+| Isi lain hilang | `setOrder({ quantity: 2 })` | Salin dulu: `{ ...order, quantity: 2 }` |
+| Isi di dalam ikut berubah | `...` hanya menyalin satu lapis | Salin juga lapis dalamnya |
 
 ## Ringkasan
 
 <Recap>
 
-- React membandingkan object dan array dari alamatnya. Mutasi tidak terdeteksi.
-- Object: `{ ...lama, kunci: nilaiBaru }`. Object bersarang disalin per tingkat.
-- Tambah ke array: `[...arr, item]`. Hapus: `filter`. Ubah satu item: `map`.
-- Hindari `push`, `splice`, `sort`, dan `arr[i] = x` pada state.
-- Data immutable membuat perubahan mudah dideteksi dan riwayat tetap aman.
+- Buat objek atau array baru, jangan ubah yang lama.
+- `...` untuk menambah, `map` untuk mengubah, `filter` untuk menghapus.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-immutable-01" />
-<Exercise id="react-immutable-02" />
-<Exercise id="react-immutable-03" />
+<Exercise id="react-immutable-05" />
+
+<Exercise id="react-immutable-06" />

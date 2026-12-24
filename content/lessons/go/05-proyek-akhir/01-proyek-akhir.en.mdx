@@ -1,0 +1,272 @@
+---
+title: "Final Project: Rani's Till"
+description: "A till with its own package, tests and a record of the income."
+track: go
+module: Final Project
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [go-proyek-01, go-proyek-02, go-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You build a complete till, from an empty folder to a finished program.
+
+## Before you start
+
+Go from the [first lesson](/belajar/go/dasar-go/halo-go), and the folder `learn-go` open in VS Code together with its terminal.
+
+## 1. A new project
+
+```bash
+mkdir till
+cd till
+go mod init cashier
+```
+
+Open that folder in VS Code. You create three files:
+
+| File | What is in it |
+|---|---|
+| `shop/shop.go` | The shop's rules |
+| `shop/shop_test.go` | Proof that the rules are right |
+| `main.go` | The menu and the questions |
+
+## 2. The shop's rules: `shop/shop.go`
+
+```go
+package shop
+
+import "fmt"
+
+type Cake struct {
+	Name  string
+	Price int
+	stock int
+}
+
+func NewCake(name string, price, stock int) *Cake {
+	return &Cake{Name: name, Price: price, stock: stock}
+}
+
+func (c *Cake) Stock() int { return c.stock }
+
+type Shop struct {
+	Cakes  []*Cake
+	income int
+}
+
+func (s *Shop) Income() int { return s.income }
+
+func (s *Shop) Sell(number, quantity int) (int, error) {
+	if number < 1 || number > len(s.Cakes) {
+		return 0, fmt.Errorf("there is no cake number %d", number)
+	}
+	cake := s.Cakes[number-1]
+	if quantity < 1 || quantity > cake.stock {
+		return 0, fmt.Errorf("the quantity has to be 1 to %d", cake.stock)
+	}
+
+	cake.stock -= quantity
+	total := cake.Price * quantity
+	s.income += total
+	return total, nil
+}
+```
+
+`stock` and `income` start with a small letter, so `main.go` can only read them through `Stock()` and `Income()`. Every change has to go through `Sell`.
+
+## 3. Test first: `shop/shop_test.go`
+
+```go
+package shop
+
+import "testing"
+
+func TestSell(t *testing.T) {
+	shop := &Shop{Cakes: []*Cake{NewCake("Donut", 7000, 3)}}
+
+	total, err := shop.Sell(1, 2)
+	if err != nil || total != 14000 {
+		t.Fatalf("Sell(1, 2) = %d, %v; want 14000", total, err)
+	}
+	if left := shop.Cakes[0].Stock(); left != 1 {
+		t.Errorf("stock = %d; want 1", left)
+	}
+}
+
+func TestSellRefuses(t *testing.T) {
+	cases := []struct {
+		name             string
+		number, quantity int
+	}{
+		{"too many", 1, 4},
+		{"wrong number", 9, 1},
+		{"below zero", 1, -5},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			shop := &Shop{Cakes: []*Cake{NewCake("Donut", 7000, 3)}}
+			if _, err := shop.Sell(c.number, c.quantity); err == nil {
+				t.Error("should be refused")
+			}
+			if shop.Income() != 0 {
+				t.Errorf("income = %d; want 0", shop.Income())
+			}
+		})
+	}
+}
+```
+
+Run all tests:
+
+```bash
+go test ./...
+```
+
+It shows `ok  cashier/shop`. Change `14000` to `1`, look at the message, then change it back. With the list `cases`, a new test is a single line.
+
+## 4. The menu: `main.go`
+
+```go
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+
+	"cashier/shop"
+)
+
+var in = bufio.NewScanner(os.Stdin)
+
+func readNumber(question string) int {
+	fmt.Print(question)
+	for in.Scan() {
+		if number, err := strconv.Atoi(strings.TrimSpace(in.Text())); err == nil {
+			return number
+		}
+		fmt.Print("Type a number: ")
+	}
+	return 0
+}
+
+func save(income int) error {
+	file, err := os.OpenFile("income.txt", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	_, err = fmt.Fprintln(file, income)
+	return err
+}
+
+func main() {
+	rani := &shop.Shop{Cakes: []*shop.Cake{
+		shop.NewCake("Donut", 7000, 10),
+		shop.NewCake("Pie", 12000, 4),
+		shop.NewCake("Tart", 15000, 2),
+	}}
+
+	for {
+		for i, cake := range rani.Cakes {
+			fmt.Printf("%d. %s Rp%d (stock %d)\n", i+1, cake.Name, cake.Price, cake.Stock())
+		}
+
+		number := readNumber("Cake number, 0 to finish: ")
+		if number == 0 {
+			break
+		}
+
+		quantity := readNumber("Quantity: ")
+		total, err := rani.Sell(number, quantity)
+		if err != nil {
+			fmt.Printf("Not possible: %v\n\n", err)
+			continue
+		}
+		fmt.Printf("Rp%d\n\n", total)
+	}
+
+	fmt.Printf("Today's income: Rp%d\n", rani.Income())
+	if err := save(rani.Income()); err != nil {
+		fmt.Println("Could not save:", err)
+	}
+}
+```
+
+```bash
+go run .
+```
+
+<Output>
+1. Donut Rp7000 (stock 10)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 1
+Quantity: 2
+Rp14000
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 3
+Quantity: 5
+Not possible: the quantity has to be 1 to 2
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: abc
+Type a number: 0
+Today's income: Rp14000
+</Output>
+
+The income is added to `income.txt`, one line each time the program finishes.
+
+## 5. Turn it into one file
+
+```bash
+go build -o cashier.exe .
+```
+
+You can copy `cashier.exe` to another laptop with the same system. It does not need Go there.
+
+## 6. Make it your own
+
+Choose one or more:
+
+- Show the best seller with a `map`.
+- Read the cakes from a file with `os.ReadFile`.
+- Give 10% off above Rp50,000. Write the test **first**.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `package cashier/shop is not in std` | The name in `go.mod` is not `cashier` | Match it with the name in the `import` |
+| `cake.stock undefined (cannot refer to unexported field stock)` | You use it from `main.go` | Use `cake.Stock()` |
+| `no test files` | The file name does not end in `_test.go` | Rename it |
+
+## Summary
+
+<Recap>
+
+- The rules are in the package `shop`, the menu in `main.go`.
+- Small letters keep data inside the package.
+- `go test ./...` before you change anything.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="go-proyek-01" />
+
+<Exercise id="go-proyek-02" />
+
+<Exercise id="go-proyek-03" />

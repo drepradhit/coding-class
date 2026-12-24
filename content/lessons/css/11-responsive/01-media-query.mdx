@@ -1,163 +1,107 @@
 ---
-title: Media Query
-description: Terapkan aturan CSS yang berbeda berdasarkan lebar layar untuk membuat halaman yang nyaman di semua perangkat.
+title: "Media query"
+description: "Pakai satu kolom di HP dan dua kolom di laptop."
 track: css
 module: Desain Responsif
 order: 1
-duration: 14
 level: pemula
-exercises: [css-media-01, css-media-02, css-media-03]
 tags: [media-query, responsive, min-width, mobile-first, breakpoint]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-media-05, css-media-06, css-media-07]
+updatedAt: 2026-12-24
 ---
 
-## Satu halaman, banyak ukuran layar
+## Tujuan
 
-<Chat>
-<Say who="kamu">Halaman ku bagus di laptop tapi berantakan di HP. Apa yang salah?</Say>
-<Say who="bit">Di laptop ada ruang lebar, di HP tidak. Kamu perlu **media query** — aturan CSS yang hanya aktif pada ukuran layar tertentu. Satu halaman, banyak tampilan.</Say>
-</Chat>
+Halaman resepmu punya satu kolom di HP dan dua kolom di layar lebar.
 
-## Media query adalah kondisi CSS
+## Sebelum mulai
 
-Bayangkan kamu bilang ke CSS: "Kalau lebar layar minimal 768px, terapkan aturan ini. Kalau tidak, abaikan."
+Buka `halaman/resep-donat.html` dan `style.css`. Pastikan `<meta name="viewport">` ada di `<head>`. Tanpa itu, HP berpura-pura punya layar lebar, dan media query tidak bekerja.
 
-```css
-/* Selalu berlaku */
-.kartu { font-size: 14px; }
-
-/* Hanya berlaku saat layar minimal 768px */
-@media (min-width: 768px) {
-  .kartu { font-size: 16px; }
-}
-```
+## Aturan dengan syarat
 
 <TryIt>
+
 ```html
 <style>
-  body { font-family: sans-serif; padding: 16px; }
-  .hero { background: #bfdbfe; padding: 16px; border-radius: 8px; }
-  .hero h1 { font-size: 20px; margin: 0 0 8px; }
+  main { display: grid; gap: 12px; }
+  main div { background: gold; padding: 16px; }
 
-  @media (min-width: 600px) {
-    .hero h1 { font-size: 32px; }
-    .hero { padding: 32px; }
+  @media (min-width: 480px) {
+    main { grid-template-columns: 2fr 1fr; }
   }
 </style>
 
-<div class="hero">
-  <h1>Selamat datang di Warung Rani</h1>
-  <p>Makanan lezat siap diantar ke rumahmu.</p>
-</div>
+<main>
+  <div>Resep donat</div>
+  <div>Tips dari Rani</div>
+</main>
 ```
+
 </TryIt>
 
-Perkecil dan perbesar jendela preview — judul berubah ukuran saat melewati 600px.
+Tarik tepi hasilnya. Di bawah 480px bertumpuk, dari 480px ke atas berjajar.
 
-## Mobile-first: mulai dari kecil
+`@media (min-width: 480px)` dibaca: "Kalau layarnya **minimal** 480px, pakai juga aturan ini."
 
-Ada dua pendekatan:
+## Mulai dari HP
 
-<Compare>
-<Side title="Desktop-first" tone="coral">
+Tulis gaya HP dulu tanpa syarat, lalu tambahkan untuk layar yang lebih lebar.
 
-Tulis untuk layar besar dulu, lalu pakai `max-width` untuk mengecilkan di HP.
+| Cara | Hasilnya |
+|---|---|
+| HP dulu, `min-width` | Aturannya bertambah sedikit demi sedikit |
+| Laptop dulu, `max-width` | Banyak aturan yang harus dibatalkan |
 
-```css
-.nav { display: flex; }
-@media (max-width: 600px) {
-  .nav { display: block; }
-}
-```
+Taruh `@media` **setelah** aturan dasarnya. Media query tidak menambah kekuatan selektor, jadi yang ditulis terakhir tetap menang.
 
-</Side>
-<Side title="Mobile-first" tone="teal" good>
+## Batasnya di mana?
 
-Tulis untuk HP dulu, lalu pakai `min-width` untuk meningkatkan di layar lebar.
+Tidak ada angka ajaib. Lebarkan halaman pelan-pelan. Saat tampilannya mulai aneh, di situlah batasnya. Angka seperti 640px dan 1024px sering menjadi titik awal.
 
-```css
-.nav { display: block; }
-@media (min-width: 600px) {
-  .nav { display: flex; }
-}
-```
+## Syarat lain
 
-</Side>
-</Compare>
+| Ditulis | Berlaku kalau |
+|---|---|
+| `(prefers-color-scheme: dark)` | Pengguna memilih mode gelap |
+| `(prefers-reduced-motion: reduce)` | Pengguna minta sedikit gerakan |
+| `(hover: hover)` | Perangkatnya punya mouse |
+| `print` | Halamannya dicetak |
 
-<Callout type="tip">
-**Mobile-first lebih dianjurkan.** Saat CSS diunduh di HP, browser tidak perlu memproses aturan layar lebar yang dibuang oleh `max-width`. Halaman jadi lebih ringan dan cepat.
-</Callout>
-
-## Breakpoint umum
-
-<KeyTerm term="breakpoint">Titik lebar layar tempat desain berubah. Bukan nilai ajaib — pilih berdasarkan desainmu, bukan merek perangkat.</KeyTerm>
-
-```text
-480px   → HP kecil ke HP biasa
-640px   → HP besar
-768px   → tablet portrait
-1024px  → tablet landscape / laptop kecil
-1280px  → laptop dan monitor
-```
-
-<TryIt>
-```html
-<style>
-  .daftar { display: flex; flex-direction: column; gap: 8px; }
-  .item { background: #d1fae5; padding: 10px; border-radius: 6px; }
-
-  @media (min-width: 640px) {
-    .daftar { flex-direction: row; flex-wrap: wrap; }
-    .item { flex: 1 1 calc(50% - 4px); }
-  }
-
-  @media (min-width: 1024px) {
-    .item { flex: 1; }
-  }
-</style>
-
-<div class="daftar">
-  <div class="item">Nasi Goreng</div>
-  <div class="item">Mie Ayam</div>
-  <div class="item">Soto Betawi</div>
-  <div class="item">Gado-gado</div>
-</div>
-```
-</TryIt>
-
-## Meta viewport: wajib ada di setiap halaman
-
-Tanpa ini, browser HP akan memuat halaman sebagai versi "zoom keluar" dari layar laptop:
-
-```html
-<meta name="viewport" content="width=device-width, initial-scale=1">
-```
-
-<Callout type="important">
-Tag `meta viewport` WAJIB ada di `<head>` setiap halaman. Tanpa ini media query kamu tidak akan bekerja seperti yang diharapkan di perangkat nyata.
-</Callout>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Pastikan `meta viewport` ada di `<head>`.
-2. Tulis gaya dasar untuk HP (mobile-first).
-3. Tambahkan `@media (min-width: NNpx)` untuk layar yang lebih lebar.
-4. Pilih breakpoint berdasarkan kontenmu, bukan nama perangkat.
+1. Pindahkan `grid-template-columns: 2fr 1fr` di halaman resep ke dalam `@media (min-width: 720px)`.
+2. Pindahkan juga `grid-column: span 2` di kartu promo.
+3. Buka tampilan HP di DevTools, pilih **Responsive**, lalu tarik lebarnya dari 320 sampai 1200.
+4. Coba juga di HP sungguhan.
 
 </Steps>
 
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| HP menampilkan versi laptop yang kecil | `viewport` tidak ada | Tambahkan `<meta name="viewport" ...>` |
+| Media query diabaikan | Ditulis sebelum aturan dasarnya | Pindahkan ke bawah |
+| Tidak bekerja sama sekali | `}` penutupnya kurang satu | Hitung: satu untuk aturan, satu untuk `@media` |
+
+## Ringkasan
+
 <Recap>
 
-- `@media (min-width: 768px) { ... }` berlaku hanya saat layar selebar itu atau lebih.
-- Mobile-first: tulis untuk HP dulu, tingkatkan dengan `min-width`.
-- Breakpoint umum: 480, 640, 768, 1024, 1280px.
-- Tag `meta viewport` wajib ada agar media query bekerja di HP nyata.
+- Gaya HP dulu, lalu `@media (min-width: ...)`.
+- Taruh setelah aturan dasar.
+- Batasnya di tempat tampilannya mulai rusak.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-media-01" />
-<Exercise id="css-media-02" />
-<Exercise id="css-media-03" />
+<Exercise id="css-media-05" />
+
+<Exercise id="css-media-06" />
+
+<Exercise id="css-media-07" />

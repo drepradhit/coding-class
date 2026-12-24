@@ -1,108 +1,172 @@
 ---
-title: Result dan Penanganan Error
-description: Kembalikan keberhasilan atau kegagalan dengan Result, teruskan error dengan tanda tanya, dan tahu kapan unwrap boleh dipakai.
+title: "Result dan Error"
+description: "Kegagalan adalah nilai biasa yang tidak bisa kamu lupakan."
 track: rust
 module: Koleksi dan Error
 order: 2
-duration: 8
 level: lanjut
-exercises: [rust-result-01, rust-result-02]
 tags: [Result, Ok, Err, "?", unwrap, expect, panic]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-result-03, rust-result-04, rust-result-05]
+updatedAt: 2026-12-24
 ---
 
-## Result: berhasil atau gagal
+## Tujuan
 
-<Compare>
-<Side title="Ok(nilai)" tone="teal">
+Kamu bisa menangani kegagalan, meneruskannya dengan `?`, dan membuat jenis error sendiri.
 
-Berhasil, ini hasilnya.
+## Sebelum mulai
 
-</Side>
-<Side title="Err(error)" tone="coral">
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
 
-Gagal, ini alasannya.
+## `Ok` atau `Err`
 
-</Side>
-</Compare>
-
-```rust
-fn withdraw(balance: u32, amount: u32) -> Result<u32, String> {
-    if amount > balance {
-        Err(format!("saldo kurang {}", amount - balance))
-    } else {
-        Ok(balance - amount)
-    }
-}
-
-match withdraw(50000, 80000) {
-    Ok(left) => println!("Sisa {left}"),
-    Err(e) => println!("Gagal: {e}"),
-}
-```
-
-<Output>
-Gagal: saldo kurang 30000
-</Output>
-
-## Tanda tanya: teruskan error
+Buat `src/bin/parse.rs`:
 
 ```rust
 use std::num::ParseIntError;
 
-fn total_price(qty: &str, price: &str) -> Result<i32, ParseIntError> {
-    let q: i32 = qty.parse()?;
-    let p: i32 = price.parse()?;
-    Ok(q * p)
+fn total(text: &str) -> Result<u32, ParseIntError> {
+    let mut sum = 0;
+    for line in text.lines() {
+        let price: u32 = line.trim().parse()?;
+        sum += price;
+    }
+    Ok(sum)
 }
 
-println!("{:?}", total_price("3", "5000"));
-println!("{:?}", total_price("tiga", "5000"));
+fn main() {
+    println!("{:?}", total("7000\n12000"));
+
+    match total("7000\ntiga") {
+        Ok(sum) => println!("{sum}"),
+        Err(error) => println!("Ditolak: {error}"),
+    }
+}
+```
+
+```bash
+cargo run -q --bin parse
 ```
 
 <Output>
-Ok(15000)
-Err(ParseIntError \{ kind: InvalidDigit \})
+Ok(19000)
+Ditolak: invalid digit found in string
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="qty.parse()?">Berhasil? Ambil isinya</FlowStep>
-<FlowStep icon="walk" title="Gagal?">Langsung keluar dari fungsi membawa Err</FlowStep>
-</Flow>
+`Result<u32, ParseIntError>` berisi `Ok` dengan angkanya, atau `Err` dengan alasannya. `?` berarti: kalau `Ok`, ambil isinya. Kalau `Err`, keluar dari fungsi ini dan berikan errornya ke pemanggil.
 
-## unwrap dan expect
+## Error buatan sendiri
 
-<Compare>
-<Side title=".unwrap() / .expect()" tone="coral">
-
-Ambil isi `Ok`/`Some`, atau **panik** dan hentikan program. Cocok untuk contoh kecil dan tes.
-
-</Side>
-<Side title="match, if let, ?" tone="teal" good>
-
-Tangani kegagalan dengan benar. Pakai ini di program sungguhan.
-
-</Side>
-</Compare>
+Buat `src/bin/refuse.rs`:
 
 ```rust
-let port: u16 = "8080".parse().expect("port harus angka");
+use std::fmt;
+
+enum OrderError {
+    Empty,
+    SoldOut { left: u32 },
+}
+
+impl fmt::Display for OrderError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            OrderError::Empty => write!(f, "jumlah harus lebih dari 0"),
+            OrderError::SoldOut { left } => write!(f, "tinggal {left}"),
+        }
+    }
+}
+
+fn sell(stock: u32, quantity: u32) -> Result<u32, OrderError> {
+    if quantity == 0 {
+        return Err(OrderError::Empty);
+    }
+    if quantity > stock {
+        return Err(OrderError::SoldOut { left: stock });
+    }
+    Ok(stock - quantity)
+}
+
+fn main() {
+    for quantity in [3, 10, 0] {
+        match sell(4, quantity) {
+            Ok(left) => println!("Sisa: {left}"),
+            Err(error) => println!("Ditolak: {error}"),
+        }
+    }
+}
 ```
 
-`expect` sama dengan `unwrap`, tapi pesanmu ikut tampil saat panik, jadi lebih mudah dilacak.
+```bash
+cargo run -q --bin refuse
+```
+
+<Output>
+Sisa: 1
+Ditolak: tinggal 4
+Ditolak: jumlah harus lebih dari 0
+</Output>
+
+Setiap alasan punya nama, jadi kode lain bisa membedakannya. `Display` menentukan teks yang dilihat pembeli.
+
+## File dan `main` yang bisa gagal
+
+Buat `src/bin/note.rs`:
+
+```rust
+use std::{fs, io};
+
+fn main() -> io::Result<()> {
+    fs::write("note.txt", "Buka jam 8\n")?;
+    print!("{}", fs::read_to_string("note.txt")?);
+
+    match fs::read_to_string("missing.txt") {
+        Ok(text) => print!("{text}"),
+        Err(error) => println!("{:?}", error.kind()),
+    }
+    Ok(())
+}
+```
+
+```bash
+cargo run -q --bin note
+```
+
+<Output>
+Buka jam 8
+NotFound
+</Output>
+
+File ditutup sendiri saat pemiliknya hilang. `main` juga boleh memberi `Result`, supaya `?` bisa dipakai di dalamnya.
+
+| Cara | Pakai kalau |
+|---|---|
+| `match` | Kamu tahu harus berbuat apa |
+| `?` | Biar pemanggil yang memutuskan |
+| `expect("alasan")` | Kegagalan di sini berarti ada bug. Program berhenti |
+
+<Exercise id="rust-result-03" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `unused Result that must be used` | Kegagalannya diabaikan | `?` atau `match` |
+| `E0277: the ? operator can only be used in a function that returns Result` | Fungsinya tidak memberi `Result` | Ubah tipe hasilnya |
+| `called Result::unwrap() on an Err value` | `unwrap()` pada ketikan pengguna | `match` |
 
 ## Ringkasan
 
 <Recap>
 
-- `Result<T, E>` = `Ok(T)` atau `Err(E)`.
-- `?` mengambil isi `Ok`, atau langsung mengembalikan `Err` dari fungsi.
-- `unwrap`/`expect` panik saat gagal; pakai seperlunya.
-- Rust memaksa kamu memikirkan kegagalan sejak menulis kode.
+- `Result` berisi `Ok` atau `Err`.
+- `?` meneruskan kegagalan ke pemanggil.
+- Enum error memberi nama pada setiap alasan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-result-01" />
-<Exercise id="rust-result-02" />
+<Exercise id="rust-result-04" />
+
+<Exercise id="rust-result-05" />

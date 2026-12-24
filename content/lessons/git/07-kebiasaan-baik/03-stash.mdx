@@ -1,118 +1,73 @@
 ---
-title: git stash
-description: Menyimpan editan yang belum selesai sementara waktu supaya kamu bisa pindah branch dengan bersih.
+title: "git stash"
+description: "Simpan pekerjaan setengah jadi sebentar, kerjakan yang mendesak, lalu lanjutkan."
 track: git
 module: Kebiasaan Baik
 order: 3
-duration: 11
 level: menengah
-exercises: [git-stash-01, git-stash-02, git-stash-03]
 tags: [stash, branch, interupsi]
-updatedAt: 2026-12-07
+duration: 8
+exercises: [git-stash-04, git-stash-05, git-stash-06]
+updatedAt: 2026-12-24
 ---
 
-## Interupsi mendadak
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku sedang setengah jalan mengedit menu, tiba-tiba Budi minta perbaiki bug di main. Git menolak aku pindah branch!</Say>
-<Say who="bit">Editanmu belum di-commit, dan Git takut menimpanya. Daripada commit setengah jadi, simpan sementara dengan `git stash`.</Say>
-</Chat>
+Kamu bisa pindah branch dengan pekerjaan yang belum siap di-commit.
 
-<Scene action="carry" say="Masukkan barang ke loker dulu.">
+## Sebelum mulai
 
-Kamu sedang membawa banyak barang, lalu diminta membantu di kasir. Kamu titipkan dulu barangnya di loker, bantu kasir, kemudian ambil lagi. Stash adalah lokermu.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Ada yang mendesak
 
-<KeyTerm term="Stash">Tempat penyimpanan sementara untuk editan yang belum di-commit. Folder kerjamu kembali bersih sampai kamu mengambilnya lagi.</KeyTerm>
+Rani sedang mengubah menu di `promo`, lalu harga di `main` ternyata salah. Pekerjaannya belum siap di-commit.
 
-## Alur stash
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit switch -c promo\necho \"Tart 90000\" >> menu.txt"} cmd={"git status -s\ngit stash push -m \"Tart belum jadi\"\ngit status -s\ngit stash list"} />
 
-<Flow>
-<FlowStep icon="bag" title="stash">Simpan editan, folder jadi bersih</FlowStep>
-<FlowStep icon="fix" title="Kerjakan urusan lain">Pindah branch, perbaiki, commit</FlowStep>
-<FlowStep icon="check" title="stash pop">Kembali dan ambil editanmu</FlowStep>
-</Flow>
+`git stash` menyimpan perubahan itu di tempat terpisah, dan foldermu kembali bersih. Sekarang kamu bisa `git switch main`, memperbaiki, commit, dan kembali.
 
-```bash
-git status
-```
+## Lanjutkan
 
-<Output>
-On branch fitur-menu
-Changes not staged for commit:
-	modified:   menu.html
-</Output>
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit switch -c promo\necho \"Tart 90000\" >> menu.txt\ngit stash push -m \"Tart belum jadi\"\ngit switch main"} cmd={"git switch promo\ngit stash pop\ngit status -s"} />
 
-```bash
-git stash
-git switch main
-```
+| Perintah | Untuk |
+|---|---|
+| `git stash pop` | Kembalikan yang terakhir dan hapus dari daftar |
+| `git stash apply` | Kembalikan, tapi tetap ada di daftar |
+| `git stash list` | Lihat yang tersimpan |
+| `git stash -u` | Ikutkan file baru yang belum dicatat |
 
-<Output>
-Saved working directory and index state WIP on fitur-menu: 4be90a1 Tambah daftar menu
-Switched to branch 'main'
-</Output>
+## Stash atau commit?
 
-Selesai mengurus bug, kembali dan ambil editanmu:
+Stash untuk menit atau jam. Lebih lama dari itu, buat commit di branch-mu: stash mudah terlupa, dan tidak ikut di-push.
 
-```bash
-git switch fitur-menu
-git stash pop
-```
+## Praktik
 
-<Output>
-On branch fitur-menu
-Changes not staged for commit:
-	modified:   menu.html
-Dropped refs/stash (3f9c1d2a8b7e)
-</Output>
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-## Perintah stash lainnya
+<Exercise id="git-stash-04" />
 
-```bash
-git stash list          # see everything in the stash
-git stash push -m "menu draft"   # stash with a name
-git stash apply         # restore but keep it in the stash
-git stash drop          # throw the newest stash away
-```
+## Kesalahan yang sering terjadi
 
-<Callout type="info">
-Secara bawaan stash hanya menyimpan file yang sudah dilacak. File baru yang belum pernah di-add tetap di tempat. Tambahkan `-u` kalau ingin ikut menyimpannya.
-</Callout>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Bikin repot" tone="coral" good={false}>
-
-- Commit setengah jadi dengan pesan "wip" hanya untuk pindah branch
-- Lupa bahwa ada stash lalu editan seolah hilang
-- Menumpuk banyak stash tanpa nama
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `git stash`, urus interupsi, lalu `git stash pop`
-- Cek `git stash list` kalau ragu
-- Beri nama dengan `git stash push -m`
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| File baru tertinggal di folder | `stash` melewati file untracked | `git stash -u` |
+| Konflik saat `pop` | Baris yang sama berubah | Selesaikan seperti [konflik biasa](/belajar/git/branch/konflik). Stash-nya belum dihapus |
+| Lupa isi stash | Tidak diberi nama | `git stash push -m "..."` |
 
 ## Ringkasan
 
 <Recap>
 
-- `git stash` menyimpan editan yang belum di-commit dan membersihkan folder.
-- `git stash pop` mengembalikan editan dan menghapusnya dari daftar.
-- `git stash list` menampilkan isi stash. `apply` mengembalikan tanpa menghapus.
-- Tambahkan `-u` untuk ikut menyimpan file baru.
+- `git stash` menyimpan sebentar, `git stash pop` mengembalikan.
+- Beri nama dengan `push -m`.
+- Lebih dari sehari? Commit di branch saja.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-stash-01" />
-<Exercise id="git-stash-02" />
-<Exercise id="git-stash-03" />
+<Exercise id="git-stash-05" />
+
+<Exercise id="git-stash-06" />

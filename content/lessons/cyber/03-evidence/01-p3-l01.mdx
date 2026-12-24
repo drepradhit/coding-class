@@ -1,33 +1,95 @@
 ---
 title: "Scope dan setup lab"
-description: "Cocokkan identitas layanan latihan dengan izin yang tercatat."
+description: "Siapkan web latihan di laptopmu sendiri, dan pastikan targetnya benar sebelum menguji."
 track: cyber
 module: "Membaca bukti"
 order: 1
-duration: 12
-level: menengah
-exercises: [cyber-p3-l01-01]
+duration: 30
+level: pemula
+exercises: [cyber-p3-l01-02, cyber-p3-l01-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Cocokkan identitas layanan latihan dengan izin yang tercatat.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu punya web latihan yang berjalan di laptopmu sendiri, dan tahu cara memastikan targetnya benar.
 
-<CyberScene id="cyber-p3-l01-01" />
+## Sebelum mulai
 
-## Latihan
+- Untuk bagian laptop: Windows, macOS, atau Linux, ruang kosong sekitar 5 GB, dan internet untuk mengunduh.
+- Hanya punya HP? Lewati bagian laptop. Praktik di halaman ini tetap bisa dikerjakan sampai selesai.
 
-<Exercise id="cyber-p3-l01-01" />
+## Kenapa memakai laptop sendiri?
+
+Alat seperti Burp Suite bisa mengubah dan mengulang request. Di web orang lain, itu butuh izin tertulis. Di laptopmu sendiri, kamu pemiliknya, jadi bebas mencoba dan merusak.
+
+Kita memakai **OWASP Juice Shop**, toko jus yang sengaja dibuat lemah untuk belajar.
+
+## Pasang Juice Shop
+
+Cara termudah memakai Docker, program yang menjalankan aplikasi dalam kotak terpisah.
+
+<Steps>
+
+1. **Pasang Docker Desktop** dari [docker.com](https://www.docker.com/products/docker-desktop/). Pilih yang sesuai sistemmu, buka file hasil unduhan, dan ikuti sampai selesai.
+2. **Buka Docker Desktop** dan tunggu sampai statusnya berjalan. Biarkan tetap terbuka.
+3. **Buka terminal** di laptopmu. Di Windows boleh PowerShell atau Git Bash.
+4. **Unduh Juice Shop.** Tunggu sampai selesai, ukurannya ratusan MB.
+
+   ```bash
+   docker pull bkimminich/juice-shop
+   ```
+
+5. **Jalankan.** Jangan tutup terminal ini selama latihan.
+
+   ```bash
+   docker run --rm -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+   ```
+
+6. **Buka browser** ke `http://localhost:3000`.
+
+</Steps>
+
+**Berhasil kalau** muncul toko bernama OWASP Juice Shop dengan gambar jus. Untuk mematikannya, kembali ke terminal tadi lalu tekan `Ctrl + C`.
+
+Bagian `127.0.0.1` di perintah itu penting. Artinya hanya laptopmu yang bisa membuka toko ini, bukan orang lain di Wi-Fi yang sama.
+
+<Callout type="info">
+Tidak bisa memakai Docker? Pasang [Node.js](https://nodejs.org) versi LTS dan [Git](https://git-scm.com/downloads), lalu jalankan `git clone https://github.com/juice-shop/juice-shop.git --depth 1`, `cd juice-shop`, `npm install`, dan `npm start`. Alamatnya sama.
+</Callout>
+
+## Pastikan targetnya benar
+
+`localhost` atau `127.0.0.1` selalu berarti "komputer ini". Tapi itu belum memberi tahu **program apa** yang menjawab. Cek tiga hal: alamat, port, dan isi halamannya.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l01-02" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan atau gejala | Artinya | Yang harus dilakukan |
+|---|---|---|
+| `docker: command not found` | Docker belum terpasang, atau terminal dibuka sebelum pemasangan selesai | Tutup terminal, buka lagi |
+| `Cannot connect to the Docker daemon` | Docker Desktop belum dibuka | Buka aplikasinya, tunggu sampai berjalan |
+| `port is already allocated` | Port 3000 dipakai program lain | Ganti angka tengahnya: `-p 127.0.0.1:3001:3000`, lalu buka `localhost:3001` |
+| Halaman tidak muncul | Juice Shop belum selesai menyala | Tunggu sekitar satu menit, lalu muat ulang |
 
 ## Ringkasan
 
 <Recap>
 
-- Scope menentukan batas tindakan.
-- Akses publik bukan izin melakukan pengujian.
+- Berlatih di aplikasi milikmu sendiri, di komputer sendiri.
+- `127.0.0.1:3000:3000` membuat aplikasi hanya terbuka untuk laptopmu.
+- Pastikan alamat, port, dan isi halaman cocok dengan scope.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l01-03" />

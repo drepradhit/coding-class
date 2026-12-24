@@ -1,106 +1,139 @@
 ---
-title: Kondisi dan Perulangan
-description: Pakai if, switch yang wajib lengkap, dan for-in dengan rentang untuk mengatur alur program Swift.
+title: "Kondisi dan Perulangan"
+description: "Pilih jalan dengan if dan switch, ulangi dengan for dan while."
 track: swift
 module: Alur dan Fungsi
 order: 1
-duration: 7
 level: pemula
-exercises: [swift-alur-01, swift-alur-02]
 tags: [if, switch, for-in, range, while, stride]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [swift-alur-03, swift-alur-04, swift-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if
+## Tujuan
+
+Programmu bisa memilih, menghitung, dan menampilkan menu yang terus bertanya.
+
+## Sebelum mulai
+
+Swift dari [materi pertama](/belajar/swift/dasar-swift/halo-swift), dan folder `belajar-swift` terbuka di VS Code bersama terminalnya.
+
+## Memilih dan mengulang
+
+Buat `stock.swift`:
 
 ```swift
-let battery = 15
-if battery < 20 {
-    print("Isi daya dulu")
-} else {
-    print("Aman")
+for stock in [0, 4, 12] {
+    if stock == 0 {
+        print("Habis")
+    } else if stock < 5 {
+        print("Tinggal \(stock)")
+    } else {
+        print("Banyak")
+    }
 }
-```
 
-<Output>
-Isi daya dulu
-</Output>
+for number in 1...3 {
+    print("Antrean \(number)")
+}
 
-## switch harus lengkap
+for cake in ["Donat", "Pai"] {
+    print("- \(cake)")
+}
 
-```swift
-let score = 84
-switch score {
-case 90...100:
-    print("A")
-case 80..<90:
-    print("B")
-case 70..<80:
-    print("C")
+let hour = 15
+switch hour {
+case 8..<12:
+    print("Pagi")
+case 12..<17:
+    print("Siang")
 default:
-    print("D")
+    print("Tutup")
 }
 ```
 
+```bash
+swift stock.swift
+```
+
 <Output>
-B
+Habis
+Tinggal 4
+Banyak
+Antrean 1
+Antrean 2
+Antrean 3
+- Donat
+- Pai
+Siang
 </Output>
 
-<Chat>
-<Say who="kamu">Nggak ada `break`?</Say>
-<Say who="bit">Swift berhenti otomatis di akhir setiap case. Tapi switch **wajib** menangani semua kemungkinan, jadi untuk angka kamu butuh `default`.</Say>
-</Chat>
+| Tulisan | Artinya |
+|---|---|
+| `1...3` | 1, 2, 3 |
+| `1..<3` | 1, 2. Yang terakhir tidak ikut |
+| `for cake in cakes` | Setiap isi daftar |
+| `case 8..<12` | Nilainya di antara 8 dan 12 |
+| `default` | Selain itu. Wajib kalau belum semua kemungkinan ditangani |
 
-## Rentang
+Syarat ditulis tanpa kurung, tapi `{ }` selalu wajib. `case` berhenti sendiri, tanpa `break`.
 
-<Flow>
-<FlowStep icon="list" title="1...5">1 sampai 5 (tertutup)</FlowStep>
-<FlowStep icon="list" title="0..<5">0 sampai 4 (setengah terbuka)</FlowStep>
-<FlowStep icon="walk" title="stride(from:to:by:)">Lompat atau mundur</FlowStep>
-</Flow>
+## Menu yang terus bertanya
+
+Buat `menu.swift`:
 
 ```swift
-for i in 1...3 {
-    print("Putaran \(i)")
-}
+while true {
+    print("p = pesan, x = keluar: ", terminator: "")
+    guard let choice = readLine(), choice != "x" else { break }
 
-for n in stride(from: 10, to: 0, by: -4) {
-    print(n, terminator: " ")
+    if choice == "p" {
+        print("Satu donat dicatat")
+    } else {
+        print("Tidak ada di menu")
+    }
 }
-print()
+print("Sampai jumpa")
+```
 
-let fruits = ["apel", "salak"]
-for (i, fruit) in fruits.enumerated() {
-    print("\(i): \(fruit)")
-}
-
-var fuel = 10
-while fuel > 0 { fuel -= 3 }
-print(fuel)
+```bash
+swift menu.swift
 ```
 
 <Output>
-Putaran 1
-Putaran 2
-Putaran 3
-10 6 2 
-0: apel
-1: salak
--2
+p = pesan, x = keluar: p
+Satu donat dicatat
+p = pesan, x = keluar: z
+Tidak ada di menu
+p = pesan, x = keluar: x
+Sampai jumpa
 </Output>
+
+`guard` berarti "ini harus benar, kalau tidak keluar". Setelah barisnya, `choice` pasti berisi teks.
+
+<Exercise id="swift-alur-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `type 'Int' cannot be used as a boolean` | `if stock` | `if stock > 0` |
+| `switch must be exhaustive` | Belum semua kemungkinan ditangani | Tambahkan `default` |
+| `Range requires lowerBound <= upperBound` | `1...0` pada daftar kosong | `for cake in cakes`, atau `0..<count` |
 
 ## Ringkasan
 
 <Recap>
 
-- `if` tanpa kurung di sekitar syarat, tapi kurung kurawal wajib.
-- `switch` wajib lengkap, tanpa `break`, bisa mencocokkan rentang.
-- `a...b` termasuk b, `a..<b` tanpa b.
-- `for x in ...`, `enumerated()` untuk indeks, `while` untuk "selama".
+- `...` sampai akhir, `..<` sebelum akhir.
+- `switch` harus menangani semuanya.
+- `guard` keluar lebih awal.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="swift-alur-01" />
-<Exercise id="swift-alur-02" />
+<Exercise id="swift-alur-04" />
+
+<Exercise id="swift-alur-05" />

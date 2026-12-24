@@ -1,170 +1,128 @@
 ---
-title: Bubbling dan Delegasi Event
-description: Memahami bagaimana event naik ke parent (bubbling), menghentikannya dengan stopPropagation, menghindari perilaku default dengan preventDefault, dan memakai delegasi untuk mengelola banyak elemen.
+title: "Bubbling dan delegasi"
+description: "Tangani banyak tombol dengan satu listener."
 track: javascript
 module: Events
 order: 2
-duration: 14
 level: pemula
-exercises: [javascript-delegate-01, javascript-delegate-02, javascript-delegate-03]
 tags: [bubbling, delegation, preventDefault, stopPropagation]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-delegate-05, javascript-delegate-06, javascript-delegate-07]
+updatedAt: 2026-12-24
 ---
 
-## Event naik seperti gelembung
+## Tujuan
 
-<Chat>
-<Say who="kamu">Saya pasang listener di div luar, tapi kok terpicu juga saat saya klik tombol di dalamnya?</Say>
-<Say who="bit">Itulah **bubbling**! Event mulai dari elemen yang diklik, lalu naik ke parent, grandparent, terus sampai `document`. Seperti gelembung udara di air—naik terus ke atas.</Say>
-</Chat>
+Tombol di setiap kartu bekerja, termasuk kartu yang baru ditambahkan nanti.
+
+## Sebelum mulai
+
+Kamu sudah bisa `addEventListener` dari materi [Event](/belajar/javascript/events/addeventlistener).
+
+## Kejadian naik ke atas
 
 <TryIt>
+
 ```html
-<div id="luar" style="padding:20px;background:#fef3c7">
-  Div luar
-  <button id="dalam">Tombol dalam</button>
+<div id="card" style="padding: 20px; background: gold">
+  <button>Pesan</button>
 </div>
-<p id="log"></p>
 
 <script>
-  const log = document.getElementById("log");
-
-  document.getElementById("luar").addEventListener("click", () => {
-    log.textContent += " → DIV";
+  document.querySelector("button").addEventListener("click", () => {
+    console.log("tombol");
   });
-  document.getElementById("dalam").addEventListener("click", () => {
-    log.textContent += " → BUTTON";
+  document.querySelector("#card").addEventListener("click", () => {
+    console.log("kartu");
   });
 </script>
 ```
+
 </TryIt>
 
-Klik tombol: kamu akan melihat `→ BUTTON → DIV` karena event naik ke div setelah ditangani tombol.
+Menekan tombol menampilkan keduanya. Kejadian dimulai di tombol, lalu naik ke induknya, terus sampai ke halaman. Ini disebut **bubbling**.
 
-## Menghentikan bubbling
+## Satu listener untuk semua
 
-Gunakan `e.stopPropagation()` jika kamu tidak ingin event naik ke parent.
-
-<TryIt>
-```html
-<div id="kotak" style="padding:20px;background:#dbeafe">
-  Klik kotak
-  <button id="btn">Klik saya (tidak naik)</button>
-</div>
-<p id="info"></p>
-
-<script>
-  document.getElementById("kotak").addEventListener("click", () => {
-    document.getElementById("info").textContent = "Kotak diklik";
-  });
-  document.getElementById("btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    document.getElementById("info").textContent = "Hanya tombol";
-  });
-</script>
-```
-</TryIt>
-
-## preventDefault: hentikan perilaku bawaan
-
-Beberapa elemen punya perilaku bawaan browser yang bisa dihentikan dengan `e.preventDefault()`:
-
-- `<a href>` — pindah halaman
-- `<form>` — reload/submit halaman
-- `<input type="checkbox">` — centang/uncentang
+Itu bisa dimanfaatkan: pasang satu listener di induknya, lalu tanya tombol mana yang ditekan.
 
 <TryIt>
+
 ```html
-<form id="f">
-  <input id="nama" placeholder="Nama kamu" />
-  <button type="submit">Kirim</button>
-</form>
-<p id="hasil"></p>
-
-<script>
-  document.getElementById("f").addEventListener("submit", (e) => {
-    e.preventDefault(); // cegah reload halaman
-    const nama = document.getElementById("nama").value;
-    document.getElementById("hasil").textContent = "Halo, " + nama + "!";
-  });
-</script>
-```
-</TryIt>
-
-## Delegasi event
-
-Alih-alih memasang listener di setiap item daftar, pasang **satu listener** di parent. Manfaatkan bubbling!
-
-<Compare>
-<Side title="Tanpa delegasi" tone="coral" good={false}>
-
-```js
-// 100 tombol = 100 listener
-buttons.forEach(btn => {
-  btn.addEventListener("click", fn);
-});
-```
-
-Boros memori dan tidak bekerja untuk elemen yang ditambahkan kemudian.
-
-</Side>
-<Side title="Dengan delegasi" tone="teal" good>
-
-```js
-// 1 listener di parent
-list.addEventListener("click", (e) => {
-  if (e.target.tagName === "BUTTON") {
-    fn(e.target);
-  }
-});
-```
-
-Efisien, dan bekerja untuk elemen baru yang ditambahkan nanti.
-
-</Side>
-</Compare>
-
-<TryIt>
-```html
-<ul id="daftar">
-  <li>Kopi <button data-item="Kopi">Hapus</button></li>
-  <li>Teh <button data-item="Teh">Hapus</button></li>
-  <li>Susu <button data-item="Susu">Hapus</button></li>
+<ul id="menu">
+  <li>Donat <button data-name="Donat">Hapus</button></li>
+  <li>Bolu <button data-name="Bolu">Hapus</button></li>
 </ul>
-<p id="aksi"></p>
+<button id="add">Tambah Nastar</button>
 
 <script>
-  document.getElementById("daftar").addEventListener("click", (e) => {
-    if (e.target.tagName === "BUTTON") {
-      const item = e.target.dataset.item;
-      document.getElementById("aksi").textContent = item + " dihapus";
-      e.target.closest("li").remove();
-    }
+  const menu = document.querySelector("#menu");
+
+  menu.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    console.log("Hapus", button.dataset.name);
+    button.closest("li").remove();
+  });
+
+  document.querySelector("#add").addEventListener("click", () => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    item.textContent = "Nastar ";
+    button.textContent = "Hapus";
+    button.dataset.name = "Nastar";
+    item.append(button);
+    menu.append(item);
   });
 </script>
 ```
+
 </TryIt>
+
+- `event.target` adalah yang benar-benar ditekan, mungkin ikon di dalam tombol. `closest("button")` mencari tombolnya.
+- `if (!button) return;` mengabaikan klik di luar tombol.
+- `data-name` di HTML dibaca dengan `dataset.name`. Isinya selalu teks.
+
+Tambahkan Nastar, lalu hapus. Tombolnya bekerja tanpa listener baru.
+
+## Mencegah yang bawaan
+
+`event.preventDefault()` menghentikan perilaku bawaan browser, misalnya pindah halaman saat link ditekan atau mengirim form.
+
+`event.stopPropagation()` menghentikan bubbling. Jarang dibutuhkan, dan bisa membuat bagian lain berhenti bekerja.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Pasang listener di **parent** container, bukan di setiap child.
-2. Di dalam handler, cek `e.target.tagName` atau `e.target.matches("selector")`.
-3. Ambil data dari atribut `data-*` dengan `e.target.dataset.namaData`.
-4. Ini bekerja bahkan untuk elemen yang dibuat belakangan.
+1. Beri setiap kartu `<button data-name="...">Pesan</button>`.
+2. Pasang **satu** listener di pembungkusnya.
+3. Tampilkan nama kue yang dipesan.
 
 </Steps>
 
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tombol yang baru dibuat tidak bekerja | Listener dipasang di tombol lama saja | Pasang di induknya |
+| `closest(...)` `null` | Klik di luar tombol | `if (!button) return;` |
+| `data-cake-id` tidak terbaca | Namanya menjadi `cakeId` | `dataset.cakeId` |
+
+## Ringkasan
+
 <Recap>
 
-- Event **bubbles** dari target ke parent sampai `document`.
-- `e.stopPropagation()` menghentikan bubble ke atas.
-- `e.preventDefault()` mencegah perilaku bawaan browser (reload, navigasi).
-- **Delegasi** memasang satu listener di parent dan memeriksa `e.target`.
+- Kejadian naik dari yang ditekan ke induknya.
+- Satu listener di induk menangani semua, termasuk yang baru.
+- `event.target.closest("button")` menemukan tombolnya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-delegate-01" />
-<Exercise id="javascript-delegate-02" />
-<Exercise id="javascript-delegate-03" />
+<Exercise id="javascript-delegate-05" />
+
+<Exercise id="javascript-delegate-06" />
+
+<Exercise id="javascript-delegate-07" />

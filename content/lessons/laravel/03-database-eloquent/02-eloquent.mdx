@@ -1,109 +1,179 @@
 ---
-title: Eloquent ORM
-description: Baca, buat, ubah, dan hapus data lewat model Eloquent, susun query berantai, dan lindungi kolom dengan fillable.
+title: "Eloquent"
+description: "Baca, tambah, ubah, dan hapus kue tanpa menulis SQL."
 track: laravel
 module: Database dan Eloquent
 order: 2
-duration: 10
 level: menengah
-exercises: [laravel-eloquent-01, laravel-eloquent-02]
 tags: [eloquent, model, query, fillable, crud, paginate]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [laravel-eloquent-04, laravel-eloquent-05, laravel-eloquent-06, laravel-eloquent-07]
+updatedAt: 2026-12-24
 ---
 
-## Tabel sebagai objek
+## Tujuan
 
-<Scene action="think" say="Tanpa menulis SQL?">
-Eloquent menghubungkan satu model ke satu tabel: model `Post` ke tabel `posts`. Setiap baris menjadi objek PHP, dan kolomnya jadi properti.
-</Scene>
+Menu tokomu datang dari database, dan kamu bisa mengubah isinya dari terminal.
+
+## Sebelum mulai
+
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
+
+## Satu baris, satu objek
+
+**Eloquent** menghubungkan class dengan tabel. Class `Cake` membaca tabel `cakes`: nama class tunggal, nama tabel jamak dalam bahasa Inggris. Setiap baris menjadi satu objek.
+
+| Eloquent | SQL yang dijalankan |
+|---|---|
+| `Cake::all()` | `SELECT * FROM cakes` |
+| `Cake::find(1)` | `... WHERE id = 1` |
+| `Cake::where('price', '<', 10000)->get()` | `... WHERE price < 10000` |
+| `Cake::orderBy('name')->get()` | `... ORDER BY name` |
+| `Cake::count()` | `SELECT COUNT(*) ...` |
+
+Nilai yang kamu kirim selalu dipisahkan dari perintahnya, jadi kamu aman dari SQL injection.
+
+## 1. Coba di Tinker
+
+Tinker adalah tempat mencoba kode PHP di dalam aplikasimu:
+
+```bash
+php artisan tinker
+```
+
+Ketik satu per satu, dan tekan Enter setelah setiap baris:
 
 ```php
-// app/Models/Post.php
-namespace App\Models;
+use App\Models\Cake;
 
-use Illuminate\Database\Eloquent\Model;
+Cake::count();
+Cake::where('price', '<', 13000)->orderBy('price')->pluck('name');
+```
 
-class Post extends Model
+Yang pertama menjawab `3`. Yang kedua menjawab Donat dan Pai.
+
+## 2. Tambah, ubah, hapus
+
+Masih di Tinker:
+
+```php
+$cake = Cake::create(['name' => 'Bolu', 'price' => 9000]);
+$cake->id;
+
+$cake->update(['stock' => 6]);
+$cake->stock;
+
+$cake->delete();
+Cake::count();
+```
+
+`id`-nya 4, stoknya menjadi 6, dan di akhir jumlahnya kembali 3. Ketik `exit` untuk keluar.
+
+## 3. Pakai di controller
+
+Ganti isi `app/Http/Controllers/CakeController.php`. Array sementara sudah tidak diperlukan:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cake;
+
+class CakeController extends Controller
 {
-    protected $fillable = ['title', 'slug', 'body', 'published'];
+    public function index()
+    {
+        $cakes = Cake::orderBy('name')->get();
+
+        return view('cakes.index', ['cakes' => $cakes]);
+    }
+
+    public function show(Cake $cake)
+    {
+        return view('cakes.show', ['cake' => $cake]);
+    }
 }
 ```
 
-## Membaca data
+Perhatikan `show(Cake $cake)`. Laravel membaca angka dari alamat, mencari kuenya, dan memberi 404 kalau tidak ada. Ini disebut **route model binding**. Syaratnya, nama di route sama dengan nama variabelnya. Ganti isi `routes/web.php`:
 
 ```php
-$all    = Post::all();                       // semua baris
-$post   = Post::find(3);                     // id 3, atau null
-$post   = Post::findOrFail(3);               // id 3, atau halaman 404
-$first  = Post::where('slug', 'halo')->first();
+<?php
 
-$latest = Post::where('published', true)
-    ->latest()          // urut created_at terbaru
-    ->take(5)
-    ->get();
+use App\Http\Controllers\CakeController;
+use Illuminate\Support\Facades\Route;
 
-$count  = Post::where('published', false)->count();
+Route::redirect('/', '/cakes');
+
+Route::get('/cakes', [CakeController::class, 'index'])->name('cakes.index');
+Route::get('/cakes/{cake}', [CakeController::class, 'show'])->whereNumber('cake')->name('cakes.show');
 ```
 
-<Flow>
-<FlowStep icon="code" title="where / latest / take">Menyusun query</FlowStep>
-<FlowStep icon="database" title="get / first / count">Mengirim ke database</FlowStep>
-<FlowStep icon="list" title="Hasil">Koleksi model atau satu model</FlowStep>
-</Flow>
+## 4. Sesuaikan halamannya
 
-## Membuat, mengubah, menghapus
+Sekarang `$cake` adalah objek, jadi pakai panah. `resources/views/cakes/index.blade.php`:
 
-```php
-// buat
-$post = Post::create([
-    'title' => 'Halo Laravel',
-    'slug'  => 'halo-laravel',
-    'body'  => 'Tulisan pertamaku.',
-]);
+```html
+<x-layout title="Menu">
+    <ul>
+        @forelse ($cakes as $cake)
+            <li>
+                <a href="{{ route('cakes.show', $cake) }}">{{ $cake->name }}</a>:
+                <x-price :amount="$cake->price" />
 
-// ubah
-$post->title = 'Halo Laravel!';
-$post->save();
-// atau sekaligus
-$post->update(['published' => true]);
-
-// hapus
-$post->delete();
+                @if ($cake->stock === 0)
+                    <strong>Habis</strong>
+                @endif
+            </li>
+        @empty
+            <li>Belum ada kue.</li>
+        @endforelse
+    </ul>
+</x-layout>
 ```
 
-<Callout type="important">
-`create` dan `update` hanya mau mengisi kolom yang terdaftar di `$fillable`. Ini melindungi kolom penting seperti `is_admin` dari diisi lewat form yang dimanipulasi.
-</Callout>
+`resources/views/cakes/show.blade.php`:
 
-## Halaman demi halaman
-
-```php
-// controller
-$posts = Post::latest()->paginate(10);
+```html
+<x-layout :title="$cake->name">
+    <p><x-price :amount="$cake->price" /></p>
+    <p>Stok: {{ $cake->stock }}</p>
+    <p>{{ $cake->description }}</p>
+</x-layout>
 ```
 
-```blade
-@foreach ($posts as $post)
-  <x-post-card :post="$post" />
-@endforeach
+Buka [localhost:8000/cakes](http://localhost:8000/cakes). Tampilannya sama, tapi datanya dari database. Ubah harga lewat Tinker, muat ulang, dan harganya ikut berubah.
 
-{{ $posts->links() }}
-```
+## Banyak data
 
-`paginate(10)` mengambil 10 baris saja dan membaca `?page=2` dari URL. `links()` mencetak tombol halaman.
+Jangan pakai `get()` untuk ribuan baris. `Cake::orderBy('name')->paginate(20)` mengambil 20 per halaman, dan `{{ $cakes->links() }}` menampilkan tombol halamannya.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Class "Cake" not found` di Tinker | Belum ada `use` | `use App\Models\Cake;` |
+| `Attempt to read property "name" on null` | `find` tidak menemukan apa pun | `findOrFail`, atau periksa dulu |
+| `$cake` kosong di `show`, tanpa error | `{id}` di route, `$cake` di method | Samakan: `{cake}` |
+| `Property [name] does not exist on this collection instance` | Hasil `get()` adalah daftar, bukan satu kue | `first()`, atau `@foreach` |
 
 ## Ringkasan
 
 <Recap>
 
-- Model `Post` ↔ tabel `posts`; satu baris = satu objek.
-- `all`, `find`, `findOrFail`, `where(...)->get()`, `first`, `count`.
-- `create`, `update`, `save`, `delete` untuk mengubah data.
-- `$fillable` menentukan kolom yang boleh diisi sekaligus; `paginate` membagi halaman.
+- Class `Cake` membaca tabel `cakes`.
+- `get()` memberi daftar, `first()` dan `find()` memberi satu.
+- `show(Cake $cake)` dengan `{cake}` mencari kue dan mengurus 404.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-eloquent-01" />
-<Exercise id="laravel-eloquent-02" />
+<Exercise id="laravel-eloquent-04" />
+
+<Exercise id="laravel-eloquent-05" />
+
+<Exercise id="laravel-eloquent-06" />
+
+<Exercise id="laravel-eloquent-07" />

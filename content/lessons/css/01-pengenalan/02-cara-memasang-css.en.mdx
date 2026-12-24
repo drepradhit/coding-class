@@ -1,188 +1,115 @@
 ---
-title: Three Ways to Add CSS
-description: Writing CSS inline, internally and externally, and when to use each one.
+title: "Adding CSS to a page"
+description: "Connect one style.css file to every page of your shop."
 track: css
 module: Introduction
 order: 2
-duration: 12
 level: pemula
-exercises: [css-pasang-01, css-pasang-02, css-pasang-03]
 tags: [inline, internal, external, link, style]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-pasang-05, css-pasang-06, css-pasang-07]
+updatedAt: 2026-12-24
 ---
 
-## Where does CSS go?
+## Goal
 
-<Chat>
-<Say who="kamu">I get CSS rules now. But where do I write them? In the HTML file too?</Say>
-<Say who="bit">In one of three places: right on a tag, in the `head`, or in a separate file. It's like keeping recipe notes: on a scrap of paper, on the back page of a notebook, or in a dedicated recipe book.</Say>
-</Chat>
+Every page of `rani-shop` uses one `style.css` file, and you know when the other ways are fine.
 
-<Flow>
-<FlowStep icon="fix" title="Inline">Written in the `style` attribute of one tag</FlowStep>
-<FlowStep icon="home" title="Internal">Written inside a `style` tag on one page</FlowStep>
-<FlowStep icon="globe" title="External">Written in a `.css` file shared by many pages</FlowStep>
-</Flow>
+## Before you start
 
-## 1. Inline: right on the tag
+Open the `rani-shop` project in VS Code. Do not have it? Create a folder `rani-shop` with an `index.html` holding the HTML skeleton (`!` then `Tab`), an `<h1>` and a `<p>`.
 
-Inline CSS goes in the `style` attribute. It only holds declarations, with no selector and no braces, because the target is obvious: the tag itself.
+## Three places to write CSS
 
-<TryIt>
-```html
-<h1 style="color: crimson; font-size: 36px;">Today's Deal</h1>
-<p style="background: lightyellow;">Buy 2 fritters, get an iced tea free.</p>
-<p>This paragraph doesn't change.</p>
-```
-</TryIt>
+| Way | Written in | Applies to |
+|---|---|---|
+| External | A `style.css` file | Every page that links to it |
+| Internal | `<style>` in `<head>` | One page |
+| Inline | A `style` attribute on a tag | One element |
 
-Inline is handy for trying something quickly. But imagine your page has 50 paragraphs that must all be grey. You'd write `style` 50 times, then change it 50 more times when the color changes.
+**Use external** for your project. You change a colour in one place. The examples here use internal so you can see everything at once.
 
-## 2. Internal: in a style tag
-
-Internal CSS goes inside a `style` tag, usually in the `head`. One rule applies to **every** matching element on that page.
+## See the difference
 
 <TryIt>
-```html
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <style>
-      p {
-        color: #444;
-        line-height: 1.6;
-      }
-      .price {
-        color: seagreen;
-        font-weight: bold;
-      }
-    </style>
-  </head>
-  <body>
-    <p>Coconut rice with egg and sweet tempeh.</p>
-    <p class="price">Rp15.000</p>
-    <p>Free crackers on the side.</p>
-  </body>
-</html>
-```
-</TryIt>
 
-One `p` rule styles all three paragraphs at once. Changing the color takes one edit. The examples in this course use internal CSS so you can run them right away.
-
-## 3. External: a separate .css file
-
-In real projects CSS lives in its own file, such as `style.css`. Every HTML page links to it with a `link` tag inside `head`.
-
-```text
-warung-project/
-├── index.html
-├── menu.html
-├── contact.html
-└── style.css      ← one file for every page
-```
-
-`style.css` contains only CSS rules, with no `style` tag:
-
-```css
-/* style.css */
-body {
-  font-family: system-ui, sans-serif;
-  background: #fffaf0;
-}
-h1 {
-  color: seagreen;
-}
-```
-
-Then each page links to it:
-
-```html
-<head>
-  <meta charset="UTF-8">
-  <title>Warung Menu</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-```
-
-<Scene action="happy" say="Change it once, every page follows!">
-
-Want to change the heading color across the whole site? Edit one line in `style.css`. The browser also keeps the file in its *cache*, so the next page opens faster because the CSS doesn't need downloading again.
-
-</Scene>
-
-## When all three collide
-
-What if a paragraph is styled in an external file, in a `style` tag and inline too? In general **inline wins**, because it's closest to the element. Between internal and external, whichever comes **last** wins. You'll learn the full rules in the Cascade module.
-
-<TryIt>
 ```html
 <style>
-  p { color: blue; }
-  p { color: green; }  /* written later: wins over blue */
+  p { color: seagreen; }
 </style>
 
-<p>I'm green, because the green rule comes later.</p>
-<p style="color: orange;">I'm orange, because inline is strongest.</p>
+<p>I follow the rule above.</p>
+<p>So do I.</p>
+<p style="color: firebrick">I have my own rule.</p>
 ```
+
 </TryIt>
 
-## Picking the right way
+An inline rule beats an ordinary one. That is the problem: change the colour in `<style>` tomorrow and the third paragraph does not follow.
+
+## Do it in your project
 
 <Steps>
 
-1. A real site with several pages: use **external**.
-2. A small single page, practice or a demo: **internal** is enough.
-3. Quick experiments in DevTools or values set by JavaScript: **inline**.
+1. Create `style.css` in the `rani-shop` folder, next to `index.html`. Already have one from the HTML course? Use that.
+2. Fill it with:
+
+```css
+body {
+  font-family: sans-serif;
+  background: #fffbeb;
+}
+
+h1 {
+  color: firebrick;
+}
+```
+
+3. In the `<head>` of `index.html`, write:
+
+```html
+<link rel="stylesheet" href="style.css" />
+```
+
+4. Open it with Live Server. The background is cream and the title is red.
+5. Link it in the files in the `pages` folder too, with `href="../style.css"`.
+6. Change `firebrick` to another colour, save and open both pages. Both change.
+
+</Steps>
+
+## Check when nothing changes
+
+<Steps>
+
+1. Open DevTools, the **Network** tab, and refresh.
+2. Look for `style.css`. It says `404`? The path is wrong.
+3. It is not listed? The `<link>` is missing or the HTML was not saved.
+4. It is there with `200`? Right-click the title, **Inspect**, and look for your rule in the **Styles** tab.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| CSS has no effect | `rel="stylesheet"` is missing | Add it |
+| It works on the home page but not on others | The path has no `../` | Write `../style.css` |
+| The first rule does nothing | There is a `<style>` tag inside the `.css` file | A `.css` file holds only CSS |
 
-```html
-<link href="style.css">
-<style>
-  <p>color: red;</p>
-</style>
-```
-
-A `link` without `rel="stylesheet"` is ignored. HTML tags don't belong inside `style`.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```html
-<link rel="stylesheet" href="style.css">
-<style>
-  p { color: red; }
-</style>
-```
-
-`rel` tells the browser the file is a style sheet. `style` contains pure CSS rules.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-If your external CSS has no effect at all, check the file name and path in `href`. Open DevTools, go to the **Network** tab, and see whether `style.css` shows a 404 (not found).
-</Callout>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Inline: a `style` attribute on one tag, declarations only.
-- Internal: a `style` tag in `head`, for one page.
-- External: a `.css` file linked with `link rel="stylesheet"`, for many pages.
-- Inline is strongest. For equal rules, the one written last wins.
-- Real projects almost always use an external file.
+- One `style.css` for all pages, connected with `<link>`.
+- `<style>` for experiments, the `style` attribute for special cases.
+- The Network tab shows whether the CSS file was found.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-pasang-01" />
-<Exercise id="css-pasang-02" />
-<Exercise id="css-pasang-03" />
+<Exercise id="css-pasang-05" />
+
+<Exercise id="css-pasang-06" />
+
+<Exercise id="css-pasang-07" />

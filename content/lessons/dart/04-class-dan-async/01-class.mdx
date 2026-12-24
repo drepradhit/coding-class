@@ -1,103 +1,166 @@
 ---
-title: Class
-description: Buat class dengan constructor singkat, named constructor, getter, dan pewarisan, seperti yang dipakai di Flutter.
+title: "Class"
+description: "Satukan data dengan aturannya, supaya stok tidak pernah minus."
 track: dart
 module: Class dan Async
 order: 1
-duration: 8
 level: menengah
-exercises: [dart-class-01, dart-class-02]
 tags: [class, constructor, this, named constructor, getter, extends, override]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [dart-class-03, dart-class-04, dart-class-05]
+updatedAt: 2026-12-24
 ---
 
-## Constructor singkat
+## Tujuan
+
+Kamu bisa membuat class yang menjaga datanya, dan menyimpan benda berbeda dalam satu daftar.
+
+## Sebelum mulai
+
+Dart SDK dari [materi pertama](/belajar/dart/dasar-dart/halo-dart), dan folder `belajar-dart` terbuka di VS Code bersama terminalnya.
+
+## Kue yang menjaga stoknya
+
+Buat `cake.dart`:
 
 ```dart
-class Hero {
+class Cake {
   final String name;
-  int hp;
+  final int price;
+  int _stock;
 
-  Hero(this.name, {this.hp = 100});
+  Cake(this.name, {required this.price, int stock = 0}) : _stock = stock;
 
-  Hero.boss(this.name) : hp = 500;
+  int get stock => _stock;
 
-  bool get isAlive => hp > 0;
-
-  void takeHit(int dmg) {
-    hp = (hp - dmg).clamp(0, 999);
+  bool sell(int quantity) {
+    if (quantity < 1 || quantity > _stock) return false;
+    _stock -= quantity;
+    return true;
   }
 
   @override
-  String toString() => '$name (HP $hp)';
+  String toString() => '$name (sisa $_stock)';
 }
 
 void main() {
-  var bit = Hero('Bit');
-  var naga = Hero.boss('Naga');
-  bit.takeHit(130);
-  print(bit);
-  print(naga);
-  print(bit.isAlive);
+  final donut = Cake('Donat', price: 7000, stock: 5);
+
+  print('Jual 2: ${donut.sell(2)}');
+  print('Jual 9: ${donut.sell(9)}');
+  print(donut);
 }
 ```
 
+```bash
+dart run cake.dart
+```
+
 <Output>
-Bit (HP 0)
-Naga (HP 500)
-false
+Jual 2: true
+Jual 9: false
+Donat (sisa 3)
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="Hero(this.name)">Isi field langsung dari parameter</FlowStep>
-<FlowStep icon="home" title="Hero.boss(...)">Named constructor: cara lain membuat objek</FlowStep>
-<FlowStep icon="search" title="get isAlive">Getter: dihitung saat dibaca</FlowStep>
-</Flow>
+| Bagian | Artinya |
+|---|---|
+| `Cake(this.name, ...)` | **Constructor**. `this.name` langsung mengisi datanya |
+| `{required this.price}` | Diisi dengan nama, dan wajib |
+| `_stock` | Garis bawah berarti hanya untuk **file ini** |
+| `int get stock` | Boleh dibaca dari luar, seperti variabel biasa |
+| `toString()` | Dipakai saat objek ditampilkan |
 
-<Callout type="info">
-Dart tidak butuh `new`. Cukup `Hero('Bit')`. Field berawalan garis bawah (`_secret`) bersifat privat untuk file itu.
-</Callout>
-
-## Pewarisan
+Buat `cheat.dart`:
 
 ```dart
-class Animal {
-  final String name;
-  Animal(this.name);
-  String sound() => '...';
-  String intro() => '$name bilang ${sound()}';
-}
+import 'cake.dart';
 
-class Cat extends Animal {
-  Cat(super.name);
-  @override
-  String sound() => 'meong';
+void main() {
+  final donut = Cake('Donat', price: 7000, stock: 5);
+  donut.stock = 999;
 }
+```
 
-print(Cat('Oyen').intro());
+```bash
+dart run cheat.dart
 ```
 
 <Output>
-Oyen bilang meong
+cheat.dart:5:9: Error: The setter 'stock' isn't defined for the type 'Cake'.
+ - 'Cake' is from 'cake.dart'.
+Try correcting the name to the name of an existing setter, or defining a setter or field named 'stock'.
+  donut.stock = 999;
+        ^^^^^
 </Output>
 
-<Chat>
-<Say who="kamu">Ini mirip widget Flutter!</Say>
-<Say who="bit">Betul. `class MyApp extends StatelessWidget` dengan `@override Widget build(...)` memakai pola yang persis sama.</Say>
-</Chat>
+Dari luar, stok hanya bisa dibaca. Satu-satunya jalan menguranginya adalah `sell`, yang memeriksa jumlahnya.
+
+## Satu daftar, banyak jenis
+
+Buat `shapes.dart`:
+
+```dart
+abstract class Product {
+  int get price;
+  String get label => 'Produk';
+}
+
+class PlainCake extends Product {
+  @override
+  int get price => 7000;
+
+  @override
+  String get label => 'Kue';
+}
+
+class GiftBox extends Product {
+  final int cakes;
+  GiftBox(this.cakes);
+
+  @override
+  int get price => cakes * 7000 + 5000;
+}
+
+void main() {
+  for (final product in [PlainCake(), GiftBox(4)]) {
+    print('${product.label}: ${product.price}');
+  }
+}
+```
+
+```bash
+dart run shapes.dart
+```
+
+<Output>
+Kue: 7000
+Produk: 33000
+</Output>
+
+`abstract class` berisi janji: setiap `Product` punya `price`. Perulangannya tidak tahu mana kue dan mana paket. Yang jalan adalah milik objeknya sendiri.
+
+<Exercise id="dart-class-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Missing concrete implementation of 'getter Product.price'` | Janjinya belum dipenuhi | Tulis `price` di class itu |
+| `Instance of 'Cake'` tampil di layar | `toString` belum ditulis | Tambahkan `toString()` |
+| `_stock` masih bisa disentuh | Kodenya ada di file yang sama | Pindahkan class ke file sendiri |
 
 ## Ringkasan
 
 <Recap>
 
-- `Nama(this.field)` mengisi field langsung dari parameter.
-- Named constructor `Nama.lain(...)` memberi cara lain membuat objek.
-- `get` membuat property yang dihitung.
-- `extends`, `super`, dan `@override` untuk pewarisan.
+- `this.nama` di constructor mengisi data.
+- `_` di depan nama berarti milik file ini.
+- `extends` dan `@override` untuk jenis yang berbeda.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dart-class-01" />
-<Exercise id="dart-class-02" />
+<Exercise id="dart-class-04" />
+
+<Exercise id="dart-class-05" />

@@ -1,33 +1,83 @@
 ---
 title: "Authentication security"
-description: "Telusuri kapan pengguna harus membuktikan identitas kembali."
+description: "Uji logout, pembatasan tebakan, dan apa yang terjadi setelah password diganti."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 5
-duration: 10
-level: menengah
-exercises: [cyber-p4-l05-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l05-02, cyber-p4-l05-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Telusuri kapan pengguna harus membuktikan identitas kembali.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji bagian login yang sering terlewat: logout, tebakan berulang, dan pemulihan akun.
 
-<CyberScene id="cyber-p4-l05-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah mengerjakan [Session](/belajar/cyber/web/p2-l05). Di sana sesi bertambah saat login. Di sini kita cek apakah ia benar-benar mati.
 
-<Exercise id="cyber-p4-l05-01" />
+## Lima hal yang diuji
+
+| Yang diuji | Yang benar |
+|---|---|
+| Pesan gagal | Sama untuk user yang ada dan yang tidak |
+| Tebakan berulang | Diperlambat atau ditolak dengan `429` |
+| Logout | Sesi lama tidak bisa dipakai lagi |
+| Ganti password | Sesi lain ikut diakhiri |
+| Reset password | Tautannya sekali pakai dan cepat kedaluwarsa |
+
+## Logout yang palsu
+
+Logout yang lemah hanya menghapus cookie di browser. Sesi di server tetap hidup. Siapa pun yang sempat menyalin cookie itu masih bisa masuk.
+
+Cara mengujinya: simpan cookie, logout, lalu pakai cookie yang sama.
+
+## Membatasi tebakan
+
+Batasi berdasarkan akun **dan** alamat pengirim. Kalau hanya alamat, penyerang bisa berpindah alamat. Kalau hanya akun, orang iseng bisa mengunci akun orang lain.
+
+Uji dengan jumlah kecil. Enam kali cukup untuk melihat apakah ada batas.
+
+## Perbaikannya di kode
+
+```js
+app.post("/logout", async (req, res) => {
+  await sesi.hapus(req.sesiId);   // matikan di server
+  res.clearCookie("sesi").end();  // baru bersihkan browser
+});
+```
+
+Password disimpan sebagai hash khusus password seperti Argon2 atau bcrypt, bukan SHA-256 biasa.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l05-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menguji logout hanya lewat tombol | Pakai lagi cookie lama setelah logout |
+| Mencoba ribuan password | Enam percobaan sudah menjawab pertanyaannya |
+| Mengunci akun selamanya | Perlambat bertahap, dan beri tahu pemiliknya |
 
 ## Ringkasan
 
 <Recap>
 
-- Validitas server penting.
-- MFA tidak memperbaiki semua kelemahan session.
+- Logout harus mematikan sesi di server.
+- Tebakan dibatasi per akun dan per alamat.
+- Setelah password diganti, akhiri sesi lain.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l05-03" />

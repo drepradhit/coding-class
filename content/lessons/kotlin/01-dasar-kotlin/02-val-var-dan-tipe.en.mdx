@@ -1,105 +1,156 @@
 ---
-title: val, var, and Types
-description: Tell val and var apart, let Kotlin infer types, and convert text to numbers safely.
+title: "val, var and Types"
+description: "Store a name, a quantity and a price, then ask the user."
 track: kotlin
 module: Kotlin Basics
 order: 2
-duration: 6
 level: pemula
-exercises: [kotlin-variabel-01, kotlin-variabel-02]
 tags: [val, var, Int, Double, String, Boolean, toInt]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-variabel-03, kotlin-variabel-04, kotlin-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## val or var
+## Goal
 
-<Compare>
-<Side title="val" tone="teal" good>
+You can store data in the right type and read what a user types.
 
-**Value**: set once, can't be replaced. Use it by default.
+## Before you start
 
-</Side>
-<Side title="var" tone="sky">
+The Kotlin compiler from the [first lesson](/belajar/kotlin/dasar-kotlin/halo-kotlin), and the folder `learn-kotlin` open in VS Code together with its terminal.
 
-**Variable**: may be replaced. Use it only when the value really changes.
+## Store an order
 
-</Side>
-</Compare>
+Create `order.kt`:
 
 ```kotlin
-val name = "Bit"
-var hp = 100
-hp -= 25
-// name = "Rani"   // error: Val cannot be reassigned
-println("$name HP $hp")
+fun main() {
+    val name = "Sari"
+    var quantity = 3
+    val price = 7000
+    val discount = 0.1
+    val member: Boolean = true
+
+    quantity += 1
+    val total = quantity * price
+
+    println("$name (${name.length} letters)")
+    println("Total: $total")
+    println("Member: $member")
+    println("After discount: ${total * (1 - discount)}")
+    println("${7 / 2} and ${7 / 2.0}")
+}
+```
+
+```bash
+kotlinc order.kt -include-runtime -d order.jar
+```
+
+```bash
+java -jar order.jar
 ```
 
 <Output>
-Bit HP 75
+Sari (4 letters)
+Total: 28000
+Member: true
+After discount: 25200.0
+3 and 3.5
 </Output>
 
-## Inferred, but still strict
+| Word | Meaning |
+|---|---|
+| `val` | The value is fixed. Try this first |
+| `var` | The value may change |
+
+| Type | For |
+|---|---|
+| `Int` | Whole numbers |
+| `Double` | Numbers with decimals |
+| `Boolean` | `true` or `false` |
+| `String` | Text |
+
+Kotlin works out the type from the value. `val member: Boolean` writes it down yourself.
+
+## A `val` cannot change
+
+Create `fixed.kt`:
 
 ```kotlin
-val level = 3              // Int
-val speed = 1.5            // Double
-val online = true          // Boolean
-val grade: Char = 'A'
-val price: Long = 3_000_000_000
+fun main() {
+    val price = 7000
+    price = 8000
+}
 ```
 
-<Flow>
-<FlowStep icon="list" title="Int / Long">Whole numbers</FlowStep>
-<FlowStep icon="money" title="Double">Decimals</FlowStep>
-<FlowStep icon="check" title="Boolean">true / false</FlowStep>
-<FlowStep icon="code" title="String">Text</FlowStep>
-</Flow>
-
-<Callout type="tip">
-Underscores in numbers (`3_000_000_000`) only make them easier to read. The value is the same.
-</Callout>
-
-## Text to numbers
-
-```kotlin
-val a = "42".toInt()
-val b = "four".toIntOrNull()
-println(a + 1)
-println(b)
-println(b ?: 0)
+```bash
+kotlinc fixed.kt -include-runtime -d fixed.jar
 ```
 
 <Output>
-43
-null
-0
+fixed.kt:3:5: error: 'val' cannot be reassigned.
+    price = 8000
+    ^^^^^
 </Output>
 
-<Compare>
-<Side title="toInt()" tone="coral">
+## Ask the user
 
-If it isn't a number, the program crashes.
+Create `ask.kt`:
 
-</Side>
-<Side title="toIntOrNull()" tone="teal" good>
+```kotlin
+fun main() {
+    print("Name: ")
+    val name = readln()
 
-If it isn't a number, you get `null`. Add a fallback with `?:`.
+    print("Quantity: ")
+    val quantity = readln().toIntOrNull()
 
-</Side>
-</Compare>
+    if (quantity == null) {
+        println("That is not a number.")
+        return
+    }
+    println("$name: Rp${quantity * 7000}")
+}
+```
+
+```bash
+kotlinc ask.kt -include-runtime -d ask.jar
+```
+
+```bash
+java -jar ask.jar
+```
+
+<Output>
+Name: Sari Dewi
+Quantity: 3
+Sari Dewi: Rp21000
+</Output>
+
+`readln()` always gives text. `toIntOrNull()` turns it into a number, or gives `null` when it cannot.
+
+<Exercise id="kotlin-variabel-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `'val' cannot be reassigned.` | You change a `val` | `var`, if it really has to change |
+| `7 / 2` gives `3` | Both are `Int` | `7 / 2.0` |
+| `NumberFormatException` | `toInt()` on text that is no number | `toIntOrNull()` |
 
 ## Summary
 
 <Recap>
 
-- `val` can't be replaced, `var` can. Prefer `val`.
-- Kotlin infers types, but types stay strict.
-- `toInt()` turns text into a number; `toIntOrNull()` is safer.
-- `?:` gives a fallback for null.
+- `val` first, `var` when it changes.
+- `$name` or `${calculation}` inside text.
+- `toIntOrNull()` for what a user types.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="kotlin-variabel-01" />
-<Exercise id="kotlin-variabel-02" />
+<Exercise id="kotlin-variabel-04" />
+
+<Exercise id="kotlin-variabel-05" />

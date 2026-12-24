@@ -1,148 +1,122 @@
 ---
-title: Promise
-description: Understanding Promise as a value available later, using .then() and .catch(), and combining Promises with Promise.all.
+title: "Promises"
+description: "Meet results that have not arrived yet, and what happens when they fail."
 track: javascript
 module: Asinkron
 order: 2
-duration: 15
 level: menengah
-exercises: [javascript-promise-01, javascript-promise-02, javascript-promise-03]
 tags: [Promise, then, catch, resolve, reject, "Promise.all"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-promise-05, javascript-promise-06, javascript-promise-07]
+updatedAt: 2026-12-24
 ---
 
-## A promise that will be kept
+## Goal
 
-<Chat>
-<Say who="kamu">Callback hell makes my head spin. Is there a cleaner way?</Say>
-<Say who="bit">**Promise** is the answer! Think of ordering food online. You get a **receipt** (the promise) — not the food right away, but a guarantee it's coming. When it arrives, you accept it. If it fails, you complain.</Say>
-</Chat>
+You can use `.then()` and `.catch()`, and wait for several things at once.
 
-<Flow>
-<FlowStep icon="list" title="pending">Promise is waiting, not done yet</FlowStep>
-<FlowStep icon="check" title="fulfilled">Finished successfully — .then() is called</FlowStep>
-<FlowStep icon="bug" title="rejected">Finished with an error — .catch() is called</FlowStep>
-</Flow>
+## Before you start
 
-## Creating a Promise
+You know `setTimeout` from [setTimeout and setInterval](/belajar/javascript/asinkron/callback-dan-timeout).
 
-```js
-const promise = new Promise((resolve, reject) => {
-  // do something async
-  const success = true;
-  if (success) {
-    resolve("Data loaded!");
-  } else {
-    reject(new Error("Failed to load data"));
-  }
-});
-```
+## A queue number
 
-## Using .then() and .catch()
+You order coffee and get a number. There is no coffee yet, but the number is a promise: later you get coffee, or the news that it ran out. That is a **Promise**.
+
+| State | Meaning |
+|---|---|
+| *pending* | Still waiting |
+| *fulfilled* | It worked, there is a result |
+| *rejected* | It failed, there is an error |
 
 <TryIt>
+
 ```js
-function getPrice(name) {
+function bake(cake, isOvenOn) {
   return new Promise((resolve, reject) => {
-    const prices = { Coffee: 15000, Tea: 8000 };
-    if (prices[name]) {
-      resolve(prices[name]);
-    } else {
-      reject(new Error(name + " is not on the menu"));
-    }
+    setTimeout(() => {
+      if (isOvenOn) resolve(`${cake} is done`);
+      else reject(new Error("The oven is off"));
+    }, 500);
   });
 }
 
-getPrice("Coffee")
-  .then((price) => {
-    console.log("Coffee price: Rp" + price);
-    return getPrice("Tea"); // chain the next promise
-  })
-  .then((price) => {
-    console.log("Tea price: Rp" + price);
-  })
-  .catch((err) => {
-    console.log("Error:", err.message);
-  });
+bake("Donut", true)
+  .then((result) => console.log(result))
+  .catch((error) => console.log("Failed:", error.message));
 ```
+
 </TryIt>
 
-Key point: `.then()` returns a new Promise, so it can be **chained**.
+- `resolve(result)` keeps the promise, and `.then` runs.
+- `reject(error)` breaks it, and `.catch` runs.
 
-<MemorySteps code={`getPrice("Coffee")\n  .then(p => { return getPrice("Tea"); })\n  .then(p => console.log(p))\n  .catch(err => console.log(err.message));`} steps={[{ line: 1, vars: { status: "pending" }, note: "Promise created, waiting" }, { line: 2, vars: { p: "15000", status: "fulfilled" }, note: "First .then: Coffee succeeded" }, { line: 3, vars: { status: "pending" }, note: "Second Promise starts" }, { line: 4, vars: { p: "8000" }, note: "Tea succeeded, printed" }]} />
+Change `true` to `false`.
 
-## Promise.all — wait for all to finish
+You rarely make a Promise yourself. More often you **receive** one from the browser, for example from `fetch`.
+
+## Chained
 
 <TryIt>
-```js
-function delay(ms, value) {
-  return new Promise(resolve => setTimeout(() => resolve(value), ms));
-}
 
-Promise.all([
-  delay(1000, "Rice"),
-  delay(500, "Chicken"),
-  delay(300, "Vegetable"),
-]).then((results) => {
-  console.log("All done:", results);
-  // ["Rice", "Chicken", "Vegetable"] — order matches array, not speed
-});
+```js
+Promise.resolve(4000)
+  .then((price) => price * 6)
+  .then((total) => total + 10000)
+  .then((final) => console.log(final))
+  .catch((error) => console.log(error.message));
 ```
+
 </TryIt>
 
-`Promise.all` waits for **all** to finish. If one rejects, all reject.
+What one `.then` hands back goes into the next `.then`. A single `.catch` at the end catches a failure in **any** step above it.
 
-## Promise.race — take the fastest
+## Several at once
+
+<TryIt>
 
 ```js
-Promise.race([
-  delay(1000, "Slow"),
-  delay(100, "Fast"),
-]).then((winner) => {
-  console.log("Winner:", winner); // "Fast"
+const wait = (name, ms) => new Promise((resolve) => setTimeout(() => resolve(name), ms));
+
+const start = Date.now();
+Promise.all([wait("Donut", 300), wait("Sponge", 600)]).then((results) => {
+  console.log(results);
+  console.log(`About ${Math.round((Date.now() - start) / 100) * 100} ms`);
 });
 ```
 
-<Compare>
-<Side title="Callback (old)" tone="coral" good={false}>
+</TryIt>
 
-```js
-get(id, (data) => {
-  process(data, (result) => {
-    show(result, (ok) => { ... });
-  });
-});
-```
+The total is about 600, not 900: both run at the same time.
 
-Hard to read, errors are hard to catch centrally.
+| You write | Done when |
+|---|---|
+| `Promise.all` | All succeed. If one fails, it all counts as failed |
+| `Promise.allSettled` | All are finished, successful or not |
+| `Promise.race` | The first one finishes |
 
-</Side>
-<Side title="Promise (clean)" tone="teal" good>
+## Common mistakes
 
-```js
-get(id)
-  .then(process)
-  .then(show)
-  .catch(handleError);
-```
+| What you see | Cause | Fix |
+|---|---|---|
+| It shows `Promise {}` or `{}` | You did not wait for the result | Use `.then(...)` |
+| The next `.then` receives `undefined` | `return` is missing inside `{ }` | Add it |
+| `Uncaught (in promise)` | There is no `.catch` | Add one at the end |
 
-Flat indentation, one `.catch()` for everything.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- A Promise represents a value not yet available — it can be fulfilled or rejected.
-- `.then(fn)` is called on success, `.catch(fn)` on failure.
-- `.then()` can be chained because it returns a new Promise.
-- `Promise.all([...])` waits for all to finish; one fails = all fail.
-- `Promise.race([...])` returns the first result to arrive.
+- A Promise is a result that comes later, or fails.
+- `.then` for the result, `.catch` for the failure.
+- `Promise.all` waits for several at once.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-promise-01" />
-<Exercise id="javascript-promise-02" />
-<Exercise id="javascript-promise-03" />
+<Exercise id="javascript-promise-05" />
+
+<Exercise id="javascript-promise-06" />
+
+<Exercise id="javascript-promise-07" />

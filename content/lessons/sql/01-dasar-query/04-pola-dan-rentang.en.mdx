@@ -1,83 +1,143 @@
 ---
-title: LIKE, IN, BETWEEN, NULL
-description: Search text by pattern, match a list of values, take a range, and handle empty data.
+title: "LIKE, IN, BETWEEN, NULL"
+description: "Search part of a word, choose from a list and find missing data."
 track: sql
 module: Query Basics
 order: 4
-duration: 7
 level: pemula
-exercises: [sql-pola-01, sql-pola-02]
 tags: [like, in, between, "null", wildcard]
-updatedAt: 2026-12-06
+duration: 11
+exercises: [sql-pola-04, sql-pola-05, sql-pola-06, sql-pola-07]
+updatedAt: 2026-12-24
 ---
 
-## LIKE: search by pattern
+## Goal
 
-<Flow>
-<FlowStep icon="search" title="%">Zero or more of any character</FlowStep>
-<FlowStep icon="puzzle" title="_">Exactly one character</FlowStep>
-</Flow>
+You can build a simple search box and find rows whose data is missing.
+
+## Before you start
+
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Search part of a word: `LIKE`
+
+`%` means "anything, of any length, or nothing".
 
 <TryIt>
+
 ```sql
-SELECT name FROM products WHERE name LIKE '%Goreng';  -- ends with Goreng
-SELECT name FROM customers WHERE name LIKE '_i%';     -- second letter is i
+SELECT name FROM products
+WHERE name LIKE '%Ayam%';
 ```
+
 </TryIt>
 
-## IN and BETWEEN: shorter
+| Pattern | Matches |
+|---|---|
+| `'Mie%'` | Starts with Mie |
+| `'%Goreng'` | Ends with Goreng |
+| `'%an%'` | Has "an" anywhere |
+| `'_oko'` | Exactly one letter, then "oko": Joko, Toko |
 
-<Compare>
-<Side title="Long" tone="coral" good={false}>
+In SQLite, `LIKE` ignores capitals for the letters A to Z. Other databases may differ.
 
-`city = 'Bandung' OR city = 'Jakarta' OR city = 'Medan'`
-
-</Side>
-<Side title="Short" tone="teal" good>
-
-`city IN ('Bandung', 'Jakarta', 'Medan')`
-
-</Side>
-</Compare>
+## Choose from a list: `IN`
 
 <TryIt>
+
 ```sql
 SELECT name, city FROM customers
 WHERE city IN ('Bandung', 'Medan');
-
-SELECT name, price FROM products
-WHERE price BETWEEN 10000 AND 20000;  -- both ends included
 ```
+
 </TryIt>
 
-## NULL: the data is empty
+Shorter than `city = 'Bandung' OR city = 'Medan'`. The opposite is `NOT IN`.
 
-<Chat>
-<Say who="kamu">Tono has no city. Why doesn't `city = NULL` find him?</Say>
-<Say who="bit">`NULL` means "unknown", so it can't be compared with `=`. Use `IS NULL`.</Say>
-</Chat>
+## A range: `BETWEEN`
 
 <TryIt>
+
 ```sql
-SELECT name FROM customers WHERE city IS NULL;
-SELECT name FROM customers WHERE city IS NOT NULL;
-SELECT name, COALESCE(city, 'not set') AS city FROM customers;
+SELECT name, price FROM products
+WHERE price BETWEEN 10000 AND 18000
+ORDER BY price;
 ```
+
 </TryIt>
 
-`COALESCE` replaces `NULL` with a fallback value.
+Both ends **count**: 10000 and 18000 are shown too. Write the small one first. It works for dates as well.
+
+## Missing data: `NULL`
+
+Tono's city is unknown. Try to find it with `=`:
+
+<TryIt>
+
+```sql
+SELECT name FROM customers WHERE city = NULL;
+```
+
+</TryIt>
+
+Nothing! `NULL` means "unknown". "Is an unknown city the same as an unknown?" The answer is unknown too. Use `IS NULL`:
+
+<TryIt>
+
+```sql
+SELECT name FROM customers WHERE city IS NULL;
+```
+
+</TryIt>
+
+`IS NOT NULL` does the opposite. To show something in its place, use `COALESCE`, which takes the first value that is not empty:
+
+<TryIt>
+
+```sql
+SELECT name, COALESCE(city, 'not filled in') AS city
+FROM customers;
+```
+
+</TryIt>
+
+## The `<>` trap
+
+<TryIt>
+
+```sql
+SELECT name, city FROM customers
+WHERE city <> 'Jakarta';
+```
+
+</TryIt>
+
+Tono is missing, though he is not from Jakarta. His city is unknown, so the database will not say "true". Add `OR city IS NULL` if he should be included.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `LIKE` only finds exact matches | There is no `%` | `'%word%'` |
+| `BETWEEN` gives nothing | The large number comes first | Small first, then large |
+| `= NULL` is always empty | `NULL` cannot be compared | `IS NULL` |
 
 ## Summary
 
 <Recap>
 
-- `LIKE` with `%` (many characters) and `_` (one character).
-- `IN (...)` for a list of values; `BETWEEN a AND b` for a range (ends included).
-- Check for empty data with `IS NULL` / `IS NOT NULL`, never `=`.
+- `LIKE` with `%` searches part of a text.
+- `IN` is for a list, `BETWEEN` for a range with both ends.
+- Find `NULL` with `IS NULL`, never with `=`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-pola-01" />
-<Exercise id="sql-pola-02" />
+<Exercise id="sql-pola-04" />
+
+<Exercise id="sql-pola-05" />
+
+<Exercise id="sql-pola-06" />
+
+<Exercise id="sql-pola-07" />

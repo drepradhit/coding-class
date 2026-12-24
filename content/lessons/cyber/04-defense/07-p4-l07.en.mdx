@@ -1,0 +1,77 @@
+---
+title: "File upload security"
+description: "Test whether a server accepts, and runs, files it should not."
+track: cyber
+module: "Application defense"
+order: 7
+duration: 20
+level: pemula
+exercises: [cyber-p4-l07-02, cyber-p4-l07-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test an upload feature and name its four layers of protection.
+
+## Before you start
+
+You need `curl -F "file=@name"`, which sends a file like an ordinary upload form.
+
+## What is the danger?
+
+An upload feature puts other people's files on your server. There are two big risks:
+
+- The file is a **program** and the server runs it.
+- The file is an **HTML page** and visitors' browsers run it on your domain.
+
+## Try the normal case first
+
+<Run before={"echo \"isi foto\" > kue.jpg"} cmd={"curl -b \"sesi=7f3a-budi\" -F \"file=@kue.jpg\" http://aman.lab/unggah"} />
+
+## Four layers
+
+1. **An allow list of types.** Name what is allowed, refuse the rest.
+2. **Check the content**, not only the name's ending. For images, try opening and re-saving them as images.
+3. **Create a new name on the server.** Do not use the user's.
+4. **Store it where programs do not run**, such as a file storage service on a separate domain.
+
+```js
+const types = { "image/jpeg": ".jpg", "image/png": ".png" };
+const ending = types[await readTypeFromContent(file)];
+if (!ending) return res.status(415).end();
+await save(crypto.randomUUID() + ending, file);
+```
+
+Limit the size too, so one person cannot fill your storage.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l07-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Trusting the browser's `Content-Type` | The sender writes it. Read the content yourself |
+| Blocking only `.php` | List what is allowed, not what is forbidden |
+| Uploading a harmful program as proof | One that only prints an identity is enough |
+
+## Summary
+
+<Recap>
+
+- The risk: the server or a visitor's browser runs the file.
+- Allow certain types, check content, rename, store separately.
+- Remove your test files when you are done.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l07-03" />

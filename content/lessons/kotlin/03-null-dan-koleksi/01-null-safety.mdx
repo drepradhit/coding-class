@@ -1,94 +1,145 @@
 ---
-title: Null Safety
-description: Cegah error null sejak menulis kode dengan tipe nullable, safe call, elvis operator, dan let.
+title: "Null Safety"
+description: "Kotlin memaksa kamu memikirkan nilai yang mungkin kosong."
 track: kotlin
 module: Null dan Koleksi
 order: 1
-duration: 7
 level: menengah
-exercises: [kotlin-null-01, kotlin-null-02]
 tags: ["null", nullable, "?.", "?:", "!!", let]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [kotlin-null-03, kotlin-null-04, kotlin-null-05]
+updatedAt: 2026-12-24
 ---
 
-## Kesalahan semiliar dolar
+## Tujuan
 
-<Scene action="sad" say="NullPointerException lagi...">
-Di banyak bahasa, memanggil method pada nilai `null` membuat aplikasi crash. Penemu `null` sendiri menyebutnya "kesalahan semiliar dolar". Kotlin memaksa kamu menangani `null` sebelum program jalan.
-</Scene>
+Kamu bisa memakai nilai yang mungkin kosong tanpa membuat program berhenti.
 
-## Tipe boleh-null ditandai ?
+## Sebelum mulai
 
-<Compare>
-<Side title="String" tone="teal">
+Compiler Kotlin dari [materi pertama](/belajar/kotlin/dasar-kotlin/halo-kotlin), dan folder `belajar-kotlin` terbuka di VS Code bersama terminalnya.
 
-Tidak pernah null. `name = null` ditolak compiler.
+## Yang boleh kosong diberi `?`
 
-</Side>
-<Side title="String?" tone="sun">
-
-Boleh null. Kotlin tidak mengizinkan `nickname.length` sebelum kamu mengecek null.
-
-</Side>
-</Compare>
+Buat `note.kt`:
 
 ```kotlin
-val name: String = "Rani"
-val nickname: String? = null
+fun main() {
+    val note: String? = null
+    println(note.length)
+}
+```
 
-println(name.length)
-println(nickname?.length)
-println(nickname?.length ?: 0)
-println(nickname ?: "tanpa julukan")
+```bash
+kotlinc note.kt -include-runtime -d note.jar
 ```
 
 <Output>
-4
+note.kt:3:17: error: only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+    println(note.length)
+                ^
+</Output>
+
+`String?` berarti "teks, atau tidak ada". Kotlin menolak **sebelum** program jalan. `String` tanpa `?` tidak pernah `null`.
+
+## Empat cara menanganinya
+
+Buat `safe.kt`:
+
+```kotlin
+fun greet(name: String?): String {
+    if (name == null) return "Halo, pelanggan"
+    return "Halo, ${name.uppercase()}"
+}
+
+fun main() {
+    val prices = mapOf("Donat" to 7000)
+
+    val sponge: Int? = prices["Bolu"]
+    println(sponge?.toString()?.length)
+    println(sponge ?: 0)
+
+    println(greet(null))
+    println(greet("Sari"))
+
+    prices["Donat"]?.let { price ->
+        println("Donat: Rp$price")
+    }
+}
+```
+
+```bash
+kotlinc safe.kt -include-runtime -d safe.jar
+```
+
+```bash
+java -jar safe.jar
+```
+
+<Output>
 null
 0
-tanpa julukan
+Halo, pelanggan
+Halo, SARI
+Donat: Rp7000
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="?.">Safe call: kalau null, hasilnya null</FlowStep>
-<FlowStep icon="check" title="?:">Elvis: kalau null, pakai nilai cadangan</FlowStep>
-<FlowStep icon="bug" title="!!">Paksa: kalau null, crash</FlowStep>
-</Flow>
+| Tulisan | Artinya |
+|---|---|
+| `nilai?.length` | Lanjut kalau ada. Kalau tidak, `null` |
+| `nilai ?: 0` | Pakai pengganti kalau kosong |
+| `if (name == null) return` | Setelah baris ini, Kotlin tahu `name` pasti ada |
+| `nilai?.let { ... }` | Jalankan isi `{ }` hanya kalau ada |
 
-<Callout type="warning">
-`!!` artinya "aku yakin ini tidak null". Kalau ternyata null, program crash. Hindari kecuali kamu benar-benar yakin.
-</Callout>
+## Hati-hati dengan `!!`
 
-## let: jalankan kalau ada isinya
+Buat `bang.kt`:
 
 ```kotlin
-val email: String? = "rani@contoh.id"
-email?.let {
-    println("Kirim ke $it")
-}
-
-if (email != null) {
-    println(email.uppercase())   // di sini Kotlin tahu email bukan null
+fun main() {
+    val prices = mapOf("donut" to 7000)
+    println(prices["pie"]!!)
 }
 ```
 
+```bash
+kotlinc bang.kt -include-runtime -d bang.jar
+```
+
+```bash
+java -jar bang.jar
+```
+
 <Output>
-Kirim ke rani@contoh.id
-RANI@CONTOH.ID
+Exception in thread "main" java.lang.NullPointerException
+	at BangKt.main(bang.kt:3)
+	at BangKt.main(bang.kt)
 </Output>
+
+`!!` berarti "percaya, ini pasti ada". Kalau kamu salah, programnya berhenti. Pakai `?:` atau `if` lebih dulu.
+
+<Exercise id="kotlin-null-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Only safe (?.) or non-null asserted (!!.) calls are allowed` | Nilainya mungkin kosong | `?.` atau `?:` |
+| `Null can not be a value of a non-null type 'String'` | Mengisi `null` ke tipe tanpa `?` | Tulis `String?`, kalau memang boleh kosong |
+| `NullPointerException` | `!!` pada nilai yang kosong | Beri pengganti dengan `?:` |
 
 ## Ringkasan
 
 <Recap>
 
-- `Tipe?` boleh null; tanpa `?` tidak boleh.
-- `a?.b` aman: menghasilkan null kalau a null.
-- `a ?: cadangan` memberi nilai pengganti.
-- `x?.let { ... }` dan `if (x != null)` menjalankan kode hanya kalau ada isinya.
+- `?` di tipe berarti boleh kosong.
+- `?.` melewati, `?:` mengganti.
+- Hindari `!!`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="kotlin-null-01" />
-<Exercise id="kotlin-null-02" />
+<Exercise id="kotlin-null-04" />
+
+<Exercise id="kotlin-null-05" />

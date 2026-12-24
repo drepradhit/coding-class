@@ -23,7 +23,7 @@ test("gradeJs explains expected vs received and survives syntax errors", async (
 });
 
 test("DOM test document reports results for exists, count, text and attr", async () => {
-  const doc = buildTestDoc('<nav><a href="/">Beranda</a><a href="/menu">Menu</a></nav>', [
+  const doc = buildTestDoc({ html: '<nav><a href="/">Beranda</a><a href="/menu">Menu</a></nav>' }, [
     { name: "ada nav", dom: { selector: "nav", exists: true } },
     { name: "dua link", dom: { selector: "a", count: 2 } },
     { name: "teks link", dom: { selector: "a", text: "Beranda" } },
@@ -39,9 +39,15 @@ test("DOM test document reports results for exists, count, text and attr", async
 test("grader messages follow the chosen language, inside the worker and the test page", async () => {
   const r = await gradeJs("function jumlah(a){ return 5 }", tests, nodeWorker, en.grade, en.run);
   expect(r.results[0]!.message).toBe("Expected 6, got 5");
-  const doc = buildTestDoc("<p>Hi</p>", [{ name: "nav", dom: { selector: "nav", exists: true } }], en.grade);
+  const doc = buildTestDoc({ html: "<p>Hi</p>" }, [{ name: "nav", dom: { selector: "nav", exists: true } }], en.grade);
   const dom = new JSDOM(doc, { runScripts: "dangerously" });
   await new Promise((r) => setTimeout(r, 100));
   const results = (dom.window as unknown as { __ccResults: { message: string }[] }).__ccResults;
   expect(results[0]!.message).toBe('Element "nav" not found');
+});
+
+test("an unclosed tag in the answer cannot swallow the checker", () => {
+  const doc = buildTestDoc({ html: '<iframe srcdoc="x"><p>Hi</p>' }, [{ name: "p", dom: { selector: "p", exists: true } }]);
+  expect(doc.indexOf("__ccResults")).toBeLessThan(doc.indexOf("<iframe"));
+  expect(doc.match(/<\/script>/g)).toHaveLength(2);
 });

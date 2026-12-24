@@ -1,139 +1,121 @@
 ---
-title: Object Basics
-description: Store labeled data in an object, read and change properties, and build arrays of objects.
+title: "Objects"
+description: "Keep all the data about one cake in one place."
 track: javascript
 module: Objects
 order: 1
-duration: 15
 level: pemula
-exercises: [javascript-object-01, javascript-object-02, javascript-object-03]
 tags: [object, property, "array of objects"]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-object-05, javascript-object-06, javascript-object-07]
+updatedAt: 2026-12-24
 ---
 
-## A data card with labels
+## Goal
 
-<Chat>
-<Say who="kamu">Arrays are great for lists. But what if I want to store one person's data: name, age, city?</Say>
-<Say who="bit">Use an **object**. It holds **key and value** pairs, like a form with labeled fields.</Say>
-</Chat>
+You can make an object, read and change it, and cope with missing data.
 
-<Compare>
-<Side title="Array" tone="sky">
+## Before you start
 
-Items are read by **number**: `list[0]`. Good for lists where order matters.
+You know arrays from module 7. There you used objects without a full explanation. Here it is.
 
-</Side>
-<Side title="Object" tone="sun">
-
-Items are read by **name**: `person.name`. Good for one thing with many traits.
-
-</Side>
-</Compare>
-
-## Creating and reading objects
+## A data card
 
 <TryIt>
+
 ```js
-const person = {
-  name: "Rani",
-  age: 17,
-  city: "Bandung",
-  isStudent: true,
+const cake = {
+  name: "Tart",
+  price: 50000,
+  tags: ["dry", "pineapple"],
 };
 
-console.log(person.name);          // dot notation
-console.log(person["city"]);       // bracket notation
-console.log(person.job);           // missing key: undefined
+console.log(cake.name);
+console.log(cake.tags[0]);
 
-const key = "age";
-console.log(person[key]);          // bracket allows a variable
+cake.price = 45000;
+cake.stock = 3;
+console.log(cake);
 ```
+
 </TryIt>
 
-<MemorySteps code={`const book = { title: "Laskar", pages: 300 };\nbook.pages = 320;\nbook.price = 80000;\nconsole.log(book.pages);`} steps={[{ line: 1, vars: { book: "{ title: Laskar, pages: 300 }" } }, { line: 2, vars: { book: "{ title: Laskar, pages: 320 }" }, note: "An existing property gets a new value." }, { line: 3, vars: { book: "{ title: Laskar, pages: 320, price: 80000 }" }, note: "A new property is simply added." }, { line: 4, out: "320" }]} />
+Each line is a **key**: value, separated by commas. Use an array for many things of one kind, an object for one thing with many details.
 
-<KeyTerm term="Property">One key and value pair inside an object, for example `name: "Rani"`.</KeyTerm>
+Writing to a key that does not exist adds it. `delete cake.stock` removes it.
 
-## Changing, adding, deleting
+## A dot or square brackets?
 
 <TryIt>
+
 ```js
-const shop = { name: "Warung Bu Tini", open: true };
+const prices = { donut: 4000, sponge: 38000 };
+const choice = "sponge";
 
-shop.open = false;            // change
-shop.phone = "0812-000";      // add
-delete shop.phone;            // remove
-
-console.log(shop);
-console.log("name" in shop);  // true: does the key exist?
-console.log(shop.hasOwnProperty("phone")); // false
+console.log(prices.donut);
+console.log(prices[choice]);
+console.log(prices.choice);
 ```
+
 </TryIt>
 
-## Objects inside arrays
+Use a dot for a name you type directly. Use square brackets when the name is in a **variable**. `prices.choice` looks for a key called "choice", which does not exist.
 
-In real life, data is usually an **array of objects**: a list of students, products or orders.
+## Missing data
 
 <TryIt>
-```js
-const students = [
-  { name: "Rani", score: 90 },
-  { name: "Budi", score: 70 },
-  { name: "Sari", score: 85 },
-];
 
-console.log(students[1].name);                       // Budi
-console.log(students.map((s) => s.name));            // names only
-console.log(students.filter((s) => s.score >= 80));  // high scorers
+```js
+const order = { id: 7, customer: { name: "Budi" } };
+
+console.log(order.customer.name);
+console.log(order.address?.city);
+console.log(order.address?.city ?? "Pick up");
+console.log(order.address.city);
 ```
+
 </TryIt>
+
+`?.` stops with `undefined` if the part before it is empty. The last line uses an ordinary dot and fails: `Cannot read properties of undefined`.
+
+Use `?.` only where something may really be empty. If you use it everywhere, it hides real mistakes.
+
+## Copying
+
+As with arrays, `const copy = cake` points at the same object. `const copy = { ...cake }` makes a new one.
+
+## Do it in your project
 
 <Steps>
 
-1. Write an object with curly braces and `key: value` pairs separated by commas.
-2. Read with `obj.key`, or `obj["key"]` when the key sits in a variable.
-3. Change or add with `obj.key = value`, remove with `delete obj.key`.
-4. For many similar records, keep objects in an array and use `map`, `filter` and `find`.
+1. Make an `order` object with `customer`, `items` (a list of objects) and `note`.
+2. Show the customer's name and their first cake.
+3. Show the note, or `No note` if there is none.
 
 </Steps>
 
-<Callout type="info">
-Just like arrays, a `const` object can still have its properties changed.
-</Callout>
-
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| `undefined` | The key is misspelled, or you used a dot with a variable | `object[variable]` |
+| `Cannot read properties of undefined` | The part before it is empty | `?.` |
+| `Unexpected identifier` | A comma is missing between lines | Add it |
 
-- `person[name]` without quotes: JavaScript looks for a variable called `name`.
-- `person.first name` for a key with a space.
-- Using `;` between object properties instead of a comma.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `person["name"]` or `person.name`.
-- `person["first name"]`, or better, name it `firstName`.
-- Separate properties with commas.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- An object stores key and value pairs inside curly braces.
-- Read with `obj.key` or `obj["key"]`; a missing key gives `undefined`.
-- Properties can be changed, added, and removed with `delete`.
-- An array of objects is the most common shape of data.
+- An object holds `key: value`.
+- `object.name`, or `object[variable]`.
+- `?.` for what may be empty, `??` for its backup.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-object-01" />
-<Exercise id="javascript-object-02" />
-<Exercise id="javascript-object-03" />
+<Exercise id="javascript-object-05" />
+
+<Exercise id="javascript-object-06" />
+
+<Exercise id="javascript-object-07" />

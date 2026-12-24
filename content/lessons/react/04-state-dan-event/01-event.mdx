@@ -1,237 +1,151 @@
 ---
-title: Menangani Event
-description: Merespons klik, ketikan, dan submit dengan event handler, lalu mengirim handler lewat props.
+title: "Menangani Event"
+description: "Jalankan kode saat tombol diklik dan form dikirim."
 track: react
 module: State dan Event
 order: 1
-duration: 15
 level: pemula
-exercises: [react-event-01, react-event-02, react-event-03]
 tags: [event, onClick, onChange, handler]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-event-04, react-event-05, react-event-06]
+updatedAt: 2026-12-24
 ---
 
-## Bel di meja kasir
+## Tujuan
 
-<Chat>
-<Say who="kamu">Di JavaScript biasa aku pakai `addEventListener`. Di React bagaimana?</Say>
-<Say who="bit">Lebih sederhana. Kamu tulis langsung di JSX, seperti memasang bel di meja kasir: `onClick={handleClick}`. Saat bel ditekan, fungsi itu dijalankan.</Say>
-</Chat>
+Kamu bisa menjalankan fungsi saat pengunjung mengklik atau mengirim form.
 
-## Event handler pertamamu
+## Sebelum mulai
 
-**Event handler** adalah fungsi yang dijalankan saat sesuatu terjadi: klik, ketikan, kursor masuk, form dikirim.
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
 
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  function OrderButton() {
-    function handleClick() {
-      alert("Pesanan diterima! Mohon ditunggu.");
-    }
-
-    return <button onClick={handleClick}>Pesan sekarang</button>;
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<OrderButton />);
-</script>
-```
-</TryIt>
-
-<Steps>
-
-1. Buat fungsi di dalam komponen. Namanya biasanya diawali `handle`, misalnya `handleClick`.
-2. Pasang di JSX dengan atribut camelCase: `onClick`, `onChange`, `onSubmit`.
-3. Kirim **fungsinya**, tanpa tanda kurung: `onClick={handleClick}`.
-
-</Steps>
-
-## Jebakan terbesar: kurung yang ikut tertulis
-
-<Compare>
-<Side title="Langsung jalan saat render" tone="coral" good={false}>
-
-```jsx
-<button onClick={handleClick()}>
-  Pesan
-</button>
-```
-
-`handleClick()` **memanggil** fungsinya saat komponen digambar, bukan saat diklik.
-
-</Side>
-<Side title="Jalan saat diklik" tone="teal" good>
-
-```jsx
-<button onClick={handleClick}>
-  Pesan
-</button>
-```
-
-React menyimpan fungsinya dan memanggilnya nanti saat tombol diklik.
-
-</Side>
-</Compare>
-
-Analoginya, `handleClick` adalah nomor telepon tukang ojek. `handleClick()` adalah menelepon sekarang juga. React hanya butuh nomornya, supaya bisa menelepon saat waktunya tiba.
-
-### Kalau perlu mengirim data
-
-Bagaimana kalau fungsinya butuh argumen, misalnya nama menu? Bungkus dengan arrow function:
+## Kirim fungsinya, jangan panggil
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const menu = ["Nasi uduk", "Lontong sayur", "Bubur ayam"];
-
-  function App() {
-    function order(name) {
-      alert(`Kamu memesan ${name}`);
-    }
-
-    return (
-      <>
-        {menu.map((name) => (
-          <button key={name} onClick={() => order(name)} style={{ marginRight: 6 }}>
-            {name}
-          </button>
-        ))}
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
-```
-</TryIt>
-
-`() => order(name)` adalah fungsi baru yang **belum** dijalankan. Ia baru memanggil `order(name)` saat tombol diklik.
-
-## Object event
-
-React memberikan object **event** sebagai parameter pertama handler. Dua yang paling sering dipakai:
-
-- `e.target.value`: isi input saat ini.
-- `e.preventDefault()`: mencegah perilaku bawaan browser, misalnya form yang me-reload halaman.
-
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  function App() {
-    function handleChange(e) {
-      console.log("Diketik:", e.target.value);
-    }
-
-    function handleSubmit(e) {
-      e.preventDefault();
-      console.log("Form dikirim tanpa reload");
-    }
-
-    return (
-      <form onSubmit={handleSubmit}>
-        <input placeholder="Nama menu" onChange={handleChange} />
-        <button>Cari</button>
-      </form>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
-```
-</TryIt>
-
-Ketik sesuatu, lalu tekan Cari. Lihat panel console di bawah hasil. Di React, `onChange` berjalan **setiap kali** isi input berubah, tidak menunggu input kehilangan fokus seperti di HTML biasa.
-
-## Event yang sering dipakai
-
-```text
-onClick        klik tombol, link, atau elemen apa pun
-onChange       isi input, textarea, select berubah
-onSubmit       form dikirim (Enter atau tombol submit)
-onKeyDown      tombol keyboard ditekan
-onMouseEnter   kursor masuk ke elemen
-onFocus/onBlur input mendapat atau kehilangan fokus
-```
-
-## Mengirim handler lewat props
-
-Komponen anak sering perlu memberi tahu induk bahwa sesuatu terjadi. Caranya: induk mengirim **fungsi** sebagai prop, dan anak memanggilnya.
 
 ```jsx
-function AddButton({ onAdd }) {
-  return <button onClick={onAdd}>+ Tambah</button>;
-}
-
-function Cart() {
-  function handleAdd() {
-    console.log("Satu barang ditambahkan");
+export default function App() {
+  function handleClick() {
+    console.log("Donat ditambahkan");
   }
-  return <AddButton onAdd={handleAdd} />;
+
+  return <button onClick={handleClick}>Tambah donat</button>;
 }
 ```
 
-<Flow>
-<FlowStep icon="home" title="Induk">Punya fungsi `handleAdd`, dikirim sebagai prop `onAdd`</FlowStep>
-<FlowStep icon="puzzle" title="Anak">Memasang `onAdd` di `onClick` tombolnya</FlowStep>
-<FlowStep icon="user" title="Klik">Tombol di anak diklik</FlowStep>
-<FlowStep icon="check" title="Induk tahu">`handleAdd` milik induk dijalankan</FlowStep>
-</Flow>
+</TryIt>
 
-Konvensi penamaan: prop untuk event diawali `on` (`onAdd`, `onDelete`), dan fungsi yang menanganinya diawali `handle` (`handleAdd`, `handleDelete`).
+| Tulisan | Yang terjadi |
+|---|---|
+| `onClick={handleClick}` | Dijalankan saat diklik |
+| `onClick={handleClick()}` | Dijalankan **saat tampil**, bukan saat diklik |
+
+## Mengirim nilai
+
+Butuh argumen? Bungkus dengan fungsi panah:
+
+<TryIt>
+
+```jsx
+export default function App() {
+  function add(name) {
+    console.log(name + " ditambahkan");
+  }
+
+  return (
+    <main>
+      <button onClick={() => add("Donat")}>Donat</button>
+      <button onClick={() => add("Pai")}>Pai</button>
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+## Form
+
+<TryIt>
+
+```jsx
+export default function App() {
+  function handleSubmit(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    console.log("Pesanan atas nama", data.get("customer"));
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        Nama <input name="customer" required />
+      </label>
+      <button>Pesan</button>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+- Pasang `onSubmit` di `<form>`, bukan `onClick` di tombol. Enter juga jadi berfungsi.
+- `event.preventDefault()` mencegah browser memuat ulang halaman.
+
+## Memberi tahu komponen di atasnya
+
+Komponen anak tidak mengubah data milik `App`. Dia memanggil fungsi yang diberikan `App`:
+
+<TryIt>
+
+```jsx
+function Cake({ name, onAdd }) {
+  return <button onClick={() => onAdd(name)}>Tambah {name}</button>;
+}
+
+export default function App() {
+  function handleAdd(name) {
+    console.log("App: " + name);
+  }
+
+  return (
+    <main>
+      <Cake name="Donat" onAdd={handleAdd} />
+      <Cake name="Pai" onAdd={handleAdd} />
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+Nama yang biasa: props `onAdd`, fungsinya `handleAdd`.
+
+## Coba ubah
+
+Di contoh pertama, tambahkan `()` setelah `handleClick`, lalu jalankan. Lihat console sebelum mengklik apa pun.
+
+<Exercise id="react-event-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- `onClick={handleClick()}`: jalan saat render.
-- `onclick={...}` huruf kecil: React tidak mengenalinya.
-- `onClick="handleClick()"`: teks, bukan fungsi.
-- Lupa `e.preventDefault()` di `onSubmit`, halaman me-reload.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `onClick={handleClick}`
-- `onClick={() => order(name)}` kalau butuh argumen.
-- Nama event camelCase.
-- `e.preventDefault()` di awal handler submit.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Jalan sendiri tanpa diklik | `handleClick()` | `handleClick`, atau `() => handleClick(...)` |
+| Halaman berkedip dan isian hilang | `preventDefault` kurang | Panggil di baris pertama |
+| Tidak terjadi apa-apa | `onclick` huruf kecil | `onClick` |
 
 ## Ringkasan
 
 <Recap>
 
-- Event dipasang di JSX dengan atribut camelCase seperti `onClick` dan `onChange`.
-- Kirim fungsinya, bukan hasil pemanggilannya: `onClick={handleClick}`.
-- Butuh argumen? Bungkus dengan arrow function: `onClick={() => order(name)}`.
-- Handler menerima object event: `e.target.value`, `e.preventDefault()`.
-- Induk bisa mengirim fungsi sebagai prop, misalnya `onAdd`, supaya anak bisa memberi kabar.
+- `onClick={fungsi}`, tanpa kurung.
+- `onSubmit` dan `preventDefault` untuk form.
+- Anak memberi tahu lewat props seperti `onAdd`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-event-01" />
-<Exercise id="react-event-02" />
-<Exercise id="react-event-03" />
+<Exercise id="react-event-05" />
+
+<Exercise id="react-event-06" />

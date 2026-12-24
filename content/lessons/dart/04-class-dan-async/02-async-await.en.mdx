@@ -1,110 +1,147 @@
 ---
-title: Future, async, and await
-description: Wait for slow work like fetching data from the internet with Future, async, and await, then handle its errors.
+title: "Async and Await"
+description: "Wait for slow work without freezing the program."
 track: dart
 module: Classes and Async
 order: 2
-duration: 8
 level: lanjut
-exercises: [dart-async-01, dart-async-02]
 tags: [Future, async, await, try, catch, Future.wait]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [dart-async-03, dart-async-04, dart-async-05]
+updatedAt: 2026-12-24
 ---
 
-## Future: a promise of a result later
+## Goal
 
-<Scene action="think" say="Your order is still being made...">
-When you order food online, you get an order number first and the food follows. A `Future` is that order number: a promise that the result will arrive later.
-</Scene>
+You can wait for results that come later, and catch their failures.
+
+## Before you start
+
+The Dart SDK from the [first lesson](/belajar/dart/dasar-dart/halo-dart), and the folder `learn-dart` open in VS Code together with its terminal.
+
+## Wait with `await`
+
+Create `bake.dart`:
 
 ```dart
-Future<String> fetchUser() async {
-  await Future.delayed(Duration(seconds: 1));
-  return 'Rani';
+Future<String> bake(String cake, int milliseconds) async {
+  await Future.delayed(Duration(milliseconds: milliseconds));
+  if (cake == 'sponge') throw Exception('The oven is off');
+  return '$cake is done';
 }
 
 void main() async {
-  print('Loading...');
-  var name = await fetchUser();
-  print('Hi, $name');
-}
-```
+  print('Start');
+  print(await bake('donut', 200));
 
-<Output>
-Loading...
-Hi, Rani
-</Output>
+  final both = await Future.wait([bake('pie', 300), bake('tart', 100)]);
+  print(both);
 
-<Flow>
-<FlowStep icon="bag" title="Future<T>">A promise of a T</FlowStep>
-<FlowStep icon="code" title="async">This function may wait</FlowStep>
-<FlowStep icon="search" title="await">Wait here without freezing the app</FlowStep>
-</Flow>
-
-## Errors in async code
-
-```dart
-Future<int> loadScore() async {
-  await Future.delayed(Duration(milliseconds: 300));
-  throw Exception('server busy');
-}
-
-void main() async {
   try {
-    var s = await loadScore();
-    print(s);
-  } catch (e) {
-    print('Failed: $e');
-  } finally {
-    print('Done');
+    await bake('sponge', 50);
+  } catch (error) {
+    print(error);
   }
 }
 ```
 
-<Output>
-Failed: Exception: server busy
-Done
-</Output>
-
-## Many Futures at once
-
-```dart
-var results = await Future.wait([
-  fetchUser(),
-  fetchUser(),
-]);
-print(results);
+```bash
+dart run bake.dart
 ```
 
-<Compare>
-<Side title="await one by one" tone="coral">
+<Output>
+Start
+donut is done
+[pie is done, tart is done]
+Exception: The oven is off
+</Output>
 
-Two 1-second tasks = about 2 seconds.
+| You write | Meaning |
+|---|---|
+| `Future<String>` | A promise: the text comes later |
+| `async` | This function may use `await` |
+| `await` | Wait for the result, then go on |
+| `Future.wait([...])` | Run them together and wait for all |
 
-</Side>
-<Side title="Future.wait" tone="teal" good>
+Getting data from the internet always gives a `Future`, because the answer takes time.
 
-Two tasks running together = about 1 second.
+## A forgotten `await`
 
-</Side>
-</Compare>
+Create `forgot.dart`:
 
-<Callout type="tip">
-In Flutter, `FutureBuilder` shows a "loading", "done", or "failed" view based on a Future's state.
-</Callout>
+```dart
+Future<int> loadPrice() async => 7000;
+
+void main() {
+  print(loadPrice());
+}
+```
+
+```bash
+dart run forgot.dart
+```
+
+<Output>
+Instance of 'Future&lt;int>'
+</Output>
+
+It shows the promise, not the price.
+
+## Many values, one by one
+
+A `Future` gives one value. A `Stream` gives several, each time one is ready. Create `queue.dart`:
+
+```dart
+Stream<int> customers(int count) async* {
+  for (var i = 1; i <= count; i++) {
+    await Future.delayed(Duration(milliseconds: 100));
+    yield i;
+  }
+}
+
+void main() async {
+  await for (final number in customers(3)) {
+    print('Customer $number');
+  }
+  print('Closed');
+}
+```
+
+```bash
+dart run queue.dart
+```
+
+<Output>
+Customer 1
+Customer 2
+Customer 3
+Closed
+</Output>
+
+`async*` and `yield` make a stream. `await for` reads it.
+
+<Exercise id="dart-async-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Instance of 'Future<int>'` | A missing `await` | Add it |
+| `'await' can only be used in 'async' or 'async*' methods` | The function is not `async` | Write `async` after its brackets |
+| `Unhandled exception` | A failure was not caught | `try` and `catch` around the `await` |
 
 ## Summary
 
 <Recap>
 
-- `Future<T>` is a promise of a T.
-- An `async` function can use `await` to wait for a Future.
-- Handle async errors with `try` / `catch` / `finally`.
-- `Future.wait` runs several Futures at once.
+- A `Future` is one value later, a `Stream` is several.
+- `await` waits, `try` and `catch` catch.
+- `Future.wait` for work that does not depend on each other.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dart-async-01" />
-<Exercise id="dart-async-02" />
+<Exercise id="dart-async-04" />
+
+<Exercise id="dart-async-05" />

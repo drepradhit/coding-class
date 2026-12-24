@@ -1,0 +1,85 @@
+---
+title: "CSRF and CORS"
+description: "Tell apart a request planted by another site from permission to read an answer."
+track: cyber
+module: "Application defense"
+order: 4
+duration: 20
+level: pemula
+exercises: [cyber-p4-l04-02, cyber-p4-l04-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test whether another site can change a logged-in user's data, and read CORS rules.
+
+## Before you start
+
+Remember from [Cookies](/belajar/cyber/web/p2-l04): browsers send cookies automatically.
+
+## CSRF: a planted request
+
+1. Budi logs in to the shop.
+2. Budi opens `jahat.lab` in another tab.
+3. That page holds a hidden form that sends an email change to the shop.
+4. Budi's browser sends it **with Budi's cookie**.
+
+To the shop, the request looks like it came from Budi.
+
+## CORS: who may read
+
+By default, JavaScript on `jahat.lab` may not read the shop's answers. **CORS** lets the shop make exceptions with the `Access-Control-Allow-Origin` header.
+
+| | CSRF | CORS that is too loose |
+|---|---|---|
+| Problem | Another site can **send** changes | Another site can **read** data |
+| Fix | CSRF token, SameSite cookies | A list of allowed origins |
+
+Turning CORS off does not stop CSRF. They are two different problems.
+
+## The fix in code
+
+For CSRF, the server creates a secret code, puts it in the form and checks it on submit. Other sites cannot read it.
+
+```js
+if (body.csrf !== session.csrf) return res.status(403).end();
+```
+
+For CORS, do not echo back whatever origin arrives:
+
+```js
+const allowed = ["https://app.toko.id"];
+if (allowed.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
+```
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l04-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Changing data with GET | Use POST, PATCH or DELETE |
+| Relying on `SameSite` alone | Add a token for important actions |
+| Echoing `Origin` back | Match it against an allow list |
+
+## Summary
+
+<Recap>
+
+- CSRF: another site sends, and the cookie goes along.
+- CORS: permission to read the answer, not protection from CSRF.
+- A secret token in the form stops CSRF.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l04-03" />

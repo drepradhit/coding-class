@@ -1,33 +1,78 @@
 ---
-title: "Membandingkan rekaman berulang"
-description: "Hitung hasil pada tabel rekaman dan batasi kesimpulan tentang status 200."
+title: "Mengulang request dengan rapi"
+description: "Uji beberapa nilai sekaligus dalam jumlah kecil, dan buat tabel hasilnya."
 track: cyber
 module: "Membaca bukti"
 order: 8
-duration: 12
-level: menengah
-exercises: [cyber-p3-l08-01]
+duration: 15
+level: pemula
+exercises: [cyber-p3-l08-02, cyber-p3-l08-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Hitung hasil pada tabel rekaman dan batasi kesimpulan tentang status 200.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji beberapa nilai dengan satu perintah dan merangkum hasilnya.
 
-<CyberScene id="cyber-p3-l08-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah tahu cara mengambil kode status saja dari [Alat diagnosa jaringan](/belajar/cyber/foundation/p1-l11).
 
-<Exercise id="cyber-p3-l08-01" />
+## Satu perintah, beberapa request
+
+`curl` mengenal rentang angka di alamat:
+
+<Run cmd={"curl \"http://aman.lab/produk/[1-2]\""} />
+
+Itu dua request: `/produk/1` dan `/produk/2`. Untuk daftar kata, pakai kurung kurawal: `{admin,akun,cari}`.
+
+## Membuat tabel ringkas
+
+Isi lengkap dari banyak response sulit dibaca. Ambil yang perlu saja:
+
+<Run cmd={"curl -s -o /dev/null -w \"%{url} %{http_code}\\n\" \"http://aman.lab/{akun,cari,admin}\""} />
+
+| Bagian | Gunanya |
+|---|---|
+| `-s` | Tidak menampilkan progres |
+| `-o /dev/null` | Membuang isi halaman |
+| `-w "..."` | Mencetak ringkasan. `\n` artinya baris baru |
+
+## Di Burp
+
+Untuk jumlah kecil, ubah nilainya satu per satu di **Repeater**. Burp juga punya **Intruder** yang mengganti nilai otomatis. Di Community Edition, kecepatannya sengaja dibatasi. Untuk latihan, itu tidak masalah.
+
+<Callout type="important">
+Banyak request dalam waktu singkat bisa membuat layanan melambat, dan itu biasanya dilarang di scope. Pakai jumlah sekecil mungkin yang cukup untuk membuktikan temuanmu.
+</Callout>
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l08-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menulis `[1-5]` tanpa tanda kutip | Terminal bisa salah membacanya. Bungkus alamatnya |
+| Semua baris menempel jadi satu | Tambahkan `\n` di akhir format `-w` |
+| Menyimpulkan "aman" karena semua `200` | Kode yang sama bisa membawa isi yang berbeda |
 
 ## Ringkasan
 
 <Recap>
 
-- Otomatisasi tidak menggantikan interpretasi.
-- Hitung setiap baris satu kali. Status yang sama dapat muncul di beberapa baris.
+- `[1-5]` dan `{a,b}` membuat `curl` mengulang request.
+- `-s -o /dev/null -w` merangkum hasil.
+- Pakai jumlah kecil. Satu bukti sudah cukup.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l08-03" />

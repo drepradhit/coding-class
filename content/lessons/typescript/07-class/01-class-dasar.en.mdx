@@ -1,188 +1,162 @@
 ---
-title: Classes and Access Modifiers
-description: Writing typed classes, properties through the constructor, and restricting access with public, private and readonly.
+title: "Typed Classes"
+description: "Objects with rules of their own: hidden contents and promises to keep."
 track: typescript
 module: Classes
 order: 1
-duration: 15
 level: menengah
-exercises: [typescript-class-01, typescript-class-02, typescript-class-03]
 tags: [class, constructor, private, public, readonly, implements]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-class-04, typescript-class-05, typescript-class-06]
+updatedAt: 2026-12-24
 ---
 
-## A mold for many objects
+## Goal
 
-<Chat>
-<Say who="kamu">My shop has many e-wallet accounts, each with an owner and a balance. Do I write each object by hand?</Say>
-<Say who="bit">Use a **class**: a mold for objects. Write it once, make many objects. TypeScript adds one important thing: you can decide who may touch each property.</Say>
-</Chat>
+You have a class `Cake` whose stock nobody can change at will.
 
-A class is like a cookie cutter. One cutter, many cookies, and each cookie has its own filling.
+## Before you start
 
-## A typed class
+The [JavaScript](/belajar/javascript) course covers the basics of classes. Here we add the types. The project `learn-ts` is open in VS Code.
 
-```ts
-class Account {
-  owner: string;
-  balance: number;
-
-  constructor(owner: string, balance: number) {
-    this.owner = owner;
-    this.balance = balance;
-  }
-
-  deposit(amount: number): void {
-    this.balance += amount;
-  }
-}
-
-const rani = new Account("Rani", 50000);
-rani.deposit(10000);
-console.log(rani.balance);   // 60000
-```
-
-Properties must be declared in the class body with their types. `this` points to the object being built.
-
-<TryIt>
-```js
-class Account {
-  constructor(owner, balance) {
-    this.owner = owner;
-    this.balance = balance;
-  }
-  deposit(amount) {
-    this.balance += amount;
-  }
-}
-
-const rani = new Account("Rani", 50000);
-rani.deposit(10000);
-console.log(rani.owner, rani.balance);
-```
-</TryIt>
-
-## Access modifiers
-
-<Flow>
-<FlowStep icon="globe" title="public">usable from anywhere (the default)</FlowStep>
-<FlowStep icon="home" title="private">only inside that class</FlowStep>
-<FlowStep icon="puzzle" title="protected">in that class and its subclasses</FlowStep>
-<FlowStep icon="check" title="readonly">set once, then cannot be replaced</FlowStep>
-</Flow>
+## A class with types
 
 ```ts
-class Account {
-  readonly id: number;
-  private balance: number;
+class Cake {
+  readonly name: string;
+  price: number;
+  #stock: number;
 
-  constructor(id: number, balance: number) {
-    this.id = id;
-    this.balance = balance;
+  constructor(name: string, price: number, stock = 0) {
+    this.name = name;
+    this.price = price;
+    this.#stock = stock;
+  }
+
+  get stock() {
+    return this.#stock;
+  }
+
+  sell(quantity: number): void {
+    if (quantity > this.#stock) {
+      throw new Error(`${this.name}: only ${this.#stock} left`);
+    }
+    this.#stock -= quantity;
   }
 }
 
-const a = new Account(1, 5000);
-console.log(a.balance);
-a.id = 2;
+const donut = new Cake("Donut", 7000, 5);
+donut.sell(2);
+console.log(donut.name, donut.stock);
 ```
 
 <Output>
-error TS2341: Property 'balance' is private and only accessible within class 'Account'.
-error TS2540: Cannot assign to 'id' because it is a read-only property.
+Donut 3
 </Output>
 
-<Callout type="warning">
-TypeScript's `private` is only checked at compile time. In the compiled JavaScript the property is still readable. For truly private fields, JavaScript has `#balance`.
-</Callout>
+| You write | Meaning |
+|---|---|
+| `readonly name` | Set in the constructor, then stays the same |
+| `#stock` | Can only be read and changed inside the class |
+| `get stock()` | Others can see it but not change it |
 
-## The constructor shortcut
-
-Writing a property twice (declaration, then `this.x = x`) is tedious. Put the modifier right on the parameter:
+## `private` or `#`?
 
 ```ts
-class Account {
-  constructor(
-    public owner: string,
-    private balance: number,
-  ) {}
+class Cake {
+  readonly name: string;
+  private stock = 5;
 
-  deposit(amount: number): void {
-    this.balance += amount;
+  constructor(name: string) {
+    this.name = name;
   }
+}
+
+const donut = new Cake("Donut");
+donut.name = "Pie";
+donut.stock = 100;
+```
+
+<Output>
+src/main.ts:11:7 - error TS2540: Cannot assign to 'name' because it is a read-only property.
+src/main.ts:12:7 - error TS2341: Property 'stock' is private and only accessible within class 'Cake'.
+</Output>
+
+Only TypeScript guards `private`. When the program runs, the contents can still be opened. JavaScript itself guards `#`, so pick `#` for what is really secret.
+
+## A shortcut we do not use
+
+Many tutorials write the properties right in the constructor:
+
+```ts
+class Cake {
+  constructor(public name: string) {}
 }
 ```
 
-The result is exactly the same as the long version above.
+<Output>
+src/main.ts:2:15 - error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
+</Output>
 
-## implements: meeting a contract
+This produces extra code, so Node cannot run it directly. In other projects, such as Angular, it is common.
+
+## `implements`: keep a promise
 
 ```ts
-interface Payable {
-  pay(amount: number): string;
+interface Storage {
+  save(line: string): void;
+  all(): string[];
 }
 
-class Ewallet implements Payable {
-  constructor(private owner: string) {}
-  pay(amount: number): string {
-    return `${this.owner} paid ${amount}`;
+class MemoryStorage implements Storage {
+  #lines: string[] = [];
+
+  save(line: string) {
+    this.#lines.push(line);
+  }
+
+  all() {
+    return [...this.#lines];
   }
 }
+
+function checkout(customer: string, storage: Storage) {
+  storage.save(`Order: ${customer}`);
+}
+
+const storage = new MemoryStorage();
+checkout("Budi", storage);
+console.log(storage.all());
 ```
 
-If the `pay` method is missing or has another type, TypeScript complains right away.
+<Output>
+[ 'Order: Budi' ]
+</Output>
+
+`checkout` does not care where orders are kept. Tomorrow you can use a `FileStorage`, as long as it fits `Storage`.
+
+<Exercise id="typescript-class-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Property 'name' has no initializer and is not definitely assigned in the constructor` | The constructor never sets it | Set it there, or give it a starting value |
+| `this` is `undefined` | You passed the method alone: `onClick(cake.sell)` | `onClick(() => cake.sell(1))` |
+| `This syntax is not allowed when 'erasableSyntaxOnly' is enabled` | Properties written in the constructor | Write them above it, then set them |
 
-```ts
-class A { constructor(name: string) {} }
-new A("x").name;
-
-class B { total: number; }
-const b = new B(); b.total.toFixed();
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-class A { constructor(public name: string) {} }
-new A("x").name;
-
-class B { total = 0; }
-const b = new B(); b.total.toFixed();
-```
-
-</Side>
-</Compare>
-
-Without `public`, `private` or `readonly`, a constructor parameter is just an ordinary variable. And a property with no initial value is flagged by strict mode.
-
-<Steps>
-
-1. Write the properties with their types, or use the constructor shortcut.
-2. Decide who may access them: public, private, protected.
-3. Mark what must not change with `readonly`.
-4. Use `implements` when a class must satisfy an interface.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A class is an object mold; properties need types.
-- `private`, `protected`, `readonly` restrict access, checked at compile time.
-- `constructor(private x: number)` creates and fills a property in one go.
-- `implements` makes sure a class satisfies an interface.
+- `readonly` for what stays the same, `#` for what is hidden.
+- Write the properties above the constructor.
+- `implements` checks that a class fits an interface.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-class-01" />
-<Exercise id="typescript-class-02" />
-<Exercise id="typescript-class-03" />
+<Exercise id="typescript-class-05" />
+
+<Exercise id="typescript-class-06" />

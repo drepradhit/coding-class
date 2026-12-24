@@ -1,97 +1,152 @@
 ---
-title: Layout dan Komponen
-description: Buat satu layout untuk semua halaman, pecah tampilan jadi komponen Blade, dan kirim data lewat props dan slot.
+title: "Layout dan Komponen"
+description: "Tulis kepala halaman satu kali, dan pakai harga yang sama di mana-mana."
 track: laravel
 module: Tampilan dengan Blade
 order: 2
-duration: 10
 level: menengah
-exercises: [laravel-layout-01, laravel-layout-02]
 tags: [blade, layout, component, slot, props, vite]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [laravel-layout-04, laravel-layout-05, laravel-layout-06, laravel-layout-07]
+updatedAt: 2026-12-24
 ---
 
-## Jangan ulang header di setiap halaman
+## Tujuan
 
-<Scene action="carry" say="Satu bingkai, banyak isi.">
-Semua halaman blog punya `<head>`, navbar, dan footer yang sama. Tulis sekali sebagai **layout**, lalu setiap halaman hanya mengisi bagian tengahnya.
-</Scene>
+Semua halaman memakai satu kerangka, dan format harga ditulis di satu tempat.
 
-```blade
-{{-- resources/views/components/layout.blade.php --}}
-@props(['title' => 'Blog Kecil'])
+## Sebelum mulai
+
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
+
+## Masalahnya
+
+`index` dan `show` belum punya `<html>`, judul, atau menu. Menyalinnya ke setiap halaman berarti memperbaiki setiap halaman kalau menunya berubah. **Komponen** adalah potongan Blade yang dipakai seperti tag HTML buatan sendiri.
+
+## 1. Buat kerangka
+
+Buat folder `resources/views/components`, lalu file `layout.blade.php` di dalamnya:
+
+```html
+@props(['title'])
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <title>{{ $title }}</title>
-  @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | Toko Rani</title>
 </head>
 <body>
-  <nav><a href="{{ route('posts.index') }}">Beranda</a></nav>
-  <main>
+    <nav><a href="{{ route('cakes.index') }}">Menu</a></nav>
+    <h1>{{ $title }}</h1>
+
     {{ $slot }}
-  </main>
-  <footer>Dibuat dengan Laravel</footer>
 </body>
 </html>
 ```
 
-```blade
-{{-- resources/views/posts/index.blade.php --}}
-<x-layout title="Semua Tulisan">
-  <h1>Semua Tulisan</h1>
-  @foreach ($posts as $post)
-    <p>{{ $post->title }}</p>
-  @endforeach
+| Bagian | Artinya |
+|---|---|
+| `@props(['title'])` | Komponen ini menerima `title` |
+| `{{ $slot }}` | Isi halaman ditaruh di sini |
+
+Nama file menjadi nama tag: `components/layout.blade.php` dipakai sebagai `<x-layout>`.
+
+## 2. Buat label harga
+
+```bash
+php artisan make:component price --view
+```
+
+Isi `resources/views/components/price.blade.php`:
+
+```html
+@props(['amount'])
+
+<span {{ $attributes }}>Rp{{ number_format($amount, 0, ',', '.') }}</span>
+```
+
+`{{ $attributes }}` meneruskan atribut lain, misalnya `class`, ke tag di dalamnya.
+
+## 3. Pakai di kedua halaman
+
+`resources/views/cakes/index.blade.php`:
+
+```html
+<x-layout title="Menu">
+    <ul>
+        @forelse ($cakes as $id => $cake)
+            <li>
+                <a href="{{ route('cakes.show', $id) }}">{{ $cake['name'] }}</a>:
+                <x-price :amount="$cake['price']" />
+
+                @if ($cake['stock'] === 0)
+                    <strong>Habis</strong>
+                @endif
+            </li>
+        @empty
+            <li>Belum ada kue.</li>
+        @endforelse
+    </ul>
 </x-layout>
 ```
 
-<Flow>
-<FlowStep icon="code" title="components/layout.blade.php">Dipanggil sebagai `<x-layout>`</FlowStep>
-<FlowStep icon="list" title="title=...">Masuk ke `$title` lewat `@props`</FlowStep>
-<FlowStep icon="puzzle" title="Isi di antara tag">Masuk ke `$slot`</FlowStep>
-</Flow>
+`resources/views/cakes/show.blade.php`:
 
-## Komponen kecil
-
-File di `resources/views/components` otomatis menjadi tag `x-`. Komponen tidak harus satu halaman penuh; tombol dan kartu juga bisa.
-
-```blade
-{{-- components/post-card.blade.php --}}
-@props(['post'])
-<article {{ $attributes->merge(['class' => 'card']) }}>
-  <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
-  <p>{{ Str::limit($post->body, 120) }}</p>
-</article>
+```html
+<x-layout :title="$cake['name']">
+    <p><x-price :amount="$cake['price']" class="price" /></p>
+    <p>Stok: {{ $cake['stock'] }}</p>
+</x-layout>
 ```
 
-```blade
-@foreach ($posts as $post)
-  <x-post-card :post="$post" class="mb-4" />
-@endforeach
-```
+## Titik dua atau tidak?
 
-<Callout type="info">
-Titik dua di `:post="$post"` artinya nilainya ekspresi PHP. Tanpa titik dua, `post="$post"` dikirim sebagai teks biasa. Atribut lain seperti `class` dikumpulkan di `$attributes`.
-</Callout>
+| Tulisan | Yang dikirim |
+|---|---|
+| `title="Menu"` | Teks `Menu` |
+| `:title="$cake['name']"` | Hasil kode PHP |
 
-## Gaya lama: @extends
+Tanpa titik dua, halaman akan menampilkan tulisan `$cake['name']` apa adanya.
 
-Di proyek lama kamu akan menemukan `@extends('layouts.app')`, `@section('content')`, dan `@yield('content')`. Cara kerjanya mirip, tapi komponen lebih disarankan karena props-nya jelas dan bisa dipakai ulang di mana saja.
+## 4. Periksa
+
+<Steps>
+
+1. Buka `/cakes` dan satu kue. Menu di atas ada di keduanya, dan judul tab berbeda.
+2. Di `layout.blade.php`, tambahkan `<footer>Buka jam 08.00</footer>` sebelum `</body>`.
+3. Muat ulang kedua halaman. Satu perubahan, dua halaman.
+
+</Steps>
+
+Di proyek lain kamu mungkin melihat `@extends('layout')` dan `@section`. Itu cara lama untuk hal yang sama. Dia masih jalan.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Unable to locate a class or view for component [layout]` | File tidak ada di `resources/views/components` | Periksa folder dan namanya |
+| `Undefined variable $title` | `title` tidak dikirim, atau `@props` lupa | `<x-layout title="...">` |
+| `$cake['name']` tampil sebagai tulisan | Titik dua kurang | `:title="$cake['name']"` |
+| Isi halaman tidak muncul | `{{ $slot }}` tidak ada di layout | Tambahkan |
 
 ## Ringkasan
 
 <Recap>
 
-- Layout = komponen yang membungkus halaman; isi halaman masuk ke `$slot`.
-- File `components/nama.blade.php` dipanggil dengan `<x-nama>`.
-- `@props` mendaftarkan atribut; `:attr="$x"` mengirim nilai PHP.
-- `@vite` memasang CSS dan JS hasil build.
+- File di `components` menjadi tag `<x-nama>`.
+- `$slot` untuk isi, `@props` untuk nilai yang diterima.
+- Titik dua di depan atribut berarti kode PHP.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-layout-01" />
-<Exercise id="laravel-layout-02" />
+<Exercise id="laravel-layout-04" />
+
+<Exercise id="laravel-layout-05" />
+
+<Exercise id="laravel-layout-06" />
+
+<Exercise id="laravel-layout-07" />

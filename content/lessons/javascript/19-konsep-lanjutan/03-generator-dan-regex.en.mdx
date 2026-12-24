@@ -1,147 +1,129 @@
 ---
-title: Generators, Regex, and Immutability
-description: Creating custom iterators with generator functions, matching text patterns with regex, and keeping data immutable with spread and Object.freeze.
+title: "Text patterns and generators"
+description: "Check the shape of a text and make a sequence on demand."
 track: javascript
 module: Konsep Lanjutan
 order: 3
-duration: 15
 level: lanjut
-exercises: [javascript-generator-01, javascript-generator-02, javascript-generator-03]
 tags: [generator, regex, immutability, spread, freeze, iterator]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-generator-05, javascript-generator-06, javascript-generator-07]
+updatedAt: 2026-12-24
 ---
 
-## Generators — iteration on your terms
+## Goal
 
-<Chat>
-<Say who="kamu">I keep hearing about generators. What are they for?</Say>
-<Say who="bit">A **generator** is a function that can be paused and resumed. Think of a water tap: you can open it a little (yield one value), close it, then open it again later. Useful for large or infinite data sequences.</Say>
-</Chat>
+You can read and write simple patterns, and recognise a generator.
+
+## Before you start
+
+You can use text methods from [Text](/belajar/javascript/string-dan-number/string).
+
+## A pattern for text
+
+A pattern (*regular expression*, regex for short) goes between two slashes:
 
 <TryIt>
-```js
-function* countdown(from) {
-  while (from > 0) {
-    yield from;
-    from--;
-  }
-  return "Done!";
-}
 
-const gen = countdown(5);
-console.log(gen.next()); // {value: 5, done: false}
-console.log(gen.next()); // {value: 4, done: false}
-console.log([...countdown(3)]); // [3, 2, 1]
+```js
+const phone = /^08\d{8,11}$/;
+
+console.log(phone.test("081234567890"));
+console.log(phone.test("0812"));
+console.log(phone.test("number 081234567890"));
 ```
+
 </TryIt>
 
-`function*` (with an asterisk). `yield` sends a value and pauses. `next()` resumes.
+Read it from the left:
 
-## Generator for infinite sequences
+| Part | Meaning |
+|---|---|
+| `^` | The start of the text |
+| `08` | Exactly those characters |
+| `\d` | One digit |
+| `{8,11}` | The part before it, 8 to 11 times |
+| `$` | The end of the text |
+
+Without `^` and `$`, the pattern matches if it appears **anywhere** in the text. That is the most common mistake when checking forms.
+
+## Other signs
+
+| Sign | Matches |
+|---|---|
+| `\w` | A letter, digit or `_` |
+| `\s` | A space, tab or new line |
+| `[a-z]` | One letter from a to z |
+| `[^0-9]` | One character that is **not** a digit |
+| `+` `*` `?` | One or more, zero or more, zero or one |
+| `\.` | A real dot. A plain `.` means any character |
+
+## Find and replace
+
+<TryIt>
 
 ```js
-function* idGenerator() {
-  let id = 1;
+const text = "Budi ordered 6 donuts and 12 pies";
+
+console.log(text.match(/\d+/g));
+console.log("0812-3456 7890".replace(/\D/g, ""));
+
+const date = "2026-12-24".match(/^(\d{4})-(\d{2})-(\d{2})$/);
+console.log(date[1], date[3]);
+```
+
+</TryIt>
+
+- The `g` at the end means all of them, not just the first.
+- `( )` captures a part, which you find in `[1]`, `[2]` and so on.
+- `match` hands back `null` when nothing matches.
+
+A pattern you cannot read next week is too complicated. For email addresses, `type="email"` is enough.
+
+## Generators: one at a time
+
+<TryIt>
+
+```js
+function* queueNumbers() {
+  let number = 1;
   while (true) {
-    yield id++;  // infinite, but taken one at a time
+    yield `A${number}`;
+    number++;
   }
 }
 
-const nextId = idGenerator();
-console.log(nextId.next().value); // 1
-console.log(nextId.next().value); // 2
-console.log(nextId.next().value); // 3
+const queue = queueNumbers();
+console.log(queue.next().value);
+console.log(queue.next().value);
 ```
 
-## Regex — matching text patterns
-
-<TryIt>
-```js
-// Check if text matches a pattern
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-console.log(emailRegex.test("rani@example.com")); // true
-console.log(emailRegex.test("notAnEmail"));        // false
-
-// Extract matching parts
-const text = "Price: Rp15.000, discount Rp3.000";
-const prices = text.match(/Rp[\d.]+/g);
-console.log(prices); // ["Rp15.000", "Rp3.000"]
-
-// Replace a pattern
-const clean = "  your name  ".replace(/^\s+|\s+$/g, "");
-console.log(clean); // "your name"
-```
 </TryIt>
 
-Commonly used regex patterns:
+A `function*` with `yield` pauses at every `yield` and goes on when `next()` is called. The `while (true)` does not freeze, because it only runs on request. You will rarely write one, but you will meet them in other people's code.
 
-```text
-\d        digit (0-9)
-\w        letter, digit, _
-\s        whitespace, tab, newline
-.         any character
-^         start of string
-$         end of string
-*         0 or more
-+         1 or more
-?         0 or 1
-{n,m}     n to m times
-[abc]     one of a, b, c
-[^abc]    not a, b, c
-(x|y)     x or y
-```
+## Common mistakes
 
-## Immutability — data that doesn't change
+| What you see | Cause | Fix |
+|---|---|---|
+| Wrong text still passes | `^` and `$` are missing | Add both |
+| `Cannot read properties of null` | `match` found nothing | Check the result first |
+| `test` alternates between `true` and `false` | A pattern with `g` remembers its position | Drop the `g` for `test` |
 
-Instead of mutating existing data, create a new copy:
-
-<TryIt>
-```js
-// Object: spread for a copy
-const user = { name: "Rani", age: 20, city: "Jakarta" };
-const updatedUser = { ...user, age: 21 }; // copy + change age
-console.log(user.age);        // 20 — unchanged
-console.log(updatedUser.age); // 21
-
-// Array: map/filter/spread
-const numbers = [1, 2, 3, 4, 5];
-const evensOnly = numbers.filter(n => n % 2 === 0);
-console.log(numbers);  // [1, 2, 3, 4, 5] — unchanged
-console.log(evensOnly); // [2, 4]
-
-// Object.freeze to prevent mutation
-const CONSTANTS = Object.freeze({ pi: 3.14159, e: 2.71828 });
-CONSTANTS.pi = 99; // silently ignored (strict mode: TypeError)
-console.log(CONSTANTS.pi); // 3.14159
-```
-</TryIt>
-
-<Callout type="tip">
-Immutability makes code easier to debug and test because data passed into functions doesn't change unexpectedly.
-</Callout>
-
-<Steps>
-
-1. Generator: `function*` + `yield` to create a custom iterator.
-2. Call `.next()` to advance or use `for...of` / spread.
-3. Regex: `/pattern/flags` to match, `test()` to check, `match()` to extract.
-4. Immutability: use spread (`...`) and `map/filter` instead of direct mutation.
-5. `Object.freeze()` prevents any changes to an object.
-
-</Steps>
+## Summary
 
 <Recap>
 
-- Generators (`function*`) create functions that pause with `yield`.
-- Use generators for large sequences, pagination, or ID generation.
-- Regex is a mini-language for matching and manipulating text.
-- Immutability: create new copies instead of mutating existing data.
-- `Object.freeze()` prevents all mutations on an object.
+- `^...$` checks the whole text.
+- `\d` is a digit, `+` one or more, `{8,11}` a range.
+- `yield` hands over one value each time you ask.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-generator-01" />
-<Exercise id="javascript-generator-02" />
-<Exercise id="javascript-generator-03" />
+<Exercise id="javascript-generator-05" />
+
+<Exercise id="javascript-generator-06" />
+
+<Exercise id="javascript-generator-07" />

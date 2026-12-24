@@ -1,166 +1,105 @@
 ---
-title: Audio and Video
-description: Play sound and video right on the page, with controls, fallback formats and subtitles.
+title: "Audio and video"
+description: "Play a video on your page with controls, a cover image and captions."
 track: html
 module: Links and Media
 order: 5
-duration: 12
 level: pemula
-exercises: [html-video-01, html-video-02, html-video-03]
 tags: [audio, video, controls, source, track]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [html-video-05, html-video-06, html-video-07]
+updatedAt: 2026-12-24
 ---
 
-## Plugins once, one tag now
+## Goal
 
-<Chat>
-<Say who="kamu">Making a video player must be hard. Play button, volume, full screen...</Say>
-<Say who="bit">It used to be, you even needed extra plugins. Now browsers have a built-in player. You write `<video>` and one attribute, and all the buttons appear on their own.</Say>
-</Chat>
+You can add a video visitors can control, without using up their data.
+
+## Before you start
+
+Get a short video from your phone, 10 seconds at most. Save it as `rani-shop/video/kitchen.mp4`. A `.mov` file from an iPhone does not play in every browser, so convert it to `.mp4` first.
 
 ## Video
 
-<TryIt>
 ```html
-<video
-  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-  controls
-  width="400"
->
-  Your browser doesn't support video yet.
-</video>
-```
-</TryIt>
-
-- `src`: the video file's address.
-- `controls`: shows play, pause, volume and full-screen buttons. Without it, the video has no buttons at all.
-- The text between the tags only shows in browsers too old to play video.
-
-### More attributes
-
-```text
-controls     show the control buttons
-autoplay     start playing right away (only allowed when muted)
-muted        no sound
-loop         start over at the end, forever
-poster       a cover image shown before playing
-preload      none / metadata / auto: how much loads up front
-playsinline  on iPhone, play in the page instead of full screen
-```
-
-All but `poster` and `preload` are **boolean attributes**: the name alone is enough.
-
-<TryIt>
-```html
-<video
-  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-  autoplay
-  muted
-  loop
-  playsinline
-  width="300"
-></video>
-<p>Background videos like this are common on website home pages.</p>
-```
-</TryIt>
-
-<Callout type="warning">
-Browsers **block** videos that start playing with sound when the page opens, because that's annoying. If you want `autoplay`, you must add `muted`.
-</Callout>
-
-## Several formats with `<source>`
-
-Not every browser supports the same formats. You can offer several, and the browser uses **the first** one it can play:
-
-<TryIt>
-```html
-<video controls width="400" poster="https://picsum.photos/seed/bunga/400/225">
-  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm">
-  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-  Your browser doesn't support video yet.
-</video>
-```
-</TryIt>
-
-<DomTree html={`<video controls><source src="flower.webm" type="video/webm"><source src="flower.mp4" type="video/mp4">Your browser doesn't support video yet.</video>`} />
-
-It's the same pattern as `<picture>` in the last lesson: a list of options from top to bottom, and the first match wins. The `type` attribute lets the browser decide without downloading the file first.
-
-## Subtitles with `<track>`
-
-Deaf friends, people watching on a train without earphones, and viewers from other countries need subtitles. Add a `<track>` pointing to a **WebVTT** text file (`.vtt`):
-
-```html
-<video controls width="400">
-  <source src="rendang-recipe.mp4" type="video/mp4">
-  <track src="rendang-en.vtt" kind="subtitles" srclang="en" label="English" default>
-  <track src="rendang-id.vtt" kind="subtitles" srclang="id" label="Indonesia">
+<video controls width="640" height="360" poster="images/kitchen.jpg" preload="metadata">
+  <source src="video/kitchen.mp4" type="video/mp4" />
+  <track kind="captions" src="video/kitchen.vtt" srclang="en" label="English" default />
+  Your browser does not support video. <a href="video/kitchen.mp4">Download it</a>.
 </video>
 ```
 
-A `.vtt` file is very simple: times and text.
+| Attribute or element | What it does |
+|---|---|
+| `controls` | Shows play, pause and volume buttons |
+| `poster` | The image shown before it plays |
+| `preload="metadata"` | Fetches only the length and size at first |
+| `<source>` | The video file. There may be several |
+| `<track>` | Text for people who cannot hear it |
+| Text inside | Shows only in browsers that do not support video |
+
+Without `controls`, the video is a still picture nobody can play.
+
+## Videos that start by themselves
+
+Browsers block videos with sound from starting on their own. Silent decoration is allowed, with two attributes together: `autoplay muted`. Add `loop` to repeat, and `playsinline` so an iPhone does not open it full screen.
+
+## Audio
+
+```html
+<audio controls src="audio/jingle.mp3"></audio>
+```
+
+## The captions file
+
+The content of `kitchen.vtt`:
 
 ```text
 WEBVTT
 
-00:00:01.000 --> 00:00:04.000
-First, grind the shallots and chilies.
+00:00.000 --> 00:03.000
+Rani kneads the donut dough.
 
-00:00:04.500 --> 00:00:08.000
-Fry the paste until it smells fragrant.
+00:03.000 --> 00:07.000
+The dough rests for an hour.
 ```
 
-## Audio
+The first line must be `WEBVTT`, followed by an empty line. Captions load only through a server, so open your page with **Live Server**, not by double-clicking.
 
-Audio works exactly like video, just without a picture:
+## Do it in your project
 
-<TryIt>
-```html
-<p>Hear a dinosaur roar:</p>
-<audio controls src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3">
-  Your browser doesn't support audio yet.
-</audio>
-```
-</TryIt>
+<Steps>
 
-`controls`, `autoplay`, `muted`, `loop` and `<source>` all work here too.
+1. Create a folder `video` and put `kitchen.mp4` and `kitchen.vtt` in it.
+2. Add `<h2>From our kitchen</h2>` and the video code.
+3. Open it with Live Server, play it and turn on the captions with the button in the video.
 
-## What about YouTube?
+</Steps>
 
-Videos uploaded to YouTube can't go in `<video>`, because YouTube doesn't hand out the video file directly. For YouTube you use `<iframe>`, covered in the next lesson.
+Long videos are better on YouTube, whose servers pick a quality that fits the viewer's connection. The next lesson shows how.
 
-<Compare>
-<Side title="Use <video>" tone="teal">
+## Common mistakes
 
-- Your own video files (`.mp4`, `.webm`).
-- Full control, no ads.
-- Big files weigh on your hosting.
-
-</Side>
-<Side title="Use a YouTube <iframe>" tone="sky">
-
-- Videos already on YouTube.
-- Saves hosting; YouTube carries the load.
-- Look and ads follow YouTube.
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| There is no play button | `controls` is missing | Add `controls` |
+| The video does not start by itself | It has sound | Add `muted` |
+| Captions do not appear | The page was opened as a file | Use Live Server |
 
 ## Summary
 
 <Recap>
 
-- `<video>` and `<audio>` play media right on the page.
-- `controls` shows the browser's built-in buttons. Without it there are none.
-- `autoplay` is only allowed together with `muted`.
-- Several `<source>`s with `type` provide fallback formats. The first playable one wins.
-- `<track>` adds subtitles from a `.vtt` file.
-- YouTube videos go in an `<iframe>`, not `<video>`.
+- Always give `controls` to a video people watch.
+- `autoplay` works only together with `muted`.
+- `<track>` lets people follow a video without sound.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-video-01" />
-<Exercise id="html-video-02" />
-<Exercise id="html-video-03" />
+<Exercise id="html-video-05" />
+
+<Exercise id="html-video-06" />
+
+<Exercise id="html-video-07" />

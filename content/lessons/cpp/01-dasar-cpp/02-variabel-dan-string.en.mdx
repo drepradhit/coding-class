@@ -1,96 +1,166 @@
 ---
-title: Variables, auto, and strings
-description: Store data with the right type, let auto infer types, and work with text using std::string.
+title: "Variables, Strings and Input"
+description: "Store a name, a quantity and a price, then ask the user."
 track: cpp
 module: C++ Basics
 order: 2
-duration: 7
 level: pemula
-exercises: [cpp-variabel-01, cpp-variabel-02]
 tags: [int, double, bool, auto, string, const]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-variabel-03, cpp-variabel-04, cpp-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Boxes with a type label
+## Goal
 
-<Flow>
-<FlowStep icon="list" title="int">Whole number: 42</FlowStep>
-<FlowStep icon="money" title="double">Decimal: 3.14</FlowStep>
-<FlowStep icon="check" title="bool">true / false</FlowStep>
-<FlowStep icon="user" title="char">One letter: 'A'</FlowStep>
-<FlowStep icon="code" title="std::string">Text: "Hello"</FlowStep>
-</Flow>
+You can store data in the right type and read what a user types.
+
+## Before you start
+
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
+
+## Store an order
+
+Create `order.cpp`:
 
 ```cpp
-int coins = 120;
-double price = 12.5;
-bool isMember = true;
-char grade = 'A';
-std::string city = "Bandung";
-const int MAX_HP = 100;   // can't change anymore
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name = "Sari";
+    int quantity = 3;
+    const int price = 7000;
+    double discount = 0.1;
+    bool member = true;
+    auto total = quantity * price;
+
+    std::cout << name << " (" << name.size() << " letters)\n";
+    std::cout << "Total: " << total << "\n";
+    std::cout << "Member: " << std::boolalpha << member << "\n";
+    std::cout << "After discount: " << total * (1 - discount) << "\n";
+}
 ```
 
-## auto: let the compiler figure it out
-
-```cpp
-auto level = 3;        // int
-auto speed = 2.5;      // double
-auto hero = std::string("Bit");
+```bash
+g++ -std=c++20 -Wall order.cpp -o order
 ```
 
-<Chat>
-<Say who="kamu">So the type is gone?</Say>
-<Say who="bit">No. The type is still there and still strict; the compiler just writes it for you from the starting value.</Say>
-</Chat>
-
-## std::string is far nicer than char[]
-
-<Compare>
-<Side title="C: char[]" tone="coral" good={false}>
-
-Fixed size, joining text needs `strcat`, easy to overflow.
-
-</Side>
-<Side title="C++: std::string" tone="teal" good>
-
-Grows as needed, join with `+`, lots of ready-made functions.
-
-</Side>
-</Compare>
-
-```cpp
-std::string first = "Coding";
-std::string full = first + " Class";
-
-std::cout << full << "\n";
-std::cout << full.size() << "\n";
-std::cout << full.substr(0, 6) << "\n";
-std::cout << (full.find("Class") != std::string::npos) << "\n";
+```bash
+./order
 ```
 
 <Output>
-Coding Class
-12
-Coding
-1
+Sari (4 letters)
+Total: 21000
+Member: true
+After discount: 18900
 </Output>
 
-<Callout type="warning">
-`std::cin >> s` reads only one word. For a whole line use `std::getline(std::cin, s);`.
-</Callout>
+| Type | For |
+|---|---|
+| `int` | Whole numbers |
+| `double` | Numbers with decimals |
+| `bool` | `true` or `false`. Without `std::boolalpha` you see 1 or 0 |
+| `char` | One letter, in single quotes: `'A'` |
+| `std::string` | Text, in double quotes |
+| `auto` | The compiler decides, from the value on the right |
+
+`const` means the value cannot change any more.
+
+## A division that surprises people
+
+Create `share.cpp`:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int cookies = 7;
+    int people = 2;
+    std::cout << cookies / people << " left over " << cookies % people << "\n";
+    std::cout << static_cast<double>(cookies) / people << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall share.cpp -o share
+```
+
+```bash
+./share
+```
+
+<Output>
+3 left over 1
+3.5
+</Output>
+
+An `int` divided by an `int` is always an `int`. Turn one of them into a `double` when you need decimals.
+
+## Ask the user
+
+Create `ask.cpp`:
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main() {
+    std::string name;
+    int quantity;
+
+    std::cout << "Name: ";
+    std::getline(std::cin, name);
+
+    std::cout << "Quantity: ";
+    if (!(std::cin >> quantity)) {
+        std::cout << "That is not a number.\n";
+        return 1;
+    }
+
+    std::cout << name << ": Rp" << quantity * 7000 << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall ask.cpp -o ask
+```
+
+```bash
+./ask
+```
+
+<Output>
+Name: Sari Dewi
+Quantity: 3
+Sari Dewi: Rp21000
+</Output>
+
+`std::getline` reads a whole line. `std::cin >>` stops at a space. When someone does not type a number, `std::cin >> quantity` fails and the `if` catches it.
+
+<Exercise id="cpp-variabel-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| Only the first word is read | `std::cin >> name` | `std::getline(std::cin, name)` |
+| A `getline` after `cin >>` is empty at once | The Enter from the number is still waiting | `std::cin.ignore()` before `getline` |
+| A strange number that keeps changing | You use a variable before it has a value | Give it one: `int quantity = 0;` |
 
 ## Summary
 
 <Recap>
 
-- Basic types: `int`, `double`, `bool`, `char`, and `std::string` for text.
-- `const` makes a value unchangeable.
-- `auto` asks the compiler to infer the type from the starting value.
-- `std::string` joins with `+` and has `size()`, `substr()`, `find()`.
+- Pick a type, a name and a first value.
+- `int / int` drops the decimals.
+- `getline` for text, `cin >>` for numbers, and check the result.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-variabel-01" />
-<Exercise id="cpp-variabel-02" />
+<Exercise id="cpp-variabel-04" />
+
+<Exercise id="cpp-variabel-05" />

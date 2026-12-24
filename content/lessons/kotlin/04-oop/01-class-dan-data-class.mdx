@@ -1,97 +1,152 @@
 ---
-title: Class dan Data Class
-description: Buat class dengan primary constructor, property, dan validasi, lalu kenali data class untuk menyimpan data.
+title: "Class dan Data Class"
+description: "Satukan data dengan aturannya, supaya stok tidak pernah minus."
 track: kotlin
 module: Pemrograman Berorientasi Objek
 order: 1
-duration: 8
 level: menengah
-exercises: [kotlin-class-01, kotlin-class-02]
 tags: [class, constructor, property, init, private set, data class, copy]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-class-03, kotlin-class-04, kotlin-class-05]
+updatedAt: 2026-12-24
 ---
 
-## Class ringkas
+## Tujuan
+
+Kamu bisa membuat class yang menjaga datanya, dan tahu kapan cukup memakai data class.
+
+## Sebelum mulai
+
+Compiler Kotlin dari [materi pertama](/belajar/kotlin/dasar-kotlin/halo-kotlin), dan folder `belajar-kotlin` terbuka di VS Code bersama terminalnya.
+
+## Kue yang menjaga stoknya
+
+Buat `cake.kt`:
 
 ```kotlin
-class Account(val owner: String, balance: Int = 0) {
-    var balance = balance
+class Cake(val name: String, val price: Int, stock: Int) {
+    var stock = stock
         private set
 
     init {
-        require(balance >= 0) { "Saldo awal tidak boleh negatif" }
+        require(price > 0) { "Harga harus di atas 0" }
     }
 
-    fun deposit(amount: Int) {
-        if (amount > 0) balance += amount
+    fun sell(quantity: Int): Boolean {
+        if (quantity !in 1..stock) return false
+        stock -= quantity
+        return true
     }
 }
 
-val acc = Account("Rani", 50_000)
-acc.deposit(20_000)
-println("${acc.owner}: ${acc.balance}")
-// acc.balance = 999   // error: setter is private
+fun main() {
+    val donut = Cake("Donat", 7000, 5)
+    println("Jual 2: ${donut.sell(2)}")
+    println("Jual 9: ${donut.sell(9)}")
+    println("${donut.name}: ${donut.stock}")
+}
+```
+
+```bash
+kotlinc cake.kt -include-runtime -d cake.jar
+```
+
+```bash
+java -jar cake.jar
 ```
 
 <Output>
-Rani: 70000
+Jual 2: true
+Jual 9: false
+Donat: 3
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="(val owner ...)">Primary constructor + property sekaligus</FlowStep>
-<FlowStep icon="check" title="init">Dijalankan saat objek dibuat</FlowStep>
-<FlowStep icon="fix" title="private set">Dibaca dari luar, diubah dari dalam saja</FlowStep>
-</Flow>
+| Bagian | Artinya |
+|---|---|
+| `class Cake(val name: String, ...)` | **Constructor** dan isi objek, dalam satu baris |
+| `var stock = stock` lalu `private set` | Boleh dibaca dari luar, hanya diubah dari dalam |
+| `init { ... }` | Jalan setiap kali objek dibuat |
+| `require(...)` | Tolak kalau tidak benar, dengan pesan |
+| `!in 1..stock` | Di luar 1 sampai `stock` |
 
-<Callout type="info">
-Kotlin tidak memakai `new`. Cukup tulis `Account("Rani")`.
-</Callout>
-
-## data class
+Buat `cheat.kt`:
 
 ```kotlin
-data class Item(val name: String, val price: Int)
+fun cheat(donut: Cake) {
+    donut.stock = 999
+}
+```
 
-val a = Item("Ramuan", 50)
-val b = Item("Ramuan", 50)
-val c = a.copy(price = 40)
-
-println(a)
-println(a == b)
-println(c)
+```bash
+kotlinc cake.kt cheat.kt -include-runtime -d cheat.jar
 ```
 
 <Output>
-Item(name=Ramuan, price=50)
-true
-Item(name=Ramuan, price=40)
+cheat.kt:2:11: error: cannot access 'stock': it is private in 'Cake'.
+    donut.stock = 999
+          ^^^^^
 </Output>
 
-<Compare>
-<Side title="class biasa" tone="sky">
+## Data class: hanya data
 
-`println` menampilkan alamat aneh; `==` membandingkan objek.
+Buat `receipt.kt`:
 
-</Side>
-<Side title="data class" tone="teal" good>
+```kotlin
+data class Line(val cake: String, val quantity: Int)
+class Plain(val cake: String, val quantity: Int)
 
-Otomatis punya `toString`, `==` berdasarkan isi, dan `copy()`.
+fun main() {
+    val line = Line("Donat", 2)
+    println(line)
+    println(line == Line("Donat", 2))
+    println(Plain("Donat", 2) == Plain("Donat", 2))
 
-</Side>
-</Compare>
+    println(line.copy(quantity = 5))
+    val (cake, quantity) = line
+    println("$quantity x $cake")
+}
+```
+
+```bash
+kotlinc receipt.kt -include-runtime -d receipt.jar
+```
+
+```bash
+java -jar receipt.jar
+```
+
+<Output>
+Line(cake=Donat, quantity=2)
+true
+false
+Line(cake=Donat, quantity=5)
+2 x Donat
+</Output>
+
+`data class` memberi empat hal gratis: tampilan yang rapi, perbandingan isi dengan `==`, `copy`, dan pemecahan ke beberapa variabel. Class biasa menganggap dua objek berbeda walau isinya sama.
+
+<Exercise id="kotlin-class-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot access 'stock': it is private in 'Cake'` | Pengisiannya ditutup | Lewat fungsi seperti `sell` |
+| `Unresolved reference 'name'` di dalam fungsi | `val` kurang di constructor | `class Cake(val name: String)` |
+| Yang tampil `Cake@6d06d69c` | Class biasa | `data class`, atau tulis `toString` |
 
 ## Ringkasan
 
 <Recap>
 
-- `class Nama(val a: Tipe)` membuat constructor dan property sekaligus.
-- `init` berjalan saat objek dibuat; `require` memeriksa syarat.
-- `private set` membuat property hanya bisa diubah dari dalam class.
-- `data class` untuk data: `toString`, `==` berdasarkan isi, dan `copy`.
+- `val` di constructor membuat isi objek.
+- `private set` menjaga perubahannya.
+- `data class` untuk benda yang hanya menyimpan data.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="kotlin-class-01" />
-<Exercise id="kotlin-class-02" />
+<Exercise id="kotlin-class-04" />
+
+<Exercise id="kotlin-class-05" />

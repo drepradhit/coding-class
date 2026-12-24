@@ -1,97 +1,152 @@
 ---
-title: Layouts and Components
-description: Make one layout for every page, split views into Blade components, and pass data through props and slots.
+title: "Layouts and Components"
+description: "Write the top of the page once and use the same price tag everywhere."
 track: laravel
 module: Views with Blade
 order: 2
-duration: 10
 level: menengah
-exercises: [laravel-layout-01, laravel-layout-02]
 tags: [blade, layout, component, slot, props, vite]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [laravel-layout-04, laravel-layout-05, laravel-layout-06, laravel-layout-07]
+updatedAt: 2026-12-24
 ---
 
-## Don't repeat the header on every page
+## Goal
 
-<Scene action="carry" say="One frame, many pictures.">
-Every blog page shares the same `<head>`, navbar, and footer. Write them once as a **layout**, and each page only fills the middle.
-</Scene>
+All pages share one frame, and the price format is written in one place.
 
-```blade
-{{-- resources/views/components/layout.blade.php --}}
-@props(['title' => 'Small Blog'])
+## Before you start
+
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
+
+## The problem
+
+`index` and `show` have no `<html>`, title or menu yet. If you copy those into every page, you must edit every page when the menu changes. A **component** is a piece of Blade you use like your own HTML tag.
+
+## 1. Create the frame
+
+Create the folder `resources/views/components` with the file `layout.blade.php` in it:
+
+```html
+@props(['title'])
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>{{ $title }}</title>
-  @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | Rani's Shop</title>
 </head>
 <body>
-  <nav><a href="{{ route('posts.index') }}">Home</a></nav>
-  <main>
+    <nav><a href="{{ route('cakes.index') }}">Menu</a></nav>
+    <h1>{{ $title }}</h1>
+
     {{ $slot }}
-  </main>
-  <footer>Made with Laravel</footer>
 </body>
 </html>
 ```
 
-```blade
-{{-- resources/views/posts/index.blade.php --}}
-<x-layout title="All Posts">
-  <h1>All Posts</h1>
-  @foreach ($posts as $post)
-    <p>{{ $post->title }}</p>
-  @endforeach
+| Part | Meaning |
+|---|---|
+| `@props(['title'])` | This component accepts a `title` |
+| `{{ $slot }}` | The page's contents go here |
+
+The file's name becomes the tag's name: you use `components/layout.blade.php` as `<x-layout>`.
+
+## 2. Create a price tag
+
+```bash
+php artisan make:component price --view
+```
+
+Fill `resources/views/components/price.blade.php`:
+
+```html
+@props(['amount'])
+
+<span {{ $attributes }}>Rp{{ number_format($amount, 0, ',', '.') }}</span>
+```
+
+`{{ $attributes }}` passes other attributes, such as `class`, to the tag inside.
+
+## 3. Use them on both pages
+
+`resources/views/cakes/index.blade.php`:
+
+```html
+<x-layout title="Menu">
+    <ul>
+        @forelse ($cakes as $id => $cake)
+            <li>
+                <a href="{{ route('cakes.show', $id) }}">{{ $cake['name'] }}</a>:
+                <x-price :amount="$cake['price']" />
+
+                @if ($cake['stock'] === 0)
+                    <strong>Sold out</strong>
+                @endif
+            </li>
+        @empty
+            <li>No cakes yet.</li>
+        @endforelse
+    </ul>
 </x-layout>
 ```
 
-<Flow>
-<FlowStep icon="code" title="components/layout.blade.php">Used as `<x-layout>`</FlowStep>
-<FlowStep icon="list" title="title=...">Lands in `$title` through `@props`</FlowStep>
-<FlowStep icon="puzzle" title="Content between tags">Lands in `$slot`</FlowStep>
-</Flow>
+`resources/views/cakes/show.blade.php`:
 
-## Small components
-
-Files in `resources/views/components` automatically become `x-` tags. A component doesn't have to be a whole page; buttons and cards work too.
-
-```blade
-{{-- components/post-card.blade.php --}}
-@props(['post'])
-<article {{ $attributes->merge(['class' => 'card']) }}>
-  <h2><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h2>
-  <p>{{ Str::limit($post->body, 120) }}</p>
-</article>
+```html
+<x-layout :title="$cake['name']">
+    <p><x-price :amount="$cake['price']" class="price" /></p>
+    <p>Stock: {{ $cake['stock'] }}</p>
+</x-layout>
 ```
 
-```blade
-@foreach ($posts as $post)
-  <x-post-card :post="$post" class="mb-4" />
-@endforeach
-```
+## With a colon or without?
 
-<Callout type="info">
-The colon in `:post="$post"` means the value is a PHP expression. Without it, `post="$post"` is sent as plain text. Other attributes like `class` are collected in `$attributes`.
-</Callout>
+| You write | What it sends |
+|---|---|
+| `title="Menu"` | The text `Menu` |
+| `:title="$cake['name']"` | The result of PHP code |
 
-## The older style: @extends
+Without the colon, the page would show the text `$cake['name']` itself.
 
-In older projects you'll see `@extends('layouts.app')`, `@section('content')`, and `@yield('content')`. It works similarly, but components are preferred because their props are explicit and they can be reused anywhere.
+## 4. Check
+
+<Steps>
+
+1. Open `/cakes` and one cake. Both have the menu at the top, and the tab titles differ.
+2. In `layout.blade.php`, add `<footer>Open at 08:00</footer>` before `</body>`.
+3. Reload both pages. One change, two pages.
+
+</Steps>
+
+In other projects you may see `@extends('layout')` and `@section`. That is the older way to do the same thing. It still works.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Unable to locate a class or view for component [layout]` | The file is not in `resources/views/components` | Check the folder and the name |
+| `Undefined variable $title` | No `title` was sent, or `@props` is missing | `<x-layout title="...">` |
+| `$cake['name']` shows as text | The colon is missing | `:title="$cake['name']"` |
+| The page's contents are missing | The layout has no `{{ $slot }}` | Add it |
 
 ## Summary
 
 <Recap>
 
-- A layout is a component that wraps the page; page content lands in `$slot`.
-- The file `components/name.blade.php` is used as `<x-name>`.
-- `@props` declares attributes; `:attr="$x"` passes a PHP value.
-- `@vite` includes the built CSS and JS.
+- A file in `components` becomes the tag `<x-name>`.
+- `$slot` is for the contents, `@props` for the values it accepts.
+- A colon before an attribute means PHP code.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-layout-01" />
-<Exercise id="laravel-layout-02" />
+<Exercise id="laravel-layout-04" />
+
+<Exercise id="laravel-layout-05" />
+
+<Exercise id="laravel-layout-06" />
+
+<Exercise id="laravel-layout-07" />

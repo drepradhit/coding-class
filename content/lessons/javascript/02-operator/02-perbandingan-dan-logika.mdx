@@ -1,195 +1,132 @@
 ---
-title: Perbandingan dan Logika
-description: Membandingkan nilai dengan === dan kawan-kawan, menggabungkan syarat dengan && || !, lalu memakai ??, ?. dan ternary.
+title: "Perbandingan dan logika"
+description: "Tanyakan \"apakah\" dan gabungkan beberapa syarat."
 track: javascript
 module: Operator
 order: 2
-duration: 15
 level: pemula
-exercises: [javascript-logika-01, javascript-logika-02, javascript-logika-03]
 tags: [perbandingan, logika, "===", nullish, "optional chaining", ternary]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-logika-05, javascript-logika-06, javascript-logika-07]
+updatedAt: 2026-12-24
 ---
 
-## Pertanyaan ya atau tidak
+## Tujuan
 
-<Chat>
-<Say who="kamu">Bagaimana caranya program tahu umurku cukup untuk daftar, atau saldoku cukup untuk beli?</Say>
-<Say who="bit">Program bertanya pada dirinya sendiri, dan jawabannya selalu `true` atau `false`. Pertanyaan itu ditulis dengan **operator perbandingan**.</Say>
-</Chat>
+Kamu bisa menulis pertanyaan yang jawabannya `true` atau `false`, dan menggabungkannya.
 
-Satpam di pintu bioskop juga melakukan ini. "Apakah umurmu 17 atau lebih?" "Apakah kamu punya tiket?" Jawabannya hanya ya atau tidak.
+## Sebelum mulai
 
-## Operator perbandingan
+Kamu sudah mengenal `true` dan `false` dari materi [Tipe data](/belajar/javascript/dasar/tipe-data).
 
-<TryIt>
-```js
-const age = 17;
-console.log(age > 17);   // false  greater than
-console.log(age >= 17);  // true   greater than or equal
-console.log(age < 20);   // true   less than
-console.log(age <= 16);  // false  less than or equal
-console.log(age === 17); // true   equal
-console.log(age !== 17); // false  not equal
-```
-</TryIt>
-
-Hasil perbandingan selalu **boolean**, jadi bisa disimpan di variabel:
-
-<MemorySteps code={`const saldo = 15000;\nconst price = 12000;\nconst canBuy = saldo >= price;\nconsole.log(canBuy);`} steps={[{ line: 1, vars: { saldo: "15000" } }, { line: 2, vars: { price: "12000" } }, { line: 3, vars: { canBuy: "true" }, note: "15000 >= 12000 dijawab true, lalu jawaban itu disimpan." }, { line: 4, out: "true" }]} />
-
-## Dua sama dengan atau tiga?
-
-Ini jebakan paling terkenal di JavaScript.
+## Membandingkan
 
 <TryIt>
+
 ```js
-console.log(5 == "5");   // true: converts the type first
-console.log(5 === "5");  // false: different types
-console.log(0 == "");    // true (surprising!)
-console.log(0 === "");   // false
+const total = 50000;
+
+console.log(total > 40000);
+console.log(total >= 50000);
+console.log(total === 50000);
+console.log(total !== 50000);
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="== (longgar)" tone="coral" good={false}>
+| Tanda | Dibaca |
+|---|---|
+| `>` `<` | Lebih dari, kurang dari |
+| `>=` `<=` | Lebih dari atau sama, kurang dari atau sama |
+| `===` | Sama persis |
+| `!==` | Tidak sama |
 
-- Mengubah tipe diam-diam sebelum membandingkan.
-- Menghasilkan kejutan seperti `0 == ""` bernilai `true`.
+## Satu, dua, atau tiga `=`?
 
-</Side>
-<Side title="=== (ketat)" tone="teal" good>
+- `=` **mengisi** variabel.
+- `===` **bertanya** apakah nilainya dan tipenya sama.
+- `==` mengubah tipenya dulu, jadi `"5" == 5` menghasilkan `true`. Hasilnya sering mengejutkan. Pakai `===` saja.
 
-- Membandingkan nilai **dan** tipe.
-- Hasilnya selalu bisa ditebak. Selalu pakai ini, begitu juga `!==`.
-
-</Side>
-</Compare>
-
-Dan ingat, satu `=` artinya menyimpan, bukan membandingkan.
-
-## Menggabungkan syarat: && || !
-
-<Flow>
-<FlowStep icon="check" title="Dan">`&&` benar hanya jika **semua** syarat benar</FlowStep>
-<FlowStep icon="list" title="Atau">`||` benar jika **salah satu** syarat benar</FlowStep>
-<FlowStep icon="fix" title="Bukan">`!` membalik: true jadi false, false jadi true</FlowStep>
-</Flow>
+## Menggabungkan syarat
 
 <TryIt>
-```js
-const age = 19;
-const hasTicket = true;
-const isVip = false;
 
-console.log(age >= 17 && hasTicket); // true: both conditions hold
-console.log(isVip || hasTicket);     // true: one is enough
-console.log(!hasTicket);             // false
-console.log(age >= 21 && hasTicket); // false: age fails
+```js
+const total = 120000;
+const isMember = false;
+const isOpen = true;
+
+console.log(isOpen && total >= 100000);
+console.log(isMember || total >= 100000);
+console.log(!isOpen);
 ```
+
 </TryIt>
 
-Contoh sehari-hari: promo gratis ongkir berlaku kalau belanja minimal Rp50.000 **dan** alamat di Jakarta. Atau kalau kamu member VIP.
+| Tanda | Dibaca | `true` kalau |
+|---|---|---|
+| `&&` | dan | **Keduanya** benar |
+| `\|\|` | atau | **Salah satu** benar |
+| `!` | bukan | Kebalikannya |
+
+Kalau `&&` dan `||` dicampur, pakai kurung supaya jelas: `isOpen && (isMember || total >= 100000)`.
+
+## Rentang
+
+`10 < x < 20` tidak bekerja seperti di sekolah. Tulis dua syarat: `x > 10 && x < 20`.
+
+## Nilai kosong
+
+Di dalam syarat, beberapa nilai dianggap `false`: `0`, `""`, `null`, `undefined`, dan `NaN`. Selain itu dianggap `true`.
+
+Untuk memberi nilai cadangan, pakai `??`:
 
 <TryIt>
-```js
-const total = 60000;
-const city = "Jakarta";
-const isVip = false;
 
-const freeShipping = (total >= 50000 && city === "Jakarta") || isVip;
-console.log("Gratis ongkir?", freeShipping);
+```js
+const note = null;
+const discount = 0;
+
+console.log(note ?? "Tanpa catatan");
+console.log(discount ?? 10);
+console.log(discount || 10);
 ```
+
 </TryIt>
 
-## Nilai cadangan dengan ??
+`??` hanya mengganti `null` dan `undefined`. `||` juga mengganti `0`, jadi diskon 0 malah menjadi 10.
 
-Operator `??` (*nullish coalescing*) berarti "pakai nilai kiri, kecuali kalau kiri itu `null` atau `undefined`, maka pakai yang kanan".
-
-<TryIt>
-```js
-let nickname;                       // undefined
-console.log(nickname ?? "Tamu");    // "Tamu"
-
-const stock = 0;
-console.log(stock ?? 10);           // 0: zero is a real value
-console.log(stock || 10);           // 10: || treats 0 as empty
-```
-</TryIt>
-
-Perhatikan bedanya dengan `||`. Stok 0 itu nilai sungguhan, jadi `??` lebih tepat di sini.
-
-## Akses aman dengan ?.
-
-Kadang data belum lengkap. `?.` (*optional chaining*) berhenti dengan tenang dan menghasilkan `undefined` daripada membuat program error:
-
-<TryIt>
-```js
-const user = { name: "Budi" };            // no address yet
-console.log(user.address?.city);          // undefined, no error
-console.log(user.address?.city ?? "Kota belum diisi");
-// console.log(user.address.city);        // TypeError!
-```
-</TryIt>
-
-Kamu akan banyak memakai ini setelah belajar object.
-
-## Ternary: if satu baris
-
-`syarat ? nilaiKalauBenar : nilaiKalauSalah`. Cocok untuk memilih satu dari dua nilai:
-
-<TryIt>
-```js
-const score = 72;
-const status = score >= 75 ? "Lulus" : "Remedial";
-console.log(status);
-
-const qty = 1;
-console.log(`${qty} ${qty > 1 ? "items" : "item"}`);
-```
-</TryIt>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. JavaScript menilai syarat di depan `?`.
-2. Kalau `true`, yang dipakai nilai di antara `?` dan `:`.
-3. Kalau `false`, yang dipakai nilai setelah `:`.
+1. Tulis `const freeShipping = total >= 100000;` lalu tampilkan.
+2. Ubah syaratnya: gratis ongkir untuk member **atau** belanja minimal 100.000.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `if (age = 17)`: satu `=` mengisi, bukan membandingkan.
-- `17 <= age <= 25`: dibaca dari kiri jadi `true <= 25`.
-- `stock || 10` saat stok 0 itu sah.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `if (age === 17)`
-- `age >= 17 && age <= 25`
-- `stock ?? 10`
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Assignment to constant variable` di sebuah syarat | Tertulis `=` | `===` |
+| `"5" === 5` menghasilkan `false` | Tipenya berbeda | `Number("5") === 5` |
+| `x === 1 \|\| 2` selalu benar | `2` dianggap `true` | `x === 1 \|\| x === 2` |
 
 ## Ringkasan
 
 <Recap>
 
-- Perbandingan `>`, `>=`, `<`, `<=`, `===`, `!==` selalu menghasilkan boolean.
-- Selalu pakai `===` dan `!==`, bukan `==` dan `!=`.
-- `&&` butuh semua benar, `||` cukup satu benar, `!` membalik.
-- `??` memberi nilai cadangan hanya untuk `null` dan `undefined`. `?.` membaca properti dengan aman.
-- Ternary `a ? b : c` memilih satu dari dua nilai.
+- `===` membandingkan, `=` mengisi.
+- `&&` butuh keduanya, `||` cukup satu.
+- `??` memberi cadangan hanya untuk `null` dan `undefined`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-logika-01" />
-<Exercise id="javascript-logika-02" />
-<Exercise id="javascript-logika-03" />
+<Exercise id="javascript-logika-05" />
+
+<Exercise id="javascript-logika-06" />
+
+<Exercise id="javascript-logika-07" />

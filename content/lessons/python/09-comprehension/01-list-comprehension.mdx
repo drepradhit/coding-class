@@ -1,133 +1,123 @@
 ---
-title: List Comprehension
-description: Membuat list baru dari list lain dengan satu baris, lengkap dengan filter if, serta versi untuk dictionary dan set.
+title: "List Comprehension"
+description: "Tulis \"ubah\" dan \"saring\" dalam satu baris yang terbaca."
 track: python
 module: Comprehension
 order: 1
-duration: 14
 level: menengah
-exercises: [python-comp-01, python-comp-02, python-comp-03]
 tags: [comprehension, list, filter, dictionary]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [python-comp-05, python-comp-06, python-comp-08, python-comp-07]
+updatedAt: 2026-12-24
 ---
 
-## Satu baris, satu list baru
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku sering nulis loop panjang cuma buat bikin list baru dari list lama. Ada cara yang lebih ringkas?</Say>
-<Say who="bit">Ada: list comprehension. Isinya sama dengan loop `for` plus `append`, tapi dirapatkan jadi satu baris yang enak dibaca.</Say>
-</Chat>
+Kamu bisa membuat list baru dari list lama dalam satu baris.
 
-Bayangkan mesin penggiling di warung. Kamu masukkan banyak bahan, mesin memproses tiap bahan dengan aturan yang sama, dan keluar hasil baru. Comprehension bekerja persis begitu.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="list" title="Bahan">List lama, misalnya `[1, 2, 3]`.</FlowStep>
-<FlowStep icon="cpu" title="Aturan">Ekspresi untuk tiap item, misalnya `n * 2`.</FlowStep>
-<FlowStep icon="check" title="Hasil">List baru `[2, 4, 6]`.</FlowStep>
-</Flow>
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-## Dari loop ke comprehension
+## Dari empat baris menjadi satu
 
 <TryIt>
-```python
-nums = [1, 2, 3, 4]
 
-# the long way
+```py
+prices = [4000, 15000, 38000]
+
 doubled = []
-for n in nums:
-    doubled.append(n * 2)
+for p in prices:
+    doubled.append(p * 2)
 print(doubled)
 
-# the short way
-doubled2 = [n * 2 for n in nums]
-print(doubled2)
+print([p * 2 for p in prices])
 ```
+
 </TryIt>
 
-Bentuk umumnya: `[ekspresi for item in sumber]`. Ekspresi ditulis di depan, tepat sebelum `for`.
+Baca dari kiri: "`p * 2`, untuk setiap `p` di `prices`".
 
-<MemorySteps code={`nums = [1, 2, 3]\nsquares = [n * n for n in nums]\nprint(squares)`} steps={[{ line: 1, vars: { nums: "[1, 2, 3]" }, note: "List sumber sudah siap." }, { line: 2, vars: { n: "1", squares: "[1]" }, note: "n = 1, hasil 1 * 1 masuk ke list baru." }, { line: 2, vars: { n: "2", squares: "[1, 4]" } }, { line: 2, vars: { n: "3", squares: "[1, 4, 9]" }, note: "Semua item sudah diproses." }, { line: 3, out: "[1, 4, 9]" }]} />
-
-## Menyaring dengan if
-
-Tambahkan `if` di belakang untuk hanya mengambil item yang lolos syarat.
+## Menyaring
 
 <TryIt>
-```python
-scores = [45, 80, 62, 90, 30]
-passed = [s for s in scores if s >= 60]
-print(passed)
 
-words = ["kopi", "teh", "susu", "jus"]
-short = [w.upper() for w in words if len(w) <= 3]
-print(short)
+```py
+prices = [4000, 15000, 38000]
+print([p for p in prices if p <= 15000])
+print([p * 2 for p in prices if p <= 15000])
 ```
+
 </TryIt>
 
-## Dictionary dan set comprehension
+`if` di belakang memilih yang ikut. Hasilnya bisa lebih pendek dari aslinya.
 
-Kurung kurawal membuat dictionary atau set dengan pola yang sama.
+## Memilih nilai
 
 <TryIt>
-```python
-names = ["Rani", "Budi", "Sari"]
-lengths = {name: len(name) for name in names}
-print(lengths)
 
-letters = {ch for ch in "kopi kopi"}
-print(sorted(letters))
+```py
+stocks = [5, 0, 2]
+print(["ada" if s > 0 else "habis" for s in stocks])
 ```
+
 </TryIt>
 
-<Callout type="tip">
-Kalau comprehension sudah terlalu panjang atau punya banyak syarat, tulis ulang jadi loop biasa. Kode yang mudah dibaca lebih penting daripada yang paling pendek.
-</Callout>
+| Letak `if` | Artinya | Panjang hasil |
+|---|---|---|
+| Di belakang | Siapa yang ikut | Bisa berkurang |
+| Di depan, dengan `else` | Apa isinya | Sama |
+
+## Dictionary dan set
+
+<TryIt>
+
+```py
+names = ["Donat", "Pie", "Pie"]
+print({name: len(name) for name in names})
+print({name.lower() for name in ["Pie", "PIE"]})
+```
+
+</TryIt>
+
+## Kapan jangan
+
+Kalau butuh lebih dari satu `if` atau satu `for`, tulis perulangan biasa. Satu baris yang harus dibaca tiga kali tidak lebih singkat.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Tulis `[` lalu ekspresi hasil per item.
-2. Tambahkan `for item in sumber`.
-3. Kalau perlu menyaring, tambahkan `if syarat`.
-4. Tutup dengan `]`.
+1. Buka bagian "kue paling tinggi 20.000" di `menu.py`.
+2. Ganti dengan `[name for name, price in menu.items() if price <= 20000]`.
+3. Cocokkan hasilnya dengan versi lama, lalu hapus versi lamanya.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-doubled = [for n in nums n * 2]
-```
-
-Ekspresi harus di depan `for`, bukan di belakang.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-doubled = [n * 2 for n in nums]
-```
-
-Urutannya: hasil, lalu `for`, lalu syarat.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `expected 'else' after 'if' expression` | `if` di depan tanpa `else` | Pindahkan ke belakang, atau tambah `else` |
+| Tampil `<generator object ...>` | Memakai `( )` | Pakai `[ ]` |
+| Hasilnya list berisi `None` | `[print(x) for x in ...]` | Pakai `for` biasa untuk menampilkan |
 
 ## Ringkasan
 
 <Recap>
 
-- `[ekspresi for item in sumber]` membuat list baru.
-- `if` di belakang menyaring item.
-- Kurung kurawal dengan `kunci: nilai` membuat dictionary, tanpa pasangan membuat set.
-- Pakai loop biasa kalau comprehension jadi sulit dibaca.
+- `[hasil for x in daftar]` mengubah.
+- `[x for x in daftar if syarat]` menyaring.
+- Kalau sulit dibaca, pakai `for` biasa.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-comp-01" />
-<Exercise id="python-comp-02" />
-<Exercise id="python-comp-03" />
+<Exercise id="python-comp-05" />
+
+<Exercise id="python-comp-06" />
+
+<Exercise id="python-comp-08" />
+
+<Exercise id="python-comp-07" />

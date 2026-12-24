@@ -1,104 +1,153 @@
 ---
-title: Arrays and Their Cost
-description: Understand arrays as a row of ordered boxes, and what each operation costs.
+title: "Arrays"
+description: "Why taking an item is instant, while inserting at the front is slow."
 track: dsa
 module: Array
 order: 1
-duration: 14
 level: pemula
-exercises: [dsa-array-01, dsa-array-02, dsa-array-03]
 tags: [array, index, complexity]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [dsa-array-04, dsa-array-05, dsa-array-06, dsa-array-07]
+updatedAt: 2026-12-24
 ---
 
-## A row of lockers
+## Goal
 
-<Chat>
-<Say who="kamu">An array is just a plain list, right?</Say>
-<Say who="bit">Picture lockers numbered 0, 1, 2 and so on, side by side. Because the numbers are in order, the computer can jump to any locker without counting from the start.</Say>
-</Chat>
+You can choose the fast array operations and avoid those that quietly move everything.
 
-```text
-index:    0       1       2       3
-        +-------+-------+-------+-------+
-        | Rani  | Budi  | Sari  | Dedi  |
-        +-------+-------+-------+-------+
-```
+## Before you start
 
-<KeyTerm term="Array">A group of values stored side by side in memory, accessed by an index starting at 0.</KeyTerm>
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
-## Reading is cheap
+## A shelf with numbered boxes
 
-<TryIt>
-```js
-const names = ["Rani", "Budi", "Sari", "Dedi"];
-console.log(names[2]);      // O(1): jump straight there
-console.log(names.length);  // O(1)
-```
-</TryIt>
-
-Access by index is `O(1)`: address = start + index x box size, so the array's size doesn't matter.
-
-## Inserting in the middle is expensive
-
-If Rani wants to cut in at position 1, everyone to the right must shift first.
-
-<MemorySteps code={`const a = ["Rani","Budi","Sari"];\n// insert "Tia" at index 1\na[3] = a[2];\na[2] = a[1];\na[1] = "Tia";`} steps={[{ line: 1, vars: { a: "[Rani, Budi, Sari]" } }, { line: 3, vars: { a: "[Rani, Budi, Sari, Sari]" }, note: "Sari shifts right first." }, { line: 4, vars: { a: "[Rani, Budi, Budi, Sari]" }, note: "Then Budi shifts too." }, { line: 5, vars: { a: "[Rani, Tia, Budi, Sari]" }, note: "Box 1 is free, Tia goes in. n shifts: O(n)." }]} />
-
-<TryIt>
-```js
-const queue = ["Rani", "Budi", "Sari"];
-queue.splice(1, 0, "Tia"); // insert at index 1, shifts the rest
-console.log(queue);
-queue.shift(); // remove the first: shifts everything left
-console.log(queue);
-```
-</TryIt>
-
-## Cost summary
+An array keeps its items side by side, like a shelf with boxes of the same size. The numbers start at 0.
 
 ```text
-access a[i]           O(1)
-find a value          O(n)
-add at the end        O(1)
-insert/delete middle  O(n)
-insert/delete front   O(n)
+number :   0       1       2       3
+item   : [donut] [ pie ] [tart ] [bread]
 ```
 
-<Steps>
+The computer knows where the shelf starts and how big each box is. So it can go straight to box 3 without passing 0, 1 and 2. That is `O(1)`.
 
-1. Need access by index? Arrays win.
-2. Inserting at the front or middle a lot? Consider another structure.
-3. Searching an unordered value? You must check one by one.
+<TryIt>
 
-</Steps>
+```js
+const cakes = ["donut", "pie", "tart", "bread"];
+console.log(cakes[2]);
+console.log(cakes[cakes.length - 1]);
+console.log(cakes[9]);
+```
+
+</TryIt>
+
+A box that does not exist gives `undefined`, not an error.
+
+## Inserting means moving
+
+The boxes must stay side by side. Putting something at the front means every item moves one box to the right.
+
+<TryIt>
+
+```js
+const cakes = ["donut", "pie", "tart"];
+let moves = 0;
+
+// what unshift("bread") does behind the scenes
+for (let i = cakes.length; i > 0; i--) {
+  cakes[i] = cakes[i - 1];
+  moves++;
+}
+cakes[0] = "bread";
+
+console.log(cakes, "moved:", moves);
+```
+
+</TryIt>
+
+With 100,000 cakes, a single `unshift` moves 100,000 items.
+
+## What each operation costs
+
+| Operation | What happens | Big-O |
+|---|---|---|
+| `a[i]`, `a[i] = x` | Straight to the box | `O(1)` |
+| `push`, `pop` | Only the end | `O(1)` |
+| `unshift`, `shift` | Everything moves | `O(n)` |
+| `splice` in the middle | Everything after it moves | `O(n)` |
+| `includes`, `indexOf` | Checked one by one | `O(n)` |
+
+## Remove without moving
+
+If the **order does not matter**, put the last item into the hole, then `pop`.
+
+<TryIt>
+
+```js
+const cakes = ["donut", "pie", "tart", "bread"];
+const i = 1;                          // remove "pie"
+
+cakes[i] = cakes[cakes.length - 1];   // bread fills the hole
+cakes.pop();
+
+console.log(cakes);
+```
+
+</TryIt>
+
+Two steps, however long it is. If the order matters, use `splice`.
+
+## Two pointers
+
+Many array problems are solved with two numbers that move towards each other. For example, reversing the items without a new array:
+
+<TryIt>
+
+```js
+const cakes = ["donut", "pie", "tart", "bread", "roll"];
+let left = 0;
+let right = cakes.length - 1;
+
+while (left < right) {
+  [cakes[left], cakes[right]] = [cakes[right], cakes[left]];
+  left++;
+  right--;
+}
+console.log(cakes);
+```
+
+</TryIt>
+
+| Round | `left` | `right` | Items after the swap |
+|---|---|---|---|
+| 1 | 0 | 4 | roll, pie, tart, bread, donut |
+| 2 | 1 | 3 | roll, bread, tart, pie, donut |
+| Done | 2 | 2 | `left < right` is no longer true |
 
 ## Common mistakes
 
-<Compare>
-<Side title="Counting from 1" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| The last item is `undefined` | You used `a[a.length]` | The last number is `a.length - 1` |
+| An item was skipped | `splice` in a forward loop moves the rest | Use `filter`, or loop from the end |
+| Slow with a lot of data | `shift` or `unshift` inside a loop | Work from the end, or use a queue |
 
-`names[4]` on a 4-item array is `undefined`.
-
-</Side>
-<Side title="Last index = length - 1" tone="teal" good>
-
-`names[names.length - 1]` gets the last item.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- Array: side-by-side row, index starts at 0.
-- Access by index is `O(1)`.
-- Insert or delete in the middle/front is `O(n)` because of shifting.
-- Adding at the end is cheap.
+- Taking by number is `O(1)`, because the boxes are side by side.
+- The end is fast. The front and the middle have to move items.
+- Two pointers process an array without extra memory.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-array-01" />
-<Exercise id="dsa-array-02" />
-<Exercise id="dsa-array-03" />
+<Exercise id="dsa-array-04" />
+
+<Exercise id="dsa-array-05" />
+
+<Exercise id="dsa-array-06" />
+
+<Exercise id="dsa-array-07" />

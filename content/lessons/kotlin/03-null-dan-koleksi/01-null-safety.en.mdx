@@ -1,94 +1,145 @@
 ---
-title: Null Safety
-description: Stop null errors while you write code with nullable types, safe calls, the Elvis operator, and let.
+title: "Null Safety"
+description: "Kotlin makes you think about values that may be missing."
 track: kotlin
 module: Null and Collections
 order: 1
-duration: 7
 level: menengah
-exercises: [kotlin-null-01, kotlin-null-02]
 tags: ["null", nullable, "?.", "?:", "!!", let]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [kotlin-null-03, kotlin-null-04, kotlin-null-05]
+updatedAt: 2026-12-24
 ---
 
-## The billion-dollar mistake
+## Goal
 
-<Scene action="sad" say="NullPointerException again...">
-In many languages, calling a method on a `null` value crashes the app. The inventor of `null` himself called it a "billion-dollar mistake". Kotlin makes you deal with `null` before the program runs.
-</Scene>
+You can use values that may be missing without stopping the program.
 
-## Nullable types are marked with ?
+## Before you start
 
-<Compare>
-<Side title="String" tone="teal">
+The Kotlin compiler from the [first lesson](/belajar/kotlin/dasar-kotlin/halo-kotlin), and the folder `learn-kotlin` open in VS Code together with its terminal.
 
-Never null. `name = null` is rejected by the compiler.
+## What may be missing gets a `?`
 
-</Side>
-<Side title="String?" tone="sun">
-
-May be null. Kotlin won't allow `nickname.length` until you check for null.
-
-</Side>
-</Compare>
+Create `note.kt`:
 
 ```kotlin
-val name: String = "Rani"
-val nickname: String? = null
+fun main() {
+    val note: String? = null
+    println(note.length)
+}
+```
 
-println(name.length)
-println(nickname?.length)
-println(nickname?.length ?: 0)
-println(nickname ?: "no nickname")
+```bash
+kotlinc note.kt -include-runtime -d note.jar
 ```
 
 <Output>
-4
+note.kt:3:17: error: only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'String?'.
+    println(note.length)
+                ^
+</Output>
+
+`String?` means "text, or nothing". Kotlin refuses this **before** the program runs. A `String` without a `?` is never `null`.
+
+## Four ways to deal with it
+
+Create `safe.kt`:
+
+```kotlin
+fun greet(name: String?): String {
+    if (name == null) return "Hello, customer"
+    return "Hello, ${name.uppercase()}"
+}
+
+fun main() {
+    val prices = mapOf("Donut" to 7000)
+
+    val sponge: Int? = prices["Sponge"]
+    println(sponge?.toString()?.length)
+    println(sponge ?: 0)
+
+    println(greet(null))
+    println(greet("Sari"))
+
+    prices["Donut"]?.let { price ->
+        println("Donut: Rp$price")
+    }
+}
+```
+
+```bash
+kotlinc safe.kt -include-runtime -d safe.jar
+```
+
+```bash
+java -jar safe.jar
+```
+
+<Output>
 null
 0
-no nickname
+Hello, customer
+Hello, SARI
+Donut: Rp7000
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="?.">Safe call: if null, the result is null</FlowStep>
-<FlowStep icon="check" title="?:">Elvis: if null, use a fallback</FlowStep>
-<FlowStep icon="bug" title="!!">Force: if null, crash</FlowStep>
-</Flow>
+| You write | Meaning |
+|---|---|
+| `value?.length` | Go on if it is there. If not, `null` |
+| `value ?: 0` | Use the replacement when it is missing |
+| `if (name == null) return` | After this line, Kotlin knows `name` is there |
+| `value?.let { ... }` | Run the `{ }` only when it is there |
 
-<Callout type="warning">
-`!!` means "I'm sure this isn't null". If it turns out to be null, the program crashes. Avoid it unless you're truly sure.
-</Callout>
+## Careful with `!!`
 
-## let: run only when there's a value
+Create `bang.kt`:
 
 ```kotlin
-val email: String? = "rani@example.com"
-email?.let {
-    println("Send to $it")
-}
-
-if (email != null) {
-    println(email.uppercase())   // here Kotlin knows email isn't null
+fun main() {
+    val prices = mapOf("donut" to 7000)
+    println(prices["pie"]!!)
 }
 ```
 
+```bash
+kotlinc bang.kt -include-runtime -d bang.jar
+```
+
+```bash
+java -jar bang.jar
+```
+
 <Output>
-Send to rani@example.com
-RANI@EXAMPLE.COM
+Exception in thread "main" java.lang.NullPointerException
+	at BangKt.main(bang.kt:3)
+	at BangKt.main(bang.kt)
 </Output>
+
+`!!` means "trust me, this is there". If you are wrong, the program stops. Try `?:` or an `if` first.
+
+<Exercise id="kotlin-null-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Only safe (?.) or non-null asserted (!!.) calls are allowed` | The value may be missing | `?.` or `?:` |
+| `Null can not be a value of a non-null type 'String'` | You put `null` in a type without a `?` | Write `String?`, if it really may be missing |
+| `NullPointerException` | `!!` on a missing value | Give a replacement with `?:` |
 
 ## Summary
 
 <Recap>
 
-- `Type?` may be null; without `?` it can't be.
-- `a?.b` is safe: it gives null when a is null.
-- `a ?: fallback` supplies a replacement value.
-- `x?.let { ... }` and `if (x != null)` run code only when there's a value.
+- A `?` on a type means it may be missing.
+- `?.` skips, `?:` replaces.
+- Avoid `!!`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="kotlin-null-01" />
-<Exercise id="kotlin-null-02" />
+<Exercise id="kotlin-null-04" />
+
+<Exercise id="kotlin-null-05" />

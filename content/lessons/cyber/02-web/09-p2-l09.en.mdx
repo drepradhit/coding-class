@@ -1,0 +1,73 @@
+---
+title: "Authentication and authorization"
+description: "Who you are, and what you may do. Two different checks."
+track: cyber
+module: "How the web works"
+order: 9
+duration: 15
+level: pemula
+exercises: [cyber-p2-l09-02, cyber-p2-l09-03]
+tags: [cyber, web]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test one page from three viewpoints: guest, customer and admin.
+
+## Before you start
+
+You need to be able to log in and store cookies with `-c` and `-b`. If you forgot, see [the cookie lesson](/belajar/cyber/web/p2-l07).
+
+## Like entering an office
+
+- **Authentication**: the guard checks your ID card. Are you really Budi?
+- **Authorization**: the server room's door checks whether Budi may enter.
+
+Passing the first check does not mean passing the second.
+
+| Situation | Right code |
+|---|---|
+| Not logged in | `401` |
+| Logged in, no right | `403` |
+| Logged in with the right | `200` |
+
+## Example: Siti opens Budi's order
+
+<Run before={"curl -c siti.txt -d \"user=siti&password=siti456\" http://aman.lab/login"} cmd={"curl -i -b siti.txt http://aman.lab/pesanan/1001"} />
+
+Siti's login is valid, but order 1001 belongs to Budi. A correct shop refuses. Here it answers `404` (*the order does not exist*), so Siti does not even learn that it is there.
+
+## Never trust a role from the client
+
+The check must happen on the server using the server's own data. If a server believes `peran=admin` sent by a browser, anyone can become admin. Hiding a "Delete" button is no protection either: the request can still be sent with `curl`.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p2-l09-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Testing only as admin | Test each page as guest, customer and admin |
+| Treating a hidden button as security | Send the request directly |
+| Using one cookie file for two accounts | Give them different names: `budi.txt`, `admin.txt` |
+
+## Summary
+
+<Recap>
+
+- Authentication = who. Authorization = what is allowed.
+- `401` unknown, `403` known but not allowed.
+- Rights are checked on the server, on every request.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p2-l09-03" />

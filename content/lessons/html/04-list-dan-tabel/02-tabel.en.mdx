@@ -1,201 +1,110 @@
 ---
-title: Tables
-description: Arrange data in rows and columns, add column headers and a caption, and split a table into head, body and foot.
+title: "Tables"
+description: "Build a price list with column headers everyone can read."
 track: html
 module: Lists and Tables
 order: 2
-duration: 14
 level: pemula
-exercises: [html-tabel-01, html-tabel-02, html-tabel-03]
 tags: [table, tr, td, th, thead, tbody, tfoot, caption]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [html-tabel-05, html-tabel-06, html-tabel-07]
+updatedAt: 2026-12-24
 ---
 
-## Data neatly in boxes
+## Goal
 
-<Chat>
-<Say who="kamu">I want to show my class schedule. Can I use a list?</Say>
-<Say who="bit">A schedule goes **two ways**: days across, times down. Data like that fits best in a **table**, like a spreadsheet or a report card.</Say>
-</Chat>
+You can build a complete table with a title, column headers and rows.
 
-Tables are built from four basic elements. Picture building an egg tray:
+## Before you start
 
-<Flow>
-<FlowStep icon="list" title="table">The tray, wrapping the whole table</FlowStep>
-<FlowStep icon="walk" title="tr">One row (*table row*)</FlowStep>
-<FlowStep icon="check" title="th">A header cell (*table header*)</FlowStep>
-<FlowStep icon="puzzle" title="td">A data cell (*table data*)</FlowStep>
-</Flow>
+Open `pages/menu.html` in your `rani-shop` project.
 
-## Your first table
-
-HTML tables are written **row by row**. Each `<tr>` is one row, holding cells from left to right.
+## A table is written row by row
 
 <TryIt>
+
 ```html
-<table border="1">
-  <tr>
-    <th>Menu</th>
-    <th>Price</th>
-  </tr>
-  <tr>
-    <td>Fried rice</td>
-    <td>$1.80</td>
-  </tr>
-  <tr>
-    <td>Iced tea</td>
-    <td>$0.50</td>
-  </tr>
-</table>
-```
-</TryIt>
+<style>
+  th, td { border: 1px solid gray; padding: 6px; }
+</style>
 
-<Callout type="info">
-`border="1"` is only used here so you can see the table lines. In real projects, borders and colors come from CSS.
-</Callout>
-
-Look at the tree. A table is a big family: `table` has `tr` children, and each `tr` has `th` or `td` children.
-
-<DomTree html={`<table><tr><th>Menu</th><th>Price</th></tr><tr><td>Fried rice</td><td>$1.80</td></tr><tr><td>Iced tea</td><td>$0.50</td></tr></table>`} />
-
-### `th` or `td`?
-
-- `<th>` for **headers** of a column or row. Browsers make it bold and centered. Screen readers read the header before each cell, like "Price: $1.80".
-- `<td>` for ordinary **data**.
-
-## Table title: `<caption>`
-
-`<caption>` is a title for the whole table. Write it right after `<table>` opens.
-
-<TryIt>
-```html
-<table border="1">
-  <caption>Bu Siti's Diner Prices</caption>
-  <tr>
-    <th>Menu</th>
-    <th>Price</th>
-  </tr>
-  <tr>
-    <td>Chicken soup</td>
-    <td>$1.50</td>
-  </tr>
-</table>
-```
-</TryIt>
-
-## Head, body and foot
-
-Bigger tables should be split into three parts, like a letter with a letterhead, body and signature:
-
-<Steps>
-
-1. **`<thead>`**: the table head, holding the column header row.
-2. **`<tbody>`**: the table body, holding the data rows.
-3. **`<tfoot>`**: the table foot, holding a summary like a total.
-
-</Steps>
-
-<TryIt>
-```html
-<table border="1">
-  <caption>This month's groceries</caption>
+<table>
+  <caption>Donut prices</caption>
   <thead>
     <tr>
-      <th>Item</th>
-      <th>Amount</th>
-      <th>Price</th>
+      <th scope="col">Flavour</th>
+      <th scope="col">Price</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td>Rice</td>
-      <td>10 kg</td>
-      <td>$9.00</td>
+      <td>Sugar</td>
+      <td>4,000</td>
     </tr>
     <tr>
-      <td>Cooking oil</td>
-      <td>2 liters</td>
-      <td>$2.40</td>
+      <td>Chocolate</td>
+      <td>5,000</td>
     </tr>
   </tbody>
-  <tfoot>
-    <tr>
-      <th>Total</th>
-      <td></td>
-      <td>$11.40</td>
-    </tr>
-  </tfoot>
 </table>
 ```
+
 </TryIt>
 
-Why bother?
+The `<style>` part only draws lines so you can see the cells. Without CSS, an HTML table has no lines.
 
-- When a long table is printed across several sheets, browsers can repeat the `<thead>` on each one.
-- CSS can easily style the head, body and foot differently.
-- Screen readers understand the table's structure better.
+| Element | Meaning |
+|---|---|
+| `<table>` | The whole table |
+| `<caption>` | The table's title, written first |
+| `<thead>`, `<tbody>`, `<tfoot>` | Head, body and foot |
+| `<tr>` | One **row** |
+| `<th>` | A header cell, bold by itself |
+| `<td>` | A data cell |
 
-## Row headers with `scope`
+There is no element for a column. Columns appear because every row has the same number of cells.
 
-`<th>` doesn't have to be in the top row. Sometimes headers run down the left column. The `scope` attribute says what a header belongs to:
+## Why `scope`?
 
-<TryIt>
-```html
-<table border="1">
-  <tr>
-    <th scope="col">Day</th>
-    <th scope="col">Lesson</th>
-  </tr>
-  <tr>
-    <th scope="row">Monday</th>
-    <td>Math</td>
-  </tr>
-  <tr>
-    <th scope="row">Tuesday</th>
-    <td>English</td>
-  </tr>
-</table>
-```
-</TryIt>
-
-- `scope="col"`: a header for the **column** below it.
-- `scope="row"`: a header for the **row** beside it.
+A screen reader says "Price: 5,000" instead of just "5,000". `scope="col"` tells it that the header belongs to the column below. For a row header, use `scope="row"`.
 
 ## When not to use a table
 
-<Compare>
-<Side title="Use tables for" tone="teal" good>
+A table is only for **data** with rows and columns. Do not use it to arrange a page, such as a menu on the left and content on the right. That is CSS's job.
 
-- Schedules, price lists, report cards.
-- Data read across **and** down.
-- Feature comparisons.
+## Do it in your project
 
-</Side>
-<Side title="Don't use tables for" tone="coral" good={false}>
+<Steps>
 
-- Page layout (left and right columns). That's CSS Flexbox and Grid.
-- One-direction lists. Use a list.
+1. In `pages/menu.html`, build a price table with the columns **Flavour**, **Per box** and **Price**.
+2. Fill in at least three rows.
+3. Add a `<caption>` and `scope="col"`.
+4. Remove one `<td>`, refresh, see what happens, then put it back.
 
-</Side>
-</Compare>
+</Steps>
 
-Back in the 2000s, many websites used tables for layout. Today that's considered wrong, because it confuses screen readers and breaks on phones.
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| The columns have shifted | A row is missing a `<td>` | Give every row the same number of cells |
+| Text appears above the table | It is written outside a `<td>` | Move it into a cell |
+| There are no lines | There is no CSS yet | Add a `border` |
 
 ## Summary
 
 <Recap>
 
-- `<table>` wraps the table, `<tr>` is a row, `<th>` a header cell, `<td>` a data cell.
-- Tables are written row by row, left to right.
-- `<caption>` titles the whole table, right after `<table>`.
-- `<thead>`, `<tbody>` and `<tfoot>` split a table into head, body and foot.
-- `scope="col"` or `scope="row"` gives a `<th>` its direction.
-- Tables are for data, not page layout.
+- Write tables by row: a `<tr>` holds `<th>` or `<td>`.
+- `<caption>` gives a title, `scope` ties headers to data.
+- Tables are for data, not layout.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-tabel-01" />
-<Exercise id="html-tabel-02" />
-<Exercise id="html-tabel-03" />
+<Exercise id="html-tabel-05" />
+
+<Exercise id="html-tabel-06" />
+
+<Exercise id="html-tabel-07" />

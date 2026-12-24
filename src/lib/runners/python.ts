@@ -5,6 +5,22 @@ import { MAX_LOGS, type LogEntry, type RunResult } from "./types";
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
 const LOAD_TIMEOUT_MS = 60_000;
 
+/** `input()` takes the prepared answers one by one and shows them, as a real terminal would. */
+export const PY_INPUT = `
+import builtins, json
+def __feed(answers):
+    left = iter(answers)
+    def ask(prompt=""):
+        try:
+            line = next(left)
+        except StopIteration:
+            print(prompt)
+            raise EOFError("input() has no answer left") from None
+        print(f"{prompt}{line}")
+        return line
+    builtins.input = ask
+`;
+
 const WORKER_SOURCE = `
 importScripts("${PYODIDE}pyodide.js");
 var ready = loadPyodide({ indexURL: "${PYODIDE}" });
@@ -22,7 +38,7 @@ self.onmessage = async function (e) {
   postMessage({ type: "ready" });
   py.setStdout({ batched: function (t) { log("log", t); } });
   py.setStderr({ batched: function (t) { log("error", t); } });
-  py.setStdin({ stdin: function () { return null; } });
+  py.runPython(e.data.setup);
   var ns = py.globals.get("dict")();
   try { await py.runPythonAsync(e.data.code, { globals: ns }); }
   catch (err) { postMessage({ type: "log", level: "error", text: String(err && err.message || err) }); }
@@ -48,7 +64,7 @@ function getWorker() {
   return worker;
 }
 
-export function runPython(code: string, { timeoutMs = 5000, text = id.run } = {}) {
+export function runPython(code: string, { timeoutMs = 5000, text = id.run, input = [] as string[] } = {}) {
   return new Promise<RunResult>((resolve) => {
     const logs: LogEntry[] = [];
     const w = getWorker();
@@ -72,6 +88,6 @@ export function runPython(code: string, { timeoutMs = 5000, text = id.run } = {}
       } else if (m.type === "log") logs.push({ level: m.level, text: m.level === "error" ? trimTraceback(m.text) : m.text });
       else if (m.type === "done") finish(false);
     };
-    w.postMessage({ code, truncated: fill(text.truncated, MAX_LOGS) });
+    w.postMessage({ code, setup: `${PY_INPUT}__feed(json.loads(${JSON.stringify(JSON.stringify(input))}))`, truncated: fill(text.truncated, MAX_LOGS) });
   });
 }

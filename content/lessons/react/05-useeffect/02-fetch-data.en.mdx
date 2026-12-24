@@ -1,191 +1,126 @@
 ---
-title: Fetching Data with useEffect
-description: Fetching data from an API inside a React component and displaying it with loading and error states.
+title: "Get Data from a Server"
+description: "Show a menu from a server, including the loading and failed states."
 track: react
 module: useEffect and Fetching Data
 order: 2
-duration: 15
 level: pemula
-exercises: [react-fetch-01, react-fetch-02, react-fetch-03]
 tags: [fetch, API, loading, useEffect, async]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-fetch-04, react-fetch-05, react-fetch-06]
+updatedAt: 2026-12-24
 ---
 
-## Pulling in outside data
+## Goal
 
-<Chat>
-<Say who="kamu">How do I fetch data from an API in React? Directly in the component or somewhere else?</Say>
-<Say who="bit">Inside `useEffect` with an empty array. Think of opening a shop and immediately calling your supplier to get the stock list. You do that once, when you open up.</Say>
-</Chat>
+Your component gets data, and visitors always know what is going on.
 
-The basic pattern: **state for data, loading, and error**, then `useEffect` to call fetch.
+## Before you start
 
-## The full fetch pattern
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
+
+## Three states
+
+Data from a server takes time and can fail. Prepare three views: **loading**, **failed** and **ready**.
+
+<TryIt>
 
 ```jsx
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-function UserList() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const URL = 'data:application/json,[{"id":1,"name":"Donut"},{"id":2,"name":"Pie"}]';
+
+export default function App() {
+  const [status, setStatus] = useState("loading");
+  const [cakes, setCakes] = useState([]);
 
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch");
-        return res.json();
-      })
-      .then((data) => {
-        setUsers(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, []); // empty array: fetch once on mount
+    const controller = new AbortController();
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p>Error: {error}</p>;
+    async function load() {
+      try {
+        const response = await fetch(URL, { signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        setCakes(await response.json());
+        setStatus("ready");
+      } catch (error) {
+        if (error.name !== "AbortError") setStatus("error");
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, []);
+
+  if (status === "loading") return <p>Loading the menu...</p>;
+  if (status === "error") return <p>The menu did not load. Try again later.</p>;
 
   return (
     <ul>
-      {users.map((u) => (
-        <li key={u.id}>{u.name}</li>
+      {cakes.map((cake) => (
+        <li key={cake.id}>{cake.name}</li>
       ))}
     </ul>
   );
 }
 ```
 
-<Output>
-Loading...
-(after data arrives)
-- Leanne Graham
-- Ervin Howell
-- Clementine Bauch
-...
-</Output>
+</TryIt>
 
-## Three states you always need
+The `data:` address only stands in for a server, so the example runs here.
 
-<Flow>
-<FlowStep icon="list" title="data">The result from the API (initial: null or [])</FlowStep>
-<FlowStep icon="walk" title="loading">Are we still fetching? (initial: true)</FlowStep>
-<FlowStep icon="bug" title="error">Error message if it fails (initial: null)</FlowStep>
-</Flow>
+| Line | What it is for |
+|---|---|
+| `if (!response.ok)` | `fetch` does not see a 404 as a failure. You check it yourself |
+| `controller.abort()` | Cancels the request when the component goes away |
+| `AbortError` | It was cancelled on purpose, so it is no failure |
 
-## Using async/await inside useEffect
+## Try it with a real file
 
-You can't make the effect function directly `async`. But you can define an async function inside it:
+In your project, create `public/menu.json`:
 
-```jsx
-useEffect(() => {
-  async function loadData() {
-    try {
-      setLoading(true);
-      const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");
-      if (!res.ok) throw new Error("Failed");
-      const data = await res.json();
-      setPost(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  loadData();
-}, []);
+```json
+[
+  { "id": 1, "name": "Donut", "price": 7000 },
+  { "id": 2, "name": "Pie", "price": 12000 }
+]
 ```
 
-<Compare>
-<Side title="Direct async (error)" tone="coral" good={false}>
+Paste the example into `src/App.jsx` and change `URL` to `"/menu.json"`. You can get everything in the folder `public` that way.
 
-```jsx
-// DON'T — this causes a warning
-useEffect(async () => {
-  const data = await fetch(url);
-});
-```
+To see the failed state, change it to `"/wrong.json"`. Vite answers with an HTML page for an address that does not exist, so `response.json()` fails and your message shows.
 
-An async function returns a Promise. React thinks that's a cleanup function.
+## Get it again when something changes
 
-</Side>
-<Side title="Async function inside" tone="teal" good>
+When the address depends on a prop, put it in the list: `[cakeId]`. `abort` makes sure an old answer never overwrites a new one.
 
-```jsx
-useEffect(() => {
-  async function load() {
-    const data = await fetch(url);
-    // ...
-  }
-  load();
-}, []);
-```
+## In larger apps
 
-The effect function stays synchronous; async lives inside it.
+Keeping results, trying again and loading things together is the same work every time. A library such as TanStack Query, or a framework such as Next.js, does it for you.
 
-</Side>
-</Compare>
+<Exercise id="react-fetch-04" />
 
-## Re-fetching when a parameter changes
+## Common mistakes
 
-If the URL changes based on state, put that state in the dependency array:
-
-```jsx
-function UserProfile({ userId }) {
-  const [profile, setProfile] = useState(null);
-
-  useEffect(() => {
-    fetch(`https://jsonplaceholder.typicode.com/users/${userId}`)
-      .then((res) => res.json())
-      .then((data) => setProfile(data));
-  }, [userId]); // re-fetch when userId changes
-
-  if (!profile) return <p>Loading profile...</p>;
-  return <h2>{profile.name}</h2>;
-}
-```
-
-## Cancelling a fetch (advanced)
-
-If the component unmounts before the fetch finishes, cancel it with `AbortController`:
-
-```jsx
-useEffect(() => {
-  const controller = new AbortController();
-
-  fetch(url, { signal: controller.signal })
-    .then((res) => res.json())
-    .then((data) => setData(data))
-    .catch((err) => {
-      if (err.name !== "AbortError") setError(err.message);
-    });
-
-  return () => controller.abort(); // cleanup: cancel on unmount
-}, [url]);
-```
-
-<Callout type="info">
-`AbortController` prevents the "Can't perform a React state update on an unmounted component" warning that often appears in real applications.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| Requests never stop | There is no list at the end of the effect | `[]` or `[cakeId]` |
+| `cakes.map is not a function` | The server sends an object | Look at the answer in the **Network** tab |
+| `blocked by CORS policy` | That server does not allow your page | Set it on the server, or go through your own |
+| A warning about an `async` effect | `useEffect(async () => ...)` | Make an `async` function inside it |
 
 ## Summary
 
 <Recap>
 
-- Fetch data inside `useEffect` with an empty `[]` to call it once when the component mounts.
-- Keep data, loading, and error in separate state variables.
-- Don't make the effect function directly `async`; define an async function inside it and call it.
-- Put the URL or parameters in the dependency array so it re-fetches when they change.
-- Use `AbortController` to cancel a fetch when the component unmounts.
+- Loading, failed, ready: each has its own view.
+- Check `response.ok`.
+- Cancel in the cleanup function.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-fetch-01" />
-<Exercise id="react-fetch-02" />
-<Exercise id="react-fetch-03" />
+<Exercise id="react-fetch-05" />
+
+<Exercise id="react-fetch-06" />

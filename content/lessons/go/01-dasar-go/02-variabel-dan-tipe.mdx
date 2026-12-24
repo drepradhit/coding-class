@@ -1,92 +1,176 @@
 ---
-title: Variabel dan Tipe
-description: Buat variabel dengan var dan :=, kenali zero value, konstanta, dan konversi tipe di Go.
+title: "Variabel, Tipe, dan Input"
+description: "Simpan nama, jumlah, dan harga, lalu tanyakan ke pengguna."
 track: go
 module: Dasar Go
 order: 2
-duration: 7
 level: pemula
-exercises: [go-variabel-01, go-variabel-02]
 tags: [var, ":=", const, zero value, int, float64, string, bool]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-variabel-03, go-variabel-04, go-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Dua cara membuat variabel
+## Tujuan
+
+Kamu bisa menyimpan data dengan tipe yang tepat, dan membaca ketikan pengguna.
+
+## Sebelum mulai
+
+Go dari [materi pertama](/belajar/go/dasar-go/halo-go), dan folder `belajar-go` terbuka di VS Code bersama terminalnya.
+
+## Simpan sebuah pesanan
+
+Buat `order/main.go`:
 
 ```go
-var city string = "Medan"
-var coins int            // tanpa nilai awal
+package main
 
-hp := 100                // singkat: tipe ditebak dari nilainya
-speed := 1.5
-online := true
+import "fmt"
 
-fmt.Println(city, coins, hp, speed, online)
+func main() {
+	name := "Sari"
+	quantity := 3
+	const price = 7000
+	discount := 0.1
+	var member bool
+	var note string
+
+	quantity++
+	total := quantity * price
+
+	fmt.Println(name, len(name))
+	fmt.Printf("Total: %d\n", total)
+	fmt.Printf("Anggota: %t, catatan: %q\n", member, note)
+	fmt.Printf("Setelah diskon: %.0f\n", float64(total)*(1-discount))
+	fmt.Println(7/2, 7/2.0)
+}
+```
+
+```bash
+go run ./order
 ```
 
 <Output>
-Medan 0 100 1.5 true
+Sari 4
+Total: 28000
+Anggota: false, catatan: ""
+Setelah diskon: 25200
+3 3.5
 </Output>
 
-<Compare>
-<Side title="var nama tipe = nilai" tone="sky">
+| Tulisan | Artinya |
+|---|---|
+| `name := "Sari"` | Buat variabel, Go menebak tipenya |
+| `var member bool` | Buat variabel tanpa isi. Nilainya **zero value** |
+| `const price = 7000` | Tidak bisa berubah |
 
-Lengkap. Bisa dipakai di luar fungsi, dan boleh tanpa nilai awal.
+| Tipe | Untuk | Zero value |
+|---|---|---|
+| `int` | Bilangan bulat | `0` |
+| `float64` | Bilangan dengan koma | `0` |
+| `bool` | `true` atau `false` | `false` |
+| `string` | Teks | `""` |
 
-</Side>
-<Side title="nama := nilai" tone="teal" good>
+| Di `Printf` | Untuk |
+|---|---|
+| `%d` | Bilangan bulat |
+| `%.2f` | Koma, dua angka di belakangnya |
+| `%s` dan `%q` | Teks, dan teks dengan kutip |
+| `%v` | Apa saja |
 
-Singkat dan paling sering dipakai, tapi hanya di dalam fungsi.
+## Tipe tidak dicampur
 
-</Side>
-</Compare>
-
-## Zero value: tidak ada "kosong acak"
-
-<Flow>
-<FlowStep icon="list" title="int">0</FlowStep>
-<FlowStep icon="money" title="float64">0</FlowStep>
-<FlowStep icon="code" title="string">"" (teks kosong)</FlowStep>
-<FlowStep icon="check" title="bool">false</FlowStep>
-</Flow>
-
-Variabel yang belum diisi selalu punya nilai awal yang pasti. Itu sebabnya `coins` di atas bernilai 0.
-
-## Konstanta dan konversi
+Buat `mix/main.go`:
 
 ```go
-const MaxHP = 100
+package main
 
-price := 25000
-discount := 0.1
-final := float64(price) * (1 - discount)
-fmt.Println(final)
+import "fmt"
 
-score := 87.9
-fmt.Println(int(score))
+func main() {
+	total := 28000
+	discount := 0.1
+	fmt.Println(total * discount)
+}
+```
+
+```bash
+go run ./mix
 ```
 
 <Output>
-22500
-87
+mix/main.go:8:14: invalid operation: total * discount (mismatched types int and float64)
 </Output>
 
-<Callout type="important">
-Go **tidak pernah** mengubah tipe diam-diam. `price * discount` (int kali float64) ditolak compiler. Ubah sendiri dengan `float64(...)` atau `int(...)`.
-</Callout>
+Ubah dulu: `float64(total) * discount`.
+
+## Bertanya ke pengguna
+
+Buat `ask/main.go`:
+
+```go
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+)
+
+func main() {
+	in := bufio.NewScanner(os.Stdin)
+
+	fmt.Print("Nama: ")
+	in.Scan()
+	name := in.Text()
+
+	fmt.Print("Jumlah: ")
+	in.Scan()
+	quantity, err := strconv.Atoi(in.Text())
+	if err != nil {
+		fmt.Println("Itu bukan angka.")
+		return
+	}
+	fmt.Printf("%s: Rp%d\n", name, quantity*7000)
+}
+```
+
+```bash
+go run ./ask
+```
+
+<Output>
+Nama: Sari Dewi
+Jumlah: 3
+Sari Dewi: Rp21000
+</Output>
+
+`strconv.Atoi` memberi **dua** hasil: angkanya, dan sebuah error. Kalau `err` bukan `nil`, teksnya bukan angka. Pola ini ada di mana-mana di Go.
+
+<Exercise id="go-variabel-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `declared and not used: note` | Variabel dibuat tapi tidak dipakai | Pakai, atau hapus |
+| `no new variables on left side of :=` | `:=` untuk variabel yang sudah ada | `quantity = 4` |
+| `mismatched types int and float64` | Tipenya berbeda | `float64(total)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `var nama tipe = nilai` atau `nama := nilai` (di dalam fungsi).
-- Variabel tanpa nilai awal mendapat zero value: 0, "", false.
-- `const` untuk nilai tetap.
-- Konversi tipe harus ditulis: `float64(x)`, `int(y)`.
+- `:=` membuat, `=` mengganti isi.
+- Variabel tanpa isi berisi zero value.
+- Fungsi yang bisa gagal memberi `err`. Selalu periksa.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="go-variabel-01" />
-<Exercise id="go-variabel-02" />
+<Exercise id="go-variabel-04" />
+
+<Exercise id="go-variabel-05" />

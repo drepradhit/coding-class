@@ -1,83 +1,140 @@
 ---
-title: COUNT, SUM, AVG, MIN, MAX
-description: Ringkas banyak baris jadi satu angka, lalu beri nama kolom hasilnya dengan AS.
+title: "COUNT, SUM, AVG, MIN, MAX"
+description: "Ubah banyak baris menjadi satu angka untuk laporan."
 track: sql
 module: Mengolah Data
 order: 1
-duration: 6
 level: pemula
-exercises: [sql-agregat-01, sql-agregat-02]
 tags: [count, sum, avg, min, max, alias]
-updatedAt: 2026-12-06
+duration: 10
+exercises: [sql-agregat-04, sql-agregat-05, sql-agregat-06, sql-agregat-07]
+updatedAt: 2026-12-24
 ---
 
-## Banyak baris, satu jawaban
+## Tujuan
 
-<Scene action="think" say="Total pesanan ada berapa ya?">
-Fungsi agregat mengolah sekumpulan baris dan mengembalikan **satu** nilai: jumlah, total, rata-rata, terkecil, atau terbesar.
-</Scene>
+Kamu bisa menjawab "ada berapa?", "totalnya berapa?", dan "rata-ratanya berapa?" dengan satu query.
 
-<Flow>
-<FlowStep icon="list" title="COUNT">Berapa baris</FlowStep>
-<FlowStep icon="money" title="SUM">Total</FlowStep>
-<FlowStep icon="cpu" title="AVG">Rata-rata</FlowStep>
-<FlowStep icon="search" title="MIN / MAX">Terkecil / terbesar</FlowStep>
-</Flow>
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Banyak baris, satu angka
 
 <TryIt>
+
 ```sql
-SELECT COUNT(*) FROM orders;
-SELECT SUM(stock), AVG(price), MIN(price), MAX(price) FROM products;
+SELECT COUNT(*) AS total_products
+FROM products;
 ```
+
 </TryIt>
 
-## Beri nama dengan AS
+Sepuluh baris masuk, satu baris keluar. Fungsi seperti ini disebut **fungsi agregat**.
 
-<Compare>
-<Side title="Tanpa alias" tone="coral" good={false}>
-
-Kolomnya bernama `AVG(price)`. Kurang enak dibaca.
-
-</Side>
-<Side title="Dengan AS" tone="teal" good>
-
-`AVG(price) AS avg_price`
-
-</Side>
-</Compare>
+| Fungsi | Jawabannya |
+|---|---|
+| `COUNT(*)` | Ada berapa baris? |
+| `SUM(kolom)` | Berapa jumlahnya? |
+| `AVG(kolom)` | Berapa rata-ratanya? |
+| `MIN(kolom)` | Berapa yang terkecil? |
+| `MAX(kolom)` | Berapa yang terbesar? |
 
 <TryIt>
+
 ```sql
 SELECT
-  COUNT(*) AS total_products,
-  ROUND(AVG(price)) AS avg_price
+  MIN(price) AS cheapest,
+  MAX(price) AS priciest,
+  AVG(price) AS average,
+  SUM(stock) AS items
+FROM products;
+```
+
+</TryIt>
+
+## Saring dulu, baru hitung
+
+`WHERE` dikerjakan sebelum fungsi agregat.
+
+<TryIt>
+
+```sql
+SELECT COUNT(*) AS drinks, AVG(price) AS average
 FROM products
 WHERE category = 'Minuman';
 ```
+
 </TryIt>
 
-<Chat>
-<Say who="kamu">`COUNT(city)` sama dengan `COUNT(*)`?</Say>
-<Say who="bit">Hampir. `COUNT(*)` menghitung semua baris, `COUNT(city)` melewati baris yang city-nya `NULL`.</Say>
-</Chat>
+## Bulatkan
 
 <TryIt>
+
 ```sql
-SELECT COUNT(*) AS all_rows, COUNT(city) AS with_city FROM customers;
+SELECT ROUND(AVG(quantity), 1) AS average_quantity
+FROM orders;
 ```
+
 </TryIt>
+
+Angka kedua adalah jumlah angka di belakang koma.
+
+## `COUNT` punya tiga bentuk
+
+<TryIt>
+
+```sql
+SELECT
+  COUNT(*) AS customers,
+  COUNT(city) AS with_city,
+  COUNT(DISTINCT city) AS different_cities
+FROM customers;
+```
+
+</TryIt>
+
+`COUNT(*)` menghitung semua baris. `COUNT(city)` melewati yang `NULL`. `COUNT(DISTINCT city)` menghitung kota yang berbeda. Fungsi lain juga melewati `NULL`.
+
+## Hitung di dalam fungsi
+
+Berapa nilai seluruh stok?
+
+<TryIt>
+
+```sql
+SELECT SUM(price * stock) AS stock_value
+FROM products;
+```
+
+</TryIt>
+
+`price * stock` dihitung untuk setiap baris, lalu semuanya dijumlahkan.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `misuse of aggregate` | `WHERE price = MAX(price)` | `ORDER BY price DESC LIMIT 1`, atau subquery |
+| Nama produk tidak cocok dengan harganya | `SELECT name, MAX(price), MIN(price)` mencampur satu baris dengan hasil hitungan | Pilih hasil hitungan saja, atau pakai `GROUP BY` |
+| Jumlahnya `NULL`, bukan 0 | `SUM` tanpa baris yang cocok | `COALESCE(SUM(price), 0)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` meringkas banyak baris.
-- `AS` memberi nama kolom hasil (alias).
-- `COUNT(*)` menghitung semua baris; `COUNT(kolom)` melewati NULL.
+- Fungsi agregat mengubah banyak baris menjadi satu.
+- `WHERE` menyaring sebelum dihitung.
+- `COUNT(*)` menghitung baris, `COUNT(kolom)` melewati `NULL`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-agregat-01" />
-<Exercise id="sql-agregat-02" />
+<Exercise id="sql-agregat-04" />
+
+<Exercise id="sql-agregat-05" />
+
+<Exercise id="sql-agregat-06" />
+
+<Exercise id="sql-agregat-07" />

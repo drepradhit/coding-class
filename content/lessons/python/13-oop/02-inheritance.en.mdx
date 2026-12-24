@@ -1,153 +1,129 @@
 ---
-title: Inheritance and Class Attributes
-description: Create child classes that inherit from a parent, override methods with super, and use attributes owned by the class.
+title: "Inheriting from a Class"
+description: "Make a new class from an old one and change only what differs."
 track: python
 module: OOP
 order: 2
-duration: 14
 level: lanjut
-exercises: [python-inherit-01, python-inherit-02, python-inherit-03]
 tags: [inheritance, super, override, class]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-inherit-05, python-inherit-06, python-inherit-07]
+updatedAt: 2026-12-24
 ---
 
-## Inheriting from a parent
+## Goal
 
-<Chat>
-<Say who="kamu">I have an Animal class, but Cat and Dog sound different. Do I copy all the code?</Say>
-<Say who="bit">No. Make Cat and Dog children of Animal. They inherit everything in Animal automatically, and you only add or override the parts that differ.</Say>
-</Chat>
+You can make a special version of a class without copying it.
 
-Like a child who inherits a parent's eye colour but has their own talents. The parent class holds what's common, the child class holds what's special.
+## Before you start
 
-<Flow>
-<FlowStep icon="user" title="Parent">`Animal` has `name` and `eat()`.</FlowStep>
-<FlowStep icon="puzzle" title="Child">`Cat(Animal)` inherits everything.</FlowStep>
-<FlowStep icon="fix" title="Extras">`Cat` adds or overrides methods.</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## A child class
+## A plain cake and a gift cake
 
 <TryIt>
-```python
-class Animal:
-    def __init__(self, name):
+
+```py
+class Cake:
+    def __init__(self, name, price):
         self.name = name
+        self.price = price
 
-    def eat(self):
-        return f"{self.name} makan"
+    def label(self):
+        return f"{self.name}: {self.price}"
 
-    def speak(self):
-        return "..."
+class GiftCake(Cake):
+    def label(self):
+        return super().label() + " + card"
 
-class Cat(Animal):
-    def speak(self):            # override the parent method
-        return "Meong"
-
-class Dog(Animal):
-    def speak(self):
-        return "Guk guk"
-
-for pet in [Cat("Mimi"), Dog("Doni")]:
-    print(pet.eat(), "dan bilang", pet.speak())
+print(Cake("Pie", 15000).label())
+print(GiftCake("Pie", 15000).label())
 ```
+
 </TryIt>
 
-`Cat(Animal)` means Cat is a child of Animal. `eat` and `__init__` aren't rewritten but still work. `speak` is overridden with a special version.
+`class GiftCake(Cake)` means: "everything `Cake` has, except what I write again". `super()` calls the parent's version.
 
-<MemorySteps code={`class Animal:\n    def speak(self):\n        return "..."\nclass Cat(Animal):\n    def speak(self):\n        return "Meong"\nc = Cat()\nprint(c.speak())`} steps={[{ line: 1, note: "The parent is made with a general speak." }, { line: 4, note: "Cat inherits Animal and prepares its own speak." }, { line: 7, vars: { c: "Cat()" } }, { line: 8, note: "Python looks for speak in Cat first, finds it, and uses the Cat version." }, { line: 8, out: "Meong" }]} />
-
-## super: calling the parent's version
+## Adding data
 
 <TryIt>
-```python
-class Animal:
-    def __init__(self, name):
+
+```py
+class Cake:
+    def __init__(self, name, price):
         self.name = name
+        self.price = price
 
-class Cat(Animal):
-    def __init__(self, name, color):
-        super().__init__(name)   # let the parent set the name
-        self.color = color
+class BirthdayCake(Cake):
+    def __init__(self, name, price, age):
+        super().__init__(name, price)
+        self.age = age
 
-mimi = Cat("Mimi", "oranye")
-print(mimi.name, mimi.color)
+cake = BirthdayCake("Tart", 250000, 7)
+print(cake.name, cake.age)
 ```
+
 </TryIt>
 
-## Class attributes
+Remove the `super().__init__(...)` line and run it. `name` is never filled in, so you get an `AttributeError`.
 
-An attribute written directly inside the class is shared by all objects.
+## The class's own, the object's own
 
 <TryIt>
-```python
-class Member:
-    shop = "Warung Rani"   # shared by all objects
+
+```py
+class Cake:
+    count = 0
 
     def __init__(self, name):
         self.name = name
+        Cake.count += 1
 
-a = Member("Budi")
-b = Member("Sari")
-print(a.shop, b.shop)
-print(isinstance(a, Member))
+Cake("Donut")
+Cake("Pie")
+print(Cake.count)
 ```
+
 </TryIt>
 
-<Callout type="info">
-`isinstance(obj, Class)` checks whether an object comes from that class, including from its children.
-</Callout>
+`count` is written outside `__init__`, so there is one for all cakes. Data that differs per cake always goes through `self`.
+
+## Is a, or has a?
+
+Read it as a sentence. "A birthday cake **is a** cake": inherit. "A basket **has** cakes": keep the cakes inside the basket, do not inherit.
+
+## Do it in your project
 
 <Steps>
 
-1. Write `class Child(Parent):`.
-2. Methods you don't rewrite are used from the parent automatically.
-3. Write a method with the same name to override.
-4. Use `super()` to run the parent's version.
+1. In `shelf.py`, create `ColdShelf(Shelf)` with the extra data `temperature`.
+2. Make `take` in `ColdShelf` refuse when it is above 5 degrees, then call `super().take(qty)`.
+3. Try it at 4 and at 9 degrees.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `object has no attribute 'name'` | You forgot `super().__init__(...)` | Call it on the first line |
+| All objects share one list | The list is in the class body | Make it in `__init__` with `self.` |
+| `RecursionError` | `self.label()` inside `label` | `super().label()` |
 
-```python
-class Cat(Animal):
-    def __init__(self, name, color):
-        self.color = color
-```
-
-The parent's `__init__` never runs, so `self.name` never exists.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-class Cat(Animal):
-    def __init__(self, name, color):
-        super().__init__(name)
-        self.color = color
-```
-
-`super().__init__` completes the parent's data.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `class Child(Parent)` inherits everything from the parent.
-- A same-named method in the child overrides the parent's.
-- `super()` calls the parent's version.
-- Class-level attributes are shared by all objects.
+- `class New(Old):` inherits everything.
+- `super()` uses the parent's version.
+- Inherit only for an "is a" relation.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-inherit-01" />
-<Exercise id="python-inherit-02" />
-<Exercise id="python-inherit-03" />
+<Exercise id="python-inherit-05" />
+
+<Exercise id="python-inherit-06" />
+
+<Exercise id="python-inherit-07" />

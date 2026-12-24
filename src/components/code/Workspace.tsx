@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { buildSrcdoc } from "@/lib/runners/html";
 import { runJs } from "@/lib/runners/js";
 import { runPython } from "@/lib/runners/python";
+import { compileReact, REACT_CSS, REACT_PAGE } from "@/lib/runners/react";
 import { runSql, type SqlResult } from "@/lib/runners/sql";
 import type { FileKind, Files, LogEntry, RunnerId } from "@/lib/runners/types";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,7 @@ function subscribeWide(cb: () => void) {
   return () => mq.removeEventListener("change", cb);
 }
 
-const LABEL: Record<FileKind, string> = { html: "HTML", css: "CSS", js: "JS", py: "Python", sql: "SQL" };
+const LABEL: Record<FileKind, string> = { html: "HTML", jsx: "App.jsx", css: "CSS", js: "JS", py: "Python", sql: "SQL" };
 
 export type WorkspaceProps = {
   files: Files;
@@ -38,6 +39,10 @@ export type WorkspaceProps = {
   devices?: boolean;
   fill?: boolean;
   className?: string;
+  /** On phones, show the result above the editor instead of behind a tab. */
+  stacked?: boolean;
+  /** First answers for Python's `input()`, one per line. */
+  answers?: string;
 };
 
 const DEVICES = [
@@ -46,9 +51,9 @@ const DEVICES = [
   { id: "laptop", width: "100%", Icon: Laptop },
 ] as const;
 
-export function Workspace({ files, onFilesChange, initial, runner, layout = "inline", runOnMount = true, extra, autoRun, devices, fill, className }: WorkspaceProps) {
+export function Workspace({ files, onFilesChange, initial, runner, layout = "inline", runOnMount = true, extra, autoRun, devices, fill, className, stacked, answers: given = "" }: WorkspaceProps) {
   const m = useMessages();
-  const kinds = (["html", "css", "js", "py", "sql"] as const).filter((k) => files[k] !== undefined);
+  const kinds = (["html", "jsx", "css", "js", "py", "sql"] as const).filter((k) => files[k] !== undefined);
   const [active, setActive] = useState<FileKind>(kinds[0] ?? "html");
   const [srcdoc, setSrcdoc] = useState("");
   const [runKey, setRunKey] = useState(0);
@@ -60,6 +65,9 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   const [device, setDevice] = useState<(typeof DEVICES)[number]["id"]>("laptop");
   const wide = useSyncExternalStore(subscribeWide, () => matchMedia(WIDE).matches, () => true);
   const filesRef = useRef(files);
+  const asks = runner === "python" && /\binput\(/.test(files.py ?? "");
+  const [answers, setAnswers] = useState(given);
+  const answersRef = useRef(given);
   useEffect(() => {
     filesRef.current = files;
   }, [files]);
@@ -70,18 +78,27 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
     if (runner === "js" || runner === "python") {
       setRunning(true);
       if (runner === "python") setLogs([{ level: "info", text: m.run.loadingPython }]);
-      const r = runner === "js" ? await runJs(f.js ?? "", { text: m.run }) : await runPython(f.py ?? "", { text: m.run });
+      const r = runner === "js" ? await runJs(f.js ?? "", { text: m.run }) : await runPython(f.py ?? "", { text: m.run, input: answersRef.current ? answersRef.current.split("\n") : [] });
       setLogs(r.logs);
       setRunning(false);
     } else if (runner === "sql") {
       setRunning(true);
       setSqlResult(await runSql(f.sql ?? "", { text: m.run }));
       setRunning(false);
+    } else if (runner === "react") {
+      try {
+        const js = await compileReact(f.jsx ?? "", m.react);
+        setSrcdoc(buildSrcdoc({ html: REACT_PAGE, css: REACT_CSS + (f.css ?? ""), js }));
+        setRunKey((k) => k + 1);
+      } catch (e) {
+        setSrcdoc("");
+        setLogs([{ level: "error", text: (e as Error).message }]);
+      }
     } else {
       setSrcdoc(buildSrcdoc(f));
       setRunKey((k) => k + 1);
     }
-  }, [runner, m.run]);
+  }, [runner, m.run, m.react]);
 
   useEffect(() => {
     if (!runOnMount) return;
@@ -205,7 +222,7 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
   return (
     <div className={cn("flex min-h-0 flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center gap-3 md:gap-2">
-        <div role="tablist" aria-label={m.code.view} className={cn("flex flex-1 gap-3 max-md:basis-full md:flex-none", wide && "hidden")}>
+        <div role="tablist" aria-label={m.code.view} className={cn("flex flex-1 gap-3 max-md:basis-full md:flex-none", (wide || stacked) && "hidden")}>
           {(["editor", "hasil"] as const).map((v) => (
             <button
               key={v}
@@ -241,6 +258,22 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
         </div>
       </div>
 
+      {asks && (
+        <label className="flex flex-col gap-1 text-small font-bold">
+          {m.code.answers}
+          <textarea
+            rows={2}
+            value={answers}
+            spellCheck={false}
+            onChange={(e) => {
+              setAnswers(e.target.value);
+              answersRef.current = e.target.value;
+            }}
+            className="pixel min-h-16 resize-y bg-surface px-3 py-2 font-mono text-body font-normal"
+          />
+        </label>
+      )}
+
       <div className={cn("min-h-0", layout === "inline" ? "md:h-[380px]" : "flex-1")}>
         {wide ? (
           <div className="flex h-full min-h-0">
@@ -262,6 +295,11 @@ export function Workspace({ files, onFilesChange, initial, runner, layout = "inl
               <span className="h-10 w-1 bg-ink/30 transition-colors group-hover:bg-ink" />
             </div>
             <div className="min-h-0 flex-1">{output}</div>
+          </div>
+        ) : stacked ? (
+          <div className="flex flex-col gap-3">
+            <div className="h-56">{output}</div>
+            <div className="flex h-72 [&>div]:flex-1">{editor}</div>
           </div>
         ) : (
           <div className={cn("flex min-h-0 [&>div]:flex-1", fill ? "h-full" : "h-[420px]")}>{mobileView === "editor" ? editor : output}</div>

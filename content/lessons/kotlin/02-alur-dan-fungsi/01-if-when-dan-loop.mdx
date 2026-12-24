@@ -1,99 +1,137 @@
 ---
-title: if, when, dan Perulangan
-description: Pakai if dan when sebagai ekspresi, lalu ulangi pekerjaan dengan for dan rentang angka.
+title: "if, when, dan Perulangan"
+description: "Pilih jalan dengan if dan when, ulangi dengan for dan while."
 track: kotlin
 module: Alur dan Fungsi
 order: 1
-duration: 7
 level: pemula
-exercises: [kotlin-alur-01, kotlin-alur-02]
 tags: [if, when, for, range, until, downTo, step, while]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [kotlin-alur-03, kotlin-alur-04, kotlin-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if menghasilkan nilai
+## Tujuan
+
+Programmu bisa memilih, menghitung, dan menampilkan menu yang terus bertanya.
+
+## Sebelum mulai
+
+Compiler Kotlin dari [materi pertama](/belajar/kotlin/dasar-kotlin/halo-kotlin), dan folder `belajar-kotlin` terbuka di VS Code bersama terminalnya.
+
+## Memilih dan mengulang
+
+Buat `stock.kt`:
 
 ```kotlin
-val hp = 40
-val status = if (hp > 50) "sehat" else "hati-hati"
-println(status)
+fun main() {
+    for (stock in listOf(0, 4, 12)) {
+        val label = if (stock == 0) "Habis" else if (stock < 5) "Tinggal $stock" else "Banyak"
+        println(label)
+    }
+
+    for (number in 1..3) {
+        println("Antrean $number")
+    }
+
+    val hour = 15
+    val greeting = when (hour) {
+        in 8..11 -> "Pagi"
+        in 12..16 -> "Siang"
+        else -> "Tutup"
+    }
+    println(greeting)
+}
+```
+
+```bash
+kotlinc stock.kt -include-runtime -d stock.jar
+```
+
+```bash
+java -jar stock.jar
 ```
 
 <Output>
-hati-hati
+Habis
+Tinggal 4
+Banyak
+Antrean 1
+Antrean 2
+Antrean 3
+Siang
 </Output>
 
-## when: switch yang lebih pintar
+| Tulisan | Artinya |
+|---|---|
+| `val label = if (...) ... else ...` | `if` langsung memberi nilai |
+| `for (number in 1..3)` | 1, 2, 3 |
+| `for (number in 0..<3)` | 0, 1, 2 |
+| `for (number in 3 downTo 1)` | 3, 2, 1 |
+| `when (hour) { ... }` | Satu nilai dengan beberapa pilihan |
+| `in 8..11` | Nilainya di antara 8 dan 11 |
+
+`when` yang memberi nilai harus punya `else`, supaya tidak ada keadaan yang terlewat.
+
+## Menu yang terus bertanya
+
+Buat `menu.kt`:
 
 ```kotlin
-val score = 83
-val grade = when {
-    score >= 90 -> "A"
-    score >= 80 -> "B"
-    score >= 70 -> "C"
-    else -> "D"
+fun main() {
+    while (true) {
+        print("p = pesan, x = keluar: ")
+        when (readlnOrNull()) {
+            "p" -> println("Satu donat dicatat")
+            "x", null -> break
+            else -> println("Tidak ada di menu")
+        }
+    }
+    println("Sampai jumpa")
 }
+```
 
-val day = 6
-val type = when (day) {
-    6, 7 -> "akhir pekan"
-    in 1..5 -> "hari kerja"
-    else -> "hari tidak dikenal"
-}
-println("$grade, $type")
+```bash
+kotlinc menu.kt -include-runtime -d menu.jar
+```
+
+```bash
+java -jar menu.jar
 ```
 
 <Output>
-B, akhir pekan
+p = pesan, x = keluar: p
+Satu donat dicatat
+p = pesan, x = keluar: z
+Tidak ada di menu
+p = pesan, x = keluar: x
+Sampai jumpa
 </Output>
 
-<Chat>
-<Say who="kamu">`when` bisa tanpa nilai di kurungnya?</Say>
-<Say who="bit">Bisa. Setiap cabang lalu berisi syarat sendiri, seperti rantai `if else` yang lebih rapi.</Say>
-</Chat>
+`"x", null ->` menangani dua keadaan sekaligus. Di Kotlin, teks aman dibandingkan dengan `==`.
 
-## for dengan rentang
+<Exercise id="kotlin-alur-03" />
 
-<Flow>
-<FlowStep icon="list" title="1..5">1, 2, 3, 4, 5</FlowStep>
-<FlowStep icon="list" title="0 until 5">0 sampai 4</FlowStep>
-<FlowStep icon="walk" title="5 downTo 1">Mundur</FlowStep>
-<FlowStep icon="fix" title="0..10 step 5">0, 5, 10</FlowStep>
-</Flow>
+## Kesalahan yang sering terjadi
 
-```kotlin
-for (i in 3 downTo 1) print("$i ")
-println("Mulai!")
-
-val items = listOf("pedang", "ramuan")
-for ((index, item) in items.withIndex()) {
-    println("$index: $item")
-}
-
-var energy = 10
-while (energy > 0) energy -= 4
-println(energy)
-```
-
-<Output>
-3 2 1 Mulai!
-0: pedang
-1: ramuan
--2
-</Output>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `'when' expression must be exhaustive` | Ada keadaan yang belum ditangani | Tambahkan `else` |
+| `'if' must have both main and 'else' branches when used as an expression` | `if` yang memberi nilai tanpa `else` | Tambahkan `else` |
+| Program tidak berhenti | Tidak ada jalan keluar | Tekan **Ctrl + C**, lalu tambahkan `break` |
 
 ## Ringkasan
 
 <Recap>
 
-- `if` dan `when` bisa menghasilkan nilai.
-- `when` mendukung beberapa nilai (`6, 7`), rentang (`in 1..5`), dan `else`.
-- `for (x in ...)` dengan `..`, `until`, `downTo`, `step`.
-- `withIndex()` memberi indeks dan isi sekaligus.
+- `if` dan `when` bisa langsung memberi nilai.
+- `1..3` sampai akhir, `0..<3` sebelum akhir.
+- Setiap `while` harus punya jalan keluar.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="kotlin-alur-01" />
-<Exercise id="kotlin-alur-02" />
+<Exercise id="kotlin-alur-04" />
+
+<Exercise id="kotlin-alur-05" />

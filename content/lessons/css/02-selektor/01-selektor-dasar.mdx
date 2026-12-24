@@ -1,193 +1,116 @@
 ---
-title: Selektor Dasar
-description: Memilih elemen berdasarkan nama tag, class, dan id, serta menggabungkan beberapa selektor sekaligus.
+title: "Selektor dasar"
+description: "Pilih elemen lewat tag, class, dan id."
 track: css
 module: Selektor
 order: 1
-duration: 14
 level: pemula
-exercises: [css-selektor-01, css-selektor-02, css-selektor-03]
 tags: [selektor, class, id, grouping, universal]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-selektor-05, css-selektor-06, css-selektor-07]
+updatedAt: 2026-12-24
 ---
 
-## Memanggil elemen dengan tepat
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau aku tulis `p { color: red; }`, semua paragraf jadi merah. Gimana kalau aku cuma mau satu paragraf yang merah?</Say>
-<Say who="bit">Di situlah selektor berperan. Bayangkan guru memanggil murid di kelas: bisa "Semua murid!", bisa "Yang ikut ekskul pramuka!", bisa juga "Budi, nomor absen 7!". Selektor CSS bekerja dengan cara yang sama.</Say>
-</Chat>
+Kamu bisa memilih semua elemen sejenis, sekelompok elemen, atau satu elemen saja.
 
-<Flow>
-<FlowStep icon="user" title="Nama tag">`p` = semua murid di kelas</FlowStep>
-<FlowStep icon="list" title="Class">`.pramuka` = semua anggota satu kelompok</FlowStep>
-<FlowStep icon="search" title="Id">`#budi` = satu orang yang unik</FlowStep>
-</Flow>
+## Sebelum mulai
 
-## 1. Selektor elemen (tag)
+Buka `style.css` dan `index.html` di proyek `toko-rani`.
 
-Selektor elemen memakai nama tag apa adanya. Ia memilih **semua** elemen dengan tag itu.
+## Tiga selektor utama
 
 <TryIt>
+
 ```html
 <style>
-  h2 { color: teal; }
-  li { font-size: 18px; }
+  p { color: dimgray; }
+  .price { color: seagreen; font-weight: bold; }
+  #promo { background: gold; }
 </style>
 
-<h2>Menu Minuman</h2>
-<ul>
-  <li>Es teh manis</li>
-  <li>Kopi tubruk</li>
-  <li>Jus alpukat</li>
-</ul>
+<p id="promo">Beli 5 gratis 1</p>
+<p>Donat gula <span class="price">Rp4.000</span></p>
+<p>Donat cokelat <span class="price">Rp5.000</span></p>
 ```
+
 </TryIt>
 
-## 2. Selektor class
+| Selektor | Memilih | Di HTML |
+|---|---|---|
+| `p` | Semua `<p>` | `<p>` |
+| `.price` | Semua yang punya class `price` | `class="price"` |
+| `#promo` | Satu elemen dengan id `promo` | `id="promo"` |
 
-Class adalah label yang kamu tempel sendiri lewat atribut `class`. Di CSS, class ditulis dengan **titik** di depannya. Satu class boleh dipakai banyak elemen, dan satu elemen boleh punya banyak class (dipisah spasi).
+Titik dan pagar hanya ditulis di CSS. Di HTML, cukup namanya.
+
+**Biasakan memakai class.** Tag terlalu luas, dan `id` hanya untuk satu elemen.
+
+## Menggabungkan selektor
+
+Perhatikan spasi dan komanya:
+
+| Ditulis | Artinya |
+|---|---|
+| `h1, h2` | `h1` **atau** `h2` |
+| `p.price` | `<p>` yang **juga** punya class `price` |
+| `.card.promo` | Elemen yang punya **kedua** class |
+| `.card .price` | `price` yang ada **di dalam** `card` |
 
 <TryIt>
+
 ```html
 <style>
-  .harga { color: seagreen; font-weight: bold; }
-  .habis { color: gray; text-decoration: line-through; }
+  h1, h2 { color: firebrick; }
+  .card { border: 1px solid gray; padding: 8px; }
+  .card.promo { border-color: firebrick; }
+  .card .price { font-size: 20px; }
 </style>
 
-<p>Es teh manis <span class="harga">Rp5.000</span></p>
-<p>Kopi tubruk <span class="harga">Rp6.000</span></p>
-<p>Jus alpukat <span class="harga habis">Rp12.000</span></p>
+<h1>Toko Kue Rani</h1>
+<h2>Menu</h2>
+<div class="card promo">Nastar <span class="price">Rp50.000</span></div>
+<div class="card">Bolu <span class="price">Rp38.000</span></div>
+<p>Ongkir <span class="price">Rp10.000</span></p>
 ```
+
 </TryIt>
 
-Perhatikan harga jus alpukat. Ia punya dua class sekaligus, `harga` dan `habis`, jadi ia mendapat gaya dari keduanya. Warna abu-abu menang karena aturan `.habis` ditulis lebih akhir.
+Harga ongkir tidak ikut besar, karena tidak ada di dalam `.card`.
 
-## 3. Selektor id
-
-Id ditulis dengan **tanda pagar** `#`. Nilai `id` harus unik: hanya boleh dipakai oleh **satu** elemen di satu halaman.
-
-<TryIt>
-```html
-<style>
-  #promo-utama {
-    background: gold;
-    padding: 12px;
-  }
-</style>
-
-<div id="promo-utama">Diskon 20% setiap Jumat!</div>
-<p>Menu lainnya tetap harga normal.</p>
-```
-</TryIt>
-
-<Callout type="tip">
-Untuk memberi gaya, utamakan **class**. Id sangat kuat (kamu akan melihatnya di materi specificity) sehingga sulit ditimpa. Id lebih cocok untuk link lompat `href="#kontak"`, menghubungkan `label`, dan JavaScript.
-</Callout>
-
-## 4. Selektor universal
-
-Tanda bintang `*` memilih **semua** elemen. Biasanya dipakai untuk pengaturan dasar di awal file CSS.
-
-```css
-* {
-  margin: 0;
-  box-sizing: border-box;
-}
-```
-
-## 5. Grouping: satu gaya untuk beberapa selektor
-
-Kalau beberapa selektor butuh gaya yang sama, pisahkan dengan **koma**. Ini menghemat tulisan dan menjaga gaya tetap seragam.
-
-<TryIt>
-```html
-<style>
-  h1, h2, h3 {
-    font-family: Georgia, serif;
-    color: #6d4c41;
-  }
-</style>
-
-<h1>Resep Nenek</h1>
-<h2>Kue Lapis</h2>
-<h3>Bahan</h3>
-<p>Tepung beras, santan, gula.</p>
-```
-</TryIt>
-
-## 6. Menggabungkan tag dan class
-
-Selektor bisa ditempel **tanpa spasi** untuk mempersempit pilihan. `p.catatan` berarti "paragraf yang punya class catatan". `.harga.habis` berarti "elemen yang punya class harga **dan** habis".
-
-<TryIt>
-```html
-<style>
-  .catatan { color: purple; }
-  p.catatan { font-style: italic; }
-  .harga.habis { background: #eee; }
-</style>
-
-<p class="catatan">Paragraf catatan: ungu dan miring.</p>
-<div class="catatan">Div catatan: hanya ungu.</div>
-<span class="harga habis">Rp12.000</span>
-```
-</TryIt>
-
-<Callout type="warning">
-Spasi itu penting. `p.catatan` (tanpa spasi) memilih paragraf yang ber-class catatan. `p .catatan` (dengan spasi) memilih elemen ber-class catatan **di dalam** sebuah paragraf. Itu sudah combinator, materi berikutnya.
-</Callout>
-
-## Cara memilih selektor
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Gaya dasar untuk semua elemen sejenis (semua `p`, semua `a`): pakai selektor tag.
-2. Gaya untuk komponen tertentu (kartu, tombol, harga): pakai class.
-3. Butuh gaya yang sama di beberapa tempat: gabungkan dengan koma.
-4. Hindari memberi gaya lewat id kecuali benar-benar perlu.
+1. Beri setiap kue class `card`, dan setiap harga class `price`. Kalau sudah dari course HTML, lanjut.
+2. Beri `.card` garis dan `padding`, seperti contoh.
+3. Beri satu kue class tambahan `promo`, lalu bedakan warna garisnya.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```css
-harga { color: green; }
-.#promo { color: red; }
-```
-
-Lupa titik untuk class, sehingga browser mencari tag bernama `harga`. Titik dan pagar dicampur.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```css
-.harga { color: green; }
-#promo { color: red; }
-```
-
-Titik untuk class, pagar untuk id. Di HTML-nya, tanda itu tidak ditulis: `class="harga"`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Aturan class tidak bekerja | Titiknya lupa: `price { }` | Tulis `.price` |
+| `.card.price` tidak mengenai apa pun | Dibaca "punya kedua class" | Pakai spasi: `.card .price` |
+| Class tidak dikenal | Besar kecil huruf berbeda | Samakan persis |
 
 ## Ringkasan
 
 <Recap>
 
-- `p` memilih semua tag p, `.nama` memilih class, `#nama` memilih id.
-- Satu elemen bisa punya banyak class, dipisah spasi di atribut `class`.
-- `*` memilih semua elemen.
-- Koma menggabungkan beberapa selektor dalam satu aturan.
-- Selektor yang ditempel tanpa spasi (`p.catatan`) mempersempit pilihan.
+- Tag tanpa tanda, class dengan titik, id dengan pagar.
+- Koma berarti "atau", spasi berarti "di dalam".
+- Utamakan class.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-selektor-01" />
-<Exercise id="css-selektor-02" />
-<Exercise id="css-selektor-03" />
+<Exercise id="css-selektor-05" />
+
+<Exercise id="css-selektor-06" />
+
+<Exercise id="css-selektor-07" />

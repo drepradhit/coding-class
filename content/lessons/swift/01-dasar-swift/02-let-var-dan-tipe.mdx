@@ -1,89 +1,167 @@
 ---
-title: let, var, dan Tipe
-description: Bedakan konstanta dan variabel, kenali tipe dasar Swift, dan ubah tipe secara eksplisit.
+title: "let, var, dan Tipe"
+description: "Simpan nama, jumlah, dan harga, lalu tanyakan ke pengguna."
 track: swift
 module: Dasar Swift
 order: 2
-duration: 6
 level: pemula
-exercises: [swift-variabel-01, swift-variabel-02]
 tags: [let, var, Int, Double, String, Bool, type inference]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [swift-variabel-03, swift-variabel-04, swift-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## let atau var
+## Tujuan
 
-<Compare>
-<Side title="let" tone="teal" good>
+Kamu bisa menyimpan data dengan tipe yang tepat, dan membaca ketikan pengguna.
 
-**Konstanta**: diisi sekali. Swift menyarankan ini kalau nilainya tidak berubah.
+## Sebelum mulai
 
-</Side>
-<Side title="var" tone="sky">
+Swift dari [materi pertama](/belajar/swift/dasar-swift/halo-swift), dan folder `belajar-swift` terbuka di VS Code bersama terminalnya.
 
-**Variabel**: boleh diganti.
+## Simpan sebuah pesanan
 
-</Side>
-</Compare>
+Buat `order.swift`:
 
 ```swift
-let birthYear = 2009
-var hp = 100
-hp -= 35
-// birthYear = 2010   // error: cannot assign to value: 'birthYear' is a 'let' constant
-print(hp)
+let name = "Sari"
+var quantity = 3
+let price = 7000
+let discount = 0.1
+let member: Bool = true
+
+quantity += 1
+let total = quantity * price
+
+print("\(name) (\(name.count) huruf)")
+print("Total: \(total)")
+print("Anggota: \(member)")
+print("Setelah diskon: \(Double(total) * (1 - discount))")
+print(7 / 2, 7.0 / 2)
+```
+
+```bash
+swift order.swift
 ```
 
 <Output>
-65
+Sari (4 huruf)
+Total: 28000
+Anggota: true
+Setelah diskon: 25200.0
+3 3.5
 </Output>
 
-<Callout type="tip">
-Kalau kamu memakai `var` tapi tidak pernah mengubahnya, Xcode akan menyarankan menggantinya dengan `let`.
-</Callout>
+| Kata | Artinya |
+|---|---|
+| `let` | Nilainya tetap. Pakai ini dulu |
+| `var` | Nilainya boleh berubah |
 
-## Tipe dasar
+| Tipe | Untuk |
+|---|---|
+| `Int` | Bilangan bulat |
+| `Double` | Bilangan dengan koma |
+| `Bool` | `true` atau `false` |
+| `String` | Teks |
 
-<Flow>
-<FlowStep icon="list" title="Int">Bilangan bulat</FlowStep>
-<FlowStep icon="money" title="Double">Pecahan</FlowStep>
-<FlowStep icon="check" title="Bool">true / false</FlowStep>
-<FlowStep icon="code" title="String">Teks</FlowStep>
-</Flow>
+Swift menebak tipenya dari nilainya. `let member: Bool` menuliskannya sendiri.
+
+## Dua hal yang ditolak Swift
+
+Mengubah `let`. Buat `fixed.swift`:
 
 ```swift
-let level = 4                // Int
-let speed = 1.25             // Double
-let online = true            // Bool
-let price: Double = 15000    // tipe ditulis sendiri
+let price = 7000
+price = 8000
+```
 
-let total = Double(level) * speed
-print(total)
-print(Int("42")! + 1)
+```bash
+swift fixed.swift
 ```
 
 <Output>
-5.0
-43
+fixed.swift:2:1: error: cannot assign to value: 'price' is a 'let' constant
+1 | let price = 7000
+  | `- note: change 'let' to 'var' to make it mutable
+2 | price = 8000
+  | `- error: cannot assign to value: 'price' is a 'let' constant
+3 | 
 </Output>
 
-<Callout type="important">
-Swift tidak pernah mencampur tipe diam-diam. `level * speed` (Int kali Double) ditolak. Ubah sendiri dengan `Double(level)`.
-</Callout>
+Mencampur `Int` dan `Double`. Buat `mix.swift`:
 
-`Int("42")` menghasilkan **optional**, karena teksnya bisa saja bukan angka. Tanda `!` membukanya paksa. Cara yang lebih aman ada di materi Optional.
+```swift
+let total = 28000
+let discount = 0.1
+print(total * discount)
+```
+
+```bash
+swift mix.swift
+```
+
+<Output>
+mix.swift:3:13: error: binary operator '*' cannot be applied to operands of type 'Int' and 'Double'
+1 | let total = 28000
+2 | let discount = 0.1
+3 | print(total * discount)
+  |             |- error: binary operator '*' cannot be applied to operands of type 'Int' and 'Double'
+  |             `- note: overloads for '*' exist with these partially matching parameter lists: (Double, Double), (Duration, Double), (Int, Int)
+4 | 
+</Output>
+
+Ubah dulu salah satunya: `Double(total) * discount`.
+
+## Bertanya ke pengguna
+
+Buat `ask.swift`:
+
+```swift
+print("Nama: ", terminator: "")
+let name = readLine() ?? ""
+
+print("Jumlah: ", terminator: "")
+if let quantity = Int(readLine() ?? "") {
+    print("\(name): Rp\(quantity * 7000)")
+} else {
+    print("Itu bukan angka.")
+}
+```
+
+```bash
+swift ask.swift
+```
+
+<Output>
+Nama: Sari Dewi
+Jumlah: 3
+Sari Dewi: Rp21000
+</Output>
+
+`readLine()` selalu memberi teks. `Int(...)` mencoba mengubahnya, dan `if let` hanya jalan kalau berhasil. Lebih lanjut ada di [Optional](/belajar/swift/optional-dan-koleksi/optional).
+
+<Exercise id="swift-variabel-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `cannot assign to value: 'price' is a 'let' constant` | Mengubah `let` | `var`, kalau memang harus berubah |
+| `binary operator '*' cannot be applied to operands of type 'Int' and 'Double'` | Tipenya berbeda | `Double(total)` |
+| `7 / 2` memberi `3` | Keduanya `Int` | `7.0 / 2` |
 
 ## Ringkasan
 
 <Recap>
 
-- `let` untuk konstanta, `var` untuk variabel. Utamakan `let`.
-- Tipe dasar: `Int`, `Double`, `Bool`, `String`.
-- Konversi ditulis eksplisit: `Double(x)`, `Int("42")`.
+- `let` dulu, `var` kalau berubah.
+- Tipe tidak dicampur. Ubah dengan `Double(...)`, `Int(...)`, atau `String(...)`.
+- `readLine()` membaca teks.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="swift-variabel-01" />
-<Exercise id="swift-variabel-02" />
+<Exercise id="swift-variabel-04" />
+
+<Exercise id="swift-variabel-05" />

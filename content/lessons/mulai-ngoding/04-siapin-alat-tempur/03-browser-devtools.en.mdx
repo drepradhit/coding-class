@@ -1,143 +1,105 @@
 ---
-title: Browser DevTools
-description: Meet the hidden workshop in every browser for inspecting HTML, CSS, errors, and requests.
+title: "Browser DevTools"
+description: "Inspect colours, read errors and try changes without breaking a site."
 track: mulai-ngoding
 module: Gear Up
 order: 3
-duration: 15
 level: pemula
-exercises: [mulai-ngoding-inspect-01, mulai-ngoding-inspect-02, mulai-ngoding-inspect-03]
 tags: [devtools, inspect, console, network, "device mode"]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [mulai-ngoding-inspect-04, mulai-ngoding-inspect-05, mulai-ngoding-inspect-06]
+updatedAt: 2026-12-24
 ---
 
-Every modern browser has a hidden "workshop" called **DevTools**. Developers use it every day to figure out why a page doesn't look the way they expected. In this lesson you'll meet its four most important panels.
+## Goal
 
-## The workshop behind the page
+You can open DevTools, change how a page looks for a moment, and find the line that has an error.
 
-<Chat>
-<Say who="kamu">If my page looks weird, where do I start?</Say>
-<Say who="bit">With DevTools. It's like lifting a scooter's engine cover: you can see every part, and even try swapping one without breaking the scooter.</Say>
-</Chat>
+## Before you start
 
-To open DevTools:
+Use Chrome or Edge on a laptop, with the `index.html` page from [Install VS Code](/belajar/mulai-ngoding/siapin-alat-tempur/install-vs-code). DevTools is already in your browser.
 
-- Press `F12`, or `Ctrl + Shift + I` (Windows/Linux), or `Cmd + Option + I` (macOS).
-- Or right-click anywhere on the page and choose **Inspect**.
+## Open DevTools
 
-<Callout type="info">
-Anything you change in DevTools only applies in your browser and disappears when you refresh. The real files on the server aren't touched at all. So it's safe to experiment, even on other people's sites.
-</Callout>
+| How | Windows and Linux | macOS |
+|---|---|---|
+| Shortcut | `F12` or `Ctrl` + `Shift` + `I` | `Cmd` + `Option` + `I` |
+| Mouse | Right-click the page, then **Inspect** | The same |
 
-## The four main panels
+The three tabs you will use most:
 
-<Flow>
-<FlowStep icon="list" title="Elements">View and change HTML and CSS</FlowStep>
-<FlowStep icon="terminal" title="Console">Read messages and errors, run JavaScript</FlowStep>
-<FlowStep icon="globe" title="Network">Logs every request and its status</FlowStep>
-<FlowStep icon="hp" title="Device Mode">Try the page at different screen sizes</FlowStep>
-</Flow>
+| Tab | Use it when |
+|---|---|
+| **Elements** | Something looks wrong |
+| **Console** | Something does not work |
+| **Network** | An image or data is missing |
 
-## Elements: dissecting HTML and CSS
-
-The **Elements** panel shows the HTML tree of the open page, just like the DOM tree from the previous lesson. Click an element to see the CSS applied to it on the right.
+## Elements: change the look for a moment
 
 <Steps>
 
-1. Open any site, right-click a heading, and choose **Inspect**.
-2. That heading's HTML line is highlighted in the Elements panel.
-3. Double-click the heading text, change it, and press Enter. The heading on the page changes too.
-4. In the **Styles** pane on the right, click a `color` or `font-size` value and change it.
-5. Refresh the page. Everything goes back to normal.
+1. Open `index.html` in the browser, right-click the title and choose **Inspect**.
+2. DevTools highlights the `<h1>` line.
+3. In the **Styles** panel, click inside `element.style` and type `color: red;`.
+4. The title turns red at once.
+5. Refresh the page. The colour is back to normal.
 
 </Steps>
 
-<Callout type="tip">
-The small arrow icon in the top-left corner of DevTools is **select element** mode. Turn it on and hover over the page. The element under your cursor is highlighted with its size and spacing.
-</Callout>
+Changes in DevTools exist only on your screen and disappear when you refresh. If you like one, write it in the real file.
 
-The colored boxes that appear when you highlight an element are the **box model**: content, padding, border, and margin. Drag the sliders below to get a feel for it. You'll study it in depth in the CSS course:
+## Console: where errors appear
 
-<BoxModel />
+Add this before `</body>`, save, then refresh:
 
-## Console: messages and errors
-
-The **Console** panel shows messages from `console.log` and JavaScript errors. You can also type JavaScript right there and press Enter, like a super calculator. In Coding Class, JavaScript output appears in a similar panel:
-
-<TryIt>
-```js
-console.log("A normal message");
-console.warn("Warning: stock is running low");
-console.error("Error: payment failed");
-console.log({ name: "Siti", city: "Bandung" });
-console.table([
-  { menu: "Meatballs", price: 15000 },
-  { menu: "Soto", price: 17000 },
-]);
+```html
+<script>
+  console.log("Page ready");
+  console.log(price);
+</script>
 ```
-</TryIt>
 
-In DevTools, warnings usually have a yellow background and errors a red one, along with the file name and line number. Click the file name to jump straight to the problem line.
-
-<Scene action="think" say="That red line is a clue, not an enemy.">
-If a button on your page doesn't react, open the Console first. There's often a red error telling you exactly which line is wrong.
-</Scene>
-
-## Network: every request
-
-The **Network** panel logs every request the page sends: HTML, CSS, images, and data. For each request you can see:
+The **Console** tab shows:
 
 ```text
-Name     → the requested file
-Status   → 200 success, 404 not found, and so on
-Type     → kind of file: document, stylesheet, script, image
-Size     → file size
-Time     → how long until the file arrived
+Page ready
+Uncaught ReferenceError: price is not defined        index.html:12
 ```
 
-This is a big help when an image doesn't show. Usually its status is 404 because the image path has a typo.
+| Part | Meaning |
+|---|---|
+| `ReferenceError` | The kind of error: that name is unknown |
+| `price is not defined` | The explanation: `price` was never created |
+| `index.html:12` | The file and line number. Click to open it |
 
-<Callout type="info">
-Open the Network panel first, then refresh the page. Requests are only logged while the panel is open.
-</Callout>
+Your line number may differ. Once you have seen it, remove that `<script>` part again.
 
-## Device Mode: check the phone view
+## See the phone view
 
-The phone-and-tablet icon in the corner of DevTools opens **Device Mode**. You can see the page at different screen sizes without owning those devices. This matters because most internet users in Indonesia browse on their phones. The screen-size buttons in Coding Class result boxes work on the same idea.
+Press the phone and tablet icon at the top left of DevTools, or `Ctrl` + `Shift` + `M` (`Cmd` + `Shift` + `M` on a Mac). Choose a phone size above the page.
 
-## Common beginner mistakes
+## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- Editing in DevTools and thinking the real file changed too
-- Guessing at a bug's cause without opening the Console
-- Opening the Network panel after the page has finished loading
-
-</Side>
-<Side title="Better" tone="teal" good>
-
-- Use DevTools to experiment, then copy the change into your file in VS Code
-- Always check the Console when something doesn't work
-- Open Network first, then refresh
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| Changes are gone after a refresh | DevTools does not change your files | Write the change in VS Code |
+| The Console is empty although something is wrong | You opened DevTools after the error happened | Leave it open and refresh |
+| Someone tells you to paste code into the Console | A common way to steal accounts | Never paste code you do not understand |
 
 ## Summary
 
 <Recap>
 
-- Open DevTools with `F12` or right-click and Inspect. Changes there are temporary.
-- Elements: view and try changes to HTML and CSS.
-- Console: read messages and errors, and run JavaScript.
-- Network: see every request with its status, size, and time.
-- Device Mode: check the page at different screen sizes.
+- Elements for looks, Console for errors, Network for files that fail to load.
+- Changes in DevTools are temporary.
+- An error names its kind, an explanation and a line number.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-inspect-01" />
-<Exercise id="mulai-ngoding-inspect-02" />
-<Exercise id="mulai-ngoding-inspect-03" />
+<Exercise id="mulai-ngoding-inspect-04" />
+
+<Exercise id="mulai-ngoding-inspect-05" />
+
+<Exercise id="mulai-ngoding-inspect-06" />

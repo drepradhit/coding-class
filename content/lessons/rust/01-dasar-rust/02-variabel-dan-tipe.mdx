@@ -1,101 +1,158 @@
 ---
-title: Variabel, mut, dan Tipe
-description: Pahami kenapa variabel Rust tidak bisa diubah secara default, kapan memakai mut, dan kenali tipe-tipe dasarnya.
+title: "Variabel, Tipe, dan Input"
+description: "Simpan nama, jumlah, dan harga, lalu tanyakan ke pengguna."
 track: rust
 module: Dasar Rust
 order: 2
-duration: 7
 level: pemula
-exercises: [rust-variabel-01, rust-variabel-02]
 tags: [let, mut, shadowing, i32, f64, bool, char, tuple]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-variabel-03, rust-variabel-04, rust-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Tetap secara default
+## Tujuan
 
-<Compare>
-<Side title="let hp = 100;" tone="sky">
+Kamu bisa menyimpan data dengan tipe yang tepat, dan membaca ketikan pengguna.
 
-Tidak bisa diubah. Mengubahnya membuat compile gagal.
+## Sebelum mulai
 
-</Side>
-<Side title="let mut hp = 100;" tone="teal">
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
 
-Ditandai `mut` (mutable), jadi boleh diubah.
+## Simpan sebuah pesanan
 
-</Side>
-</Compare>
+Buat `src/bin/order.rs`:
 
 ```rust
-let mut hp = 100;
-hp -= 30;
-println!("{hp}");
+const PRICE: u32 = 7000;
 
-let gold = 50;
-// gold = 60;   // error: cannot assign twice to immutable variable
+fn main() {
+    let name = "Sari";
+    let mut quantity = 3;
+    let weight = 0.25;
+    let member: bool = true;
+
+    quantity += 1;
+    let total = quantity * PRICE;
+
+    println!("{name} ({} huruf)", name.len());
+    println!("Total: {total}");
+    println!("Anggota: {member}");
+    println!("Berat: {:.2} kg", weight * quantity as f64);
+    println!("{} dan {}", 7 / 2, 7 % 2);
+}
+```
+
+```bash
+cargo run -q --bin order
 ```
 
 <Output>
-70
+Sari (4 huruf)
+Total: 28000
+Anggota: true
+Berat: 1.00 kg
+3 dan 1
 </Output>
 
-<Chat>
-<Say who="kamu">Kenapa nggak dibikin bisa berubah semua aja?</Say>
-<Say who="bit">Supaya kamu tahu dengan sekali lihat mana nilai yang berubah. Lebih sedikit kejutan, lebih sedikit bug.</Say>
-</Chat>
+| Tulisan | Artinya |
+|---|---|
+| `let` | Variabel yang tidak bisa berubah |
+| `let mut` | Variabel yang boleh berubah |
+| `const` | Nilai tetap untuk seluruh program. Tipenya wajib ditulis |
+| `{name}` | Variabel langsung di dalam teks |
+| `{:.2}` | Dua angka di belakang koma |
+| `quantity as f64` | Ubah ke tipe lain. Rust tidak pernah melakukannya sendiri |
 
-## Shadowing: nama sama, nilai baru
+| Tipe | Untuk |
+|---|---|
+| `u32` | Bilangan bulat, tidak pernah minus |
+| `i32` | Bilangan bulat, boleh minus |
+| `f64` | Bilangan dengan koma |
+| `bool` | `true` atau `false` |
+| `&str`, `String` | Teks. Bedanya ada di [Ownership](/belajar/rust/ownership/ownership) |
+
+## Yang tidak boleh berubah
+
+Buat `src/bin/frozen.rs`:
 
 ```rust
-let input = "42";
-let input: i32 = input.parse().unwrap();
-println!("{}", input + 1);
+fn main() {
+    let price = 7000;
+    println!("{price}");
+    price = 8000;
+    println!("{price}");
+}
+```
+
+```bash
+cargo run -q --bin frozen
+```
+
+Rust menolak: `error[E0384]: cannot assign twice to immutable variable price`. Di bawahnya ada saran: `consider making this binding mutable: mut price`. Pesan error Rust sering memberi solusinya, jadi baca sampai habis.
+
+## Bertanya ke pengguna
+
+Buat `src/bin/ask.rs`:
+
+```rust
+use std::io;
+
+fn read_line() -> String {
+    let mut text = String::new();
+    io::stdin().read_line(&mut text).expect("no input");
+    text.trim().to_string()
+}
+
+fn main() {
+    println!("Nama:");
+    let name = read_line();
+
+    println!("Jumlah:");
+    match read_line().parse::<u32>() {
+        Ok(quantity) => println!("{name}: Rp{}", quantity * 7000),
+        Err(_) => println!("Itu bukan angka."),
+    }
+}
+```
+
+```bash
+cargo run -q --bin ask
 ```
 
 <Output>
-43
+Nama:
+Sari Dewi
+Jumlah:
+3
+Sari Dewi: Rp21000
 </Output>
 
-`let` kedua membuat variabel **baru** dengan nama yang sama, bahkan boleh beda tipe. Ini berbeda dengan `mut`.
+`parse` memberi `Ok` dengan angkanya, atau `Err` kalau teksnya bukan angka. `match` memaksamu menangani keduanya.
 
-## Tipe dasar
+<Exercise id="rust-variabel-03" />
 
-<Flow>
-<FlowStep icon="list" title="i32, i64, u8">Bilangan bulat (u = tanpa minus)</FlowStep>
-<FlowStep icon="money" title="f64">Pecahan</FlowStep>
-<FlowStep icon="check" title="bool">true / false</FlowStep>
-<FlowStep icon="user" title="char">Satu karakter: 'R'</FlowStep>
-<FlowStep icon="bag" title="(i32, &str)">Tuple: beberapa nilai</FlowStep>
-</Flow>
+## Kesalahan yang sering terjadi
 
-```rust
-let age: u8 = 17;
-let speed = 2.5;            // f64
-let pos = (3, -1);
-let scores = [90, 75, 88];  // array: ukuran tetap
-println!("{} {} {} {:?}", age, speed, pos.0, scores);
-```
-
-<Output>
-17 2.5 3 [90, 75, 88]
-</Output>
-
-<Callout type="info">
-Rust tidak mengubah tipe diam-diam. `age as i32` mengubah u8 menjadi i32 secara eksplisit.
-</Callout>
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `E0384: cannot assign twice to immutable variable` | `mut` kurang | `let mut` |
+| `E0308: mismatched types` | Tipenya berbeda | Ubah dengan `as`, atau `parse` untuk teks |
+| `E0277: cannot multiply a float by an integer` | `f64` dikali bilangan bulat | `quantity as f64` |
+| `parse` selalu gagal | Enter ikut terbaca | `trim()` lebih dulu |
 
 ## Ringkasan
 
 <Recap>
 
-- `let` membuat variabel yang tidak bisa diubah; `let mut` bisa diubah.
-- Shadowing: `let` lagi dengan nama sama membuat variabel baru.
-- Tipe dasar: `i32`, `u8`, `f64`, `bool`, `char`, tuple, array.
-- Konversi tipe ditulis dengan `as`.
+- `let` tetap, `let mut` berubah.
+- Rust tidak mengubah tipe sendiri. Pakai `as` atau `parse`.
+- Pesan error berisi solusinya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-variabel-01" />
-<Exercise id="rust-variabel-02" />
+<Exercise id="rust-variabel-04" />
+
+<Exercise id="rust-variabel-05" />

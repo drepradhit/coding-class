@@ -1,33 +1,78 @@
 ---
-title: "Path traversal"
-description: "Pilih file yang boleh disajikan setelah lokasi akhirnya diketahui."
+title: "File access dan path traversal"
+description: "Cek apakah nama file dari pengguna bisa keluar dari folder yang diizinkan."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 6
-duration: 10
-level: menengah
-exercises: [cyber-p4-l06-01]
+duration: 15
+level: pemula
+exercises: [cyber-p4-l06-02, cyber-p4-l06-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Pilih file yang boleh disajikan setelah lokasi akhirnya diketahui.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji path traversal dan memperbaikinya dengan memeriksa tujuan akhirnya.
 
-<CyberScene id="cyber-p4-l06-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah memakai `cd ..` untuk naik satu folder. Itu inti dari materi ini.
 
-<Exercise id="cyber-p4-l06-01" />
+## Bagaimana bisa keluar?
+
+Server menyusun alamat file seperti ini:
+
+```text
+/app/publik/ + nama dari pengguna
+```
+
+Kalau namanya `../rahasia/config.txt`, alamat akhirnya:
+
+```text
+/app/publik/../rahasia/config.txt  →  /app/rahasia/config.txt
+```
+
+Server membuka file di luar folder `publik`, dan isinya terkirim ke pengguna.
+
+## Perbaikannya di kode
+
+```js
+const akar = path.resolve("publik");
+const tujuan = path.resolve(akar, nama);
+if (!tujuan.startsWith(akar + path.sep)) return res.status(400).end();
+```
+
+`path.resolve` menghitung alamat akhirnya, termasuk semua `..`. Setelah itu barulah diperiksa. Tanda pemisah di akhir (`path.sep`) penting, supaya `publik-lama` tidak dianggap berada di dalam `publik`.
+
+Yang lebih kuat lagi: jangan menerima nama file sama sekali. Terima nomor, lalu cari nama filenya di database.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l06-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menghapus `../` dari input | `....//` menjadi `../` setelah dihapus. Periksa tujuan akhirnya |
+| Lupa bentuk tersandi seperti `%2e%2e%2f` | Server membacanya dulu, baru diperiksa |
+| Membaca file sensitif lain sebagai bukti | Satu file yang disepakati sudah cukup |
 
 ## Ringkasan
 
 <Recap>
 
-- Batasi resource pada daftar yang diizinkan.
-- Nama file bukan bukti lokasi aman.
+- `..` membawa keluar dari folder yang diizinkan.
+- Hitung alamat akhir, lalu pastikan masih di dalam.
+- Memakai nomor lebih aman daripada nama file.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l06-03" />

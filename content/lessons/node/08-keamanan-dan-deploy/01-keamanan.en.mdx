@@ -1,0 +1,124 @@
+---
+title: "Basic Security"
+description: "Check all input, limit requests and hide what nobody needs to see."
+track: node
+module: Security and Deployment
+order: 1
+level: menengah
+tags: [security, validation, helmet]
+duration: 20
+exercises: [node-security-01, node-security-02, node-security-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+Your API refuses strange data and copes with too many requests.
+
+## Before you start
+
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
+
+## 1. Do not trust input
+
+The rules on a form only help honest visitors. Anyone can send a request without your form, as you did with `try.js`. Check again on the server.
+
+Create `validate.js`:
+
+```js
+export function parseOrder(body) {
+  const errors = {};
+  const customer = typeof body?.customer === "string" ? body.customer.trim() : "";
+  const quantity = body?.quantity;
+
+  if (customer.length < 1 || customer.length > 60) errors.customer = "1 to 60 characters";
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) errors.quantity = "A number from 1 to 50";
+
+  return Object.keys(errors).length ? { errors } : { order: { customer, quantity } };
+}
+```
+
+Create `check.js`:
+
+```js
+import { parseOrder } from "./validate.js";
+
+console.log(parseOrder({ customer: " Sari ", quantity: 2, admin: true }));
+console.log(parseOrder({ customer: "", quantity: -5 }));
+console.log(parseOrder(null));
+```
+
+```bash
+node check.js
+```
+
+<Output>
+&#123; order: &#123; customer: 'Sari', quantity: 2 &#125; &#125;
+&#123;
+  errors: &#123; customer: '1 to 60 characters', quantity: 'A number from 1 to 50' &#125;
+&#125;
+&#123;
+  errors: &#123; customer: '1 to 60 characters', quantity: 'A number from 1 to 50' &#125;
+&#125;
+</Output>
+
+`admin: true` does not get through, because the function only takes what it knows. If you store `req.body` as it is, people can fill in columns they should never touch.
+
+## 2. Three guards
+
+```bash
+npm install helmet express-rate-limit
+```
+
+```js
+import express from "express";
+import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
+
+const app = express();
+
+app.use(helmet());
+app.use(express.json({ limit: "10kb" }));
+app.use("/orders", rateLimit({ windowMs: 60_000, limit: 20 }));
+```
+
+| Line | Protects against |
+|---|---|
+| `helmet()` | Sets security headers for the browser |
+| `limit: "10kb"` | Huge requests that fill your memory |
+| `rateLimit(...)` | One person sending thousands of orders |
+
+## 3. A checklist
+
+- Prices and totals are worked out on the **server**, not taken from visitors.
+- All SQL uses `?`.
+- Secrets are in `.env`, and `.env` is not in Git.
+- Error messages to visitors hold no details.
+- Passwords are never stored as they are. Use `crypto.scrypt`, or an existing login service.
+- You run `npm audit` before a new version goes online.
+
+<Exercise id="node-security-01" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| Your page loses pictures or scripts from other sites after `helmet` | The `Content-Security-Policy` rules | Add the addresses you trust to `helmet`'s settings |
+| Once online, everyone hits the limit together | The server is behind a proxy | `app.set("trust proxy", 1)` |
+| An order below zero got stored | You only checked it in the form | Check it on the server |
+
+## Summary
+
+<Recap>
+
+- Check on the server, and take only what you know.
+- Limit the size and number of requests.
+- Work out prices on the server.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-security-02" />
+
+<Exercise id="node-security-03" />

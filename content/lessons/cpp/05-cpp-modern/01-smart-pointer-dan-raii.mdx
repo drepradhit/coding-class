@@ -1,107 +1,164 @@
 ---
-title: Smart Pointer dan RAII
-description: Biarkan objek membersihkan dirinya sendiri dengan RAII, unique_ptr, dan shared_ptr, tanpa new dan delete manual.
+title: "Smart Pointer dan RAII"
+description: "Memori yang membereskan dirinya sendiri."
 track: cpp
 module: C++ Modern
 order: 1
-duration: 8
 level: lanjut
-exercises: [cpp-smart-01, cpp-smart-02]
 tags: [RAII, unique_ptr, shared_ptr, new, delete, destructor]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-smart-03, cpp-smart-04, cpp-smart-05]
+updatedAt: 2026-12-24
 ---
 
-## Masalah new dan delete
+## Tujuan
 
-<Compare>
-<Side title="Manual" tone="coral" good={false}>
+Kamu bisa memakai memori tanpa menulis `new` dan `delete`.
 
-```cpp
-Hero* h = new Hero("Bit", 100);
-// return/error di sini?
-delete h; // terlewat = bocor
-```
+## Sebelum mulai
 
-</Side>
-<Side title="Smart pointer" tone="teal" good>
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
+
+## Selesai dipakai, langsung dibereskan
+
+Buat `owner.cpp`:
 
 ```cpp
-auto h = std::make_unique<Hero>(
-    "Bit", 100);
-// keluar blok = otomatis bersih
-```
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
 
-</Side>
-</Compare>
+class Oven {
+public:
+    explicit Oven(std::string name) : name_(std::move(name)) { std::cout << name_ << " nyala\n"; }
+    ~Oven() { std::cout << name_ << " mati\n"; }
 
-## RAII: pinjam saat lahir, kembalikan saat mati
-
-<Flow>
-<FlowStep icon="bag" title="Constructor">Ambil sumber daya</FlowStep>
-<FlowStep icon="code" title="Dipakai">Selama objek hidup</FlowStep>
-<FlowStep icon="check" title="Destructor">Keluar dari blok = otomatis dilepas</FlowStep>
-</Flow>
-
-Prinsip ini bernama **RAII** dan dipakai di mana-mana: `std::vector` melepas memorinya, `std::ifstream` menutup file-nya, semua lewat destructor.
-
-```cpp
-struct Torch {
-    Torch()  { std::cout << "Obor menyala\n"; }
-    ~Torch() { std::cout << "Obor padam\n"; }
+private:
+    std::string name_;
 };
 
 int main() {
+    Oven big("Oven besar");
     {
-        Torch t;
-        std::cout << "Menjelajah gua\n";
+        auto small = std::make_unique<Oven>("Oven kecil");
+        std::cout << "Memanggang\n";
     }
-    std::cout << "Keluar gua\n";
+    std::cout << "Selesai\n";
 }
 ```
 
-<Output>
-Obor menyala
-Menjelajah gua
-Obor padam
-Keluar gua
-</Output>
+```bash
+g++ -std=c++20 -Wall owner.cpp -o owner
+```
 
-## unique_ptr atau shared_ptr
-
-<Compare>
-<Side title="unique_ptr" tone="teal">
-
-**Satu pemilik.** Tidak bisa disalin, hanya dipindah dengan `std::move`. Pilihan default.
-
-</Side>
-<Side title="shared_ptr" tone="sky">
-
-**Banyak pemilik.** Menghitung pemilik; memori dilepas saat pemilik terakhir hilang.
-
-</Side>
-</Compare>
-
-```cpp
-auto a = std::make_shared<Hero>("Rani", 80);
-auto b = a;                       // dua pemilik
-std::cout << a.use_count() << "\n";
+```bash
+./owner
 ```
 
 <Output>
-2
+Oven besar nyala
+Oven kecil nyala
+Memanggang
+Oven kecil mati
+Selesai
+Oven besar mati
 </Output>
+
+`~Oven()` adalah **destructor**. Dia jalan otomatis saat objeknya keluar dari `{ }`. Oven kecil mati di akhir kotak dalam, oven besar di akhir `main`.
+
+Kebiasaan ini disebut **RAII**: yang membuat sesuatu juga membereskannya. File dan `std::vector` bekerja dengan cara yang sama, jadi kamu tidak perlu menutup atau membebaskannya sendiri.
+
+## Siapa pemiliknya?
+
+Buat `move.cpp`:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+int main() {
+    auto recipe = std::make_unique<std::string>("Resep donat");
+    auto owner = std::move(recipe);
+    std::cout << *owner << "\n";
+    std::cout << (recipe ? "masih punya" : "sudah kosong") << "\n";
+
+    auto shared = std::make_shared<std::string>("Daftar belanja");
+    auto second = shared;
+    std::cout << "Pemilik: " << shared.use_count() << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall move.cpp -o move
+```
+
+```bash
+./move
+```
+
+<Output>
+Resep donat
+sudah kosong
+Pemilik: 2
+</Output>
+
+| Pointer | Pemilik | Pakai kalau |
+|---|---|---|
+| `std::unique_ptr` | Tepat satu | Hampir selalu |
+| `std::shared_ptr` | Beberapa. Dibereskan setelah yang terakhir pergi | Benar-benar dipakai bersama |
+
+`unique_ptr` tidak bisa disalin. Buat `copy.cpp`:
+
+```cpp
+#include <memory>
+
+int main() {
+    auto recipe = std::make_unique<int>(1);
+    auto copy = recipe;
+}
+```
+
+```bash
+g++ -std=c++20 -Wall copy.cpp -o copy
+```
+
+<Output>
+copy.cpp:5:10: error: call to implicitly-deleted copy constructor of 'unique_ptr&lt;int>'
+    5 |     auto copy = recipe;
+      |          ^      ~~~~~~
+</Output>
+
+Kalau boleh disalin, dua pemilik akan membereskan hal yang sama. `std::move` memindahkan kepemilikannya.
+
+## Apakah kamu butuh pointer?
+
+Sering kali tidak. `Oven big("...")` biasa sudah cukup. Pakai `unique_ptr` untuk polimorfisme, atau untuk objek yang harus hidup lebih lama dari kotaknya.
+
+<Exercise id="cpp-smart-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Program berhenti setelah `std::move` | Yang lama dipakai lagi | Setelah dipindah, isinya kosong |
+| Destructor tidak pernah jalan | `new` tanpa `delete` | `std::make_unique` |
+| Dua `shared_ptr` saling menyimpan, memori tidak pernah bebas | Saling menunggu | Jadikan salah satunya `std::weak_ptr` |
 
 ## Ringkasan
 
 <Recap>
 
-- RAII: sumber daya diambil di constructor dan dilepas di destructor.
-- Hindari `new`/`delete` manual; pakai `std::make_unique` atau `std::make_shared`.
-- `unique_ptr` untuk satu pemilik (default), `shared_ptr` untuk banyak pemilik.
+- Objek dibereskan di akhir `{ }`.
+- `make_unique` dulu, `make_shared` hanya kalau perlu.
+- `std::move` memindahkan pemilik.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-smart-01" />
-<Exercise id="cpp-smart-02" />
+<Exercise id="cpp-smart-04" />
+
+<Exercise id="cpp-smart-05" />

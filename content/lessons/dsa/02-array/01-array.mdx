@@ -1,104 +1,153 @@
 ---
-title: Array dan Kompleksitasnya
-description: Memahami array sebagai deretan kotak berurutan, dan biaya setiap operasinya.
+title: "Array"
+description: "Kenapa mengambil item itu instan, sedangkan menyisipkan di depan itu lambat."
 track: dsa
 module: Array
 order: 1
-duration: 14
 level: pemula
-exercises: [dsa-array-01, dsa-array-02, dsa-array-03]
 tags: [array, indeks, kompleksitas]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [dsa-array-04, dsa-array-05, dsa-array-06, dsa-array-07]
+updatedAt: 2026-12-24
 ---
 
-## Deretan loker
+## Tujuan
 
-<Chat>
-<Say who="kamu">Array itu cuma daftar biasa, kan?</Say>
-<Say who="bit">Bayangkan deretan loker bernomor 0, 1, 2, dan seterusnya, berdempetan. Karena nomornya urut, komputer bisa langsung loncat ke loker mana pun tanpa menghitung dari awal.</Say>
-</Chat>
+Kamu bisa memilih operasi array yang cepat, dan menghindari yang diam-diam menggeser semua isinya.
 
-```text
-indeks:   0       1       2       3
-        +-------+-------+-------+-------+
-        | Rani  | Budi  | Sari  | Dedi  |
-        +-------+-------+-------+-------+
-```
+## Sebelum mulai
 
-<KeyTerm term="Array">Kumpulan nilai yang disimpan berdempetan di memori, diakses lewat nomor indeks yang dimulai dari 0.</KeyTerm>
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
 
-## Membaca itu murah
+## Rak dengan kotak bernomor
 
-<TryIt>
-```js
-const names = ["Rani", "Budi", "Sari", "Dedi"];
-console.log(names[2]);      // O(1): jump straight there
-console.log(names.length);  // O(1)
-```
-</TryIt>
-
-Akses lewat indeks `O(1)`: rumus alamat = awal + indeks x ukuran kotak, jadi tidak peduli besar array.
-
-## Menyisipkan di tengah itu mahal
-
-Kalau Rani mau menyelip di posisi 1, semua yang di kanannya harus bergeser dulu.
-
-<MemorySteps code={`const a = ["Rani","Budi","Sari"];\n// insert "Tia" at index 1\na[3] = a[2];\na[2] = a[1];\na[1] = "Tia";`} steps={[{ line: 1, vars: { a: "[Rani, Budi, Sari]" } }, { line: 3, vars: { a: "[Rani, Budi, Sari, Sari]" }, note: "Sari digeser ke kanan dulu." }, { line: 4, vars: { a: "[Rani, Budi, Budi, Sari]" }, note: "Lalu Budi ikut geser." }, { line: 5, vars: { a: "[Rani, Tia, Budi, Sari]" }, note: "Kotak 1 kosong, Tia masuk. Ada n pergeseran: O(n)." }]} />
-
-<TryIt>
-```js
-const queue = ["Rani", "Budi", "Sari"];
-queue.splice(1, 0, "Tia"); // insert at index 1, shifts the rest
-console.log(queue);
-queue.shift(); // remove the first: shifts everything left
-console.log(queue);
-```
-</TryIt>
-
-## Ringkasan biaya
+Array menyimpan isinya bersebelahan, seperti rak dengan kotak yang sama besar. Nomor kotaknya mulai dari 0.
 
 ```text
-akses a[i]            O(1)
-cari nilai            O(n)
-tambah di akhir       O(1)
-sisip/hapus di tengah O(n)
-sisip/hapus di awal   O(n)
+nomor :   0       1       2       3
+isi   : [donat] [ pai ] [tart ] [roti ]
 ```
 
-<Steps>
+Komputer tahu di mana rak dimulai dan seberapa besar setiap kotak. Jadi kotak nomor 3 bisa langsung dituju, tanpa melewati 0, 1, dan 2. Itulah `O(1)`.
 
-1. Butuh akses lewat indeks? Array juara.
-2. Sering menyisip di depan atau tengah? Pertimbangkan struktur lain.
-3. Mencari nilai tanpa urutan? Harus cek satu per satu.
+<TryIt>
 
-</Steps>
+```js
+const cakes = ["donat", "pai", "tart", "roti"];
+console.log(cakes[2]);
+console.log(cakes[cakes.length - 1]);
+console.log(cakes[9]);
+```
 
-## Kesalahan umum
+</TryIt>
 
-<Compare>
-<Side title="Mulai dari 1" tone="coral" good={false}>
+Kotak yang tidak ada menghasilkan `undefined`, bukan error.
 
-`names[4]` pada array 4 item adalah `undefined`.
+## Menyisipkan berarti menggeser
 
-</Side>
-<Side title="Indeks terakhir = length - 1" tone="teal" good>
+Kotaknya harus tetap bersebelahan. Menaruh sesuatu di depan berarti semua isi pindah satu kotak ke kanan.
 
-`names[names.length - 1]` mengambil item terakhir.
+<TryIt>
 
-</Side>
-</Compare>
+```js
+const cakes = ["donat", "pai", "tart"];
+let moves = 0;
+
+// yang dikerjakan unshift("roti") di balik layar
+for (let i = cakes.length; i > 0; i--) {
+  cakes[i] = cakes[i - 1];
+  moves++;
+}
+cakes[0] = "roti";
+
+console.log(cakes, "digeser:", moves);
+```
+
+</TryIt>
+
+Dengan 100.000 kue, satu `unshift` menggeser 100.000 isi.
+
+## Daftar harga operasi
+
+| Operasi | Yang terjadi | Big-O |
+|---|---|---|
+| `a[i]`, `a[i] = x` | Langsung ke kotaknya | `O(1)` |
+| `push`, `pop` | Hanya bagian belakang | `O(1)` |
+| `unshift`, `shift` | Semua digeser | `O(n)` |
+| `splice` di tengah | Yang di belakangnya digeser | `O(n)` |
+| `includes`, `indexOf` | Diperiksa satu per satu | `O(n)` |
+
+## Hapus tanpa menggeser
+
+Kalau **urutannya tidak penting**, pindahkan item terakhir ke lubangnya, lalu `pop`.
+
+<TryIt>
+
+```js
+const cakes = ["donat", "pai", "tart", "roti"];
+const i = 1;                          // hapus "pai"
+
+cakes[i] = cakes[cakes.length - 1];   // roti menutup lubang
+cakes.pop();
+
+console.log(cakes);
+```
+
+</TryIt>
+
+Dua langkah, berapa pun panjangnya. Kalau urutannya penting, pakai `splice`.
+
+## Dua penunjuk
+
+Banyak soal array selesai dengan dua nomor yang bergerak saling mendekat. Contohnya membalik isi tanpa array baru:
+
+<TryIt>
+
+```js
+const cakes = ["donat", "pai", "tart", "roti", "bolu"];
+let left = 0;
+let right = cakes.length - 1;
+
+while (left < right) {
+  [cakes[left], cakes[right]] = [cakes[right], cakes[left]];
+  left++;
+  right--;
+}
+console.log(cakes);
+```
+
+</TryIt>
+
+| Putaran | `left` | `right` | Isi setelah ditukar |
+|---|---|---|---|
+| 1 | 0 | 4 | bolu, pai, tart, roti, donat |
+| 2 | 1 | 3 | bolu, roti, tart, pai, donat |
+| Selesai | 2 | 2 | `left < right` tidak benar lagi |
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Item terakhir `undefined` | Memakai `a[a.length]` | Nomor terakhir adalah `a.length - 1` |
+| Ada item yang terlewat | `splice` di dalam loop maju menggeser sisanya | Pakai `filter`, atau loop dari belakang |
+| Lambat saat datanya banyak | `shift` atau `unshift` di dalam loop | Kerjakan dari belakang, atau pakai queue |
+
+## Ringkasan
 
 <Recap>
 
-- Array: deretan berdempetan, indeks mulai 0.
-- Akses lewat indeks `O(1)`.
-- Sisip atau hapus di tengah/awal `O(n)` karena menggeser.
-- Menambah di akhir murah.
+- Mengambil lewat nomor itu `O(1)`, karena kotaknya bersebelahan.
+- Bagian belakang cepat, bagian depan dan tengah harus menggeser.
+- Dua penunjuk mengolah array tanpa memori tambahan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-array-01" />
-<Exercise id="dsa-array-02" />
-<Exercise id="dsa-array-03" />
+<Exercise id="dsa-array-04" />
+
+<Exercise id="dsa-array-05" />
+
+<Exercise id="dsa-array-06" />
+
+<Exercise id="dsa-array-07" />

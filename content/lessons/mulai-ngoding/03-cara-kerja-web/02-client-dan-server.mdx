@@ -1,172 +1,81 @@
 ---
-title: Client dan Server
-description: Pola meminta dan melayani yang dipakai hampir semua aplikasi di internet.
+title: "Client dan server"
+description: "Mainkan peran browser: minta halaman ke server dan baca jawabannya."
 track: mulai-ngoding
 module: Cara Kerja Web
 order: 2
-duration: 13
 level: pemula
-exercises: [mulai-ngoding-klien-01, mulai-ngoding-klien-02, mulai-ngoding-klien-03]
 tags: [client, server, request, response, fetch]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [mulai-ngoding-klien-04, mulai-ngoding-klien-05, mulai-ngoding-klien-06]
+updatedAt: 2026-12-24
 ---
 
-Hampir semua aplikasi di internet bekerja dengan pola yang sama: ada yang meminta, dan ada yang melayani. Di materi ini kamu akan kenal pola **client-server** dan mencoba menjadi client sungguhan.
+## Tujuan
 
-## Pelanggan dan pelayan
+Kamu sudah mengirim permintaan ke sebuah server latihan dan bisa membedakan client dan server.
 
-<Chat>
-<Say who="kamu">Bu, es teh satu!</Say>
-<Say who="bit">Nah, barusan kamu jadi **client**. Kamu meminta. Ibu penjual itu **server**: dia melayani permintaanmu dan permintaan pelanggan lain.</Say>
-</Chat>
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="user" title="Client meminta">"Bu, es teh satu." Ini **request**</FlowStep>
-<FlowStep icon="shop" title="Server memproses">Penjual membuatkan es teh</FlowStep>
-<FlowStep icon="check" title="Server menjawab">Es teh diberikan. Ini **response**</FlowStep>
-</Flow>
+Terminal latihannya ada di halaman ini, jadi tidak ada yang perlu dipasang. Kalau belum pernah memakai terminal, tidak masalah. Kamu hanya mengetik satu baris di setiap langkah.
 
-Di web, **client** biasanya browser di HP atau laptopmu. **Server** adalah komputer yang menyimpan file dan program, siap melayani banyak client sekaligus.
+## Siapa meminta, siapa menjawab
 
-- Permintaan dari client disebut **request**.
-- Jawaban dari server disebut **response**.
+| | Client | Server |
+|---|---|---|
+| Tugasnya | Meminta | Menjawab |
+| Contohnya | Browser di HP-mu | Komputer yang menyimpan web Rani |
+| Menyala | Saat dipakai | Sepanjang waktu |
 
-Client selalu memulai. Server diam menunggu sampai ada request, persis seperti penjual yang tidak tiba-tiba mengantar es teh ke meja orang yang tidak memesan.
+Satu server melayani banyak client sekaligus. Server juga komputer biasa, hanya saja tugasnya menunggu permintaan.
 
-## Server itu komputer juga
+- Permintaan disebut **request**.
+- Jawabannya disebut **response**.
 
-<Scene action="idle" say="Aku server. Aku nggak pernah tidur.">
-Server sebenarnya komputer biasa yang dirancang untuk menyala terus, terhubung ke internet dengan stabil, dan melayani ribuan request. Biasanya server diletakkan di **data center**, gedung khusus dengan pendingin, listrik cadangan, dan koneksi super cepat.
-</Scene>
+## Browser bukan satu-satunya client
 
-Laptopmu pun bisa jadi server. Saat kamu menjalankan proyek web di komputer sendiri untuk latihan, laptopmu berperan sebagai client sekaligus server. Alamatnya biasanya `localhost` atau `127.0.0.1`, yang artinya "komputer ini sendiri".
+`curl` adalah client yang berjalan di terminal. Ia meminta halaman seperti browser, tapi tidak menggambarnya. Kamu melihat jawaban aslinya.
 
-<Compare>
-<Side title="Client" tone="sky">
+<Run cmd={"curl http://toko.lab/"} />
 
-- Memulai percakapan dengan request
-- Contoh: browser, aplikasi di HP
-- Menampilkan hasil ke pengguna
+Di browser, teks ini tampil sebagai judul dan dua link. `toko.lab` adalah web latihan yang hanya ada di halaman ini.
 
-</Side>
-<Side title="Server" tone="sun">
+## Praktik
 
-- Menunggu request lalu menjawab
-- Contoh: komputer di data center
-- Melayani banyak client sekaligus
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-</Side>
-</Compare>
+<Exercise id="mulai-ngoding-klien-04" />
 
-## Satu halaman, banyak request
+## Yang baru saja terjadi
 
-Membuka satu halaman web biasanya butuh banyak request. Browser meminta file HTML dulu, lalu menemukan bahwa halaman itu butuh file lain:
+| Langkah | Client | Server |
+|---|---|---|
+| Meminta `/` | "Minta halaman utama" | Mengirim HTML |
+| Meminta `/produk` | "Minta daftar produk" | Mengirim HTML lain |
+| Meminta alamat yang salah | "Minta halaman ini" | "Tidak ada" |
 
-```text
-Request 1 → index.html       (struktur halaman)
-Request 2 → style.css        (tampilan)
-Request 3 → app.js           (interaksi)
-Request 4 → logo.png         (gambar)
-Request 5 → font.woff2       (huruf)
-```
+Server tidak pernah mulai duluan. Ia selalu menunggu diminta.
 
-Setiap file diminta dengan request terpisah. Kamu bisa melihat semuanya di tab **Network** pada DevTools browser, yang akan dibahas di modul Siapin Alat Tempur.
+## Kesalahan yang sering terjadi
 
-## Coba berperan sebagai client
-
-Kode JavaScript di bawah berperan sebagai client. Ia mengirim request ke server contoh yang gratis, lalu menampilkan response-nya:
-
-<TryIt>
-```js
-const response = await fetch("https://jsonplaceholder.typicode.com/users/1");
-const user = await response.json();
-console.log("Nama:", user.name);
-console.log("Email:", user.email);
-console.log("Kota:", user.address.city);
-```
-</TryIt>
-
-`fetch` adalah perintah JavaScript untuk mengirim request. Jangan khawatir soal `await` dan `.json()` dulu, kamu akan mempelajarinya di kursus JavaScript. Yang penting: kodenya meminta, server menjawab, lalu datanya ditampilkan.
-
-Coba ganti angka `1` di akhir alamat menjadi `2` atau `3`. Server memberi data pengguna yang berbeda untuk setiap request.
-
-<Callout type="tip">
-Kalau tidak ada koneksi internet, contoh di atas akan menampilkan error. Itu wajar: client butuh jalan (internet) untuk mencapai server.
-</Callout>
-
-## Static dan dynamic
-
-Server bisa menjawab dengan dua gaya:
-
-<Compare>
-<Side title="Static" tone="sky">
-
-- Server mengirim file yang sudah jadi
-- Sama untuk semua orang
-- Contoh: halaman profil perusahaan, blog sederhana
-- Seperti brosur yang sudah dicetak
-
-</Side>
-<Side title="Dynamic" tone="sun">
-
-- Server menyusun response khusus untuk tiap request
-- Berbeda untuk setiap pengguna
-- Contoh: beranda media sosial, keranjang belanja
-- Seperti makanan yang dimasak sesuai pesanan
-
-</Side>
-</Compare>
-
-Coba lihat server dinamis kecil di bawah. Isinya hanya simulasi, tapi idenya sama dengan server sungguhan: jawaban berubah sesuai siapa yang meminta.
-
-<TryIt>
-```js
-// A pretend server that builds a different response per request
-function handleRequest(userName) {
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Selamat pagi" : "Selamat siang";
-  return greeting + ", " + userName + "! Ada 3 promo untukmu.";
-}
-
-console.log(handleRequest("Rani"));
-console.log(handleRequest("Budi"));
-```
-</TryIt>
-
-## Salah paham yang sering terjadi
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- "Server itu mesin super yang beda dari komputer biasa."
-- "Server mengirim data tanpa diminta."
-- "Satu halaman cukup satu request."
-
-</Side>
-<Side title="Yang benar" tone="teal" good>
-
-- Server adalah komputer yang tugasnya melayani, laptopmu pun bisa.
-- Di web biasa, client yang selalu memulai dengan request.
-- Satu halaman biasanya butuh puluhan request.
-
-</Side>
-</Compare>
+| Kesalahpahaman | Yang benar |
+|---|---|
+| Server adalah alat khusus yang mahal | Laptopmu pun bisa menjadi server, dan nanti kamu akan mencobanya |
+| Mematikan browser mematikan webnya | Yang berhenti hanya client-mu. Server tetap menyala |
+| Client selalu browser | Aplikasi HP dan `curl` juga client |
 
 ## Ringkasan
 
 <Recap>
 
-- Client meminta (request), server melayani (response). Client yang selalu memulai.
-- Server adalah komputer yang selalu menyala dan melayani banyak client.
-- `localhost` atau `127.0.0.1` berarti komputermu sendiri yang menjadi server.
-- Satu halaman web biasanya membutuhkan banyak request.
-- `fetch` di JavaScript adalah salah satu cara client mengirim request.
-- Response static sama untuk semua orang, response dynamic disusun khusus untuk tiap request.
+- Client meminta, server menjawab.
+- Permintaan disebut request, jawabannya disebut response.
+- `curl` memperlihatkan jawaban server apa adanya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="mulai-ngoding-klien-01" />
-<Exercise id="mulai-ngoding-klien-02" />
-<Exercise id="mulai-ngoding-klien-03" />
+<Exercise id="mulai-ngoding-klien-05" />
+
+<Exercise id="mulai-ngoding-klien-06" />

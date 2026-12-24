@@ -1,162 +1,136 @@
 ---
-title: Getter, Setter, dan Static
-description: Mendefinisikan properti virtual dengan getter, memvalidasi nilai dengan setter, membuat method dan properti level class dengan static, serta melindungi data dengan private field.
+title: "Data pribadi, getter, dan static"
+description: "Lindungi isi object supaya tidak bisa diubah sembarangan."
 track: javascript
 module: OOP
 order: 2
-duration: 14
 level: menengah
-exercises: [javascript-getter-01, javascript-getter-02, javascript-getter-03]
 tags: [getter, setter, static, "private field", "#", class]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-getter-05, javascript-getter-06, javascript-getter-07]
+updatedAt: 2026-12-24
 ---
 
-## Properti yang lebih cerdas
+## Tujuan
 
-<Chat>
-<Say who="kamu">Gimana cara mencegah pengguna class saya mengisi properti dengan nilai yang tidak valid?</Say>
-<Say who="bit">Gunakan **setter**! Setter terlihat seperti properti biasa saat dipakai, tapi di baliknya menjalankan validasi. Pasangannya **getter** membuat properti virtual yang dihitung dari data lain.</Say>
-</Chat>
+Kamu bisa menyembunyikan data di dalam class dan membukanya lewat jalan yang aman.
 
-## Getter — properti yang dihitung
+## Sebelum mulai
 
-<TryIt>
-```js
-class Lingkaran {
-  constructor(jariJari) {
-    this._r = jariJari; // underscore = konvensi "privat"
-  }
+Kamu sudah bisa membuat class dari materi [Class](/belajar/javascript/oop/class-dan-constructor).
 
-  get jariJari() {
-    return this._r;
-  }
-
-  get luas() {
-    return Math.PI * this._r ** 2;
-  }
-
-  get keliling() {
-    return 2 * Math.PI * this._r;
-  }
-}
-
-const c = new Lingkaran(5);
-console.log(c.jariJari); // 5 — seperti properti biasa
-console.log(c.luas.toFixed(2));     // 78.54
-console.log(c.keliling.toFixed(2)); // 31.42
-```
-</TryIt>
-
-Getter dipanggil **tanpa kurung** — seperti mengakses properti biasa, bukan memanggil fungsi.
-
-## Setter — validasi sebelum simpan
+## Pribadi dengan `#`
 
 <TryIt>
+
 ```js
-class Suhu {
-  constructor(celsius) {
-    this._c = celsius;
+class Wallet {
+  #balance = 0;
+
+  add(amount) {
+    if (amount <= 0) throw new Error("Jumlah harus lebih dari 0");
+    this.#balance += amount;
   }
 
-  get celsius() { return this._c; }
-
-  set celsius(nilai) {
-    if (nilai < -273.15) {
-      throw new RangeError("Lebih dingin dari nol absolut!");
-    }
-    this._c = nilai;
-  }
-
-  get fahrenheit() {
-    return (this._c * 9/5) + 32;
+  get balance() {
+    return this.#balance;
   }
 }
 
-const air = new Suhu(100);
-console.log(air.fahrenheit); // 212
+const wallet = new Wallet();
+wallet.add(50000);
+console.log(wallet.balance);
 
-air.celsius = 0;
-console.log(air.fahrenheit); // 32
-
-try {
-  air.celsius = -300; // Error!
-} catch (err) {
-  console.log(err.message);
-}
+wallet.balance = 999999;
+console.log(wallet.balance);
 ```
+
 </TryIt>
 
-## Static — milik class, bukan instance
+`#balance` hanya bisa dipakai di dalam class. Menulis `wallet.#balance` di luar langsung menjadi `SyntaxError`. Satu-satunya cara menambah saldo adalah `add`, dan `add` memeriksa jumlahnya.
 
-Method atau properti `static` dipanggil pada **class-nya**, bukan pada instance:
+## Getter: dibaca seperti data
+
+`get balance()` dipanggil **tanpa kurung**: `wallet.balance`. Karena tidak ada `set`, isian dari luar diabaikan. Di dalam module, isian itu malah memunculkan `TypeError`.
+
+Getter juga pas untuk nilai yang dihitung:
 
 <TryIt>
+
 ```js
-class MathHelper {
-  static tambah(a, b) { return a + b; }
-  static PI = 3.14159;
-  static lingkaran(r) { return MathHelper.PI * r * r; }
+class Item {
+  constructor(price, qty) {
+    this.price = price;
+    this.qty = qty;
+  }
+
+  get total() {
+    return this.price * this.qty;
+  }
 }
 
-// Panggil langsung di class
-console.log(MathHelper.tambah(3, 4)); // 7
-console.log(MathHelper.PI);           // 3.14159
-console.log(MathHelper.lingkaran(5)); // ~78.5
-
-// const m = new MathHelper();
-// m.tambah(1, 2); // Error! tambah ada di class, bukan instance
+const item = new Item(4000, 6);
+console.log(item.total);
+item.qty = 10;
+console.log(item.total);
 ```
+
 </TryIt>
 
-## Private field dengan `#`
+Totalnya selalu benar, karena dihitung setiap kali dibaca. Kalau disimpan sebagai `this.total`, ia tidak ikut berubah.
 
-Field yang diawali `#` **tidak bisa diakses dari luar class**:
+## Setter: periksa saat diisi
+
+`set price(value) { ... }` jalan saat orang menulis `cake.price = 5000`. Berguna untuk memeriksa. Untuk perubahan yang lebih dari sekadar mengisi, method dengan nama yang jelas lebih mudah dimengerti.
+
+## Static: milik class-nya
 
 <TryIt>
+
 ```js
-class BankAccount {
-  #saldo = 0; // private field
+class Order {
+  static #next = 1;
 
-  setor(jumlah) {
-    if (jumlah > 0) this.#saldo += jumlah;
+  constructor(cake) {
+    this.id = Order.#next++;
+    this.cake = cake;
   }
 
-  tarik(jumlah) {
-    if (jumlah > this.#saldo) throw new Error("Saldo tidak cukup");
-    this.#saldo -= jumlah;
+  static fromText(text) {
+    return new Order(text.trim());
   }
-
-  get saldo() { return this.#saldo; }
 }
 
-const rek = new BankAccount();
-rek.setor(500000);
-rek.tarik(200000);
-console.log(rek.saldo); // 300000
-// console.log(rek.#saldo); // SyntaxError!
+console.log(new Order("Donat").id);
+console.log(Order.fromText("  Bolu ").id);
 ```
+
 </TryIt>
 
-<Steps>
+`static` dipanggil pada class, `Order.fromText(...)`, bukan pada satu object. `Math.round` yang sering kamu pakai juga static.
 
-1. `get prop() { return ...; }` — getter, diakses tanpa kurung.
-2. `set prop(val) { ... }` — setter, dipanggil saat `obj.prop = val`.
-3. `static method() { }` — method class, dipanggil dengan `NamaClass.method()`.
-4. `#field` — private field, hanya bisa diakses dari dalam class.
+## Kesalahan yang sering terjadi
 
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `wallet.balance is not a function` | Getter dipanggil dengan `()` | Hapus kurungnya |
+| `Maximum call stack size exceeded` | `set price(v) { this.price = v; }` memanggil dirinya | Simpan di `this.#price` |
+| `Private field must be declared` | `#balance` tidak ditulis di atas | Tulis di awal class |
+
+## Ringkasan
 
 <Recap>
 
-- Getter membuat properti virtual yang dihitung dari data lain.
-- Setter memvalidasi nilai sebelum disimpan ke properti internal.
-- Static method/properti milik class, bukan instance — cocok untuk utility.
-- Private field (`#`) melindungi data internal dari akses luar.
+- `#nama` hanya bisa dicapai dari dalam class.
+- `get` dibaca tanpa kurung dan dihitung setiap kali.
+- `static` milik class, bukan milik object.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-getter-01" />
-<Exercise id="javascript-getter-02" />
-<Exercise id="javascript-getter-03" />
+<Exercise id="javascript-getter-05" />
+
+<Exercise id="javascript-getter-06" />
+
+<Exercise id="javascript-getter-07" />

@@ -1,33 +1,82 @@
 ---
 title: "Cookie dan Set-Cookie"
-description: "Ikuti arah cookie dari login hingga kunjungan berikutnya."
+description: "Bagaimana web mengingatmu, dari login sampai kunjungan berikutnya."
 track: cyber
 module: "Cara kerja web"
 order: 7
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p2-l07-01]
+exercises: [cyber-p2-l07-02, cyber-p2-l07-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Ikuti arah cookie dari login hingga kunjungan berikutnya.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menyimpan cookie dari login, mengirimnya kembali, dan membaca atribut keamanannya.
 
-<CyberScene id="cyber-p2-l07-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah bisa mengirim data login dengan `-d` dari [materi HTTP request](/belajar/cyber/web/p2-l01).
 
-<Exercise id="cyber-p2-l07-01" />
+## HTTP itu pelupa
+
+Server tidak mengingat request sebelumnya. Supaya kamu tidak perlu login di setiap halaman, server menitipkan **cookie**: selembar tiket yang kamu tunjukkan lagi nanti.
+
+<Steps>
+
+1. Kamu login. Server membalas dengan header `Set-Cookie: sesi=...`.
+2. Browser menyimpan cookie itu.
+3. Di request berikutnya, browser mengirim `Cookie: sesi=...`.
+4. Server mengenali tiketnya, jadi kamu tetap masuk.
+
+</Steps>
+
+Arahnya sering tertukar: `Set-Cookie` **dari server**, `Cookie` **dari browser**.
+
+## Di curl
+
+- `-c file` menyimpan cookie yang diterima.
+- `-b file` mengirim cookie yang tersimpan.
+
+<Run cmd={"curl -i -c kue.txt -d \"user=siti&password=siti456\" http://aman.lab/login\ncurl -b kue.txt http://aman.lab/akun"} />
+
+## Atribut keamanan
+
+| Atribut | Yang dicegah |
+|---|---|
+| `HttpOnly` | JavaScript di halaman membaca cookie |
+| `Secure` | Cookie dikirim lewat HTTP tanpa enkripsi |
+| `SameSite=Lax` | Cookie ikut terkirim di kebanyakan request dari web lain |
+
+Siapa pun yang memegang cookie sesi bisa bertindak sebagai kamu. Perlakukan seperti password: jangan ditempel di laporan atau tangkapan layar.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l07-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Sudah login tapi tetap `401` | Kamu lupa `-b sesi.txt` di request berikutnya |
+| Tertukar `-b` dan `-c` | `-c` menyimpan, `-b` membawa |
+| Memakai cookie `toko.lab` untuk `aman.lab` | Cookie hanya berlaku di web yang memberinya |
 
 ## Ringkasan
 
 <Recap>
 
-- Set-Cookie dikirim server dalam response. Cookie dikirim browser dalam request sesuai aturan.
-- Cookie dikirim kembali oleh browser sesuai aturan.
+- `Set-Cookie` dari server, `Cookie` dari browser.
+- `-c` menyimpan, `-b` mengirim.
+- Cookie sesi yang baik memakai `HttpOnly`, `Secure`, dan `SameSite`.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l07-03" />

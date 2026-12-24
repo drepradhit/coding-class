@@ -1,147 +1,129 @@
 ---
-title: Generator, Regex, dan Immutability
-description: Membuat iterator kustom dengan generator function, mencocokkan pola teks dengan regex, dan menjaga data tetap immutable dengan spread dan Object.freeze.
+title: "Pola teks dan generator"
+description: "Periksa bentuk sebuah teks dan buat urutan sesuai kebutuhan."
 track: javascript
 module: Konsep Lanjutan
 order: 3
-duration: 15
 level: lanjut
-exercises: [javascript-generator-01, javascript-generator-02, javascript-generator-03]
 tags: [generator, regex, immutability, spread, freeze, iterator]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-generator-05, javascript-generator-06, javascript-generator-07]
+updatedAt: 2026-12-24
 ---
 
-## Generator — iterasi sesuka kamu
+## Tujuan
 
-<Chat>
-<Say who="kamu">Ada yang namanya generator. Itu untuk apa?</Say>
-<Say who="bit">**Generator** adalah fungsi yang bisa dijeda dan dilanjutkan. Bayangkan seperti tap air: kamu bisa buka sedikit (yield satu nilai), tutup, lalu buka lagi nanti. Berguna untuk urutan data yang besar atau tak terbatas.</Say>
-</Chat>
+Kamu bisa membaca dan menulis pola sederhana, dan mengenali sebuah generator.
+
+## Sebelum mulai
+
+Kamu sudah bisa memakai method teks dari materi [Teks](/belajar/javascript/string-dan-number/string).
+
+## Pola untuk teks
+
+Pola (*regular expression*, disingkat regex) ditulis di antara dua garis miring:
 
 <TryIt>
-```js
-function* hitungMundur(dari) {
-  while (dari > 0) {
-    yield dari;
-    dari--;
-  }
-  return "Selesai!";
-}
 
-const gen = hitungMundur(5);
-console.log(gen.next()); // {value: 5, done: false}
-console.log(gen.next()); // {value: 4, done: false}
-console.log([...hitungMundur(3)]); // [3, 2, 1]
+```js
+const phone = /^08\d{8,11}$/;
+
+console.log(phone.test("081234567890"));
+console.log(phone.test("0812"));
+console.log(phone.test("nomor 081234567890"));
 ```
+
 </TryIt>
 
-Fungsi `function*` (dengan bintang). `yield` mengirim nilai dan menjeda. `next()` melanjutkan.
+Baca dari kiri:
 
-## Generator untuk urutan tak terbatas
+| Bagian | Artinya |
+|---|---|
+| `^` | Awal teks |
+| `08` | Tepat huruf itu |
+| `\d` | Satu angka |
+| `{8,11}` | Yang sebelumnya, 8 sampai 11 kali |
+| `$` | Akhir teks |
+
+Tanpa `^` dan `$`, polanya cocok kalau ada **di mana saja** di dalam teks. Itu kesalahan yang paling sering terjadi saat memeriksa form.
+
+## Tanda lain
+
+| Tanda | Cocok dengan |
+|---|---|
+| `\w` | Huruf, angka, atau `_` |
+| `\s` | Spasi, tab, baris baru |
+| `[a-z]` | Satu huruf dari a sampai z |
+| `[^0-9]` | Satu tanda yang **bukan** angka |
+| `+` `*` `?` | Satu atau lebih, nol atau lebih, nol atau satu |
+| `\.` | Titik sungguhan. `.` saja berarti tanda apa pun |
+
+## Cari dan ganti
+
+<TryIt>
 
 ```js
-function* idGenerator() {
-  let id = 1;
+const text = "Budi pesan 6 donat dan 12 pai";
+
+console.log(text.match(/\d+/g));
+console.log("0812-3456 7890".replace(/\D/g, ""));
+
+const date = "2026-12-24".match(/^(\d{4})-(\d{2})-(\d{2})$/);
+console.log(date[1], date[3]);
+```
+
+</TryIt>
+
+- `g` di belakang berarti semua, bukan hanya yang pertama.
+- `( )` menangkap sebagian, dan hasilnya ada di `[1]`, `[2]`, dan seterusnya.
+- `match` menyerahkan `null` kalau tidak ada yang cocok.
+
+Pola yang tidak bisa kamu baca minggu depan terlalu rumit. Untuk alamat email, `type="email"` sudah cukup.
+
+## Generator: satu per satu
+
+<TryIt>
+
+```js
+function* queueNumbers() {
+  let number = 1;
   while (true) {
-    yield id++;  // tak terbatas, tapi diambil sedikit-sedikit
+    yield `A${number}`;
+    number++;
   }
 }
 
-const nextId = idGenerator();
-console.log(nextId.next().value); // 1
-console.log(nextId.next().value); // 2
-console.log(nextId.next().value); // 3
+const queue = queueNumbers();
+console.log(queue.next().value);
+console.log(queue.next().value);
 ```
 
-## Regex — mencocokkan pola teks
-
-<TryIt>
-```js
-// Cek apakah teks cocok pola
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-console.log(emailRegex.test("rani@contoh.com")); // true
-console.log(emailRegex.test("bukanEmail"));       // false
-
-// Ambil bagian yang cocok
-const teks = "Harga: Rp15.000, diskon Rp3.000";
-const harga = teks.match(/Rp[\d.]+/g);
-console.log(harga); // ["Rp15.000", "Rp3.000"]
-
-// Ganti pola
-const bersih = "  nama kamu  ".replace(/^\s+|\s+$/g, "");
-console.log(bersih); // "nama kamu"
-```
 </TryIt>
 
-Pola regex yang sering dipakai:
+`function*` dengan `yield` berhenti di setiap `yield` dan melanjutkan saat `next()` dipanggil. `while (true)` tidak macet, karena hanya jalan kalau diminta. Kamu jarang menulisnya, tapi akan bertemu di kode orang lain.
 
-```text
-\d        angka (0-9)
-\w        huruf, angka, _
-\s        spasi, tab, newline
-.         karakter apa saja
-^         awal string
-$         akhir string
-*         0 atau lebih
-+         1 atau lebih
-?         0 atau 1
-{n,m}     n sampai m kali
-[abc]     salah satu dari a, b, c
-[^abc]    bukan a, b, c
-(x|y)     x atau y
-```
+## Kesalahan yang sering terjadi
 
-## Immutability — data yang tidak berubah
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Teks yang salah tetap lolos | `^` dan `$` tidak ada | Tambahkan keduanya |
+| `Cannot read properties of null` | `match` tidak menemukan | Periksa dulu hasilnya |
+| `test` bergantian `true` dan `false` | Pola dengan `g` mengingat posisinya | Hapus `g` untuk `test` |
 
-Daripada mengubah data asli, buat salinan baru:
-
-<TryIt>
-```js
-// Objek: spread untuk salinan
-const user = { nama: "Rani", usia: 20, kota: "Jakarta" };
-const userBaru = { ...user, usia: 21 }; // salin + ubah usia
-console.log(user.usia);    // 20 — tidak berubah
-console.log(userBaru.usia); // 21
-
-// Array: map/filter/spread
-const angka = [1, 2, 3, 4, 5];
-const tanpaGanjil = angka.filter(n => n % 2 === 0);
-console.log(angka);        // [1, 2, 3, 4, 5] — tidak berubah
-console.log(tanpaGanjil);  // [2, 4]
-
-// Object.freeze untuk mencegah mutasi
-const KONSTAN = Object.freeze({ pi: 3.14159, e: 2.71828 });
-KONSTAN.pi = 99; // diam-diam diabaikan (strict mode: TypeError)
-console.log(KONSTAN.pi); // 3.14159
-```
-</TryIt>
-
-<Callout type="tip">
-Immutability membuat kode lebih mudah di-debug dan ditest karena data yang masuk ke fungsi tidak berubah secara tak terduga.
-</Callout>
-
-<Steps>
-
-1. Generator: `function*` + `yield` untuk membuat iterator kustom.
-2. Panggil `.next()` untuk melanjutkan atau gunakan `for...of` / spread.
-3. Regex: `/pola/flag` untuk mencocokkan, `test()` untuk cek, `match()` untuk ambil.
-4. Immutability: gunakan spread (`...`) dan `map/filter` alih-alih mutasi langsung.
-5. `Object.freeze()` mencegah perubahan pada objek.
-
-</Steps>
+## Ringkasan
 
 <Recap>
 
-- Generator (`function*`) membuat fungsi yang bisa dijeda dengan `yield`.
-- Gunakan generator untuk urutan besar, pagination, atau sequence ID.
-- Regex adalah bahasa mini untuk mencocokkan dan memanipulasi teks.
-- Immutability: buat salinan baru daripada mengubah data asli.
-- `Object.freeze()` mencegah mutasi objek sepenuhnya.
+- `^...$` memeriksa seluruh teks.
+- `\d` angka, `+` satu atau lebih, `{8,11}` rentang.
+- `yield` menyerahkan satu nilai setiap kali diminta.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-generator-01" />
-<Exercise id="javascript-generator-02" />
-<Exercise id="javascript-generator-03" />
+<Exercise id="javascript-generator-05" />
+
+<Exercise id="javascript-generator-06" />
+
+<Exercise id="javascript-generator-07" />

@@ -1,178 +1,126 @@
 ---
-title: Arrow Function dan Callback
-description: Menulis function lebih ringkas dengan arrow function, lalu mengirim function sebagai argumen ke function lain (callback).
+title: "Arrow function dan callback"
+description: "Tulis function dengan singkat dan kirimkan ke function lain."
 track: javascript
 module: Function
 order: 4
-duration: 15
 level: pemula
-exercises: [javascript-arrow-01, javascript-arrow-02, javascript-arrow-03]
 tags: ["arrow function", callback, "higher-order function"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-arrow-05, javascript-arrow-06, javascript-arrow-07]
+updatedAt: 2026-12-24
 ---
 
-## Function versi singkat
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku sering lihat kode seperti `(x) => x * 2`. Itu panah apa?</Say>
-<Say who="bit">Itu **arrow function**, cara menulis function yang lebih ringkas. Sangat sering dipakai, terutama saat kamu mengirim function ke function lain. Yuk kita bongkar pelan-pelan.</Say>
-</Chat>
+Kamu bisa membaca dan menulis `=>`, dan mengerti kenapa sebuah function dikirim ke function lain.
 
-## Dari function biasa ke arrow
+## Sebelum mulai
 
-Ikuti perubahannya selangkah demi selangkah. Keempat versi di bawah melakukan hal yang **sama persis**:
+Kamu sudah bisa memakai `return` dari materi [return dan nilai bawaan](/belajar/javascript/function/return-dan-default).
+
+## Dari panjang ke pendek
+
+Ketiganya mengerjakan hal yang sama:
 
 <TryIt>
+
 ```js
-// 1. function expression
-const double1 = function (n) {
+function doubleA(n) {
+  return n * 2;
+}
+
+const doubleB = (n) => {
   return n * 2;
 };
 
-// 2. drop "function", add => after the parameters
-const double2 = (n) => {
-  return n * 2;
-};
+const doubleC = (n) => n * 2;
 
-// 3. one expression only? drop the braces and "return"
-const double3 = (n) => n * 2;
-
-// 4. exactly one parameter? the parentheses are optional
-const double4 = n => n * 2;
-
-console.log(double1(5), double2(5), double3(5), double4(5));
+console.log(doubleA(5), doubleB(5), doubleC(5));
 ```
+
 </TryIt>
+
+Kalau isinya satu nilai saja, `{ }` dan `return` boleh dihapus **bersama**. Kalau `{ }` ditulis, `return` juga harus ditulis.
+
+Tanpa parameter: `() => "Halo"`. Menyerahkan object: bungkus dengan kurung, `() => ({ name: "Bolu" })`.
+
+## Function sebagai nilai
+
+Function bisa disimpan di variabel, dan **dikirim** seperti angka:
+
+<TryIt>
+
+```js
+function serve(name, makeText) {
+  console.log(makeText(name));
+}
+
+serve("Budi", (n) => `Halo, ${n}`);
+serve("Sari", (n) => `Pesanan ${n} siap`);
+```
+
+</TryIt>
+
+Function yang dikirim disebut **callback**: "panggil aku kembali nanti". `serve` yang menentukan kapan `makeText` dijalankan.
+
+## Kamu akan sering bertemu
+
+<TryIt>
+
+```js
+const prices = [4000, 38000, 50000];
+
+prices.forEach((price) => console.log(price * 2));
+
+setTimeout(() => console.log("Donat matang"), 1000);
+console.log("Menunggu...");
+```
+
+</TryIt>
+
+`forEach` memanggil callback-mu untuk setiap isi. `setTimeout` memanggilnya setelah 1000 milidetik. "Menunggu..." tampil lebih dulu.
+
+## Mengirim atau memanggil?
+
+| Ditulis | Artinya |
+|---|---|
+| `setTimeout(ring, 1000)` | Kirim function-nya, dijalankan nanti |
+| `setTimeout(ring(), 1000)` | Jalankan **sekarang**, kirim hasilnya |
+
+Ini sumber kesalahan yang sering muncul saat memasang tombol.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Hapus kata `function`, lalu taruh `=>` setelah kurung parameter.
-2. Kalau badannya hanya satu ekspresi, hapus kurung kurawal dan kata `return`. Hasil ekspresi otomatis di-return. Ini disebut **implicit return**.
-3. Kalau parameternya tepat satu, kurungnya boleh dihapus. Di kelas ini kita tetap menulis kurung supaya konsisten.
+1. Ubah `getTotal` menjadi arrow function satu baris.
+2. Tampilkan semua kue dengan `forEach`, bukan `for...of`.
 
 </Steps>
 
-Beberapa bentuk lain:
+## Kesalahan yang sering terjadi
 
-<TryIt>
-```js
-const greet = () => "Halo!";                 // no parameters: empty ()
-const add = (a, b) => a + b;                 // two parameters
-const receipt = (item, price) => {           // several lines: braces + return
-  const line = `${item}: Rp${price}`;
-  return line.toUpperCase();
-};
-
-console.log(greet());
-console.log(add(5000, 3000));
-console.log(receipt("Kopi", 5000));
-```
-</TryIt>
-
-<Callout type="warning">
-Kalau kamu memakai kurung kurawal, `return` wajib ditulis. `(n) => { n * 2 }` menghasilkan `undefined`, karena kurung kurawal dianggap badan function, bukan nilai.
-</Callout>
-
-## Function adalah nilai
-
-Di JavaScript, function adalah **nilai**, sama seperti angka dan string. Ia bisa disimpan di variabel, dimasukkan ke array, dan **dikirim sebagai argumen**.
-
-<KeyTerm term="Callback">Function yang dikirim sebagai argumen ke function lain, supaya dipanggil oleh function itu nanti. Seperti meninggalkan nomor HP di kasir dan berpesan "telepon aku kalau pesananku siap".</KeyTerm>
-
-<TryIt>
-```js
-function processOrder(item, onReady) {
-  console.log(`Memasak ${item}...`);
-  onReady(item);           // call the callback
-}
-
-processOrder("Nasi goreng", (food) => {
-  console.log(`${food} siap diantar!`);
-});
-
-processOrder("Mie ayam", (food) => {
-  console.log(`Halo Rani, ${food} kamu sudah jadi`);
-});
-```
-</TryIt>
-
-`processOrder` tidak perlu tahu apa yang harus dilakukan setelah masakan siap. Pemanggilnya yang menentukan, lewat callback. Inilah yang membuat function sangat fleksibel.
-
-<Flow>
-<FlowStep icon="user" title="Kamu">Panggil `processOrder` dan titipkan callback</FlowStep>
-<FlowStep icon="cpu" title="processOrder">Kerjakan tugas utamanya</FlowStep>
-<FlowStep icon="hp" title="Callback">Dipanggil balik saat waktunya tiba</FlowStep>
-</Flow>
-
-## Satu function, banyak perilaku
-
-<TryIt>
-```js
-function repeat(times, action) {
-  for (let i = 1; i <= times; i++) {
-    action(i);
-  }
-}
-
-repeat(3, (n) => console.log("Halo ke-" + n));
-repeat(4, (n) => console.log(n * n));
-```
-</TryIt>
-
-<MemorySteps code={`const apply = (n, fn) => fn(n);\nconst triple = (x) => x * 3;\nconst r = apply(4, triple);\nconsole.log(r);`} steps={[{ line: 1, vars: { apply: "function" } }, { line: 2, vars: { triple: "function" }, note: "Function juga disimpan di kotak, sama seperti angka." }, { line: 3, vars: { n: "4", fn: "triple" }, note: "apply menerima angka 4 dan function triple sebagai argumen." }, { line: 1, note: "fn(n) berarti triple(4), hasilnya 12." }, { line: 3, vars: { r: "12" } }, { line: 4, out: "12" }]} />
-
-## Callback bawaan JavaScript
-
-Banyak fitur JavaScript meminta callback. Kamu akan sering bertemu mereka:
-
-<TryIt>
-```js
-// run once after 1 second
-setTimeout(() => console.log("1 detik kemudian"), 1000);
-
-// run once for each item
-const menu = ["kopi", "teh", "susu"];
-menu.forEach((item, i) => console.log(i + 1, item));
-```
-</TryIt>
-
-- `setTimeout` memanggil callback-mu setelah waktu tertentu. Kamu akan mempelajarinya di modul Asynchronous.
-- `forEach`, `map`, dan `filter` memanggil callback-mu untuk setiap isi array. Kamu akan mempelajarinya di modul Array.
-- `addEventListener` memanggil callback-mu saat tombol diklik. Kamu akan mempelajarinya di modul DOM.
-
-## Mengirim function, bukan memanggilnya
-
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `processOrder("Kopi", notify())`: kurung membuat `notify` langsung dijalankan, lalu yang dikirim adalah hasilnya.
-- `(n) => { n * 2 }` tanpa `return`.
-- `() => { name: "Rani" }` untuk me-return object. Kurung kurawal dibaca sebagai badan.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `processOrder("Kopi", notify)`: kirim function-nya, tanpa kurung.
-- `(n) => n * 2` atau `(n) => { return n * 2; }`.
-- `() => ({ name: "Rani" })`: bungkus object dengan kurung.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Hasilnya `undefined` | Ada `{ }` tanpa `return` | Tambahkan `return`, atau hapus kurungnya |
+| Function langsung jalan | Dikirim dengan `()` | Kirim namanya saja |
+| `is not a function` | Yang dikirim bukan function | Kirim `() => ...` |
 
 ## Ringkasan
 
 <Recap>
 
-- Arrow function: `(a, b) => a + b`. Tanpa kurung kurawal, hasilnya otomatis di-return.
-- Dengan kurung kurawal, `return` wajib ditulis.
-- Function adalah nilai: bisa disimpan di variabel dan dikirim sebagai argumen.
-- Callback adalah function yang dikirim ke function lain untuk dipanggil nanti.
-- Kirim function tanpa kurung. Dengan kurung, function itu langsung dijalankan.
+- `(n) => n * 2` menyerahkan `n * 2`.
+- Callback adalah function yang dikirim untuk dipanggil nanti.
+- Kirim `ring`, bukan `ring()`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-arrow-01" />
-<Exercise id="javascript-arrow-02" />
-<Exercise id="javascript-arrow-03" />
+<Exercise id="javascript-arrow-05" />
+
+<Exercise id="javascript-arrow-06" />
+
+<Exercise id="javascript-arrow-07" />

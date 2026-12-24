@@ -1,180 +1,140 @@
 ---
-title: for dan while
-description: Mengulang perintah dengan for, while, dan do...while, melihat isi memori di setiap putaran, lalu mengendalikannya dengan break dan continue.
+title: "for dan while"
+description: "Ulangi pekerjaan yang sama tanpa menyalin kode."
 track: javascript
 module: Perulangan
 order: 1
-duration: 16
 level: pemula
-exercises: [javascript-loop-01, javascript-loop-02, javascript-loop-03]
 tags: [loop, for, while, "do while", break, continue]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-loop-05, javascript-loop-06, javascript-loop-07]
+updatedAt: 2026-12-24
 ---
 
-## Jangan copy-paste, ulangi saja
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau menulis nomor antrean 1 sampai 100. Masa harus menulis `console.log` seratus kali?</Say>
-<Say who="bit">Tulis sekali, lalu suruh komputer **mengulanginya**. Itu gunanya **loop**. Komputer tidak pernah bosan dan tidak pernah salah hitung.</Say>
-</Chat>
+Kamu bisa mengulang sebuah pekerjaan sejumlah tertentu, atau selama sebuah syarat masih benar.
 
-Bayangkan kamu disuruh mengelilingi lapangan 5 kali. Kamu memegang penghitung: mulai dari 1, setiap selesai satu putaran tambah satu, dan berhenti setelah putaran ke-5. Loop `for` bekerja persis seperti itu.
+## Sebelum mulai
 
-## Loop for
+Kamu sudah bisa menulis syarat dan memakai `+=` dari dua modul sebelumnya.
+
+## `for`: tahu berapa kali
+
+Rani mencetak nomor antrean 1 sampai 5:
 
 <TryIt>
+
 ```js
 for (let i = 1; i <= 5; i++) {
-  console.log("Putaran ke-" + i);
+  console.log(`Antrean ${i}`);
 }
-console.log("Selesai lari!");
 ```
+
 </TryIt>
 
-Kurung setelah `for` berisi tiga bagian yang dipisah titik koma:
+Ada tiga bagian di dalam kurung, dipisah titik koma:
 
-<Flow>
-<FlowStep icon="home" title="Mulai">`let i = 1` dijalankan sekali di awal</FlowStep>
-<FlowStep icon="search" title="Cek">`i <= 5` diperiksa sebelum setiap putaran</FlowStep>
-<FlowStep icon="code" title="Badan">Isi kurung kurawal dijalankan</FlowStep>
-<FlowStep icon="walk" title="Langkah">`i++` dijalankan setelah setiap putaran</FlowStep>
-</Flow>
+| Bagian | Artinya | Kapan jalan |
+|---|---|---|
+| `let i = 1` | Mulai dari 1 | Sekali, di awal |
+| `i <= 5` | Selama ini benar | Sebelum setiap putaran |
+| `i++` | Tambah 1 | Setelah setiap putaran |
 
-Ikuti isi memori di setiap putaran. Perhatikan kapan `i` berubah dan kapan loop berhenti:
+Coba ubah menjadi menghitung mundur: `let i = 5; i >= 1; i--`.
 
-<MemorySteps code={`let total = 0;\nfor (let i = 1; i <= 3; i++) {\n  total = total + i;\n}\nconsole.log(total);`} steps={[{ line: 1, vars: { total: "0" } }, { line: 2, vars: { i: "1" }, note: "Mulai: i = 1. Cek 1 <= 3, true." }, { line: 3, vars: { total: "1" }, note: "Putaran 1: 0 + 1" }, { line: 2, vars: { i: "2" }, note: "i++ lalu cek 2 <= 3, true." }, { line: 3, vars: { total: "3" }, note: "Putaran 2: 1 + 2" }, { line: 2, vars: { i: "3" }, note: "i++ lalu cek 3 <= 3, true." }, { line: 3, vars: { total: "6" }, note: "Putaran 3: 3 + 3" }, { line: 2, vars: { i: "4" }, note: "i++ lalu cek 4 <= 3, false. Loop berhenti." }, { line: 5, out: "6" }]} />
-
-Penghitung tidak harus naik satu. Kamu bisa mundur atau melompat:
+## Mengumpulkan hasil
 
 <TryIt>
+
 ```js
-// countdown
-for (let i = 5; i >= 1; i--) {
+let total = 0;
+
+for (let day = 1; day <= 7; day++) {
+  total += day * 10;
+}
+
+console.log(total);
+```
+
+</TryIt>
+
+Kotak `total` dibuat **sebelum** perulangan. Kalau dibuat di dalam, isinya kembali 0 di setiap putaran.
+
+## `while`: selama masih
+
+Pakai `while` kalau kamu tidak tahu berapa kali:
+
+<TryIt>
+
+```js
+let stock = 10;
+let boxes = 0;
+
+while (stock >= 3) {
+  stock -= 3;
+  boxes++;
+}
+
+console.log(`${boxes} kotak, sisa ${stock}`);
+```
+
+</TryIt>
+
+Sesuatu di dalam blok **harus** mengubah syaratnya. Hapus `stock -= 3`, dan perulangannya tidak pernah berhenti. Halaman ini menghentikannya setelah tiga detik. Di browser, tab-nya macet dan harus ditutup.
+
+## Berhenti dan lewati
+
+| Kata | Artinya |
+|---|---|
+| `break` | Keluar dari perulangan sekarang |
+| `continue` | Lewati sisa putaran ini, lanjut ke berikutnya |
+
+<TryIt>
+
+```js
+for (let i = 1; i <= 10; i++) {
+  if (i === 3) continue;
+  if (i === 6) break;
   console.log(i);
 }
-console.log("Mulai!");
-
-// even numbers only
-for (let i = 0; i <= 10; i += 2) {
-  console.log("Genap:", i);
-}
 ```
+
 </TryIt>
 
-## Loop while
+Tebak dulu hasilnya, baru jalankan.
 
-`while` artinya "selama". Ia terus mengulang **selama** syaratnya benar. Pakai `while` kalau kamu tidak tahu berapa kali harus mengulang.
+## Kerjakan di proyekmu
 
-<TryIt>
-```js
-let saldo = 20000;
-let cups = 0;
+<Steps>
 
-while (saldo >= 8000) {
-  saldo -= 8000;
-  cups++;
-}
+1. Tampilkan harga untuk 1 sampai 10 donat: `1 donat: 4000`, `2 donat: 8000`, dan seterusnya.
+2. Tabunganmu mulai dari 0 dan bertambah 75.000 per minggu. Dengan `while`, hitung berapa minggu sampai minimal 500.000.
 
-console.log(`Dapat ${cups} gelas, sisa Rp${saldo}`);
-```
-</TryIt>
-
-<MemorySteps code={`let saldo = 20000;\nlet cups = 0;\nwhile (saldo >= 8000) {\n  saldo -= 8000;\n  cups++;\n}`} steps={[{ line: 1, vars: { saldo: "20000" } }, { line: 2, vars: { cups: "0" } }, { line: 3, note: "20000 >= 8000? true" }, { line: 4, vars: { saldo: "12000" } }, { line: 5, vars: { cups: "1" } }, { line: 3, note: "12000 >= 8000? true" }, { line: 4, vars: { saldo: "4000" } }, { line: 5, vars: { cups: "2" } }, { line: 3, note: "4000 >= 8000? false. Berhenti." }]} />
-
-<Callout type="warning">
-Kalau syarat `while` tidak pernah menjadi `false`, loop berjalan selamanya. Ini disebut **infinite loop** dan bisa membuat browser macet. Pastikan ada sesuatu di dalam loop yang mendekatkan syarat ke `false`, seperti `saldo -= 8000`. Di Coding Class, kode yang macet dihentikan otomatis setelah beberapa detik.
-</Callout>
-
-## do...while
-
-Mirip `while`, tapi badan loop dijalankan **dulu**, baru syarat diperiksa. Jadi badannya pasti jalan minimal sekali:
-
-<TryIt>
-```js
-let attempt = 0;
-do {
-  attempt++;
-  console.log("Mencoba koneksi ke-" + attempt);
-} while (attempt < 3);
-```
-</TryIt>
-
-## break: berhenti sekarang juga
-
-`break` langsung keluar dari loop, walau syaratnya masih benar. Berguna saat yang dicari sudah ketemu:
-
-<TryIt>
-```js
-for (let seat = 1; seat <= 10; seat++) {
-  if (seat === 4) {
-    console.log("Kursi 4 kosong, aku duduk di sini");
-    break;
-  }
-  console.log("Kursi", seat, "terisi");
-}
-```
-</TryIt>
-
-## continue: lewati putaran ini
-
-`continue` melompati sisa badan loop dan langsung ke putaran berikutnya:
-
-<TryIt>
-```js
-for (let i = 1; i <= 7; i++) {
-  if (i % 2 === 0) {
-    continue; // skip even numbers
-  }
-  console.log("Ganjil:", i);
-}
-```
-</TryIt>
-
-<Compare>
-<Side title="break" tone="coral">
-
-Keluar dari loop sepenuhnya. Seperti berhenti lari karena hujan deras.
-
-</Side>
-<Side title="continue" tone="sky">
-
-Lewati satu putaran saja, lalu lanjut. Seperti melewati satu lubang lalu terus lari.
-
-</Side>
-</Compare>
+</Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `for (let i = 1; i < 5; i++)` padahal ingin sampai 5. Hanya 4 putaran.
-- `while (count < 10) { console.log(count); }` tanpa mengubah count. Tidak pernah berhenti.
-- `for (let i = 0, i < 5, i++)` dengan koma, bukan titik koma.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `i <= 5` kalau 5 ikut dihitung.
-- Ubah variabel syarat di dalam loop: `count++`.
-- `for (let i = 0; i < 5; i++)`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Kurang atau lebih satu putaran | `<` dan `<=` tertukar | Hitung putaran pertama dan terakhir dengan tangan |
+| Halaman macet | Syaratnya tidak pernah salah | Pastikan ada yang berubah di dalam |
+| Totalnya hanya nilai terakhir | `total` dibuat di dalam | Pindahkan ke atas perulangan |
 
 ## Ringkasan
 
 <Recap>
 
-- `for (mulai; cek; langkah)` cocok kalau jumlah putaran sudah diketahui.
-- `while (syarat)` mengulang selama syarat benar. Pastikan syaratnya suatu saat menjadi false.
-- `do...while` menjalankan badan minimal sekali.
-- `break` keluar dari loop, `continue` melompat ke putaran berikutnya.
+- `for` kalau jumlahnya diketahui, `while` kalau tergantung syarat.
+- Penampung hasil dibuat sebelum perulangan.
+- Sesuatu di dalam `while` harus mengubah syaratnya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-loop-01" />
-<Exercise id="javascript-loop-02" />
-<Exercise id="javascript-loop-03" />
+<Exercise id="javascript-loop-05" />
+
+<Exercise id="javascript-loop-06" />
+
+<Exercise id="javascript-loop-07" />

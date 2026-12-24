@@ -1,83 +1,140 @@
 ---
-title: COUNT, SUM, AVG, MIN, MAX
-description: Boil many rows down to one number, then name the result column with AS.
+title: "COUNT, SUM, AVG, MIN, MAX"
+description: "Turn many rows into one number for a report."
 track: sql
 module: Working with Data
 order: 1
-duration: 6
 level: pemula
-exercises: [sql-agregat-01, sql-agregat-02]
 tags: [count, sum, avg, min, max, alias]
-updatedAt: 2026-12-06
+duration: 10
+exercises: [sql-agregat-04, sql-agregat-05, sql-agregat-06, sql-agregat-07]
+updatedAt: 2026-12-24
 ---
 
-## Many rows, one answer
+## Goal
 
-<Scene action="think" say="How many orders are there?">
-Aggregate functions work on a group of rows and return **one** value: a count, a total, an average, the smallest or the biggest.
-</Scene>
+You can answer "how many?", "how much altogether?" and "what is the average?" with one query.
 
-<Flow>
-<FlowStep icon="list" title="COUNT">How many rows</FlowStep>
-<FlowStep icon="money" title="SUM">Total</FlowStep>
-<FlowStep icon="cpu" title="AVG">Average</FlowStep>
-<FlowStep icon="search" title="MIN / MAX">Smallest / biggest</FlowStep>
-</Flow>
+## Before you start
+
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Many rows, one number
 
 <TryIt>
+
 ```sql
-SELECT COUNT(*) FROM orders;
-SELECT SUM(stock), AVG(price), MIN(price), MAX(price) FROM products;
+SELECT COUNT(*) AS total_products
+FROM products;
 ```
+
 </TryIt>
 
-## Name it with AS
+Ten rows go in, one row comes out. Functions like this are called **aggregate functions**.
 
-<Compare>
-<Side title="No alias" tone="coral" good={false}>
-
-The column is called `AVG(price)`. Not easy to read.
-
-</Side>
-<Side title="With AS" tone="teal" good>
-
-`AVG(price) AS avg_price`
-
-</Side>
-</Compare>
+| Function | Answers |
+|---|---|
+| `COUNT(*)` | How many rows? |
+| `SUM(column)` | How much altogether? |
+| `AVG(column)` | What is the average? |
+| `MIN(column)` | What is the smallest? |
+| `MAX(column)` | What is the largest? |
 
 <TryIt>
+
 ```sql
 SELECT
-  COUNT(*) AS total_products,
-  ROUND(AVG(price)) AS avg_price
+  MIN(price) AS cheapest,
+  MAX(price) AS priciest,
+  AVG(price) AS average,
+  SUM(stock) AS items
+FROM products;
+```
+
+</TryIt>
+
+## Filter first, then count
+
+`WHERE` runs before the aggregate functions.
+
+<TryIt>
+
+```sql
+SELECT COUNT(*) AS drinks, AVG(price) AS average
 FROM products
 WHERE category = 'Minuman';
 ```
+
 </TryIt>
 
-<Chat>
-<Say who="kamu">Is `COUNT(city)` the same as `COUNT(*)`?</Say>
-<Say who="bit">Almost. `COUNT(*)` counts every row; `COUNT(city)` skips rows where city is `NULL`.</Say>
-</Chat>
+## Round
 
 <TryIt>
+
 ```sql
-SELECT COUNT(*) AS all_rows, COUNT(city) AS with_city FROM customers;
+SELECT ROUND(AVG(quantity), 1) AS average_quantity
+FROM orders;
 ```
+
 </TryIt>
+
+The second number is how many digits you want after the decimal point.
+
+## `COUNT` comes in three forms
+
+<TryIt>
+
+```sql
+SELECT
+  COUNT(*) AS customers,
+  COUNT(city) AS with_city,
+  COUNT(DISTINCT city) AS different_cities
+FROM customers;
+```
+
+</TryIt>
+
+`COUNT(*)` counts all rows. `COUNT(city)` skips `NULL`. `COUNT(DISTINCT city)` counts the different cities. The other functions skip `NULL` too.
+
+## Calculate inside the function
+
+What is all the stock worth?
+
+<TryIt>
+
+```sql
+SELECT SUM(price * stock) AS stock_value
+FROM products;
+```
+
+</TryIt>
+
+`price * stock` is worked out for each row, then everything is added up.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `misuse of aggregate` | `WHERE price = MAX(price)` | `ORDER BY price DESC LIMIT 1`, or a subquery |
+| The product name does not match its price | `SELECT name, MAX(price), MIN(price)` mixes one row with a counted result | Select only counted results, or use `GROUP BY` |
+| The sum is `NULL`, not 0 | `SUM` found no rows | `COALESCE(SUM(price), 0)` |
 
 ## Summary
 
 <Recap>
 
-- `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` summarize many rows.
-- `AS` names a result column (an alias).
-- `COUNT(*)` counts every row; `COUNT(column)` skips NULLs.
+- Aggregate functions turn many rows into one.
+- `WHERE` filters before counting.
+- `COUNT(*)` counts rows, `COUNT(column)` skips `NULL`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-agregat-01" />
-<Exercise id="sql-agregat-02" />
+<Exercise id="sql-agregat-04" />
+
+<Exercise id="sql-agregat-05" />
+
+<Exercise id="sql-agregat-06" />
+
+<Exercise id="sql-agregat-07" />

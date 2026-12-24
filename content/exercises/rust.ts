@@ -1,305 +1,396 @@
-import { blank, quiz } from "@/lib/exercise-pack";
+import type { Exercise } from "@/lib/exercise";
+import { ask, gap, order } from "@/lib/exercise-pack";
 
-const pack = [
-  quiz("rust-halo-01", 0, {
-    title: "Tanda seru",
-    prompt: "Tanda `!` pada `println!` menunjukkan bahwa itu adalah...",
-    hint: "Bukan fungsi biasa.",
-    options: [
-      ["Macro", "Betul. Macro diakhiri `!` dan diproses saat compile."],
-      ["Perintah wajib", "`!` tidak berarti wajib."],
-      ["Fungsi yang bisa error", "Error di Rust ditangani dengan Result, bukan `!`."],
-      ["Negasi (bukan)", "`!` di depan nilai bool berarti bukan, tapi di belakang nama berarti macro."],
+export const rust: Exercise[] = [
+  gap(
+    "rust-halo-03",
+    [
+      ["Program pertama", "A first program"],
+      ["Lengkapi supaya tampil `Rp7000`.", "Complete it so that it shows `Rp7000`."],
+      ["Nama fungsi tempat program mulai, lalu tanda yang mudah terlupa.", "The function where a program starts, then a sign that is easy to forget."],
+      ["Tanpa `!`, Rust mencari fungsi biasa bernama `println` dan tidak menemukannya.", "Without the `!`, Rust looks for an ordinary function `println` and finds none."],
     ],
-  }, {
-    title: "The exclamation mark",
-    prompt: "The `!` in `println!` shows that it's a...",
-    hint: "Not a plain function.",
-    options: [
-      ["Macro", "Right. Macros end in `!` and are processed at compile time."],
-      ["Required command", "`!` doesn't mean required."],
-      ["Function that can fail", "Rust handles errors with Result, not `!`."],
-      ["Negation (not)", "`!` before a bool means not, but after a name it means macro."],
+    'fn [[0]]() {\n    println[[1]]("Rp[[2]]", 3500 * 2);\n}',
+    [["main"], ["!"], ["{}"]],
+  ),
+  ask(
+    "rust-halo-04",
+    ["Pesan dari Cargo", "A message from Cargo"],
+    ["`cargo run` menjawab `could not find Cargo.toml`. Apa yang terjadi?", "`cargo run` answers `could not find Cargo.toml`. What happened?"],
+    ["Cargo mencari proyek di folder tempat terminal berada.", "Cargo looks for a project in the folder the terminal is in."],
+    [
+      [["Terminal tidak berada di folder proyek", "The terminal is not in the project folder"], ["Masuk dulu dengan `cd`.", "Go there first with `cd`."]],
+      [["Rust belum terpasang", "Rust is not installed"], ["Kalau begitu `cargo` sendiri tidak dikenal.", "Then `cargo` itself would be unknown."]],
+      [["`main.rs` berisi kesalahan", "`main.rs` holds a mistake"], ["Cargo belum sampai membaca kodemu.", "Cargo has not read your code yet."]],
+      [["Kamu harus membuat `Cargo.toml` sendiri", "You have to write `Cargo.toml` yourself"], ["`cargo new` sudah membuatnya.", "`cargo new` already made it."]],
     ],
-  }),
-  blank("rust-halo-02", "[[0]] main() {\n    let city = \"Malang\";\n    println!(\"Aku dari [[1]]\");\n}", [["fn"], ["{city}"]], {
-    title: "Tampilkan kota",
-    prompt: "Lengkapi kata kunci fungsi, lalu sisipkan variabel city langsung di dalam teks.",
-    hint: "Kata kunci dua huruf, lalu nama variabel di dalam kurung kurawal.",
-  }, {
-    title: "Print the city",
-    prompt: "Fill in the function keyword, then put the city variable straight into the text.",
-    hint: "A two-letter keyword, then the variable name in curly braces.",
-  }),
-  quiz("rust-variabel-01", 2, {
-    title: "Kenapa error",
-    prompt: "`let score = 10; score += 5;` gagal compile. Perbaikannya...",
-    hint: "Variabel Rust tetap secara default.",
-    options: [
-      ["Ganti `+=` dengan `=+`", "Bukan masalah operator."],
-      ["Tambah `const` di depan", "const juga tidak bisa diubah."],
-      ["Tulis `let mut score = 10;`", "Betul. `mut` mengizinkan variabel diubah."],
-      ["Beri tipe `: i32`", "Tipe tidak membuat variabel bisa diubah."],
+  ),
+  order(
+    "rust-halo-05",
+    [
+      ["Proyek baru", "A new project"],
+      ["Susun dari terminal kosong sampai programmu tampil.", "Arrange the steps from an empty terminal to your program on screen."],
+      ["Masuk ke folder proyek sebelum menjalankan apa pun.", "Go into the project folder before you run anything."],
+      ["`cargo run` meng-compile sendiri kalau kodenya berubah.", "`cargo run` compiles by itself when the code changed."],
     ],
-  }, {
-    title: "Why the error",
-    prompt: "`let score = 10; score += 5;` fails to compile. The fix is...",
-    hint: "Rust variables are fixed by default.",
-    options: [
-      ["Swap `+=` for `=+`", "It isn't an operator problem."],
-      ["Add `const` in front", "const can't change either."],
-      ["Write `let mut score = 10;`", "Right. `mut` lets the variable change."],
-      ["Add the type `: i32`", "A type doesn't make a variable changeable."],
+    ["cargo new learn", "cd learn", "Ubah src/main.rs", "Simpan file", "cargo run"],
+    ["cargo new learn", "cd learn", "Change src/main.rs", "Save the file", "cargo run"],
+  ),
+
+  gap(
+    "rust-variabel-03",
+    [
+      ["Yang boleh berubah", "What may change"],
+      ["Jumlahnya bertambah, namanya tidak.", "The quantity grows, the name does not."],
+      ["Variabel biasa tidak bisa berubah. Satu kata tambahan mengizinkannya.", "A plain variable cannot change. One extra word allows it."],
+      ["Tanpa `mut`: `E0384: cannot assign twice to immutable variable`.", "Without `mut`: `E0384: cannot assign twice to immutable variable`."],
     ],
-  }),
-  blank("rust-variabel-02", "let [[0]] coins = 0;\ncoins += 10;\nlet big = coins [[1]] i64;", [["mut"], ["as"]], {
-    title: "Ubah dan konversi",
-    prompt: "Buat coins bisa diubah, lalu ubah jadi i64.",
-    hint: "Kata kunci \"bisa berubah\", lalu kata konversi tipe.",
-  }, {
-    title: "Change and convert",
-    prompt: "Make coins changeable, then convert it to i64.",
-    hint: "The \"can change\" keyword, then the type conversion word.",
-  }),
-  quiz("rust-alur-01", 3, {
-    title: "Rentang",
-    prompt: "Berapa kali `for i in 0..5` berputar?",
-    hint: "`..` tidak termasuk angka akhir.",
-    options: [
-      ["6", "Itu kalau memakai `0..=5`."],
-      ["4", "Mulainya dari 0, jadi lebih dari 4."],
-      ["Tak terbatas", "Rentang ini punya akhir."],
-      ["5", "Betul. 0, 1, 2, 3, 4."],
+    '[[0]] name = "Sari";\nlet [[1]] quantity = 3;\nquantity += 1;\nprintln!("{[[2]]}: {quantity}"); // Sari: 4',
+    [["let"], ["mut"], ["name"]],
+  ),
+  ask(
+    "rust-variabel-04",
+    ["Tipe yang berbeda", "Different types"],
+    ["`let weight = 0.25; let quantity = 4;` lalu `weight * quantity` ditolak. Apa yang benar?", "`let weight = 0.25; let quantity = 4;` and then `weight * quantity` is refused. What is right?"],
+    ["Rust tidak pernah mengubah tipe sendiri.", "Rust never converts types by itself."],
+    [
+      [["`weight * quantity as f64`", "`weight * quantity as f64`"], ["Sekarang keduanya `f64`.", "Now both are `f64`."]],
+      [["`weight * \"quantity\"`", "`weight * \"quantity\"`"], ["Itu teks.", "That is text."]],
+      [["`weight as u32 * quantity`", "`weight as u32 * quantity`"], ["0.25 menjadi 0, jadi hasilnya 0.", "0.25 becomes 0, so the result is 0."]],
+      [["`mut weight * quantity`", "`mut weight * quantity`"], ["`mut` hanya mengizinkan perubahan.", "`mut` only allows changes."]],
     ],
-  }, {
-    title: "Ranges",
-    prompt: "How many times does `for i in 0..5` loop?",
-    hint: "`..` doesn't include the end number.",
-    options: [
-      ["6", "That's with `0..=5`."],
-      ["4", "It starts at 0, so it's more than 4."],
-      ["Forever", "This range has an end."],
-      ["5", "Right. 0, 1, 2, 3, 4."],
+  ),
+  ask(
+    "rust-variabel-05",
+    ["parse selalu gagal", "parse always fails"],
+    ["Kamu membaca `3` dengan `read_line`, tapi `text.parse::<u32>()` selalu memberi `Err`. Kenapa?", "You read `3` with `read_line`, but `text.parse::<u32>()` always gives an `Err`. Why?"],
+    ["Tombol apa yang ditekan setelah angkanya?", "Which key did you press after the number?"],
+    [
+      [["Enter ikut terbaca, jadi perlu `trim()`", "The Enter is read too, so you need `trim()`"], ["Teksnya `\"3\\n\"`, bukan `\"3\"`.", "The text is `\"3\\n\"`, not `\"3\"`."]],
+      [["`u32` tidak bisa menyimpan 3", "A `u32` cannot hold 3"], ["Bisa, sampai lebih dari 4 miliar.", "It can, up to more than 4 billion."]],
+      [["`parse` hanya untuk `f64`", "`parse` only works for `f64`"], ["Untuk banyak tipe.", "It works for many types."]],
+      [["Kurang `println!`", "A missing `println!`"], ["Itu hanya menampilkan.", "That only shows things."]],
     ],
-  }),
-  blank("rust-alur-02", "let hp = 12;\nlet label = [[0]] hp > 50 { \"sehat\" } else { \"lemah\" };\nlet mut n = 0;\nlet x = [[1]] {\n    n += 1;\n    if n == 4 { break n * 2; }\n};", [["if"], ["loop"]], {
-    title: "Ekspresi",
-    prompt: "Isi label dengan if sebagai ekspresi, lalu pakai loop yang mengembalikan nilai lewat break.",
-    hint: "Kata kondisi, lalu loop tanpa syarat.",
-  }, {
-    title: "Expressions",
-    prompt: "Fill label using if as an expression, then use a loop that returns a value through break.",
-    hint: "The condition word, then the loop with no condition.",
-  }),
-  quiz("rust-fungsi-01", 1, {
-    title: "Titik koma",
-    prompt: "`fn double(x: i32) -> i32 { x * 2; }` gagal compile. Kenapa?",
-    hint: "Perhatikan akhir baris.",
-    options: [
-      ["x harus mut", "x tidak diubah, jadi tidak perlu mut."],
-      ["Titik koma membuat badan fungsi tidak menghasilkan i32", "Betul. Hapus titik komanya: `x * 2`."],
-      ["Tipe hasil harus ditulis `: i32`", "Tipe hasil memang ditulis dengan `->`."],
-      ["Fungsi wajib memakai return", "Ekspresi terakhir tanpa titik koma sudah cukup."],
+  ),
+
+  gap(
+    "rust-alur-03",
+    [
+      ["Jam buka", "Opening hours"],
+      ["Lengkapi `match` yang memberi hasil.", "Complete a `match` that gives a result."],
+      ["Dua pilihan digabung dengan garis tegak. \"Selain itu\" adalah garis bawah.", "A vertical bar joins two options. \"Anything else\" is an underscore."],
+      ["Tanpa `_`, Rust menolak karena masih ada hari lain.", "Without the `_`, Rust refuses, because there are other days."],
     ],
-  }, {
-    title: "The semicolon",
-    prompt: "`fn double(x: i32) -> i32 { x * 2; }` fails to compile. Why?",
-    hint: "Look at the end of the line.",
-    options: [
-      ["x must be mut", "x isn't changed, so it doesn't need mut."],
-      ["The semicolon means the body doesn't produce an i32", "Right. Remove the semicolon: `x * 2`."],
-      ["The result type must be written `: i32`", "Result types are written with `->`."],
-      ["Functions must use return", "A last expression without a semicolon is enough."],
+    'let hours = [[0]] day {\n    "Saturday" | "Sunday" [[1]] "10-15",\n    [[2]] => "8-17",\n};',
+    [["match"], ["=>"], ["_"]],
+  ),
+  ask(
+    "rust-alur-04",
+    ["Berapa kali?", "How many times?"],
+    ["Berapa kali isi `for n in 1..5 { ... }` dijalankan?", "How often does the body of `for n in 1..5 { ... }` run?"],
+    ["Tanpa `=`, angka terakhir tidak ikut.", "Without `=`, the last number is left out."],
+    [
+      [["4 kali", "4 times"], ["1, 2, 3, 4.", "1, 2, 3, 4."]],
+      [["5 kali", "5 times"], ["Itu `1..=5`.", "That is `1..=5`."]],
+      [["6 kali", "6 times"], ["Itu `0..=5`.", "That is `0..=5`."]],
+      [["Terus-menerus", "Forever"], ["Itu `loop`.", "That is a `loop`."]],
     ],
-  }),
-  blank("rust-fungsi-02", "fn area(w: u32, h: u32) [[0]] u32 {\n    w * h\n}", [["->"]], {
-    title: "Tipe hasil",
-    prompt: "Tulis tanda yang menunjukkan tipe hasil fungsi.",
-    hint: "Panah dari tanda minus dan lebih besar.",
-  }, {
-    title: "The result type",
-    prompt: "Write the sign that shows the function's result type.",
-    hint: "An arrow made of a minus and a greater-than sign.",
-  }),
-  quiz("rust-ownership-01", 0, {
-    title: "Setelah move",
-    prompt: "`let a = String::from(\"x\"); let b = a; println!(\"{a}\");` Apa yang terjadi?",
-    hint: "String berpindah pemilik.",
-    options: [
-      ["Error compile: a sudah dipindahkan ke b", "Betul. Pakai `a.clone()` kalau butuh keduanya."],
-      ["Tampil x", "a tidak lagi memiliki teks itu."],
-      ["Tampil teks kosong", "Rust tidak membiarkan a dipakai sama sekali."],
-      ["Program crash saat jalan", "Rust menangkapnya saat compile, sebelum program jalan."],
+  ),
+  gap(
+    "rust-alur-05",
+    [
+      ["Berhenti di waktu yang tepat", "Stop at the right time"],
+      ["Jual 2 donat per putaran sampai stok habis. Berapa putaran?", "Sell 2 donuts each round until the stock is gone. How many rounds?"],
+      ["6, 4, 2, 0.", "6, 4, 2, 0."],
+      ["Setelah putaran ke-3 stoknya 0, lalu `break`.", "After round 3 the stock is 0, then `break`."],
     ],
-  }, {
-    title: "After a move",
-    prompt: "`let a = String::from(\"x\"); let b = a; println!(\"{a}\");` What happens?",
-    hint: "The String changes owner.",
-    options: [
-      ["Compile error: a was moved to b", "Right. Use `a.clone()` if you need both."],
-      ["It prints x", "a no longer owns that text."],
-      ["It prints empty text", "Rust won't let a be used at all."],
-      ["It crashes at runtime", "Rust catches it at compile time, before the program runs."],
+    'let mut stock = 6;\nlet mut rounds = 0;\n[[0]] {\n    if stock == 0 {\n        [[1]];\n    }\n    stock -= 2;\n    rounds += 1;\n}\nprintln!("{rounds}"); // [[2]]',
+    [["loop"], ["break"], ["3"]],
+  ),
+
+  gap(
+    "rust-fungsi-03",
+    [
+      ["Harga total", "The total price"],
+      ["Fungsi ini menerima dua `u32` dan memberi `u32`.", "This function takes two `u32`s and gives a `u32`."],
+      ["Tipe hasil ditulis setelah tanda panah.", "The type of the result comes after an arrow."],
+      ["Baris terakhir tanpa `;` menjadi hasilnya.", "The last line without a `;` is the result."],
     ],
-  }),
-  blank("rust-ownership-02", "let a = String::from(\"peta\");\nlet b = a.[[0]]();\nprintln!(\"{a} {b}\");", [["clone"]], {
-    title: "Dua salinan",
-    prompt: "Buat b sebagai salinan penuh supaya a tetap bisa dipakai.",
-    hint: "Method untuk menggandakan.",
-  }, {
-    title: "Two copies",
-    prompt: "Make b a full copy so a can still be used.",
-    hint: "The duplicating method.",
-  }),
-  quiz("rust-borrow-01", 2, {
-    title: "Aturan pinjam",
-    prompt: "Mana yang diizinkan Rust pada saat yang sama?",
-    hint: "Banyak pembaca atau satu penulis.",
-    options: [
-      ["Dua `&mut` ke variabel yang sama", "Hanya boleh satu peminjam yang mengubah."],
-      ["Satu `&mut` dan satu `&` sekaligus", "Saat ada &mut, tidak boleh ada peminjam lain."],
-      ["Tiga `&` ke variabel yang sama", "Betul. Banyak peminjam baca boleh bersamaan."],
-      ["Tidak ada, Rust melarang semua peminjaman", "Peminjaman justru inti Rust."],
+    "[[0]] total(price: u32, quantity: [[1]]) [[2]] u32 {\n    price * quantity\n}",
+    [["fn"], ["u32"], ["->"]],
+  ),
+  ask(
+    "rust-fungsi-04",
+    ["Satu titik koma", "One semicolon"],
+    ["`fn total(price: u32) -> u32 { price * 2; }` ditolak: `expected u32, found ()`. Kenapa?", "`fn total(price: u32) -> u32 { price * 2; }` is refused: `expected u32, found ()`. Why?"],
+    ["Baca lagi akhir baris terakhir.", "Look again at the end of the last line."],
+    [
+      [["`;` membuang hasilnya", "The `;` throws the result away"], ["Hapus `;`, atau tulis `return price * 2;`.", "Remove the `;`, or write `return price * 2;`."]],
+      [["`u32` tidak bisa dikali", "You cannot multiply a `u32`"], ["Bisa.", "You can."]],
+      [["`return` selalu wajib", "`return` is always required"], ["Tidak, baris terakhir tanpa `;` sudah menjadi hasil.", "No, a last line without `;` is the result."]],
+      [["`price` harus `mut`", "`price` has to be `mut`"], ["Nilainya tidak diubah.", "It is not changed."]],
     ],
-  }, {
-    title: "Borrowing rules",
-    prompt: "Which does Rust allow at the same time?",
-    hint: "Many readers or one writer.",
-    options: [
-      ["Two `&mut` to the same variable", "Only one borrower may change it."],
-      ["One `&mut` and one `&` together", "While a &mut exists, no other borrows are allowed."],
-      ["Three `&` to the same variable", "Right. Many read-only borrows can coexist."],
-      ["None, Rust bans all borrowing", "Borrowing is at the heart of Rust."],
+  ),
+  ask(
+    "rust-fungsi-05",
+    ["Mungkin tidak ada", "It may not be there"],
+    ["`try_sell(stock: u32, quantity: u32) -> Option<u32>` memberi sisa stok. Apa hasil `try_sell(1, 2)`?", "`try_sell(stock: u32, quantity: u32) -> Option<u32>` gives the stock that is left. What does `try_sell(1, 2)` give?"],
+    ["Sisanya akan menjadi minus, dan `u32` tidak bisa minus.", "The rest would be below zero, and a `u32` cannot be."],
+    [
+      [["`None`", "`None`"], ["Penjualannya tidak bisa, dan pemanggil harus menanganinya.", "The sale is not possible, and the caller has to handle that."]],
+      [["`Some(-1)`", "`Some(-1)`"], ["`u32` tidak pernah minus.", "A `u32` is never below zero."]],
+      [["`Some(0)`", "`Some(0)`"], ["Itu hasil `try_sell(2, 2)`.", "That is `try_sell(2, 2)`."]],
+      [["`null`", "`null`"], ["Rust tidak punya `null`.", "Rust has no `null`."]],
     ],
-  }),
-  blank("rust-borrow-02", "fn shout(text: [[0]] String) {\n    text.push_str(\"!\");\n}\n\nlet mut s = String::from(\"halo\");\nshout([[1]] s);", [["&mut"], ["&mut"]], {
-    title: "Pinjam untuk mengubah",
-    prompt: "Buat shout meminjam teks dan boleh mengubahnya, di parameter dan saat memanggil.",
-    hint: "Tanda pinjam diikuti kata \"bisa berubah\".",
-  }, {
-    title: "Borrow to change",
-    prompt: "Make shout borrow the text and be allowed to change it, in the parameter and the call.",
-    hint: "The borrow sign followed by the \"changeable\" word.",
-  }),
-  quiz("rust-struct-01", 3, {
-    title: "Memanggil new",
-    prompt: "`impl Hero { fn new(name: &str) -> Self { ... } }` Cara memanggilnya adalah...",
-    hint: "Fungsi tanpa self dipanggil lewat nama tipe.",
-    options: [
-      ["`Hero.new(\"Bit\")`", "Titik dipakai untuk method pada objek, bukan fungsi tipe."],
-      ["`new Hero(\"Bit\")`", "Rust tidak punya kata kunci new."],
-      ["`Hero->new(\"Bit\")`", "Rust tidak memakai panah untuk ini."],
-      ["`Hero::new(\"Bit\")`", "Betul. Dua titik dua untuk fungsi milik tipe."],
+  ),
+
+  ask(
+    "rust-ownership-03",
+    ["Milik siapa?", "Who owns it?"],
+    ["`let donut = String::from(\"Donut\"); let gift = donut;` Siapa yang memiliki teksnya sekarang?", "`let donut = String::from(\"Donut\"); let gift = donut;` Who owns the text now?"],
+    ["Setiap nilai punya tepat satu pemilik.", "Every value has exactly one owner."],
+    [
+      [["`gift`", "`gift`"], ["`donut` tidak bisa dipakai lagi.", "You can no longer use `donut`."]],
+      [["`donut`", "`donut`"], ["Teksnya sudah pindah.", "The text has moved."]],
+      [["Keduanya", "Both"], ["Pemilik selalu satu.", "There is always one owner."]],
+      [["Tidak ada", "Nobody"], ["Nilai tanpa pemilik langsung dibersihkan.", "A value without an owner is cleaned up at once."]],
     ],
-  }, {
-    title: "Calling new",
-    prompt: "`impl Hero { fn new(name: &str) -> Self { ... } }` How do you call it?",
-    hint: "Functions without self are called through the type name.",
-    options: [
-      ["`Hero.new(\"Bit\")`", "A dot is for methods on a value, not type functions."],
-      ["`new Hero(\"Bit\")`", "Rust has no new keyword."],
-      ["`Hero->new(\"Bit\")`", "Rust doesn't use an arrow for this."],
-      ["`Hero::new(\"Bit\")`", "Right. Double colon for functions that belong to a type."],
+  ),
+  gap(
+    "rust-ownership-04",
+    [
+      ["Dua kue sungguhan", "Two real cakes"],
+      ["`wrap` mengambil kuenya. Kamu masih mau memakai yang asli sesudahnya.", "`wrap` takes the cake. You still want to use the original afterwards."],
+      ["Minta salinan penuh, dengan sengaja.", "Ask for a full copy, on purpose."],
+      ["Yang berpindah ke `wrap` hanya salinannya.", "Only the copy moves into `wrap`."],
     ],
-  }),
-  blank("rust-struct-02", "impl Counter {\n    fn bump([[0]] self) {\n        self.count += 1;\n    }\n}", [["&mut"]], {
-    title: "Method pengubah",
-    prompt: "Method ini mengubah count. Lengkapi jenis self-nya.",
-    hint: "Pinjaman yang boleh mengubah.",
-  }, {
-    title: "A changing method",
-    prompt: "This method changes count. Fill in the kind of self.",
-    hint: "The borrow that's allowed to change things.",
-  }),
-  quiz("rust-enum-01", 1, {
-    title: "Pengganti null",
-    prompt: "Fungsi mencari pengguna, dan bisa saja tidak ketemu. Tipe hasil yang paling tepat di Rust adalah...",
-    hint: "Ada isinya atau tidak.",
-    options: [
-      ["`User` dan kembalikan null kalau tidak ada", "Rust tidak punya null."],
-      ["`Option<User>`", "Betul. Some(user) kalau ketemu, None kalau tidak."],
-      ["`bool`", "bool tidak membawa data pengguna."],
-      ["`String`", "Teks tidak cocok untuk data pengguna lengkap."],
+    'let donut = [[0]]::from("Donut");\nlet packed = wrap(donut.[[1]]());\nprintln!("{packed} {donut}");',
+    [["String"], ["clone"]],
+  ),
+  ask(
+    "rust-ownership-05",
+    ["Kenapa angka boleh?", "Why are numbers fine?"],
+    ["`let price = 7000; let same = price; println!(\"{price}\");` jalan, tapi dengan `String` tidak. Kenapa?", "`let price = 7000; let same = price; println!(\"{price}\");` works, but not with a `String`. Why?"],
+    ["Seberapa mahal menyalinnya?", "How expensive is copying it?"],
+    [
+      [["Angka kecil dan tetap ukurannya, jadi disalin otomatis", "A number is small with a fixed size, so it is copied by itself"], ["`String` bisa sangat besar. Salinannya harus kamu minta.", "A `String` can be huge. You have to ask for a copy."]],
+      [["Angka tidak punya pemilik", "Numbers have no owner"], ["Punya juga. `same` memiliki salinannya.", "They do. `same` owns the copy."]],
+      [["`println!` hanya menerima angka", "`println!` only takes numbers"], ["Teks juga.", "It takes text too."]],
+      [["`price` otomatis `mut`", "`price` is `mut` by itself"], ["Tidak, dan tidak ada yang berubah di sini.", "It is not, and nothing changes here."]],
     ],
-  }, {
-    title: "Instead of null",
-    prompt: "A function looks up a user, who might not exist. The best result type in Rust is...",
-    hint: "Either something or nothing.",
-    options: [
-      ["`User`, returning null when missing", "Rust has no null."],
-      ["`Option<User>`", "Right. Some(user) when found, None when not."],
-      ["`bool`", "A bool carries no user data."],
-      ["`String`", "Text doesn't fit full user data."],
+  ),
+
+  gap(
+    "rust-borrow-03",
+    [
+      ["Pinjamkan untuk diubah", "Lend it to be changed"],
+      ["`add_sugar` menambah teks pada kue yang asli.", "`add_sugar` adds text to the original cake."],
+      ["Izin mengubah ditulis di tiga tempat.", "Permission to change it is written in three places."],
+      ["Setelah pemanggilan, `cake` tetap milikmu.", "After the call, `cake` is still yours."],
     ],
-  }),
-  blank("rust-enum-02", "[[0]] find(&bag, \"kunci\") {\n    [[1]](i) => println!(\"slot {i}\"),\n    None => println!(\"tidak ada\"),\n}", [["match"], ["Some"]], {
-    title: "Periksa hasil",
-    prompt: "Periksa Option hasil find dan tangani kasus ada isinya.",
-    hint: "Kata kunci pemeriksa pola, lalu varian \"ada isinya\".",
-  }, {
-    title: "Check the result",
-    prompt: "Check the Option from find and handle the case where there's a value.",
-    hint: "The pattern-checking keyword, then the \"has a value\" variant.",
-  }),
-  quiz("rust-koleksi-01", 0, {
-    title: "Ambil yang aman",
-    prompt: "`let v = vec![1, 2, 3];` Mana yang tidak membuat program panik kalau indeksnya di luar batas?",
-    hint: "Yang mengembalikan Option.",
-    options: [
-      ["`v.get(10)`", "Betul. Hasilnya None, bukan panik."],
-      ["`v[10]`", "Indeks langsung di luar batas membuat panik."],
-      ["`v.at(10)`", "Vec Rust tidak punya at."],
-      ["`v.index(10)`", "Ini sama saja dengan v[10]."],
+    'fn add_sugar(cake: [[0]] String) {\n    cake.push_str(" sugar");\n}\n\nlet [[1]] cake = String::from("Donut");\nadd_sugar([[2]] cake);',
+    [["&mut"], ["mut"], ["&mut"]],
+  ),
+  ask(
+    "rust-borrow-04",
+    ["Tolak atau terima?", "Refused or fine?"],
+    ["`let first = &prices[0]; prices.push(15000); println!(\"{first}\");` Kenapa Rust menolaknya?", "`let first = &prices[0]; prices.push(15000); println!(\"{first}\");` Why does Rust refuse it?"],
+    ["Apa yang bisa terjadi pada daftar yang bertambah panjang?", "What can happen to a list that grows?"],
+    [
+      [["`push` bisa memindahkan daftarnya, dan `first` menunjuk ke tempat lama", "`push` may move the list, and `first` would point to the old place"], ["Pakai `first` sebelum `push`, atau salin angkanya.", "Use `first` before the `push`, or copy the number."]],
+      [["15000 terlalu besar", "15000 is too large"], ["Cukup untuk `i32` dan `u32`.", "It fits in an `i32` and a `u32`."]],
+      [["`prices[0]` tidak ada", "`prices[0]` does not exist"], ["Compiler tidak memeriksa itu di sini.", "That is not what the compiler checks here."]],
+      [["Hanya boleh ada satu `&` di seluruh program", "A program may only have one `&`"], ["Pembaca boleh banyak, selama tidak ada yang mengubah.", "There can be many readers, as long as nobody changes it."]],
     ],
-  }, {
-    title: "The safe way",
-    prompt: "`let v = vec![1, 2, 3];` Which won't panic when the index is out of range?",
-    hint: "The one that returns an Option.",
-    options: [
-      ["`v.get(10)`", "Right. It gives None, not a panic."],
-      ["`v[10]`", "Direct indexing out of range panics."],
-      ["`v.at(10)`", "Rust's Vec has no at."],
-      ["`v.index(10)`", "That's the same as v[10]."],
+  ),
+  ask(
+    "rust-borrow-05",
+    ["Fungsi yang hanya membaca", "A function that only reads"],
+    ["`count_letters` hanya menghitung huruf. Tipe masukan mana yang paling berguna?", "`count_letters` only counts letters. Which input type is the most useful?"],
+    ["Pemanggil harus tetap memiliki teksnya, dan `\"teks\"` langsung juga harus bisa.", "The caller has to keep the text, and a plain `\"text\"` should work too."],
+    [
+      [["`text: &str`", "`text: &str`"], ["Menerima `\"teks\"` dan `&String`.", "It takes a `\"text\"` and a `&String`."]],
+      [["`text: String`", "`text: String`"], ["Mengambil teksnya dari pemanggil.", "It takes the text away from the caller."]],
+      [["`text: &mut String`", "`text: &mut String`"], ["Meminta izin mengubah yang tidak dibutuhkan.", "It asks for permission to change, which it does not need."]],
+      [["`text: usize`", "`text: usize`"], ["Itu angka.", "That is a number."]],
     ],
-  }),
-  blank("rust-koleksi-02", "let doubled: Vec<i32> = nums.iter()\n    .[[0]](|n| n * 2)\n    .[[1]]();", [["map"], ["collect"]], {
-    title: "Kali dua",
-    prompt: "Kalikan setiap angka dengan dua, lalu kumpulkan jadi Vec.",
-    hint: "Langkah \"ubah\", lalu langkah \"kumpulkan\".",
-  }, {
-    title: "Times two",
-    prompt: "Multiply every number by two, then gather them into a Vec.",
-    hint: "The \"transform\" step, then the \"gather\" step.",
-  }),
-  quiz("rust-result-01", 2, {
-    title: "Tanda tanya",
-    prompt: "Di dalam fungsi yang mengembalikan Result, `let n: i32 = text.parse()?;` artinya...",
-    hint: "Apa yang terjadi kalau parse gagal?",
-    options: [
-      ["Abaikan error dan pakai 0", "? tidak memberi nilai cadangan."],
-      ["Panik kalau gagal", "Itu perilaku unwrap."],
-      ["Kalau gagal, langsung kembalikan Err dari fungsi ini", "Betul. Kalau berhasil, n berisi angkanya."],
-      ["Tanyakan ke pengguna", "? tidak berhubungan dengan input pengguna."],
+  ),
+
+  gap(
+    "rust-struct-03",
+    [
+      ["Method untuk kue", "A method for a cake"],
+      ["`sell` mengurangi stok, jadi kuenya berubah.", "`sell` lowers the stock, so the cake changes."],
+      ["Method ditulis di blok sendiri, terpisah dari datanya.", "Methods go in a block of their own, apart from the data."],
+      ["Dengan `&self` saja, Rust menolak: `E0594`.", "With only `&self`, Rust refuses: `E0594`."],
     ],
-  }, {
-    title: "The question mark",
-    prompt: "Inside a function that returns a Result, `let n: i32 = text.parse()?;` means...",
-    hint: "What happens if parse fails?",
-    options: [
-      ["Ignore the error and use 0", "? gives no fallback value."],
-      ["Panic on failure", "That's what unwrap does."],
-      ["On failure, return the Err from this function right away", "Right. On success, n holds the number."],
-      ["Ask the user", "? has nothing to do with user input."],
+    "[[0]] Cake {\n    stock: u32,\n}\n\n[[1]] Cake {\n    fn sell(&[[2]] self, quantity: u32) {\n        self.stock -= quantity;\n    }\n}",
+    [["struct"], ["impl"], ["mut"]],
+  ),
+  ask(
+    "rust-struct-04",
+    ["Tampilkan untuk memeriksa", "Show it to check"],
+    ["`println!(\"{donut:?}\");` ditolak: `Cake doesn't implement Debug`. Apa yang ditambahkan?", "`println!(\"{donut:?}\");` is refused: `Cake doesn't implement Debug`. What do you add?"],
+    ["Rust bisa menulis kemampuan ini untukmu.", "Rust can write this ability for you."],
+    [
+      [["`#[derive(Debug)]` di atas `struct Cake`", "`#[derive(Debug)]` above `struct Cake`"], ["Tampil sebagai `Cake { stock: 3 }`.", "It shows as `Cake { stock: 3 }`."]],
+      [["`mut` di depan `donut`", "`mut` before `donut`"], ["Itu untuk mengubah.", "That is for changing it."]],
+      [["`use Debug;` di atas file", "`use Debug;` at the top"], ["Itu tidak memberi kemampuan ke `Cake`.", "That does not give `Cake` the ability."]],
+      [["`donut.clone()`", "`donut.clone()`"], ["Salinannya punya masalah yang sama.", "The copy has the same problem."]],
     ],
-  }),
-  blank("rust-result-02", "fn check_age(age: i32) -> Result<i32, String> {\n    if age < 0 {\n        return [[0]](\"umur negatif\".to_string());\n    }\n    [[1]](age)\n}", [["Err"], ["Ok"]], {
-    title: "Berhasil atau gagal",
-    prompt: "Kembalikan kegagalan untuk umur negatif, dan keberhasilan untuk sisanya.",
-    hint: "Dua varian Result.",
-  }, {
-    title: "Success or failure",
-    prompt: "Return a failure for negative ages, and a success otherwise.",
-    hint: "The two variants of Result.",
-  }),
+  ),
+  ask(
+    "rust-struct-05",
+    ["Titik atau dua titik dua?", "A dot or two colons?"],
+    ["Kenapa `Cake::new(...)` memakai `::`, tapi `donut.sell(2)` memakai titik?", "Why does `Cake::new(...)` use `::`, while `donut.sell(2)` uses a dot?"],
+    ["Apakah sudah ada kuenya?", "Is there a cake yet?"],
+    [
+      [["`new` tidak punya `self`, karena kuenya belum ada", "`new` has no `self`, because there is no cake yet"], ["`sell` bekerja pada satu kue yang sudah ada.", "`sell` works on one cake that exists."]],
+      [["`::` lebih cepat", "`::` is faster"], ["Tidak ada bedanya.", "There is no difference."]],
+      [["`new` adalah kata kunci Rust", "`new` is a Rust keyword"], ["Hanya kebiasaan nama.", "It is only a customary name."]],
+      [["`sell` ada di file lain", "`sell` is in another file"], ["Letaknya tidak berpengaruh.", "Its place does not matter."]],
+    ],
+  ),
+
+  gap(
+    "rust-enum-03",
+    [
+      ["Kembalian", "Change"],
+      ["Keluarkan uang yang dibayar dari pilihan `Cash`.", "Take the money paid out of the `Cash` choice."],
+      ["Sebut nama enum, lalu pilihannya.", "Name the enum, then the choice."],
+      ["`paid` menjadi variabel yang bisa dipakai di kanan `=>`.", "`paid` becomes a variable you can use to the right of `=>`."],
+    ],
+    'match payment {\n    [[0]]::Cash { [[1]] } => format!("Change {}", paid - total),\n    Payment::Transfer(bank) => format!("Transfer {[[2]]}"),\n}',
+    [["Payment"], ["paid"], ["bank"]],
+  ),
+  ask(
+    "rust-enum-04",
+    ["Cara bayar baru", "A new way to pay"],
+    ["Kamu menambah `Payment::Voucher`, dan sekarang programnya ditolak dengan `E0004: non-exhaustive patterns`. Apa artinya?", "You add `Payment::Voucher`, and now the program is refused with `E0004: non-exhaustive patterns`. What does it mean?"],
+    ["Rust menunjuk ke sebuah `match`.", "Rust points at a `match`."],
+    [
+      [["Ada `match` yang belum menangani voucher", "Some `match` does not handle vouchers yet"], ["Rust menemukan semua tempat yang harus diperbarui.", "Rust finds every place you have to update."]],
+      [["Enum hanya boleh punya tiga pilihan", "An enum may only have three choices"], ["Tidak ada batasnya.", "There is no limit."]],
+      [["Nama `Voucher` sudah dipakai", "The name `Voucher` is taken"], ["Pesannya akan berbeda.", "The message would be different."]],
+      [["Enum harus dihapus dan dibuat ulang", "You have to delete the enum and start again"], ["Cukup tambahkan satu baris di `match`.", "One more line in the `match` is enough."]],
+    ],
+  ),
+  ask(
+    "rust-enum-05",
+    ["Keluarkan isinya", "Take out what is inside"],
+    ["`find_price(\"pie\")` memberi `Option<u32>`. Kamu mau memakai 0 kalau painya tidak ada. Mana yang tepat?", "`find_price(\"pie\")` gives an `Option<u32>`. You want 0 when there is no pie. What fits?"],
+    ["Ada method yang menerima nilai pengganti.", "There is a method that takes a value to fall back on."],
+    [
+      [["`find_price(\"pie\").unwrap_or(0)`", "`find_price(\"pie\").unwrap_or(0)`"], ["Harganya, atau 0.", "The price, or 0."]],
+      [["`find_price(\"pie\").unwrap()`", "`find_price(\"pie\").unwrap()`"], ["Program berhenti kalau `None`.", "The program stops on a `None`."]],
+      [["`find_price(\"pie\") + 0`", "`find_price(\"pie\") + 0`"], ["`Option` tidak bisa dijumlahkan.", "You cannot add to an `Option`."]],
+      [["`find_price(\"pie\") == 0`", "`find_price(\"pie\") == 0`"], ["Itu membandingkan, dan tipenya berbeda.", "That compares, and the types differ."]],
+    ],
+  ),
+
+  gap(
+    "rust-koleksi-03",
+    [
+      ["Kue yang murah", "Cheap cakes"],
+      ["`prices` berisi `u32`. Kumpulkan yang di bawah 10000.", "`prices` holds `u32`s. Collect the ones below 10000."],
+      ["Mulai membaca, saring, lalu kumpulkan.", "Start reading, filter, then collect."],
+      ["Tipe `Vec<&u32>` memberi tahu `collect` apa yang harus dibuat.", "The type `Vec<&u32>` tells `collect` what to make."],
+    ],
+    "let cheap: [[0]]<&u32> = prices\n    .iter()\n    .[[1]](|price| **price < 10000)\n    .[[2]]();",
+    [["Vec"], ["filter"], ["collect"]],
+  ),
+  ask(
+    "rust-koleksi-04",
+    ["Nomor yang tidak ada", "A number that is not there"],
+    ["`cakes` berisi 2 kue. Apa bedanya `cakes[9]` dan `cakes.get(9)`?", "`cakes` holds 2 cakes. What is the difference between `cakes[9]` and `cakes.get(9)`?"],
+    ["Yang satu memberi `Option`.", "One of them gives an `Option`."],
+    [
+      [["`cakes[9]` menghentikan program, `get(9)` memberi `None`", "`cakes[9]` stops the program, `get(9)` gives `None`"], ["Untuk nomor dari pengguna, pakai `get`.", "For a number from a user, use `get`."]],
+      [["Tidak ada bedanya", "There is no difference"], ["Hasilnya sangat berbeda.", "They behave very differently."]],
+      [["`cakes[9]` menambah tujuh kue kosong", "`cakes[9]` adds seven empty cakes"], ["Membaca tidak pernah menambah.", "Reading never adds."]],
+      [["`get(9)` memberi kue terakhir", "`get(9)` gives the last cake"], ["Itu `last()`.", "That is `last()`."]],
+    ],
+  ),
+  gap(
+    "rust-koleksi-05",
+    [
+      ["Hitung penjualan", "Count the sales"],
+      ["Hitung berapa kali setiap kue terjual.", "Count how often each cake was sold."],
+      ["Kalau kuenya belum ada, mulai dari 0.", "When the cake is not there yet, start at 0."],
+      ["`or_insert` memberi pinjaman ke angkanya, jadi `*` dipakai untuk mengubahnya.", "`or_insert` lends you the number, so you change it with a `*`."],
+    ],
+    'let mut sold: HashMap<&str, u32> = HashMap::[[0]]();\nfor cake in ["Donut", "Tart", "Donut"] {\n    *sold.[[1]](cake).or_insert([[2]]) += 1;\n}',
+    [["new"], ["entry"], ["0"]],
+  ),
+
+  ask(
+    "rust-result-03",
+    ["Tanda tanya", "The question mark"],
+    ["Apa yang dilakukan `?` di `let price: u32 = line.parse()?;` kalau `line` berisi `three`?", "What does the `?` in `let price: u32 = line.parse()?;` do when `line` holds `three`?"],
+    ["Siapa yang akan menerima errornya?", "Who gets the error?"],
+    [
+      [["Fungsi ini selesai dan memberi `Err` ke pemanggil", "This function ends and gives the `Err` to its caller"], ["Pemanggil yang memutuskan.", "The caller decides."]],
+      [["`price` menjadi 0", "`price` becomes 0"], ["Itu `unwrap_or(0)`.", "That is `unwrap_or(0)`."]],
+      [["Seluruh program berhenti", "The whole program stops"], ["Itu `unwrap()`.", "That is `unwrap()`."]],
+      [["Pengguna ditanya lagi", "The user is asked again"], ["Itu harus kamu tulis sendiri.", "You would have to write that yourself."]],
+    ],
+  ),
+  gap(
+    "rust-result-04",
+    [
+      ["Berhasil atau gagal", "It works or it fails"],
+      ["Tangani kedua kemungkinan.", "Handle both cases."],
+      ["Dua pilihan dari `Result` masing-masing dua dan tiga huruf.", "The two choices of a `Result` have two and three letters."],
+      ["Lupa salah satunya: `E0004`.", "Forget one of them: `E0004`."],
+    ],
+    '[[0]] total("7000\\nthree") {\n    [[1]](sum) => println!("{sum}"),\n    [[2]](error) => println!("Refused: {error}"),\n}',
+    [["match"], ["Ok"], ["Err"]],
+  ),
+  ask(
+    "rust-result-05",
+    ["Kapan expect?", "When to use expect?"],
+    ["Di mana `expect(\"...\")` **tidak** cocok?", "Where does `expect(\"...\")` **not** fit?"],
+    ["`expect` menghentikan program. Siapa yang salah di setiap keadaan?", "`expect` stops the program. Whose mistake is it in each case?"],
+    [
+      [["Pembeli mengetik `abc` saat diminta jumlah", "A customer types `abc` when asked for a quantity"], ["Salah ketik itu biasa. Tanya lagi.", "Typos are normal. Ask again."]],
+      [["Harga tetap yang kamu tulis sendiri di kode", "A fixed price you wrote in the code"], ["Kalau itu gagal, ada bug.", "If that fails, there is a bug."]],
+      [["Persiapan di dalam sebuah tes", "The setup inside a test"], ["Tes memang harus gagal dengan jelas.", "A test should fail clearly."]],
+      [["Contoh kecil untuk belajar", "A small example for learning"], ["Di sana tidak masalah.", "It is fine there."]],
+    ],
+  ),
+
+  ask(
+    "rust-proyek-01",
+    ["Kenapa tidak pub?", "Why not pub?"],
+    ["`stock` di `Cake` tidak `pub`. Apa yang dicegah?", "`stock` in `Cake` is not `pub`. What does that prevent?"],
+    ["Siapa yang boleh mengubah stok?", "Who may change the stock?"],
+    [
+      [["`main.rs` mengubah stok tanpa lewat `sell`", "`main.rs` changing the stock without going through `sell`"], ["Semua perubahan tetap diperiksa.", "Every change is still checked."]],
+      [["`shop.rs` mengubah stok", "`shop.rs` changing the stock"], ["Di file yang sama tetap boleh.", "In the same file it still may."]],
+      [["Pembeli melihat stok", "Customers seeing the stock"], ["`cake.stock()` tetap `pub`.", "`cake.stock()` is still `pub`."]],
+      [["Stok menjadi terlalu besar", "The stock getting too large"], ["Itu urusan tipe `u32`.", "That is up to the `u32` type."]],
+    ],
+  ),
+  gap(
+    "rust-proyek-02",
+    [
+      ["Sebuah tes", "A test"],
+      ["Dua donat seharga 7000 harus memberi 14000.", "Two donuts of 7000 have to give 14000."],
+      ["Tandai fungsinya, lalu bandingkan dua nilai.", "Mark the function, then compare two values."],
+      ["`cargo test` menemukan semua fungsi yang ditandai seperti ini.", "`cargo test` finds every function marked like this."],
+    ],
+    '#[[[0]]]\nfn sells_two() {\n    let mut shop = Shop::new(vec![Cake::new("Donut", 7000, 3)]);\n    [[1]]!(shop.sell(1, 2), [[2]](14000));\n}',
+    [["test"], ["assert_eq"], ["Ok"]],
+  ),
+  order(
+    "rust-proyek-03",
+    [
+      ["Pesanan yang ditolak", "An order that is refused"],
+      ["Pembeli minta 5 tart, padahal stoknya 2. Susun yang terjadi.", "A customer asks for 5 tarts, but there are only 2. Arrange what happens."],
+      ["Dari menu ke toko, lalu kembali ke `match`.", "From the menu to the shop, and back to the `match`."],
+      ["Stok dan pemasukan baru diubah setelah semua pemeriksaan lolos.", "The stock and the income only change once every check has passed."],
+    ],
+    ["main memanggil shop.sell(3, 5)", "sell menemukan kue nomor 3", "sell memberi Err(BadQuantity)", "match menampilkan alasannya", "Menu tampil lagi"],
+    ["main calls shop.sell(3, 5)", "sell finds cake number 3", "sell gives Err(BadQuantity)", "The match shows the reason", "The menu shows again"],
+  ),
 ];
-export default pack;

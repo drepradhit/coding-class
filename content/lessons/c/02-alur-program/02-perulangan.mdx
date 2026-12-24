@@ -1,102 +1,144 @@
 ---
-title: Perulangan
-description: Ulangi kode dengan for, while, dan do-while, serta kendalikan dengan break dan continue.
+title: "Mengulang dengan for dan while"
+description: "Jumlahkan belanjaan tanpa menulis kode yang sama berkali-kali."
 track: c
 module: Alur Program
 order: 2
-duration: 7
 level: pemula
-exercises: [c-loop-01, c-loop-02]
 tags: [for, while, do while, break, continue]
-updatedAt: 2026-12-06
+duration: 17
+exercises: [c-loop-03, c-loop-04, c-loop-05]
+updatedAt: 2026-12-24
 ---
 
-## for: jumlah putaran sudah jelas
+## Tujuan
+
+Kamu bisa memilih `for` atau `while`, dan menghentikan perulangan pada saat yang tepat.
+
+## Sebelum mulai
+
+Buat file `struk.c` di folder `belajar-c`.
+
+## for: jumlahnya sudah diketahui
 
 ```c
-for (int i = 1; i <= 5; i++) {
-    printf("%d ", i * i);
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 3; i++) {
+        printf("Barang ke-%d\n", i);
+    }
+    return 0;
 }
 ```
 
 <Output>
-1 4 9 16 25
+Barang ke-1
+Barang ke-2
+Barang ke-3
 </Output>
 
-<Flow>
-<FlowStep icon="home" title="int i = 1">Mulai</FlowStep>
-<FlowStep icon="search" title="i <= 5">Cek sebelum tiap putaran</FlowStep>
-<FlowStep icon="code" title="isi loop">Jalankan</FlowStep>
-<FlowStep icon="fix" title="i++">Naikkan, lalu cek lagi</FlowStep>
-</Flow>
+| Bagian | Kapan dijalankan |
+|---|---|
+| `int i = 1` | Sekali, di awal |
+| `i <= 3` | Sebelum setiap putaran. Kalau salah, berhenti |
+| `i++` | Setelah setiap putaran, menambah `i` dengan 1 |
 
-## while dan do-while
+## while: berhenti saat sesuatu terjadi
 
-<Compare>
-<Side title="while" tone="sky" good>
-
-Cek dulu, baru jalan. Bisa tidak jalan sama sekali.
-
-</Side>
-<Side title="do-while" tone="sun" good>
-
-Jalan dulu, baru cek. **Minimal sekali** jalan.
-
-</Side>
-</Compare>
+Kasir tidak tahu berapa barang yang dibeli. Ia berhenti saat mengetik `0`:
 
 ```c
-int coins = 3;
-while (coins > 0) {
-    printf("Koin: %d\n", coins);
-    coins--;
-}
+#include <stdio.h>
 
-int tries = 0;
-do {
-    tries++;
-    printf("Percobaan ke-%d\n", tries);
-} while (tries < 2);
+int main(void) {
+    int total = 0, jumlah = 0, harga;
+
+    printf("Harga (0 untuk selesai): ");
+    while (scanf("%d", &harga) == 1 && harga != 0) {
+        total += harga;
+        jumlah++;
+        printf("Harga (0 untuk selesai): ");
+    }
+
+    printf("%d barang, total %d\n", jumlah, total);
+    return 0;
+}
 ```
 
+Ketik `15000`, `8000`, lalu `0`:
+
 <Output>
-Koin: 3
-Koin: 2
-Koin: 1
-Percobaan ke-1
-Percobaan ke-2
+Harga (0 untuk selesai): 15000
+Harga (0 untuk selesai): 8000
+Harga (0 untuk selesai): 0
+2 barang, total 23000
 </Output>
+
+`total += harga` sama dengan `total = total + harga`. Ikuti nilainya:
+
+| Putaran | `harga` | `total` | `jumlah` |
+|---|---|---|---|
+| Awal | belum ada | 0 | 0 |
+| 1 | 15000 | 15000 | 1 |
+| 2 | 8000 | 23000 | 2 |
+| 3 | 0 | berhenti | berhenti |
 
 ## break dan continue
 
+`break` keluar dari perulangan. `continue` melewati sisa putaran ini dan lanjut ke putaran berikutnya.
+
 ```c
-for (int n = 1; n <= 10; n++) {
-    if (n == 8) break;          // stop at 8
-    if (n % 3 == 0) continue;   // skip multiples of 3
-    printf("%d ", n);
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 5; i++) {
+        if (i == 2) continue;
+        if (i == 4) break;
+        printf("%d\n", i);
+    }
+    return 0;
 }
 ```
 
 <Output>
-1 2 4 5 7
+1
+3
 </Output>
 
-<Chat>
-<Say who="kamu">Kalau aku tulis `while (1)`?</Say>
-<Say who="bit">Itu loop tanpa akhir. Kadang sengaja dipakai, misalnya di game loop, tapi harus ada `break` di dalamnya.</Say>
-</Chat>
+## Coba ubah
+
+<Steps>
+
+1. Tampilkan juga harga rata-rata. Ingat jebakan pembagian bulat, dan jangan membagi kalau `jumlah` masih 0.
+2. Tolak harga negatif dengan `continue`.
+3. Buat program yang menampilkan angka 10 turun sampai 1.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Program tidak pernah berhenti | Syaratnya selalu benar | Tekan `Ctrl` + `C`, lalu cek apakah nilainya berubah di dalam perulangan |
+| Kurang atau lebih satu putaran | `<` tertukar dengan `<=` | Tulis nilai `i` pertama dan terakhir di kertas |
+| Total berisi angka aneh | `total` tidak dimulai dari 0 | `int total = 0;` |
+| Isi perulangan hanya jalan sekali | Ada titik koma setelah `for (...)` | Hapus titik komanya |
 
 ## Ringkasan
 
 <Recap>
 
-- `for (mulai; syarat; langkah)` untuk jumlah putaran yang jelas.
-- `while` mengecek dulu; `do-while` jalan minimal sekali.
-- `break` keluar dari loop, `continue` lompat ke putaran berikutnya.
+- `for` untuk jumlah yang sudah diketahui, `while` untuk "sampai sesuatu terjadi".
+- Mulai penjumlahan dari 0.
+- Kalau program tidak berhenti, tekan `Ctrl` + `C`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-loop-01" />
-<Exercise id="c-loop-02" />
+<Exercise id="c-loop-03" />
+
+<Exercise id="c-loop-04" />
+
+<Exercise id="c-loop-05" />

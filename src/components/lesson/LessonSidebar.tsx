@@ -20,7 +20,7 @@ function ModuleList({ modules, current, configured }: { modules: Module[]; curre
         return (
           <li key={m.slug}>
             <details open={open || undefined} className="group">
-              <summary className="flex h-10 list-none items-center justify-between gap-2 rounded-control px-3 text-small font-bold hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
+              <summary className="flex h-10 list-none max-lg:h-11 items-center justify-between gap-2 rounded-control px-3 text-small font-bold hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
                 <span>
                   <span className="mr-1.5 text-secondary">{String(mi + 1).padStart(2, "0")}</span>
                   {m.title}
@@ -71,7 +71,7 @@ export async function LessonSidebar({ trackTitle, modules, current }: { trackTit
           <ModuleList modules={modules} current={current} configured={configured} />
         </div>
       </details>
-      <nav aria-label={m.lesson.list(trackTitle)} className="sticky top-8 hidden max-h-[calc(100dvh-4rem)] self-start overflow-y-auto pr-1 lg:block">
+      <nav data-lesson-sidebar="" aria-label={m.lesson.list(trackTitle)} className="sticky top-8 hidden max-h-[calc(100dvh-4rem)] self-start overflow-y-auto pr-1 lg:block">
         <p className="mb-3 px-3 text-title">{trackTitle}</p>
         <ModuleList modules={modules} current={current} configured={configured} />
       </nav>

@@ -1,188 +1,121 @@
 ---
-title: Validasi Form
-description: Menolak isian yang salah sebelum form dikirim, dengan required, minlength, min, max, dan pattern, tanpa JavaScript.
+title: "Validasi form"
+description: "Tolak isian yang salah sebelum dikirim, tanpa JavaScript."
 track: html
 module: Form
 order: 4
-duration: 14
 level: menengah
-exercises: [html-validasi-01, html-validasi-02, html-validasi-03]
 tags: [validasi, required, pattern, minlength, min, max]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [html-validasi-05, html-validasi-06, html-validasi-07]
+updatedAt: 2026-12-24
 ---
 
-## Satpam di pintu form
+## Tujuan
 
-<Chat>
-<Say who="kamu">Ada yang daftar dengan nama kosong dan umur 999. Gimana mencegahnya?</Say>
-<Say who="bit">Pasang **satpam** di pintu form! HTML punya atribut validasi bawaan. Browser memeriksa setiap kolom saat tombol kirim ditekan, dan menolak kalau ada yang tidak sesuai.</Say>
-</Chat>
+Form pesananmu menolak isian yang kosong atau salah, dan kamu tahu kenapa server tetap harus memeriksa.
 
-<Flow>
-<FlowStep icon="user" title="Tekan Kirim">Pengguna selesai mengisi</FlowStep>
-<FlowStep icon="search" title="Browser memeriksa">Setiap kolom dicek sesuai aturannya</FlowStep>
-<FlowStep icon="bug" title="Ada yang salah?">Form batal dikirim, kolom yang salah diberi pesan</FlowStep>
-<FlowStep icon="check" title="Semua benar">Form dikirim ke server</FlowStep>
-</Flow>
+## Sebelum mulai
 
-## `required`: wajib diisi
+Buka `halaman/pesan.html`. Kolom nama, WhatsApp, dan jumlah sudah ada.
+
+## Aturan lewat atribut
 
 <TryIt>
-```html
-<form>
-  <p><label>Nama <input name="nama" required></label></p>
-  <p><label><input type="checkbox" name="setuju" required> Aku setuju</label></p>
-  <button type="submit">Daftar</button>
-</form>
-```
-</TryIt>
 
-Tekan Daftar tanpa mengisi apa pun. Browser menolak dan menunjuk kolom pertama yang kosong.
-
-## Panjang teks: `minlength` dan `maxlength`
-
-<TryIt>
 ```html
 <form>
   <p>
-    <label>Username (3–15 huruf)
-      <input name="username" minlength="3" maxlength="15" required>
-    </label>
+    <label for="buyer">Nama (wajib)</label>
+    <input id="buyer" name="buyer" required minlength="3" />
   </p>
   <p>
-    <label>Password (minimal 8 karakter)
-      <input type="password" name="password" minlength="8" required>
-    </label>
-  </p>
-  <button type="submit">Buat akun</button>
-</form>
-```
-</TryIt>
-
-`maxlength` bahkan mencegah pengguna mengetik lebih dari batasnya. `minlength` baru diperiksa saat form dikirim.
-
-## Rentang angka dan tanggal: `min` dan `max`
-
-<TryIt>
-```html
-<form>
-  <p><label>Umur <input type="number" name="umur" min="7" max="100" required></label></p>
-  <p><label>Tanggal ambil <input type="date" name="ambil" min="2026-12-08" max="2026-12-31"></label></p>
-  <p><label>Jumlah (kelipatan 5) <input type="number" name="jumlah" step="5" min="0"></label></p>
-  <button type="submit">Kirim</button>
-</form>
-```
-</TryIt>
-
-Coba isi umur 999 atau jumlah 7, lalu tekan Kirim.
-
-## Pola khusus: `pattern`
-
-Kalau aturannya lebih rumit, misalnya "nomor HP harus diawali 08 dan berisi 10 sampai 13 angka", pakai `pattern`. Isinya adalah **regular expression** (regex), bahasa mini untuk mendeskripsikan pola teks.
-
-<TryIt>
-```html
-<form>
-  <p>
-    <label>Nomor HP
-      <input type="tel" name="hp" pattern="08[0-9]{8,11}" title="Diawali 08, total 10 sampai 13 angka" required>
-    </label>
+    <label for="amount">Jumlah, 1 sampai 50</label>
+    <input id="amount" name="amount" type="number" min="1" max="50" required />
   </p>
   <p>
-    <label>Kode pos
-      <input name="kodepos" pattern="[0-9]{5}" title="Tepat 5 angka" inputmode="numeric">
-    </label>
+    <label for="phone">WhatsApp, contoh 081234567890</label>
+    <input id="phone" name="phone" type="tel" pattern="08[0-9]{8,11}" title="Diawali 08, 10 sampai 13 angka" />
   </p>
   <button type="submit">Kirim</button>
 </form>
 ```
+
 </TryIt>
 
-Membaca `08[0-9]{8,11}`:
+Tekan **Kirim** tanpa mengisi apa pun. Browser menunjuk kolom pertama yang salah dan tidak mengirim form.
 
-```text
-08        harus diawali "0" lalu "8"
-[0-9]     satu angka, dari 0 sampai 9
-{8,11}    angka tadi diulang 8 sampai 11 kali
-```
+| Atribut | Aturannya |
+|---|---|
+| `required` | Wajib diisi |
+| `minlength`, `maxlength` | Panjang teks |
+| `min`, `max` | Batas angka atau tanggal |
+| `pattern` | Harus cocok dengan pola |
+| `type="email"` | Bentuknya harus seperti email |
 
-Jadi total panjangnya 2 + 8 = 10 sampai 2 + 11 = 13 angka. Atribut `title` ikut ditampilkan di pesan error, jadi tulislah aturannya dengan bahasa manusia di sana.
+## Membaca `pattern`
 
-<Callout type="info">
-Regex adalah topik besar tersendiri. Untuk sekarang, cukup kenali tiga bentuk ini: `[0-9]` untuk satu angka, `[a-z]` untuk satu huruf kecil, dan `{n}` atau `{min,max}` untuk jumlah pengulangan.
-</Callout>
+`08[0-9]{8,11}` dibaca dari kiri:
 
-## Validasi dari `type`
+| Potongan | Artinya |
+|---|---|
+| `08` | Harus diawali 08 |
+| `[0-9]` | Satu angka |
+| `{8,11}` | Yang sebelumnya diulang 8 sampai 11 kali |
 
-Ingat materi sebelumnya? Beberapa `type` sudah membawa validasi sendiri:
+Isi `title` menjelaskan aturannya di pesan error. Kolom yang kosong tidak diperiksa oleh `pattern`, jadi tambahkan `required` kalau wajib.
 
-- `type="email"` menolak isian tanpa `@`.
-- `type="url"` menolak alamat yang tidak diawali `http://` atau `https://`.
-- `type="number"` menolak huruf.
+## Tulis aturannya di label
 
-## Memberi warna dengan CSS
+Orang seharusnya tahu aturannya **sebelum** salah. "WhatsApp, contoh 081234567890" lebih membantu daripada pesan error.
 
-Browser memberi tanda pada setiap kolom: valid atau tidak. CSS bisa memakainya untuk memberi warna:
+## Tetap bisa dilewati
 
-<TryIt>
-```html
-<style>
-  input:user-invalid { border: 3px solid crimson; }
-  input:user-valid { border: 3px solid seagreen; }
-</style>
+Validasi di browser hanya membantu pengunjung yang jujur. Siapa pun bisa menghapus `required` lewat DevTools. Coba sendiri:
 
-<form>
-  <p><label>Email <input type="email" name="email" required></label></p>
-  <p><label>Umur <input type="number" name="umur" min="7" max="100"></label></p>
-</form>
-```
-</TryIt>
+<Steps>
 
-Ketik sesuatu lalu pindah ke kolom lain. Bingkainya berubah merah atau hijau. `:user-invalid` baru aktif setelah pengguna berinteraksi, jadi form tidak langsung penuh warna merah saat pertama dibuka.
+1. Klik kanan kolom nama, pilih **Inspect**.
+2. Hapus `required` dan `minlength` di DevTools.
+3. Kirim formnya. Berhasil, walau namanya kosong.
 
-## Satu peringatan penting
+</Steps>
 
-<Scene action="sad" say="Satpam HTML bisa dilewati lewat pintu belakang...">
+Karena itu, server **selalu** memeriksa ulang semua data.
 
-Validasi HTML berjalan di **browser pengguna**. Orang yang iseng bisa membuka DevTools, menghapus `required`, lalu mengirim data sembarangan. Bahkan ada yang mengirim data langsung tanpa membuka form sama sekali.
+## Kerjakan di proyekmu
 
-</Scene>
+<Steps>
 
-<Compare>
-<Side title="Validasi di browser" tone="sky">
+1. Wajibkan nama, jumlah, dan rasa.
+2. Batasi jumlah dari 1 sampai 50.
+3. Pasang `pattern` di WhatsApp dan tulis contohnya di label.
+4. Coba kirim dengan jumlah `0`, `51`, dan `6`.
 
-- Memberi tahu kesalahan dengan cepat.
-- Membuat pengalaman mengisi lebih nyaman.
-- **Bisa dilewati.**
+</Steps>
 
-</Side>
-<Side title="Validasi di server" tone="teal">
+## Kesalahan yang sering terjadi
 
-- Memeriksa ulang semua data yang masuk.
-- Tidak bisa dilewati pengguna.
-- **Wajib** untuk keamanan.
-
-</Side>
-</Compare>
-
-Jadi validasi HTML itu untuk **kenyamanan pengguna**, bukan keamanan. Pemeriksaan sungguhan tetap harus dilakukan lagi di server, yang akan kamu pelajari di course backend.
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Form tetap terkirim | Ada `novalidate` di `<form>` | Hapus |
+| `<select>` wajib tetap lolos | Pilihan pertamanya punya `value` | Tulis `<option value="">` |
+| `maxlength` tidak bekerja di `number` | Hanya untuk teks | Pakai `max` |
 
 ## Ringkasan
 
 <Recap>
 
-- `required` mewajibkan kolom diisi.
-- `minlength` dan `maxlength` membatasi panjang teks.
-- `min`, `max`, dan `step` membatasi angka dan tanggal.
-- `pattern` memeriksa pola dengan regex. Jelaskan aturannya di `title`.
-- `type` seperti email dan url sudah membawa validasi sendiri.
-- CSS `:user-invalid` dan `:user-valid` memberi warna pada kolom.
-- Validasi HTML untuk kenyamanan. Server tetap wajib memeriksa ulang.
+- `required`, `min`, `max`, dan `pattern` bekerja tanpa JavaScript.
+- Tulis aturannya di label, bukan hanya di pesan error.
+- Server tetap memeriksa ulang.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-validasi-01" />
-<Exercise id="html-validasi-02" />
-<Exercise id="html-validasi-03" />
+<Exercise id="html-validasi-05" />
+
+<Exercise id="html-validasi-06" />
+
+<Exercise id="html-validasi-07" />

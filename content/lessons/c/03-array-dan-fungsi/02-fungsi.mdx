@@ -1,110 +1,132 @@
 ---
-title: Fungsi
-description: Pecah program jadi fungsi dengan parameter, nilai kembali, prototype, dan rekursi.
+title: "Fungsi"
+description: "Beri nama pada sepotong pekerjaan supaya bisa dipakai lagi dan mudah dicek."
 track: c
 module: Array dan Fungsi
 order: 2
-duration: 8
 level: pemula
-exercises: [c-fungsi-01, c-fungsi-02]
 tags: [fungsi, return, void, prototype, rekursi, scope]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [c-fungsi-03, c-fungsi-04, c-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Anatomi fungsi
+## Tujuan
+
+Kamu bisa memecah program menjadi fungsi, mengirim nilai ke dalamnya, dan memakai hasilnya.
+
+## Sebelum mulai
+
+Buat file `fungsi.c`. Kita rapikan kasir dari materi sebelumnya.
+
+## Bagian sebuah fungsi
 
 ```c
-int add(int a, int b) {
-    return a + b;
+int hitung_total(int jumlah, int harga) {
+    return jumlah * harga;
 }
 ```
 
-<Flow>
-<FlowStep icon="check" title="int">Tipe nilai yang dikembalikan</FlowStep>
-<FlowStep icon="puzzle" title="add">Nama fungsi</FlowStep>
-<FlowStep icon="bag" title="(int a, int b)">Parameter beserta tipenya</FlowStep>
-</Flow>
+| Bagian | Artinya |
+|---|---|
+| `int` di depan | Tipe hasilnya |
+| `hitung_total` | Namanya. Pakai kata kerja |
+| `(int jumlah, int harga)` | Nilai yang harus dikirim |
+| `return` | Mengirim hasil kembali dan mengakhiri fungsi |
 
-Fungsi yang tidak mengembalikan apa-apa bertipe `void`.
+Fungsi yang tidak mengirim hasil memakai `void`.
 
-## Prototype: kenalkan dulu
-
-<Chat>
-<Say who="komputer">`warning: implicit declaration of function 'greet'`</Say>
-<Say who="bit">Compiler membaca dari atas ke bawah. Kalau fungsi ditulis di bawah `main`, kenalkan dulu dengan **prototype** di atas.</Say>
-</Chat>
+## Kasir dengan fungsi
 
 ```c
 #include <stdio.h>
 
-void greet(const char *name);   // prototype
-int square(int n);
+int hitung_total(int jumlah, int harga);
+int beri_diskon(int total);
+void cetak_struk(const char nama[], int total);
 
 int main(void) {
-    greet("Sinta");
-    printf("%d\n", square(7));
+    int total = beri_diskon(hitung_total(10, 15000));
+    cetak_struk("Kopi", total);
     return 0;
 }
 
-void greet(const char *name) {
-    printf("Halo, %s!\n", name);
+int hitung_total(int jumlah, int harga) {
+    return jumlah * harga;
 }
 
-int square(int n) {
-    return n * n;
+int beri_diskon(int total) {
+    if (total >= 100000) return total - total * 10 / 100;
+    return total;
+}
+
+void cetak_struk(const char nama[], int total) {
+    printf("%s: %d\n", nama, total);
 }
 ```
 
 <Output>
-Halo, Sinta!
-49
+Kopi: 135000
 </Output>
 
-## Scope: variabel punya wilayah
+Tiga baris di atas `main` disebut **prototype**. C membaca dari atas ke bawah, jadi fungsinya harus dikenalkan sebelum dipakai.
 
-<Compare>
-<Side title="Lokal" tone="sky" good>
-
-Dibuat di dalam fungsi, hanya dikenal di fungsi itu.
-
-</Side>
-<Side title="Global" tone="coral" good={false}>
-
-Dibuat di luar semua fungsi, bisa diubah dari mana saja. Pakai seperlunya.
-
-</Side>
-</Compare>
-
-## Rekursi: fungsi memanggil dirinya
-
-<Scene action="think" say="5! = 5 × 4!">
-Rekursi memecah masalah jadi versi yang lebih kecil dari dirinya sendiri. Wajib ada **kasus dasar** yang menghentikan panggilan.
-</Scene>
+## Yang dikirim adalah salinan
 
 ```c
-int factorial(int n) {
-    if (n <= 1) return 1;          // base case
-    return n * factorial(n - 1);   // smaller problem
+#include <stdio.h>
+
+void tambah_stok(int stok) {
+    stok = stok + 10;
 }
 
-printf("%d\n", factorial(5));
+int main(void) {
+    int stok = 5;
+    tambah_stok(stok);
+    printf("%d\n", stok);
+    return 0;
+}
 ```
 
 <Output>
-120
+5
 </Output>
+
+Stok tetap 5. Fungsi itu mengubah **salinannya** sendiri. Ada dua jalan keluar: kirim balik hasilnya dengan `return`, atau pakai pointer, yang kita bahas di materi berikutnya.
+
+## Coba ubah
+
+<Steps>
+
+1. Ubah `tambah_stok` supaya mengembalikan `int`, lalu tulis `stok = tambah_stok(stok);`. Hasilnya harus 15.
+2. Buat fungsi `terbesar(int a, int b)`.
+3. Hapus satu prototype, lalu compile dengan `-Wall`. Baca pesannya.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `call to undeclared function` atau `implicit declaration` | Fungsi dipakai sebelum dikenalkan | Tulis prototype-nya di atas `main` |
+| Hasil fungsi berupa angka aneh | Ada jalan yang tidak sampai ke `return` | Pastikan setiap jalan mengirim hasil |
+| Nilai di `main` tidak berubah | Fungsi menerima salinan | Pakai `return` atau pointer |
+| Hasil perhitungan hilang | Hasilnya tidak disimpan | `total = beri_diskon(total);` |
 
 ## Ringkasan
 
 <Recap>
 
-- Fungsi: `tipeKembali nama(parameter) { ... return nilai; }`; `void` kalau tidak mengembalikan nilai.
-- Fungsi di bawah `main` perlu prototype di atas.
-- Variabel lokal hanya hidup di fungsinya. Rekursi butuh kasus dasar.
+- Satu fungsi mengerjakan satu hal, dan namanya menyebut pekerjaan itu.
+- Prototype mengenalkan fungsi sebelum dipakai.
+- Fungsi menerima salinan nilai, bukan variabel aslinya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-fungsi-01" />
-<Exercise id="c-fungsi-02" />
+<Exercise id="c-fungsi-03" />
+
+<Exercise id="c-fungsi-04" />
+
+<Exercise id="c-fungsi-05" />

@@ -1,33 +1,79 @@
 ---
 title: "Comparer dan bukti perubahan"
-description: "Pilah perubahan data dan metadata dinamis dalam dua respons."
+description: "Temukan perbedaan kecil antara dua response yang sekilas terlihat sama."
 track: cyber
 module: "Membaca bukti"
 order: 7
-duration: 12
-level: menengah
-exercises: [cyber-p3-l07-01]
+duration: 15
+level: pemula
+exercises: [cyber-p3-l07-02, cyber-p3-l07-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Pilah perubahan data dan metadata dinamis dalam dua respons.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa membandingkan dua response dan membedakan petunjuk penting dari perubahan yang wajar.
 
-<CyberScene id="cyber-p3-l07-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah mengenal `diff`. Di Burp, pekerjaan yang sama dilakukan oleh **Comparer**.
 
-<Exercise id="cyber-p3-l07-01" />
+## Contoh: pesan login yang bocor
+
+Dua login gagal seharusnya terlihat sama. Kalau tidak, orang bisa mencoba banyak nama dan mengetahui siapa saja yang punya akun. Ini disebut **user enumeration**.
+
+<Run cmd={"curl -d \"user=siti&password=x\" http://toko.lab/login\ncurl -d \"user=tono&password=x\" http://toko.lab/login"} />
+
+Satu bilang password-nya salah, satunya bilang user tidak ditemukan. Artinya `siti` punya akun dan `tono` tidak.
+
+## Memakai Comparer di Burp
+
+<Steps>
+
+1. Di **Repeater**, kirim login pertama. Klik kanan pada **response**, pilih **Send to Comparer**.
+2. Ubah nama user-nya, kirim lagi, lalu **Send to Comparer** juga.
+3. Buka tab **Comparer**. Dua item terakhir otomatis terpilih sebagai **L** dan **R**.
+4. Baca bagian yang disorot. Itu bedanya.
+
+</Steps>
+
+## Perbedaan yang wajar
+
+Tidak semua perbedaan berarti. Nilai ini berubah sendiri di setiap response:
+
+- jam di header `Date`
+- nomor request atau nomor acak
+- cookie sesi yang baru
+
+Cara mengujinya: kirim request yang **sama persis** dua kali. Yang tetap berubah berarti bukan karena inputmu.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l07-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Mengubah user dan password sekaligus | Ubah user saja, password tetap |
+| Hanya membandingkan tulisan di layar | Bandingkan juga status, panjang, dan header |
+| Mencoba ratusan nama untuk membuktikan | Dua nama sudah cukup: satu yang ada, satu yang tidak |
 
 ## Ringkasan
 
 <Recap>
 
-- Bukti harus berkaitan dengan kontrol yang dinilai.
-- Diff adalah observasi, bukan kesimpulan keamanan.
+- Comparer dan `diff` menampilkan apa yang berbeda.
+- Pesan login gagal harus sama untuk semua akun.
+- Kirim request yang sama dua kali untuk mengenali perubahan yang wajar.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l07-03" />

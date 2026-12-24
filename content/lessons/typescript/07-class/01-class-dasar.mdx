@@ -1,188 +1,162 @@
 ---
-title: Class dan Access Modifier
-description: Menulis class bertipe, properti lewat constructor, dan membatasi akses dengan public, private, dan readonly.
+title: "Class Bertipe"
+description: "Objek dengan aturan sendiri: isi yang tersembunyi dan janji yang harus dipenuhi."
 track: typescript
 module: Class
 order: 1
-duration: 15
 level: menengah
-exercises: [typescript-class-01, typescript-class-02, typescript-class-03]
 tags: [class, constructor, private, public, readonly, implements]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-class-04, typescript-class-05, typescript-class-06]
+updatedAt: 2026-12-24
 ---
 
-## Cetakan untuk banyak objek
+## Tujuan
 
-<Chat>
-<Say who="kamu">Warungku punya banyak rekening dompet digital, tiap rekening punya pemilik dan saldo. Apa harus kutulis objeknya satu per satu?</Say>
-<Say who="bit">Pakai **class**: cetakan objek. Sekali menulis, bisa membuat banyak objek. TypeScript menambah satu hal penting: kamu bisa menentukan siapa yang boleh menyentuh tiap properti.</Say>
-</Chat>
+Kamu punya class `Cake` yang stoknya tidak bisa diubah sembarangan.
 
-Class itu seperti cetakan kue. Cetakannya satu, kuenya banyak, dan tiap kue punya isi sendiri.
+## Sebelum mulai
 
-## Class bertipe
+Dasar class ada di [JavaScript](/belajar/javascript). Di sini kita menambahkan tipenya. Proyek `belajar-ts` terbuka di VS Code.
 
-```ts
-class Account {
-  owner: string;
-  balance: number;
-
-  constructor(owner: string, balance: number) {
-    this.owner = owner;
-    this.balance = balance;
-  }
-
-  deposit(amount: number): void {
-    this.balance += amount;
-  }
-}
-
-const rani = new Account("Rani", 50000);
-rani.deposit(10000);
-console.log(rani.balance);   // 60000
-```
-
-Properti harus dideklarasikan di badan class, lengkap dengan tipenya. `this` menunjuk objek yang sedang dibuat.
-
-<TryIt>
-```js
-class Account {
-  constructor(owner, balance) {
-    this.owner = owner;
-    this.balance = balance;
-  }
-  deposit(amount) {
-    this.balance += amount;
-  }
-}
-
-const rani = new Account("Rani", 50000);
-rani.deposit(10000);
-console.log(rani.owner, rani.balance);
-```
-</TryIt>
-
-## Access modifier
-
-<Flow>
-<FlowStep icon="globe" title="public">bisa dipakai dari mana saja (bawaan)</FlowStep>
-<FlowStep icon="home" title="private">hanya di dalam class itu</FlowStep>
-<FlowStep icon="puzzle" title="protected">di class itu dan turunannya</FlowStep>
-<FlowStep icon="check" title="readonly">boleh diisi sekali, lalu tidak bisa diganti</FlowStep>
-</Flow>
+## Class dengan tipe
 
 ```ts
-class Account {
-  readonly id: number;
-  private balance: number;
+class Cake {
+  readonly name: string;
+  price: number;
+  #stock: number;
 
-  constructor(id: number, balance: number) {
-    this.id = id;
-    this.balance = balance;
+  constructor(name: string, price: number, stock = 0) {
+    this.name = name;
+    this.price = price;
+    this.#stock = stock;
+  }
+
+  get stock() {
+    return this.#stock;
+  }
+
+  sell(quantity: number): void {
+    if (quantity > this.#stock) {
+      throw new Error(`${this.name}: sisa ${this.#stock}`);
+    }
+    this.#stock -= quantity;
   }
 }
 
-const a = new Account(1, 5000);
-console.log(a.balance);
-a.id = 2;
+const donut = new Cake("Donat", 7000, 5);
+donut.sell(2);
+console.log(donut.name, donut.stock);
 ```
 
 <Output>
-error TS2341: Property 'balance' is private and only accessible within class 'Account'.
-error TS2540: Cannot assign to 'id' because it is a read-only property.
+Donat 3
 </Output>
 
-<Callout type="warning">
-`private` milik TypeScript hanya dicek saat kompilasi. Di JavaScript hasil kompilasi, properti itu tetap terbaca. Untuk privat sungguhan, JavaScript punya `#balance`.
-</Callout>
+| Tulisan | Artinya |
+|---|---|
+| `readonly name` | Diisi di constructor, lalu tetap |
+| `#stock` | Hanya bisa dibaca dan diubah di dalam class |
+| `get stock()` | Dari luar bisa dilihat, tidak bisa diubah |
 
-## Jalan pintas di constructor
-
-Menulis properti dua kali (deklarasi lalu `this.x = x`) membosankan. Beri modifier langsung pada parameter:
+## `private` atau `#`?
 
 ```ts
-class Account {
-  constructor(
-    public owner: string,
-    private balance: number,
-  ) {}
+class Cake {
+  readonly name: string;
+  private stock = 5;
 
-  deposit(amount: number): void {
-    this.balance += amount;
+  constructor(name: string) {
+    this.name = name;
   }
 }
+
+const donut = new Cake("Donat");
+donut.name = "Pai";
+donut.stock = 100;
 ```
 
-Hasilnya sama persis dengan versi panjang tadi.
+<Output>
+src/main.ts:11:7 - error TS2540: Cannot assign to 'name' because it is a read-only property.
+src/main.ts:12:7 - error TS2341: Property 'stock' is private and only accessible within class 'Cake'.
+</Output>
 
-## implements: memenuhi kontrak
+`private` hanya dijaga TypeScript. Saat program berjalan, isinya tetap bisa dibuka. `#` dijaga JavaScript sendiri, jadi pilih `#` untuk yang benar-benar rahasia.
+
+## Jalan pintas yang tidak kita pakai
+
+Banyak tutorial menulis properti langsung di constructor:
 
 ```ts
-interface Payable {
-  pay(amount: number): string;
+class Cake {
+  constructor(public name: string) {}
+}
+```
+
+<Output>
+src/main.ts:2:15 - error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
+</Output>
+
+Ini menghasilkan kode tambahan, jadi Node tidak bisa menjalankannya langsung. Di proyek lain, misalnya Angular, tulisan ini biasa.
+
+## `implements`: memenuhi janji
+
+```ts
+interface Storage {
+  save(line: string): void;
+  all(): string[];
 }
 
-class Ewallet implements Payable {
-  constructor(private owner: string) {}
-  pay(amount: number): string {
-    return `${this.owner} paid ${amount}`;
+class MemoryStorage implements Storage {
+  #lines: string[] = [];
+
+  save(line: string) {
+    this.#lines.push(line);
+  }
+
+  all() {
+    return [...this.#lines];
   }
 }
+
+function checkout(customer: string, storage: Storage) {
+  storage.save(`Pesanan: ${customer}`);
+}
+
+const storage = new MemoryStorage();
+checkout("Budi", storage);
+console.log(storage.all());
 ```
 
-Kalau method `pay` hilang atau bertipe lain, TypeScript langsung protes.
+<Output>
+[ 'Pesanan: Budi' ]
+</Output>
 
-## Kesalahan umum
+`checkout` tidak peduli di mana pesanan disimpan. Besok kamu bisa menggantinya dengan `FileStorage`, asalkan memenuhi `Storage`.
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
+<Exercise id="typescript-class-04" />
 
-```ts
-class A { constructor(name: string) {} }
-new A("x").name;
+## Kesalahan yang sering terjadi
 
-class B { total: number; }
-const b = new B(); b.total.toFixed();
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-class A { constructor(public name: string) {} }
-new A("x").name;
-
-class B { total = 0; }
-const b = new B(); b.total.toFixed();
-```
-
-</Side>
-</Compare>
-
-Tanpa `public`, `private`, atau `readonly`, parameter constructor hanya variabel biasa. Dan properti tanpa nilai awal diprotes oleh mode strict.
-
-<Steps>
-
-1. Tulis properti beserta tipenya, atau pakai jalan pintas di constructor.
-2. Tentukan siapa boleh mengakses: public, private, protected.
-3. Tandai yang tidak boleh berubah dengan `readonly`.
-4. Pakai `implements` bila class harus memenuhi interface.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Property 'name' has no initializer and is not definitely assigned in the constructor` | Belum diisi di constructor | Isi di constructor, atau beri nilai awal |
+| `this` menjadi `undefined` | Method dikirim lepas: `onClick(cake.sell)` | `onClick(() => cake.sell(1))` |
+| `This syntax is not allowed when 'erasableSyntaxOnly' is enabled` | Properti ditulis di constructor | Tulis di atas constructor, lalu isi |
 
 ## Ringkasan
 
 <Recap>
 
-- Class adalah cetakan objek; properti harus punya tipe.
-- `private`, `protected`, `readonly` membatasi akses, dicek saat kompilasi.
-- `constructor(private x: number)` membuat dan mengisi properti sekaligus.
-- `implements` memastikan class memenuhi interface.
+- `readonly` untuk yang tetap, `#` untuk yang tersembunyi.
+- Tulis properti di atas constructor.
+- `implements` memeriksa bahwa class memenuhi interface.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-class-01" />
-<Exercise id="typescript-class-02" />
-<Exercise id="typescript-class-03" />
+<Exercise id="typescript-class-05" />
+
+<Exercise id="typescript-class-06" />

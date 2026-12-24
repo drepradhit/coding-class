@@ -1,0 +1,154 @@
+---
+title: "Simpan Data dengan SQLite"
+description: "Database sungguhan dalam satu file, sudah ada di dalam Node."
+track: node
+module: Data dan Konfigurasi
+order: 2
+level: menengah
+tags: [sqlite, database, sql]
+duration: 25
+exercises: [node-sqlite-01, node-sqlite-02, node-sqlite-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Pesananmu tersimpan di database, dan tetap ada setelah server dinyalakan ulang.
+
+## Sebelum mulai
+
+- Node versi **22.13** atau lebih baru. Periksa dengan `node --version`.
+- Kamu mengenal `SELECT` dan `INSERT`. Belum? Lihat course [SQL](/belajar/sql).
+
+## 1. Buat database
+
+SQLite sudah ada di Node, jadi tidak ada yang dipasang. Buat `db.js`:
+
+```js
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+const folder = path.join(import.meta.dirname, "data");
+mkdirSync(folder, { recursive: true });
+
+export const db = new DatabaseSync(path.join(folder, "shop.db"));
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY,
+    customer TEXT NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0)
+  )
+`);
+```
+
+File `data/shop.db` dibuat saat pertama kali dijalankan. Tambahkan `data` ke `.gitignore`.
+
+## 2. Simpan dan baca
+
+Buat `add.js`:
+
+```js
+import { db } from "./db.js";
+
+const insert = db.prepare("INSERT INTO orders (customer, quantity) VALUES (?, ?)");
+const result = insert.run("Sari", 2);
+console.log("Nomor pesanan:", result.lastInsertRowid);
+
+const all = db.prepare("SELECT customer, quantity FROM orders").all();
+console.log("Jumlah pesanan:", all.length);
+
+const one = db.prepare("SELECT customer FROM orders WHERE id = ?").get(1);
+console.log("Pesanan 1:", one.customer);
+
+console.log("Pesanan 999:", db.prepare("SELECT * FROM orders WHERE id = ?").get(999));
+```
+
+Jalankan dua kali:
+
+```bash
+node add.js
+```
+
+<Output>
+Nomor pesanan: 1
+Jumlah pesanan: 1
+Pesanan 1: Sari
+Pesanan 999: undefined
+</Output>
+
+```bash
+node add.js
+```
+
+<Output>
+Nomor pesanan: 2
+Jumlah pesanan: 2
+Pesanan 1: Sari
+Pesanan 999: undefined
+</Output>
+
+Jumlahnya naik, karena datanya ada di file. Node 22 dan 24 mungkin menampilkan `ExperimentalWarning`. Itu hanya pemberitahuan.
+
+| Fungsi | Untuk |
+|---|---|
+| `db.exec(sql)` | Menjalankan SQL tanpa hasil, seperti membuat tabel |
+| `.run(...)` | `INSERT`, `UPDATE`, `DELETE` |
+| `.get(...)` | Satu baris, atau `undefined` |
+| `.all(...)` | Semua baris, sebagai array |
+
+## 3. Selalu pakai tanda tanya
+
+Bayangkan pengunjung mengetik ini di kotak nama: `x' OR '1'='1`
+
+```js
+import { db } from "./db.js";
+
+const typed = "x' OR '1'='1";
+
+const unsafe = db.prepare(`SELECT * FROM orders WHERE customer = '${typed}'`).all();
+console.log("Disambung: semua pesanan bocor:", unsafe.length > 0);
+
+const safe = db.prepare("SELECT * FROM orders WHERE customer = ?").all(typed);
+console.log("Dengan tanda tanya:", safe.length);
+```
+
+```bash
+node inject.js
+```
+
+<Output>
+Disambung: semua pesanan bocor: true
+Dengan tanda tanya: 0
+</Output>
+
+Kalau disambung, ketikan itu menjadi bagian dari perintah SQL. Itu disebut **SQL injection**. Dengan `?`, ketikannya selalu dianggap data.
+
+Jangan pernah menyambung masukan orang ke dalam SQL, juga kalau kelihatannya aman.
+
+<Exercise id="node-sqlite-01" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `No such built-in module: node:sqlite` | Node terlalu lama | Pasang versi LTS terbaru |
+| `CHECK constraint failed` | Jumlahnya 0 atau minus | Periksa masukan sebelum menyimpan |
+| `database is locked` | Program lain sedang menulis | Tutup program lain yang membuka file itu |
+
+## Ringkasan
+
+<Recap>
+
+- `new DatabaseSync(alamat)` membuka database.
+- `prepare` dengan `?`, lalu `run`, `get`, atau `all`.
+- Jangan menyambung masukan ke dalam SQL.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-sqlite-02" />
+
+<Exercise id="node-sqlite-03" />

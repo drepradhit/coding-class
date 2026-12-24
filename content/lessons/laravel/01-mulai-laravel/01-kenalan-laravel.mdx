@@ -1,90 +1,202 @@
 ---
-title: Kenalan dengan Laravel
-description: Apa itu Laravel, pola MVC, cara membuat proyek baru, isi folder-foldernya, dan perintah Artisan.
+title: "Pasang Laravel dan Buat Proyek"
+description: "Dari laptop kosong sampai aplikasi Laravel pertamamu terbuka di browser."
 track: laravel
 module: Mulai Laravel
 order: 1
-duration: 9
 level: menengah
-exercises: [laravel-kenalan-01, laravel-kenalan-02]
 tags: [laravel, mvc, composer, artisan, instalasi]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [laravel-kenalan-04, laravel-kenalan-05, laravel-kenalan-06, laravel-kenalan-07]
+updatedAt: 2026-12-24
 ---
 
-## Kenapa pakai framework?
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku sudah bisa PHP. Kenapa harus pakai Laravel?</Say>
-<Say who="bit">Setiap aplikasi web butuh hal yang sama: URL, halaman, database, form, login. Laravel sudah menyiapkan semuanya dengan rapi, jadi kamu fokus ke fitur aplikasimu.</Say>
-</Chat>
+Aplikasi `toko-kue` berjalan di laptopmu, dan kamu tahu file mana yang nanti akan kamu ubah.
 
-Sepanjang kursus ini kita membangun satu aplikasi: **blog kecil** tempat pengguna menulis catatan.
+## Sebelum mulai
 
-## Pola MVC
+- PHP dasar, sampai [Class dan Objek](/belajar/php/php-modern/class-dan-objek).
+- PHP 8.3 atau lebih baru dan Composer sudah terpasang. Belum? Ikuti [Pasang PHP](/belajar/php/dasar-php/halo-php).
+- [VS Code](https://code.visualstudio.com) dan [Git](/belajar/git).
 
-<Flow>
-<FlowStep icon="globe" title="Route">URL `/posts` masuk</FlowStep>
-<FlowStep icon="cpu" title="Controller">Mengatur apa yang terjadi</FlowStep>
-<FlowStep icon="database" title="Model">Ambil data dari tabel</FlowStep>
-<FlowStep icon="desktop" title="View">Tampilkan HTML</FlowStep>
-</Flow>
-
-Setiap bagian punya satu tugas. Kalau tampilan berubah, kamu cukup mengedit view. Kalau aturan data berubah, cukup modelnya.
-
-## Membuat proyek baru
-
-Kamu butuh PHP 8.2 ke atas dan Composer (pengelola paket PHP).
+Periksa dulu di terminal:
 
 ```bash
-composer global require laravel/installer
-laravel new blog
-cd blog
+php --version
+composer --version
+```
+
+Keduanya menampilkan angka versi? Lanjut.
+
+## Apa yang dikerjakan Laravel?
+
+Di course PHP kamu menulis sendiri koneksi database, pemeriksaan form, login, dan pengaman CSRF. Hampir semua web membutuhkannya. Laravel sudah menyediakannya, dan memberi setiap jenis kode tempat yang tetap.
+
+```text
+browser → route → controller → model → database
+browser ←  view ← controller ←──┘
+```
+
+| Bagian | Tugasnya | Seperti di restoran |
+|---|---|---|
+| Route | Mencocokkan alamat dengan kode | Penerima tamu |
+| Controller | Mengatur apa yang dikerjakan | Pelayan |
+| Model | Membaca dan menyimpan data | Gudang |
+| View | Menyusun HTML | Piring saji |
+
+Pembagian model, view, dan controller ini disebut **MVC**.
+
+## 1. Pasang perintah `laravel`
+
+### macOS dan Linux
+
+```bash
+curl -fsSL https://laravel.com/install.sh | sh
+```
+
+### Windows
+
+Buka **PowerShell**, lalu tempel:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+```
+
+Tutup terminal, buka lagi, lalu periksa:
+
+```bash
+laravel --version
+```
+
+Hasilnya diawali `Laravel CLI`. Muncul `Laravel Installer`? Itu versi lama. Jalankan `composer global remove laravel/installer`, lalu buka terminal baru.
+
+## 2. Buat proyek
+
+<Steps>
+
+1. Pindah ke tempat kamu menyimpan proyek:
+
+   ```bash
+   cd Documents
+   ```
+
+2. Buat proyeknya. Semua pilihan di belakang nama hanya mengurangi jumlah pertanyaan:
+
+   ```bash
+   laravel new toko-kue --php --database=sqlite --phpunit --no-boost --no-node
+   ```
+
+3. Jawab dua pertanyaan yang tersisa:
+
+   | Pertanyaan | Pilih |
+   |---|---|
+   | Do you want to use a starter kit? | **No** |
+   | Which frontend stack do you want to build on? | **Blade** |
+
+4. Tunggu sampai muncul **Application ready**. Ini bisa beberapa menit, karena puluhan paket diunduh.
+
+</Steps>
+
+| Pilihan | Artinya |
+|---|---|
+| `--php` | Laravel untuk PHP |
+| `--database=sqlite` | Database-nya satu file, tanpa memasang server |
+| `--phpunit` | Alat untuk menguji kode |
+| `--no-boost` | Lewati alat bantu untuk AI |
+| `--no-node` | Lewati Node.js. Course ini tidak memakainya |
+
+## 3. Jalankan
+
+```bash
+cd toko-kue
 php artisan serve
 ```
 
-<Output>
-INFO  Server running on [http://127.0.0.1:8000].
-</Output>
+Buka [http://localhost:8000](http://localhost:8000). Halaman selamat datang Laravel muncul.
 
-Buka alamat itu di browser dan halaman sambutan Laravel muncul. Proyek baru sudah memakai database SQLite, jadi belum perlu memasang MySQL.
+Biarkan terminal ini menyala selama belajar, dan buka terminal kedua untuk perintah lain. Untuk berhenti, tekan **Ctrl + C**.
 
-## Peta folder
+## 4. Kenali foldernya
 
-- `routes/web.php`: Daftar URL aplikasi
-- `app/Http/Controllers`: Controller
-- `app/Models`: Model
-- `resources/views`: File tampilan Blade
-- `database/migrations`: Rancangan tabel
-- `.env`: Pengaturan rahasia (database, kunci aplikasi)
+Di VS Code pilih **File → Open Folder**, lalu buka `toko-kue`. Dari banyak folder itu, kamu hanya perlu lima:
 
-<Callout type="warning">
-File `.env` berisi password dan kunci rahasia. Jangan pernah meng-upload-nya ke GitHub. Laravel sudah memasukkannya ke `.gitignore`.
-</Callout>
+| Tempat | Isinya |
+|---|---|
+| `routes/web.php` | Daftar alamat |
+| `app/Http/Controllers` | Controller |
+| `app/Models` | Model |
+| `resources/views` | Halaman HTML |
+| `database/migrations` | Bentuk tabel |
 
-## Artisan, asisten command line
+Dua hal lain yang penting:
+
+- `.env` berisi pengaturan dan rahasia laptopmu. File ini tidak pernah masuk Git.
+- `vendor` berisi paket orang lain. Jangan mengubah apa pun di sana.
+
+## 5. Ubah halaman pertama
+
+<Steps>
+
+1. Buka `resources/views/welcome.blade.php`, hapus semua isinya, lalu tulis:
+
+   ```html
+   <h1>Toko Kue Rani</h1>
+   <p>Segera dibuka.</p>
+   ```
+
+2. Simpan, lalu muat ulang browser. Halamanmu sudah berubah.
+
+</Steps>
+
+## 6. Simpan dengan Git
 
 ```bash
-php artisan serve                       # nyalakan server lokal
-php artisan make:controller PostController
-php artisan make:model Post -m          # model + migration
-php artisan migrate                     # buat tabel di database
-php artisan route:list                  # lihat semua route
+git init
+git add .
+git commit -m "Proyek Laravel baru"
 ```
 
-Semua perintah `make:` membuat file baru dari template, jadi kamu tidak mengetik kerangka kode dari nol.
+Lakukan commit setiap kali satu materi selesai. Kalau ada yang rusak, kamu bisa kembali.
+
+## Artisan
+
+`php artisan` adalah asisten proyekmu. Dia membuat file dan menjalankan tugas. Selalu jalankan dari dalam folder `toko-kue`.
+
+```bash
+php artisan about
+php artisan list make
+```
+
+Yang pertama menampilkan versi dan pengaturan. Yang kedua menampilkan semua yang bisa dia buatkan.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `command not found: laravel` | Terminal dibuka sebelum pemasangan selesai | Tutup semua terminal, buka lagi |
+| `Could not open input file: artisan` | Terminal tidak berada di folder proyek | `cd toko-kue` |
+| `Failed to listen on localhost:8000` | Port 8000 sedang dipakai | Hentikan server lama, atau `php artisan serve --port=8001` |
+| `No application encryption key has been specified` | `.env` belum punya kunci, biasanya setelah menyalin proyek | `php artisan key:generate` |
+| `could not find driver` | Bagian SQLite di PHP belum aktif | Pasang ulang PHP dengan cara di [materi PHP](/belajar/php/dasar-php/halo-php) |
 
 ## Ringkasan
 
 <Recap>
 
-- Laravel adalah framework PHP dengan pola MVC: Model, View, Controller.
 - `laravel new nama` membuat proyek, `php artisan serve` menjalankannya.
-- Route di `routes/web.php`, tampilan di `resources/views`, model di `app/Models`.
-- Artisan (`php artisan ...`) membuat file dan menjalankan tugas rutin.
+- Permintaan masuk lewat route, diatur controller, datanya dari model, tampilannya dari view.
+- `.env` dan `vendor` tidak masuk Git.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-kenalan-01" />
-<Exercise id="laravel-kenalan-02" />
+<Exercise id="laravel-kenalan-04" />
+
+<Exercise id="laravel-kenalan-05" />
+
+<Exercise id="laravel-kenalan-06" />
+
+<Exercise id="laravel-kenalan-07" />

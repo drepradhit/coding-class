@@ -1,107 +1,113 @@
 ---
-title: Array, List, dan Dictionary
-description: Simpan banyak data dalam array berukuran tetap, List yang bisa tumbuh, dan Dictionary yang dicari lewat kunci.
+title: "Array, List, dan Dictionary"
+description: "Simpan daftar kue yang bisa bertambah, dan cari harganya."
 track: csharp
 module: Koleksi dan LINQ
 order: 1
-duration: 8
 level: pemula
-exercises: [csharp-koleksi-01, csharp-koleksi-02]
 tags: [array, List, Dictionary, Count, Length]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-koleksi-03, csharp-koleksi-04, csharp-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## Tiga wadah utama
+## Tujuan
 
-<Flow>
-<FlowStep icon="list" title="int[]">Array: ukuran tetap</FlowStep>
-<FlowStep icon="bag" title="List<T>">Bisa tumbuh dan menyusut</FlowStep>
-<FlowStep icon="search" title="Dictionary<K,V>">Cari lewat kunci</FlowStep>
-</Flow>
+Kamu bisa memilih koleksi yang tepat, dan mencari di dalamnya tanpa error.
 
-## Array
+## Sebelum mulai
 
-```csharp
-int[] scores = { 70, 88, 95 };
-Console.WriteLine(scores[0]);
-Console.WriteLine(scores.Length);
-Array.Sort(scores);
-```
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
 
-## List
+## Tiga koleksi
+
+Buat `cakes.cs`:
 
 ```csharp
-var party = new List<string> { "Bit", "Rani" };
-party.Add("Bimo");
-party.Remove("Rani");
-Console.WriteLine(party.Count);
-Console.WriteLine(string.Join(", ", party));
-Console.WriteLine(party.Contains("Bimo"));
-```
+int[] sales = [12, 7, 15];
+Console.WriteLine($"{sales[0]}, {sales[^1]}, {sales.Length}");
 
-<Output>
-2
-Bit, Bimo
-True
-</Output>
+List<string> cakes = ["Donat", "Pai"];
+cakes.Add("Tart");
+cakes.Remove("Pai");
+Console.WriteLine(string.Join(", ", cakes));
+Console.WriteLine(cakes.Count);
 
-<Compare>
-<Side title="Array: .Length" tone="sky">
-
-Jumlah isi array memakai `Length`.
-
-</Side>
-<Side title="List: .Count" tone="teal">
-
-Jumlah isi List memakai `Count`. Dua-duanya tanpa kurung.
-
-</Side>
-</Compare>
-
-## Dictionary
-
-```csharp
-var prices = new Dictionary<string, int>
+Dictionary<string, int> prices = new() { ["Donat"] = 7000, ["Tart"] = 15000 };
+prices["Pai"] = 12000;
+foreach (var (name, price) in prices)
 {
-    ["kopi"] = 15000,
-    ["roti"] = 8000,
-};
-prices["teh"] = 6000;
+    Console.WriteLine($"{name} = {price}");
+}
 
-Console.WriteLine(prices["kopi"]);
+Console.WriteLine(prices.GetValueOrDefault("Bolu"));
+if (prices.TryGetValue("Tart", out int found))
+{
+    Console.WriteLine($"Tart: {found}");
+}
+```
 
-if (prices.TryGetValue("susu", out int p))
-    Console.WriteLine(p);
-else
-    Console.WriteLine("Susu tidak dijual");
-
-foreach (var (item, price) in prices)
-    Console.WriteLine($"{item}: {price}");
+```bash
+dotnet run cakes.cs
 ```
 
 <Output>
-15000
-Susu tidak dijual
-kopi: 15000
-roti: 8000
-teh: 6000
+12, 15, 3
+Donat, Tart
+2
+Donat = 7000
+Tart = 15000
+Pai = 12000
+0
+Tart: 15000
 </Output>
 
-<Callout type="warning">
-`prices["susu"]` untuk kunci yang tidak ada akan melempar `KeyNotFoundException`. Pakai `TryGetValue` atau `ContainsKey` dulu.
-</Callout>
+| Koleksi | Pakai kalau |
+|---|---|
+| `int[]` | Jumlahnya tetap. `Length` memberi panjangnya |
+| `List<string>` | Bisa bertambah. `Count` memberi jumlahnya |
+| `Dictionary<string, int>` | Mencari nilai lewat kunci |
+| `HashSet<string>` | Hanya yang berbeda |
+
+Nomor mulai dari 0. `sales[^1]` berarti "yang pertama dari belakang".
+
+## Kunci yang tidak ada
+
+Buat `oob.cs`:
+
+```csharp
+Dictionary<string, int> prices = new() { ["donut"] = 7000 };
+Console.WriteLine(prices["pie"]);
+```
+
+```bash
+dotnet run oob.cs
+```
+
+Program berhenti dengan `KeyNotFoundException: The given key 'pie' was not present in the dictionary`. Pakai `TryGetValue`, atau `GetValueOrDefault` yang memberi 0.
+
+<Exercise id="csharp-koleksi-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `IndexOutOfRangeException` atau `ArgumentOutOfRangeException` | Nomor di luar isi | Periksa `Length` atau `Count` |
+| `KeyNotFoundException` | Kunci tidak ada | `TryGetValue` |
+| `CS1061: 'List<string>' does not contain a definition for 'Length'` | Itu milik array | `Count` |
 
 ## Ringkasan
 
 <Recap>
 
-- Array: ukuran tetap, jumlah isi di `.Length`.
-- `List<T>`: `Add`, `Remove`, `Contains`, jumlah isi di `.Count`.
-- `Dictionary<K, V>`: isi dengan `[kunci] = nilai`, baca aman dengan `TryGetValue`.
+- Array tetap, `List` bertambah, `Dictionary` lewat kunci.
+- `Length` untuk array, `Count` untuk `List`.
+- `TryGetValue` untuk kunci yang mungkin tidak ada.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-koleksi-01" />
-<Exercise id="csharp-koleksi-02" />
+<Exercise id="csharp-koleksi-04" />
+
+<Exercise id="csharp-koleksi-05" />

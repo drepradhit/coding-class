@@ -1,0 +1,193 @@
+---
+title: "Proyek akhir: buku kas toko"
+description: "Bangun program kas di terminal yang mengingat catatannya, dari file kosong."
+track: python
+module: Proyek Akhir
+order: 1
+level: lanjut
+tags: [proyek, json, file, fungsi, "final project"]
+duration: 25
+exercises: [python-final-05, python-final-06, python-final-07, python-final-08]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu punya program kas yang mencatat uang masuk dan keluar, menghitung saldo, dan masih ingat isinya besok.
+
+## Sebelum mulai
+
+Kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python). Program ini memakai fungsi, dictionary, `try`, dan file JSON. Jalankan programnya di akhir setiap langkah, jangan menunggu sampai selesai.
+
+## Yang akan jadi
+
+<Output>
+{`1. Uang masuk
+2. Uang keluar
+3. Lihat catatan
+4. Selesai
+Pilih: 1
+Jumlah: 50000
+Keterangan: Jualan pagi
+Tersimpan.`}
+</Output>
+
+## Langkah 1: bentuk datanya
+
+Setiap catatan adalah dictionary, dan semuanya disimpan dalam satu list:
+
+```py
+entries = [
+    {"kind": "in", "amount": 50000, "note": "Jualan pagi"},
+    {"kind": "out", "amount": 20000, "note": "Tepung"},
+]
+```
+
+Jumlahnya selalu positif. `kind` yang menentukan masuk atau keluar.
+
+## Langkah 2: hitungannya
+
+Buat `kas.py`:
+
+```py
+def summarize(entries):
+    income = sum(e["amount"] for e in entries if e["kind"] == "in")
+    expense = sum(e["amount"] for e in entries if e["kind"] == "out")
+    return income, expense, income - expense
+
+def rupiah(amount):
+    return f"Rp{amount:,}".replace(",", ".")
+```
+
+Coba dengan menambahkan dua baris sementara di bawahnya:
+
+```py
+print(summarize([{"kind": "in", "amount": 50000}, {"kind": "out", "amount": 20000}]))
+print(rupiah(30000))
+```
+
+Hasilnya `(50000, 20000, 30000)` dan `Rp30.000`. Hapus lagi kedua baris itu.
+
+## Langkah 3: simpan dan baca
+
+Tulis ini di **paling atas** file:
+
+```py
+import json
+
+FILE = "kas.json"
+
+def load():
+    try:
+        with open(FILE, encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return []
+
+def save(entries):
+    with open(FILE, "w", encoding="utf-8") as file:
+        json.dump(entries, file, indent=2, ensure_ascii=False)
+```
+
+Saat pertama kali dijalankan, `kas.json` belum ada, jadi `load` menyerahkan daftar kosong. Kalau filenya **rusak**, `json.load` tetap berhenti dengan error. Itu disengaja: kalau kita anggap kosong, catatan lamamu tertimpa di penyimpanan berikutnya.
+
+## Langkah 4: tanya angka dengan aman
+
+```py
+def ask_amount():
+    while True:
+        try:
+            amount = int(input("Jumlah: ").replace(".", ""))
+        except ValueError:
+            print("Tulis angka, misalnya 50000.")
+            continue
+        if amount > 0:
+            return amount
+        print("Harus lebih dari 0.")
+```
+
+`replace(".", "")` membuat `50.000` juga diterima.
+
+## Langkah 5: menunya
+
+Tulis di paling bawah:
+
+```py
+def show(entries):
+    for number, entry in enumerate(entries, start=1):
+        sign = "+" if entry["kind"] == "in" else "-"
+        print(f"{number}. {sign} {rupiah(entry['amount']):>12}  {entry['note']}")
+    income, expense, balance = summarize(entries)
+    print(f"Masuk {rupiah(income)}, keluar {rupiah(expense)}, saldo {rupiah(balance)}")
+
+def main():
+    entries = load()
+    while True:
+        print("\n1. Uang masuk\n2. Uang keluar\n3. Lihat catatan\n4. Selesai")
+        choice = input("Pilih: ").strip()
+        if choice in ("1", "2"):
+            entries.append({
+                "kind": "in" if choice == "1" else "out",
+                "amount": ask_amount(),
+                "note": input("Keterangan: ").strip() or "Tanpa keterangan",
+            })
+            save(entries)
+            print("Tersimpan.")
+        elif choice == "3":
+            show(entries)
+        elif choice == "4":
+            break
+        else:
+            print("Pilih 1 sampai 4.")
+
+if __name__ == "__main__":
+    main()
+```
+
+## Langkah 6: uji seperti orang lain
+
+Jalankan `python3 kas.py`, lalu coba satu per satu:
+
+| Coba | Harus terjadi |
+|---|---|
+| Masuk 50.000, keluar 20000, lalu 3 | Saldo `Rp30.000` |
+| Jumlah `abc`, `0`, `-5` | Ditolak, lalu ditanya lagi |
+| Pilihan `9` atau kosong | `Pilih 1 sampai 4.` |
+| Keterangan kosong | `Tanpa keterangan` |
+| Pilih 4, jalankan lagi, lalu 3 | Catatannya masih ada |
+
+Buka `kas.json` di VS Code untuk melihat isinya.
+
+## Kembangkan sendiri
+
+- Tambahkan tanggal dengan `date.today().isoformat()`.
+- Tambahkan pilihan untuk menghapus catatan menurut nomornya. Tanyakan "Yakin?" dulu.
+- Tampilkan hanya catatan yang keluar.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tidak ada yang tampil | `main()` tidak dipanggil | Periksa dua baris terakhir |
+| `JSONDecodeError` | `kas.json` rusak atau kosong | Betulkan isinya, atau pindahkan filenya lalu mulai baru |
+| Catatannya hilang setelah pindah folder | `kas.json` dibuat di folder tempat terminal berada | `cd` ke folder yang sama |
+
+## Ringkasan
+
+<Recap>
+
+- Tentukan bentuk datanya dulu, baru hitungannya, baru tampilannya.
+- Simpan setiap kali ada perubahan.
+- Uji juga jawaban yang salah dan jalankan ulang programnya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="python-final-05" />
+
+<Exercise id="python-final-06" />
+
+<Exercise id="python-final-07" />
+
+<Exercise id="python-final-08" />

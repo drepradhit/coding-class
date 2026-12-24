@@ -1,93 +1,116 @@
 ---
-title: async dan await
-description: Jalankan pekerjaan yang lama seperti unduhan tanpa membekukan program memakai Task, async, dan await.
+title: "Async dan Await"
+description: "Tunggu pekerjaan yang lama tanpa membuat program membeku."
 track: csharp
 module: C# Lanjut
 order: 2
-duration: 8
 level: lanjut
-exercises: [csharp-async-01, csharp-async-02]
 tags: [async, await, Task, Task.WhenAll]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-async-03, csharp-async-04, csharp-async-05]
+updatedAt: 2026-12-24
 ---
 
-## Menunggu tanpa membeku
+## Tujuan
 
-<Scene action="think" say="Nunggu air mendidih sambil bengong...">
-Bayangkan memasak mi: sambil menunggu air mendidih, kamu bisa memotong sayur. Program juga begitu. Saat menunggu jaringan atau file, program sebaiknya tetap bisa mengerjakan hal lain.
-</Scene>
+Kamu bisa menunggu hasil yang datang belakangan, dan menjalankan beberapa pekerjaan sekaligus.
+
+## Sebelum mulai
+
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
+
+## Tunggu dengan `await`
+
+Buat `bake.cs`:
 
 ```csharp
-static async Task<string> DownloadAsync(string name)
+async Task<string> Bake(string cake, int milliseconds)
 {
-    await Task.Delay(1000);   // pura-pura mengunduh selama 1 detik
-    return $"{name} selesai";
+    await Task.Delay(milliseconds);
+    if (cake == "bolu") throw new InvalidOperationException("Oven mati");
+    return $"{cake} matang";
 }
 
 Console.WriteLine("Mulai");
-string result = await DownloadAsync("peta.png");
-Console.WriteLine(result);
+Console.WriteLine(await Bake("donat", 200));
+
+string[] both = await Task.WhenAll(Bake("pai", 300), Bake("tart", 100));
+Console.WriteLine(string.Join(", ", both));
+
+try
+{
+    await Bake("bolu", 50);
+}
+catch (InvalidOperationException error)
+{
+    Console.WriteLine(error.Message);
+}
+```
+
+```bash
+dotnet run bake.cs
 ```
 
 <Output>
 Mulai
-peta.png selesai
+donat matang
+pai matang, tart matang
+Oven mati
 </Output>
 
-<Flow>
-<FlowStep icon="code" title="async">Method ini boleh menunggu</FlowStep>
-<FlowStep icon="search" title="await">Tunggu di sini tanpa memblokir</FlowStep>
-<FlowStep icon="bag" title="Task<T>">Janji hasil bertipe T nanti</FlowStep>
-</Flow>
+| Tulisan | Artinya |
+|---|---|
+| `Task<string>` | Janji: teksnya datang nanti |
+| `Task` | Janji tanpa hasil |
+| `async` | Di dalam method ini boleh ada `await` |
+| `await` | Tunggu hasilnya. Sementara itu program bisa mengerjakan hal lain |
+| `Task.WhenAll(...)` | Jalankan bersamaan, tunggu semuanya |
 
-## Banyak tugas sekaligus
+Urutan hasil `WhenAll` mengikuti urutan yang kamu tulis, walaupun tart selesai lebih dulu.
+
+## Lupa `await`
+
+Buat `forgot.cs`:
 
 ```csharp
-var start = DateTime.Now;
+async Task<int> LoadPrice()
+{
+    await Task.Delay(100);
+    return 7000;
+}
 
-Task<string> a = DownloadAsync("peta.png");
-Task<string> b = DownloadAsync("musik.mp3");
-Task<string> c = DownloadAsync("data.json");
-
-string[] all = await Task.WhenAll(a, b, c);
-Console.WriteLine(string.Join(", ", all));
-Console.WriteLine($"{(DateTime.Now - start).TotalSeconds:0} detik");
+Console.WriteLine(LoadPrice());
+Console.WriteLine(await LoadPrice());
 ```
 
-<Output>
-peta.png selesai, musik.mp3 selesai, data.json selesai
-1 detik
-</Output>
+```bash
+dotnet run forgot.cs
+```
 
-<Compare>
-<Side title="await satu per satu" tone="coral">
+Baris pertama menampilkan nama tipe `Task`, bukan harganya. Baris kedua menampilkan `7000`.
 
-Tiga unduhan berurutan: sekitar 3 detik.
+<Exercise id="csharp-async-03" />
 
-</Side>
-<Side title="Task.WhenAll" tone="teal" good>
+## Kesalahan yang sering terjadi
 
-Tiga unduhan berjalan bersamaan: sekitar 1 detik.
-
-</Side>
-</Compare>
-
-<Callout type="warning">
-Hindari `.Result` atau `.Wait()` pada Task. Keduanya memblokir program dan bisa membuatnya macet. Pakai `await`.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Yang tampil `System.Threading.Tasks.Task` | `await` kurang | Tambahkan |
+| `CS4032: The 'await' operator can only be used within an async method` | Method-nya belum `async` | Tulis `async` di depannya |
+| Error di dalamnya hilang | `async void` | `async Task` |
 
 ## Ringkasan
 
 <Recap>
 
-- `async Task<T>` menandai method yang bisa menunggu dan menghasilkan T.
-- `await` menunggu Task selesai tanpa membekukan program.
-- `Task.WhenAll` menjalankan beberapa Task bersamaan.
-- Nama method async biasanya diakhiri `Async`.
+- `Task` adalah hasil yang datang nanti.
+- `await` menunggu tanpa membekukan program.
+- `Task.WhenAll` untuk pekerjaan yang tidak saling bergantung.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-async-01" />
-<Exercise id="csharp-async-02" />
+<Exercise id="csharp-async-04" />
+
+<Exercise id="csharp-async-05" />

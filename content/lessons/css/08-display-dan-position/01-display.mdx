@@ -1,158 +1,118 @@
 ---
-title: Display dan Alur Halaman
-description: Memahami block, inline, dan inline-block, serta cara menyembunyikan elemen dengan display none dan visibility.
+title: "Display"
+description: "Ubah link menjadi tombol dan sembunyikan elemen dengan benar."
 track: css
 module: Display dan Position
 order: 1
-duration: 14
 level: pemula
-exercises: [css-display-01, css-display-02, css-display-03]
 tags: [display, block, inline, inline-block, visibility]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-display-05, css-display-06, css-display-07]
+updatedAt: 2026-12-24
 ---
 
-## Kenapa span tidak mau dilebarkan?
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku beri `width: 200px` ke `span`, tapi tidak ada perubahan. Rusak ya?</Say>
-<Say who="bit">Tidak rusak. Setiap elemen punya jenis `display`. `span` itu **inline**, dan elemen inline tidak peduli pada width dan height. Ganti jenisnya, ukurannya langsung dipatuhi.</Say>
-</Chat>
+Kamu bisa membuat link yang tampil seperti tombol, dan memilih cara menyembunyikan yang tepat.
 
-## Seperti kata dan paragraf
+## Sebelum mulai
 
-<Compare>
-<Side title="block" tone="sky">
+Kamu sudah mengenal block dan inline dari course HTML, materi [Block dan inline](/belajar/html/struktur-semantic/block-dan-inline).
 
-Seperti satu paragraf: mengambil **satu baris penuh** dan mulai di baris baru. Boleh diberi width, height, margin, dan padding.
-
-Contoh: `div`, `p`, `h1`, `section`.
-
-</Side>
-<Side title="inline" tone="sun">
-
-Seperti satu kata di dalam kalimat: **mengalir** bersama teks, hanya selebar isinya. Width dan height diabaikan, margin atas-bawah tidak berpengaruh.
-
-Contoh: `span`, `a`, `strong`.
-
-</Side>
-</Compare>
-
-<DomTree html={`<body><h1>Judul</h1><p>Halo <strong>Rani</strong></p></body>`} />
-
-## Coba tiga jenis display
+## Tiga sifat dasar
 
 <TryIt>
+
 ```html
 <style>
-  .a, .b, .c { width: 140px; background: #bde6dc; margin: 4px; padding: 6px; }
-  .a { display: block; }
-  .b { display: inline; }
-  .c { display: inline-block; }
+  span { background: gold; width: 120px; padding: 8px; }
+  .b { display: inline-block; }
+  .c { display: block; }
 </style>
 
-<span class="a">block</span>
-<span class="b">inline</span>
-<span class="c">inline-block</span>
-<span class="c">inline-block</span>
+<p>Satu <span>inline</span> dua</p>
+<p>Satu <span class="b">inline-block</span> dua</p>
+<p>Satu <span class="c">block</span> dua</p>
 ```
+
 </TryIt>
 
-Hanya `block` dan `inline-block` yang menurut pada `width: 140px`. `inline-block` adalah jalan tengah: tetap sebaris, tapi punya ukuran seperti kotak.
+| `display` | Baris baru? | `width` bekerja? |
+|---|---|---|
+| `inline` | Tidak | Tidak |
+| `inline-block` | Tidak | Ya |
+| `block` | Ya | Ya |
 
-## Mengubah tampilan link jadi tombol
+## Link sebagai tombol
+
+`<a>` adalah inline, jadi `padding` atas-bawahnya menabrak baris lain. `inline-block` memperbaikinya:
 
 <TryIt>
+
 ```html
 <style>
-  a {
+  .button {
     display: inline-block;
-    padding: 10px 18px;
-    background: teal;
+    padding: 12px 20px;
+    background: firebrick;
     color: white;
     text-decoration: none;
     border-radius: 8px;
   }
 </style>
 
-<a href="#">Pesan sekarang</a>
+<p>Mau pesan?</p>
+<a class="button" href="#pesan">Pesan sekarang</a>
 ```
+
 </TryIt>
 
-Link inline tidak menghargai padding atas-bawah dengan benar. Dengan `inline-block`, padding-nya terhitung penuh.
+Tombol di HP harus mudah ditekan: tingginya minimal sekitar 44px.
 
-## Menyembunyikan elemen
+## Tiga cara menyembunyikan
 
-<TryIt>
-```html
-<style>
-  .hapus { display: none; }
-  .samar { visibility: hidden; }
-  p { background: #fde4cf; margin: 4px 0; }
-</style>
+| Cara | Terlihat? | Tempatnya | Dibaca pembaca layar? |
+|---|---|---|---|
+| `display: none` | Tidak | Hilang | Tidak |
+| `visibility: hidden` | Tidak | Tetap ada | Tidak |
+| `opacity: 0` | Tidak | Tetap ada | **Ya**, dan masih bisa diklik |
 
-<p>Satu</p>
-<p class="hapus">Dua (display none)</p>
-<p class="samar">Tiga (visibility hidden)</p>
-<p>Empat</p>
-```
-</TryIt>
+Pakai `display: none` untuk sesuatu yang memang tidak ada saat ini. `opacity: 0` hanya untuk animasi.
 
-```text
-display: none         elemen hilang dan tempatnya ikut hilang
-visibility: hidden    elemen tak terlihat, tempatnya tetap ada
-```
+Atribut HTML `hidden` bekerja seperti `display: none`.
 
-<Callout type="info">
-`display: none` juga menyembunyikan elemen dari screen reader. Pakai hanya kalau memang ingin elemen itu benar-benar tidak ada.
-</Callout>
-
-## Langkah memilih display
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Mau elemen berdiri sendiri di satu baris? Pakai `block`.
-2. Mau tetap sebaris dengan teks tanpa ukuran khusus? Biarkan `inline`.
-3. Mau sebaris tapi punya width, height, dan padding utuh? Pakai `inline-block`.
-4. Mau menghilangkan elemen? Pakai `display: none`.
+1. Beri link pesan class `button` dan gaya di atas.
+2. Tambahkan `:hover` dan `:focus-visible`.
+3. Buka tampilan HP di DevTools. Pastikan tombolnya mudah ditekan.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```css
-span { width: 200px; height: 50px; }
-```
-
-`span` inline, jadi ukuran diabaikan.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```css
-span { display: inline-block; width: 200px; height: 50px; }
-```
-
-Jenis display diubah dulu, ukuran pun berlaku.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `width` tidak berpengaruh | Elemennya inline | `inline-block` atau `block` |
+| Tombol menimpa teks di atasnya | `padding` di elemen inline | `display: inline-block` |
+| Elemen kosong masih bisa diklik | Memakai `opacity: 0` | `display: none` |
 
 ## Ringkasan
 
 <Recap>
 
-- `block` mengambil satu baris penuh, `inline` mengalir seperti kata.
-- `inline-block` sebaris tapi menuruti width, height, dan padding.
-- `display: none` menghapus elemen, `visibility: hidden` hanya menyembunyikan.
-- Width dan height tidak berlaku pada elemen inline.
+- `inline-block` mengalir di baris, tapi punya ukuran.
+- `display: none` menghilangkan elemen dan tempatnya.
+- `opacity: 0` tetap bisa diklik.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-display-01" />
-<Exercise id="css-display-02" />
-<Exercise id="css-display-03" />
+<Exercise id="css-display-05" />
+
+<Exercise id="css-display-06" />
+
+<Exercise id="css-display-07" />

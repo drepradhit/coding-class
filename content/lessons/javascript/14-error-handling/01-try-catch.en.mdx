@@ -1,140 +1,115 @@
 ---
-title: try, catch, and finally
-description: Catching errors with try/catch/finally, throwing errors with throw, and knowing when to use each.
+title: "try and catch"
+description: "Handle failure without stopping the whole page."
 track: javascript
 module: Error Handling
 order: 1
-duration: 13
 level: pemula
-exercises: [javascript-trycatch-01, javascript-trycatch-02, javascript-trycatch-03]
 tags: [try, catch, finally, throw, error]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-trycatch-05, javascript-trycatch-06, javascript-trycatch-07]
+updatedAt: 2026-12-24
 ---
 
-## Programs that can fall
+## Goal
 
-<Chat>
-<Say who="kamu">When there's an error, my program stops completely. How do I keep it running even if something goes wrong?</Say>
-<Say who="bit">Use **try/catch**! Wrap risky code inside `try`, then catch the error in `catch`. The program doesn't stop — you decide what happens when there's a problem.</Say>
-</Chat>
+You can catch errors that may really happen, and throw errors with a clear message.
 
-Imagine cooking. If the stove flame is too high, you don't flee the kitchen — you turn it down (handle the problem) and keep cooking (code after catch). `try/catch` works exactly like that.
+## Before you start
 
-## try/catch syntax
+You met `JSON.parse` in [localStorage](/belajar/javascript/penyimpanan/localstorage).
+
+## One error stops everything
 
 <TryIt>
+
 ```js
+const text = "{ broken";
+
 try {
-  const result = 10 / 0;     // Not an error (Infinity)
-  const text = null;
-  console.log(text.length);  // Error! null has no .length
-  console.log("This won't print");
-} catch (err) {
-  console.log("Caught:", err.message);
-}
-console.log("Program keeps running");
-```
-</TryIt>
-
-After the error line, code inside `try` stops. But code **after** the `try/catch` block continues.
-
-## finally block
-
-`finally` always runs, whether there was an error or not. Great for cleaning up resources:
-
-<TryIt>
-```js
-function divide(a, b) {
-  try {
-    if (b === 0) throw new Error("Divisor cannot be zero!");
-    return a / b;
-  } catch (err) {
-    console.log("Error:", err.message);
-    return null;
-  } finally {
-    console.log("divide function finished");
-  }
+  const data = JSON.parse(text);
+  console.log("It holds", data);
+} catch (error) {
+  console.log("Cannot read it:", error.message);
 }
 
-console.log(divide(10, 2));  // 5
-console.log(divide(10, 0));  // null
+console.log("The program goes on");
 ```
+
 </TryIt>
 
-## Throwing your own errors
+As soon as something in `try` fails, the rest is skipped and `catch` runs. `error.message` holds the explanation. Remove `try` and `catch` and the last line never appears.
 
-You can throw your own errors with `throw`:
+## Throwing your own
 
 <TryIt>
+
 ```js
-function readAge(age) {
-  if (typeof age !== "number") {
-    throw new TypeError("Age must be a number");
+function takeFromStock(stock, qty) {
+  if (qty > stock) {
+    throw new Error(`You asked for ${qty}, we have only ${stock}`);
   }
-  if (age < 0 || age > 150) {
-    throw new RangeError("Age is unreasonable: " + age);
-  }
-  return "Valid age: " + age;
+  return stock - qty;
 }
 
 try {
-  console.log(readAge(25));
-  console.log(readAge("twenty"));
-} catch (err) {
-  console.log(err.constructor.name + ":", err.message);
+  console.log(takeFromStock(10, 4));
+  console.log(takeFromStock(6, 9));
+  console.log("It never gets here");
+} catch (error) {
+  console.log(error.message);
 }
 ```
+
 </TryIt>
 
-<MemorySteps code={`try {\n  riskyCode();\n} catch (err) {\n  handleError(err);\n} finally {\n  cleanup();\n}`} steps={[{ line: 1, vars: {}, note: "Enter try block" }, { line: 2, vars: {}, note: "Run risky code — if error, jump to catch" }, { line: 3, vars: {}, note: "Error caught, err holds the Error object" }, { line: 4, vars: {}, note: "Handle error (log, fallback)" }, { line: 5, vars: {}, note: "finally always runs, error or not" }, { line: 6, vars: {}, note: "Clean up resources" }]} />
+`throw` stops the function and looks for the nearest `catch` in its callers. Always throw `new Error("...")`, not plain text, so its place is recorded too.
+
+## `finally`
+
+A `finally` block runs either way, success or failure. It suits cleaning up, such as hiding a "Loading..." text.
+
+## When to use it?
+
+| Use `try` for | Not for |
+|---|---|
+| Data from outside: JSON, network, files | Hiding typing mistakes in your code |
+| Things that can fail although your code is right | Something an `if` can check |
+
+An empty `catch` is the worst mistake: the program fails and nobody knows why. At least write `console.error(error)`.
+
+## Do it in your project
 
 <Steps>
 
-1. Wrap risky code inside `try { }`.
-2. Catch errors in `catch (err) { }`.
-3. `err.message` has the description, `err.name` has the error type.
-4. `finally { }` for code that must run regardless of errors.
-5. `throw new Error("message")` creates and throws your own error.
+1. Wrap reading the basket in `try` and `catch`, with an empty list as the backup.
+2. Make `addToCart` throw an error if the amount is below 1.
+3. Catch it in the button's listener and show the message on the page.
 
 </Steps>
 
-<Compare>
-<Side title="Without try/catch" tone="coral" good={false}>
+## Common mistakes
 
-```js
-const data = JSON.parse(input); // crashes if input isn't JSON
-```
+| What you see | Cause | Fix |
+|---|---|---|
+| It fails without a message | An empty `catch` | Show it or log it |
+| `error.message` is `undefined` | Plain text was thrown | `throw new Error("...")` |
+| A variable from `try` is unknown | It was made inside the block | Make it with `let` outside |
 
-One error line makes the whole program stop.
-
-</Side>
-<Side title="With try/catch" tone="teal" good>
-
-```js
-let data = [];
-try {
-  data = JSON.parse(input);
-} catch {
-  console.warn("Input is not valid JSON");
-}
-```
-
-Error is caught, program continues with a default value.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- `try { }` wraps risky code.
-- `catch (err) { }` catches and handles errors; `err.message` holds the description.
-- `finally { }` always runs — great for closing connections, cleaning up.
-- `throw new Error("message")` throws an error from your own code.
+- `catch` catches a failure in `try`.
+- `throw new Error("a clear message")`.
+- Never leave a `catch` empty.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-trycatch-01" />
-<Exercise id="javascript-trycatch-02" />
-<Exercise id="javascript-trycatch-03" />
+<Exercise id="javascript-trycatch-05" />
+
+<Exercise id="javascript-trycatch-06" />
+
+<Exercise id="javascript-trycatch-07" />

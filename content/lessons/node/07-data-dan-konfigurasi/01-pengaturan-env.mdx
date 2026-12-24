@@ -1,0 +1,133 @@
+---
+title: "Pengaturan dengan .env"
+description: "Simpan kunci dan nomor port di luar kode, dan jangan sampai masuk Git."
+track: node
+module: Data dan Konfigurasi
+order: 1
+level: menengah
+tags: [env, dotenv, secrets]
+duration: 15
+exercises: [node-env-01, node-env-02, node-env-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kunci dan pengaturanmu ada di `.env`, dan programnya memberi tahu kalau ada yang kurang.
+
+## Sebelum mulai
+
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
+
+## Kenapa tidak di dalam kode?
+
+- Laptopmu dan server memakai nilai yang berbeda.
+- Kode biasanya masuk GitHub. Kunci yang ikut terkirim bisa dipakai siapa saja.
+
+## 1. Buat file-nya
+
+Buat `.env` di folder proyek:
+
+```text
+PORT=3000
+SHOP_NAME=Toko Rani
+STAFF_KEY=ganti-dengan-kunci-panjang
+```
+
+Tidak ada spasi di sekitar `=`, dan tidak perlu kutip untuk teks biasa.
+
+## 2. Baca di satu tempat
+
+Buat `config.js`:
+
+```js
+function required(name) {
+  const value = process.env[name];
+  if (!value) throw new Error(`Pengaturan ${name} belum diisi. Lihat .env.example`);
+  return value;
+}
+
+export const config = {
+  port: Number(process.env.PORT ?? 3000),
+  shopName: process.env.SHOP_NAME ?? "Toko",
+  staffKey: required("STAFF_KEY"),
+};
+```
+
+Buat `show.js`:
+
+```js
+import { config } from "./config.js";
+
+console.log(config.shopName, "port", config.port);
+```
+
+Node membaca `.env` kalau kamu memintanya:
+
+```bash
+node --env-file=.env show.js
+```
+
+<Output>
+Toko Rani port 3000
+</Output>
+
+Tanpa `--env-file`, kuncinya tidak ada:
+
+```bash
+node show.js
+```
+
+<Output>
+file:///Users/budi/belajar-node/config.js:3
+  if (!value) throw new Error(`Pengaturan $&#123;name&#125; belum diisi. Lihat .env.example`);
+                    ^
+Error: Pengaturan STAFF_KEY belum diisi. Lihat .env.example
+</Output>
+
+Program yang berhenti di awal dengan pesan jelas lebih baik daripada server yang rusak di tengah malam.
+
+## 3. Jaga supaya tidak bocor
+
+Tambahkan ke `.gitignore`:
+
+```text
+node_modules
+.env
+```
+
+Lalu buat `.env.example` tanpa isi rahasia, dan masukkan yang ini ke Git:
+
+```text
+PORT=3000
+SHOP_NAME=
+STAFF_KEY=
+```
+
+**Kunci sudah terlanjur masuk Git?** Menghapus file-nya tidak cukup, karena isinya tetap ada di riwayat. Buat kunci baru, lalu matikan yang lama.
+
+<Exercise id="node-env-01" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Nilainya `undefined` | `--env-file=.env` lupa ditulis | Taruh di `scripts`: `"dev": "node --watch --env-file=.env app.js"` |
+| `node: .env: not found` | Terminal di folder lain, atau file-nya bernama `.env.txt` | Periksa dengan `ls -a` |
+| `"3000" + 1` menjadi `"30001"` | Isinya selalu teks | `Number(...)` |
+
+## Ringkasan
+
+<Recap>
+
+- Rahasia di `.env`, daftarnya di `.env.example`.
+- `node --env-file=.env app.js`.
+- Kunci yang bocor harus diganti.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-env-02" />
+
+<Exercise id="node-env-03" />

@@ -1,107 +1,159 @@
 ---
-title: Protocol, Extension, dan Closure
-description: Buat kontrak kemampuan dengan protocol, tambahkan fitur ke tipe yang sudah ada dengan extension, dan kirim fungsi sebagai nilai dengan closure.
+title: "Protocol, Closure, dan Enum"
+description: "Janji yang dipenuhi banyak tipe, fungsi tanpa nama, dan pilihan yang membawa data."
 track: swift
 module: Struct, Class, dan Protocol
 order: 2
-duration: 8
 level: lanjut
-exercises: [swift-protocol-01, swift-protocol-02]
 tags: [protocol, extension, closure, trailing closure]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [swift-protocol-03, swift-protocol-04, swift-protocol-05]
+updatedAt: 2026-12-24
 ---
 
-## protocol: kontrak kemampuan
+## Tujuan
+
+Kamu bisa menyimpan benda berbeda dalam satu daftar, dan mengirim fungsi sebagai nilai.
+
+## Sebelum mulai
+
+Swift dari [materi pertama](/belajar/swift/dasar-swift/halo-swift), dan folder `belajar-swift` terbuka di VS Code bersama terminalnya.
+
+## Protocol: sebuah janji
+
+Buat `shapes.swift`:
 
 ```swift
-protocol Describable {
-    var summary: String { get }
+protocol Product {
+    var price: Int { get }
+    var label: String { get }
 }
 
-struct Book: Describable {
-    let title: String
-    var summary: String { "Buku: \(title)" }
+extension Product {
+    var label: String { "Produk" }
 }
 
-struct Movie: Describable {
-    let title: String
-    let minutes: Int
-    var summary: String { "Film: \(title) (\(minutes) menit)" }
+struct PlainCake: Product {
+    let price = 7000
+    let label = "Kue"
 }
 
-let shelf: [Describable] = [Book(title: "Laskar Pelangi"), Movie(title: "Gundala", minutes: 123)]
-for item in shelf { print(item.summary) }
+struct GiftBox: Product {
+    let cakes: Int
+    var price: Int { cakes * 7000 + 5000 }
+}
+
+let order: [any Product] = [PlainCake(), GiftBox(cakes: 4)]
+for product in order {
+    print("\(product.label): \(product.price)")
+}
+```
+
+```bash
+swift shapes.swift
 ```
 
 <Output>
-Buku: Laskar Pelangi
-Film: Gundala (123 menit)
+Kue: 7000
+Produk: 33000
 </Output>
 
-<Chat>
-<Say who="kamu">Mirip interface di Java?</Say>
-<Say who="bit">Iya. Bedanya, di Swift protocol bisa dipakai oleh struct, class, maupun enum.</Say>
-</Chat>
+Setiap `Product` berjanji punya `price` dan `label`. `extension` memberi isi bawaan, jadi `GiftBox` tidak perlu menulis `label`. Perulangannya tidak peduli jenis bendanya.
 
-## extension: tambah fitur ke tipe yang sudah ada
+## Closure: fungsi tanpa nama
+
+Buat `closure.swift`:
 
 ```swift
-extension Int {
-    var isEven: Bool { self % 2 == 0 }
-    func times(_ action: () -> Void) {
-        for _ in 0..<self { action() }
+func whenReady(_ action: (String) -> Void) {
+    action("Kue matang")
+}
+
+whenReady({ (message: String) in print(message) })
+whenReady { print($0) }
+
+let names = ["Tart", "Donat", "Pai"]
+print(names.sorted { $0.count < $1.count })
+
+func makeCounter() -> () -> Int {
+    var count = 0
+    return {
+        count += 1
+        return count
     }
 }
+let next = makeCounter()
+print(next(), next())
+```
 
-print(10.isEven)
-3.times { print("Halo") }
+```bash
+swift closure.swift
 ```
 
 <Output>
-true
-Halo
-Halo
-Halo
+Kue matang
+Kue matang
+["Pai", "Tart", "Donat"]
+1 2
 </Output>
 
-## closure: fungsi sebagai nilai
+Kedua `whenReady` sama artinya. Yang kedua adalah bentuk pendek yang akan sering kamu lihat di SwiftUI: closure terakhir boleh ditulis di luar kurung.
+
+`makeCounter` memberi sebuah closure yang **tetap ingat** `count`-nya.
+
+## Enum: satu dari beberapa pilihan
+
+Buat `payment.swift`:
 
 ```swift
-let double = { (x: Int) -> Int in x * 2 }
-print(double(21))
+enum Payment {
+    case cash(received: Int)
+    case transfer(bank: String)
+}
 
-let names = ["citra", "Bimo", "ani"]
-let sorted = names.sorted { $0.lowercased() < $1.lowercased() }
-print(sorted)
+func describe(_ payment: Payment) -> String {
+    switch payment {
+    case .cash(let received): "Tunai Rp\(received)"
+    case .transfer(let bank): "Transfer \(bank)"
+    }
+}
+print(describe(.cash(received: 20000)))
+print(describe(.transfer(bank: "BCA")))
+```
+
+```bash
+swift payment.swift
 ```
 
 <Output>
-42
-["ani", "Bimo", "citra"]
+Tunai Rp20000
+Transfer BCA
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="(x: Int) -> Int">Parameter dan hasil</FlowStep>
-<FlowStep icon="code" title="in">Pemisah ke badan</FlowStep>
-<FlowStep icon="fix" title="$0, $1">Nama singkat parameter</FlowStep>
-</Flow>
+Setiap pilihan boleh membawa data sendiri. Kalau nanti kamu menambah pilihan baru, `switch` tidak bisa di-compile sampai pilihan itu ditangani. Compiler menjadi pengingatmu.
 
-<Callout type="tip">
-Kalau closure adalah argumen terakhir, tulis di luar kurung: `names.sorted { ... }`. Ini disebut **trailing closure** dan sangat umum di SwiftUI.
-</Callout>
+<Exercise id="swift-protocol-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `type 'GiftBox' does not conform to protocol 'Product'` | Ada janji yang belum dipenuhi | Baca nama yang disebut, lalu tulis |
+| `anonymous closure argument not contained in a closure` | `$0` dipakai di luar `{ }` | Pindahkan ke dalam closure |
+| `switch must be exhaustive` pada enum | Ada pilihan yang belum ditangani | Tambahkan `case`-nya |
 
 ## Ringkasan
 
 <Recap>
 
-- `protocol` mendaftar kemampuan; struct, class, dan enum bisa memenuhinya.
-- `extension` menambah property dan method ke tipe yang sudah ada.
-- Closure: `{ (param) -> Hasil in ... }`, atau singkat dengan `$0`.
-- Trailing closure ditulis di luar kurung.
+- Protocol berisi janji, `extension` memberi isi bawaan.
+- `{ $0 }` adalah closure pendek.
+- Enum bisa membawa data, `switch` membukanya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="swift-protocol-01" />
-<Exercise id="swift-protocol-02" />
+<Exercise id="swift-protocol-04" />
+
+<Exercise id="swift-protocol-05" />

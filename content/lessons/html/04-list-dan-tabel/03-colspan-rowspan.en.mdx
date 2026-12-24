@@ -1,212 +1,109 @@
 ---
-title: Merging Table Cells
-description: Make a cell span several columns or rows with colspan and rowspan, plus some basic table styling.
+title: "Merging table cells"
+description: "Build a total row and a schedule with cells that stretch."
 track: html
 module: Lists and Tables
 order: 3
-duration: 14
 level: menengah
-exercises: [html-span-01, html-span-02, html-span-03]
 tags: [colspan, rowspan, table, schedule]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [html-span-05, html-span-06, html-span-07]
+updatedAt: 2026-12-24
 ---
 
-## A cell that stretches
+## Goal
 
-<Chat>
-<Say who="kamu">In my schedule, break time is the same every day. Do I really write "Break" five times?</Say>
-<Say who="bit">No need. Merge those five cells into one wide cell, like pressing "Merge cells" in a spreadsheet.</Say>
-</Chat>
+You can merge cells sideways and downwards without breaking the table.
 
-Two attributes merge cells, and both go on a `<td>` or `<th>`:
+## Before you start
 
-<Compare>
-<Side title="colspan = stretch sideways" tone="teal">
+You can build a table from [Tables](/belajar/html/list-dan-tabel/tabel).
 
-`colspan="3"` means this cell is **3 columns wide**.
-
-```text
-┌─────────────────┐
-│    one cell     │
-├─────┬─────┬─────┤
-│  a  │  b  │  c  │
-└─────┴─────┴─────┘
-```
-
-</Side>
-<Side title="rowspan = stretch down" tone="sky">
-
-`rowspan="2"` means this cell is **2 rows tall**.
-
-```text
-┌─────┬─────┐
-│     │  a  │
-│cell ├─────┤
-│     │  b  │
-└─────┴─────┘
-```
-
-</Side>
-</Compare>
-
-## `colspan`: stretching sideways
+## `colspan`: stretch sideways
 
 <TryIt>
-```html
-<table border="1">
-  <tr>
-    <th>Time</th>
-    <th>Monday</th>
-    <th>Tuesday</th>
-    <th>Wednesday</th>
-  </tr>
-  <tr>
-    <td>07.00</td>
-    <td>Math</td>
-    <td>Science</td>
-    <td>English</td>
-  </tr>
-  <tr>
-    <td>09.00</td>
-    <td colspan="3">Break</td>
-  </tr>
-  <tr>
-    <td>09.30</td>
-    <td>Art</td>
-    <td>Social Studies</td>
-    <td>Sports</td>
-  </tr>
-</table>
-```
-</TryIt>
 
-Look at the "Break" row: only **two** `<td>`s, because the second cell takes three columns. The total is still four columns.
-
-## `rowspan`: stretching down
-
-<TryIt>
-```html
-<table border="1">
-  <tr>
-    <th>Class</th>
-    <th>Name</th>
-    <th>Score</th>
-  </tr>
-  <tr>
-    <td rowspan="2">7A</td>
-    <td>Rani</td>
-    <td>90</td>
-  </tr>
-  <tr>
-    <td>Budi</td>
-    <td>85</td>
-  </tr>
-  <tr>
-    <td>7B</td>
-    <td>Sari</td>
-    <td>88</td>
-  </tr>
-</table>
-```
-</TryIt>
-
-Budi's row has no class cell. Why? Because the "7A" cell from the row above already reaches down into that spot.
-
-## The trick that prevents confusion: count the columns
-
-Developers use this technique when tables get complicated:
-
-<Steps>
-
-1. Decide how many columns your table has. Say 4.
-2. For each row, add up its cells. A normal cell counts 1, a `colspan="3"` cell counts 3.
-3. Don't forget: a `rowspan` cell from a row **above** also takes 1 in this row.
-4. Every row must total the number of columns. More, and the table sticks out. Fewer, and there's a hole.
-
-</Steps>
-
-<Scene action="think" say="Budi's row: 1 (7A from above) + Budi + 85 = 3. Perfect!">
-
-Count the score table above. Every row adds up to 3, the number of columns. If you accidentally added a `<td>7A</td>` in Budi's row, it would total 4 and one cell would stick out.
-
-</Scene>
-
-## A full example: a duty roster
-
-This example uses `colspan` and `rowspan` together:
-
-<TryIt>
-```html
-<table border="1">
-  <caption>Class 7A Cleaning Roster</caption>
-  <thead>
-    <tr>
-      <th rowspan="2">Day</th>
-      <th colspan="2">On duty</th>
-    </tr>
-    <tr>
-      <th>Morning</th>
-      <th>Afternoon</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th scope="row">Monday</th>
-      <td>Rani</td>
-      <td>Budi</td>
-    </tr>
-    <tr>
-      <th scope="row">Tuesday</th>
-      <td colspan="2">Whole class (clean-up day)</td>
-    </tr>
-  </tbody>
-</table>
-```
-</TryIt>
-
-## A little style for readable tables
-
-You'll learn real CSS in the next course. But here's a preview: five lines of CSS make a table far neater than `border="1"`.
-
-<TryIt>
 ```html
 <style>
-  table { border-collapse: collapse; }
-  th, td { border: 2px solid #333; padding: 8px 12px; }
-  thead { background: #ffd23f; }
-  tbody tr:nth-child(even) { background: #f1f1f1; }
+  th, td { border: 1px solid gray; padding: 6px; }
 </style>
 
 <table>
-  <thead>
-    <tr><th>Menu</th><th>Price</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Meatball soup</td><td>$1.50</td></tr>
-    <tr><td>Chicken noodles</td><td>$1.30</td></tr>
-    <tr><td>Orange juice</td><td>$0.60</td></tr>
-  </tbody>
+  <tr><th scope="col">Cake</th><th scope="col">Amount</th><th scope="col">Price</th></tr>
+  <tr><td>Donut</td><td>6</td><td>30,000</td></tr>
+  <tr><td>Sponge</td><td>1</td><td>38,000</td></tr>
+  <tr><th scope="row" colspan="2">Total</th><td>68,000</td></tr>
 </table>
 ```
+
 </TryIt>
 
-- `border-collapse: collapse` merges double lines into one.
-- `padding` adds room inside each cell.
-- `nth-child(even)` colors every other row, so eyes can follow long rows.
+`colspan="2"` means the cell takes the space of two columns. That is why the last row has only **two** cells, not three.
+
+## `rowspan`: stretch down
+
+<TryIt>
+
+```html
+<style>
+  th, td { border: 1px solid gray; padding: 6px; }
+</style>
+
+<table>
+  <tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Cake</th></tr>
+  <tr><th scope="row" rowspan="2">Saturday</th><td>8:00</td><td>Donut</td></tr>
+  <tr><td>10:00</td><td>Sponge</td></tr>
+</table>
+```
+
+</TryIt>
+
+The "Saturday" cell also fills the row below. That row only writes the two cells that are left.
+
+## Count the places
+
+Every row must add up to the number of columns. For a table with 3 columns:
+
+| Row | The sum |
+|---|---|
+| An ordinary row | 1 + 1 + 1 = 3 |
+| The Total row | 2 (`colspan`) + 1 = 3 |
+| The row below Saturday | 1 (from above) + 1 + 1 = 3 |
+
+With 4, the table grows wider. With 2, there is a hole.
+
+## Do it in your project
+
+<Steps>
+
+1. In `pages/menu.html`, build a sample order table: 6 donuts and 1 sponge cake.
+2. Add a total row with `colspan`.
+3. Build a fresh-cake schedule for Saturday and Sunday, with `rowspan` for the day.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| An extra column on the right | The merged cell is still written | Remove one `<td>` from that row |
+| A hole in the table | There are too few cells | Count each row's places again |
+| Nothing is merged | You wrote `colspan="2 columns"` | Use only the number |
 
 ## Summary
 
 <Recap>
 
-- `colspan="n"` makes a cell n columns wide, `rowspan="n"` makes it n rows tall.
-- Spots covered by `colspan` or `rowspan` aren't written again.
-- Count columns: each row's cells, including `rowspan` cells from above, must equal the column count.
-- CSS `border-collapse`, `padding` and striped rows make tables easy to read.
+- `colspan` goes sideways, `rowspan` goes down.
+- Do not write a cell whose place is already taken.
+- Every row must add up to the same number.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-span-01" />
-<Exercise id="html-span-02" />
-<Exercise id="html-span-03" />
+<Exercise id="html-span-05" />
+
+<Exercise id="html-span-06" />
+
+<Exercise id="html-span-07" />

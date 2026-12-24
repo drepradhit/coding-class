@@ -1,108 +1,136 @@
 ---
-title: Class dan Property
-description: Buat class dengan constructor, property get/set, dan validasi, lalu kenali record untuk data sederhana.
+title: "Class dan Property"
+description: "Satukan data dengan aturannya, supaya stok tidak pernah minus."
 track: csharp
 module: Pemrograman Berorientasi Objek
 order: 1
-duration: 8
 level: menengah
-exercises: [csharp-class-01, csharp-class-02]
 tags: [class, object, constructor, property, get, set, record]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-class-03, csharp-class-04, csharp-class-05]
+updatedAt: 2026-12-24
 ---
 
-## Class dan objek
+## Tujuan
+
+Kamu bisa membuat class yang menjaga datanya, dan tahu kapan cukup memakai record.
+
+## Sebelum mulai
+
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
+
+## Kue yang menjaga stoknya
+
+Buat `cake.cs`:
 
 ```csharp
-class Pet
+var donut = new Cake("Donat", 7000, 5);
+Console.WriteLine($"Jual 2: {donut.Sell(2)}");
+Console.WriteLine($"Jual 9: {donut.Sell(9)}");
+Console.WriteLine(donut);
+
+class Cake(string name, int price, int stock)
 {
-    public string Name { get; }
-    private int _hunger;
+    public string Name { get; } = name;
+    public int Price { get; } = price;
+    public int Stock { get; private set; } = stock;
 
-    public int Hunger
+    public bool Sell(int quantity)
     {
-        get => _hunger;
-        set => _hunger = Math.Clamp(value, 0, 100);
+        if (quantity < 1 || quantity > Stock) return false;
+        Stock -= quantity;
+        return true;
     }
 
-    public Pet(string name)
-    {
-        Name = name;
-        Hunger = 50;
-    }
-
-    public void Feed() => Hunger -= 30;
+    public override string ToString() => $"{Name} (sisa {Stock})";
 }
+```
 
-var pet = new Pet("Moci");
-pet.Feed();
-pet.Feed();
-Console.WriteLine($"{pet.Name} lapar {pet.Hunger}");
-pet.Hunger = 500;
-Console.WriteLine(pet.Hunger);
+```bash
+dotnet run cake.cs
 ```
 
 <Output>
-Moci lapar 0
-100
+Jual 2: True
+Jual 9: False
+Donat (sisa 3)
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="Constructor">new Pet("Moci")</FlowStep>
-<FlowStep icon="search" title="get">Membaca nilai</FlowStep>
-<FlowStep icon="fix" title="set">Mengubah nilai, bisa dengan aturan</FlowStep>
-</Flow>
+| Bagian | Artinya |
+|---|---|
+| `class Cake(string name, ...)` | **Constructor**: yang wajib diisi saat membuat kue |
+| `{ get; }` | Boleh dibaca, tidak pernah berubah |
+| `{ get; private set; }` | Boleh dibaca dari luar, hanya diubah dari dalam |
+| `public` | Boleh dipakai dari luar. Tanpa ini, tertutup |
+| `override string ToString()` | Yang tampil saat objek dicetak |
 
-## Property, bukan field publik
-
-<Compare>
-<Side title="public int Hunger;" tone="coral" good={false}>
-
-Field publik: siapa pun bisa mengisi 500 atau -9 tanpa dicek.
-
-</Side>
-<Side title="public int Hunger { get; set; }" tone="teal" good>
-
-Property: dari luar terlihat seperti variabel, tapi kamu bisa menambahkan aturan di `set` kapan saja.
-
-</Side>
-</Compare>
-
-<Chat>
-<Say who="kamu">`Name` cuma punya `get`?</Say>
-<Say who="bit">Artinya hanya bisa diisi di constructor, setelah itu tidak bisa diubah. Nama hewan tidak berganti-ganti.</Say>
-</Chat>
-
-## record: class untuk data
-
-Untuk data yang hanya dibawa ke sana-sini, `record` menulis constructor, property, dan perbandingan isi secara otomatis:
+Buat `cheat.cs`:
 
 ```csharp
-record Item(string Name, int Price);
+var donut = new Cake();
+donut.Stock = 999;
 
-var a = new Item("Ramuan", 50);
-var b = new Item("Ramuan", 50);
-Console.WriteLine(a == b);
-Console.WriteLine(a);
+class Cake
+{
+    public int Stock { get; private set; } = 5;
+}
+```
+
+```bash
+dotnet run cheat.cs
 ```
 
 <Output>
-True
-Item \{ Name = Ramuan, Price = 50 \}
+cheat.cs(2,1): error CS0272: The property or indexer 'Cake.Stock' cannot be used in this context because the set accessor is inaccessible
 </Output>
+
+## Record: hanya data
+
+Buat `receipt.cs`:
+
+```csharp
+var line = new Line("Donat", 2);
+Console.WriteLine(line);
+Console.WriteLine(line == new Line("Donat", 2));
+Console.WriteLine(line with { Quantity = 5 });
+
+record Line(string Cake, int Quantity);
+```
+
+```bash
+dotnet run receipt.cs
+```
+
+<Output>
+Line &#123; Cake = Donat, Quantity = 2 &#125;
+True
+Line &#123; Cake = Donat, Quantity = 5 &#125;
+</Output>
+
+`record` memberi tampilan yang rapi, perbandingan isi dengan `==`, dan salinan lewat `with`. Isinya tidak bisa diubah. Dua objek `class` dengan isi yang sama tetap dianggap berbeda.
+
+<Exercise id="csharp-class-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `CS0272: ... the set accessor is inaccessible` | `private set` | Lewat method seperti `Sell` |
+| `CS0122: 'Cake.Sell(int)' is inaccessible due to its protection level` | `public` kurang | Tambahkan di depannya |
+| Yang tampil hanya `Cake` | `ToString` belum ditulis | Tambahkan, atau pakai `record` |
 
 ## Ringkasan
 
 <Recap>
 
-- Class berisi constructor, property, dan method; objek dibuat dengan `new`.
-- Property `{ get; set; }` lebih aman dari field publik dan bisa diberi aturan.
-- Property dengan `get` saja hanya bisa diisi di constructor.
-- `record` cocok untuk data sederhana dan membandingkan isi dengan `==`.
+- Property dengan `private set` menjaga data.
+- `public` membuka, tanpa itu tertutup.
+- `record` untuk data yang tidak berubah.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-class-01" />
-<Exercise id="csharp-class-02" />
+<Exercise id="csharp-class-04" />
+
+<Exercise id="csharp-class-05" />

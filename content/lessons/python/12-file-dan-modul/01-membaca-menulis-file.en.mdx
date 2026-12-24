@@ -1,144 +1,149 @@
 ---
-title: Reading and Writing Files
-description: Save text to a file and read it back with open and with, including the r, w, and a modes.
+title: "Reading and Writing Files"
+description: "Store data so it is still there after the program ends."
 track: python
 module: Files & Modules
 order: 1
-duration: 14
 level: menengah
-exercises: [python-file-01, python-file-02, python-file-03]
 tags: [file, open, with, read, write]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [python-file-05, python-file-06, python-file-07]
+updatedAt: 2026-12-24
 ---
 
-## A permanent notebook
+## Goal
 
-<Chat>
-<Say who="kamu">Variables vanish when the program ends. How do I keep data around?</Say>
-<Say who="bit">Write it to a file. A file is like a notebook: its contents stay even after the program is gone.</Say>
-</Chat>
+Your program can store data in a file and read it back tomorrow.
 
-Using a file is like using a notebook. You **open** it, **write** or **read**, then **close** it. Python has `with` to close the notebook for you.
+## Before you start
 
-<Flow>
-<FlowStep icon="home" title="Open">`open("name.txt", mode)`</FlowStep>
-<FlowStep icon="list" title="Read/Write">`read()` or `write()`</FlowStep>
-<FlowStep icon="check" title="Close">`with` closes it automatically.</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-<Callout type="info">
-The examples here run in a small file space inside the browser, so files you make only live while the page is open. On your own computer the code is the same and the files really stay saved.
-</Callout>
-
-## Writing a file
+## Writing
 
 <TryIt>
-```python
-with open("notes.txt", "w") as f:
-    f.write("Beli kopi\n")
-    f.write("Beli gula\n")
 
-print("Selesai menulis")
+```py
+with open("orders.txt", "w", encoding="utf-8") as file:
+    file.write("Sari,Donut,6\n")
+    file.write("Budi,Pie,2\n")
+
+print("Saved")
 ```
+
 </TryIt>
 
-Mode `"w"` creates a new file, or **overwrites** the old content. Mode `"a"` appends at the end without deleting. Mode `"r"` only reads.
+| Part | Means |
+|---|---|
+| `"w"` | Write from scratch. **What was there is gone** |
+| `encoding="utf-8"` | Every letter and symbol is stored correctly |
+| `with ... as file:` | The file closes itself at the end of the block |
+| `\n` | A new line. `write` does not add it for you |
 
-## Reading a file
+## Reading
 
 <TryIt>
-```python
-with open("notes.txt", "w") as f:
-    f.write("Beli kopi\nBeli gula\n")
 
-with open("notes.txt", "r") as f:
-    content = f.read()
-print(content)
+```py
+with open("orders.txt", "w", encoding="utf-8") as file:
+    file.write("Sari,Donut,6\nBudi,Pie,2\n")
 
-with open("notes.txt") as f:
-    for line in f:
-        print("-", line.strip())
+with open("orders.txt", encoding="utf-8") as file:
+    for line in file:
+        name, cake, qty = line.strip().split(",")
+        print(name, "ordered", int(qty), cake)
 ```
+
 </TryIt>
 
-<MemorySteps code={`with open("a.txt", "w") as f:\n    f.write("halo")\nwith open("a.txt") as f:\n    text = f.read()\nprint(text)`} steps={[{ line: 1, vars: { f: "file a.txt (write)" }, note: "The notebook is opened for writing." }, { line: 2, note: "The text halo goes into the file. Leaving with closes it." }, { line: 3, vars: { f: "file a.txt (read)" } }, { line: 4, vars: { text: "'halo'" }, note: "read() grabs the whole content as one string." }, { line: 5, out: "halo" }]} />
+`strip()` removes the `\n` at the end of a line. `split(",")` cuts it into three. Numbers from a file are still text, so they need `int(...)`.
 
-## Appending with mode a
+## Adding at the end
 
 <TryIt>
-```python
-with open("log.txt", "w") as f:
-    f.write("hari 1\n")
 
-with open("log.txt", "a") as f:
-    f.write("hari 2\n")
+```py
+for name in ["Sari", "Budi"]:
+    with open("log.txt", "a", encoding="utf-8") as file:
+        file.write(name + "\n")
 
-with open("log.txt") as f:
-    print(f.read())
+with open("log.txt", encoding="utf-8") as file:
+    print(file.read())
 ```
+
 </TryIt>
 
-## Reading as a list of lines
+`"a"` adds without erasing. Change it to `"w"`: only Budi is left.
+
+## Richer data: JSON
 
 <TryIt>
-```python
-with open("menu.txt", "w") as f:
-    f.write("kopi\nteh\nroti\n")
 
-with open("menu.txt") as f:
-    lines = f.read().splitlines()
-print(lines)
-print(len(lines), "menu")
+```py
+import json
+
+orders = [{"name": "Sari", "qty": 6}, {"name": "Budi", "qty": 2}]
+with open("orders.json", "w", encoding="utf-8") as file:
+    json.dump(orders, file, indent=2)
+
+with open("orders.json", encoding="utf-8") as file:
+    loaded = json.load(file)
+print(loaded[0]["name"], loaded[0]["qty"] + 1)
 ```
+
 </TryIt>
+
+`json.dump` stores lists and dictionaries, `json.load` brings them back. Numbers stay numbers.
+
+## A file that is not there yet
+
+<TryIt>
+
+```py
+try:
+    with open("missing.txt", encoding="utf-8") as file:
+        print(file.read())
+except FileNotFoundError:
+    print("No notes yet")
+```
+
+</TryIt>
+
+The first time your program runs, the file will not exist.
+
+## Do it in your project
 
 <Steps>
 
-1. Open with `with open(name, mode) as f:`.
-2. Write using `f.write(text)`, remember `\n` for a new line.
-3. Read with `f.read()` or loop `for line in f`.
-4. Pick a mode: `r` read, `w` overwrite, `a` append.
+1. In `orders.py`, add every order to `orders.txt` with `"a"`.
+2. Run it twice. Open `orders.txt` in VS Code: the first order is still there.
+3. Create `read.py` that shows every line with a number.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| What was there is gone | Opened with `"w"` | `"a"` to add |
+| Everything sticks on one line | You forgot `\n` | Add it at the end of each `write` |
+| `FileNotFoundError` though the file exists | The terminal is in another folder | `cd` to the file's folder |
+| `write() argument must be str` | You wrote a number | `str(qty)` or an f-string |
 
-```python
-with open("log.txt", "w") as f:
-    f.write("hari 2")
-```
-
-Meant to add, but mode `w` erases all the old content.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-with open("log.txt", "a") as f:
-    f.write("hari 2\n")
-```
-
-Mode `a` appends at the end and the old content stays safe.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `with open(...) as f` opens and closes a file automatically.
-- `r` reads, `w` overwrites, `a` appends.
-- `read()` gets everything, a `for line in f` loop reads line by line.
-- `write()` doesn't add a new line itself, write `\n`.
+- `with open(name, mode, encoding="utf-8") as file:` opens and closes.
+- `"w"` replaces, `"a"` adds, no mode means reading.
+- `json` stores lists and dictionaries.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-file-01" />
-<Exercise id="python-file-02" />
-<Exercise id="python-file-03" />
+<Exercise id="python-file-05" />
+
+<Exercise id="python-file-06" />
+
+<Exercise id="python-file-07" />

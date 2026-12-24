@@ -1,212 +1,156 @@
 ---
-title: Promise dan async/await di Node
-description: Mengganti callback berlapis dengan Promise dan async/await, menangani error dengan try...catch, dan menjalankan tugas secara paralel.
+title: "Promise dan async/await"
+description: "Tunggu file dan server dengan kode yang dibaca dari atas ke bawah."
 track: node
 module: Async di Node
 order: 2
-duration: 16
 level: pemula
-exercises: [node-promise-01, node-promise-02, node-promise-03]
 tags: [promise, async, await, "Promise.all", "try catch"]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [node-promise-04, node-promise-05, node-promise-06]
+updatedAt: 2026-12-24
 ---
 
-## Nomor antrean, bukan titipan pesan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Callback hell itu bikin pusing. Ada cara yang lebih rapi?</Say>
-<Say who="bit">Ada: **Promise**. Bayangkan kamu memesan di food court lalu diberi alat getar. Alat itu janji: "nanti aku bergetar kalau pesananmu siap, atau kalau gagal." Kamu memegang janjinya, bukan menitip catatan ke koki.</Say>
-</Chat>
+Kamu bisa menunggu pekerjaan yang lama, menangkap error-nya, dan menjalankan beberapa sekaligus.
 
-## Tiga keadaan Promise
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="hp" title="pending">Alat getar masih diam, pesanan sedang dibuat</FlowStep>
-<FlowStep icon="check" title="fulfilled">Bergetar hijau: pesanan siap, ada hasilnya</FlowStep>
-<FlowStep icon="bug" title="rejected">Bergetar merah: ada masalah, ada error-nya</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-Sekali sebuah Promise menjadi fulfilled atau rejected, keadaannya tidak berubah lagi.
+## Tunggu dengan `await`
 
-## async/await: menulis seperti biasa
+Buat `stock.json`:
 
-Dengan `await`, kode async dibaca dari atas ke bawah seperti kode biasa. Callback hell dari materi sebelumnya menjadi seperti ini:
+```json
+{ "donut": 12, "pie": 3 }
+```
+
+Lalu `order.js`:
 
 ```js
-async function processOrder() {
-  try {
-    const menu = await readMenu();
-    const price = await calculatePrice(menu);
-    const receipt = await saveReceipt(price);
-    await sendMessage(receipt);
-    console.log("Selesai!");
-  } catch (err) {
-    console.error("Gagal:", err.message);
-  }
+import { readFile } from "node:fs/promises";
+
+async function loadStock() {
+  const text = await readFile("stock.json", "utf8");
+  return JSON.parse(text);
+}
+
+try {
+  const stock = await loadStock();
+  console.log("Stok donat:", stock.donut);
+} catch (error) {
+  console.log("Gagal membaca stok:", error.code ?? error.message);
 }
 ```
 
-Tidak ada lagi piramida, dan error dari langkah mana pun ditangkap oleh satu `catch`.
-
-Coba jalankan versi tiruannya:
-
-<TryIt>
-```js
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function readMenu() {
-  await wait(200);
-  return { name: "Mie ayam", price: 15000 };
-}
-
-async function calculatePrice(menu, qty) {
-  await wait(200);
-  if (qty <= 0) throw new Error("Jumlah harus lebih dari 0");
-  return menu.price * qty;
-}
-
-async function processOrder(qty) {
-  try {
-    const menu = await readMenu();
-    const total = await calculatePrice(menu, qty);
-    console.log(`${qty} ${menu.name}: Rp${total}`);
-  } catch (err) {
-    console.log("Gagal:", err.message);
-  }
-}
-
-processOrder(2);
-processOrder(0);
-```
-</TryIt>
-
-<KeyTerm term="async function">Function yang selalu mengembalikan Promise. Di dalamnya kamu boleh memakai `await` untuk menunggu Promise lain selesai tanpa memblokir program.</KeyTerm>
-
-## Modul Node versi Promise
-
-Hampir semua modul bawaan Node punya versi Promise:
-
-```js
-import { readFile, writeFile } from "node:fs/promises";
-import { setTimeout as sleep } from "node:timers/promises";
-
-await sleep(500);
-const text = await readFile("menu.txt", "utf8");
-await writeFile("salinan.txt", text);
-console.log("Disalin!");
+```bash
+node order.js
 ```
 
 <Output>
-Disalin!
+Stok donat: 12
 </Output>
 
-Perhatikan `await` di luar function. Di file ESM, Node mengizinkan **top-level await**, jadi kamu tidak perlu membungkusnya dengan `async function`.
+Satu `try` menangkap dua jenis masalah: file yang tidak ada, dan JSON yang rusak.
 
 ## Berurutan atau bersamaan?
 
-Kalau tiga tugas tidak saling bergantung, menunggunya satu per satu itu boros waktu:
-
-<Compare>
-<Side title="Berurutan" tone="coral">
-
-Goreng ayam 3 menit, **lalu** rebus mie 3 menit, **lalu** buat es teh 3 menit.
-
-Total 9 menit.
-
-</Side>
-<Side title="Bersamaan (Promise.all)" tone="teal">
-
-Ayam, mie, dan es teh dibuat di tiga kompor sekaligus.
-
-Total 3 menit.
-
-</Side>
-</Compare>
-
-<TryIt>
 ```js
-const cook = (name, ms) =>
-  new Promise((resolve) => setTimeout(() => resolve(name), ms));
+import { setTimeout as wait } from "node:timers/promises";
 
-async function oneByOne() {
-  const start = Date.now();
-  await cook("ayam", 300);
-  await cook("mie", 300);
-  await cook("es teh", 300);
-  console.log("Berurutan:", Date.now() - start, "ms");
+async function bake(name) {
+  await wait(300);
+  return name;
 }
 
-async function together() {
-  const start = Date.now();
-  const dishes = await Promise.all([
-    cook("ayam", 300),
-    cook("mie", 300),
-    cook("es teh", 300),
-  ]);
-  console.log("Bersamaan:", Date.now() - start, "ms", dishes);
-}
+let start = Date.now();
+await bake("donut");
+await bake("pie");
+console.log("Berurutan:", Date.now() - start, "ms");
 
-await oneByOne();
-await together();
+start = Date.now();
+const cakes = await Promise.all([bake("donut"), bake("pie")]);
+console.log("Bersamaan:", Date.now() - start, "ms", cakes);
 ```
-</TryIt>
 
-`Promise.all` menunggu semuanya selesai dan mengembalikan hasilnya dalam urutan yang sama. Kalau satu saja gagal, seluruhnya dianggap gagal. Kalau kamu ingin tetap mendapat hasil yang berhasil, pakai `Promise.allSettled`.
+```bash
+node together.js
+```
 
-## Mengubah callback lama menjadi Promise
+<Output>
+Berurutan: 605 ms
+Bersamaan: 302 ms [ 'donut', 'pie' ]
+</Output>
 
-Kalau bertemu function lama bergaya error-first, `util.promisify` bisa mengubahnya:
+| Keadaan | Pakai |
+|---|---|
+| Langkah kedua butuh hasil langkah pertama | `await` satu per satu |
+| Tidak saling bergantung | `Promise.all([...])` |
+
+`Promise.all` gagal begitu **salah satu** gagal. Kalau kamu ingin semua hasilnya, termasuk yang gagal:
 
 ```js
-import { promisify } from "node:util";
-import fs from "node:fs";
+const results = await Promise.allSettled([
+  Promise.resolve("Donat siap"),
+  Promise.reject(new Error("Oven mati")),
+]);
 
-const readFileAsync = promisify(fs.readFile);
-const text = await readFileAsync("menu.txt", "utf8");
+for (const result of results) {
+  console.log(result.status, result.value ?? result.reason.message);
+}
 ```
 
-<Steps>
+```bash
+node settled.js
+```
 
-1. Tandai function dengan `async`.
-2. Pakai `await` di depan setiap Promise yang perlu ditunggu.
-3. Bungkus dengan `try...catch` untuk menangkap error.
-4. Tugas yang tidak saling bergantung dijalankan bersamaan dengan `Promise.all`.
+<Output>
+fulfilled Donat siap
+rejected Oven mati
+</Output>
 
-</Steps>
+## Lupa `await`
+
+```js
+import { readFile } from "node:fs/promises";
+
+const text = readFile("stock.json", "utf8");
+console.log(text);
+```
+
+```bash
+node forgot.js
+```
+
+<Output>
+Promise &#123; &lt;pending> &#125;
+</Output>
+
+`Promise { <pending> }` berarti "belum selesai". Kalau kamu melihatnya, `await`-nya kurang.
+
+<Exercise id="node-promise-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Lupa `await`, lalu yang tercetak `Promise { pending }`
-- Memakai `await` di function yang tidak `async`
-- Tidak memakai `try...catch`, lalu program mati karena error yang tidak ditangkap
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- `const text = await readFile(...)`
-- Tambahkan `async` di depan function, atau pakai top-level await di ESM
-- Selalu siapkan `catch` untuk Promise yang bisa gagal
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Promise { <pending> }` | `await` kurang | Tambahkan |
+| `await is only valid in async functions` | Fungsinya bukan `async` | Tulis `async` di depan fungsinya |
+| `forEach` tidak menunggu | `forEach` mengabaikan promise | `for (const x of list)`, atau `Promise.all(list.map(...))` |
 
 ## Ringkasan
 
 <Recap>
 
-- Promise punya tiga keadaan: pending, fulfilled, rejected.
-- `async`/`await` membuat kode async terbaca dari atas ke bawah.
-- Error ditangkap dengan `try...catch`.
-- `node:fs/promises` dan `node:timers/promises` adalah versi Promise dari modul bawaan.
-- `Promise.all` menjalankan beberapa tugas bersamaan.
+- `await` menunggu, `try` dan `catch` menangkap.
+- `Promise.all` untuk pekerjaan yang tidak saling bergantung.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-promise-01" />
-<Exercise id="node-promise-02" />
-<Exercise id="node-promise-03" />
+<Exercise id="node-promise-05" />
+
+<Exercise id="node-promise-06" />

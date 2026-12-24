@@ -1,93 +1,119 @@
 ---
-title: Arrays
-description: Store many values of the same type in an array, reach them by index, and get help from the Arrays class.
+title: "Arrays"
+description: "A row of values with a fixed length."
 track: java
 module: Arrays and Collections
 order: 1
-duration: 6
 level: pemula
-exercises: [java-array-01, java-array-02]
 tags: [array, index, length, Arrays.sort]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [java-array-03, java-array-04, java-array-05]
+updatedAt: 2026-12-24
 ---
 
-## A row of numbered lockers
+## Goal
 
-<Flow>
-<FlowStep icon="list" title="[0]">80</FlowStep>
-<FlowStep icon="list" title="[1]">65</FlowStep>
-<FlowStep icon="list" title="[2]">92</FlowStep>
-<FlowStep icon="list" title="[3]">74</FlowStep>
-</Flow>
+You can store a week of sales, add them up and sort them.
 
-```java
-int[] scores = {80, 65, 92, 74};
-System.out.println(scores[0]);
-System.out.println(scores.length);
+## Before you start
 
-scores[1] = 70;
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
 
-String[] days = new String[3];   // holds null, null, null
-days[0] = "Monday";
-```
+## Sales of a few days
 
-<Output>
-80
-4
-</Output>
-
-<Callout type="warning">
-Indexes start at **0**, so the last index is `length - 1`. Reaching for `scores[4]` stops the program with an `ArrayIndexOutOfBoundsException`.
-</Callout>
-
-## The size is fixed
-
-<Chat>
-<Say who="kamu">What if I want to add a 5th item?</Say>
-<Say who="bit">Java arrays can't grow. For a list that changes, use `ArrayList` in the next lesson.</Say>
-</Chat>
-
-## Help from the Arrays class
+Create `Week.java`:
 
 ```java
 import java.util.Arrays;
 
-int[] nums = {42, 7, 19};
-Arrays.sort(nums);
-System.out.println(Arrays.toString(nums));
-System.out.println(nums);
+public class Week {
+    public static void main(String[] args) {
+        int[] sales = {12, 7, 15};
+        sales[1] = 9;
+
+        System.out.println("First day: " + sales[0] + ", days: " + sales.length);
+
+        int sum = 0;
+        for (int sold : sales) {
+            sum += sold;
+        }
+        System.out.println("Total: " + sum);
+
+        Arrays.sort(sales);
+        System.out.println(Arrays.toString(sales));
+
+        int[] empty = new int[4];
+        System.out.println(Arrays.toString(empty));
+    }
+}
+```
+
+```bash
+java Week.java
 ```
 
 <Output>
-[7, 19, 42]
-[I@1b6d3586
+First day: 12, days: 3
+Total: 36
+[9, 12, 15]
+[0, 0, 0, 0]
 </Output>
 
-<Compare>
-<Side title="println(nums)" tone="coral" good={false}>
+| Code | Meaning |
+|---|---|
+| `int[] sales = {...}` | An array with its first contents |
+| `new int[4]` | Four places, all 0 |
+| `sales[0]` | The first one. Counting starts at 0 |
+| `sales.length` | Its length, without brackets |
+| `for (int sold : sales)` | Every item, one by one |
 
-Prints a strange object address code.
+An array cannot change its length. Need one that grows? Use an [ArrayList](/belajar/java/array-dan-koleksi/arraylist-dan-hashmap).
 
-</Side>
-<Side title="Arrays.toString(nums)" tone="teal" good>
+## Out of bounds
 
-Prints the contents neatly.
+Create `Outside.java`:
 
-</Side>
-</Compare>
+```java
+public class Outside {
+    public static void main(String[] args) {
+        int[] sales = {12, 7, 15};
+        System.out.println(sales[3]);
+    }
+}
+```
+
+```bash
+java Outside.java
+```
+
+<Output>
+Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3
+	at Outside.main(Outside.java:4)
+</Output>
+
+An array of 3 has the numbers 0, 1 and 2. The message names the number you asked for and the length.
+
+<Exercise id="java-array-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Index 3 out of bounds for length 3` | `i <= sales.length` | Use `<` |
+| It shows `[I@6d06d69c` | You printed the array itself | `Arrays.toString(sales)` |
+| Changing one array changes another | `b = a` points at the same array | `Arrays.copyOf(a, a.length)` |
 
 ## Summary
 
 <Recap>
 
-- `type[] name = {...}` or `new type[size]`.
-- Indexes start at 0; the length is `.length` (no parentheses).
-- An array's size is fixed once created.
-- `Arrays.sort` sorts, `Arrays.toString` prints the contents.
+- A fixed length, counting from 0.
+- `Arrays.sort` sorts, `Arrays.toString` shows.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="java-array-01" />
-<Exercise id="java-array-02" />
+<Exercise id="java-array-04" />
+
+<Exercise id="java-array-05" />

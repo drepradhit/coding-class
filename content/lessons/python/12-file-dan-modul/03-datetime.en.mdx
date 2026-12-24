@@ -1,128 +1,134 @@
 ---
-title: Dates and Times with datetime
-description: Get the current time, create your own dates, count the days between them, and display them in a tidy format.
+title: "Dates and Times"
+description: "Work out a pickup date, show it neatly and read a date someone typed."
 track: python
 module: Files & Modules
 order: 3
-duration: 13
 level: menengah
-exercises: [python-date-01, python-date-02, python-date-03]
 tags: [datetime, date, timedelta, strftime]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-date-05, python-date-06, python-date-07]
+updatedAt: 2026-12-24
 ---
 
-## A calendar inside Python
+## Goal
 
-<Chat>
-<Say who="kamu">I want to count how many days until Rani's birthday. Can I?</Say>
-<Say who="bit">Yes, with the `datetime` module. It understands dates, times, and the gap between them.</Say>
-</Chat>
+You can calculate with dates instead of with text.
 
-Doing date math yourself is a hassle: months have different lengths and there are leap years. `datetime` is like a smart calendar that already knows all the rules.
+## Before you start
 
-<Flow>
-<FlowStep icon="home" title="date">Just a date: year, month, day.</FlowStep>
-<FlowStep icon="walk" title="datetime">A date along with a time.</FlowStep>
-<FlowStep icon="puzzle" title="timedelta">A time gap, like 10 days.</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## Making a date
+## A date as a value
 
 <TryIt>
-```python
+
+```py
 from datetime import date
 
-birthday = date(2026, 12, 25)
-print(birthday)
-print(birthday.year, birthday.month, birthday.day)
-print(birthday.weekday())   # 0 = Monday
+today = date.today()
+party = date(2027, 3, 14)
+print(today)
+print(party.year, party.month, party.day)
+print(party > date(2027, 1, 1))
 ```
+
 </TryIt>
 
-## Current time and formats
+The order is always year, month, day. You can compare dates like numbers: later is larger.
+
+## Adding days
 
 <TryIt>
-```python
-from datetime import datetime
 
-now = datetime(2026, 12, 7, 14, 30)   # fixed time so the output is stable
-print(now)
-print(now.strftime("%d/%m/%Y"))
-print(now.strftime("%H:%M"))
-print(now.strftime("%A, %d %B %Y"))
-```
-</TryIt>
-
-For the real time, use `datetime.now()`. Common format codes: `%d` day, `%m` month, `%Y` year, `%H` hour, `%M` minute.
-
-## Counting the gap
-
-<TryIt>
-```python
+```py
 from datetime import date, timedelta
 
-today = date(2026, 12, 7)
-birthday = date(2026, 12, 25)
-
-gap = birthday - today
-print(gap.days, "hari lagi")
-
-print(today + timedelta(days=30))
-print(today - timedelta(weeks=1))
+ordered = date(2027, 2, 26)
+pickup = ordered + timedelta(days=3)
+print(pickup)
+print((date(2027, 3, 14) - ordered).days, "days to go")
 ```
+
 </TryIt>
 
-<MemorySteps code={`from datetime import date\na = date(2026, 12, 7)\nb = date(2026, 12, 25)\nprint((b - a).days)`} steps={[{ line: 2, vars: { a: "2026-12-07" } }, { line: 3, vars: { b: "2026-12-25" } }, { line: 4, out: "18", note: "b minus a gives the gap, .days takes the number of days." }]} />
+You get 1 March: Python knows February 2027 has 28 days. Subtracting two dates gives the difference, and `.days` takes the number.
 
-<Callout type="info">
-Formatting with `strftime` turns a date into text. The reverse, `strptime`, turns text into a date.
-</Callout>
+## Showing
+
+<TryIt>
+
+```py
+from datetime import datetime
+
+moment = datetime(2027, 3, 14, 9, 5)
+print(moment.strftime("%d/%m/%Y"))
+print(moment.strftime("%H:%M"))
+
+days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+print(days[moment.weekday()])
+```
+
+</TryIt>
+
+| Code | Means |
+|---|---|
+| `%d` `%m` `%Y` | Day, month, four-digit year |
+| `%H` `%M` | Hour (00 to 23), minutes |
+
+`weekday()` gives 0 for Monday up to 6 for Sunday. With a list, the day's name is in your language on any computer.
+
+## Reading what someone typed
+
+<TryIt input="14/03/2027">
+
+```py
+from datetime import datetime
+
+text = input("Pickup date (dd/mm/yyyy): ")
+try:
+    pickup = datetime.strptime(text, "%d/%m/%Y").date()
+    print("Pickup on", pickup)
+except ValueError:
+    print("Write it like 14/03/2027")
+```
+
+</TryIt>
+
+`strptime` reads text by its pattern. Try `31/02/2027`: refused, because that date does not exist.
+
+## Do it in your project
 
 <Steps>
 
-1. `from datetime import date, datetime, timedelta`.
-2. Make a date with `date(year, month, day)`.
-3. Subtract two dates to get a `timedelta`, take `.days`.
-4. Display it tidily with `strftime("%d/%m/%Y")`.
+1. In `orders.py`, ask for a pickup date as above.
+2. Refuse it if it is less than 2 days from `date.today()`.
+3. Store it in the file as `pickup.isoformat()`, such as `2027-03-14`. This form sorts correctly even as text.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `day is out of range for month` | That date does not exist | Handle it with `except ValueError` |
+| `can't compare datetime.datetime to datetime.date` | One has a time, one does not | `.date()` |
+| `time data ... does not match format` | The pattern and the text differ | Match the separators and the order |
 
-```python
-print("Tanggal: " + date(2026, 12, 7))
-```
-
-A date object can't be joined directly with text.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-print("Tanggal: " + date(2026, 12, 7).strftime("%d/%m/%Y"))
-```
-
-Turn it into text first with `strftime`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `date` is for dates, `datetime` for dates and times.
-- Subtracting two dates gives a `timedelta`, `.days` is the number of days.
-- A `timedelta` can be added to a date to move forward or back.
-- `strftime` controls the display format.
+- `date(year, month, day)` and `timedelta(days=n)` to calculate.
+- `strftime` shows, `strptime` reads.
+- Store dates as `year-month-day`.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-date-01" />
-<Exercise id="python-date-02" />
-<Exercise id="python-date-03" />
+<Exercise id="python-date-05" />
+
+<Exercise id="python-date-06" />
+
+<Exercise id="python-date-07" />

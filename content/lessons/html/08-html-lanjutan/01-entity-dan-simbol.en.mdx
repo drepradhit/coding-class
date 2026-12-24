@@ -1,138 +1,108 @@
 ---
-title: Entities and Symbols
-description: Writing special characters like angle brackets, spaces that never break, the copyright sign, and emoji.
+title: "Entities and symbols"
+description: "Show less-than signs, copyright and other symbols correctly."
 track: html
 module: Advanced HTML
 order: 1
-duration: 10
 level: pemula
-exercises: [html-entity-01, html-entity-02, html-entity-03]
 tags: [entity, symbol, nbsp, emoji, character]
-updatedAt: 2026-12-07
+duration: 8
+exercises: [html-entity-05, html-entity-06, html-entity-07]
+updatedAt: 2026-12-24
 ---
 
-## Characters HTML has "reserved"
+## Goal
 
-<Chat>
-<Say who="kamu">I want to write `5 < 10` on my page, but part of the text disappears. Why?</Say>
-<Say who="bit">Because the browser thinks `<` starts a tag! A few characters are reserved by HTML for special jobs. To show them as plain text, you need a stand-in code called an **entity**.</Say>
-</Chat>
+You can show characters that the browser normally reads as code.
 
-An entity always has the same shape: it starts with `&`, then a name or number, then ends with `;`.
+## Before you start
 
-<TryIt>
-```html
-<p>5 &lt; 10 and 10 &gt; 5</p>
-<p>A paragraph tag is written &lt;p&gt;</p>
-<p>Bread &amp; Cake Shop</p>
-<p>She said, &quot;Hello!&quot;</p>
-```
-</TryIt>
+You only need a browser. All examples are on this page.
 
-## Five entities to memorize
+## Why did my text disappear?
 
-```text
-&lt;    <    less than
-&gt;    >    greater than
-&amp;   &    ampersand, the "and" sign
-&quot;  "    double quote
-&apos;  '    single quote (apostrophe)
-```
-
-<Callout type="info">
-When is `&amp;` required? When `&` is followed by letters that happen to spell an entity name, like `&copy`. To stay safe, write `&amp;` in text, especially in link addresses with several parameters: `?city=bdg&amp;page=2`.
-</Callout>
-
-## The space that never breaks: `&nbsp;`
-
-Remember how the browser collapses spaces? There's one special space that isn't collapsed and **can't be split across lines**: `&nbsp;` (*non-breaking space*).
+The browser treats `<` as the start of a tag. To write the word `<h1>` on a page, use an **entity**:
 
 <TryIt>
+
 ```html
-<p style="width: 160px; border: 2px dashed gray">
-  The price is Rp 25.000 with a 10 % discount.
-</p>
-<p style="width: 160px; border: 2px dashed gray">
-  The price is Rp&nbsp;25.000 with a 10&nbsp;% discount.
-</p>
+<p>The main title uses <h1>.</p>
+<p>The main title uses &lt;h1&gt;.</p>
 ```
+
 </TryIt>
 
-In the first box, "Rp" can end up on a different line from its number. In the second box, `&nbsp;` glues them together.
+The first line breaks, because the browser makes a real title. The second shows the text.
 
-<Compare>
-<Side title="Use nbsp for" tone="teal" good>
+An entity always starts with `&` and ends with `;`.
 
-- Currency and amounts: `Rp&nbsp;25.000`
-- Numbers and units: `10&nbsp;kg`, `5&nbsp;minutes`
-- Titles and names that shouldn't split
+| Entity | Result | When |
+|---|---|---|
+| `&lt;` | less-than sign | Showing code |
+| `&gt;` | greater-than sign | Showing code |
+| `&amp;` | ampersand | Showing an entity as text, or `&` in an address |
+| `&quot;` | quotation mark | A quote inside an attribute value |
+| `&nbsp;` | a space that may not break | A number and its unit |
 
-</Side>
-<Side title="Don't use nbsp for" tone="coral" good={false}>
+## Other symbols can be typed directly
 
-- Indenting text: `&nbsp;&nbsp;&nbsp;&nbsp;Title`
-- Spacing words apart. That's CSS's job.
+As long as you have `<meta charset="utf-8" />`, you can type ©, é, → and emoji directly. `&copy;` works too, with the same result.
 
-</Side>
-</Compare>
+If you see something like `Â©`, the `charset` is missing or the file was not saved as UTF-8.
 
-## Handy symbols
+## A space that does not break
+
+HTML joins many spaces into one. `&nbsp;` keeps two words on the same line:
 
 <TryIt>
+
 ```html
-<p>&copy; 2026 Rani's Kitchen</p>
-<p>Coding Class&reg; and CodeBuddy&trade;</p>
-<p>Temperature: 30&deg;C</p>
-<p>Price: &euro;5 or &pound;4</p>
-<p>Arrows: &larr; &uarr; &rarr; &darr;</p>
-<p>Math: 3 &times; 4 = 12, 12 &divide; 3 = 4, x &ne; y</p>
-<p>Dashes: 2020&ndash;2026 &mdash; nice!</p>
+<div style="width: 90px; border: 1px solid gray">
+  <p>Dough weight 500 gram</p>
+  <p>Dough weight 500&nbsp;gram</p>
+</div>
 ```
+
 </TryIt>
 
-Every character also has a Unicode **number** you can use instead: `&#169;` is the same as `&copy;`, and `&#8594;` is the same as `&rarr;`.
+Do not use rows of `&nbsp;` to make gaps. CSS sets spacing.
 
-## Emoji and UTF-8
+## Symbols and screen readers
 
-Because your page uses `<meta charset="UTF-8">`, you can type almost any character directly, emoji and local scripts included:
+Emoji are read out by name. If one is only decoration, hide it: `<span aria-hidden="true">🍩</span>`.
 
-<TryIt>
-```html
-<p>Favorite recipe 🍜 number 1!</p>
-<p>Javanese script: ꦲꦤꦕꦫꦏ</p>
-<p>Arabic: مرحبا</p>
-<p>Or by number: &#127836; &#128512;</p>
-```
-</TryIt>
-
-<Callout type="warning">
-Emoji look different on every phone and computer, and screen readers read out their names ("steaming bowl"). Use them sparingly, and never make an emoji the only way to convey something important.
-</Callout>
-
-## So when do you need entities?
+## Do it in your project
 
 <Steps>
 
-1. **Required**: `&lt;` and `&gt;` to show angle brackets, and `&amp;` for the `&` sign.
-2. **Very useful**: `&nbsp;` to glue numbers to their units.
-3. **Optional**: other symbols like `&copy;` or emoji can be typed directly when your charset is UTF-8. Entities help when a symbol is hard to type on your keyboard.
+1. Write `© 2026` in the `<footer>`.
+2. Put `&nbsp;` between numbers and units in your recipe.
+3. Make sure `<meta charset="utf-8" />` is on every page.
 
 </Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| The text `<b>` is missing from the page | It was read as a tag | Write `&lt;b&gt;` |
+| `&copy` shows as it is in some places | The semicolon is missing | Always end with `;` |
+| You see `Â©` | The wrong charset | Add `<meta charset="utf-8" />` |
 
 ## Summary
 
 <Recap>
 
-- An entity starts with `&` and ends with `;`, for example `&lt;` for `<`.
-- `&lt;`, `&gt;` and `&amp;` are required to show `<`, `>` and `&` as text.
-- `&nbsp;` is a space that never breaks, for gluing numbers and units.
-- Symbols like `&copy;`, `&deg;` and `&rarr;` can be written by name or number.
-- With UTF-8, emoji and local scripts can be typed directly.
+- `&lt;` and `&gt;` show angle brackets.
+- With UTF-8 you can type other symbols directly.
+- `&nbsp;` holds two words together, it is not a spacing tool.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-entity-01" />
-<Exercise id="html-entity-02" />
-<Exercise id="html-entity-03" />
+<Exercise id="html-entity-05" />
+
+<Exercise id="html-entity-06" />
+
+<Exercise id="html-entity-07" />

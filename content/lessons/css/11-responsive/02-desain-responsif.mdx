@@ -1,161 +1,134 @@
 ---
-title: Teknik Desain Responsif
-description: Gambar responsif, tipografi fluida, dan container query untuk komponen yang benar-benar portabel.
+title: "Halaman yang pas di semua layar"
+description: "Temukan dan perbaiki yang meluber di layar 320 piksel."
 track: css
 module: Desain Responsif
 order: 2
-duration: 14
 level: menengah
-exercises: [css-resp-01, css-resp-02, css-resp-03]
 tags: [responsive, gambar-responsif, tipografi-fluida, container-query, clamp]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-resp-05, css-resp-06, css-resp-07]
+updatedAt: 2026-12-24
 ---
 
-## Lebih dari sekadar media query
+## Tujuan
 
-<Chat>
-<Say who="kamu">Sudah paham media query. Ada lagi yang perlu diketahui untuk desain responsif?</Say>
-<Say who="bit">Masih ada! Gambar yang tidak meluap, ukuran teks yang mengalir mulus, dan — yang terbaru — **container query** supaya komponen responsif terhadap induknya, bukan hanya layar.</Say>
-</Chat>
+Web tokomu bisa dipakai di layar 320 piksel tanpa digeser ke samping.
 
-## Gambar responsif
+## Sebelum mulai
 
-Gambar punya ukuran piksel asli. Kalau tidak diatur, gambar lebar 1200px akan meluap keluar kontainer di HP:
+Buka `index.html` di browser. Buka DevTools, tampilan HP, pilih **Responsive**, lalu isi lebarnya `320`.
 
-<Compare>
-<Side title="Meluap" tone="coral" good={false}>
-
-```css
-/* tidak ada aturan */
-```
-
-Gambar 1200px tetap 1200px di HP.
-
-</Side>
-<Side title="Responsif" tone="teal" good>
-
-```css
-img { max-width: 100%; height: auto; }
-```
-
-Gambar tidak pernah lebih lebar dari kontainernya.
-
-</Side>
-</Compare>
-
-<TryIt>
-```html
-<style>
-  .kotak { width: 300px; border: 2px solid #94a3b8; padding: 8px; }
-  img { max-width: 100%; height: auto; border-radius: 6px; }
-</style>
-
-<div class="kotak">
-  <img src="https://picsum.photos/id/1015/800/400" alt="Pemandangan">
-  <p>Gambar ini selalu muat di dalam kotak.</p>
-</div>
-```
-</TryIt>
-
-## Tipografi fluida dengan clamp()
-
-Ukuran teks yang loncat secara tiba-tiba di breakpoint terasa kasar. `clamp(min, ideal, max)` membuatnya mengalir mulus:
-
-<KeyTerm term="clamp(min, ideal, max)">Fungsi CSS yang membatasi nilai antara minimum dan maksimum, menggunakan nilai ideal di antaranya. Cocok untuk ukuran teks dan spasi yang responsif.</KeyTerm>
-
-```css
-h1 {
-  font-size: clamp(1.5rem, 4vw, 3rem);
-  /* minimal 1.5rem, ideal 4% lebar viewport, maksimal 3rem */
-}
-```
-
-<TryIt>
-```html
-<style>
-  body { padding: 16px; font-family: sans-serif; }
-  h1 {
-    font-size: clamp(1.4rem, 5vw, 3rem);
-    margin: 0 0 8px;
-    color: #0f172a;
-  }
-  p {
-    font-size: clamp(0.9rem, 2vw, 1.1rem);
-    color: #475569;
-    max-width: 60ch;
-  }
-</style>
-
-<h1>Warung Koding Nusantara</h1>
-<p>Platform belajar coding gratis untuk semua orang Indonesia. Lebar halaman berubah — teks ikut menyesuaikan diri secara mulus.</p>
-```
-</TryIt>
-
-Perlebar dan persempit jendela preview — teks berubah ukuran mulus tanpa loncatan.
-
-## Container query: responsif terhadap induk
-
-Media query merespons lebar **viewport** (layar). Container query merespons lebar **kontainer** elemen itu sendiri:
-
-<TryIt>
-```html
-<style>
-  .pembungkus {
-    container-type: inline-size;
-    border: 2px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 12px;
-    resize: horizontal;
-    overflow: auto;
-    width: 350px;
-    max-width: 100%;
-  }
-
-  .kartu { display: flex; flex-direction: column; gap: 8px; }
-  .kartu img { width: 100%; height: 80px; object-fit: cover; border-radius: 4px; }
-
-  @container (min-width: 400px) {
-    .kartu { flex-direction: row; }
-    .kartu img { width: 120px; height: auto; }
-  }
-</style>
-
-<div class="pembungkus">
-  <div class="kartu">
-    <img src="https://picsum.photos/id/292/400/200" alt="Produk">
-    <div>
-      <strong>Kopi Sumatera</strong>
-      <p style="margin:4px 0 0;font-size:13px">Arabika pilihan dari dataran tinggi.</p>
-    </div>
-  </div>
-</div>
-```
-</TryIt>
-
-Seret sudut kanan bawah kontainer untuk melebarkannya — tata letak kartu berubah dari vertikal ke horizontal saat kontainer melewati 400px, bukan layar.
-
-<Callout type="tip">
-Container query sangat berguna untuk **komponen yang dipakai di berbagai tempat** — sidebar yang sempit maupun area konten yang lebar akan menampilkan komponen yang sama secara berbeda tanpa menulis CSS khusus dua kali.
-</Callout>
+## Cari yang meluber
 
 <Steps>
 
-1. Selalu beri `max-width: 100%; height: auto` pada gambar.
-2. Pakai `clamp(min, ideal, max)` untuk tipografi yang mengalir mulus di semua ukuran.
-3. Tambahkan `container-type: inline-size` pada induk dan `@container (min-width: N)` untuk komponen adaptif.
+1. Coba geser halaman ke samping. Kalau bisa, ada yang terlalu lebar.
+2. Buka **Console**, tempel ini, lalu tekan `Enter`:
+
+```js
+[...document.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1);
+```
+
+3. Yang muncul adalah elemen yang keluar dari layar. Mulai perbaiki dari yang paling dalam.
 
 </Steps>
 
+## Penyebab yang biasa
+
+| Penyebab | Perbaikan |
+|---|---|
+| `width: 600px` | `max-width: 600px` atau `width: min(100%, 600px)` |
+| Gambar besar | `max-width: 100%; height: auto` |
+| Tabel lebar | `overflow-x: auto` di pembungkusnya |
+| Kata atau alamat panjang | `overflow-wrap: anywhere` |
+| Flexbox satu baris | `flex-wrap: wrap` |
+
+<TryIt>
+
+```html
+<style>
+  .bad { width: 600px; background: tomato; }
+  .good { width: min(100%, 600px); background: lightgreen; }
+</style>
+
+<p class="bad">Lebarku tetap 600px.</p>
+<p class="good">Aku paling lebar 600px.</p>
+```
+
+</TryIt>
+
+## Foto yang tidak gepeng
+
+<TryIt>
+
+```html
+<style>
+  img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+</style>
+
+<img
+  alt="Lingkaran cokelat"
+  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%23fde68a'/%3E%3Ccircle cx='150' cy='150' r='90' fill='%23b45309'/%3E%3C/svg%3E"
+/>
+```
+
+</TryIt>
+
+`aspect-ratio` menentukan bentuk kotaknya. `object-fit: cover` memotong fotonya supaya pas. Ganti `cover` dengan `fill`, dan lingkarannya menjadi lonjong.
+
+## Kartu yang menyesuaikan tempatnya
+
+Media query melihat **layar**. Container query melihat **kotak** tempatnya:
+
+```css
+.menu-list { container-type: inline-size; }
+
+@container (min-width: 400px) {
+  .card { display: flex; gap: 1rem; }
+}
+```
+
+Kartu yang sama bisa berbentuk panjang di bagian utama, dan bertumpuk di samping yang sempit.
+
+## Jari lebih besar dari mouse
+
+- Tombol dan link di menu minimal 44px tingginya.
+- Beri jarak di antara tombol yang berdekatan.
+- Huruf di kolom isian minimal 16px. Di bawah itu, iPhone memperbesar halamannya sendiri.
+
+## Kerjakan di proyekmu
+
+<Steps>
+
+1. Jalankan pencari di atas di setiap halaman, pada lebar 320.
+2. Perbaiki sampai daftarnya kosong.
+3. Beri foto kartu `aspect-ratio` dan `object-fit: cover`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Halaman bergeser, padahal tidak ada yang terlihat | Ada elemen lebar yang kosong | Pakai pencari di Console |
+| `overflow-x: hidden` di `body` | Hanya menyembunyikan masalahnya | Perbaiki elemennya |
+| Foto gepeng | `object-fit` tidak ada | `object-fit: cover` |
+
+## Ringkasan
+
 <Recap>
 
-- `max-width: 100%; height: auto` mencegah gambar meluap dari kontainernya.
-- `clamp(1.5rem, 4vw, 3rem)` membuat ukuran teks mengalir mulus antara minimum dan maksimum.
-- Container query (`@container`) merespons lebar kontainer, bukan viewport — cocok untuk komponen yang dipakai ulang.
+- Coba setiap halaman di 320 piksel.
+- Pakai `max-width`, bukan `width`.
+- `aspect-ratio` dan `object-fit` menjaga bentuk foto.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-resp-01" />
-<Exercise id="css-resp-02" />
-<Exercise id="css-resp-03" />
+<Exercise id="css-resp-05" />
+
+<Exercise id="css-resp-06" />
+
+<Exercise id="css-resp-07" />

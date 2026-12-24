@@ -1,0 +1,83 @@
+---
+title: "DNS"
+description: "Read a site's DNS records: its address, its other names and where its email goes."
+track: cyber
+module: "Security foundations"
+order: 8
+duration: 15
+level: pemula
+exercises: [cyber-p1-l08-02, cyber-p1-l08-03]
+tags: [cyber, foundation]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can request DNS records with `dig` and read every part of the answer.
+
+## Before you start
+
+You know DNS turns names into IP addresses. Here you look inside.
+
+## The internet's contact book
+
+DNS holds several kinds of record for one name.
+
+| Type | Question it answers | Example |
+|---|---|---|
+| A | What is its IPv4 address? | `10.10.0.5` |
+| AAAA | What is its IPv6 address? | `fd00::5` |
+| CNAME | Whose other name is this? | `toko.lab.` |
+| MX | Where does its email go? | `10 surat.toko.lab.` |
+| TXT | Any extra notes? | `"pemilik=..."` |
+
+## Reading a dig answer
+
+<Run cmd={"dig aman.lab"} />
+
+- `status: NOERROR` means the name was found.
+- `QUESTION SECTION` is what you asked.
+- `ANSWER SECTION` is the reply: name, `300`, `IN`, type, then the value.
+- `300` is the **TTL**. This answer may be kept for 300 seconds before asking again.
+
+For another type, put it after the name:
+
+<Run cmd={"dig toko.lab AAAA"} />
+
+## When a name does not exist
+
+The status becomes `NXDOMAIN` and there is no `ANSWER SECTION`. If the status is `NOERROR` without an answer, the name exists but has no record of that type.
+
+<Callout type="info">
+DNS gives an address; it does not secure the site. Protecting the conversation is HTTPS's job, covered in the next area.
+</Callout>
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p1-l08-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Typing `dig http://toko.lab` | DNS only knows names, so use `dig toko.lab` |
+| Expecting DNS changes to show at once | Old answers can last until their TTL runs out |
+| Thinking a CNAME holds an IP address | A CNAME always holds another name |
+
+## Summary
+
+<Recap>
+
+- A for IPv4, AAAA for IPv6, CNAME for another name, MX for email.
+- The TTL sets how long an answer may be kept.
+- `NXDOMAIN` means the name is not registered.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p1-l08-03" />

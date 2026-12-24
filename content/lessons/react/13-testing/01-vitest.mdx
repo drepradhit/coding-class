@@ -1,164 +1,129 @@
 ---
-title: Testing dengan Vitest
-description: Menulis unit test untuk fungsi dan logika JavaScript di dalam aplikasi React menggunakan Vitest.
+title: "Tes Logika dengan Vitest"
+description: "Biarkan komputer memeriksa hitunganmu setiap kali kamu menyimpan."
 track: react
 module: Testing React
 order: 1
-duration: 13
 level: menengah
-exercises: [react-vitest-01, react-vitest-02, react-vitest-03]
 tags: [Vitest, unit test, describe, it, expect, test]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-vitest-04, react-vitest-05, react-vitest-06]
+updatedAt: 2026-12-24
 ---
 
-## Kenapa menulis test?
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau programku jalan, kenapa harus menulis test? Bukannya buang-buang waktu?</Say>
-<Say who="bit">Bayangkan kamu mengubah satu fungsi dan tanpa sadar merusak 10 fitur lain. Test adalah jaring pengaman: kamu bisa berubah dengan percaya diri karena test akan berteriak kalau ada yang rusak.</Say>
-</Chat>
+Kamu punya tes yang jalan sendiri saat file disimpan.
 
-**Vitest** adalah test runner yang dibangun untuk Vite. Sintaksnya mirip Jest tapi lebih cepat dan terintegrasi langsung dengan proyek Vite.
+## Sebelum mulai
 
-## Instalasi
+Kerjakan di proyek `toko-react` di laptopmu. Belum punya? Ikuti [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
+
+## 1. Pasang
 
 ```bash
 npm install -D vitest
+npm pkg set scripts.test=vitest
 ```
+
+Perintah kedua menambahkan `"test": "vitest"` ke `package.json`.
+
+## 2. Tulis fungsi yang mau dites
+
+Buat `src/cart.js`:
 
 ```js
-// vite.config.js — tambahkan bagian test
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+export function total(items) {
+  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
 
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: "jsdom",
-  },
-});
-```
-
-```json
-// package.json
-{
-  "scripts": {
-    "test": "vitest"
-  }
+export function discount(amount) {
+  if (amount < 0) throw new Error("Total tidak boleh minus");
+  return amount >= 50000 ? amount * 0.1 : 0;
 }
 ```
 
-## Unit test pertama
+Hitungan yang dipisah dari komponen jauh lebih mudah dites.
+
+## 3. Tulis tesnya
+
+Buat `src/cart.test.js`. Akhiran `.test.js` membuat Vitest menemukannya:
 
 ```js
-// src/utils/harga.js
-export function hitungDiskon(harga, persen) {
-  if (persen < 0 || persen > 100) throw new Error("Diskon tidak valid");
-  return harga - (harga * persen) / 100;
-}
+import { describe, expect, test } from "vitest";
+import { discount, total } from "./cart.js";
 
-export function formatRupiah(angka) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(angka);
-}
-```
-
-```js
-// src/utils/harga.test.js
-import { describe, it, expect } from "vitest";
-import { hitungDiskon, formatRupiah } from "./harga";
-
-describe("hitungDiskon", () => {
-  it("menghitung diskon 20% dengan benar", () => {
-    expect(hitungDiskon(100000, 20)).toBe(80000);
+describe("total", () => {
+  test("keranjang kosong bernilai 0", () => {
+    expect(total([])).toBe(0);
   });
 
-  it("diskon 0% tidak mengubah harga", () => {
-    expect(hitungDiskon(50000, 0)).toBe(50000);
-  });
-
-  it("melempar error untuk diskon tidak valid", () => {
-    expect(() => hitungDiskon(100000, 150)).toThrow("Diskon tidak valid");
+  test("menghitung harga kali jumlah", () => {
+    const items = [
+      { price: 7000, quantity: 2 },
+      { price: 12000, quantity: 1 },
+    ];
+    expect(total(items)).toBe(26000);
   });
 });
 
-describe("formatRupiah", () => {
-  it("memformat angka sebagai rupiah", () => {
-    expect(formatRupiah(60000)).toContain("60.000");
+describe("discount", () => {
+  test("mulai dari 50000", () => {
+    expect(discount(49999)).toBe(0);
+    expect(discount(50000)).toBe(5000);
+  });
+
+  test("menolak angka minus", () => {
+    expect(() => discount(-1)).toThrow();
   });
 });
 ```
 
-## Jalankan test
+## 4. Jalankan
 
 ```bash
 npm test
 ```
 
-```text
-✓ src/utils/harga.test.js (4)
-  ✓ hitungDiskon (3)
-    ✓ menghitung diskon 20% dengan benar
-    ✓ diskon 0% tidak mengubah harga
-    ✓ melempar error untuk diskon tidak valid
-  ✓ formatRupiah (1)
-    ✓ memformat angka sebagai rupiah
+Kamu melihat `4 passed`. Vitest tetap menyala dan mengulang tes setiap file disimpan. Tekan `q` untuk berhenti. Untuk satu kali jalan: `npx vitest run`.
 
-Test Files  1 passed
-Tests       4 passed
-```
+## 5. Rusakkan dengan sengaja
 
-## Matcher yang sering dipakai
+Ganti `>= 50000` menjadi `> 50000`, lalu simpan. Vitest menunjukkan tes yang gagal, nilai yang diharapkan, dan nilai yang didapat. Kembalikan setelah melihatnya.
 
-```js
-expect(nilai).toBe(2);              // sama persis (===)
-expect(obj).toEqual({ a: 1 });      // nilai yang sama (deep equal)
-expect(str).toContain("halo");      // mengandung substring
-expect(arr).toHaveLength(3);        // panjang array
-expect(fn).toThrow("pesan");        // melempar error
-expect(nilai).toBeTruthy();         // truthy
-expect(nilai).toBeFalsy();          // falsy
-expect(nilai).toBeNull();           // null
-expect(nilai).toBeGreaterThan(5);   // > 5
-```
+Tes yang tidak pernah kamu lihat gagal belum membuktikan apa-apa.
 
-## Test untuk custom hooks
+## Pembanding yang sering dipakai
 
-```js
-import { renderHook, act } from "@testing-library/react";
-import useCounter from "./hooks/useCounter";
+| Pembanding | Untuk |
+|---|---|
+| `toBe(5)` | Angka, teks, benar atau salah |
+| `toEqual({ a: 1 })` | Isi objek dan array |
+| `toContain("Donat")` | Ada di dalam array atau teks |
+| `toThrow()` | Fungsi yang harus melempar error |
 
-it("menghitung dengan benar", () => {
-  const { result } = renderHook(() => useCounter(0));
+## Kesalahan yang sering terjadi
 
-  act(() => result.current.tambah());
-  expect(result.current.count).toBe(1);
-
-  act(() => result.current.kurang());
-  expect(result.current.count).toBe(0);
-});
-```
-
-<Callout type="tip">
-Mulai dengan menguji fungsi murni (input → output) tanpa komponen. Itu paling mudah dan memberi manfaat terbesar. Komponen diuji dengan React Testing Library.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `No test files found` | Nama file tanpa `.test.` | `cart.test.js` |
+| `toBe` gagal untuk objek yang isinya sama | `toBe` memeriksa apakah objeknya sama persis | `toEqual` |
+| Error muncul walaupun ada `toThrow` | `expect(discount(-1))` | `expect(() => discount(-1))` |
 
 ## Ringkasan
 
 <Recap>
 
-- Vitest adalah test runner untuk Vite dengan sintaks mirip Jest.
-- Struktur: `describe` (kelompok) → `it`/`test` (satu kasus) → `expect` (pernyataan).
-- Gunakan `.toBe` untuk perbandingan nilai primitif, `.toEqual` untuk objek dan array.
-- Uji fungsi murni dulu, baru komponen dengan React Testing Library.
+- `test("nama", () => { expect(hasil).toBe(nilai) })`.
+- `npm test` mengulang tes setiap kali disimpan.
+- Periksa tepat di batasnya: 49999 dan 50000.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-vitest-01" />
-<Exercise id="react-vitest-02" />
-<Exercise id="react-vitest-03" />
+<Exercise id="react-vitest-04" />
+
+<Exercise id="react-vitest-05" />
+
+<Exercise id="react-vitest-06" />

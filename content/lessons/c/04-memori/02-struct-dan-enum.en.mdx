@@ -1,117 +1,131 @@
 ---
-title: Structs and Enums
-description: Group related data with a struct, and name a fixed set of choices with an enum.
+title: "Structs and enums"
+description: "Combine a name, price and stock into one item."
 track: c
 module: Memory and Data Structures
 order: 2
-duration: 7
 level: menengah
-exercises: [c-struct-01, c-struct-02]
 tags: [struct, enum, typedef]
-updatedAt: 2026-12-06
+duration: 17
+exercises: [c-struct-03, c-struct-04, c-struct-05]
+updatedAt: 2026-12-24
 ---
 
-## Structs: one bundle of data
+## Goal
 
-<Chat>
-<Say who="kamu">A student has a name, an age and a score. Three separate variables?</Say>
-<Say who="bit">Bundle them into one **struct**. Like a class without methods.</Say>
-</Chat>
+You can create your own type for an item, keep items in an array and change them through a function.
+
+## Before you start
+
+Create a file `storage.c`. You need arrays and pointers from the previous lessons.
+
+## Why a struct?
+
+Without a struct, one item is spread over three arrays: `names[]`, `prices[]`, `stock[]`. If one of them shifts, everything is wrong. A **struct** ties the data together.
+
+```c
+typedef struct {
+    char name[20];
+    int price;
+    int stock;
+} Item;
+```
+
+`typedef` lets you write just `Item`, without `struct` in front.
+
+## Enum: choices with names
+
+Instead of remembering that 0 means sold out and 1 means low, give them names:
+
+```c
+typedef enum { SOLD_OUT, LOW, ENOUGH } Status;
+```
+
+`SOLD_OUT` is 0, `LOW` is 1 and `ENOUGH` is 2.
+
+## A small storage room
 
 ```c
 #include <stdio.h>
-#include <string.h>
 
-struct Student {
-    char name[30];
-    int age;
-    float score;
-};
+typedef struct {
+    char name[20];
+    int price;
+    int stock;
+} Item;
+
+typedef enum { SOLD_OUT, LOW, ENOUGH } Status;
+
+Status check(const Item *item) {
+    if (item->stock == 0) return SOLD_OUT;
+    if (item->stock < 5) return LOW;
+    return ENOUGH;
+}
 
 int main(void) {
-    struct Student s1;
-    strcpy(s1.name, "Dina");
-    s1.age = 17;
-    s1.score = 88.5f;
+    const char *words[] = {"sold out", "low", "enough"};
+    Item storage[] = {
+        {"Coffee", 15, 12},
+        {"Tea", 8, 3},
+        {"Bread", 12, 0},
+    };
+    int n = sizeof storage / sizeof storage[0];
 
-    struct Student s2 = {"Eko", 16, 79.0f};
-
-    printf("%s, age %d, score %.1f\n", s1.name, s1.age, s1.score);
-    printf("%s, age %d, score %.1f\n", s2.name, s2.age, s2.score);
+    for (int i = 0; i < n; i++) {
+        printf("%s: %d, %s\n", storage[i].name, storage[i].price, words[check(&storage[i])]);
+    }
     return 0;
 }
 ```
 
 <Output>
-Dina, age 17, score 88.5
-Eko, age 16, score 79.0
+Coffee: 15, enough
+Tea: 8, low
+Bread: 12, sold out
 </Output>
 
-## typedef and the -> arrow
+## Dot or arrow?
 
-<Compare>
-<Side title="Through a variable" tone="sky" good>
+| What you have | Write | Example |
+|---|---|---|
+| The struct itself | A dot | `storage[0].stock` |
+| A pointer to a struct | An arrow | `item->stock` |
 
-`s.age` uses a dot.
+`item->stock` is short for `(*item).stock`. The `const` in `const Item *item` promises that the function only reads.
 
-</Side>
-<Side title="Through a pointer" tone="sun" good>
+## Change it
 
-`p->age` uses an arrow, same as `(*p).age`.
+<Steps>
 
-</Side>
-</Compare>
+1. Add a fourth item with a stock of 4. Its status should be "low".
+2. Write a function `void sell(Item *item, int amount)` that lowers the stock but never below zero.
+3. Add `char shelf;` to `Item`, then fix every place that has to change with it.
 
-```c
-typedef struct {
-    int x, y;
-} Point;
+</Steps>
 
-void move_right(Point *p) {
-    p->x += 1;
-}
+## Common mistakes
 
-Point hero = {0, 0};
-move_right(&hero);
-printf("(%d, %d)\n", hero.x, hero.y);
-```
-
-<Output>
-(1, 0)
-</Output>
-
-`typedef` gives a short name, so you write `Point` instead of `struct Point`.
-
-## Enums: named choices
-
-<Scene action="ready" say="Directions: NORTH, EAST, SOUTH, WEST.">
-An enum names a set of fixed numbers so the code is easier to read.
-</Scene>
-
-```c
-enum Level { EASY, MEDIUM, HARD };   // 0, 1, 2
-
-enum Level current = MEDIUM;
-if (current == MEDIUM) {
-    printf("Medium level (%d)\n", current);
-}
-```
-
-<Output>
-Medium level (1)
-</Output>
+| What you see | Cause | Fix |
+|---|---|---|
+| `expected ';' after struct`, or an odd error on the next line | The semicolon after `}` is missing | End with `};` or `} Item;` |
+| `member reference type ... is a pointer` | A dot on a pointer | Use `->` |
+| The stock does not go down | The function takes an `Item`, not an `Item *` | Send `&storage[i]` |
+| `storage[0].name = "Tea"` is rejected | You cannot fill an array with `=` | Use `snprintf(storage[0].name, sizeof storage[0].name, "Tea")` |
 
 ## Summary
 
 <Recap>
 
-- `struct` groups several values into one type; access with `.`, or `->` through a pointer.
-- `typedef` gives a type a short name.
-- `enum` names a set of fixed numbers, starting at 0.
+- A struct ties together data that belongs together.
+- An enum names your choices, so the code is easy to read.
+- A dot for a struct, an arrow for a pointer to a struct.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-struct-01" />
-<Exercise id="c-struct-02" />
+<Exercise id="c-struct-03" />
+
+<Exercise id="c-struct-04" />
+
+<Exercise id="c-struct-05" />

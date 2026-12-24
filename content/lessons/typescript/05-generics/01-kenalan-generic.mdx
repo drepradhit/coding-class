@@ -1,199 +1,107 @@
 ---
-title: Kenalan dengan Generics
-description: Kenapa any tidak cukup, menulis fungsi dengan parameter tipe T, dan bagaimana TypeScript menebak T sendiri.
+title: "Kenalan dengan Generic"
+description: "Satu fungsi untuk semua tipe, tanpa kehilangan tipenya."
 track: typescript
 module: Generics
 order: 1
-duration: 16
 level: menengah
-exercises: [typescript-generic-01, typescript-gen-02, typescript-gen-03]
 tags: [generics, "type parameter", T, inferensi]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-generic-04, typescript-generic-05, typescript-generic-06]
+updatedAt: 2026-12-24
 ---
 
-## Satu fungsi untuk semua tipe
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku bikin fungsi `first` yang mengambil elemen pertama array. Untuk array angka, array teks, array menu... masa aku tulis tiga kali?</Say>
-<Say who="bit">Jangan! Tulis sekali dengan **generic**. Generic adalah "tipe yang menjadi parameter". Seperti fungsi menerima nilai sebagai argumen, generic menerima **tipe** sebagai argumen.</Say>
-</Chat>
+Kamu bisa membaca dan menulis `<T>`.
+
+## Sebelum mulai
+
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
 
 ## Masalahnya
 
-Coba tulis `first` untuk angka dan teks:
+Fungsi "ambil yang pertama" berguna untuk daftar apa saja. Dengan `unknown`, jenisnya hilang di jalan:
 
 ```ts
-function firstNumber(items: number[]): number | undefined {
+function first(items: unknown[]): unknown {
   return items[0];
 }
-function firstString(items: string[]): string | undefined {
-  return items[0];
-}
+
+const cake = first(["Donat"]);
+cake.toUpperCase();
 ```
 
-Isinya sama persis, hanya tipenya yang beda. Bagaimana kalau pakai `any`?
+<Output>
+src/main.ts:6:1 - error TS18046: 'cake' is of type 'unknown'.
+</Output>
 
-```ts
-function first(items: any[]): any {
-  return items[0];
-}
-
-const menu = first(["kopi", "teh"]);   // menu: any
-menu.toFixed(2);                        // tidak ditegur, gagal saat berjalan
-```
-
-`any` membuat fungsi bisa dipakai untuk semua tipe, tapi **informasi tipenya hilang**. TypeScript lupa bahwa hasilnya string.
-
-## Solusinya: parameter tipe
+## `T`: jenis yang diisi belakangan
 
 ```ts
 function first<T>(items: T[]): T | undefined {
   return items[0];
 }
 
-const a = first([10, 20, 30]);        // a: number | undefined
-const b = first(["kopi", "teh"]);     // b: string | undefined
+const cake = first(["Donat", "Pai"]); // string | undefined
+const price = first([7000, 12000]); // number | undefined
+
+console.log(cake?.toUpperCase(), price?.toFixed(2));
 ```
 
-Cara membacanya:
+<Output>
+DONAT 7000.00
+</Output>
 
-- `<T>` setelah nama fungsi: "fungsi ini punya satu **parameter tipe** bernama T".
-- `items: T[]`: "argumennya array berisi T".
-- `: T | undefined`: "hasilnya T, atau undefined kalau array kosong".
+Baca `first<T>(items: T[]): T | undefined` sebagai: "ada sebuah jenis, sebut saja `T`. Masuk daftar `T`, keluar satu `T`".
 
-Saat kamu memanggil `first([10, 20, 30])`, TypeScript melihat argumennya `number[]`, jadi T **diganti** number di seluruh tanda tangan fungsi.
+Saat dipanggil dengan daftar teks, `T` menjadi `string`. Kamu tidak perlu menulisnya. TypeScript melihatnya dari argumen.
 
-<Flow>
-<FlowStep icon="code" title="Ditulis sekali">`first<T>(items: T[]): T`</FlowStep>
-<FlowStep icon="search" title="Dipanggil">first([10, 20, 30])</FlowStep>
-<FlowStep icon="puzzle" title="T ditebak">T = number</FlowStep>
-<FlowStep icon="check" title="Hasil">number | undefined</FlowStep>
-</Flow>
+`T` hanya sebuah nama. `Item` juga boleh, dan sering lebih jelas.
 
-## Analogi: cetakan dengan bahan kosong
+## Lebih dari satu, dan yang sudah ada
 
-<Compare>
-<Side title="any" tone="coral" good={false}>
-
-Kotak bekal tanpa label. Apa pun bisa masuk, tapi saat dibuka kamu tidak tahu isinya nasi atau batu.
-
-</Side>
-<Side title="Generic T" tone="teal" good>
-
-Kotak bekal dengan label kosong yang diisi saat dipakai. Diisi nasi, labelnya "nasi". Siapa pun yang membuka tahu isinya.
-
-</Side>
-</Compare>
-
-## Generic hilang saat berjalan
-
-Seperti semua tipe, `<T>` dihapus saat kompilasi. Hasilnya fungsi JavaScript biasa yang bekerja untuk apa pun:
-
-<TryIt>
-```js
-// Hasil kompilasi first<T>
-function first(items) {
-  return items[0];
+```ts
+function pair<A, B>(a: A, b: B): [A, B] {
+  return [a, b];
 }
 
-console.log(first([10, 20, 30]));
-console.log(first(["kopi", "teh"]));
-console.log(first([]));
-```
-</TryIt>
+const line = pair("Donat", 3); // [string, number]
+const prices = new Map<string, number>([["Donat", 7000]]);
 
-Generic tidak mengubah perilaku program. Ia hanya membuat TypeScript **mengingat** tipe yang masuk supaya bisa diperiksa di tempat yang keluar.
-
-## Mengikuti T
-
-<MemorySteps code={`function wrap<T>(value: T): T[] {\n  return [value];\n}\nconst prices = wrap(18000);\nconst names = wrap("Rani");\nconsole.log(prices, names);`} steps={[{ line: 4, vars: { T: "number", prices: "[18000] (number[])" }, note: "Argumennya 18000, jadi T = number dan hasilnya number[]." }, { line: 5, vars: { T: "string", names: "['Rani'] (string[])" }, note: "Panggilan baru, tebakan baru: T = string." }, { line: 6, out: "[ 18000 ] [ 'Rani' ]" }]} />
-
-Setiap panggilan punya T sendiri. T bukan variabel yang menyimpan nilai, melainkan "nama sementara" untuk tipe.
-
-## Menulis T sendiri
-
-Biasanya TypeScript menebak T dengan benar. Kalau perlu, tulis tipe di dalam `<>` saat memanggil:
-
-```ts
-const empty = first<string>([]);   // string | undefined, walau array kosong
+console.log(line, prices.get("Donat"));
 ```
 
-Ini berguna saat argumennya tidak memberi petunjuk, seperti array kosong.
+<Output>
+[ 'Donat', 3 ] 7000
+</Output>
 
-## Banyak parameter tipe
+`Map<string, number>`, `Promise<number>`, dan `Array<string>` juga generic. Tanda `< >` mengisi jenisnya.
 
-Fungsi boleh punya lebih dari satu parameter tipe:
+Tulis sendiri isinya kalau tidak ada yang bisa ditebak, misalnya untuk `new Map<string, number>()` yang masih kosong.
 
-```ts
-function pair<A, B>(left: A, right: B): [A, B] {
-  return [left, right];
-}
+<Exercise id="typescript-generic-04" />
 
-const p = pair("Rani", 17);   // p: [string, number]
-```
+## Kesalahan yang sering terjadi
 
-<Callout type="info">
-Nama `T` hanya kebiasaan, singkatan dari "Type". Kamu boleh memakai nama apa pun: `Item`, `TValue`, `K`, `V`. Untuk satu parameter tipe sederhana, `T` paling umum.
-</Callout>
-
-## Generic bawaan yang sudah kamu pakai
-
-Tanpa sadar, kamu sudah memakai generic sejak modul awal:
-
-- `Array<string>` sama dengan `string[]`.
-- `Promise<number>` adalah janji yang nanti berisi number.
-- `[1, 2].map((n) => String(n))` memakai generic: `map` tahu hasilnya `string[]` dari callback-mu.
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-function first(items: T[]): T { ... }
-function first<T>(items: any[]): any { ... }
-function log<T>(msg: string): void { ... }
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-function first<T>(items: T[]): T | undefined { ... }
-function first<T>(items: T[]): T | undefined { ... }
-function log(msg: string): void { ... }
-```
-
-</Side>
-</Compare>
-
-- Lupa menulis `<T>` membuat TypeScript protes `Cannot find name 'T'` (TS2304).
-- Memakai `any` di dalam generic membuang manfaatnya.
-- Kalau T hanya muncul sekali dan tidak menghubungkan apa-apa, kamu tidak butuh generic.
-
-<Steps>
-
-1. Temukan fungsi yang isinya sama untuk banyak tipe.
-2. Tambahkan `<T>` setelah nama fungsi.
-3. Ganti tipe yang berubah-ubah dengan `T` di parameter dan hasil.
-4. Panggil seperti biasa; biarkan TypeScript menebak T.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot find name 'T'` | `<T>` belum ditulis setelah nama fungsi | `function first<T>(...)` |
+| `T` hanya dipakai satu kali | Tidak ada yang dihubungkan | Buang generic-nya, pakai tipe biasa |
+| `Map<any, any>` | `new Map()` kosong, tidak ada yang bisa ditebak | `new Map<string, number>()` |
 
 ## Ringkasan
 
 <Recap>
 
-- Generic adalah parameter untuk tipe, ditulis `<T>`.
-- Generic menyimpan informasi tipe, `any` membuangnya.
-- T ditebak dari argumen pada setiap panggilan.
-- Bisa ditulis manual: `first<string>([])`.
-- `Array<T>` dan `Promise<T>` adalah generic bawaan.
+- `<T>` adalah tempat kosong untuk sebuah jenis.
+- Hubungkan yang masuk dengan yang keluar: daftar `T` memberi `T`.
+- Biasanya isinya ditebak dari argumen.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-generic-01" />
-<Exercise id="typescript-gen-02" />
-<Exercise id="typescript-gen-03" />
+<Exercise id="typescript-generic-05" />
+
+<Exercise id="typescript-generic-06" />

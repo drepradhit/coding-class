@@ -1,30 +1,46 @@
 ---
 title: Perintah Dasar Terminal
-description: Berpindah folder, melihat isi folder, membuat dan menghapus file dengan cd, ls, mkdir, touch, dan rm.
+description: Berpindah folder, membuat, memindahkan, dan menghapus file lewat terminal, langsung dipraktikkan di halaman ini.
 track: mulai-ngoding
 module: Terminal Dasar
 order: 2
-duration: 9
+duration: 25
 level: pemula
-exercises: [mulai-ngoding-perintah-01, mulai-ngoding-perintah-02, mulai-ngoding-perintah-03]
-tags: [terminal, cd, ls, mkdir, touch, rm, pwd]
-updatedAt: 2026-12-06
+exercises: [mulai-ngoding-perintah-04, mulai-ngoding-perintah-05, mulai-ngoding-perintah-06, mulai-ngoding-perintah-07]
+tags: [terminal, pwd, ls, cd, mkdir, touch, mv, rm]
+updatedAt: 2026-12-24
 ---
 
-Dengan lima atau enam perintah saja, kamu sudah bisa mengatur file proyek lewat terminal. Di materi ini kita akan membuat struktur folder sebuah proyek website dari nol.
+## Tujuan
 
-<Callout type="info">
-Perintah di materi ini berlaku untuk macOS, Linux, dan Git Bash di Windows. Di PowerShell, sebagian besar juga bisa dipakai, kecuali `touch` (gantinya ada di bawah).
-</Callout>
+Setelah materi ini, kamu bisa menyiapkan folder sebuah proyek website hanya dengan mengetik: membuat folder, masuk ke dalamnya, membuat file, memindahkan file yang salah tempat, dan menghapus yang tidak dipakai.
 
-<Chat>
-<Say who="kamu">Kalau tidak bisa klik folder, bagaimana aku berpindah?</Say>
-<Say who="bit">Kamu ketik namanya. `cd` itu seperti berjalan masuk ke sebuah ruangan, dan `ls` seperti menyalakan lampu untuk melihat isinya.</Say>
-</Chat>
+Kamu cukup mengenal tujuh perintah.
+
+| Perintah | Gunanya |
+|---|---|
+| `pwd` | Melihat kamu sedang di folder mana |
+| `ls` | Melihat isi folder |
+| `cd` | Pindah folder |
+| `mkdir` | Membuat folder |
+| `touch` | Membuat file kosong |
+| `mv` | Memindahkan atau mengganti nama |
+| `rm` | Menghapus |
+
+## Sebelum mulai
+
+- Kamu sudah tahu apa itu terminal. Kalau belum, baca dulu [Apa Itu Terminal?](/belajar/mulai-ngoding/terminal-dasar/apa-itu-terminal)
+- Kamu **tidak perlu memasang apa pun**. Latihannya memakai terminal di halaman ini, dan file di perangkatmu tidak tersentuh.
+
+Baca penjelasannya dulu sampai bagian praktik. Di sana ada tombol **Buka terminal**, dan kamu akan mengetik semua perintah ini sendiri.
+
+Di setiap contoh, kotak pertama adalah yang kamu ketik. Kotak **Output** adalah jawaban terminal. Setelah mengetik satu baris, tekan Enter.
 
 ## pwd: aku di mana?
 
-`pwd` (*print working directory*) menampilkan folder tempat kamu berada sekarang.
+Di terminal, kamu selalu berada di dalam satu folder. Perintah yang kamu ketik berlaku di folder itu. Jadi pertanyaan pertama selalu: aku di mana?
+
+`pwd` (*print working directory*) menjawabnya.
 
 ```bash
 pwd
@@ -34,23 +50,27 @@ pwd
 /home/budi
 </Output>
 
-## ls: lihat isi folder
+Cara membacanya: ada folder `home`, di dalamnya ada folder `budi`, dan kamu sedang di situ. Garis miring `/` memisahkan nama folder.
 
-`ls` (*list*) menampilkan isi folder saat ini.
+Folder ini disebut **home**, yaitu folder pribadimu. Terminal menyingkatnya menjadi `~`.
+
+## ls: ada apa di sini?
+
+`ls` (*list*) menampilkan isi folder tempatmu berada.
 
 ```bash
 ls
 ```
 
 <Output>
-Desktop  Documents  Downloads  Music  Pictures
+Documents  Downloads
 </Output>
 
-Tambahkan opsi `-a` untuk menampilkan juga file tersembunyi (yang namanya diawali titik), dan `-l` untuk detail seperti ukuran dan tanggal: `ls -la`.
+Artinya ada dua folder di dalam home. Untuk melihat isi folder lain tanpa masuk ke dalamnya, tulis namanya: `ls Documents`. Kalau folder itu kosong, tidak ada apa pun yang muncul. Itu bukan error.
 
 ## cd: pindah folder
 
-`cd` (*change directory*) memindahkan kamu ke folder lain.
+`cd` (*change directory*) memindahkanmu ke folder lain. Tulis nama foldernya setelah `cd`, dipisahkan spasi.
 
 ```bash
 cd Documents
@@ -61,75 +81,174 @@ pwd
 /home/budi/Documents
 </Output>
 
-Beberapa bentuk khusus yang sering dipakai:
+`cd` sendiri tidak menampilkan apa-apa kalau berhasil. `pwd` di baris kedua membuktikan kamu sudah pindah.
 
-- `cd ..` naik satu tingkat ke folder induk.
-- `cd ~` kembali ke folder home.
-- `cd -` kembali ke folder sebelumnya.
+Untuk kembali, naik satu tingkat dengan `cd ..`. Dua titik berarti "folder di luar folder ini".
+
+```bash
+cd ..
+pwd
+```
+
+<Output>
+/home/budi
+</Output>
+
+<Callout type="tip">
+Tersesat? Ketik `cd` saja tanpa nama folder. Kamu langsung kembali ke home.
+</Callout>
 
 ## mkdir: buat folder
 
-`mkdir` (*make directory*) membuat folder baru. Ayo buat folder proyek dan masuk ke dalamnya:
+`mkdir` (*make directory*) membuat folder baru **di tempatmu berada sekarang**.
 
 ```bash
-mkdir toko-kue
-cd toko-kue
-mkdir css js gambar
+mkdir resep
 ls
 ```
 
 <Output>
-css  gambar  js
+Documents  Downloads  resep
 </Output>
 
-Perhatikan bahwa satu perintah `mkdir` bisa membuat beberapa folder sekaligus.
+Folder `resep` sudah jadi, tapi kamu **masih di luar**. Membuat folder tidak otomatis memasukkanmu ke dalamnya. Untuk masuk, pakai `cd`:
+
+```bash
+cd resep
+mkdir foto catatan
+ls
+```
+
+<Output>
+catatan  foto
+</Output>
+
+Satu `mkdir` bisa membuat beberapa folder. Pisahkan namanya dengan spasi.
+
+<Callout type="info">
+Karena spasi dipakai sebagai pemisah, jangan pakai spasi di nama folder proyek. `mkdir toko kue` membuat **dua** folder, `toko` dan `kue`. Pakai tanda hubung: `toko-kue`.
+</Callout>
 
 ## touch: buat file kosong
 
-`touch` membuat file kosong.
+`touch` membuat file kosong. Untuk membuat file di dalam folder lain, tulis nama foldernya dulu, lalu `/`, lalu nama filenya.
 
 ```bash
-touch index.html css/style.css js/app.js
+touch bolu.txt foto/daftar.txt
+ls
+ls foto
+```
+
+<Output>
+bolu.txt  catatan  foto
+
+daftar.txt
+</Output>
+
+`foto/daftar.txt` dibaca: file `daftar.txt` di dalam folder `foto`.
+
+## mv: pindahkan atau ganti nama
+
+`mv` (*move*) selalu butuh dua hal: **asal**, lalu **tujuan**.
+
+Kalau tujuannya folder yang sudah ada, filenya **pindah** ke situ:
+
+```bash
+mv bolu.txt catatan
+ls catatan
+```
+
+<Output>
+bolu.txt
+</Output>
+
+Kalau tujuannya nama yang belum ada, filenya **berganti nama**:
+
+```bash
+mv foto/daftar.txt foto/daftar-foto.txt
+ls foto
+```
+
+<Output>
+daftar-foto.txt
+</Output>
+
+Isi filenya tidak berubah. Kamu juga bisa memindahkan sekaligus mengganti nama, misalnya `mv bolu.txt catatan/kue-bolu.txt`.
+
+## rm: hapus
+
+`rm` (*remove*) menghapus file. Untuk menghapus folder beserta semua isinya, tambahkan `-r`.
+
+```bash
+rm catatan/bolu.txt
+rm -r catatan
 ls
 ```
 
 <Output>
-css  gambar  index.html  js
+foto
 </Output>
 
-Di PowerShell, gunakan `New-Item index.html` sebagai pengganti `touch`.
-
-## rm: hapus file
-
-`rm` (*remove*) menghapus file. Untuk menghapus folder beserta isinya, tambahkan opsi `-r` (*recursive*).
-
-```bash
-rm js/app.js
-rm -r gambar
-```
-
 <Callout type="warning">
-File yang dihapus dengan `rm` **tidak** masuk Recycle Bin atau Trash. File itu langsung hilang. Selalu cek ulang nama file sebelum menekan Enter, terutama saat memakai `rm -r`.
+File yang dihapus dengan `rm` **tidak** masuk Recycle Bin atau Trash, dan terminal tidak bertanya "yakin?". Biasakan mengetik `ls nama-folder` dulu untuk melihat isinya sebelum `rm -r nama-folder`.
 </Callout>
 
-## Tips nama file
+## Praktik bertahap
 
-Hindari spasi di nama file dan folder proyek. Pakai tanda hubung seperti `toko-kue` atau `foto-profil.jpg`. Nama dengan spasi harus diberi tanda kutip di terminal, dan sering menimbulkan masalah di URL.
+Sekarang coba sendiri. Tekan **Buka terminal**. Di laptop, terminal muncul di sebelah kanan. Di HP, terminal memenuhi layar dan langkahnya ada di atas.
+
+Kalau salah ketik, tidak ada yang rusak. Terminal akan menjelaskan salahnya di mana.
+
+<Exercise id="mulai-ngoding-perintah-04" />
+
+## Coba di komputermu
+
+Bagian ini boleh dilewati kalau kamu memakai HP. Perintahnya sama dengan yang baru kamu praktikkan.
+
+<Steps>
+
+1. **Buka terminalnya.** Di macOS, tekan `Cmd + Spasi`, ketik `Terminal`, lalu Enter. Di Linux, biasanya `Ctrl + Alt + T`. Di Windows, pasang Git dari [git-scm.com](https://git-scm.com/downloads) dengan pilihan bawaannya, lalu buka **Git Bash** dari menu Start.
+2. **Cek posisimu.** Ketik `pwd`. Alamatnya akan berbeda dari contoh, misalnya `/Users/namamu` di macOS atau `/c/Users/namamu` di Git Bash. Itu normal.
+3. **Buat folder latihan.** Ketik `mkdir latihan-terminal`, lalu `cd latihan-terminal`.
+4. **Buat file.** Ketik `touch halo.txt`, lalu `ls`. Harus muncul `halo.txt`.
+5. **Lihat dengan matamu.** Buka folder home lewat Finder atau File Explorer. Folder `latihan-terminal` ada di sana, karena terminal dan tampilan biasa mengatur file yang sama.
+
+</Steps>
+
+<Callout type="info">
+Kenapa Git Bash di Windows? PowerShell memakai beberapa perintah yang berbeda, misalnya tidak punya `touch`. Dengan Git Bash, perintahmu sama persis dengan materi ini.
+</Callout>
+
+## Kesalahan yang sering terjadi
+
+Pesan error memang berbahasa Inggris, tapi polanya selalu sama: nama perintah, sasarannya, lalu masalahnya. Bunyinya bisa sedikit berbeda di tiap komputer.
+
+| Pesan | Artinya | Yang harus dilakukan |
+|---|---|---|
+| `cd: no such file or directory: tokoo` | Folder `tokoo` tidak ada di tempatmu sekarang | Ketik `ls` dan cek ejaannya. Kalau foldernya di tempat lain, cek posisimu dengan `pwd` |
+| `mkdir: css: File exists` | `css` sudah ada | Tidak perlu dibuat lagi, langsung pakai |
+| `rm: gambar: is a directory` | `gambar` itu folder, sedangkan `rm` biasa hanya untuk file | Cek isinya dengan `ls gambar`, lalu `rm -r gambar` |
+| `zsh: command not found: mkdr` | Tidak ada perintah bernama `mkdr` | Cek ejaannya: `mkdir` |
+| `zsh: command not found: cd..` | Kurang spasi | Tulis `cd ..` dengan spasi |
+
+Ada juga kesalahan yang tidak memunculkan pesan: membuat folder di tempat yang salah. Kalau hasil `ls` tidak sesuai harapanmu, ketik `pwd`. Biasanya kamu lupa `cd` ke dalam folder proyek.
 
 ## Ringkasan
 
 <Recap>
 
-- `pwd` menampilkan folder saat ini, `ls` menampilkan isinya.
-- `cd nama-folder` untuk pindah, `cd ..` untuk naik satu tingkat.
-- `mkdir` membuat folder, `touch` membuat file kosong.
-- `rm` menghapus file, `rm -r` menghapus folder. Hapusnya permanen.
-- Gunakan tanda hubung, bukan spasi, di nama file proyek.
+- Kamu selalu berada di dalam satu folder. `pwd` menampilkan folder itu, `ls` menampilkan isinya.
+- `cd nama` masuk ke folder, `cd ..` naik satu tingkat, `cd` saja kembali ke home.
+- `mkdir` membuat folder, `touch` membuat file kosong. Membuat folder tidak memindahkanmu ke dalamnya.
+- `mv asal tujuan` memindahkan atau mengganti nama tanpa mengubah isinya.
+- `rm` menghapus file dan `rm -r` menghapus folder, keduanya permanen. Cek dulu dengan `ls`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="mulai-ngoding-perintah-01" />
-<Exercise id="mulai-ngoding-perintah-02" />
-<Exercise id="mulai-ngoding-perintah-03" />
+Dua latihan pertama memakai terminal lagi. Yang kedua tanpa langkah-langkah, jadi kamu yang menentukan urutannya.
+
+<Exercise id="mulai-ngoding-perintah-05" />
+<Exercise id="mulai-ngoding-perintah-06" />
+<Exercise id="mulai-ngoding-perintah-07" />

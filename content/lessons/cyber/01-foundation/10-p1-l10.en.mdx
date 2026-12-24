@@ -1,0 +1,75 @@
+---
+title: "The terminal for investigations"
+description: "Change folders, read files and join commands with pipes to find evidence."
+track: cyber
+module: "Security foundations"
+order: 10
+duration: 15
+level: pemula
+exercises: [cyber-p1-l10-02, cyber-p1-l10-03]
+tags: [cyber, foundation]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can enter a case folder and count suspicious events with one line.
+
+## Before you start
+
+If `cd` and `ls` are new to you, do [Basic Terminal Commands](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar) first. This terminal follows macOS. On Windows use **Git Bash** so the commands match.
+
+## Four commands for reading evidence
+
+| Command | What it does | Example |
+|---|---|---|
+| `cat` | Shows the whole file | `cat akses.log` |
+| `head` / `tail` | The first / last few lines | `tail -n 5 akses.log` |
+| `grep` | Lines containing a word | `grep 401 akses.log` |
+| `wc -l` | Counts lines | `wc -l akses.log` |
+
+`grep` treats capital and small letters as different. Add `-i` to ignore that.
+
+## Pipes: joining commands
+
+The `|` sign is a **pipe**. It takes the result on its left and hands it to the command on its right.
+
+<Run before={"echo \"/login 401\" > a.log\necho \"/produk 200\" >> a.log\necho \"/login 401\" >> a.log"} cmd={"cat a.log | grep login\ncat a.log | grep login | wc -l"} />
+
+Read left to right: print it, keep the lines with `login`, then count. The answer is 2.
+
+## Counting each kind
+
+`sort` puts identical lines next to each other, then `uniq -c` counts them.
+
+<Run before={"echo \"/login 401\" > a.log\necho \"/produk 200\" >> a.log\necho \"/login 401\" >> a.log"} cmd={"sort a.log | uniq -c"} />
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p1-l10-02" />
+
+## Common mistakes
+
+| Message or symptom | Meaning | What to do |
+|---|---|---|
+| `cat: akses.log: No such file or directory` | You are not in the right folder yet | Check with `pwd` and `ls`, then `cd` |
+| `grep` prints nothing | No line matched | Check capitals, or use `-i` |
+| `uniq -c` counts in pieces | Identical lines are not next to each other | Run `sort` first |
+
+## Summary
+
+<Recap>
+
+- `cat`, `head`, `tail`, `grep` and `wc -l` are enough for most logs.
+- `|` passes a result on. `>` saves it to a file.
+- `sort | uniq -c` counts identical lines.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p1-l10-03" />

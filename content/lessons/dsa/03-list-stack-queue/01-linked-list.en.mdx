@@ -1,129 +1,171 @@
 ---
-title: Linked List
-description: A chain of nodes pointing at each other, and when it beats or loses to an array.
+title: "Linked Lists"
+description: "Join data like the cars of a train, insert, remove and turn it around."
 track: dsa
 module: Linked List, Stack, Queue
 order: 1
-duration: 15
 level: pemula
-exercises: [dsa-linked-01, dsa-linked-02, dsa-linked-03]
 tags: [linked list, node, pointer]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [dsa-linked-04, dsa-linked-05, dsa-linked-06, dsa-linked-07]
+updatedAt: 2026-12-24
 ---
 
-## A train game
+## Goal
 
-<Chat>
-<Say who="kamu">Arrays shift lots of items when inserting. Is there something nicer?</Say>
-<Say who="bit">Linked list! Like a train: every carriage holds cargo and knows the next carriage. Inserting just unhooks one coupling and hooks up a new one.</Say>
-</Chat>
+You can build a linked list, walk through it, and insert and remove a car.
+
+## Before you start
+
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
+
+## Train cars
+
+Each **node** stores two things: its content, and a pointer to the next node. The first node is called `head`. The last pointer is `null`, which means "nothing more".
 
 ```text
 head
-  |
-  v
-[Rani|*]-->[Budi|*]-->[Sari|*]-->null
+ ↓
+[Rani] → [Budi] → [Sari] → null
 ```
 
-<KeyTerm term="Node">One box in a linked list: it holds a value and a pointer to the next node.</KeyTerm>
+Unlike an array, the nodes do not have to sit side by side in memory.
 
-## Building and walking
+## Build one and walk through it
 
 <TryIt>
+
 ```js
-class Node {
-  constructor(value) {
-    this.value = value;
-    this.next = null;
-  }
-}
+const sari = { name: "Sari", next: null };
+const budi = { name: "Budi", next: sari };
+const head = { name: "Rani", next: budi };
 
-const a = new Node("Rani");
-const b = new Node("Budi");
-const c = new Node("Sari");
-a.next = b;
-b.next = c;
-
-let current = a; // start at head
-while (current !== null) {
-  console.log(current.value);
-  current = current.next; // follow the link
+let node = head;
+while (node !== null) {
+  console.log(node.name);
+  node = node.next;
 }
 ```
+
 </TryIt>
 
-<MemorySteps code={`let current = a;\nlog(current.value)\ncurrent = current.next;\nlog(current.value)\ncurrent = current.next;\nlog(current.value)\ncurrent = current.next;`} steps={[{ line: 1, vars: { current: "Rani" } }, { line: 2, out: "Rani" }, { line: 3, vars: { current: "Budi" }, note: "Follow the next pointer." }, { line: 4, out: "Budi" }, { line: 5, vars: { current: "Sari" } }, { line: 6, out: "Sari" }, { line: 7, vars: { current: "null" }, note: "null means the end of the chain, stop." }]} />
+| Round | `node` | Printed | Then `node` becomes |
+|---|---|---|---|
+| 1 | Rani | Rani | Budi |
+| 2 | Budi | Budi | Sari |
+| 3 | Sari | Sari | `null`, stop |
 
-## Inserting at the front: O(1)
+Getting node 500 means passing the 499 before it: `O(n)`.
+
+## Insert at the front
 
 <TryIt>
-```js
-class Node {
-  constructor(value, next = null) {
-    this.value = value;
-    this.next = next;
-  }
-}
 
-let head = new Node("Budi", new Node("Sari"));
-head = new Node("Rani", head); // new node points to the old head
-for (let n = head; n; n = n.next) console.log(n.value);
+```js
+let head = { name: "Budi", next: { name: "Sari", next: null } };
+
+const rani = { name: "Rani", next: head }; // 1. join it to the old one
+head = rani;                               // 2. move head
+
+for (let n = head; n; n = n.next) console.log(n.name);
 ```
+
 </TryIt>
 
-No shifting. But fetching item 500 means walking 500 links: `O(n)`.
+Two steps, however long it is: `O(1)`. Nothing moves.
 
-<Compare>
-<Side title="Array" tone="sky">
+## Insert in the middle
 
-- Index access `O(1)`
-- Front insert `O(n)`
-- Contiguous memory
+The order matters. Join the new one **first**, then change the old one.
 
-</Side>
-<Side title="Linked list" tone="sun">
+```text
+1. dewi.next = budi.next     [Budi] → [Sari]
+                                      ↗
+                             [Dewi] ─
+2. budi.next = dewi          [Budi] → [Dewi] → [Sari]
+```
 
-- Index access `O(n)`
-- Front insert `O(1)`
-- Scattered nodes, each with a pointer
+<TryIt>
 
-</Side>
-</Compare>
+```js
+const sari = { name: "Sari", next: null };
+const budi = { name: "Budi", next: sari };
 
-<Steps>
+const dewi = { name: "Dewi", next: null };
+dewi.next = budi.next;
+budi.next = dewi;
 
-1. Create the new node.
-2. Point the new node's `next` at the target node.
-3. Point the previous pointer at the new node. The order matters, reverse it and the chain breaks.
+for (let n = budi; n; n = n.next) console.log(n.name);
+```
 
-</Steps>
+</TryIt>
+
+Try swapping those two lines. `dewi.next` then points at itself and the loop never ends. This course stops it for you after a few seconds.
+
+## Remove a node
+
+Skip it: make the one before it point at the one after it.
+
+<TryIt>
+
+```js
+let head = { name: "Rani", next: { name: "Budi", next: { name: "Sari", next: null } } };
+
+function remove(head, name) {
+  if (head === null) return null;
+  if (head.name === name) return head.next;
+  for (let n = head; n.next; n = n.next) {
+    if (n.next.name === name) {
+      n.next = n.next.next;
+      break;
+    }
+  }
+  return head;
+}
+
+head = remove(head, "Budi");
+for (let n = head; n; n = n.next) console.log(n.name);
+```
+
+</TryIt>
+
+Removing `head` is a special case: `head` itself changes.
+
+## Array or linked list?
+
+| | Array | Linked list |
+|---|---|---|
+| Take item `i` | `O(1)` | `O(n)` |
+| Insert at the front | `O(n)` | `O(1)` |
+| Insert after a node you hold | `O(n)` | `O(1)` |
+| Memory | Compact | Every node also stores a pointer |
+
+For everyday work use an array. Linked lists live inside other structures, such as queues and LRU caches, and in job interviews.
 
 ## Common mistakes
 
-<Compare>
-<Side title="Breaking the chain" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| The rest of the chain is gone | You moved `head` before joining | Join the new node first |
+| `Cannot read properties of null` | You read `.next` of `null` | Check `node !== null` |
+| The loop never ends | A node points backwards | Check the order in which you join |
 
-`head = newNode` before `newNode.next = head`: the rest of the list is lost.
-
-</Side>
-<Side title="Connect first, move after" tone="teal" good>
-
-`newNode.next = head;` then `head = newNode;`.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- Linked list: nodes with a value and a `next` pointer.
-- Insert/delete at the front `O(1)`, reaching the i-th item `O(n)`.
-- The end of the chain is `null`.
-- The order of rewiring pointers matters.
+- A node stores content and `next`. The chain ends at `null`.
+- Inserting and removing change only one or two pointers.
+- Finding the position is still `O(n)`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-linked-01" />
-<Exercise id="dsa-linked-02" />
-<Exercise id="dsa-linked-03" />
+<Exercise id="dsa-linked-04" />
+
+<Exercise id="dsa-linked-05" />
+
+<Exercise id="dsa-linked-06" />
+
+<Exercise id="dsa-linked-07" />

@@ -1,0 +1,77 @@
+---
+title: "SOC vs pentesting"
+description: "Two security jobs people mix up, with a real task from each."
+track: cyber
+module: "Security foundations"
+order: 2
+duration: 15
+level: pemula
+exercises: [cyber-p1-l02-02, cyber-p1-l02-03]
+tags: [cyber, foundation]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can read access records like a SOC analyst and check one page like a tester.
+
+## Before you start
+
+You already know that testing needs written permission. If not, read [the previous lesson](/belajar/cyber/foundation/p1-l01).
+
+## The difference in one table
+
+| | SOC | Pentester |
+|---|---|---|
+| Job | Guard and respond | Find weaknesses before others do |
+| When | All day, every day | On an agreed schedule |
+| Works with | Records (logs) and alerts | Requests they send themselves |
+| Result | The event is handled | A report with findings and fixes |
+
+SOC stands for *Security Operations Center*. Think of the SOC as the guard watching the cameras, and the pentester as the person asked to try every door.
+
+## How a SOC reads a log
+
+A log is the server's guest book. One line is one visit.
+
+<Run before={"echo \"09.01 10.10.0.31 GET /produk 200\" > contoh.log\necho \"09.02 10.10.0.44 POST /login 401\" >> contoh.log\necho \"09.02 10.10.0.44 POST /login 401\" >> contoh.log"} cmd={"cat contoh.log"} />
+
+The second line reads: at 09.02, address `10.10.0.44` tried to log in and got `401` (refused). One failure is normal. Many from the same address in a short time deserve a look.
+
+`grep` filters the lines that matter:
+
+<Run before={"echo \"09.01 10.10.0.31 GET /produk 200\" > contoh.log\necho \"09.02 10.10.0.44 POST /login 401\" >> contoh.log\necho \"09.02 10.10.0.44 POST /login 401\" >> contoh.log"} cmd={"grep 401 contoh.log"} />
+
+## How a pentester checks
+
+A pentester does not wait for records. They send a request and compare the result with what should happen. An admin page, for example, must refuse anyone who is not logged in.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p1-l02-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Treating every failed login as an attack | Look at count, time and address. People forget passwords too |
+| Deleting log lines that look unimportant | Keep a copy. Logs are evidence |
+| Thinking the SOC may attack back | The SOC blocks and reports; it does not retaliate |
+
+## Summary
+
+<Recap>
+
+- The SOC monitors and responds. Pentesters test with permission, then report.
+- Read a log line by line: time, address, method, page, result.
+- `grep word file` shows the lines containing that word.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p1-l02-03" />

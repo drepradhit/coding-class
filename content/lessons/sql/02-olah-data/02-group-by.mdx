@@ -1,87 +1,137 @@
 ---
-title: GROUP BY dan HAVING
-description: Hitung ringkasan per kelompok, lalu saring kelompoknya dengan HAVING.
+title: "GROUP BY dan HAVING"
+description: "Hitung per kategori atau per pelanggan, dan saring hasil hitungannya."
 track: sql
 module: Mengolah Data
 order: 2
-duration: 7
 level: menengah
-exercises: [sql-group-01, sql-group-02, sql-group-03]
 tags: [group by, having, agregat]
-updatedAt: 2026-12-06
+duration: 12
+exercises: [sql-group-04, sql-group-05, sql-group-06, sql-group-07]
+updatedAt: 2026-12-24
 ---
 
-## Ringkasan per kelompok
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau tahu jumlah produk per kategori.</Say>
-<Say who="bit">`GROUP BY category` memasukkan baris ke "ember" per kategori, lalu `COUNT` dihitung di setiap ember.</Say>
-</Chat>
+Kamu bisa membuat laporan "berapa produk di setiap kategori", dan menampilkan hanya kelompok yang cukup besar.
 
-<Flow>
-<FlowStep icon="database" title="Semua baris">10 produk</FlowStep>
-<FlowStep icon="puzzle" title="GROUP BY">Ember: Minuman, Makanan, Camilan</FlowStep>
-<FlowStep icon="list" title="COUNT per ember">4, 3, 3</FlowStep>
-</Flow>
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Satu baris untuk setiap kelompok
 
 <TryIt>
+
 ```sql
-SELECT category, COUNT(*) AS items, AVG(price) AS avg_price
+SELECT category, COUNT(*) AS total
 FROM products
 GROUP BY category;
 ```
+
 </TryIt>
 
+Yang terjadi, langkah demi langkah:
+
+<Steps>
+
+1. `FROM` mengambil 10 produk.
+2. `GROUP BY` menumpuknya menurut kategori: 4 minuman, 3 makanan, 3 camilan.
+3. `COUNT(*)` menghitung setiap tumpukan.
+4. `SELECT` menampilkan satu baris untuk setiap tumpukan.
+
+</Steps>
+
+## Aturan emasnya
+
+Setiap kolom di `SELECT` harus **ada di `GROUP BY`**, atau **di dalam fungsi agregat**.
+
+Kenapa? Satu tumpukan minuman berisi empat nama. Nama mana yang harus ditampilkan? SQLite mengambil salah satu tanpa memberi tahu. PostgreSQL menolak dengan error, dan itu lebih aman.
+
+## Laporan yang berguna
+
 <TryIt>
+
 ```sql
-SELECT customer_id, SUM(quantity) AS total_items
-FROM orders
-GROUP BY customer_id
-ORDER BY total_items DESC;
+SELECT category,
+       COUNT(*) AS products,
+       ROUND(AVG(price)) AS average_price,
+       SUM(stock) AS stock
+FROM products
+GROUP BY category
+ORDER BY average_price DESC;
 ```
+
 </TryIt>
 
-## WHERE atau HAVING?
+## Saring kelompoknya: `HAVING`
 
-<Compare>
-<Side title="WHERE" tone="sky" good>
-
-Menyaring **baris** sebelum dikelompokkan.
-
-</Side>
-<Side title="HAVING" tone="sun" good>
-
-Menyaring **kelompok** setelah dihitung. Boleh memakai `COUNT`, `SUM`, dan lainnya.
-
-</Side>
-</Compare>
+"Pelanggan mana yang memesan paling sedikit tiga kali?"
 
 <TryIt>
+
 ```sql
-SELECT customer_id, COUNT(*) AS orders_count
+SELECT customer_id, COUNT(*) AS orders
 FROM orders
-WHERE quantity >= 1
 GROUP BY customer_id
 HAVING COUNT(*) >= 3;
 ```
+
 </TryIt>
 
-<Callout type="tip">
-Kolom di `SELECT` sebaiknya hanya kolom yang ada di `GROUP BY` atau hasil fungsi agregat.
-</Callout>
+| | `WHERE` | `HAVING` |
+|---|---|---|
+| Menyaring | Baris | Kelompok |
+| Dikerjakan | Sebelum dihitung | Setelah dihitung |
+| Boleh memakai `COUNT`, `SUM`? | Tidak | Ya |
+
+## Keduanya bersama
+
+<TryIt>
+
+```sql
+SELECT category, COUNT(*) AS cheap_products
+FROM products
+WHERE price < 20000
+GROUP BY category
+HAVING COUNT(*) >= 2
+ORDER BY cheap_products DESC;
+```
+
+</TryIt>
+
+Buang dulu yang mahal, tumpuk, hitung, lalu buang tumpukan yang terlalu kecil. Makanan tidak muncul, karena tidak punya produk di bawah 20000.
+
+## Urutan menulis yang lengkap
+
+```text
+SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT
+```
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `misuse of aggregate` | `COUNT(*)` di dalam `WHERE` | Pindahkan ke `HAVING` |
+| Hanya satu baris hasil | Lupa `GROUP BY` | Tambahkan, dengan kolom kelompoknya |
+| Nama produk yang aneh di setiap kelompok | Kolomnya tidak ada di `GROUP BY` | Ikuti aturan emas |
 
 ## Ringkasan
 
 <Recap>
 
-- `GROUP BY kolom` mengelompokkan baris, lalu agregat dihitung per kelompok.
-- `WHERE` menyaring baris sebelum dikelompokkan; `HAVING` menyaring kelompok sesudahnya.
-- Urutan: `SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT`.
+- `GROUP BY` membuat satu baris untuk setiap nilai yang berbeda.
+- Kolom di `SELECT`: ada di `GROUP BY` atau di dalam fungsi agregat.
+- `WHERE` menyaring baris, `HAVING` menyaring kelompok.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-group-01" />
-<Exercise id="sql-group-02" />
-<Exercise id="sql-group-03" />
+<Exercise id="sql-group-04" />
+
+<Exercise id="sql-group-05" />
+
+<Exercise id="sql-group-06" />
+
+<Exercise id="sql-group-07" />

@@ -1,102 +1,116 @@
 ---
-title: Lambda dan Stream
-description: Tulis fungsi singkat dengan lambda, lalu saring, ubah, dan rangkum koleksi dengan Stream API.
+title: "Lambda dan Stream"
+description: "Saring, ubah, dan jumlahkan daftar tanpa menulis perulangan."
 track: java
 module: Java Lanjut
 order: 2
-duration: 8
 level: lanjut
-exercises: [java-stream-01, java-stream-02]
 tags: [lambda, stream, filter, map, collect, method reference]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-stream-03, java-stream-04, java-stream-05]
+updatedAt: 2026-12-24
 ---
 
-## Lambda: fungsi singkat
+## Tujuan
+
+Kamu bisa mengolah daftar dengan langkah-langkah pendek yang mudah dibaca.
+
+## Sebelum mulai
+
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
+
+## Olah daftar menu
+
+Buat `Streams.java`:
 
 ```java
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-List<String> names = new ArrayList<>(List.of("Rani", "Bo", "Citra"));
-names.sort((a, b) -> a.length() - b.length());
-System.out.println(names);
+public class Streams {
+    record Cake(String name, int price) {}
 
-names.forEach(n -> System.out.println("Hai " + n));
+    public static void main(String[] args) {
+        List<Cake> menu = new ArrayList<>(List.of(
+            new Cake("Tart", 15000), new Cake("Donat", 7000), new Cake("Pai", 12000)));
+
+        menu.sort(Comparator.comparingInt(Cake::price));
+        menu.forEach(cake -> System.out.println(cake.name()));
+
+        List<String> cheap = menu.stream()
+            .filter(cake -> cake.price() <= 12000)
+            .map(Cake::name)
+            .toList();
+        System.out.println(cheap);
+
+        int total = menu.stream().mapToInt(Cake::price).sum();
+        System.out.println("Total: " + total);
+
+        String dearest = menu.stream()
+            .max(Comparator.comparingInt(Cake::price))
+            .map(Cake::name)
+            .orElse("-");
+        System.out.println("Termahal: " + dearest);
+    }
+}
+```
+
+```bash
+java Streams.java
 ```
 
 <Output>
-[Bo, Rani, Citra]
-Hai Bo
-Hai Rani
-Hai Citra
+Donat
+Pai
+Tart
+[Donat, Pai]
+Total: 34000
+Termahal: Tart
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="(a, b)">Parameter</FlowStep>
-<FlowStep icon="walk" title="->">"menjadi"</FlowStep>
-<FlowStep icon="code" title="a.length() - b.length()">Hasilnya</FlowStep>
-</Flow>
+`cake -> cake.price() <= 12000` adalah **lambda**: masukan di kiri, hasil di kanan. `Cake::price` adalah singkatan dari `cake -> cake.price()`.
 
-## Stream: ban berjalan data
+## Cara membaca stream
 
-<Flow>
-<FlowStep icon="list" title="stream()">Taruh data di ban</FlowStep>
-<FlowStep icon="search" title="filter">Saring yang lolos</FlowStep>
-<FlowStep icon="fix" title="map">Ubah bentuknya</FlowStep>
-<FlowStep icon="bag" title="collect / sum">Kumpulkan hasilnya</FlowStep>
-</Flow>
-
-```java
-import java.util.*;
-import java.util.stream.*;
-
-List<Integer> prices = List.of(12000, 3000, 45000, 8000);
-
-List<Integer> cheap = prices.stream()
-    .filter(p -> p < 10000)
-    .collect(Collectors.toList());
-
-int totalWithTax = prices.stream()
-    .mapToInt(p -> p * 11 / 10)
-    .sum();
-
-System.out.println(cheap);
-System.out.println(totalWithTax);
+```text
+menu.stream()  →  filter  →  map  →  toList()
+ mulai           buang     ubah     kumpulkan
 ```
 
-<Output>
-[3000, 8000]
-74800
-</Output>
+| Langkah | Yang dilakukan |
+|---|---|
+| `filter(syarat)` | Simpan yang lolos |
+| `map(ubah)` | Ubah setiap isi menjadi sesuatu yang lain |
+| `sorted(aturan)` | Urutkan |
+| `toList()` | Kumpulkan menjadi daftar baru |
+| `mapToInt(...).sum()` | Jumlahkan |
+| `max(aturan)` | Yang terbesar, dalam `Optional` |
 
-<Compare>
-<Side title="Loop biasa" tone="sky">
+Daftar aslinya **tidak berubah**. `Optional` berarti "mungkin ada, mungkin tidak". `orElse` memberi pengganti kalau daftarnya kosong.
 
-Kamu menulis **cara**-nya: buat list kosong, loop, cek, tambahkan.
+<Exercise id="java-stream-03" />
 
-</Side>
-<Side title="Stream" tone="teal">
+## Kesalahan yang sering terjadi
 
-Kamu menulis **apa** yang diinginkan: saring yang murah, kumpulkan.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-Lambda yang hanya memanggil satu method bisa disingkat jadi **method reference**: `n -> System.out.println(n)` sama dengan `System.out::println`.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tidak terjadi apa-apa | Tidak ada langkah penutup | Akhiri dengan `toList()`, `sum()`, atau `forEach` |
+| `stream has already been operated upon or closed` | Stream yang sama dipakai dua kali | Mulai lagi dari `menu.stream()` |
+| `local variables referenced from a lambda expression must be final or effectively final` | Lambda memakai variabel yang diubah-ubah | Pakai `sum()` atau `count()`, bukan penghitung sendiri |
 
 ## Ringkasan
 
 <Recap>
 
-- Lambda: `(parameter) -> hasil`.
-- Stream: `stream()` → `filter` / `map` → `collect` atau `sum`.
-- Stream tidak mengubah koleksi aslinya.
-- `Kelas::method` adalah singkatan lambda.
+- `filter` menyaring, `map` mengubah, `toList` mengumpulkan.
+- `Cake::price` lebih pendek dari sebuah lambda.
+- Stream tidak mengubah daftar aslinya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-stream-01" />
-<Exercise id="java-stream-02" />
+<Exercise id="java-stream-04" />
+
+<Exercise id="java-stream-05" />

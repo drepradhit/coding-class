@@ -1,91 +1,148 @@
 ---
-title: CASE and Subqueries
-description: Add labels with CASE and use one query's result inside another.
+title: "CASE and Subqueries"
+description: "Add labels with CASE, and use one query's result inside another."
 track: sql
 module: Changing Data
 order: 3
-duration: 8
 level: menengah
-exercises: [sql-lanjut-01, sql-lanjut-02]
 tags: [case, subquery, in, exists]
-updatedAt: 2026-12-06
+duration: 12
+exercises: [sql-lanjut-04, sql-lanjut-05, sql-lanjut-06, sql-lanjut-07]
+updatedAt: 2026-12-24
 ---
 
-## CASE: if-else in SQL
+## Goal
 
-<Chat>
-<Say who="kamu">I want a "cheap" or "pricey" column based on price.</Say>
-<Say who="bit">Use `CASE`. Like `if`: check conditions from the top and take the first match.</Say>
-</Chat>
+You can mark products "sold out" or "running low", and find products that cost more than average.
+
+## Before you start
+
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Add a label: `CASE`
 
 <TryIt>
+
 ```sql
-SELECT name, price,
+SELECT name, stock,
   CASE
-    WHEN price < 10000 THEN 'cheap'
-    WHEN price < 25000 THEN 'medium'
-    ELSE 'pricey'
-  END AS label
+    WHEN stock = 0 THEN 'sold out'
+    WHEN stock <= 10 THEN 'running low'
+    ELSE 'fine'
+  END AS status
 FROM products
-ORDER BY price;
+ORDER BY stock;
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="search" title="WHEN … THEN">A condition and its result</FlowStep>
-<FlowStep icon="check" title="ELSE">When nothing matched</FlowStep>
-<FlowStep icon="list" title="END AS">Close it and name it</FlowStep>
-</Flow>
+Read it from the top. The **first** condition that is true is used, the rest is skipped. `END` is required.
 
-## Subqueries: a query inside a query
+The order matters. If `stock <= 10` came first, Es Jeruk with a stock of 0 would be "running low".
 
-<Scene action="think" say="Average price first, then compare.">
-Sometimes a condition needs a number that must be calculated first. Put that query in brackets, and the outer query uses its result.
-</Scene>
+## Count a part: `CASE` inside `SUM`
 
 <TryIt>
+
+```sql
+SELECT
+  category,
+  COUNT(*) AS products,
+  SUM(CASE WHEN price >= 20000 THEN 1 ELSE 0 END) AS expensive
+FROM products
+GROUP BY category;
+```
+
+</TryIt>
+
+Each expensive product counts as 1, the others as 0. Added up, that is the number of expensive products.
+
+## A query inside a query
+
+Which products cost more than average? That takes two steps: work out the average, then compare. A **subquery** does the first step inside brackets.
+
+<TryIt>
+
 ```sql
 SELECT name, price
 FROM products
-WHERE price > (SELECT AVG(price) FROM products);
+WHERE price > (SELECT AVG(price) FROM products)
+ORDER BY price;
 ```
+
 </TryIt>
 
-A subquery can also return a list, paired with `IN`:
+The part in brackets gives 17800. After that, the outer query is the same as `WHERE price > 17800`, but it stays right when the prices change.
+
+## A subquery that gives a list
+
+Who has ever bought Kopi Susu?
 
 <TryIt>
+
 ```sql
-SELECT name FROM customers
+SELECT name
+FROM customers
 WHERE id IN (
   SELECT customer_id FROM orders WHERE product_id = 1
 );
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="Subquery" tone="sky" good>
+| The subquery gives | Use it with |
+|---|---|
+| One value | `=`, `>`, `<` |
+| A list | `IN`, `NOT IN` |
 
-Easy to read when the question has steps: "who bought product 1?"
+## Give it a name with `WITH`
 
-</Side>
-<Side title="JOIN" tone="sun" good>
+A long subquery is hard to read. `WITH` gives it a name first:
 
-Better when you need columns from both tables at once.
+<TryIt>
 
-</Side>
-</Compare>
+```sql
+WITH totals AS (
+  SELECT o.customer_id, SUM(o.quantity * p.price) AS spent
+  FROM orders o
+  JOIN products p ON p.id = o.product_id
+  GROUP BY o.customer_id
+)
+SELECT c.name, t.spent
+FROM totals t
+JOIN customers c ON c.id = t.customer_id
+WHERE t.spent > (SELECT AVG(spent) FROM totals)
+ORDER BY t.spent DESC;
+```
+
+</TryIt>
+
+Read it from the top: "First make the list `totals`. Then take those above average."
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `near "FROM": syntax error` after `CASE` | You forgot `END` | Close it with `END AS name` |
+| The label is wrong | A wider condition comes first | Put the narrowest first |
+| `NOT IN` gives nothing | The list holds a `NULL` | Add `WHERE ... IS NOT NULL` to the subquery |
 
 ## Summary
 
 <Recap>
 
-- `CASE WHEN … THEN … ELSE … END` builds a value from conditions.
-- A subquery is a query in brackets whose result feeds the outer query.
-- Single-value subqueries pair with `>`/`=`; list subqueries pair with `IN`.
+- `CASE WHEN ... THEN ... ELSE ... END`: the first true condition wins.
+- A subquery goes in brackets. One value with `>`, a list with `IN`.
+- `WITH name AS (...)` lets you read a long query from top to bottom.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-lanjut-01" />
-<Exercise id="sql-lanjut-02" />
+<Exercise id="sql-lanjut-04" />
+
+<Exercise id="sql-lanjut-05" />
+
+<Exercise id="sql-lanjut-06" />
+
+<Exercise id="sql-lanjut-07" />

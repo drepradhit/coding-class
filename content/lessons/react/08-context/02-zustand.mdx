@@ -1,156 +1,121 @@
 ---
-title: Pengantar Zustand
-description: Mengelola state global yang lebih kompleks dengan Zustand, library state management yang ringan.
+title: "Zustand"
+description: "Simpan keranjang di luar komponen, dan ingat isinya setelah halaman ditutup."
 track: react
 module: Context dan State Global
 order: 2
-duration: 13
 level: menengah
-exercises: [react-zustand-01, react-zustand-02, react-zustand-03]
 tags: [zustand, state management, store, global state]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-zustand-04, react-zustand-05, react-zustand-06]
+updatedAt: 2026-12-24
 ---
 
-## Ketika Context tidak cukup
+## Tujuan
 
-<Chat>
-<Say who="kamu">Context sudah bagus, tapi state globalku makin kompleks. Sering harus me-render ulang banyak komponen padahal tidak perlu. Ada yang lebih baik?</Say>
-<Say who="bit">Coba Zustand. Bayangkan sebuah papan tulis besar di kantor: siapa pun bisa membaca dan menulis, tapi hanya yang terpengaruh yang perlu tahu kalau ada perubahan.</Say>
-</Chat>
+Keranjangmu ada di satu **store**, dan isinya tetap ada setelah halaman dimuat ulang.
 
-**Zustand** adalah library state management yang kecil dan cepat. Berbeda dari Context, komponen hanya render ulang saat bagian state yang mereka **berlangganan** berubah.
+## Sebelum mulai
 
-## Instalasi
+Bagian ini memakai paket tambahan, jadi kerjakan di proyek `toko-react` di laptopmu. Belum punya? Ikuti [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
+
+## 1. Pasang
 
 ```bash
 npm install zustand
 ```
 
-## Membuat store
+## 2. Buat store
+
+Buat `src/cartStore.js`:
 
 ```jsx
-// src/stores/keranjangStore.js
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 
-const useKeranjang = create((set) => ({
-  items: [],
-  total: 0,
-
-  tambahItem: (item) =>
-    set((state) => ({
-      items: [...state.items, item],
-      total: state.total + item.harga,
-    })),
-
-  hapusItem: (id) =>
-    set((state) => {
-      const item = state.items.find((i) => i.id === id);
-      return {
-        items: state.items.filter((i) => i.id !== id),
-        total: state.total - (item ? item.harga : 0),
-      };
+export const useCart = create(
+  persist(
+    (set) => ({
+      items: {},
+      add: (id) => set((state) => ({ items: { ...state.items, [id]: (state.items[id] ?? 0) + 1 } })),
+      clear: () => set({ items: {} }),
     }),
-
-  kosongkan: () => set({ items: [], total: 0 }),
-}));
-
-export default useKeranjang;
-```
-
-## Menggunakan store di komponen
-
-```jsx
-// TombolTambah.jsx — hanya butuh tambahItem
-import useKeranjang from "./stores/keranjangStore";
-
-function TombolTambah({ produk }) {
-  const tambahItem = useKeranjang((state) => state.tambahItem);
-  return (
-    <button onClick={() => tambahItem(produk)}>
-      Tambah ke keranjang
-    </button>
-  );
-}
-```
-
-```jsx
-// RingkasanKeranjang.jsx — hanya butuh items dan total
-import useKeranjang from "./stores/keranjangStore";
-
-function RingkasanKeranjang() {
-  const items = useKeranjang((state) => state.items);
-  const total = useKeranjang((state) => state.total);
-
-  return (
-    <div>
-      <p>{items.length} item · Total: Rp {total}</p>
-    </div>
-  );
-}
-```
-
-<Output>
-[Tambah ke keranjang]
-
-(di komponen ringkasan)
-2 item · Total: Rp 95000
-</Output>
-
-Perhatikan selector `(state) => state.items`. Komponen hanya render ulang saat `items` berubah, bukan saat bagian store lain berubah.
-
-## Context vs Zustand
-
-<Compare>
-<Side title="Context API" tone="sky" good>
-
-- Sudah bawaan React, tidak perlu install
-- Cocok untuk data yang jarang berubah
-- Semua consumer render ulang saat nilai berubah
-
-</Side>
-<Side title="Zustand" tone="teal" good>
-
-- Perlu install (`npm install zustand`)
-- Cocok untuk state yang sering berubah
-- Hanya komponen yang berlangganan bagian yang berubah yang render ulang
-
-</Side>
-</Compare>
-
-## Pola umum Zustand
-
-```jsx
-// Selector untuk performa optimal
-const count = useStore((state) => state.count);
-
-// Ambil beberapa nilai sekaligus
-const { count, increment } = useStore(
-  (state) => ({ count: state.count, increment: state.increment })
+    { name: "cart" },
+  ),
 );
-
-// Update bersarang
-set((state) => ({
-  profil: { ...state.profil, nama: "Budi baru" },
-}));
 ```
 
-<Callout type="tip">
-Untuk proyek kecil hingga menengah, Context sudah cukup. Pakai Zustand saat kamu merasakan masalah performa render ulang yang nyata, atau saat store-mu perlu logika yang kompleks.
-</Callout>
+`set` menerima perubahan, dan Zustand menggabungkannya dengan isi yang lama. `persist` menyimpannya di browser dengan nama `cart`.
+
+## 3. Pakai di komponen
+
+Ganti `src/App.jsx`:
+
+```jsx
+import { useCart } from "./cartStore.js";
+
+function CartBadge() {
+  const count = useCart((state) => Object.values(state.items).reduce((sum, quantity) => sum + quantity, 0));
+  return <p>Keranjang: {count}</p>;
+}
+
+function Menu() {
+  const add = useCart((state) => state.add);
+  const clear = useCart((state) => state.clear);
+
+  return (
+    <main>
+      <button onClick={() => add("donut")}>+ Donat</button>
+      <button onClick={clear}>Kosongkan</button>
+    </main>
+  );
+}
+
+export default function App() {
+  return (
+    <>
+      <CartBadge />
+      <Menu />
+    </>
+  );
+}
+```
+
+Tidak ada provider. Klik tombolnya, lalu muat ulang halaman: jumlahnya masih ada.
+
+## Ambil secukupnya
+
+`useCart((state) => state.add)` hanya mengambil satu bagian. Komponennya digambar ulang **hanya** kalau bagian itu berubah. `useCart()` tanpa isi mengambil semuanya, dan ikut digambar setiap ada perubahan.
+
+## Context atau Zustand?
+
+| | Context | Zustand |
+|---|---|---|
+| Pemasangan | Sudah ada di React | Satu paket kecil |
+| Digambar ulang | Semua yang membaca | Hanya yang bagiannya berubah |
+| Dipakai di luar komponen | Tidak | Ya: `useCart.getState()` |
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Digambar ulang terus, `Maximum update depth exceeded` | Pemilihnya memberi objek baru: `(s) => ({ ... })` | Ambil satu per satu |
+| Isi lama merusak halaman setelah kode diubah | Bentuk data di browser sudah beda | Hapus di **DevTools → Application → Local Storage** |
 
 ## Ringkasan
 
 <Recap>
 
-- Zustand adalah library state management yang ringan untuk state global yang lebih kompleks.
-- Buat store dengan `create((set) => (\{ state, actions \}))`.
-- Pakai selector `(state) => state.nilai` supaya komponen hanya render ulang saat nilai itu berubah.
-- Pilih Context untuk data yang jarang berubah, Zustand untuk state yang sering berubah dan kompleks.
+- `create` membuat store, `set` mengubahnya.
+- Ambil dengan pemilih, sekecil mungkin.
+- `persist` mengingat isinya di browser.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-zustand-01" />
-<Exercise id="react-zustand-02" />
-<Exercise id="react-zustand-03" />
+<Exercise id="react-zustand-04" />
+
+<Exercise id="react-zustand-05" />
+
+<Exercise id="react-zustand-06" />

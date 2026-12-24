@@ -1,0 +1,160 @@
+---
+title: "Pohon"
+description: "Telusuri data bercabang, dan buat pohon pencarian yang selalu terurut."
+track: dsa
+module: Pohon dan Graf
+order: 1
+level: menengah
+tags: [tree, binary search tree, rekursi]
+duration: 13
+exercises: [dsa-pohon-04, dsa-pohon-05, dsa-pohon-06, dsa-pohon-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu bisa menelusuri pohon dengan rekursi, dan memasukkan serta mencari data di binary search tree.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
+
+## Data yang bercabang
+
+Folder di laptopmu, elemen HTML, dan struktur kategori toko semuanya berbentuk pohon: satu titik di atas, lalu bercabang ke bawah.
+
+```text
+        50          ← akar (root)
+       /  \
+     30    70       ← anak dari 50
+    /  \     \
+  20   40     90    ← daun (leaf): tidak punya anak
+```
+
+| Istilah | Artinya |
+|---|---|
+| Akar | Node paling atas |
+| Anak | Node tepat di bawahnya |
+| Daun | Node tanpa anak |
+| Tinggi | Jumlah tingkat, di sini 3 |
+
+**Binary tree** berarti setiap node punya paling banyak dua anak: `left` dan `right`.
+
+## Tinggi sebuah pohon
+
+Pohon terdiri dari pohon yang lebih kecil. Jadi rekursi cocok sekali.
+
+<TryIt>
+
+```js
+const node = (value, left = null, right = null) => ({ value, left, right });
+const tree = node(50, node(30, node(20), node(40)), node(70, null, node(90)));
+
+function height(tree) {
+  if (tree === null) return 0;
+  return 1 + Math.max(height(tree.left), height(tree.right));
+}
+
+console.log(height(tree));
+```
+
+</TryIt>
+
+Dibaca: "Tinggiku adalah 1, ditambah tinggi anakku yang paling tinggi."
+
+## Binary search tree
+
+Aturannya satu: yang lebih **kecil di kiri**, yang lebih **besar di kanan**. Untuk mencari 40: lebih kecil dari 50, ke kiri. Lebih besar dari 30, ke kanan. Ketemu dalam 3 langkah.
+
+<TryIt>
+
+```js
+const node = (value, left = null, right = null) => ({ value, left, right });
+
+function insert(tree, value) {
+  if (tree === null) return node(value);
+  if (value < tree.value) tree.left = insert(tree.left, value);
+  else if (value > tree.value) tree.right = insert(tree.right, value);
+  return tree;
+}
+
+function has(tree, value) {
+  while (tree !== null) {
+    if (value === tree.value) return true;
+    tree = value < tree.value ? tree.left : tree.right;
+  }
+  return false;
+}
+
+let tree = null;
+for (const value of [50, 30, 70, 20, 40, 90]) tree = insert(tree, value);
+
+console.log(has(tree, 40));
+console.log(has(tree, 60));
+```
+
+</TryIt>
+
+## Kunjungi semuanya, berurutan
+
+Kiri dulu, lalu diri sendiri, lalu kanan. Hasilnya selalu terurut.
+
+<TryIt>
+
+```js
+const node = (value, left = null, right = null) => ({ value, left, right });
+const tree = node(50, node(30, node(20), node(40)), node(70, null, node(90)));
+
+function inOrder(tree) {
+  if (tree === null) return [];
+  return [...inOrder(tree.left), tree.value, ...inOrder(tree.right)];
+}
+
+console.log(inOrder(tree));
+```
+
+</TryIt>
+
+## Saat pohonnya miring
+
+Memasukkan `10, 20, 30, 40` secara berurutan membuat semuanya ke kanan:
+
+```text
+10
+  \
+   20
+     \
+      30
+        \
+         40
+```
+
+Ini tidak lebih baik dari linked list: `O(n)`. Pohon yang seimbang mencari dalam `O(log n)`. Database memakai pohon yang merapikan dirinya sendiri, dan kamu akan memakainya lewat `INDEX` di course [SQL](/belajar/sql).
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot read properties of null (reading 'left')` | Lupa base case untuk `null` | `if (tree === null) return ...` |
+| Data yang dimasukkan hilang | Hasil `insert` tidak disimpan | `tree.left = insert(tree.left, value)` |
+| Pencarian lambat | Pohonnya miring | Acak urutan masuknya, atau pakai pohon seimbang |
+
+## Ringkasan
+
+<Recap>
+
+- Pohon tersusun dari pohon yang lebih kecil, jadi pakai rekursi dengan base case `null`.
+- Binary search tree: kecil di kiri, besar di kanan.
+- Kiri, diri sendiri, kanan menghasilkan urutan yang rapi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dsa-pohon-04" />
+
+<Exercise id="dsa-pohon-05" />
+
+<Exercise id="dsa-pohon-06" />
+
+<Exercise id="dsa-pohon-07" />

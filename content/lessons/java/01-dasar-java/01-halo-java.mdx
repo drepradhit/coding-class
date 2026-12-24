@@ -1,84 +1,128 @@
 ---
-title: Halo, Java
-description: Kenali struktur program Java, method main, dan cara menampilkan teks dengan System.out.println.
+title: "Pasang Java dan Program Pertama"
+description: "Dari laptop kosong sampai program Java pertamamu tampil di terminal."
 track: java
 module: Dasar Java
 order: 1
-duration: 6
 level: pemula
-exercises: [java-halo-01, java-halo-02]
 tags: [class, main, println, JVM]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [java-halo-03, java-halo-04, java-halo-05]
+updatedAt: 2026-12-24
 ---
 
-Java dipakai di aplikasi Android, sistem bank, sampai server perusahaan besar. Kampus juga sering memakainya untuk mata kuliah OOP.
+## Tujuan
 
-## Program pertama
+Laptopmu punya Java, dan kamu sudah menulis serta menjalankan programmu sendiri.
+
+## Sebelum mulai
+
+- Laptop atau komputer. HP tidak bisa dipakai untuk course ini.
+- [VS Code](https://code.visualstudio.com).
+- Bisa memakai `cd` di terminal. Belum? Lihat [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## 1. Pasang JDK
+
+**JDK** berisi semua yang kamu butuhkan: compiler `javac` dan `java` untuk menjalankan.
+
+<Steps>
+
+1. Buka [adoptium.net](https://adoptium.net), lalu unduh versi **LTS** terbaru untuk sistemmu.
+2. Buka file-nya. Di Windows, pastikan **Add to PATH** dan **Set JAVA_HOME** aktif di daftar fitur.
+3. Selesaikan pemasangannya, lalu tutup semua terminal dan VS Code.
+4. Buka terminal baru, lalu periksa:
+
+   ```bash
+   java --version
+   javac --version
+   ```
+
+</Steps>
+
+Di Ubuntu atau Debian: `sudo apt install default-jdk`. Course ini butuh versi **17 atau lebih baru**.
+
+Di VS Code, pasang **Extension Pack for Java** dari Microsoft supaya kesalahan ditandai saat kamu mengetik.
+
+## 2. Tulis programnya
+
+<Steps>
+
+1. Buat folder `belajar-java`, lalu buka lewat **File → Open Folder**.
+2. Buat file `Hello.java`. Huruf besar di depan itu wajib.
+3. Ketik kode ini, lalu simpan.
+
+</Steps>
 
 ```java
-public class Main {
+public class Hello {
     public static void main(String[] args) {
         System.out.println("Halo, Java!");
-        System.out.println(6 * 7);
+        System.out.println("Harga donat: Rp" + 7000);
     }
 }
 ```
 
+| Bagian | Artinya |
+|---|---|
+| `public class Hello` | Semua kode Java ada di dalam class. Namanya **harus sama** dengan nama file |
+| `public static void main(String[] args)` | Program mulai dari sini |
+| `System.out.println(...)` | Tampilkan, lalu pindah baris |
+| `"teks" + 7000` | Sambung teks dengan angka |
+
+## 3. Jalankan
+
+Buka **Terminal → New Terminal**:
+
+```bash
+java Hello.java
+```
+
 <Output>
 Halo, Java!
-42
+Harga donat: Rp7000
 </Output>
 
-<Chat>
-<Say who="kamu">Cuma mau nampilin satu kalimat kok panjang banget?</Say>
-<Say who="bit">Di Java, semua kode tinggal di dalam **class**. Programnya mulai dari method `main`. Sisanya akan masuk akal satu per satu.</Say>
-</Chat>
+Untuk satu file, `java` meng-compile dan menjalankan sekaligus. Program dengan beberapa file butuh dua langkah:
 
-<Flow>
-<FlowStep icon="home" title="class Main">Wadah semua kode</FlowStep>
-<FlowStep icon="walk" title="main(...)">Pintu masuk program</FlowStep>
-<FlowStep icon="terminal" title="println">Tampilkan lalu pindah baris</FlowStep>
-</Flow>
+```bash
+javac Hello.java
+```
 
-## Dari kode ke program
+```bash
+java Hello
+```
 
-<Flow>
-<FlowStep icon="code" title="Main.java">Kode yang kamu tulis</FlowStep>
-<FlowStep icon="cpu" title="javac">Diterjemahkan jadi bytecode</FlowStep>
-<FlowStep icon="desktop" title="JVM">Menjalankan bytecode di OS apa pun</FlowStep>
-</Flow>
+<Output>
+Halo, Java!
+Harga donat: Rp7000
+</Output>
 
-Karena JVM ada di Windows, macOS, dan Linux, program Java yang sama bisa jalan di semuanya. Slogannya: *write once, run anywhere*.
+`javac` membuat `Hello.class`. Isinya dijalankan oleh **JVM**, jadi file yang sama bisa jalan di Windows, Mac, dan Linux. Perhatikan: di langkah kedua, tanpa `.java`.
 
-<Compare>
-<Side title="println" tone="teal">
+<Exercise id="java-halo-03" />
 
-Tampilkan, lalu pindah baris.
+## Kesalahan yang sering terjadi
 
-</Side>
-<Side title="print" tone="sky">
-
-Tampilkan, tetap di baris yang sama.
-
-</Side>
-</Compare>
-
-<Callout type="warning">
-Nama file harus sama dengan nama class public: class `Main` disimpan di `Main.java`. Huruf besar-kecil juga berpengaruh.
-</Callout>
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `java` is not recognized, atau `command not found` | JDK belum terpasang, atau terminalnya yang lama | Buka terminal baru. Masih gagal? Ulangi pemasangan |
+| `class Hello is public, should be declared in a file named Hello.java` | Nama class dan file berbeda | Samakan, termasuk huruf besarnya |
+| `';' expected` | Titik koma kurang | Lihat baris yang disebut |
+| `Could not find or load main class Hello.class` | Akhiran ikut ditulis | `java Hello` |
+| `can't find main(String[]) method in class` | Ada class lain di atas class yang berisi `main` | Taruh class dengan `main` paling atas |
 
 ## Ringkasan
 
 <Recap>
 
-- Semua kode Java ada di dalam class.
-- Program mulai dari `public static void main(String[] args)`.
-- `System.out.println` menampilkan teks lalu pindah baris.
-- `javac` menerjemahkan kode jadi bytecode, JVM menjalankannya.
+- `java Hello.java` untuk satu file.
+- `javac` lalu `java` untuk beberapa file.
+- Nama class sama dengan nama file.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-halo-01" />
-<Exercise id="java-halo-02" />
+<Exercise id="java-halo-04" />
+
+<Exercise id="java-halo-05" />

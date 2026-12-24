@@ -1,0 +1,232 @@
+---
+title: "Proyek Akhir: Database Kedai"
+description: "Pasang SQLite, buat database sendiri dari nol, lalu jawab pertanyaan pemiliknya."
+track: sql
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, sqlite, terminal]
+duration: 25
+exercises: [sql-proyek-04, sql-proyek-05, sql-proyek-06, sql-proyek-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu punya file `cafe.db` di laptopmu, dengan tiga tabel yang kamu buat sendiri dan laporan yang bisa dijalankan kapan saja.
+
+## Sebelum mulai
+
+Kamu butuh laptop, VS Code atau editor lain, dan terminal. Belum pernah memakai terminal? Lihat [Terminal](/belajar/mulai-ngoding/terminal-dasar/apa-itu-terminal).
+
+## 1. Pasang SQLite
+
+SQLite adalah database dalam satu file. Tidak ada server, tidak ada kata sandi. Buka terminal dan ketik:
+
+```bash
+sqlite3 --version
+```
+
+Muncul nomor seperti `3.45.1`? Lanjut ke langkah 2. Kalau belum ada:
+
+| Sistem | Perintah |
+|---|---|
+| Windows (PowerShell) | `winget install SQLite.SQLite` |
+| macOS | Sudah ada sejak awal |
+| Ubuntu / Debian | `sudo apt install sqlite3` |
+
+Di Windows, tutup terminalnya dan buka yang baru. Lalu ulangi `sqlite3 --version`.
+
+## 2. Buat folder
+
+```bash
+mkdir kedai-rani
+cd kedai-rani
+```
+
+Buka folder itu di VS Code: **File → Open Folder**.
+
+## 3. Tulis tabelnya
+
+Buat file `cafe.sql` dan isi dengan ini:
+
+```sql
+DROP TABLE IF EXISTS sale_items;
+DROP TABLE IF EXISTS sales;
+DROP TABLE IF EXISTS menu;
+
+CREATE TABLE menu (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  price INTEGER NOT NULL CHECK (price > 0)
+);
+
+CREATE TABLE sales (
+  id INTEGER PRIMARY KEY,
+  sold_on TEXT NOT NULL
+);
+
+CREATE TABLE sale_items (
+  sale_id INTEGER NOT NULL REFERENCES sales(id),
+  menu_id INTEGER NOT NULL REFERENCES menu(id),
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  PRIMARY KEY (sale_id, menu_id)
+);
+
+INSERT INTO menu (name, price) VALUES
+  ('Donat', 7000), ('Lapis', 15000), ('Kopi', 12000), ('Teh', 6000);
+
+INSERT INTO sales (sold_on) VALUES
+  ('2024-09-01'), ('2024-09-01'), ('2024-09-02');
+
+INSERT INTO sale_items (sale_id, menu_id, quantity) VALUES
+  (1, 1, 3), (1, 3, 1), (2, 2, 2), (3, 1, 2), (3, 3, 2);
+```
+
+Kenapa tiga tabel? Satu penjualan bisa berisi banyak kue, dan satu kue ada di banyak penjualan. `sale_items` menyambungkan keduanya. `DROP TABLE IF EXISTS` membuat file ini bisa dijalankan berkali-kali: isinya selalu mulai dari awal.
+
+## 4. Buat database-nya
+
+```bash
+sqlite3 cafe.db ".read cafe.sql"
+```
+
+Tidak muncul apa-apa? Itu berarti berhasil. Sekarang ada file `cafe.db` di foldermu. Periksa tabelnya:
+
+```bash
+sqlite3 cafe.db ".tables"
+```
+
+<Output>
+menu     sale_items     sales
+</Output>
+
+## 5. Bertanya langsung
+
+```bash
+sqlite3 -table cafe.db
+```
+
+Tandanya berubah menjadi `sqlite>`. Ketik query, akhiri dengan titik koma, lalu Enter:
+
+```sql
+SELECT * FROM menu;
+```
+
+<Output>
++----+-------+-------+
+| id | name  | price |
++----+-------+-------+
+|  1 | Donat |  7000 |
+|  2 | Lapis | 15000 |
+|  3 | Kopi  | 12000 |
+|  4 | Teh   |  6000 |
++----+-------+-------+
+</Output>
+
+Bentuk garisnya bisa berbeda di versi lain. Isinya yang harus sama.
+
+Muncul `...>`? Titik komanya belum ada. Ketik `;` lalu Enter. Untuk keluar, ketik `.quit`.
+
+## 6. Laporan untuk Rani
+
+Rani bertanya: "Berapa pemasukan setiap hari? Apa yang paling laku? Apa yang tidak pernah terjual?" Buat file `report.sql`:
+
+```sql
+SELECT s.sold_on, SUM(i.quantity * m.price) AS income
+FROM sales s
+JOIN sale_items i ON i.sale_id = s.id
+JOIN menu m ON m.id = i.menu_id
+GROUP BY s.sold_on
+ORDER BY s.sold_on;
+
+SELECT m.name, SUM(i.quantity) AS sold
+FROM menu m
+JOIN sale_items i ON i.menu_id = m.id
+GROUP BY m.id
+ORDER BY sold DESC, m.name;
+
+SELECT m.name AS never_sold
+FROM menu m
+LEFT JOIN sale_items i ON i.menu_id = m.id
+WHERE i.menu_id IS NULL;
+```
+
+Jalankan:
+
+```bash
+sqlite3 -table cafe.db ".read report.sql"
+```
+
+<Output>
++------------+--------+
+|  sold_on   | income |
++------------+--------+
+| 2024-09-01 |  63000 |
+| 2024-09-02 |  38000 |
++------------+--------+
++-------+------+
+| name  | sold |
++-------+------+
+| Donat |    5 |
+| Kopi  |    3 |
+| Lapis |    2 |
++-------+------+
++------------+
+| never_sold |
++------------+
+| Teh        |
++------------+
+</Output>
+
+Periksa sendiri: 1 September adalah 3 × 7000 + 12000 + 2 × 15000 = 63000.
+
+## 7. Tambah penjualan
+
+Di dalam `sqlite3 -table cafe.db`, satu penjualan baru adalah satu transaksi:
+
+```sql
+PRAGMA foreign_keys = ON;
+BEGIN;
+INSERT INTO sales (sold_on) VALUES ('2024-09-03');
+INSERT INTO sale_items (sale_id, menu_id, quantity)
+VALUES (last_insert_rowid(), 4, 2);
+COMMIT;
+```
+
+`last_insert_rowid()` adalah `id` dari baris yang baru ditambahkan. Keluar dengan `.quit`, lalu jalankan `report.sql` lagi. 3 September muncul dengan 12000, dan Teh hilang dari daftar yang tidak pernah terjual.
+
+## Tantangan
+
+- Tambah kolom `category` ke `menu`, lalu hitung pemasukan per kategori.
+- Tambah index di `sale_items (menu_id)`, dan buktikan dengan `EXPLAIN QUERY PLAN`.
+- Simpan `cafe.sql` dan `report.sql` di Git. `cafe.db` tidak perlu, karena bisa dibuat ulang.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `command not found: sqlite3` | Belum terpasang, atau terminalnya belum dibuka ulang | Langkah 1 |
+| `no such table: menu` | Kamu ada di folder lain, jadi dibuat database baru yang kosong | `cd` ke `kedai-rani`, periksa dengan `.tables` |
+| `cannot open "cafe.sql"` | File-nya belum disimpan atau ada di folder lain | Simpan, lalu lihat isinya dengan `ls` |
+| `near "sqlite3": syntax error` | Perintah terminal diketik di dalam `sqlite>` | `.quit` dulu |
+
+## Ringkasan
+
+<Recap>
+
+- Database SQLite adalah satu file. Struktur dan isinya disimpan di `cafe.sql`.
+- `sqlite3 cafe.db ".read file.sql"` menjalankan sebuah file.
+- Hubungan "banyak ke banyak" butuh tabel penghubung.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-proyek-04" />
+
+<Exercise id="sql-proyek-05" />
+
+<Exercise id="sql-proyek-06" />
+
+<Exercise id="sql-proyek-07" />

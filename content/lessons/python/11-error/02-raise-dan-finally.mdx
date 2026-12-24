@@ -1,138 +1,145 @@
 ---
-title: raise, finally, dan Membaca Traceback
-description: Melempar error sendiri dengan raise, menjalankan pembersihan dengan finally, dan membaca pesan traceback dari bawah ke atas.
+title: "Raise, Finally, dan Traceback"
+description: "Tolak data yang salah, bersihkan setelahnya, dan lacak asal error."
 track: python
 module: Error
 order: 2
-duration: 13
 level: menengah
-exercises: [python-raise-01, python-raise-02, python-raise-03]
 tags: [raise, finally, traceback, validasi]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-raise-05, python-raise-06, python-raise-07]
+updatedAt: 2026-12-24
 ---
 
-## Kamu yang menyalakan alarm
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kadang kodeku benar secara aturan Python, tapi datanya tidak masuk akal, misalnya umur minus.</Say>
-<Say who="bit">Lempar error sendiri dengan `raise`. Itu cara fungsimu berkata "data ini tidak boleh".</Say>
-</Chat>
+Kamu bisa menolak data yang salah dengan pesan jelas, dan menemukan baris yang rusak.
 
-`raise` itu seperti satpam yang membunyikan alarm. Python tidak tahu umur minus itu aneh, jadi kamulah yang mengajarinya.
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
+
+## Tolak dengan raise
 
 <TryIt>
-```python
-def set_age(age):
-    if age < 0:
-        raise ValueError("Umur tidak boleh negatif")
-    return age
+
+```py
+def take_stock(stock, qty):
+    if qty < 1:
+        raise ValueError("Jumlah minimal 1")
+    if qty > stock:
+        raise ValueError(f"Stok tinggal {stock}")
+    return stock - qty
+
+print(take_stock(10, 4))
+print(take_stock(10, 15))
+```
+
+</TryIt>
+
+`raise` menghentikan fungsinya dan mengirim error ke pemanggilnya. Lebih baik berhenti dengan jelas daripada stok menjadi -5 tanpa ada yang tahu.
+
+## Pemanggil yang memutuskan
+
+<TryIt>
+
+```py
+def take_stock(stock, qty):
+    if qty > stock:
+        raise ValueError(f"Stok tinggal {stock}")
+    return stock - qty
 
 try:
-    set_age(-5)
-except ValueError as e:
-    print("Gagal:", e)
-
-print(set_age(20))
+    left = take_stock(10, 15)
+except ValueError as error:
+    print("Maaf:", error)
 ```
+
 </TryIt>
 
-## finally: selalu dijalankan
+`as error` memberi nama pada errornya, dan menampilkannya memberi pesan yang kamu tulis.
 
-Blok `finally` berjalan apa pun yang terjadi, baik ada error maupun tidak. Cocok untuk bersih-bersih.
+## else dan finally
 
 <TryIt>
-```python
-def open_shop(ok):
-    print("Buka warung")
-    try:
-        if not ok:
-            raise RuntimeError("Listrik mati")
-        print("Melayani pelanggan")
-    except RuntimeError as e:
-        print("Masalah:", e)
-    finally:
-        print("Tutup warung")
 
-open_shop(True)
-print("---")
-open_shop(False)
+```py
+def read(text):
+    try:
+        number = int(text)
+    except ValueError:
+        print("Bukan angka")
+    else:
+        print("Dapat", number)
+    finally:
+        print("Selesai membaca", text)
+
+read("6")
+read("enam")
 ```
+
 </TryIt>
 
-<MemorySteps code={`try:\n    print("a")\n    raise ValueError("x")\nexcept ValueError:\n    print("b")\nfinally:\n    print("c")`} steps={[{ line: 2, out: "a" }, { line: 3, note: "Alarm dibunyikan, sisa try dilewati." }, { line: 5, out: "b", note: "except menangkap ValueError." }, { line: 7, out: "c", note: "finally selalu jalan di akhir." }]} />
+`else` jalan kalau tidak ada yang gagal. `finally` **selalu** jalan, jadi cocok untuk menutup atau merapikan sesuatu.
 
 ## Membaca traceback
 
-Kalau error tidak ditangkap, Python mencetak traceback. Bacalah dari **bawah ke atas**.
+<TryIt>
 
-```text
-Traceback (most recent call last):
-  File "main.py", line 6, in <module>
-    total = average([])
-  File "main.py", line 3, in average
-    return sum(nums) / len(nums)
-ZeroDivisionError: division by zero
+```py
+def get_price(menu, name):
+    return menu[name]
+
+def get_total(menu, name, qty):
+    return get_price(menu, name) * qty
+
+print(get_total({"Donat": 4000}, "Pie", 2))
 ```
 
-- Baris paling bawah: jenis error dan pesannya.
-- Baris `File` di atasnya: posisi kode yang gagal.
-- Telusuri ke atas untuk melihat siapa yang memanggil.
-
-<Callout type="info">
-Pesan error itu petunjuk, bukan hukuman. Biasakan membaca baris terakhirnya dulu.
-</Callout>
+</TryIt>
 
 <Steps>
 
-1. Cek data yang tidak masuk akal, lalu `raise JenisError("pesan jelas")`.
-2. Tangkap di tempat yang bisa menanganinya.
-3. Pakai `finally` untuk langkah wajib seperti menutup sesuatu.
-4. Saat error muncul, baca traceback dari bawah.
+1. Mulai dari baris **terakhir**: `KeyError: 'Pie'`. Itu yang terjadi.
+2. Naik satu: `line 2, in get_price`. Di situ tempatnya.
+3. Naik lagi: `line 5`, lalu `line 7`. Begitu jalannya sampai ke sana.
+
+</Steps>
+
+Sebabnya sering lebih ke atas dari tempatnya. Di sini baris 2 tidak salah: `"Pie"` memang tidak ada di menu yang dikirim dari baris 7.
+
+## Kerjakan di proyekmu
+
+<Steps>
+
+1. Di `toko.py`, buat `take_stock` seperti di atas.
+2. Panggil dengan `try` dan `except ValueError as error`, lalu tampilkan pesannya.
+3. Hapus `try`-nya sebentar, jalankan, dan baca traceback-nya dari bawah.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-def set_age(age):
-    if age < 0:
-        print("error")
-    return age
-```
-
-Hanya mencetak, program tetap menerima umur negatif.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-def set_age(age):
-    if age < 0:
-        raise ValueError("negatif")
-    return age
-```
-
-`raise` menghentikan fungsi dan memberi tahu pemanggil.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `exceptions must derive from BaseException` | `raise "Salah"` | `raise ValueError("Salah")` |
+| Pesan errornya kosong | `raise ValueError` tanpa pesan | Tulis apa yang diharapkan |
+| Mencari di file yang bukan punyamu | Traceback memuat kode Python sendiri | Cari baris dengan nama filemu |
 
 ## Ringkasan
 
 <Recap>
 
-- `raise JenisError("pesan")` melempar error buatanmu.
-- `finally` berjalan selalu, ada error atau tidak.
-- Traceback dibaca dari baris paling bawah.
-- Pesan yang jelas mempermudah pencarian bug.
+- `raise ValueError("...")` menolak data yang salah.
+- `except ValueError as error` memberimu pesannya.
+- Baca traceback dari bawah: apa, di mana, lewat mana.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-raise-01" />
-<Exercise id="python-raise-02" />
-<Exercise id="python-raise-03" />
+<Exercise id="python-raise-05" />
+
+<Exercise id="python-raise-06" />
+
+<Exercise id="python-raise-07" />

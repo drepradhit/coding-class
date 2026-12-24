@@ -1,167 +1,145 @@
 ---
-title: Numbers and Math
-description: Round numbers, format Rupiah, use the Math object, make random numbers, and recognize NaN and Infinity.
+title: "Numbers and rounding"
+description: "Round, show prices and pick a random number."
 track: javascript
 module: Strings and Numbers
 order: 2
-duration: 14
 level: pemula
-exercises: [javascript-number-01, javascript-number-02, javascript-number-03]
 tags: [number, math, random, toFixed, NaN, rupiah]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-number-05, javascript-number-06, javascript-number-07]
+updatedAt: 2026-12-24
 ---
 
-## Tidy numbers
+## Goal
 
-<Chat>
-<Say who="kamu">I split a Rp100,000 bill between 3 people and got 33333.333333333336. I can't post that in the group chat!</Say>
-<Say who="bit">Of course not. You need to **round** and **format** it. JavaScript has tools for that, and most of them live in a toolbox called `Math`.</Say>
-</Chat>
+You can round numbers, show them as prices and pick a random number within limits.
 
-In JavaScript, whole numbers and decimals are both of type `number`. There's no separate type like in some other languages.
+## Before you start
 
-## The Math toolbox
+You can calculate from [Doing sums](/belajar/javascript/operator/aritmatika).
 
-`Math` is a built-in object holding lots of math functions. You don't create it; just use it.
+## Rounding
 
 <TryIt>
-```js
-const share = 100000 / 3;
-console.log(share);               // 33333.333333333336
 
-console.log(Math.round(share));   // 33333: nearest whole number
-console.log(Math.floor(4.9));     // 4: always down
-console.log(Math.ceil(4.1));      // 5: always up
-console.log(Math.trunc(-4.7));    // -4: just cut the decimals
+```js
+const average = 4166.67;
+
+console.log(Math.round(average));
+console.log(Math.floor(average));
+console.log(Math.ceil(average));
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="check" title="round">To the nearest whole number. 4.5 becomes 5, 4.4 becomes 4</FlowStep>
-<FlowStep icon="walk" title="floor">Always down, like the floor</FlowStep>
-<FlowStep icon="home" title="ceil">Always up, like the ceiling</FlowStep>
-</Flow>
+| You write | Which way |
+|---|---|
+| `Math.round()` | The nearest |
+| `Math.floor()` | Always down |
+| `Math.ceil()` | Always up |
 
-Which one when? To work out how many buses 45 students need at 20 per bus, you want `ceil`, because 2.25 buses means renting 3.
+22 donuts in boxes of 6 need `Math.ceil(22 / 6)`, so 4 boxes. The last donuts need a place too.
+
+## Largest and smallest
 
 <TryIt>
+
 ```js
-const students = 45;
-const capacity = 20;
-console.log(Math.ceil(students / capacity), "bus");   // 3
-console.log(Math.floor(students / capacity), "bus penuh"); // 2
+console.log(Math.max(12, 45, 7));
+console.log(Math.min(12, 45, 7));
+
+const want = 8;
+const stock = 5;
+console.log("Sold:", Math.min(want, stock));
 ```
+
 </TryIt>
 
-## More Math functions
+The last line is a handy trick: you can never sell more than you have.
+
+## Show it as a price
 
 <TryIt>
+
 ```js
-console.log(Math.max(12000, 8000, 15000)); // 15000: the largest
-console.log(Math.min(12000, 8000, 15000)); // 8000: the smallest
-console.log(Math.abs(-7500));              // 7500: drop the minus
-console.log(Math.sqrt(144));               // 12: square root
-console.log(Math.PI);                      // 3.14159...
+const total = 125000;
+
+console.log(total.toLocaleString("en-US"));
+console.log(
+  total.toLocaleString("en-US", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }),
+);
 ```
+
 </TryIt>
+
+The result is **text**. Do all your sums with numbers first, then turn them into text when you show them.
+
+`(3.14159).toFixed(2)` gives the text `"3.14"`, with two decimals.
 
 ## Random numbers
 
-`Math.random()` gives a random decimal from 0 up to **almost** 1. Run it a few times and watch it change:
+`Math.random()` gives a fraction from 0 up to almost 1. For a number from 1 to 6:
 
 <TryIt>
-```js
-console.log(Math.random());
-```
-</TryIt>
 
-For a random whole number, such as a die from 1 to 6, there's a classic recipe:
-
-<MemorySteps code={`const r = Math.random();\nconst scaled = r * 6;\nconst whole = Math.floor(scaled);\nconst dice = whole + 1;\nconsole.log(dice);`} steps={[{ line: 1, vars: { r: "0.71" }, note: "Say it comes out as 0.71. Always between 0 and 0.999..." }, { line: 2, vars: { scaled: "4.26" }, note: "Times 6, now between 0 and 5.999..." }, { line: 3, vars: { whole: "4" }, note: "Rounded down: 0, 1, 2, 3, 4 or 5." }, { line: 4, vars: { dice: "5" }, note: "Plus 1 so it becomes 1 to 6." }, { line: 5, out: "5" }]} />
-
-Usually it's written on one line:
-
-<TryIt>
 ```js
 const dice = Math.floor(Math.random() * 6) + 1;
-console.log("Dadu:", dice);
-
-const prizes = ["Voucher", "Stiker", "Coba lagi"];
-const pick = prizes[Math.floor(Math.random() * prizes.length)];
-console.log("Hadiahmu:", pick);
+console.log(dice);
 ```
+
 </TryIt>
 
-## Decimals and money formats
+1. `Math.random() * 6` gives 0 to 5.99.
+2. `Math.floor` makes it 0 to 5.
+3. `+ 1` moves it to 1 to 6.
 
-`toFixed(n)` rounds to `n` digits after the decimal point, but the result is a **string**:
+Run it a few times. Never use `Math.random()` for passwords or secret codes, because it can be guessed.
 
-<TryIt>
-```js
-const rating = 4.6667;
-console.log(rating.toFixed(1));        // "4.7"
-console.log(typeof rating.toFixed(1)); // string
+## From text
 
-const price = 1250000;
-console.log(price.toLocaleString("id-ID"));  // "1.250.000"
-console.log(
-  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(price)
-); // "Rp 1.250.000,00"
-```
-</TryIt>
+| You write | Result |
+|---|---|
+| `Number("12px")` | `NaN` |
+| `parseInt("12px", 10)` | `12`, it stops at the first letter |
+| `Number("")` | `0`, careful with empty fields |
 
-`toLocaleString("id-ID")` adds Indonesian-style thousand separators (dots). Very handy for showing prices.
+## Do it in your project
 
-## NaN and Infinity
+<Steps>
 
-<TryIt>
-```js
-const result = Number("dua ribu");
-console.log(result);                 // NaN
-console.log(result === NaN);         // false (!)
-console.log(Number.isNaN(result));   // true: the right way to check
+1. Show your order total as a price.
+2. Work out how many boxes of 4 you need for 30 cakes.
+3. Pick a winning ticket from 1 to 50.
 
-console.log(1 / 0);                  // Infinity
-console.log(Number.isInteger(5));    // true
-console.log(Number.isInteger(5.5));  // false
-```
-</TryIt>
-
-`NaN` is the only value in JavaScript that isn't equal to itself. So check it with `Number.isNaN()`, never with `===`.
+</Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- `price.toFixed(2) + 1000` joins text, because toFixed returns a string.
-- `if (x === NaN)` is never true.
-- Using `Math.random() * 6` as a die roll without rounding.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Calculate first, format as the last step when showing it.
-- `Number.isNaN(x)`.
-- `Math.floor(Math.random() * 6) + 1`.
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| The total becomes `"125,00010000"` | You added text from `toLocaleString` | Format last |
+| The random number can be 0 | The `+ 1` is missing | Add `+ 1` |
+| Adding after `toFixed` joins | Its result is text | `Number(...)` |
 
 ## Summary
 
 <Recap>
 
-- `Math.round`, `Math.floor`, `Math.ceil`, `Math.trunc` round numbers.
-- `Math.max`, `Math.min`, `Math.abs`, `Math.sqrt` for everyday calculations.
-- A random number from 1 to n: `Math.floor(Math.random() * n) + 1`.
-- `toFixed(n)` and `toLocaleString("id-ID")` format a number into a string for display.
-- Check NaN with `Number.isNaN()`. Dividing by 0 gives `Infinity`.
+- `round` to the nearest, `floor` down, `ceil` up.
+- Calculate with numbers, format when you show them.
+- `Math.floor(Math.random() * n) + 1` gives 1 to n.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-number-01" />
-<Exercise id="javascript-number-02" />
-<Exercise id="javascript-number-03" />
+<Exercise id="javascript-number-05" />
+
+<Exercise id="javascript-number-06" />
+
+<Exercise id="javascript-number-07" />

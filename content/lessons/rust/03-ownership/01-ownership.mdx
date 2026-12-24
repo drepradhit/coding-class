@@ -1,94 +1,147 @@
 ---
-title: Ownership
-description: Pahami aturan ownership, cara Rust mengelola memori tanpa garbage collector, dan bedanya move dan clone.
+title: "Ownership"
+description: "Setiap nilai punya satu pemilik. Aturan ini membuat Rust aman."
 track: rust
 module: Ownership
 order: 1
-duration: 8
 level: menengah
-exercises: [rust-ownership-01, rust-ownership-02]
 tags: [ownership, move, clone, String, drop, Copy]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-ownership-03, rust-ownership-04, rust-ownership-05]
+updatedAt: 2026-12-24
 ---
 
-## Tiga aturan
+## Tujuan
 
-<Flow>
-<FlowStep icon="user" title="Satu pemilik">Setiap nilai punya tepat satu pemilik</FlowStep>
-<FlowStep icon="walk" title="Bisa pindah">Kepemilikan bisa dipindah (move)</FlowStep>
-<FlowStep icon="check" title="Pemilik pergi">Nilai dibuang otomatis (drop)</FlowStep>
-</Flow>
+Kamu tahu kapan sebuah nilai berpindah tangan, dan apa yang dilakukan saat Rust menolaknya.
 
-Dengan tiga aturan ini Rust tahu kapan tepatnya memori dibebaskan, tanpa garbage collector dan tanpa `free` manual.
+## Sebelum mulai
 
-## Move: pindah tangan
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
+
+## Satu nilai, satu pemilik
+
+Bayangkan sebuah kue di dalam kotak. Kalau kotaknya kamu berikan ke orang lain, kamu tidak lagi memegang kuenya. Buat `src/bin/moved.rs`:
 
 ```rust
-let a = String::from("pedang");
-let b = a;              // kepemilikan pindah ke b
-println!("{b}");
-// println!("{a}");     // error: value borrowed here after move
+fn main() {
+    let donut = String::from("Donat");
+    let gift = donut;
+    println!("{gift}");
+    println!("{donut}");
+}
+```
+
+```bash
+cargo run -q --bin moved
+```
+
+Rust menolak baris terakhir: `error[E0382]: borrow of moved value: donut`. Kuenya sudah menjadi milik `gift`.
+
+| Aturan | Artinya |
+|---|---|
+| Satu pemilik | Setiap nilai dimiliki tepat satu variabel |
+| Berpindah | `let gift = donut;` memindahkan `String` ke `gift` |
+| Dibersihkan | Saat pemiliknya hilang, memorinya langsung bebas |
+
+## Pindah, salin, atau gandakan
+
+Buat `src/bin/owner.rs`:
+
+```rust
+fn wrap(cake: String) -> String {
+    format!("[{cake}]")
+}
+
+fn main() {
+    let donut = String::from("Donat");
+    let copy = donut.clone();
+    let packed = wrap(donut);
+    println!("{packed}");
+    println!("{copy}");
+
+    let price = 7000;
+    let same = price;
+    println!("{price} {same}");
+}
+```
+
+```bash
+cargo run -q --bin owner
 ```
 
 <Output>
-pedang
+[Donat]
+Donat
+7000 7000
 </Output>
 
-<Scene action="sad" say="Pedangnya udah kukasih ke b...">
-Setelah `let b = a;`, pedang itu milik `b`. `a` tidak lagi memegang apa-apa, jadi Rust melarang memakainya. Ini mencegah dua variabel membebaskan memori yang sama.
-</Scene>
+| Yang terjadi | Kapan |
+|---|---|
+| Pindah | `String`, `Vec`, dan data lain yang bisa tumbuh. Juga saat masuk ke fungsi |
+| Salin otomatis | Angka, `bool`, dan `&str`. Menyalinnya murah |
+| `clone()` | Kamu meminta salinan penuh, dengan sengaja |
 
-## Clone: buat salinan
+## Dibersihkan sendiri
+
+Buat `src/bin/cleanup.rs`:
 
 ```rust
-let a = String::from("perisai");
-let b = a.clone();
-println!("{a} dan {b}");
+struct Cake {
+    name: String,
+}
+
+impl Drop for Cake {
+    fn drop(&mut self) {
+        println!("{} dibersihkan", self.name);
+    }
+}
+
+fn main() {
+    let _tart = Cake { name: String::from("Tart") };
+    {
+        let _pie = Cake { name: String::from("Pai") };
+        println!("Di dalam");
+    }
+    println!("Di luar");
+}
+```
+
+```bash
+cargo run -q --bin cleanup
 ```
 
 <Output>
-perisai dan perisai
+Di dalam
+Pai dibersihkan
+Di luar
+Tart dibersihkan
 </Output>
 
-<Compare>
-<Side title="String, Vec (heap)" tone="coral">
+`{ }` yang selesai membersihkan semua yang dimiliki di dalamnya. Kamu tidak perlu `free` seperti di C, dan tidak ada program lain yang bertugas memungut sisa memori.
 
-`let b = a;` **memindahkan**. Pakai `.clone()` kalau butuh dua.
+<Exercise id="rust-ownership-03" />
 
-</Side>
-<Side title="i32, f64, bool, char" tone="teal">
+## Kesalahan yang sering terjadi
 
-Tipe kecil bersifat **Copy**: `let b = a;` otomatis menyalin, a tetap bisa dipakai.
-
-</Side>
-</Compare>
-
-## Fungsi juga ikut aturan
-
-```rust
-fn show(text: String) {
-    println!("{text}");
-}   // text di-drop di sini
-
-let item = String::from("peta");
-show(item);
-// show(item);  // error: item sudah dipindahkan ke show
-```
-
-Untuk meminjamkan tanpa memindahkan, ada **borrowing** di materi berikutnya.
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `E0382: borrow of moved value` | Dipakai setelah pindah | Pinjamkan dengan `&`, lihat materi berikutnya |
+| `clone()` di mana-mana | Dipakai supaya error hilang | Pinjam dulu. `clone` hanya kalau kamu memang butuh dua |
+| `E0308: expected String, found &str` | `"teks"` adalah `&str` | `String::from("teks")` |
 
 ## Ringkasan
 
 <Recap>
 
-- Setiap nilai punya satu pemilik; saat pemilik keluar dari scope, nilainya di-drop.
-- `let b = a;` memindahkan String/Vec; a tidak bisa dipakai lagi.
-- `.clone()` membuat salinan penuh.
-- Tipe kecil seperti `i32` disalin otomatis (Copy).
+- Setiap nilai punya satu pemilik.
+- `String` dan `Vec` berpindah, angka disalin.
+- `clone()` menggandakan dengan sengaja.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-ownership-01" />
-<Exercise id="rust-ownership-02" />
+<Exercise id="rust-ownership-04" />
+
+<Exercise id="rust-ownership-05" />

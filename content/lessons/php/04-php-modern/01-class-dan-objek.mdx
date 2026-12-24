@@ -1,155 +1,189 @@
 ---
-title: Class dan Objek
-description: Buat class dengan constructor promotion, atur visibility, pakai readonly, static, pewarisan, interface, dan enum.
+title: "Class dan Objek"
+description: "Satukan data kue dengan aturannya, supaya data yang salah tidak bisa dibuat."
 track: php
 module: PHP Modern
 order: 1
-duration: 11
 level: pemula
-exercises: [php-oop-01, php-oop-02]
 tags: [class, object, constructor, visibility, readonly, extends, interface, enum]
-updatedAt: 2026-12-06
+duration: 22
+exercises: [php-oop-04, php-oop-05, php-oop-06, php-oop-07]
+updatedAt: 2026-12-24
 ---
 
-## Cetakan untuk objek
+## Tujuan
 
-<Scene action="carry" say="Satu cetakan, banyak produk.">
-Class adalah cetakan. Dari class `Product`, kamu bisa membuat banyak objek produk dengan isi berbeda.
-</Scene>
+Kamu bisa membuat class `Cake` yang menjaga stoknya sendiri, dan membaca kode class seperti di Laravel.
+
+## Sebelum mulai
+
+PHP sudah terpasang, dan folder `belajar-php` terbuka di VS Code. Belum? Ikuti [Pasang PHP](/belajar/php/dasar-php/halo-php). Simpan setiap contoh sebagai file, lalu jalankan dengan `php nama-file.php`.
+
+## Kenapa tidak array saja?
+
+`["name" => "Donat", "stok" => 5]` dan `["name" => "Donat", "stock" => -5]` dua-duanya diterima PHP. Class menentukan bentuk datanya, dan menolak yang salah.
+
+## Class pertama
 
 ```php
 <?php
-class Product
+class Cake
 {
     public function __construct(
-        public string $name,
-        private int $price,
-        public int $stock = 0,
+        public readonly string $name,
+        public readonly int $price,
+        private int $stock = 0,
     ) {}
 
-    public function priceLabel(): string
+    public function sell(int $quantity): int
     {
-        return "Rp" . number_format($this->price, 0, ',', '.');
+        if ($quantity > $this->stock) {
+            throw new InvalidArgumentException("Stok {$this->name} tinggal {$this->stock}");
+        }
+        $this->stock -= $quantity;
+        return $this->price * $quantity;
     }
 
-    public function isAvailable(): bool
+    public function isSoldOut(): bool
     {
-        return $this->stock > 0;
+        return $this->stock === 0;
     }
 }
 
-$coffee = new Product("Kopi", 18000, 5);
-echo $coffee->name, " ", $coffee->priceLabel(), "\n";
-echo $coffee->isAvailable() ? "tersedia" : "habis";
+$donut = new Cake("Donat", 7000, 5);
+
+echo $donut->name, "\n";
+echo $donut->sell(5), "\n";
+var_dump($donut->isSoldOut());
+
+try {
+    $donut->sell(1);
+} catch (InvalidArgumentException $e) {
+    echo $e->getMessage(), "\n";
+}
 ```
 
 <Output>
-Kopi Rp18.000
-tersedia
+Donat
+35000
+bool(true)
+Stok Donat tinggal 0
 </Output>
 
-`public string $name` di dalam constructor langsung membuat properti `name`. Ini disebut **constructor promotion**.
+| Tulisan | Artinya |
+|---|---|
+| `class Cake` | Cetakannya |
+| `new Cake(...)` | Buat satu kue dari cetakan itu |
+| `__construct` | Dijalankan saat kue dibuat |
+| `$this` | Kue yang sedang dipakai |
+| `->` | Ambil isi atau panggil fungsi milik objek |
 
-## Siapa boleh menyentuh apa
+`public`, `private`, atau `readonly` di dalam kurung `__construct` langsung membuat propertinya.
 
-<Flow>
-<FlowStep icon="globe" title="public">Bisa diakses dari mana saja</FlowStep>
-<FlowStep icon="home" title="protected">Class ini dan turunannya</FlowStep>
-<FlowStep icon="user" title="private">Hanya di dalam class ini</FlowStep>
-</Flow>
+## Siapa boleh menyentuh apa?
 
-```php
-echo $coffee->price;   // Error: Cannot access private property
-```
+| Kata | Dibaca dari luar | Diubah dari luar |
+|---|---|---|
+| `public` | Ya | Ya |
+| `public readonly` | Ya | Tidak, hanya diisi sekali |
+| `private` | Tidak | Tidak |
 
-Properti `private` memaksa orang lain lewat method seperti `priceLabel()`, jadi aturanmu selalu dipakai.
+`$donut->stock = 99;` ditolak dengan `Cannot access private property`. Satu-satunya jalan adalah `sell()`, dan di sana aturannya diperiksa.
 
-## readonly dan static
-
-```php
-class Order
-{
-    private static int $count = 0;
-
-    public function __construct(public readonly string $code)
-    {
-        self::$count++;
-    }
-
-    public static function total(): int
-    {
-        return self::$count;
-    }
-}
-
-$a = new Order("A-001");
-$b = new Order("A-002");
-echo Order::total();     // 2
-// $a->code = "X";       // Error: readonly hanya bisa diisi sekali
-```
-
-## Pewarisan dan interface
+## Pilihan yang tetap: `enum`
 
 ```php
-interface Payable
-{
-    public function pay(int $amount): string;
-}
-
-abstract class Payment implements Payable
-{
-    public function __construct(protected string $owner) {}
-}
-
-class Ewallet extends Payment
-{
-    public function pay(int $amount): string
-    {
-        return "{$this->owner} bayar Rp$amount pakai e-wallet";
-    }
-}
-
-echo (new Ewallet("Rani"))->pay(25000);
-```
-
-<Output>
-Rani bayar Rp25000 pakai e-wallet
-</Output>
-
-## Enum untuk pilihan tetap
-
-```php
+<?php
 enum Status: string
 {
-    case Pending = 'pending';
-    case Paid    = 'paid';
-    case Shipped = 'shipped';
+    case New = "new";
+    case Paid = "paid";
+    case Sent = "sent";
 
     public function label(): string
     {
         return match ($this) {
-            Status::Pending => 'Menunggu bayar',
-            Status::Paid    => 'Sudah dibayar',
-            Status::Shipped => 'Dikirim',
+            self::New => "Menunggu pembayaran",
+            self::Paid => "Disiapkan",
+            self::Sent => "Dalam perjalanan",
         };
     }
 }
 
-echo Status::from('paid')->label();   // Sudah dibayar
+$status = Status::from("paid");
+echo $status->label(), "\n";
+var_dump(Status::tryFrom("piad"));
 ```
+
+<Output>
+Disiapkan
+NULL
+</Output>
+
+Salah ketik `"piad"` langsung ketahuan. Dengan teks biasa, kesalahan itu diam-diam tersimpan.
+
+## Pewarisan
+
+`extends` mengambil semua isi class lain, lalu menambah atau mengganti sebagian. Di Laravel kamu akan sering melihat ini:
+
+```php
+<?php
+class Page
+{
+    public function __construct(protected string $title) {}
+
+    public function render(): string
+    {
+        return "<h1>{$this->title}</h1>";
+    }
+}
+
+class SalePage extends Page
+{
+    public function render(): string
+    {
+        return parent::render() . "<p>Diskon 10%</p>";
+    }
+}
+
+echo (new SalePage("Promo"))->render(), "\n";
+```
+
+<Output>
+&lt;h1>Promo&lt;/h1>&lt;p>Diskon 10%&lt;/p>
+</Output>
+
+`protected` boleh dipakai oleh class turunannya. `parent::` memanggil versi aslinya.
+
+## Yang dipanggil tanpa objek
+
+`static` milik class-nya, bukan milik satu objek. Dipanggil dengan `::`, misalnya `Status::from("paid")` di atas. Di Laravel: `Post::all()`.
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `Undefined property: Cake::$nama` | Salah ketik nama properti | `$this->name`, tanpa `$` kedua |
+| `Cannot modify readonly property` | Mengubah yang sudah diisi | Buat objek baru |
+| `Call to a member function sell() on null` | Variabelnya kosong | Periksa dari mana nilainya datang |
+| `Undefined variable $name` di dalam method | Lupa `$this->` | `$this->name` |
 
 ## Ringkasan
 
 <Recap>
 
-- `new NamaClass(...)` membuat objek; `->` memanggil properti dan method.
-- Constructor promotion: visibility di parameter constructor = properti.
-- `public`, `protected`, `private` mengatur akses; `readonly` hanya diisi sekali.
-- `static` milik class (`::`), `extends` mewarisi, `interface` adalah kontrak, `enum` untuk pilihan tetap.
+- `class` adalah cetakan, `new` membuat objeknya, `$this` adalah objek itu sendiri.
+- `private` dan `readonly` menjaga data dari luar.
+- `enum` untuk pilihan yang tetap, `extends` untuk memakai ulang class lain.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="php-oop-01" />
-<Exercise id="php-oop-02" />
+<Exercise id="php-oop-04" />
+
+<Exercise id="php-oop-05" />
+
+<Exercise id="php-oop-06" />
+
+<Exercise id="php-oop-07" />

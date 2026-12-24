@@ -1,0 +1,78 @@
+---
+title: "Repeating requests neatly"
+description: "Test several values in a small batch and make a results table."
+track: cyber
+module: "Reading evidence"
+order: 8
+duration: 15
+level: pemula
+exercises: [cyber-p3-l08-02, cyber-p3-l08-03]
+tags: [cyber, evidence]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test several values with one command and summarise the results.
+
+## Before you start
+
+You know how to get only the status code from [Network diagnostic tools](/belajar/cyber/foundation/p1-l11).
+
+## One command, several requests
+
+`curl` understands number ranges in an address:
+
+<Run cmd={"curl \"http://aman.lab/produk/[1-2]\""} />
+
+That is two requests: `/produk/1` and `/produk/2`. For a list of words use curly brackets: `{admin,akun,cari}`.
+
+## Making a short table
+
+Full content from many responses is hard to read. Keep only what you need:
+
+<Run cmd={"curl -s -o /dev/null -w \"%{url} %{http_code}\\n\" \"http://aman.lab/{akun,cari,admin}\""} />
+
+| Part | What it does |
+|---|---|
+| `-s` | Hides progress |
+| `-o /dev/null` | Throws the page away |
+| `-w "..."` | Prints a summary. `\n` means a new line |
+
+## In Burp
+
+For a few values, change them one at a time in **Repeater**. Burp also has **Intruder**, which swaps values automatically. In Community Edition its speed is limited on purpose, which is fine for practice.
+
+<Callout type="important">
+Many requests in a short time can slow a service down, and scopes usually forbid that. Use the smallest number that proves your finding.
+</Callout>
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p3-l08-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Writing `[1-5]` without quotes | The terminal may misread it. Quote the address |
+| All results stuck on one line | Add `\n` at the end of the `-w` format |
+| Concluding "safe" because everything is `200` | The same code can carry different content |
+
+## Summary
+
+<Recap>
+
+- `[1-5]` and `{a,b}` make `curl` repeat a request.
+- `-s -o /dev/null -w` summarises results.
+- Keep numbers small. One proof is enough.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p3-l08-03" />

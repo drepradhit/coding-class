@@ -1,172 +1,125 @@
 ---
-title: Context API
-description: Berbagi data ke seluruh pohon komponen tanpa mengoper props berlapis-lapis.
+title: "Context"
+description: "Bagikan keranjang ke seluruh halaman tanpa mengoper props berlapis-lapis."
 track: react
 module: Context dan State Global
 order: 1
-duration: 14
 level: menengah
-exercises: [react-context-01, react-context-02, react-context-03]
 tags: [context, createContext, useContext, prop drilling]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-context-04, react-context-05, react-context-06]
+updatedAt: 2026-12-24
 ---
 
-## Masalah prop drilling
+## Tujuan
 
-<Chat>
-<Say who="kamu">Data user sudah di komponen paling atas, tapi dibutuhkan di komponen paling bawah. Harus dioper lewat 5 komponen di antaranya. Ada cara lebih baik?</Say>
-<Say who="bit">Itulah prop drilling, dan solusinya Context. Bayangkan radio warung yang bisa didengar semua orang di dalam, tanpa harus berbisik dari orang ke orang.</Say>
-</Chat>
+Komponen mana pun bisa membaca dan mengubah keranjang.
 
-**Prop drilling** terjadi saat kamu mengoper props melewati komponen-komponen yang sebenarnya tidak membutuhkannya, hanya supaya komponen di ujung bisa mendapatkannya.
+## Sebelum mulai
 
-## Tiga langkah Context
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
 
-<Flow>
-<FlowStep icon="code" title="1. Buat context">createContext() — buat "saluran radio"</FlowStep>
-<FlowStep icon="globe" title="2. Sediakan nilai">Provider — "siaran" data ke bawah</FlowStep>
-<FlowStep icon="hp" title="3. Konsumsi nilai">useContext() — "dengarkan" di komponen mana pun</FlowStep>
-</Flow>
+## Masalahnya
 
-## Contoh: tema aplikasi
+Lencana keranjang ada di dalam `Header`, tombolnya di dalam `Menu`. Dengan props, `App` harus mengoper `items` lewat `Header`, padahal `Header` tidak memakainya.
+
+## Tiga langkah
+
+<TryIt>
 
 ```jsx
-// src/contexts/TemaContext.js
 import { createContext, useContext, useState } from "react";
 
-const TemaContext = createContext("terang"); // nilai default
+const CartContext = createContext(null);
 
-function TemaProvider({ children }) {
-  const [tema, setTema] = useState("terang");
+function CartProvider({ children }) {
+  const [items, setItems] = useState([]);
+  const add = (name) => setItems((current) => [...current, name]);
 
-  function toggleTema() {
-    setTema((t) => (t === "terang" ? "gelap" : "terang"));
-  }
+  return <CartContext value={{ items, add }}>{children}</CartContext>;
+}
 
+function useCart() {
+  const cart = useContext(CartContext);
+  if (!cart) throw new Error("useCart harus di dalam CartProvider");
+  return cart;
+}
+
+function Header() {
   return (
-    <TemaContext.Provider value={{ tema, toggleTema }}>
-      {children}
-    </TemaContext.Provider>
+    <header>
+      <h1>Toko Rani</h1>
+      <CartBadge />
+    </header>
   );
 }
 
-function useTema() {
-  return useContext(TemaContext);
+function CartBadge() {
+  const { items } = useCart();
+  return <p>Keranjang: {items.length}</p>;
 }
 
-export { TemaProvider, useTema };
-```
-
-```jsx
-// App.jsx
-import { TemaProvider } from "./contexts/TemaContext";
-import Halaman from "./Halaman";
-
-function App() {
-  return (
-    <TemaProvider>
-      <Halaman />
-    </TemaProvider>
-  );
+function Menu() {
+  const { add } = useCart();
+  return <button onClick={() => add("Donat")}>+ Donat</button>;
 }
-```
 
-```jsx
-// Halaman.jsx — tidak perlu props tema
-import TombolTema from "./TombolTema";
-
-function Halaman() {
+export default function App() {
   return (
-    <div>
-      <h1>Warung Online Rani</h1>
-      <TombolTema />
-    </div>
+    <CartProvider>
+      <Header />
+      <main>
+        <Menu />
+      </main>
+    </CartProvider>
   );
 }
 ```
 
-```jsx
-// TombolTema.jsx — langsung ambil dari context
-import { useTema } from "./contexts/TemaContext";
+</TryIt>
 
-function TombolTema() {
-  const { tema, toggleTema } = useTema();
-  return (
-    <button onClick={toggleTema}>
-      Mode: {tema}
-    </button>
-  );
-}
-```
+1. `createContext` membuat salurannya.
+2. `<CartContext value={...}>` mengisi nilainya untuk semua yang ada di dalamnya.
+3. `useContext` membacanya, dari lapisan mana pun.
 
-<Output>
-Warung Online Rani
-[Mode: terang]
+`useCart` memberi pesan yang jelas kalau `CartProvider` lupa dipasang.
 
-(setelah klik)
-[Mode: gelap]
-</Output>
+Di versi React yang lama kamu akan melihat `<CartContext.Provider value={...}>`. Artinya sama.
 
-## Contoh: data pengguna yang login
+## Kapan memakainya?
 
-```jsx
-import { createContext, useContext } from "react";
+| Data | Cocok? |
+|---|---|
+| Tema, bahasa, siapa yang login | Ya. Jarang berubah, dibutuhkan di mana-mana |
+| Keranjang di aplikasi kecil | Ya |
+| Dioper satu atau dua lapis | Tidak. Props lebih jelas |
+| Berubah puluhan kali per detik | Tidak. Semua yang membaca digambar ulang |
 
-const UserContext = createContext(null);
+## Coba ubah
 
-function UserProvider({ children }) {
-  const user = { nama: "Rani", peran: "admin" }; // biasanya dari fetch/auth
-  return <UserContext.Provider value={user}>{children}</UserContext.Provider>;
-}
+Tambahkan daftar isi keranjang di dalam `main`, tanpa mengirim props apa pun.
 
-function useUser() {
-  const user = useContext(UserContext);
-  if (!user) throw new Error("useUser harus di dalam UserProvider");
-  return user;
-}
-```
+<Exercise id="react-context-04" />
 
-<Callout type="tip">
-Pola `useUser()` yang melempar error membantumu menemukan komponen yang lupa dibungkus Provider.
-</Callout>
+## Kesalahan yang sering terjadi
 
-## Kapan memakai Context?
-
-<Compare>
-<Side title="Cocok untuk Context" tone="teal" good>
-
-- Tema (gelap/terang)
-- Data pengguna yang sedang login
-- Bahasa (i18n)
-- Preferensi yang dibutuhkan banyak komponen
-
-</Side>
-<Side title="Tidak cocok untuk Context" tone="coral" good={false}>
-
-- State lokal yang hanya dibutuhkan satu atau dua komponen
-- Data yang berubah sangat sering (tiap ketikan)
-- State server seperti hasil fetch — pakai library khusus
-
-</Side>
-</Compare>
-
-<Callout type="warning">
-Context bukan pengganti state management penuh. Setiap perubahan nilai context memicu render ulang **semua** komponen yang mengonsumsinya. Untuk state yang kompleks dan sering berubah, pertimbangkan Zustand atau Jotai.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot read properties of null` | Di luar `CartProvider` | Pasang provider lebih atas |
+| Dua keranjang yang berbeda | `CartProvider` dipasang dua kali | Satu saja, di `App` |
 
 ## Ringkasan
 
 <Recap>
 
-- Context memungkinkan berbagi data ke seluruh pohon komponen tanpa prop drilling.
-- `createContext` membuat salurannya, `Provider` menyiarkan nilai, `useContext` membacanya.
-- Buat custom hook (`useNamaContext`) untuk membungkus `useContext` dan melempar error jika tidak ada Provider.
-- Gunakan untuk data global yang jarang berubah seperti tema, bahasa, atau info pengguna.
+- `createContext`, isi dengan `value`, baca dengan `useContext`.
+- Bungkus dalam `CartProvider` dan `useCart`.
+- Untuk satu atau dua lapis, props lebih baik.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-context-01" />
-<Exercise id="react-context-02" />
-<Exercise id="react-context-03" />
+<Exercise id="react-context-05" />
+
+<Exercise id="react-context-06" />

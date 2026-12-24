@@ -1,194 +1,79 @@
 ---
-title: Branches, Parallel Storylines
-description: Creating and switching branches to try new features without breaking the main version.
+title: "Branches"
+description: "Try a new idea on its own line without touching what works."
 track: git
 module: Branches
 order: 1
-duration: 15
 level: pemula
-exercises: [git-branch-01, git-branch-02, git-branch-03]
 tags: [git, branch, switch, HEAD]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [git-branch-04, git-branch-05, git-branch-06]
+updatedAt: 2026-12-24
 ---
 
-## Trying without breaking
+## Goal
 
-<Chat>
-<Say who="kamu">I want to completely redesign the recipe page. But if it fails, I'm scared the current version will be ruined.</Say>
-<Say who="bit">Make a **branch**! It's like copying the storyline. You're free to experiment there while `main` stays safe. If it works, merge it. If it fails, just leave it behind.</Say>
-</Chat>
+You can make a new line, work on it and return to the main one.
 
-<Scene action="walk" say="Left path: the main story. Right path: a side quest.">
+## Before you start
 
-Many RPGs have **side quests**. You leave the main story for a while, explore, then come back with a reward. The main story doesn't change while you're away. A branch is a side quest for your code.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Why branches?
 
-## What does a branch look like?
+Rani wants to try a promo menu, but the shop must stay open with the right one. With a **branch** the experiment has its own line. `main` does not change until Rani decides.
 
-So far your commits have lined up straight on the `main` branch:
+## Create and move
 
-```text
-A──B──C  main
-```
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\""} cmd={"git switch -c promo\ngit branch"} />
 
-When you create a `new-design` branch and commit there, the history forks:
+`-c` means *create*. The `*` shows the line you are on.
 
-```text
-A──B──C  main
-      └──D──E  new-design
-```
+| Command | For |
+|---|---|
+| `git switch -c promo` | Create `promo` and move there |
+| `git switch main` | Move to a branch that exists |
+| `git branch` | See all branches |
+| `git branch -d promo` | Delete it, once its work is merged |
 
-Commits `D` and `E` only exist on `new-design`. If you switch to `main`, the folder goes back to how it was at commit `C`.
+In older tutorials you will see `git checkout -b promo`. It means the same.
 
-<KeyTerm term="Branch">A named marker that points at a commit and moves forward every time you commit there. Branches are very cheap: Git only creates a new marker, it doesn't copy files.</KeyTerm>
+## The folder changes with you
 
-## Listing branches
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit switch -c promo\necho \"PROMO 10%\" >> menu.txt\ngit commit -am \"Add promo\""} cmd={"cat menu.txt\ngit switch main\ncat menu.txt"} />
 
-```bash
-git branch
-```
+The same folder, different content. The promo commit is not gone: it waits on its own line.
 
-```text
-* main
-```
+## Good names
 
-The asterisk marks the active branch.
+Small letters, no spaces, and saying what the work is: `add-promo`, `fix-opening-hours`. Not `test2`.
 
-## Creating and switching branches
+## Practice
 
-```bash
-git branch new-design
-git switch new-design
-```
+Press **Open terminal** and work through the steps one at a time.
 
-<Output>
-Switched to branch 'new-design'
-</Output>
-
-Or both at once with the `-c` (create) option:
-
-```bash
-git switch -c new-design
-```
-
-<Output>
-Switched to a new branch 'new-design'
-</Output>
-
-```bash
-git branch
-```
-
-```text
-* new-design
-  main
-```
-
-The asterisk is now on `new-design`, so that's where you are.
-
-<Callout type="info">
-Older tutorials use `git checkout branch-name` and `git checkout -b branch-name`. They do the same thing. `git switch` is newer and clearer about its purpose, so we use it here.
-</Callout>
-
-## Working on a branch
-
-Rani switches to `new-design`, edits `style.css`, and commits twice:
-
-```bash
-git switch new-design
-git add style.css
-git commit -m "Change main color to green"
-git add index.html style.css
-git commit -m "Switch to a two-column layout"
-git log --oneline --graph --all
-```
-
-```text
-* 9f1e3a2 (HEAD -> new-design) Switch to a two-column layout
-* 5c8d0b7 Change main color to green
-* c41f9a2 (main) Add menu page
-* 3a7c210 Add colors and fonts to the recipe page
-* 8e02b1d Create the recipe home page
-```
-
-`HEAD -> new-design` means you're on that branch. `main` still points at `c41f9a2`.
-
-## Proof that main is safe
-
-```bash
-git switch main
-```
-
-Open `style.css` in VS Code. The colors are back to the original! Git swaps the folder's contents to match the active branch. Switch back to `new-design`, and the green returns.
-
-```text
-            HEAD
-             │
-A──B──C  main
-      └──D──E  new-design
-
-git switch main       → the folder holds version C
-git switch new-design → the folder holds version E
-```
-
-## When to create a branch?
-
-<Steps>
-
-1. Every time you start a **new feature**: `cart-feature`.
-2. Every time you **fix a bug**: `fix-order-button`.
-3. Every time you want to **experiment**: `try-dark-theme`.
-4. Use lowercase letters and hyphens in branch names, no spaces.
-
-</Steps>
-
-## A branch you won't use
-
-Experiment failed? Switch to `main`, then delete the branch:
-
-```bash
-git switch main
-git branch -d try-dark-theme
-```
-
-Git refuses to delete a branch whose commits haven't been merged, so you don't lose work by accident. If you really want to throw it away, use `-D` (capital).
+<Exercise id="git-branch-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Causes trouble" tone="coral" good={false}>
-
-- Switching branches with uncommitted edits, then being confused when they come along
-- Building every feature directly on `main`
-- Branch names with spaces: `new feature`
-- Forgetting which branch you're on and committing in the wrong place
-
-</Side>
-<Side title="Good habits" tone="teal" good>
-
-- Commit (or stash) before `git switch`
-- One feature, one branch
-- Clear names: `contact-feature`, `fix-menu-typo`
-- Check `git status` before committing: its first line names the branch
-
-</Side>
-</Compare>
+| What you see | Why | Fix |
+|---|---|---|
+| `Your local changes ... would be overwritten` | You have changes that are not stored | Commit first, or `git stash` |
+| `invalid reference: promo` | That branch does not exist | Add `-c`, or check `git branch` |
+| Your commit went to `main` | You forgot to move | Check `git status` before you start |
 
 ## Summary
 
 <Recap>
 
-- A branch is a separate line of work, like a side quest that doesn't disturb the main story.
-- `git branch` lists branches. The asterisk marks the active one.
-- `git switch -c name` creates a branch and switches to it. `git switch name` only switches.
-- The folder's contents follow the active branch.
-- `git branch -d name` deletes a branch you no longer need.
+- A branch is a separate line, `main` is the main one.
+- `git switch -c name` creates it and moves there.
+- Your folder follows the branch you are on.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-branch-01" />
-<Exercise id="git-branch-02" />
-<Exercise id="git-branch-03" />
+<Exercise id="git-branch-05" />
+
+<Exercise id="git-branch-06" />

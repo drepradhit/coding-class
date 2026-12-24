@@ -1,163 +1,80 @@
 ---
-title: Domain, DNS, dan Hosting
-description: Bagaimana nama situs diterjemahkan menjadi alamat server, dan di mana sebuah website "tinggal".
+title: "Domain, DNS, dan hosting"
+description: "Cari alamat asli sebuah domain, lalu lihat apa saja yang dibutuhkan web untuk online."
 track: mulai-ngoding
 module: Cara Kerja Web
 order: 4
-duration: 14
 level: pemula
-exercises: [mulai-ngoding-domain-01, mulai-ngoding-domain-02, mulai-ngoding-domain-03]
 tags: [domain, dns, "ip address", hosting, deploy]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [mulai-ngoding-domain-04, mulai-ngoding-domain-05, mulai-ngoding-domain-06]
+updatedAt: 2026-12-24
 ---
 
-Saat kamu mengetik nama situs, browser entah bagaimana tahu harus menghubungi server yang mana. Di materi ini kamu akan tahu caranya, sekaligus kenal tiga istilah yang selalu muncul saat membuat website: domain, DNS, dan hosting.
+## Tujuan
 
-## Rumah, alamat, dan buku telepon
+Kamu bisa mencari alamat IP sebuah domain dan tahu apa yang perlu disiapkan supaya web buatanmu bisa dibuka orang lain.
 
-<Chat>
-<Say who="kamu">Kalau aku mau punya website sendiri, aku butuh apa aja?</Say>
-<Say who="bit">Tiga hal. Rumah untuk menaruh filenya, alamat yang mudah diingat, dan buku telepon supaya orang bisa menemukan rumahmu dari alamat itu.</Say>
-</Chat>
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="home" title="Hosting = rumah">Server tempat file website disimpan</FlowStep>
-<FlowStep icon="user" title="Domain = nama">Nama yang mudah diingat, misalnya `tokobudi.id`</FlowStep>
-<FlowStep icon="search" title="DNS = buku telepon">Menerjemahkan nama menjadi alamat angka</FlowStep>
-</Flow>
+Latihannya memakai terminal di halaman ini. Kamu tidak perlu membeli domain untuk belajar.
 
-## IP address: alamat asli komputer
+## Tiga hal yang berbeda
 
-Setiap perangkat yang terhubung ke internet punya **IP address**, deretan angka seperti `104.18.12.33`. Inilah alamat asli yang dipakai untuk mengirim paket data, mirip alamat rumah lengkap dengan nomor, RT, dan RW.
+| Istilah | Artinya | Seperti |
+|---|---|---|
+| **Domain** | Nama web, misalnya `tokorani.id` | Nama toko |
+| **Alamat IP** | Alamat angka sebuah komputer, misalnya `10.10.0.5` | Koordinat lokasi |
+| **DNS** | Layanan yang mengubah nama menjadi angka | Buku telepon |
+| **Hosting** | Komputer yang menyimpan webnya dan selalu menyala | Bangunan toko |
 
-Masalahnya, angka seperti itu susah diingat. Tidak ada orang yang mau mengetik `104.18.12.33` setiap kali ingin membuka toko online. Mirip nomor HP teman: kamu menyimpannya di kontak dengan nama, bukan menghafal angkanya.
+Manusia mengingat nama, komputer butuh angka. DNS menjembatani keduanya.
 
-## Domain: nama yang mudah diingat
+## Lihat DNS bekerja
 
-**Domain** adalah nama untuk sebuah situs. Domain dibaca dari kanan ke kiri, dari yang paling umum ke yang paling khusus:
+<Run cmd={"dig +short toko.lab"} />
 
-```text
-blog.tokobudi.co.id
- │      │      └─┴── TLD dan second-level: .co.id (usaha di Indonesia)
- │      └─────────── nama yang kamu daftarkan: tokobudi
- └────────────────── subdomain: blog
-```
+`dig` bertanya ke DNS: "Berapa alamat `toko.lab`?" Browser melakukan hal yang sama setiap kali kamu membuka web.
 
-- **TLD** (*top-level domain*) adalah bagian paling kanan: `.com`, `.org`, `.id`. Domain `.id` khusus Indonesia.
-- **Nama domain** adalah bagian yang kamu daftarkan, misalnya `tokobudi`.
-- **Subdomain** adalah bagian di depan, seperti `www.` atau `blog.`. Pemilik domain bebas membuatnya.
+## Praktik
 
-Domain disewa per tahun lewat penyedia domain. Selama kamu memperpanjang, nama itu jadi milikmu.
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-## DNS: buku telepon internet
+<Exercise id="mulai-ngoding-domain-04" />
 
-**DNS** (*Domain Name System*) bertugas menerjemahkan domain menjadi IP address.
+## Supaya web buatanmu online
 
 <Steps>
 
-1. Kamu mengetik `tokobudi.id` di browser.
-2. Browser bertanya ke server DNS: "IP address `tokobudi.id` berapa?"
-3. Server DNS menjawab: "`104.18.12.33`."
-4. Browser mengirim request HTTP ke IP address itu.
-5. Server di alamat itu mengirim balik halamannya.
+1. **Siapkan filenya.** Paling sedikit satu `index.html`.
+2. **Pilih hosting.** Untuk halaman sederhana, GitHub Pages gratis. Kita membahasnya di course [Git](/belajar/git).
+3. **Pakai alamat gratisnya dulu.** Bentuknya seperti `rani.github.io`.
+4. **Beli domain kalau perlu.** Kamu menyewanya per tahun, lalu mengarahkan DNS-nya ke hosting.
 
 </Steps>
 
-<Scene action="think" say="tokobudi.id... nomornya berapa ya?">
-Jawaban DNS biasanya disimpan sementara (**cache**) di perangkatmu, jadi kunjungan berikutnya tidak perlu bertanya lagi. Itulah kenapa perubahan pengaturan domain kadang baru terasa beberapa jam kemudian: banyak perangkat masih menyimpan jawaban yang lama.
-</Scene>
+Untuk belajar, langkah 1 sampai 3 sudah cukup dan tidak perlu bayar.
 
-Coba simulasikan DNS dengan program kecil. Program ini menyimpan "buku telepon" dan mencarikan alamat untuk sebuah domain:
+## Kesalahan yang sering terjadi
 
-<TryIt>
-```js
-// A tiny pretend DNS: domain name → IP address
-const phoneBook = {
-  "tokobudi.id": "104.18.12.33",
-  "warungsiti.com": "172.67.1.10",
-};
-
-function lookup(domain) {
-  const ip = phoneBook[domain];
-  if (ip) return domain + " → " + ip;
-  return domain + " → tidak ditemukan";
-}
-
-console.log(lookup("tokobudi.id"));
-console.log(lookup("warungsiti.com"));
-console.log(lookup("salahketik.id"));
-```
-</TryIt>
-
-Kalau domainnya salah ketik, DNS tidak menemukan alamatnya dan browser menampilkan pesan seperti "situs tidak dapat dijangkau".
-
-## Hosting: rumah untuk website
-
-**Hosting** adalah layanan yang menyediakan server untuk menyimpan dan menjalankan website-mu supaya bisa diakses 24 jam. Kalau domain itu nama di papan alamat, hosting adalah rumahnya.
-
-```text
-Static hosting  → untuk file HTML, CSS, JS jadi. Banyak yang gratis:
-                  GitHub Pages, Vercel, Netlify
-Shared hosting  → website kecil yang berbagi satu server dengan banyak website lain
-VPS / cloud     → server sendiri, kendali penuh, butuh keahlian lebih
-```
-
-<Compare>
-<Side title="Shared hosting" tone="sky">
-
-- Seperti kos-kosan: satu bangunan, banyak penghuni
-- Murah dan praktis
-- Kalau tetangga ramai, kamu ikut terganggu
-
-</Side>
-<Side title="VPS / cloud" tone="sun">
-
-- Seperti rumah sendiri
-- Bebas mengatur apa saja
-- Harus merawat sendiri
-
-</Side>
-</Compare>
-
-Untuk belajar dan portofolio, static hosting gratis biasanya sudah lebih dari cukup. Proses mengunggah website ke hosting disebut **deploy**.
-
-<Callout type="tip">
-Tidak punya domain sendiri? Tidak masalah. Static hosting gratis biasanya memberi subdomain, misalnya `namamu.github.io` atau `proyekmu.vercel.app`. Kamu akan mencobanya di modul Git dan GitHub.
-</Callout>
-
-## Salah paham yang sering terjadi
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- "Beli domain otomatis dapat tempat menyimpan website."
-- "Domain dibeli sekali untuk selamanya."
-- "Website di laptopku sudah bisa dibuka semua orang."
-
-</Side>
-<Side title="Yang benar" tone="teal" good>
-
-- Domain dan hosting adalah dua hal berbeda, walau sering dijual satu paket.
-- Domain disewa dan harus diperpanjang, biasanya per tahun.
-- Website harus di-deploy ke hosting dulu supaya bisa diakses orang lain.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Domain baru belum bisa dibuka | Perubahan DNS butuh waktu, dari beberapa menit sampai sekitar dua hari | Tunggu, lalu cek dengan `dig` |
+| Web hilang setelah setahun | Domain tidak diperpanjang | Nyalakan perpanjangan otomatis |
+| Sudah punya domain, webnya tetap tidak ada | Domain hanya nama | Sewa atau pakai hosting gratis juga |
 
 ## Ringkasan
 
 <Recap>
 
-- IP address adalah alamat asli setiap perangkat di internet, berupa angka.
-- Domain adalah nama yang mudah diingat, terdiri dari subdomain, nama, dan TLD.
-- DNS menerjemahkan domain menjadi IP address, dan jawabannya disimpan sementara (cache).
-- Hosting adalah server tempat website disimpan. Mengunggahnya disebut deploy.
-- Untuk belajar, static hosting gratis seperti GitHub Pages atau Vercel sudah cukup.
+- DNS mengubah nama domain menjadi alamat IP.
+- Domain adalah nama, hosting adalah tempat filenya.
+- Untuk belajar, pakai hosting dan alamat gratis dulu.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="mulai-ngoding-domain-01" />
-<Exercise id="mulai-ngoding-domain-02" />
-<Exercise id="mulai-ngoding-domain-03" />
+<Exercise id="mulai-ngoding-domain-05" />
+
+<Exercise id="mulai-ngoding-domain-06" />

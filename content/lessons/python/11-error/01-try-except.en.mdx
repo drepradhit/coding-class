@@ -1,141 +1,139 @@
 ---
-title: try and except
-description: Catch errors so the program doesn't stop right away, recognize common error types, and handle them politely.
+title: "Try and Except"
+description: "Handle problems that are bound to happen without stopping the program."
 track: python
 module: Errors
 order: 1
-duration: 14
 level: menengah
-exercises: [python-err-01, python-err-02, python-err-03]
 tags: [try, except, error, ValueError]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-err-05, python-err-06, python-err-07]
+updatedAt: 2026-12-24
 ---
 
-## A safety net
+## Goal
 
-<Chat>
-<Say who="kamu">My program dies the moment someone types letters when I asked for a number.</Say>
-<Say who="bit">Set up a safety net with `try` and `except`. Python tries the code, and if it fails, it jumps to the `except` block.</Say>
-</Chat>
+Your program keeps running even when people type the wrong thing.
 
-Imagine a cashier receiving money. If a bill is fake, they don't close the stall. They politely refuse it and serve the next customer.
+## Before you start
 
-<Flow>
-<FlowStep icon="code" title="try">Attempt the risky code.</FlowStep>
-<FlowStep icon="bug" title="Error?">If one appears, the `try` code stops right there.</FlowStep>
-<FlowStep icon="fix" title="except">The handler runs and the program carries on.</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## With try
+## Without handling
 
-<TryIt>
-```python
-text = "abc"
+<TryIt input="two">
+
+```py
+qty = int(input("Amount: "))
+print("Total:", qty * 4000)
+```
+
+</TryIt>
+
+A `ValueError`, and the program stops. The customer sees a message they do not understand.
+
+## With handling
+
+<TryIt input="two">
+
+```py
 try:
-    number = int(text)
-    print("Angka:", number)
+    qty = int(input("Amount: "))
+    print("Total:", qty * 4000)
 except ValueError:
-    print("Itu bukan angka.")
+    print("Write the amount in digits, such as 6.")
 
-print("Program tetap jalan.")
+print("Thank you")
 ```
+
 </TryIt>
 
-<MemorySteps code={`try:\n    n = int("x")\n    print(n)\nexcept ValueError:\n    print("bukan angka")\nprint("lanjut")`} steps={[{ line: 1, note: "Python starts trying." }, { line: 2, note: "int('x') fails with a ValueError. The rest of the try block is skipped." }, { line: 4, note: "The error matches except ValueError." }, { line: 5, out: "bukan angka" }, { line: 6, out: "lanjut" }]} />
+As soon as something in `try` fails, the rest is skipped and `except` runs. If nothing fails, `except` is skipped.
 
-## Common error types
+## Errors you meet often
 
-<TryIt>
-```python
-tests = [
-    lambda: int("12a"),        # ValueError
-    lambda: 10 / 0,            # ZeroDivisionError
-    lambda: [1, 2][5],         # IndexError
-    lambda: {"a": 1}["b"],     # KeyError
-]
-for t in tests:
-    try:
-        t()
-    except Exception as e:
-        print(type(e).__name__, "-", e)
-```
-</TryIt>
+| Name | Example |
+|---|---|
+| `ValueError` | `int("two")` |
+| `TypeError` | `"5" + 5` |
+| `ZeroDivisionError` | `10 / 0` |
+| `KeyError` | `prices["Muffin"]` that is not there |
+| `IndexError` | `cakes[99]` |
+| `FileNotFoundError` | Opening a file that does not exist |
 
-## Several excepts and else
+## Name the error
 
 <TryIt>
-```python
-def divide(a, b):
+
+```py
+def average(total, count):
     try:
-        result = a / b
+        return total / count
     except ZeroDivisionError:
-        return "Tidak bisa dibagi nol"
-    except TypeError:
-        return "Harus angka"
-    else:
-        return result   # runs only when no error happened
+        return 0
 
-print(divide(10, 2))
-print(divide(1, 0))
-print(divide("1", 2))
+print(average(90, 3))
+print(average(90, 0))
 ```
+
 </TryIt>
 
-<Callout type="tip">
-Catch specific error types. A bare `except:` swallows everything, including typos you should be fixing.
-</Callout>
+An `except:` without a name catches **everything**, even your own typing mistakes. You would not notice that something is broken. Always name the one you expect.
+
+## Ask until it is right
+
+<TryIt input="abc|0|6">
+
+```py
+while True:
+    try:
+        qty = int(input("Amount: "))
+    except ValueError:
+        print("It must be a number")
+        continue
+    if qty >= 1:
+        break
+    print("At least 1")
+
+print("Okay,", qty)
+```
+
+</TryIt>
+
+Only the line that can fail is inside `try`. The less there is in it, the clearer what you handle.
+
+## Do it in your project
 
 <Steps>
 
-1. Wrap only the risky lines in `try`.
-2. Write `except ErrorType:` for each case.
-3. Use `except Exception as e` to see the message.
-4. `else` runs when there was no error.
+1. In `shop.py`, create `ask_number(question)` with the loop above and `return` the number.
+2. Use it for every question whose answer is a number.
+3. Try letters, nothing, `-3` and `2.5`.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| The error still appears | It is another kind than you named | Read the name on the last line |
+| The program is quietly wrong | `except:` without a name | Name the kind |
+| `NameError` after the `try` | The variable was made in a `try` that failed | Give it a first value, or leave in `except` |
 
-```python
-try:
-    age = int(text)
-except:
-    pass
-```
-
-The error is hidden, you won't know what failed.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-try:
-    age = int(text)
-except ValueError:
-    age = 0
-```
-
-The error type is clear and there's a fallback action.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `try` attempts, `except` handles the error.
-- Name the type: `ValueError`, `ZeroDivisionError`, `KeyError`, and more.
-- `except Exception as e` gives access to the error message.
-- `else` runs when no error happened.
+- `try` tries, `except NameOfError` handles.
+- Catch only what you expect.
+- Tell people what to do.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-err-01" />
-<Exercise id="python-err-02" />
-<Exercise id="python-err-03" />
+<Exercise id="python-err-05" />
+
+<Exercise id="python-err-06" />
+
+<Exercise id="python-err-07" />

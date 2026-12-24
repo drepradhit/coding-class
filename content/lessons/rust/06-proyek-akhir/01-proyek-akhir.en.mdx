@@ -1,0 +1,283 @@
+---
+title: "Final Project: Rani's Till"
+description: "A till with two files, tests and a record of the income."
+track: rust
+module: Final Project
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [rust-proyek-01, rust-proyek-02, rust-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You build a complete till, from an empty folder to a finished program.
+
+## Before you start
+
+Rust from the [first lesson](/belajar/rust/dasar-rust/halo-rust), and the folder `learn-rust` open in VS Code together with its terminal.
+
+## 1. A new project
+
+Leave the folder `learn`, then:
+
+```bash
+cargo new cashier
+cd cashier
+```
+
+Open the folder `cashier` in VS Code. You use two files:
+
+| File | What is in it |
+|---|---|
+| `src/shop.rs` | The shop's rules and their tests |
+| `src/main.rs` | The menu and the questions |
+
+## 2. The shop's rules: `src/shop.rs`
+
+```rust
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum Refused {
+    NoSuchCake(usize),
+    BadQuantity { stock: u32 },
+}
+
+impl fmt::Display for Refused {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Refused::NoSuchCake(number) => write!(f, "there is no cake number {number}"),
+            Refused::BadQuantity { stock } => write!(f, "the quantity has to be 1 to {stock}"),
+        }
+    }
+}
+
+pub struct Cake {
+    pub name: String,
+    pub price: u32,
+    stock: u32,
+}
+
+impl Cake {
+    pub fn new(name: &str, price: u32, stock: u32) -> Self {
+        Self { name: name.to_string(), price, stock }
+    }
+
+    pub fn stock(&self) -> u32 {
+        self.stock
+    }
+}
+
+pub struct Shop {
+    cakes: Vec<Cake>,
+    income: u32,
+}
+
+impl Shop {
+    pub fn new(cakes: Vec<Cake>) -> Self {
+        Self { cakes, income: 0 }
+    }
+
+    pub fn cakes(&self) -> &[Cake] {
+        &self.cakes
+    }
+
+    pub fn income(&self) -> u32 {
+        self.income
+    }
+
+    pub fn sell(&mut self, number: usize, quantity: u32) -> Result<u32, Refused> {
+        if number == 0 || number > self.cakes.len() {
+            return Err(Refused::NoSuchCake(number));
+        }
+        let cake = &mut self.cakes[number - 1];
+        if quantity == 0 || quantity > cake.stock {
+            return Err(Refused::BadQuantity { stock: cake.stock });
+        }
+
+        cake.stock -= quantity;
+        let total = cake.price * quantity;
+        self.income += total;
+        Ok(total)
+    }
+}
+```
+
+`pub` opens something up for other files. `stock` and `income` are not `pub`, so the menu can only read them through a method. Every change goes through `sell`, which checks first.
+
+## 3. The menu: `src/main.rs`
+
+Replace everything in it:
+
+```rust
+mod shop;
+
+use shop::{Cake, Shop};
+use std::fs::OpenOptions;
+use std::io::{self, Write};
+
+fn main() -> io::Result<()> {
+    let mut shop = Shop::new(vec![
+        Cake::new("Donut", 7000, 10),
+        Cake::new("Pie", 12000, 4),
+        Cake::new("Tart", 15000, 2),
+    ]);
+
+    loop {
+        for (index, cake) in shop.cakes().iter().enumerate() {
+            println!("{}. {} Rp{} (stock {})", index + 1, cake.name, cake.price, cake.stock());
+        }
+
+        let number = read_number("Cake number, 0 to finish:")?;
+        if number == 0 {
+            break;
+        }
+
+        let quantity = read_number("Quantity:")?;
+        match shop.sell(number as usize, quantity) {
+            Ok(total) => println!("Rp{total}\n"),
+            Err(refused) => println!("Not possible: {refused}\n"),
+        }
+    }
+
+    println!("Today's income: Rp{}", shop.income());
+    let mut file = OpenOptions::new().create(true).append(true).open("income.txt")?;
+    writeln!(file, "{}", shop.income())
+}
+
+fn read_number(question: &str) -> io::Result<u32> {
+    println!("{question}");
+    loop {
+        let mut line = String::new();
+        if io::stdin().read_line(&mut line)? == 0 {
+            return Ok(0);
+        }
+        match line.trim().parse() {
+            Ok(number) => return Ok(number),
+            Err(_) => println!("Type a number:"),
+        }
+    }
+}
+```
+
+`mod shop;` tells Rust that there is a file `shop.rs`. Without this line, that file is left out.
+
+## 4. The tests, at the bottom of `src/shop.rs`
+
+```rust
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn small_shop() -> Shop {
+        Shop::new(vec![Cake::new("Donut", 7000, 3)])
+    }
+
+    #[test]
+    fn selling_lowers_the_stock() {
+        let mut shop = small_shop();
+        assert_eq!(shop.sell(1, 2), Ok(14000));
+        assert_eq!(shop.cakes()[0].stock(), 1);
+        assert_eq!(shop.income(), 14000);
+    }
+
+    #[test]
+    fn refusals_change_nothing() {
+        let mut shop = small_shop();
+        assert_eq!(shop.sell(1, 9), Err(Refused::BadQuantity { stock: 3 }));
+        assert_eq!(shop.sell(1, 0), Err(Refused::BadQuantity { stock: 3 }));
+        assert_eq!(shop.sell(9, 1), Err(Refused::NoSuchCake(9)));
+        assert_eq!(shop.income(), 0);
+    }
+}
+```
+
+Run them:
+
+```bash
+cargo test
+```
+
+Among Cargo's notes you see these two lines, with `2 passed` below them:
+
+```text
+test shop::tests::refusals_change_nothing ... ok
+test shop::tests::selling_lowers_the_stock ... ok
+```
+
+Change `Ok(14000)` to `Ok(1)` and run it again. Rust shows how `left` and `right` differ. Then change it back.
+
+## 5. Open the shop
+
+```bash
+cargo run -q
+```
+
+<Output>
+1. Donut Rp7000 (stock 10)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish:
+1
+Quantity:
+2
+Rp14000
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish:
+3
+Quantity:
+5
+Not possible: the quantity has to be 1 to 2
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish:
+abc
+Type a number:
+0
+Today's income: Rp14000
+</Output>
+
+The income is added to `income.txt`, one line each time the program finishes.
+
+## 6. Make it your own
+
+Choose one or more:
+
+- Show the best seller with `max_by_key`.
+- Read the cakes from a file with `fs::read_to_string` and `lines()`.
+- Give 10% off above Rp50,000. Write the test **first**.
+- Build the fast version with `cargo build --release`. You find it in `target/release`.
+
+## Common mistakes
+
+| Message | Why | What to do |
+|---|---|---|
+| `E0432: unresolved import shop` | A missing `mod shop;` | Write it on the first line of `main.rs` |
+| `E0616: field stock of struct Cake is private` | Read directly from `main.rs` | `cake.stock()` |
+| `E0603: struct Cake is private` | A missing `pub` | `pub struct Cake` |
+
+## Summary
+
+<Recap>
+
+- The rules are in `shop.rs`, the menu in `main.rs`.
+- `pub` only for what other files may use.
+- `cargo test` runs every function with `#[test]`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="rust-proyek-01" />
+
+<Exercise id="rust-proyek-02" />
+
+<Exercise id="rust-proyek-03" />

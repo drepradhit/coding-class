@@ -1,180 +1,84 @@
 ---
-title: reset and revert
-description: Undoing commits the safe way (revert) and the dangerous way (reset), and when to use each.
+title: "Undoing a Commit"
+description: "Choose between reset, revert and amend with one question."
 track: git
 module: Turning Back Time
 order: 2
-duration: 16
 level: menengah
-exercises: [git-reset-01, git-reset-02, git-reset-03]
 tags: [git, reset, revert, undo, commit]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-reset-04, git-reset-05, git-reset-06]
+updatedAt: 2026-12-24
 ---
 
-## It's already committed
+## Goal
 
-<Chat>
-<Say who="kamu">I committed, then realized the commit was wrong. `git restore` won't help now, right?</Say>
-<Say who="bit">Right, `restore` is for uncommitted changes. For commits there are two paths: the **polite** `revert` and the **erase-the-evidence** `reset`. One is safe, the other needs care.</Say>
-</Chat>
+You can undo a commit without breaking anyone else's work.
 
-## Analogy: the stall's receipt book
+## Before you start
 
-<Scene action="think" say="Add a correction, or tear out the page?">
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-Bu Siti wrote a sale down wrong in her receipt book. She can fix it in two ways:
+## One question
 
-- **Write a correction line** underneath: "Correction: cancel order 12." The old entry stays, and anyone can see what happened. That's **revert**.
-- **Tear out the page.** Tidy, but if another cashier already photocopied the book, their copy no longer matches. That's **reset**.
+**Did you push it?**
 
-</Scene>
+| Answer | Use | What happens |
+|---|---|---|
+| No | `git reset` | The commit is taken off the history |
+| Yes | `git revert` | A new commit that reverses it |
 
-## git revert: a commit that cancels another
+Others may already have a commit you pushed. If you remove it, your histories no longer match.
 
-`git revert` creates a **new commit** whose content is the opposite of the bad commit. Old history isn't touched at all.
+## reset: go back on your own laptop
 
-```bash
-git log --oneline
-```
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\""} cmd={"git reset --soft HEAD~1\ngit status -s\ngit log --oneline"} />
 
-<Output>
-e5d91b3 (HEAD -> main) Remove contact page
-c41f9a2 Add menu page
-8e02b1d Create the recipe home page
-</Output>
+| Option | Where does the change go? |
+|---|---|
+| `--soft` | It stays in staging, ready to commit again |
+| no option | It stays in the folder, not chosen |
+| `--hard` | **It is thrown out of the folder** |
 
-It turns out the contact page shouldn't have been removed. Undo commit `e5d91b3`:
+`--hard` also throws away changes you have not committed. Run `git status` first.
 
-```bash
-git revert e5d91b3
-```
+## revert: reverse it with a new commit
 
-Git opens an editor with the default message `Revert "Remove contact page"`. Save and close it (or add `--no-edit` to accept it straight away).
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\""} cmd={"git revert --no-edit HEAD\ncat menu.txt\ngit log --oneline"} />
 
-```bash
-git log --oneline
-```
+The history grows, it does not shrink. This is safe even if others already have the old commit. `--no-edit` uses the standard message without opening an editor.
 
-<Output>
-7b20fa4 (HEAD -> main) Revert "Remove contact page"
-e5d91b3 Remove contact page
-c41f9a2 Add menu page
-8e02b1d Create the recipe home page
-</Output>
+## amend: repair the last commit
 
-```text
-before:  A ── B ── C          (C = remove contact)
-after:   A ── B ── C ── C'    (C' = bring contact back)
-```
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\""} cmd={"git commit --amend -m \"Add apple pie\"\ngit log --oneline"} />
 
-The contact page is back, and the history stays honest: it shows the page was removed and then restored.
+For a typo in the message or a file you left out. The commit is replaced by a new one, so only do this before you push.
 
-## git reset: moving the marker backwards
+## Practice
 
-`git reset` moves the branch (and HEAD) to an older commit. Later commits **drop out of the branch's history**. There are three modes, which differ in what happens to the changes:
+Press **Open terminal** and work through the steps one at a time.
 
-```text
- git reset --soft  B    changes from C go back to the staging area (tray)
- git reset --mixed B    changes from C go back to the working directory (default)
- git reset --hard  B    changes from C are THROWN AWAY
+<Exercise id="git-reset-04" />
 
- before:  A ── B ── C   ← main
- after:   A ── B        ← main        (C is no longer on the branch)
-```
+## Common mistakes
 
-A very handy example: undo the last commit but keep its work in the files so you can fix it.
-
-```bash
-git reset HEAD~1
-git status -s
-```
-
-<Output>
- M contact.html
-</Output>
-
-`HEAD~1` means "one commit before HEAD". `HEAD~2` means two commits back, and so on. Since the default mode is `--mixed`, the changes return to the working directory.
-
-## Safe vs dangerous
-
-<Compare>
-<Side title="Dangerous" tone="coral" good={false}>
-
-- `git reset --hard`: uncommitted changes get thrown away too
-- `reset` on commits already pushed to GitHub: your teammates' history stops matching
-- `git restore .` without checking the diff
-- `git push --force` after a reset
-
-</Side>
-<Side title="Safe" tone="teal" good>
-
-- `git revert`: undo with a new commit, history intact
-- `git reset --soft` or `--mixed` on commits **not yet** pushed
-- `git restore --staged`: only takes things off the tray
-- `git status` and `git diff` before any command
-
-</Side>
-</Compare>
-
-## The golden rule
-
-<Callout type="important">
-Commits that are **already shared** (pushed to GitHub) are undone with `git revert`. Commits that **only live on your laptop** may be tidied with `git reset`. Never rewrite history other people are already using.
-</Callout>
-
-<Flow>
-<FlowStep icon="search" title="Pushed yet?">Check whether the commit is on GitHub</FlowStep>
-<FlowStep icon="check" title="Yes">Use `git revert hash`</FlowStep>
-<FlowStep icon="fix" title="No">You may `git reset HEAD~1` and commit again</FlowStep>
-</Flow>
-
-## If you already did reset --hard
-
-There's one last safety net: `git reflog`. It records every position HEAD has been at, including commits that "vanished" after a reset.
-
-```bash
-git reflog
-```
-
-```text
-8e02b1d (HEAD -> main) HEAD@{0}: reset: moving to HEAD~2
-e5d91b3 HEAD@{1}: commit: Remove contact page
-c41f9a2 HEAD@{2}: commit: Add menu page
-```
-
-Commit `e5d91b3` can still be reached. Move the branch back to it:
-
-```bash
-git reset --hard e5d91b3
-```
-
-Reflog only rescues **commits**. Edits that were never committed and then wiped by `--hard` can't come back.
-
-## Choosing how to undo
-
-<Steps>
-
-1. Not added yet? Use `git restore file`.
-2. Added but not committed? Use `git restore --staged file`.
-3. Committed but not pushed? `git reset HEAD~1`, fix it, commit again.
-4. Already pushed? `git revert hash`.
-
-</Steps>
+| What you see | Why | Fix |
+|---|---|---|
+| Work is gone after `reset --hard` | The commit was taken off the history | `git reflog`, then `git reset --hard` to its number |
+| Your push is refused after `reset` or `amend` | The commit you replaced was already pushed | Go back with `git reflog`, then use `revert` |
 
 ## Summary
 
 <Recap>
 
-- `git revert hash` creates a new commit that cancels an old one. Safe for shared commits.
-- `git reset` moves the branch to an older commit. `--soft` to staging, `--mixed` to the working directory, `--hard` throws it away.
-- `HEAD~1` means one commit before HEAD.
-- Don't reset commits that are already pushed. Revert them.
-- `git reflog` can find commits that went missing after a reset.
+- Not pushed: `reset` or `amend`.
+- Pushed: `revert`.
+- `--soft` keeps your work, `--hard` throws it away.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-reset-01" />
-<Exercise id="git-reset-02" />
-<Exercise id="git-reset-03" />
+<Exercise id="git-reset-05" />
+
+<Exercise id="git-reset-06" />

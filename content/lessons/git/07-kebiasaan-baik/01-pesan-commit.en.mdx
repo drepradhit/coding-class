@@ -1,130 +1,83 @@
 ---
-title: Good Commit Messages
-description: Writing clear commit messages and making small focused commits so history is easy to read.
+title: "Good Commit Messages"
+description: "Write messages that still help in six months."
 track: git
 module: Good Habits
 order: 1
-duration: 12
 level: pemula
-exercises: [git-msg-01, git-msg-02, git-msg-03]
 tags: [commit, message, habits, amend]
-updatedAt: 2026-12-07
+duration: 8
+exercises: [git-msg-04, git-msg-05, git-msg-06]
+updatedAt: 2026-12-24
 ---
 
-## A note to your future self
+## Goal
 
-<Chat>
-<Say who="kamu">My commit messages are "update", "update again", "fix". Does it really matter?</Say>
-<Say who="bit">A lot. Six months from now you'll open the history to find when a menu price changed. A message like "update" doesn't help at all.</Say>
-</Chat>
+You can write messages that explain a change without opening the code.
 
-<Scene action="think" say="Save point labels should be clear.">
+## Before you start
 
-Game saves all named "Save 1", "Save 2", "New save" leave you confused about which to load. A save called "Before the ice cave boss" is instantly clear.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## One full sentence
 
-## A simple formula
+Complete this sentence: "If applied, this commit will **...**".
 
-Write a message that completes the sentence **"This commit will ..."**. Start with a verb, keep it short, and skip the period at the end.
+| Not useful | Useful |
+|---|---|
+| `update` | `Add price of tart` |
+| `fix bug` | `Fix wrong total for an empty basket` |
+| `budi's changes` | `Change opening time to 08.00` |
 
-<Compare>
-<Side title="Unclear" tone="coral" good={false}>
+The rules: start with a verb, say **what** changed, stay around 50 characters, and leave out the full stop.
 
-- `update`
-- `fix`
-- `more fixes`
-- `asdf`
+## When do you need to explain?
 
-</Side>
-<Side title="Clear" tone="teal" good>
-
-- `Add contact page`
-- `Fix bundle deal price`
-- `Change order button color`
-- `Remove unused image`
-
-</Side>
-</Compare>
-
-## One commit, one change
-
-Don't pile many things into one commit. Small focused commits are easier to read, find and undo.
-
-```text
-Bad:   "Update" containing color change + new page + typo fix
-Good:  Change order button color
-       Add contact page
-       Fix typo in footer
-```
-
-If you already edited three things, pick files one by one:
+The code already shows **what** changed. If the **why** is not clear, add a paragraph. Each `-m` becomes one:
 
 ```bash
-git add style.css
-git commit -m "Change order button color"
-git add kontak.html
-git commit -m "Add contact page"
+git commit -m "Limit orders to 20 cakes" -m "The oven fits 20 an hour, and last week's large orders were late."
 ```
 
-## Longer messages with a body
+## Prefixes many teams use
 
-For a change that needs explaining, write a short title, a blank line, then the reason. Run `git commit` without `-m` to open an editor, or pass two `-m` flags:
+| Prefix | For | Example |
+|---|---|---|
+| `feat:` | Something new | `feat: add contact page` |
+| `fix:` | A repair | `fix: wrong total for an empty basket` |
+| `docs:` | Documentation | `docs: explain how to install` |
 
-```bash
-git commit -m "Fix bundle deal price" -m "promo.html said 15000 but the menu says 12000."
-```
+These are **Conventional Commits**. Use them if your team does. What matters most is being consistent.
 
-Keep the title under roughly 50 characters.
+## A history you can search
 
-## Typo? Fix the last commit
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\necho \"Donut 4500\" > menu.txt\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Raise price of donut\""} cmd={"git log --oneline\ngit log --oneline --grep \"price\""} />
 
-```bash
-git commit --amend -m "Fix bundle deal price"
-```
+## Practice
 
-<Output>
-[main 4be90a1] Fix bundle deal price
- Date: Mon Dec 7 10:12:33 2026 +0700
- 1 file changed, 1 insertion(+), 1 deletion(-)
-</Output>
+Press **Open terminal** and work through the steps one at a time.
 
-<Callout type="warning">
-`--amend` rewrites the last commit and changes its id. Use it only before that commit is pushed. If it's already pushed and teammates use it, leave it and make a new commit.
-</Callout>
+<Exercise id="git-msg-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Causes trouble" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| The message needs the word "and" | Two things in one commit | Split it in two |
+| A typo in the last message | - | `git commit --amend -m "..."`, if you did not push yet |
 
-- One giant commit at the end of the day
-- Messages that are just "update" or "fix"
-- Amending a commit that was already pushed
-
-</Side>
-<Side title="Better" tone="teal" good>
-
-- Commit each time one change is done
-- Messages start with a verb and are specific
-- Amend only the last local commit
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A commit message is a note for your future self and your team.
-- Complete "This commit will ...", short and specific.
-- One commit, one focused change.
-- `git commit --amend` fixes the last commit, only before pushing.
+- Start with a verb and say what changed.
+- Write the "why" if the code does not show it.
+- Need the word "and"? It may be two commits.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-msg-01" />
-<Exercise id="git-msg-02" />
-<Exercise id="git-msg-03" />
+<Exercise id="git-msg-05" />
+
+<Exercise id="git-msg-06" />

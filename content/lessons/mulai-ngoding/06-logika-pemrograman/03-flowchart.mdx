@@ -1,113 +1,120 @@
 ---
-title: Flowchart
-description: Menggambar alur algoritma dengan bentuk-bentuk standar supaya logikanya mudah dilihat dan dicek.
+title: "Flowchart"
+description: "Gambar keputusan di programmu, lalu ikuti jalurnya dengan jari."
 track: mulai-ngoding
 module: Logika Pemrograman
 order: 2
-duration: 8
 level: pemula
-exercises: [mulai-ngoding-flowchart-01, mulai-ngoding-flowchart-02, mulai-ngoding-flowchart-03]
 tags: [flowchart, diagram alir, logika, kondisi]
-updatedAt: 2026-12-06
+duration: 10
+exercises: [mulai-ngoding-flowchart-04, mulai-ngoding-flowchart-05, mulai-ngoding-flowchart-06]
+updatedAt: 2026-12-24
 ---
 
-Algoritma yang panjang kadang sulit diikuti kalau hanya ditulis sebagai daftar. **Flowchart** menggambarkannya sebagai diagram, jadi alur dan percabangannya terlihat sekilas.
+## Tujuan
 
-<Chat>
-<Say who="kamu">Apa gunanya menggambar kalau bisa langsung menulis kode?</Say>
-<Say who="bit">Seperti peta sebelum bepergian. Dengan peta kamu bisa melihat jalan buntu sebelum berangkat.</Say>
-</Chat>
+Kamu bisa membaca dan menggambar flowchart yang punya satu pertanyaan, lalu menemukan jalur yang terlewat.
 
-## Bentuk-bentuk dasar
+## Sebelum mulai
 
-Flowchart memakai bentuk standar supaya semua orang membacanya dengan cara yang sama:
+Siapkan kertas dan pulpen. Aplikasi gambar juga boleh, misalnya draw.io.
 
-- **Oval** (terminal): mulai atau selesai.
-- **Persegi panjang** (proses): satu langkah atau aksi.
-- **Belah ketupat** (keputusan): pertanyaan ya/tidak, alurnya bercabang.
-- **Jajar genjang** (input/output): menerima atau menampilkan data.
-- **Panah** (alur): menunjukkan langkah berikutnya.
+## Empat bentuk
 
-## Contoh: menyeberang jalan
+| Bentuk | Artinya | Contoh |
+|---|---|---|
+| Lonjong | Mulai dan selesai | Mulai |
+| Jajar genjang | Input dan output | Tampilkan total |
+| Kotak | Proses | total = harga × jumlah |
+| Belah ketupat | Pertanyaan, jawabannya ya atau tidak | total ≥ 50000? |
 
-Algoritma menyeberang jalan dalam flowchart. Jalankan untuk melihat diagramnya:
+Panah menunjukkan langkah berikutnya. Dari belah ketupat selalu keluar **dua** panah.
 
-<TryIt>
-```html
-<style>
-  body { font-family: system-ui, sans-serif; display: grid; justify-items: center; gap: 6px; padding: 16px; }
-  .oval { padding: 8px 24px; border-radius: 999px; background: #d9f4e6; }
-  .proses { padding: 10px 20px; background: #dce8fb; }
-  .keputusan { width: 110px; height: 110px; display: grid; place-items: center; text-align: center; font-size: 13px; background: #fff3d6; transform: rotate(45deg); }
-  .keputusan span { transform: rotate(-45deg); }
-  .panah { color: #71717a; }
-  .cabang { display: flex; gap: 24px; align-items: center; font-size: 13px; }
-</style>
-<div class="oval">Mulai</div>
-<div class="panah">↓</div>
-<div class="proses">Lihat ke kanan dan kiri</div>
-<div class="panah">↓</div>
-<div class="keputusan"><span>Jalan sepi?</span></div>
-<div class="cabang">
-  <span>Tidak → tunggu, lalu lihat lagi</span>
-  <span>Ya ↓</span>
-</div>
-<div class="proses">Menyeberang</div>
-<div class="panah">↓</div>
-<div class="oval">Selesai</div>
+## Contoh: gratis ongkir
+
+Rani memberi gratis ongkir untuk belanja minimal Rp50.000. Selain itu, ongkirnya Rp10.000.
+
+```text
+        ( Mulai )
+            |
+      / baca total /
+            |
+     < total >= 50000? >
+       |            |
+      ya          tidak
+       |            |
+  [ongkir = 0]  [ongkir = 10000]
+       |            |
+       +-----+------+
+             |
+  / tampilkan total + ongkir /
+             |
+        ( Selesai )
 ```
-</TryIt>
 
-Perhatikan belah ketupat "Jalan sepi?". Kalau jawabannya **tidak**, alurnya kembali ke langkah "Lihat ke kanan dan kiri". Panah yang kembali ke atas seperti ini menandakan **perulangan**.
+Ikuti dengan jari untuk belanja Rp60.000: jalurnya ke kiri, ongkirnya 0. Untuk Rp30.000: jalurnya ke kanan, bayarnya 40.000.
 
-## Aturan membaca flowchart
-
-- Selalu ada satu titik **Mulai** dan minimal satu titik **Selesai**.
-- Setiap belah ketupat punya tepat dua jalan keluar: ya dan tidak.
-- Ikuti panah. Jangan ada kotak yang tidak bisa dicapai atau buntu tanpa panah keluar.
-
-<Callout type="tip">
-Untuk menggambar flowchart di komputer, kamu bisa memakai alat gratis seperti draw.io (diagrams.net). Di kertas pun tidak masalah. Yang penting logikanya, bukan kerapian gambarnya.
-</Callout>
-
-## Kenapa repot menggambar?
-
-Flowchart membantu menemukan kesalahan logika **sebelum** menulis kode. Misalnya, kalau ada keputusan yang cabang "tidak"-nya lupa digambar, kamu langsung sadar ada kasus yang belum ditangani. Di kode, kesalahan seperti ini sering baru ketahuan saat program dipakai orang lain.
-
-## Dari flowchart ke kode
-
-Flowchart menyeberang jalan di atas bisa diterjemahkan langsung menjadi kode:
+Belah ketupat menjadi `if` di kode:
 
 <TryIt>
+
 ```js
-let mobilLewat = 3; // anggap ada 3 mobil yang harus ditunggu
+const total = 30000;
+let delivery = 0;
 
-console.log("Lihat ke kanan dan kiri");
-while (mobilLewat > 0) {
-  console.log("Masih ada mobil, tunggu dulu...");
-  mobilLewat = mobilLewat - 1;
-  console.log("Lihat ke kanan dan kiri");
+if (total >= 50000) {
+  delivery = 0;
+} else {
+  delivery = 10000;
 }
-console.log("Jalan sepi, menyeberang!");
+
+console.log(total + delivery);
 ```
+
 </TryIt>
 
-Belah ketupat menjadi kondisi `while`, dan panah yang kembali ke atas menjadi perulangannya.
+<Output>
+40000
+</Output>
+
+## Uji tepat di batasnya
+
+Coba `total = 50000`. Karena tandanya `>=` (lebih dari atau sama dengan), ongkirnya gratis. Kalau tandanya `>`, pembeli yang belanja tepat Rp50.000 harus membayar ongkir.
+
+Selalu uji tiga angka: di bawah batas, tepat di batas, dan di atasnya.
+
+## Gambar punyamu
+
+<Steps>
+
+1. Gambar flowchart untuk "bawa payung atau tidak".
+2. Beri label **ya** dan **tidak** di kedua panah.
+3. Ikuti kedua jalurnya. Keduanya harus sampai ke **Selesai**.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Akibatnya | Solusi |
+|---|---|---|
+| Belah ketupat hanya punya satu panah | Program tidak tahu apa yang dilakukan kalau jawabannya tidak | Selalu gambar dua panah |
+| Pertanyaannya tidak bisa dijawab ya atau tidak | Tidak bisa menjadi `if` | Ganti "Berapa total?" menjadi "total ≥ 50000?" |
+| Ada jalur yang tidak sampai ke akhir | Program berhenti di tengah atau berputar terus | Ikuti setiap jalur dengan jari |
 
 ## Ringkasan
 
 <Recap>
 
-- Flowchart menggambarkan algoritma sebagai diagram.
-- Oval untuk mulai/selesai, persegi panjang untuk proses, belah ketupat untuk keputusan, jajar genjang untuk input/output.
-- Setiap keputusan punya dua cabang: ya dan tidak.
-- Panah yang kembali ke atas menandakan perulangan.
-- Flowchart membantu menemukan kesalahan logika sebelum menulis kode.
+- Kotak untuk proses, belah ketupat untuk pertanyaan ya atau tidak.
+- Satu belah ketupat menjadi satu `if` dan `else`.
+- Uji di bawah, tepat di, dan di atas batas.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="mulai-ngoding-flowchart-01" />
-<Exercise id="mulai-ngoding-flowchart-02" />
-<Exercise id="mulai-ngoding-flowchart-03" />
+<Exercise id="mulai-ngoding-flowchart-04" />
+
+<Exercise id="mulai-ngoding-flowchart-05" />
+
+<Exercise id="mulai-ngoding-flowchart-06" />

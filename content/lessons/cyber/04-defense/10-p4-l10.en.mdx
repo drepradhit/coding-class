@@ -1,0 +1,93 @@
+---
+title: "JWT and OAuth"
+description: "Read a token's content, then test whether the server really checks its signature."
+track: cyber
+module: "Application defense"
+order: 10
+duration: 20
+level: pemula
+exercises: [cyber-p4-l10-02, cyber-p4-l10-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can read a JWT, test how it is checked, and explain logging in through another service.
+
+## Before you start
+
+You need Base64 from [Decoder and encoding](/belajar/cyber/evidence/p3-l06).
+
+## Three parts of a JWT
+
+A JWT is a token that carries content. It has three parts separated by dots:
+
+```text
+eyJhbGci...  .  eyJ1c2Vy...  .  bGFiMjYz...
+   header         content         signature
+```
+
+- The **header** says how the signature was made.
+- The **content** carries data such as name and role.
+- The **signature** is computed from the first two parts with the server's secret key.
+
+**Anyone can read** a JWT's content. The signature proves it has not been changed.
+
+## What the server must check
+
+| Check | If skipped |
+|---|---|
+| Signature matches | Content can be edited, such as role to admin |
+| Not expired (`exp`) | Old tokens work forever |
+| Issuer (`iss`) | Tokens from another system are accepted |
+| Audience (`aud`) | Tokens meant for another app are accepted |
+
+```js
+// Weak: only reads
+const content = jwt.decode(token);
+
+// Right: checks first, using rules the server chose
+const content = jwt.verify(token, key, { algorithms: ["HS256"], issuer: "toko", audience: "app" });
+```
+
+## OAuth in short
+
+"Sign in with Google" uses **OAuth** and OpenID Connect:
+
+1. The app sends you to Google with a random code called `state`.
+2. You log in at Google, not in the app.
+3. Google sends you back with a one-time code.
+4. The app's server exchanges that code for a token.
+
+Two things often go wrong: `state` is not checked on return, and the return address (`redirect_uri`) is too loose. It must exactly match the registered one.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l10-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Putting secrets in JWT content | It can be read. Store only what is needed |
+| Using `decode` for permissions | Use `verify` |
+| Tokens that last for months | Keep them short and have a way to revoke them |
+
+## Summary
+
+<Recap>
+
+- Anyone can read a JWT. The signature proves it is genuine.
+- Check signature, expiry, issuer and audience.
+- In OAuth, match `state` and the return address.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l10-03" />

@@ -1,164 +1,126 @@
 ---
-title: addEventListener and Event Object
-description: Listening to user actions with addEventListener, understanding the event object, and handling common events like click, input, submit, and keydown.
+title: "Events"
+description: "Run code when a button is pressed or a field is filled in."
 track: javascript
 module: Events
 order: 1
-duration: 15
 level: pemula
-exercises: [javascript-event-01, javascript-event-02, javascript-event-03]
 tags: [events, addEventListener, "event object", click, input, submit]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-event-05, javascript-event-06, javascript-event-07]
+updatedAt: 2026-12-24
 ---
 
-## A page that listens
+## Goal
 
-<Chat>
-<Say who="kamu">I can already change text with JavaScript. But how do I make a change happen *when* a button is clicked, not right when the page opens?</Say>
-<Say who="bit">That's what **events** are for! You register a listener on an element. When the user does something — clicks, types, submits a form — the listener is called.</Say>
-</Chat>
+The buttons on your page do something when pressed.
 
-Think of a shop with a door bell. You don't have to stand at the door all day; you install the bell and wait for it to ring. `addEventListener` is how you "install the bell" on an HTML element.
+## Before you start
 
-<Flow>
-<FlowStep icon="user" title="User acts">Clicks a button, types text, presses a key</FlowStep>
-<FlowStep icon="code" title="Browser creates an event">An object with info: target, position, which key</FlowStep>
-<FlowStep icon="terminal" title="Listener is called">Handler function runs with the event as argument</FlowStep>
-<FlowStep icon="fix" title="Page reacts">Adds item, changes color, sends data</FlowStep>
-</Flow>
+You can select and change elements from the [DOM](/belajar/javascript/dom/mengubah-halaman) module, and you know callbacks.
 
-## addEventListener syntax
-
-```js
-element.addEventListener("eventName", handlerFunction);
-```
+## Listen to a button
 
 <TryIt>
+
 ```html
-<button id="btn">Click me</button>
-<p id="result">Not clicked yet.</p>
+<button id="add">Add a donut</button>
+<p>Amount: <strong id="count">0</strong></p>
 
 <script>
-  const btn = document.getElementById("btn");
-  const result = document.getElementById("result");
+  const button = document.querySelector("#add");
+  const output = document.querySelector("#count");
+  let count = 0;
 
-  btn.addEventListener("click", () => {
-    result.textContent = "Button clicked!";
+  button.addEventListener("click", () => {
+    count++;
+    output.textContent = count;
   });
 </script>
 ```
+
 </TryIt>
 
-You can also write the function separately:
+Read `addEventListener(event, callback)` as: "When this button is pressed, run this." The callback waits and runs on every press.
 
-```js
-function handleClick() {
-  console.log("Clicked!");
-}
-btn.addEventListener("click", handleClick);
-```
+It always takes three steps:
 
-Notice: we write `handleClick` not `handleClick()`. We pass **the function**, not **its result**.
+1. Take the element.
+2. Change the **data** (`count`).
+3. Show the data (`textContent`).
 
-## Event object
+## Events you will use often
 
-The handler receives one argument: the **event object**. It contains all the information about what happened.
+| Name | When |
+|---|---|
+| `click` | Pressed, also with `Enter` on a button |
+| `input` | A field's content changes, on every key |
+| `change` | A choice changes |
+| `submit` | A form is sent |
+| `keydown` | A key is pressed |
+
+## The event object
 
 <TryIt>
+
 ```html
-<button id="btn">Click anywhere on me</button>
+<label>Name: <input id="name" /></label>
+<p id="hello"></p>
 
 <script>
-  document.getElementById("btn").addEventListener("click", (e) => {
-    console.log("Element clicked:", e.target.tagName);
-    console.log("X position:", e.clientX);
-    console.log("Y position:", e.clientY);
+  const input = document.querySelector("#name");
+
+  input.addEventListener("input", (event) => {
+    document.querySelector("#hello").textContent = `Hello, ${event.target.value}`;
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") input.value = "";
   });
 </script>
 ```
+
 </TryIt>
 
-Commonly used event properties:
+The browser sends details to your callback. `event.target` is the element, `event.key` the key.
 
-- `e.target` — the element that was directly clicked
-- `e.currentTarget` — the element the listener is attached to
-- `e.type` — the event name ("click", "input", etc.)
-- `e.key` — the keyboard key pressed (for keydown/keyup)
+## Use `<button>`
 
-## Common events
+A `<div>` with a `click` cannot be reached with `Tab`. A `<button>` can, with no extra code.
 
-<TryIt>
-```html
-<input id="search" placeholder="Type something..." />
-<p id="live"></p>
-
-<script>
-  const input = document.getElementById("search");
-  const live = document.getElementById("live");
-
-  // input event fires on every keystroke
-  input.addEventListener("input", (e) => {
-    live.textContent = "You typed: " + e.target.value;
-  });
-</script>
-```
-</TryIt>
-
-<TryIt>
-```html
-<input id="box" placeholder="Press Enter" />
-<p id="msg"></p>
-
-<script>
-  document.getElementById("box").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-      document.getElementById("msg").textContent =
-        "Enter pressed! Value: " + e.target.value;
-    }
-  });
-</script>
-```
-</TryIt>
+## Do it in your project
 
 <Steps>
 
-1. Select the element with `querySelector` or `getElementById`.
-2. Call `.addEventListener("eventName", handler)`.
-3. The handler receives the event object `e` as an argument.
-4. Use `e.target.value` for input values, `e.key` for keyboard keys.
+1. Add a `<button id="add">` and a `<strong id="count">0</strong>`.
+2. Make the amount go up with each press.
+3. Add a minus button. The amount may not go below 0: `Math.max(0, count - 1)`.
+4. Try it with the keyboard: `Tab`, then `Enter`.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| It runs as soon as the page opens | `addEventListener("click", add())` | Pass `add` without brackets |
+| Nothing happens | You wrote `"onclick"` | The name is `"click"` |
+| One click runs twice | The listener was added twice | Add it outside the function that repeats |
 
-- `btn.addEventListener("click", handleClick())` — calls the function immediately, doesn't pass it.
-- `btn.onClick = fn` — overwrites any previous handler, only one at a time.
-- Using a capitalized event name: `"Click"` should be `"click"`.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `btn.addEventListener("click", handleClick)` — no parentheses.
-- `addEventListener` can be called multiple times for the same event.
-- Event names are all lowercase: `"click"`, `"input"`, `"keydown"`.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- `addEventListener(event, fn)` registers a function to run when an event fires.
-- The event object holds info: `target`, `key`, `clientX`, and more.
-- Common events: `click`, `input`, `change`, `keydown`, `keyup`, `submit`, `focus`, `blur`.
-- Write the handler name without `()` when passing it to `addEventListener`.
+- `addEventListener("click", callback)`.
+- Change the data first, then show it.
+- `event.target` is the element it happened to.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-event-01" />
-<Exercise id="javascript-event-02" />
-<Exercise id="javascript-event-03" />
+<Exercise id="javascript-event-05" />
+
+<Exercise id="javascript-event-06" />
+
+<Exercise id="javascript-event-07" />

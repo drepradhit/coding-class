@@ -1,0 +1,220 @@
+---
+title: "Proyek Akhir: Kasir Toko Rani"
+description: "Program kasir dengan beberapa file, tes, dan catatan pemasukan."
+track: kotlin
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [kotlin-proyek-01, kotlin-proyek-02, kotlin-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu membuat program kasir yang lengkap, dari folder kosong sampai jadi.
+
+## Sebelum mulai
+
+Compiler Kotlin dari [materi pertama](/belajar/kotlin/dasar-kotlin/halo-kotlin), dan folder `belajar-kotlin` terbuka di VS Code bersama terminalnya.
+
+## 1. Folder baru
+
+```bash
+mkdir kasir
+cd kasir
+```
+
+Buka folder itu di VS Code. Kamu membuat tiga file:
+
+| File | Isinya |
+|---|---|
+| `Shop.kt` | Aturan toko |
+| `ShopTest.kt` | Bukti bahwa aturannya benar |
+| `Main.kt` | Menu dan pertanyaan |
+
+## 2. Aturan toko: `Shop.kt`
+
+```kotlin
+class Refused(message: String) : Exception(message)
+
+class Cake(val name: String, val price: Int, stock: Int) {
+    var stock = stock
+        private set
+
+    fun take(quantity: Int) {
+        if (quantity !in 1..stock) throw Refused("Jumlah harus 1 sampai $stock")
+        stock -= quantity
+    }
+}
+
+class Shop(val cakes: List<Cake>) {
+    var income = 0
+        private set
+
+    fun sell(number: Int, quantity: Int): Int {
+        val cake = cakes.getOrNull(number - 1) ?: throw Refused("Tidak ada kue nomor $number")
+        cake.take(quantity)
+
+        val total = cake.price * quantity
+        income += total
+        return total
+    }
+}
+```
+
+`Refused` adalah error buatanmu sendiri, supaya mudah dibedakan dari error lain. `getOrNull` dan `?:` menolak nomor yang tidak ada dalam satu baris.
+
+## 3. Tes dulu: `ShopTest.kt`
+
+```kotlin
+fun check(name: String, ok: Boolean) {
+    if (!ok) error("GAGAL: $name")
+    println("ok: $name")
+}
+
+fun refused(action: () -> Unit): Boolean =
+    try {
+        action()
+        false
+    } catch (e: Refused) {
+        true
+    }
+
+fun main() {
+    val shop = Shop(listOf(Cake("Donut", 7000, 3)))
+
+    check("total benar", shop.sell(1, 2) == 14000)
+    check("stok berkurang", shop.cakes[0].stock == 1)
+    check("melebihi stok ditolak", refused { shop.sell(1, 2) })
+    check("nomor salah ditolak", refused { shop.sell(9, 1) })
+    check("jumlah minus ditolak", refused { shop.sell(1, -5) })
+    check("pemasukan benar", shop.income == 14000)
+}
+```
+
+```bash
+kotlinc Shop.kt ShopTest.kt -include-runtime -d test.jar
+```
+
+```bash
+java -jar test.jar
+```
+
+<Output>
+ok: total benar
+ok: stok berkurang
+ok: melebihi stok ditolak
+ok: nomor salah ditolak
+ok: jumlah minus ditolak
+ok: pemasukan benar
+</Output>
+
+Ganti `14000` menjadi `1`, compile, lalu jalankan. Pesannya menyebut tes mana yang gagal. Kembalikan setelah itu.
+
+## 4. Menunya: `Main.kt`
+
+```kotlin
+import java.io.File
+
+fun readNumber(question: String): Int {
+    print(question)
+    while (true) {
+        val line = readlnOrNull() ?: return 0
+        line.trim().toIntOrNull()?.let { return it }
+        print("Ketik angka: ")
+    }
+}
+
+fun main() {
+    val shop = Shop(listOf(Cake("Donat", 7000, 10), Cake("Pai", 12000, 4), Cake("Tart", 15000, 2)))
+
+    while (true) {
+        shop.cakes.forEachIndexed { index, cake ->
+            println("${index + 1}. ${cake.name} Rp${cake.price} (stok ${cake.stock})")
+        }
+
+        val number = readNumber("Nomor kue, 0 untuk selesai: ")
+        if (number == 0) break
+
+        val quantity = readNumber("Jumlah: ")
+        try {
+            println("Rp${shop.sell(number, quantity)}\n")
+        } catch (e: Refused) {
+            println("Tidak bisa: ${e.message}\n")
+        }
+    }
+
+    println("Pemasukan hari ini: Rp${shop.income}")
+    File("income.txt").appendText("${shop.income}\n")
+}
+```
+
+```bash
+kotlinc Shop.kt Main.kt -include-runtime -d cashier.jar
+```
+
+```bash
+java -jar cashier.jar
+```
+
+<Output>
+1. Donat Rp7000 (stok 10)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 1
+Jumlah: 2
+Rp14000
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 3
+Jumlah: 5
+Tidak bisa: Jumlah harus 1 sampai 2
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: abc
+Ketik angka: 0
+Pemasukan hari ini: Rp14000
+</Output>
+
+Pemasukan ditambahkan ke `income.txt`, satu baris untuk setiap kali program selesai.
+
+## 5. Kembangkan sendiri
+
+Pilih satu atau lebih:
+
+- Tampilkan kue terlaris dengan `groupBy` atau sebuah `Map`.
+- Baca daftar kue dari file dengan `File("cakes.txt").readLines()`.
+- Beri diskon 10% untuk pembelian di atas Rp50.000. Tulis tesnya **dulu**.
+- Pasang Android Studio, buat proyek **Empty Activity**, dan salin `Shop.kt` ke dalamnya. Aturan yang sama jalan di HP.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Unresolved reference 'Shop'` | `Shop.kt` tidak ikut di perintahnya | Tulis kedua file |
+| `Conflicting overloads: fun main()` | `Main.kt` dan `ShopTest.kt` di-compile bersama | Compile terpisah, seperti di atas |
+| `income.txt` tidak ada | Program dijalankan dari folder lain | Jalankan dari dalam folder proyek |
+
+## Ringkasan
+
+<Recap>
+
+- Aturan di `Shop.kt`, menu di `Main.kt`.
+- Error buatan sendiri membuat pesan ke pembeli jelas.
+- Tes memakai aturan yang sama dengan programnya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="kotlin-proyek-01" />
+
+<Exercise id="kotlin-proyek-02" />
+
+<Exercise id="kotlin-proyek-03" />

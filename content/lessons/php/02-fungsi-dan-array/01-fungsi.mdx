@@ -1,117 +1,179 @@
 ---
-title: Fungsi
-description: Buat fungsi dengan tipe parameter dan return, nilai default, argumen bernama, strict_types, dan arrow function.
+title: "Fungsi"
+description: "Tulis hitungan sekali, pakai di semua halaman, dan biarkan PHP memeriksa tipenya."
 track: php
 module: Fungsi dan Array
 order: 1
-duration: 9
 level: pemula
-exercises: [php-fungsi-01, php-fungsi-02]
 tags: [function, return, type hint, strict_types, arrow function, named arguments]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [php-fungsi-04, php-fungsi-05, php-fungsi-06, php-fungsi-07]
+updatedAt: 2026-12-24
 ---
 
-## Tulis sekali, pakai berkali-kali
+## Tujuan
+
+Kamu punya file `helpers.php` berisi fungsi yang bisa dipakai di semua halamanmu.
+
+## Sebelum mulai
+
+PHP sudah terpasang, dan folder `belajar-php` terbuka di VS Code. Belum? Ikuti [Pasang PHP](/belajar/php/dasar-php/halo-php). Simpan setiap contoh sebagai file, lalu jalankan dengan `php nama-file.php`.
+
+## Buat dan panggil
 
 ```php
 <?php
-declare(strict_types=1);
-
-function rupiah(int $amount): string
+function total(int $price, int $quantity): int
 {
-    return "Rp" . number_format($amount, 0, ',', '.');
+    return $price * $quantity;
 }
 
-echo rupiah(18000), "\n";
-echo rupiah(1250000);
+echo total(7000, 3), "\n";
+echo total(15000, 2), "\n";
 ```
 
 <Output>
-Rp18.000
-Rp1.250.000
+21000
+30000
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="int $amount">Tipe parameter</FlowStep>
-<FlowStep icon="cpu" title="Badan fungsi">Mengolah data</FlowStep>
-<FlowStep icon="check" title=": string">Tipe hasil yang dijanjikan</FlowStep>
-</Flow>
+```text
+function total(int $price, int $quantity): int
+         nama  tipe  parameter             tipe hasil
+```
 
-<Callout type="tip">
-`declare(strict_types=1);` di baris pertama membuat PHP menolak tipe yang salah (misalnya string "5" untuk parameter `int`). Kesalahan jadi ketahuan lebih awal.
-</Callout>
+`return` mengembalikan hasil **dan** menghentikan fungsinya. Berbeda dengan `echo`, yang hanya menampilkan. Hasil `return` bisa dihitung lagi.
 
-## Nilai default dan argumen bernama
+## Tipe menjaga kesalahan
 
 ```php
-function order(string $item, int $qty = 1, bool $takeaway = false): string
+<?php
+function total(int $price, int $quantity): int
 {
-    $mode = $takeaway ? "bungkus" : "makan di sini";
-    return "$qty $item ($mode)";
+    return $price * $quantity;
 }
 
-echo order("Kopi"), "\n";
-echo order("Teh", 2), "\n";
-echo order("Roti", takeaway: true);
+try {
+    echo total("tujuh ribu", 3);
+} catch (TypeError $e) {
+    echo "Ditolak: harga harus angka\n";
+}
 ```
 
 <Output>
-1 Kopi (makan di sini)
-2 Teh (makan di sini)
-1 Roti (bungkus)
+Ditolak: harga harus angka
 </Output>
 
-Argumen bernama (`takeaway: true`) membuatmu bisa melewati parameter di tengah tanpa menulis ulang nilai default-nya.
+Tanpa tipe, kesalahan ini baru terasa jauh di tempat lain. Tambahkan `declare(strict_types=1);` tepat setelah `<?php` supaya PHP juga menolak `"3"` untuk `int`.
 
-## Tipe yang lebih luwes
-
-```php
-function findUser(int $id): ?array      // array atau null
-{
-    return $id === 1 ? ["name" => "Rani"] : null;
-}
-
-function show(int|float $n): string     // int atau float
-{
-    return "Nilai: $n";
-}
-```
-
-## Fungsi sebagai nilai
+## Nilai bawaan dan argumen bernama
 
 ```php
-$prices = [18000, 12000, 25000];
+<?php
+function price(int $amount, string $currency = "Rp", bool $space = false): string
+{
+    return $currency . ($space ? " " : "") . number_format($amount, 0, ",", ".");
+}
 
-$withTax = array_map(fn ($p) => $p * 1.11, $prices);
-print_r($withTax);
-
-$discount = 0.1;
-$cut = fn ($p) => $p * (1 - $discount);   // arrow function ikut "melihat" $discount
-echo $cut(20000);
+echo price(21000), "\n";
+echo price(21000, "IDR", true), "\n";
+echo price(21000, space: true), "\n";
 ```
 
 <Output>
-Array
-(
-    [0] => 19980
-    [1] => 13320
-    [2] => 27750
-)
-18000
+Rp21.000
+IDR 21.000
+Rp 21.000
 </Output>
+
+`space: true` mengisi satu parameter menurut namanya, dan yang lain memakai nilai bawaan. `syarat ? a : b` adalah `if` pendek yang menghasilkan nilai.
+
+## Boleh kosong
+
+```php
+<?php
+function find(array $menu, string $name): ?int
+{
+    return $menu[$name] ?? null;
+}
+
+$menu = ["Donat" => 7000];
+var_dump(find($menu, "Donat"));
+var_dump(find($menu, "Pai"));
+```
+
+<Output>
+int(7000)
+NULL
+</Output>
+
+`?int` berarti "`int` atau `null`".
+
+## Fungsi kecil: `fn`
+
+```php
+<?php
+$tax = 11;
+$withTax = fn (int $price): int => intdiv($price * (100 + $tax), 100);
+
+echo $withTax(10000), "\n";
+```
+
+<Output>
+11100
+</Output>
+
+`fn` hanya berisi satu hitungan, dan boleh membaca variabel di luarnya. Fungsi biasa **tidak** bisa membaca `$tax` dari luar. Kamu akan memakai `fn` bersama array di materi berikutnya.
+
+## Pakai di semua halaman
+
+Buat `helpers.php`:
+
+```php
+<?php
+function price(int $amount): string
+{
+    return "Rp" . number_format($amount, 0, ",", ".");
+}
+```
+
+Lalu `harga.php`:
+
+```php
+<?php
+require __DIR__ . "/helpers.php";
+?>
+<p>Donat: <?= price(7000) ?></p>
+<p>Lapis: <?= price(15000) ?></p>
+```
+
+`require` memasukkan isi file lain. `__DIR__` adalah folder file ini, jadi selalu benar dari mana pun kamu menjalankannya. Buka [http://localhost:8000/harga.php](http://localhost:8000/harga.php) dengan server menyala.
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `Undefined variable $tax` di dalam fungsi | Fungsi biasa tidak melihat variabel luar | Kirim sebagai parameter |
+| `Too few arguments` | Kurang satu nilai | Isi, atau beri nilai bawaan |
+| `Cannot redeclare price()` | File yang sama dimasukkan dua kali | `require_once` |
+| Hasilnya `NULL` | Lupa `return` | Tambahkan `return` |
 
 ## Ringkasan
 
 <Recap>
 
-- `function nama(tipe $param): tipeHasil` dan `return` untuk mengirim hasil.
-- Parameter boleh punya default; argumen bernama melewati yang tidak perlu.
-- `?tipe` berarti boleh null; `int|float` berarti salah satunya.
-- `fn ($x) => ...` adalah fungsi singkat yang bisa memakai variabel di luarnya.
+- `function nama(tipe $a): tipe { return ...; }`
+- Tipe membuat kesalahan terlihat di tempatnya.
+- `require __DIR__ . "/file.php"` memakai fungsi dari file lain.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="php-fungsi-01" />
-<Exercise id="php-fungsi-02" />
+<Exercise id="php-fungsi-04" />
+
+<Exercise id="php-fungsi-05" />
+
+<Exercise id="php-fungsi-06" />
+
+<Exercise id="php-fungsi-07" />

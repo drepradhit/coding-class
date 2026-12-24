@@ -1,179 +1,121 @@
 ---
-title: Flex Container
-description: Turn on Flexbox on the parent and control direction and spacing between items.
+title: "Flexbox"
+description: "Put the shop's name and menu on one line."
 track: css
 module: Flexbox
 order: 1
-duration: 14
 level: pemula
-exercises: [css-flex-01, css-flex-02, css-flex-03]
 tags: [flexbox, display, flex-direction, justify-content, gap]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-flex-05, css-flex-06, css-flex-07]
+updatedAt: 2026-12-24
 ---
 
-## Why doesn't `width: 50%` line things up?
+## Goal
 
-<Chat>
-<Say who="kamu">I want three divs side by side. I gave each `width: 33%` but they still stack.</Say>
-<Say who="bit">Because `div` is a block element — it always starts on a new line. Turn on Flexbox on the **parent**, and the children line up automatically without you touching each one.</Say>
-</Chat>
+Your shop's header has the name on the left and the menu on the right, on one line.
 
-## Shelves and products
+## Before you start
 
-<Compare>
-<Side title="Without Flexbox" tone="coral" good={false}>
+Open `index.html`. Its `<header>` holds the shop's name and a `<nav>` with a `<ul>`. Open `style.css` too.
 
-Every div is like a big box dropped on a warehouse floor: it takes up a full row and stacks downward.
-
-</Side>
-<Side title="With Flexbox" tone="teal" good>
-
-The parent becomes a **shelf**. Children line up neatly left to right, and you can control their spacing and alignment.
-
-</Side>
-</Compare>
-
-## One property, big change
-
-Add `display: flex` to the **parent** (not the children):
+## One line on the parent
 
 <TryIt>
+
 ```html
 <style>
-  .shelf {
-    display: flex;
-    background: #f0f9ff;
-    padding: 8px;
-    gap: 8px;
-  }
-  .product {
-    background: #bde6dc;
-    padding: 12px 16px;
-    border-radius: 6px;
-  }
-</style>
-
-<div class="shelf">
-  <div class="product">Coffee</div>
-  <div class="product">Tea</div>
-  <div class="product">Milk</div>
-</div>
-```
-</TryIt>
-
-Without touching the HTML at all, three divs line up side by side.
-
-<FlexLab controls={["flex-direction", "justify-content", "gap"]} items={3} />
-
-## flex-direction: which way do children flow?
-
-<KeyTerm term="flex-direction">Sets the main axis of the flex container: `row` (left–right, default), `row-reverse`, `column` (top–bottom), or `column-reverse`.</KeyTerm>
-
-<TryIt>
-```html
-<style>
-  .top-nav { display: flex; flex-direction: row; gap: 8px; }
-  .side-nav { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
-  a { background: #dbeafe; padding: 6px 12px; text-decoration: none; border-radius: 4px; }
-</style>
-
-<nav class="top-nav">
-  <a href="#">Home</a>
-  <a href="#">Menu</a>
-  <a href="#">Contact</a>
-</nav>
-
-<nav class="side-nav">
-  <a href="#">Home</a>
-  <a href="#">Menu</a>
-  <a href="#">Contact</a>
-</nav>
-```
-</TryIt>
-
-## justify-content: alignment on the main axis
-
-`justify-content` controls **how children are placed along the main axis** (horizontal for `row`, vertical for `column`):
-
-```text
-flex-start    → packed to the start (default)
-flex-end      → packed to the end
-center        → centered
-space-between → edge to edge, space between items
-space-around  → equal space on each side of every item
-space-evenly  → truly equal space in every gap
-```
-
-<TryIt>
-```html
-<style>
-  .row {
-    display: flex;
-    justify-content: space-between;
-    background: #f1f5f9;
-    padding: 8px;
-    gap: 8px;
-  }
-  .item { background: #c7d2fe; padding: 8px 14px; border-radius: 4px; }
+  .row { display: flex; gap: 12px; background: #fef3c7; padding: 12px; }
+  .row div { background: firebrick; color: white; padding: 12px; }
 </style>
 
 <div class="row">
-  <div class="item">Logo</div>
-  <div class="item">Search</div>
-  <div class="item">Login</div>
+  <div>Donuts</div>
+  <div>Sponge</div>
+  <div>Tarts</div>
 </div>
 ```
+
 </TryIt>
 
-Try changing `space-between` to `center` or `space-evenly` and see the difference.
+`display: flex` goes on the **parent**, and its **direct children** line up. Remove it and all three stack again.
 
-## gap: clean spacing
+`gap` adds space **between** items, not at the edges. It is easier than `margin`.
 
-<KeyTerm term="gap">The space between flex items (and grid items). Cleaner than `margin` because it adds no space on the outer edges of the container.</KeyTerm>
+## Try the values
 
-<Compare>
-<Side title="Using margin" tone="coral" good={false}>
+<FlexLab controls={["flex-direction", "justify-content", "gap"]} items={3} />
 
-```css
-.item { margin-right: 12px; }
-/* The last item also gets a right margin — wrong */
+| Property | It sets |
+|---|---|
+| `flex-direction` | The direction: `row` (side by side) or `column` (stacked) |
+| `justify-content` | How space is shared **along** the line |
+| `gap` | Space between items |
+
+| `justify-content` | Result |
+|---|---|
+| `flex-start` | Together at the start |
+| `center` | Together in the middle |
+| `flex-end` | Together at the end |
+| `space-between` | End to end, the rest shared in between |
+
+## The shop's header
+
+<TryIt>
+
+```html
+<style>
+  header { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: gold; }
+  nav ul { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }
+</style>
+
+<header>
+  <strong>Rani's Shop</strong>
+  <nav>
+    <ul>
+      <li><a href="#">Menu</a></li>
+      <li><a href="#">Location</a></li>
+    </ul>
+  </nav>
+</header>
 ```
 
-</Side>
-<Side title="Using gap" tone="teal" good>
+</TryIt>
 
-```css
-.shelf { display: flex; gap: 12px; }
-/* Only between items, not at the edges */
-```
+There are **two** flexboxes. `<header>` lines up the name and `<nav>`. `<ul>` lines up its links. Flexbox does not reach grandchildren.
 
-</Side>
-</Compare>
+## Do it in your project
 
 <Steps>
 
-1. Add `display: flex` to the **parent**, not the children.
-2. Set direction with `flex-direction` (default: `row`).
-3. Use `justify-content` to align along the main axis.
-4. Use `gap` for clean spacing between items.
+1. Use flexbox on `<header>` and on `nav ul`, as in the example.
+2. Remove the built-in `list-style` and `padding` from the `ul`.
+3. In DevTools, find `<header>` in the **Elements** tab and press the **flex** label next to it. Guide lines appear on the page.
 
 </Steps>
 
-<Callout type="tip">
-Not sure which element is the parent? Think of `display: flex` as "activate shelf mode." All **direct** children of that element become flex items. Grandchildren are not affected.
-</Callout>
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| Items still stack | `display: flex` is on the children | Move it to the parent |
+| The `<li>` still stack | You put flex on `<nav>` | Put it on `<ul>` |
+| `space-between` shows nothing | There is no space left | The parent must be wider than its items |
+
+## Summary
 
 <Recap>
 
-- `display: flex` on the parent activates Flexbox; all direct children become flex items.
-- `flex-direction: row` (default) lines up sideways; `column` stacks downward.
-- `justify-content` aligns items along the main axis.
-- `gap` adds spacing between items without margin side-effects.
+- `display: flex` on the parent lines up its direct children.
+- `justify-content` works along the line.
+- `gap` adds space between items.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-flex-01" />
-<Exercise id="css-flex-02" />
-<Exercise id="css-flex-03" />
+<Exercise id="css-flex-05" />
+
+<Exercise id="css-flex-06" />
+
+<Exercise id="css-flex-07" />

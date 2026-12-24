@@ -1,108 +1,136 @@
 ---
-title: Classes and Properties
-description: Build a class with a constructor, get/set properties, and validation, then meet records for simple data.
+title: "Classes and Properties"
+description: "Keep data together with its rules, so the stock never drops below zero."
 track: csharp
 module: Object-Oriented Programming
 order: 1
-duration: 8
 level: menengah
-exercises: [csharp-class-01, csharp-class-02]
 tags: [class, object, constructor, property, get, set, record]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-class-03, csharp-class-04, csharp-class-05]
+updatedAt: 2026-12-24
 ---
 
-## Classes and objects
+## Goal
+
+You can write a class that looks after its data, and know when a record is enough.
+
+## Before you start
+
+The .NET SDK from the [first lesson](/belajar/csharp/dasar-csharp/halo-csharp), and the folder `learn-csharp` open in VS Code together with its terminal.
+
+## A cake that guards its stock
+
+Create `cake.cs`:
 
 ```csharp
-class Pet
+var donut = new Cake("Donut", 7000, 5);
+Console.WriteLine($"Sell 2: {donut.Sell(2)}");
+Console.WriteLine($"Sell 9: {donut.Sell(9)}");
+Console.WriteLine(donut);
+
+class Cake(string name, int price, int stock)
 {
-    public string Name { get; }
-    private int _hunger;
+    public string Name { get; } = name;
+    public int Price { get; } = price;
+    public int Stock { get; private set; } = stock;
 
-    public int Hunger
+    public bool Sell(int quantity)
     {
-        get => _hunger;
-        set => _hunger = Math.Clamp(value, 0, 100);
+        if (quantity < 1 || quantity > Stock) return false;
+        Stock -= quantity;
+        return true;
     }
 
-    public Pet(string name)
-    {
-        Name = name;
-        Hunger = 50;
-    }
-
-    public void Feed() => Hunger -= 30;
+    public override string ToString() => $"{Name} (left {Stock})";
 }
+```
 
-var pet = new Pet("Moci");
-pet.Feed();
-pet.Feed();
-Console.WriteLine($"{pet.Name} hunger {pet.Hunger}");
-pet.Hunger = 500;
-Console.WriteLine(pet.Hunger);
+```bash
+dotnet run cake.cs
 ```
 
 <Output>
-Moci hunger 0
-100
+Sell 2: True
+Sell 9: False
+Donut (left 3)
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="Constructor">new Pet("Moci")</FlowStep>
-<FlowStep icon="search" title="get">Reads the value</FlowStep>
-<FlowStep icon="fix" title="set">Changes it, optionally with rules</FlowStep>
-</Flow>
+| Part | Meaning |
+|---|---|
+| `class Cake(string name, ...)` | The **constructor**: what you need to create a cake |
+| `{ get; }` | You can read it, and it never changes |
+| `{ get; private set; }` | Others may read it, only the inside may change it |
+| `public` | Others may use it. Without it, it is closed |
+| `override string ToString()` | What shows when you print the object |
 
-## Properties, not public fields
-
-<Compare>
-<Side title="public int Hunger;" tone="coral" good={false}>
-
-A public field: anyone can set 500 or -9 with no checks.
-
-</Side>
-<Side title="public int Hunger { get; set; }" tone="teal" good>
-
-A property: looks like a variable from outside, but you can add rules to `set` at any time.
-
-</Side>
-</Compare>
-
-<Chat>
-<Say who="kamu">`Name` only has `get`?</Say>
-<Say who="bit">That means it can only be set in the constructor and never changes afterwards. A pet's name doesn't keep changing.</Say>
-</Chat>
-
-## record: a class for data
-
-For data that just gets passed around, `record` writes the constructor, properties, and value comparison for you:
+Create `cheat.cs`:
 
 ```csharp
-record Item(string Name, int Price);
+var donut = new Cake();
+donut.Stock = 999;
 
-var a = new Item("Potion", 50);
-var b = new Item("Potion", 50);
-Console.WriteLine(a == b);
-Console.WriteLine(a);
+class Cake
+{
+    public int Stock { get; private set; } = 5;
+}
+```
+
+```bash
+dotnet run cheat.cs
 ```
 
 <Output>
-True
-Item \{ Name = Potion, Price = 50 \}
+cheat.cs(2,1): error CS0272: The property or indexer 'Cake.Stock' cannot be used in this context because the set accessor is inaccessible
 </Output>
+
+## A record is only data
+
+Create `receipt.cs`:
+
+```csharp
+var line = new Line("Donut", 2);
+Console.WriteLine(line);
+Console.WriteLine(line == new Line("Donut", 2));
+Console.WriteLine(line with { Quantity = 5 });
+
+record Line(string Cake, int Quantity);
+```
+
+```bash
+dotnet run receipt.cs
+```
+
+<Output>
+Line &#123; Cake = Donut, Quantity = 2 &#125;
+True
+Line &#123; Cake = Donut, Quantity = 5 &#125;
+</Output>
+
+A `record` gives you a tidy text, comparing contents with `==`, and copies through `with`. What it holds cannot change. Two `class` objects with the same contents still count as different.
+
+<Exercise id="csharp-class-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `CS0272: ... the set accessor is inaccessible` | `private set` | Go through a method such as `Sell` |
+| `CS0122: 'Cake.Sell(int)' is inaccessible due to its protection level` | A missing `public` | Add it in front |
+| It only shows `Cake` | There is no `ToString` | Add one, or use a `record` |
 
 ## Summary
 
 <Recap>
 
-- A class holds a constructor, properties, and methods; objects are made with `new`.
-- `{ get; set; }` properties are safer than public fields and can carry rules.
-- A `get`-only property can only be set in the constructor.
-- `record` suits simple data and compares contents with `==`.
+- A property with `private set` guards data.
+- `public` opens something up, without it, it is closed.
+- A `record` for data that does not change.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="csharp-class-01" />
-<Exercise id="csharp-class-02" />
+<Exercise id="csharp-class-04" />
+
+<Exercise id="csharp-class-05" />

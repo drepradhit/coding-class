@@ -1,4 +1,5 @@
 import { id } from "../i18n/id";
+import { fill } from "../i18n/locale";
 import { SAMPLE_DB } from "./sql-sample";
 
 const SQLJS = "https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";
@@ -47,4 +48,29 @@ export function runSql(code: string, { seed = SAMPLE_DB, timeoutMs = 60_000, tex
     w.onmessage = (e) => done(e.data.type === "error" ? { tables: [], error: e.data.text, changes: 0 } : { tables: e.data.tables, changes: e.data.changes });
     w.postMessage({ code, seed });
   });
+}
+
+/** Why SQLite refused the query, in plain words. Empty when the message is not one beginners usually meet. */
+export function explainSql(error: string, why: typeof id.sqlWhy) {
+  const rules: [RegExp, string][] = [
+    [/near "(.+?)": syntax error/, why.near],
+    [/no such column: "?([\w.]+)/, why.column],
+    [/no such table: (\S+)/, why.table],
+    [/no such function: (\S+)/, why.function],
+    [/incomplete input/, why.unfinished],
+    [/unrecognized token/, why.quote],
+    [/ambiguous column name: (\S+)/, why.ambiguous],
+    [/misuse of aggregate/, why.aggregate],
+    [/UNIQUE constraint failed: ([^\n]+)/, why.unique],
+    [/NOT NULL constraint failed: (\S+)/, why.notNull],
+    [/CHECK constraint failed: ([^\n]+)/, why.check],
+    [/FOREIGN KEY constraint failed/, why.foreign],
+    [/table (\S+) already exists/, why.exists],
+    [/table (\S+) has (\d+) columns but (\d+) values|(\d+) values for (\d+) columns/, why.values],
+  ];
+  for (const [pattern, text] of rules) {
+    const m = pattern.exec(error);
+    if (m) return fill(text, m[1] ?? "");
+  }
+  return "";
 }

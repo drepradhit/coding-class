@@ -1,188 +1,108 @@
 ---
-title: Apa Itu React?
-description: Mengenal React, kenapa banyak dipakai, dan cara berpikirnya yang berbeda dari JavaScript biasa.
+title: "Apa Itu React?"
+description: "Kamu menulis seperti apa tampilannya, React yang memperbarui halamannya."
 track: react
 module: Pengenalan
 order: 1
-duration: 12
 level: pemula
-exercises: [react-intro-01, react-intro-02, react-intro-03]
 tags: [react, komponen, deklaratif, "virtual dom"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-intro-04, react-intro-05, react-intro-06]
+updatedAt: 2026-12-24
 ---
 
-## Kenapa ada React?
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku sudah bisa JavaScript dan DOM. Kenapa masih harus belajar React?</Say>
-<Say who="bit">Coba bayangkan halaman toko online. Setiap kali keranjang berubah, kamu harus mengubah angka di ikon keranjang, daftar barang, total harga, dan tombol checkout. Dengan DOM biasa, semua itu kamu ubah satu per satu. Lupa satu, tampilannya jadi tidak cocok. React mengurus pekerjaan itu untukmu.</Say>
-</Chat>
+Kamu tahu masalah apa yang diselesaikan React, dan sudah menjalankan komponen pertamamu.
 
-**React** adalah library JavaScript untuk membangun tampilan (user interface). React dibuat oleh tim Facebook (sekarang Meta) dan sekarang dipakai di banyak aplikasi besar, dari media sosial sampai aplikasi kasir.
+## Sebelum mulai
 
-React tidak menggantikan HTML, CSS, atau JavaScript. React **memakai** ketiganya, lalu memberimu cara yang lebih rapi untuk menyusunnya.
+- [JavaScript](/belajar/javascript) dasar: fungsi, objek, array, dan `map`.
+- [HTML](/belajar/html) dasar.
+- Belum perlu memasang apa pun. Contohnya jalan di halaman ini.
 
-## Analogi: menu warung vs memasak sendiri
+## Masalah yang mau diselesaikan
 
-<Compare>
-<Side title="DOM biasa: imperatif" tone="coral">
+Dengan JavaScript biasa, setiap perubahan kamu kerjakan sendiri:
 
-Kamu masuk dapur dan memberi perintah langkah demi langkah:
+```js
+let count = 0;
+button.addEventListener("click", () => {
+  count = count + 1;
+  document.querySelector("#count").textContent = count;
+  document.querySelector("#badge").textContent = count;
+});
+```
 
-- Cari elemen angka keranjang.
-- Ganti teksnya jadi 3.
-- Cari elemen total.
-- Hitung ulang, tulis Rp45.000.
+Ada dua tempat yang menampilkan jumlah, jadi ada dua baris yang harus diingat. Lupa satu, dan halamannya menampilkan dua angka berbeda.
 
-Kamu yang mengatur **cara** mengubah tampilan.
+## Cara React
 
-</Side>
-<Side title="React: deklaratif" tone="teal">
+Kamu hanya menulis: "kalau `count` segini, halamannya seperti ini". React yang memperbarui tempat yang berubah.
 
-Kamu cukup bilang ke pelayan warung:
-
-- "Keranjangku isinya 3 barang."
-
-React yang menyiapkan tampilan yang cocok. Kamu hanya menjelaskan **apa** yang ingin ditampilkan.
-
-</Side>
-</Compare>
-
-Cara kerja kedua ini disebut **deklaratif**. Kamu mendeskripsikan hasil akhirnya, bukan langkah-langkahnya.
-
-<KeyTerm term="Deklaratif">Gaya menulis kode yang menjelaskan hasil yang diinginkan, bukan urutan langkah untuk mencapainya. Kebalikannya adalah imperatif.</KeyTerm>
-
-## Lihat bedanya langsung
-
-Ini penghitung yang ditulis dengan DOM biasa. Perhatikan bahwa kita harus menyuruh browser mengubah teks secara manual:
+Tekan **Coba sendiri**, lalu klik tombolnya:
 
 <TryIt>
-```html
-<p>Jumlah gorengan: <span id="count">0</span></p>
-<button id="add">Tambah</button>
 
-<script>
-  let count = 0;
-  document.querySelector("#add").addEventListener("click", () => {
-    count = count + 1;
-    // We must update the page ourselves
-    document.querySelector("#count").textContent = count;
-  });
-</script>
+```jsx
+import { useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <main>
+      <h1>Toko Rani</h1>
+      <p>Donat di keranjang: {count}</p>
+      <button onClick={() => setCount(count + 1)}>Tambah</button>
+    </main>
+  );
+}
 ```
+
 </TryIt>
 
-Sekarang versi React. React dimuat dari internet di dalam jendela hasil, jadi tunggu sebentar sampai tombolnya muncul:
+Tidak ada `querySelector`. Saat `setCount` dipanggil, React menjalankan `App` lagi dan memperbarui angkanya.
 
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+## Tiga kata yang akan sering muncul
 
-<div id="root"></div>
+| Kata | Artinya | Di contoh |
+|---|---|---|
+| **Komponen** | Fungsi yang memberi tampilan | `App` |
+| **JSX** | HTML yang ditulis di dalam JavaScript | `<main>...</main>` |
+| **State** | Data yang diingat dan bisa berubah | `count` |
 
-<script type="text/babel">
-  function App() {
-    const [count, setCount] = React.useState(0);
-    return (
-      <div>
-        <p>Jumlah gorengan: {count}</p>
-        <button onClick={() => setCount(count + 1)}>Tambah</button>
-      </div>
-    );
-  }
+## Kapan butuh React?
 
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
-```
-</TryIt>
+- **Cocok:** halaman yang banyak berubah saat dipakai, seperti keranjang, form panjang, atau obrolan.
+- **Tidak perlu:** halaman yang hanya dibaca, seperti profil toko satu halaman. HTML dan CSS sudah cukup.
 
-Tidak ada `querySelector`, tidak ada `textContent`. Kita hanya bilang "paragraf ini menampilkan `count`". Saat `count` berubah, React memperbarui layar sendiri. Jangan khawatir kalau kodenya masih asing. Setiap bagiannya akan kita bahas pelan-pelan.
+## Coba ubah
 
-## Tiga ide besar React
+1. Ganti `Tambah` menjadi kata lain.
+2. Tambahkan `<p>Total: Rp{count * 7000}</p>` di bawah jumlah. Klik tombolnya. Kamu tidak perlu memperbarui totalnya sendiri.
 
-<Flow>
-<FlowStep icon="puzzle" title="Komponen">Tampilan dipecah jadi potongan kecil yang bisa dipakai ulang, seperti balok LEGO</FlowStep>
-<FlowStep icon="database" title="State">Data yang bisa berubah, misalnya isi keranjang atau teks yang diketik</FlowStep>
-<FlowStep icon="desktop" title="Render ulang">Saat state berubah, React menggambar ulang bagian yang perlu saja</FlowStep>
-</Flow>
+<Exercise id="react-intro-04" />
 
-### 1. Komponen
+## Kesalahan yang sering terjadi
 
-Halaman dipecah menjadi potongan kecil. Setiap potongan adalah **komponen**: fungsi JavaScript yang mengembalikan tampilan. Halaman toko bisa terdiri dari komponen seperti ini:
-
-<DomTree html={`<App><Header><Logo></Logo><CartIcon></CartIcon></Header><ProductList><ProductCard></ProductCard><ProductCard></ProductCard></ProductList><Footer></Footer></App>`} />
-
-Klik kotaknya. `ProductCard` cukup ditulis sekali, lalu dipakai berkali-kali dengan data yang berbeda.
-
-### 2. State
-
-**State** adalah ingatan sebuah komponen. Jumlah gorengan di contoh tadi adalah state. Isi kolom pencarian juga state.
-
-### 3. Render ulang otomatis
-
-Saat state berubah, React menjalankan ulang komponennya, membandingkan hasil baru dengan yang lama, lalu hanya mengubah bagian DOM yang berbeda. Proses membandingkan ini sering disebut memakai **virtual DOM**.
-
-<Flow>
-<FlowStep icon="user" title="Klik">Pengguna menekan tombol Tambah</FlowStep>
-<FlowStep icon="database" title="State berubah">`count` dari 0 menjadi 1</FlowStep>
-<FlowStep icon="cpu" title="React menghitung">Komponen dijalankan ulang, hasilnya dibandingkan</FlowStep>
-<FlowStep icon="desktop" title="Layar diperbarui">Hanya angka yang berubah</FlowStep>
-</Flow>
-
-## React itu library, bukan framework
-
-React hanya mengurus **tampilan**. Untuk hal lain seperti pindah halaman (routing) atau mengambil data, kamu memilih alat tambahan sendiri. Itulah kenapa ada framework yang dibangun di atas React, seperti **Next.js**. Coding Class sendiri dibuat dengan Next.js, jadi halaman yang sedang kamu baca ini juga dirakit dari komponen React.
-
-## Yang perlu kamu kuasai dulu
-
-<Steps>
-
-1. HTML: tag, atribut, form.
-2. CSS: class, flexbox dasar.
-3. JavaScript: variabel, fungsi, arrow function, array (`map`, `filter`), object, destructuring, dan spread `...`.
-4. Sedikit DOM dan event, supaya kamu bisa merasakan apa yang dipermudah React.
-
-</Steps>
-
-<Callout type="tip">
-Kalau `map`, `filter`, destructuring, atau spread masih terasa asing, ulangi dulu materi JavaScript Modern. React memakai fitur-fitur itu di hampir setiap baris.
-</Callout>
-
-## Salah paham yang sering terjadi
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- "React itu bahasa pemrograman baru."
-- "Dengan React aku tidak perlu belajar JavaScript."
-- "React mengubah seluruh halaman setiap ada perubahan."
-
-</Side>
-<Side title="Yang benar" tone="teal" good>
-
-- React adalah library **JavaScript**.
-- Semakin kuat JavaScript-mu, semakin mudah React.
-- React hanya mengubah bagian DOM yang benar-benar berbeda.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `useState is not defined` | Baris `import` terhapus | Tulis lagi di baris pertama |
+| Halaman kosong | Ada tanda yang belum ditutup | Baca pesan di bawah pratinjau. Dia menyebut barisnya |
+| Mencampur `querySelector` dengan React | Dua pihak mengubah halaman yang sama | Ubah state, biarkan React yang menggambar |
 
 ## Ringkasan
 
 <Recap>
 
-- React adalah library JavaScript untuk membangun tampilan.
-- React bersifat deklaratif: kamu menjelaskan **apa** yang tampil, React mengurus **cara** memperbaruinya.
-- Tampilan dipecah jadi **komponen** yang bisa dipakai ulang.
-- **State** adalah data yang bisa berubah. Saat state berubah, React me-render ulang.
-- React hanya mengurus tampilan. Routing dan lainnya memakai alat tambahan atau framework seperti Next.js.
+- Kamu menjelaskan tampilannya, React yang memperbarui.
+- Komponen adalah fungsi, JSX adalah tampilannya, state adalah datanya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-intro-01" />
-<Exercise id="react-intro-02" />
-<Exercise id="react-intro-03" />
+<Exercise id="react-intro-05" />
+
+<Exercise id="react-intro-06" />

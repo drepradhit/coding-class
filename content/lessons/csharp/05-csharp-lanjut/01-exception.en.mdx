@@ -1,107 +1,148 @@
 ---
-title: Exceptions
-description: Catch errors with try, catch, and finally, throw your own, and clean up resources with using.
+title: "Exceptions and Files"
+description: "Handle failures without stopping the program."
 track: csharp
 module: Advanced C#
 order: 1
-duration: 7
 level: menengah
-exercises: [csharp-exception-01, csharp-exception-02]
 tags: [exception, try, catch, finally, throw, using]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-exception-03, csharp-exception-04, csharp-exception-05]
+updatedAt: 2026-12-24
 ---
 
-## Catch it before the program falls over
+## Goal
+
+You can catch failures, make errors of your own and close files safely.
+
+## Before you start
+
+The .NET SDK from the [first lesson](/belajar/csharp/dasar-csharp/halo-csharp), and the folder `learn-csharp` open in VS Code together with its terminal.
+
+## Catch a failure
+
+Create `parse.cs`:
+
+```csharp
+int ReadQuantity(string text)
+{
+    try
+    {
+        return int.Parse(text);
+    }
+    catch (FormatException)
+    {
+        Console.WriteLine($"Not a number: {text}");
+        return 0;
+    }
+    finally
+    {
+        Console.WriteLine("Done reading");
+    }
+}
+
+Console.WriteLine(ReadQuantity("3"));
+Console.WriteLine(ReadQuantity("three"));
+```
+
+```bash
+dotnet run parse.cs
+```
+
+<Output>
+Done reading
+3
+Not a number: three
+Done reading
+0
+</Output>
+
+| Part | When it runs |
+|---|---|
+| `try` | It is always tried |
+| `catch (FormatException)` | Only when the text is no number |
+| `finally` | Always, whether it worked or not |
+
+For what a user types, `int.TryParse` is simpler. `try` suits things you do not control, such as files and the internet.
+
+## Refuse with an error of your own
+
+Create `refuse.cs`:
 
 ```csharp
 try
 {
-    int[] slots = new int[3];
-    slots[5] = 1;
+    Sell(stock: 4, quantity: 10);
 }
-catch (IndexOutOfRangeException)
+catch (SoldOutException error)
 {
-    Console.WriteLine("That slot doesn't exist");
+    Console.WriteLine($"Refused: {error.Message}");
 }
-catch (Exception e)
+
+void Sell(int stock, int quantity)
 {
-    Console.WriteLine($"Some other error: {e.Message}");
+    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+    if (quantity > stock) throw new SoldOutException($"only {stock}");
 }
-finally
-{
-    Console.WriteLine("Check finished");
-}
+
+class SoldOutException(string message) : Exception(message);
+```
+
+```bash
+dotnet run refuse.cs
 ```
 
 <Output>
-That slot doesn't exist
-Check finished
+Refused: only 4
 </Output>
 
-<Flow>
-<FlowStep icon="code" title="try">Try it</FlowStep>
-<FlowStep icon="bug" title="catch (specific)">The best match catches first</FlowStep>
-<FlowStep icon="bug" title="catch (Exception)">The last safety net</FlowStep>
-<FlowStep icon="check" title="finally">Always runs</FlowStep>
-</Flow>
+`throw` stops this method and looks for the nearest `catch` in whoever called it.
 
-<Callout type="tip">
-Put the most specific `catch` first. `Exception` catches everything, so it goes last.
-</Callout>
+## A file is always closed
 
-## Throwing your own errors
+Create `note.cs`:
 
 ```csharp
-static void Withdraw(decimal balance, decimal amount)
+using (var writer = new StreamWriter("note.txt"))
 {
-    if (amount <= 0)
-        throw new ArgumentException("Amount must be more than 0");
-    if (amount > balance)
-        throw new InvalidOperationException("Not enough balance");
-    Console.WriteLine("Done");
+    writer.WriteLine("Open at 8");
 }
 
-try { Withdraw(10000m, 50000m); }
-catch (InvalidOperationException e) { Console.WriteLine(e.Message); }
+Console.WriteLine(File.ReadAllText("note.txt").Trim());
+```
+
+```bash
+dotnet run note.cs
 ```
 
 <Output>
-Not enough balance
+Open at 8
 </Output>
 
-## using: closes itself
+`using` closes the file at the end of the `{ }`, even when something inside fails. Without it, the text may not be saved yet.
 
-```csharp
-using var writer = new StreamWriter("notes.txt");
-writer.WriteLine("Learned C# today");
-// writer is closed automatically when the block ends, even on an error
-```
+<Exercise id="csharp-exception-03" />
 
-<Compare>
-<Side title="Without using" tone="coral" good={false}>
+## Common mistakes
 
-You must remember to call `Dispose()` or `Close()`, including when errors happen.
-
-</Side>
-<Side title="using var" tone="teal" good>
-
-Closed automatically at the end of the block, whatever happens.
-
-</Side>
-</Compare>
+| What you see | Why | What to do |
+|---|---|---|
+| `Unhandled exception. System.FormatException` | Nobody catches it | `try` and `catch`, or `TryParse` |
+| Every bug is hidden | An empty `catch (Exception)` | Catch only the kind you expect |
+| The file is empty | It was not closed | `using` |
 
 ## Summary
 
 <Recap>
 
-- `try` / `catch` / `finally` catch errors; specific catches first.
-- `throw new ...Exception("message")` throws your own error.
-- `e.Message` holds the error message.
-- `using` closes files and other resources automatically.
+- A specific `catch`, not `Exception`.
+- `throw` for a broken rule.
+- `using` for everything that has to be closed.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="csharp-exception-01" />
-<Exercise id="csharp-exception-02" />
+<Exercise id="csharp-exception-04" />
+
+<Exercise id="csharp-exception-05" />

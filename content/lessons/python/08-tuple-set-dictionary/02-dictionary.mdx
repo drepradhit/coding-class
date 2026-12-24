@@ -1,166 +1,137 @@
 ---
-title: Dictionary
-description: Menyimpan data berpasangan kunci dan nilai dengan dictionary, membaca, menambah, mengubah, dan menghapus isinya.
+title: "Dictionary"
+description: "Cari nilai lewat nama, bukan lewat nomor."
 track: python
 module: Tuple, Set & Dictionary
 order: 2
-duration: 14
 level: pemula
-exercises: [python-dict-01, python-dict-02, python-dict-03]
 tags: [dictionary, dict, key, value]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-dict-05, python-dict-06, python-dict-07]
+updatedAt: 2026-12-24
 ---
 
-## Mencari lewat nama, bukan nomor
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku nyimpen harga menu di list: `[18000, 8000, 12000]`. Tapi aku jadi lupa, 8000 itu harga apa?</Say>
-<Say who="bit">Itulah gunanya **dictionary**. Setiap nilai diberi **kunci** berupa nama: `"teh": 8000`. Kamu mencari harga teh lewat kata `"teh"`, bukan lewat nomor urut.</Say>
-</Chat>
+Kamu bisa menyimpan harga setiap kue, lalu mencarinya dengan namanya.
 
-Bayangkan kamus bahasa. Kamu mencari kata "kucing" (kunci), lalu menemukan artinya (nilai). Kamu tidak perlu tahu kata itu ada di halaman berapa. Daftar menu di warung juga begitu: nama menu, lalu harganya.
+## Sebelum mulai
 
-```text
- kunci (key)        nilai (value)
- "kopi"       →     18000
- "teh"        →     8000
- "roti"       →     12000
-```
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-## Membuat dictionary
-
-Dictionary ditulis dengan kurung kurawal, berisi pasangan `kunci: nilai` yang dipisah koma.
+## Kunci dan nilai
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
-print(prices)
-print(prices["teh"])
-print(len(prices), "menu")
 
-student = {"name": "Rani", "age": 17, "city": "Bandung"}
-print(student["name"], "dari", student["city"])
+```py
+prices = {"Donat": 4000, "Pie": 15000, "Brownies": 38000}
+print(prices["Pie"])
+print(len(prices))
+print("Lapis" in prices)
 ```
+
 </TryIt>
 
-<MemorySteps code={`prices = {"kopi": 18000, "teh": 8000}\ntea = prices["teh"]\nprint(tea)`} steps={[{ line: 1, vars: { prices: "{'kopi': 18000, 'teh': 8000}" }, note: "Satu kotak berisi dua pasangan kunci dan nilai." }, { line: 2, vars: { tea: "8000" }, note: "Python mencari kunci teh lalu mengambil nilainya." }, { line: 3, out: "8000" }]} />
+Setiap isi punya **kunci** (`"Pie"`) dan **nilai** (`15000`), dipisah titik dua. `in` memeriksa kuncinya, bukan nilainya.
 
-<KeyTerm term="key">Label unik untuk mencari sebuah nilai di dictionary. Biasanya string, bisa juga angka atau tuple. Tidak boleh ada dua kunci yang sama.</KeyTerm>
-
-## Menambah dan mengubah
-
-Caranya sama: tulis `dict[kunci] = nilai`. Kalau kuncinya belum ada, pasangan baru dibuat. Kalau sudah ada, nilainya diganti.
+## Menambah, mengubah, menghapus
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000}
-prices["jus"] = 15000     # new key, added
-prices["kopi"] = 20000    # existing key, updated
+
+```py
+prices = {"Donat": 4000}
+prices["Pie"] = 15000
+prices["Donat"] = 4500
+print(prices)
+del prices["Pie"]
 print(prices)
 ```
+
 </TryIt>
 
-<MemorySteps code={`stock = {"telur": 30}\nstock["beras"] = 10\nstock["telur"] -= 6\nprint(stock)`} steps={[{ line: 1, vars: { stock: "{'telur': 30}" } }, { line: 2, vars: { stock: "{'telur': 30, 'beras': 10}" }, note: "Kunci beras belum ada, jadi pasangan baru ditambahkan." }, { line: 3, vars: { stock: "{'telur': 24, 'beras': 10}" }, note: "Kunci telur sudah ada, nilainya dikurangi 6." }, { line: 4, out: "{'telur': 24, 'beras': 10}" }]} />
+Caranya sama untuk menambah dan mengubah: kalau kuncinya sudah ada, nilainya ditimpa. Satu kunci hanya ada satu.
 
-## Menghapus
+## Kunci yang tidak ada
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000, "roti": 12000}
-del prices["roti"]
-print(prices)
 
-removed = prices.pop("teh")   # remove and return the value
-print("Dihapus:", removed)
-print(prices)
+```py
+prices = {"Donat": 4000}
+print(prices["Lapis"])
 ```
+
 </TryIt>
 
-## Mengecek kunci
+`KeyError: 'Lapis'` menyebut kunci yang tidak ditemukan. Huruf besar dan kecil dihitung: `"donat"` juga gagal.
 
-Meminta kunci yang tidak ada memunculkan `KeyError`. Cek dulu dengan `in`:
+## Satu hal dengan beberapa data
 
 <TryIt>
-```python
-prices = {"kopi": 18000, "teh": 8000}
-order = "jus"
-if order in prices:
-    print(order, "harganya", prices[order])
-else:
-    print("Maaf,", order, "tidak ada di menu")
+
+```py
+order = {
+    "name": "Sari",
+    "items": ["Donat", "Pie"],
+    "paid": False,
+}
+order["paid"] = True
+order["items"].append("Lapis")
+print(order)
 ```
+
 </TryIt>
 
-`in` pada dictionary mengecek **kunci**, bukan nilai. `"kopi" in prices` bernilai True, tapi `18000 in prices` bernilai False.
-
-## Contoh: menghitung kemunculan
-
-Pola klasik: memakai dictionary sebagai penghitung.
+## Menghitung kemunculan
 
 <TryIt>
-```python
-votes = ["bakso", "soto", "bakso", "sate", "bakso", "soto"]
-count = {}
-for food in votes:
-    if food in count:
-        count[food] += 1
+
+```py
+sold = ["Donat", "Pie", "Donat", "Donat"]
+counts = {}
+for cake in sold:
+    if cake in counts:
+        counts[cake] += 1
     else:
-        count[food] = 1
-print(count)
+        counts[cake] = 1
+print(counts)
 ```
+
 </TryIt>
+
+Yang pertama kali muncul dibuat dulu dengan nilai 1. Materi berikutnya punya cara yang lebih singkat.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Buat dengan kurung kurawal: `{"kunci": nilai}`.
-2. Baca dengan `d["kunci"]`.
-3. Tambah atau ubah dengan `d["kunci"] = nilai`.
-4. Hapus dengan `del d["kunci"]` atau `d.pop("kunci")`.
-5. Cek dulu dengan `"kunci" in d` supaya tidak `KeyError`.
+1. Di `menu.py`, ubah menunya menjadi dictionary: `menu = {"Donat": 4000, "Pie": 15000}`.
+2. Tanyakan nama kuenya, rapikan dengan `.strip().title()`.
+3. Kalau ada di menu, tampilkan harganya. Kalau tidak, tampilkan `Belum ada di menu`.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-prices = {"kopi": 18000}
-print(prices[0])
-print(prices[kopi])
-```
-
-- Dictionary tidak punya indeks 0: `KeyError`.
-- `kopi` tanpa kutip dianggap nama variabel: `NameError`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-prices = {"kopi": 18000}
-print(prices["kopi"])
-```
-
-Pakai kuncinya persis, termasuk tanda kutip.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `KeyError` | Kuncinya tidak ada atau beda huruf | Periksa dengan `in` |
+| `unhashable type: 'list'` | List dipakai sebagai kunci | Pakai teks, angka, atau tuple |
+| Isinya kurang | Kunci yang sama ditulis dua kali | Yang terakhir menimpa |
 
 ## Ringkasan
 
 <Recap>
 
-- Dictionary menyimpan pasangan kunci dan nilai: `{"kopi": 18000}`.
-- Nilai dicari lewat kunci, bukan nomor urut.
-- `d[k] = v` menambah atau mengubah, `del d[k]` dan `pop` menghapus.
-- Kunci tidak boleh kembar. `in` mengecek kunci.
-- Kunci yang tidak ada memunculkan `KeyError`.
+- `{kunci: nilai}` menyimpan pasangan.
+- `d[kunci] = nilai` menambah atau menimpa.
+- Periksa dengan `in` sebelum membaca.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-dict-01" />
-<Exercise id="python-dict-02" />
-<Exercise id="python-dict-03" />
+<Exercise id="python-dict-05" />
+
+<Exercise id="python-dict-06" />
+
+<Exercise id="python-dict-07" />

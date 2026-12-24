@@ -1,232 +1,133 @@
 ---
-title: JSX
-description: Writing UI with HTML-like syntax inside JavaScript, along with its rules.
+title: "JSX"
+description: "HTML inside JavaScript, with a few rules to remember."
 track: react
 module: Introduction
 order: 3
-duration: 16
 level: pemula
-exercises: [react-jsx-01, react-jsx-02, react-jsx-03]
 tags: [jsx, className, fragment, expressions]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-jsx-04, react-jsx-05, react-jsx-06]
+updatedAt: 2026-12-24
 ---
 
-## HTML inside JavaScript?
+## Goal
 
-<Chat>
-<Say who="kamu">Wait, the example had an `h1` tag inside a JavaScript function. Is that allowed?</Say>
-<Say who="bit">That's **JSX**. It looks like HTML but it's really JavaScript. Before it reaches the browser, Vite or Babel translates it into ordinary function calls. Its rules are a bit stricter than HTML, and that's what we'll learn now.</Say>
-</Chat>
+You can show data in JSX and turn ordinary HTML into JSX.
 
-## What happens behind the scenes
+## Before you start
 
-When you write JSX like this:
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
 
-```jsx
-const title = <h1 className="title">Today's Menu</h1>;
-```
+## Curly brackets open JavaScript
 
-The translator turns it into roughly:
-
-```js
-const title = React.createElement("h1", { className: "title" }, "Today's Menu");
-```
-
-The result is a plain **object** describing the element: its type is `h1`, its property is `className`, and its content is text. React then uses that description to create a real DOM element.
-
-<Flow>
-<FlowStep icon="code" title="You write JSX">`<h1>Menu</h1>`</FlowStep>
-<FlowStep icon="cpu" title="It gets translated">Into `React.createElement(...)`</FlowStep>
-<FlowStep icon="list" title="A description object">Type, properties and content</FlowStep>
-<FlowStep icon="desktop" title="React draws it">A DOM element appears on screen</FlowStep>
-</Flow>
-
-Since JSX is a JavaScript value, you can store it in a variable, return it from a function or put it in an array.
-
-## Curly braces: a window into JavaScript
-
-Inside JSX, curly braces open a "window" where you can write any JavaScript **expression**: a variable, a calculation, a function call.
+Everything inside `{ }` is worked out as JavaScript, and the result is shown:
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 
-<div id="root"></div>
+```jsx
+export default function App() {
+  const name = "Donut";
+  const price = 7000;
 
-<script type="text/babel">
-  const shop = "Warung Bu Siti";
-  const price = 12000;
-  const qty = 3;
-
-  function formatRupiah(n) {
-    return "Rp" + n.toLocaleString("id-ID");
-  }
-
-  function App() {
-    return (
-      <div>
-        <h1>{shop}</h1>
-        <p>Fried rice x {qty}</p>
-        <p>Total: {formatRupiah(price * qty)}</p>
-        <p>Open until {17 + 4}:00</p>
-      </div>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
+  return (
+    <article>
+      <h2>{name}</h2>
+      <p>Rp{price * 2} for two</p>
+      <p>{name.toUpperCase()}</p>
+    </article>
+  );
+}
 ```
+
 </TryIt>
 
-Change `qty` to 5 and run it again. The total follows.
+It has to be **one value**: `{price * 2}` is fine, `{if (...)}` is not.
 
-<Callout type="warning">
-Only **expressions** (things that produce a value) can go inside curly braces. Statements like `if`, `for` or `const x = 1` can't be written there directly. You'll soon learn the replacements: the `? :` operator, `&&` and `map`.
-</Callout>
+## How it differs from HTML
 
-## Five JSX rules
-
-### 1. Return one parent element
-
-A component can only return **one** outermost element. If you don't want an extra `div`, use a **fragment**: the empty tags `<>` and `</>`.
-
-```jsx
-// Error: two elements side by side
-return (
-  <h1>Menu</h1>
-  <p>Fried rice</p>
-);
-
-// OK: wrapped in a fragment
-return (
-  <>
-    <h1>Menu</h1>
-    <p>Fried rice</p>
-  </>
-);
-```
-
-### 2. Every tag must be closed
-
-In HTML, `<img>` and `<br>` can go without a closing tag. In JSX they must close themselves with `/>`.
-
-```jsx
-<img src="rice.jpg" alt="Fried rice" />
-<br />
-<input type="text" />
-```
-
-### 3. `className`, not `class`
-
-Because `class` is a reserved word in JavaScript, the class attribute in JSX is written `className`. Likewise, `for` on a label becomes `htmlFor`.
-
-### 4. Attributes are camelCase
-
-Multi-word attributes are camelCase: `onClick`, `tabIndex`, `maxLength`. The exceptions are `aria-*` and `data-*`, which keep their dashes.
-
-### 5. `style` takes an object
-
-Inline styles are a JavaScript object with camelCase property names. That's why you see two pairs of braces: one for the JavaScript window, one for the object.
+| HTML | JSX | Why |
+|---|---|---|
+| `class="card"` | `className="card"` | JavaScript already uses `class` |
+| `for="name"` | `htmlFor="name"` | The same goes for `for` |
+| `<br>`, `<img ...>` | `<br />`, `<img ... />` | Every tag has to be closed |
+| `onclick="..."` | `onClick={...}` | A capital in the middle, and it takes a function |
+| `style="color: red"` | `style={{ color: "red" }}` | It takes an object |
+| `<!-- note -->` | `{/* note */}` | A JavaScript comment |
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<style>
-  .card { border: 2px solid #333; border-radius: 8px; padding: 12px; max-width: 260px; }
-</style>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  function App() {
-    return (
-      <>
-        <div className="card">
-          <img src="https://picsum.photos/id/292/240/120" alt="Cooking ingredients" />
-          <h2 style={{ color: "tomato", fontSize: "20px" }}>Today's Deal</h2>
-          <label htmlFor="note">Order note</label>
-          <br />
-          <input id="note" type="text" maxLength={20} />
-        </div>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
-```
-</TryIt>
-
-## Comments inside JSX
-
-Comments inside JSX also go in curly braces:
 
 ```jsx
-return (
-  <div>
-    {/* Shown only during the promo */}
-    <p>10% off</p>
-  </div>
-);
+export default function App() {
+  return (
+    <>
+      <label htmlFor="name">Name</label>
+      <input id="name" className="field" />
+      <br />
+      <p style={{ color: "crimson", fontWeight: 700 }}>Required</p>
+    </>
+  );
+}
 ```
 
-## Values that don't show
+</TryIt>
 
-Some values inside curly braces render nothing: `true`, `false`, `null` and `undefined`. That becomes very handy for conditional rendering. Careful, though: the number `0` **does** show.
+`<>...</>` is called a **fragment**. A component may only return one outer element. A fragment wraps without adding a `div`.
 
-<Steps>
+`style={{ }}` is no special sign: the outer brackets open JavaScript, the inner ones are an object.
 
-1. Write one parent element, or wrap with a fragment.
-2. Close every tag, including `img`, `input` and `br`.
-3. Replace `class` with `className` and `for` with `htmlFor`.
-4. Write attributes in camelCase, like `onClick`.
-5. Put JavaScript values inside curly braces.
+## What does not show
 
-</Steps>
+<TryIt>
+
+```jsx
+export default function App() {
+  const empty = null;
+  const soldOut = false;
+  const left = 0;
+
+  return (
+    <ul>
+      <li>null: {empty}</li>
+      <li>false: {soldOut}</li>
+      <li>0: {left}</li>
+      <li>text: {String(soldOut)}</li>
+    </ul>
+  );
+}
+```
+
+</TryIt>
+
+`null`, `undefined`, `true` and `false` do not show. The number `0` **does**. That matters in [Show or Hide](/belajar/react/tampilan-dinamis/conditional-rendering).
+
+## Change it yourself
+
+1. Remove the `/` from `<br />` in the second example and run it. Read the message.
+2. Change `className` to `class`. It still shows, but the console warns you.
+
+<Exercise id="react-jsx-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Errors or warnings" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Adjacent JSX elements must be wrapped` | Two outer elements | Wrap them in `<>...</>` |
+| `Objects are not valid as a React child` | You show an object: `{cake}` | Show what is in it: `{cake.name}` |
+| Nothing shows | `return` is alone on its line | Write `return (` and then the JSX |
 
-- `<img src="a.jpg">` without `/>`
-- `<p class="price">`
-- `style="color: red"`
-- `<p>Total: total</p>` with no braces
-- Two sibling elements with no parent
-
-</Side>
-<Side title="Correct JSX" tone="teal" good>
-
-- `<img src="a.jpg" alt="..." />`
-- `<p className="price">`
-- `style={{ color: "red" }}`
-- `<p>Total: {total}</p>`
-- Wrapped in `<>` and `</>`
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- JSX is HTML-like syntax translated into `React.createElement`.
-- Curly braces insert JavaScript expressions into JSX.
-- A component returns one parent element; a fragment `<>` wraps without adding an element.
-- Every tag is closed, `class` becomes `className`, attributes are camelCase.
-- `style` takes an object: `style={{ color: "red" }}`.
-- `true`, `false`, `null` and `undefined` render nothing, but `0` renders.
+- `{ }` is for JavaScript values.
+- `className`, `htmlFor`, and close every tag.
+- One outer element, or `<>...</>`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-jsx-01" />
-<Exercise id="react-jsx-02" />
-<Exercise id="react-jsx-03" />
+<Exercise id="react-jsx-05" />
+
+<Exercise id="react-jsx-06" />

@@ -1,187 +1,123 @@
 ---
-title: if, else if, else
-description: Make your program decide with if, else if and else, then understand truthy and falsy values.
+title: "if, else if, else"
+description: "Give a different discount depending on the total."
 track: javascript
 module: Conditions
 order: 1
-duration: 14
 level: pemula
-exercises: [javascript-kondisi-01, javascript-kondisi-02, javascript-kondisi-03]
 tags: [if, else, conditions, truthy, falsy]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-kondisi-05, javascript-kondisi-06, javascript-kondisi-07]
+updatedAt: 2026-12-24
 ---
 
-## A fork in the road
+## Goal
 
-<Chat>
-<Say who="kamu">I want the program to show "Lulus" if the score is 75 or more, and "Remedial" if it's less. How?</Say>
-<Say who="bit">Use `if`. It's like a fork in the road: the program checks a condition, then takes the matching path. The path it doesn't take is simply skipped.</Say>
-</Chat>
+Your program can take a different path depending on the situation.
 
-You make decisions like this every day. **If** it rains, take an umbrella. **Otherwise**, wear a hat. Programs work the same way.
+## Before you start
 
-<Flow>
-<FlowStep icon="search" title="Check">Is `score >= 75`?</FlowStep>
-<FlowStep icon="check" title="If true">Run the `if` block</FlowStep>
-<FlowStep icon="fix" title="If false">Run the `else` block</FlowStep>
-</Flow>
+You can write conditions from [Comparing and logic](/belajar/javascript/operator/perbandingan-dan-logika).
 
-## The basic if
+## If this, do that
 
 <TryIt>
-```js
-const score = 82;
 
-if (score >= 75) {
-  console.log("Selamat, kamu lulus!");
+```js
+const total = 120000;
+
+if (total >= 100000) {
+  console.log("Free shipping");
+} else {
+  console.log("Shipping costs 10,000");
+}
+```
+
+</TryIt>
+
+The condition goes in `( )`. What to do goes in `{ }`. Only **one** of the two blocks runs. Change the total to 50000.
+
+`else` is optional. Without it, nothing happens when the condition is false.
+
+## More than two choices
+
+<TryIt>
+
+```js
+const total = 250000;
+let discount = 0;
+
+if (total >= 300000) {
+  discount = 15;
+} else if (total >= 200000) {
+  discount = 10;
+} else if (total >= 100000) {
+  discount = 5;
 }
 
-console.log("Program selesai");
+console.log(`${discount}% off`);
 ```
+
 </TryIt>
+
+It is read from the top and stops at the **first** true condition. So start with the hardest one to reach.
+
+Try reversing it: 100000 on top. An order of 250,000 gets only 5%, because the first condition is already true.
+
+## No need for `=== true`
+
+`if (isOpen)` is enough. For the opposite, `if (!isOpen)`.
+
+## A short choice
+
+<TryIt>
+
+```js
+const stock = 0;
+const label = stock > 0 ? "In stock" : "Sold out";
+console.log(label);
+```
+
+</TryIt>
+
+Read it as: "Is the stock above 0? If so, `In stock`. If not, `Sold out`." It is perfect for choosing **one value**. Do not stack them, that is hard to read.
+
+## Leave early
+
+Check for what is wrong first. The rest gets easier to read. You will use this inside functions, in module 6.
+
+## Do it in your project
 
 <Steps>
 
-1. The condition goes in parentheses after `if`.
-2. The code to run when the condition is `true` goes in curly braces. That part is called a **block**.
-3. If the condition is `false`, the whole block is skipped and the program continues after it.
+1. Store `const qty = 7;` and `const stock = 5;`.
+2. If `qty` is more than the stock, show `Not enough stock`. If `qty` is below 1, show `Wrong amount`. Otherwise show the total.
+3. Try `qty` 7, 0 and 3. You must have seen every path run.
 
 </Steps>
 
-Change `score` to 60 and run it again. The congratulations line disappears, but "Program selesai" still shows.
-
-## if and else
-
-`else` is the other path when the condition isn't met. One of the two blocks **always** runs, never both.
-
-<TryIt>
-```js
-const saldo = 8000;
-const price = 12000;
-
-if (saldo >= price) {
-  console.log("Pembayaran berhasil");
-} else {
-  console.log(`Saldo kurang Rp${price - saldo}`);
-}
-```
-</TryIt>
-
-## Many choices with else if
-
-With more than two possibilities, chain them with `else if`. JavaScript checks from top to bottom and **stops at the first true condition**.
-
-<TryIt>
-```js
-const score = 78;
-let grade;
-
-if (score >= 85) {
-  grade = "A";
-} else if (score >= 70) {
-  grade = "B";
-} else if (score >= 55) {
-  grade = "C";
-} else {
-  grade = "D";
-}
-
-console.log("Nilai:", grade);
-```
-</TryIt>
-
-Step through what gets checked:
-
-<MemorySteps code={`const score = 78;\nlet grade;\nif (score >= 85) {\n  grade = "A";\n} else if (score >= 70) {\n  grade = "B";\n}\nconsole.log(grade);`} steps={[{ line: 1, vars: { score: "78" } }, { line: 2, vars: { grade: "undefined" }, note: "Box grade is created, still empty." }, { line: 3, note: "78 >= 85? false. Block A is skipped." }, { line: 5, note: "78 >= 70? true. Enter this block." }, { line: 6, vars: { grade: '"B"' } }, { line: 8, out: "B", note: "Conditions below this are never checked." }]} />
-
-<Callout type="important">
-Order matters. If you put `score >= 55` at the top, even a 90 would get C, because 90 is also more than 55 and JavaScript stops at the first true condition. Start with the strictest condition.
-</Callout>
-
-## Combined conditions
-
-Remember `&&` and `||` from the Operators lesson? They're often used inside `if`:
-
-<TryIt>
-```js
-const hour = 14;
-const isWeekend = false;
-
-if (hour >= 8 && hour < 17 && !isWeekend) {
-  console.log("Toko buka, silakan datang");
-} else {
-  console.log("Toko tutup");
-}
-```
-</TryIt>
-
-## Truthy and falsy
-
-The condition in an `if` doesn't have to be a boolean. JavaScript turns any value into `true` or `false`. Only a handful of values count as **falsy** (treated as false). Everything else is **truthy**.
-
-```text
-Falsy, only these:
-  false   0   -0   0n   ""   null   undefined   NaN
-
-Truthy, everything else, including:
-  "0"   "false"   " "   []   {}   -5   "any text"
-```
-
-<TryIt>
-```js
-const name = "";
-
-if (name) {
-  console.log(`Halo, ${name}`);
-} else {
-  console.log("Nama belum diisi");
-}
-
-const cart = [];
-if (cart.length) {
-  console.log("Ada barang di keranjang");
-} else {
-  console.log("Keranjang kosong");
-}
-```
-</TryIt>
-
-`if (name)` is a short way to say "if the name isn't empty". `if (cart.length)` means "if the length isn't 0".
-
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- `if (score = 75)`: a single `=` assigns and is always truthy.
-- `if (score > 75)` when 75 should pass too.
-- Ordering `else if` from the loosest condition.
-- Thinking `"0"` or `[]` is falsy.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `if (score === 75)` to compare.
-- `if (score >= 75)` when the boundary counts.
-- Go from the strictest condition to the loosest.
-- Check an array's length with `cart.length`.
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| It always gives the smallest discount | The conditions are in the wrong order | Start with the largest |
+| The block always runs | There is a `;` after `if (...)` | Remove the semicolon |
+| The condition is always true | You wrote `=` | `===` |
 
 ## Summary
 
 <Recap>
 
-- `if (condition) { ... }` runs the block only when the condition is truthy.
-- `else` is the other path. Exactly one block runs.
-- `else if` handles many choices, checked top down, stopping at the first true one.
-- Falsy is only `false`, `0`, `""`, `null`, `undefined`, `NaN` (plus `-0`, `0n`). Everything else is truthy.
+- Only the first block with a true condition runs.
+- Start with the condition that is hardest to reach.
+- `condition ? a : b` chooses one value.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-kondisi-01" />
-<Exercise id="javascript-kondisi-02" />
-<Exercise id="javascript-kondisi-03" />
+<Exercise id="javascript-kondisi-05" />
+
+<Exercise id="javascript-kondisi-06" />
+
+<Exercise id="javascript-kondisi-07" />

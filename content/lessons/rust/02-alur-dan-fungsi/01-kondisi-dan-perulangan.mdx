@@ -1,102 +1,146 @@
 ---
-title: Kondisi dan Perulangan
-description: Pakai if sebagai ekspresi yang menghasilkan nilai, lalu ulangi pekerjaan dengan loop, while, dan for.
+title: "Kondisi dan Perulangan"
+description: "Pilih jalan dengan if dan match, ulangi dengan for dan loop."
 track: rust
 module: Alur dan Fungsi
 order: 1
-duration: 7
 level: pemula
-exercises: [rust-alur-01, rust-alur-02]
 tags: [if, else, loop, while, for, range]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [rust-alur-03, rust-alur-04, rust-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if menghasilkan nilai
+## Tujuan
+
+Programmu bisa memilih, menghitung, dan menampilkan menu yang terus bertanya.
+
+## Sebelum mulai
+
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
+
+## Memilih dan mengulang
+
+Buat `src/bin/stock.rs`:
 
 ```rust
-let hp = 25;
-
-if hp == 0 {
-    println!("Kalah");
-} else if hp < 30 {
-    println!("Kritis");
-} else {
-    println!("Aman");
-}
-
-let status = if hp < 30 { "lemah" } else { "kuat" };
-println!("{status}");
-```
-
-<Output>
-Kritis
-lemah
-</Output>
-
-<Callout type="warning">
-Syarat `if` harus benar-benar `bool`. `if hp { ... }` ditolak: Rust tidak menganggap angka sebagai true/false.
-</Callout>
-
-## Tiga jenis loop
-
-<Flow>
-<FlowStep icon="fix" title="loop">Ulang terus sampai break</FlowStep>
-<FlowStep icon="search" title="while">Ulang selama syarat benar</FlowStep>
-<FlowStep icon="list" title="for x in ...">Setiap isi rentang atau koleksi</FlowStep>
-</Flow>
-
-```rust
-let mut tries = 0;
-let found = loop {
-    tries += 1;
-    if tries == 3 {
-        break tries * 10;   // loop bisa mengembalikan nilai
+fn main() {
+    for stock in [0, 4, 12] {
+        if stock == 0 {
+            println!("Habis");
+        } else if stock < 5 {
+            println!("Tinggal {stock}");
+        } else {
+            println!("Banyak");
+        }
     }
-};
-println!("{found}");
 
-for i in 1..=3 {
-    print!("{i} ");
-}
-println!();
+    for number in 1..=3 {
+        println!("Antrean {number}");
+    }
 
-for fruit in ["apel", "salak"] {
-    println!("- {fruit}");
+    let day = "Minggu";
+    let hours = match day {
+        "Sabtu" | "Minggu" => "10-15",
+        _ => "8-17",
+    };
+    println!("{day}: {hours}");
+
+    let kind = if hours == "8-17" { "hari biasa" } else { "akhir pekan" };
+    println!("{kind}");
 }
 ```
 
+```bash
+cargo run -q --bin stock
+```
+
 <Output>
-30
-1 2 3 
-- apel
-- salak
+Habis
+Tinggal 4
+Banyak
+Antrean 1
+Antrean 2
+Antrean 3
+Minggu: 10-15
+akhir pekan
 </Output>
 
-<Compare>
-<Side title="1..4" tone="sky">
+| Bentuk | Pakai kalau |
+|---|---|
+| `if`, `else if`, `else` | Syaratnya berbeda-beda. Tanpa kurung |
+| `match nilai { ... }` | Satu nilai dengan beberapa pilihan |
+| `for x in daftar` | Setiap isi |
+| `1..=3` | 1 sampai 3. `1..3` berhenti di 2 |
+| `while syarat` | Selama syaratnya benar |
+| `loop` | Terus, sampai `break` |
 
-1, 2, 3 (tanpa 4).
+`if` dan `match` juga memberi hasil, jadi bisa langsung disimpan dengan `let`.
 
-</Side>
-<Side title="1..=4" tone="teal">
+## Menu yang terus bertanya
 
-1, 2, 3, 4 (termasuk 4).
+Buat `src/bin/menu.rs`:
 
-</Side>
-</Compare>
+```rust
+use std::io;
+
+fn main() {
+    loop {
+        println!("p = pesan, x = keluar:");
+        let mut choice = String::new();
+        let bytes = io::stdin().read_line(&mut choice).expect("no input");
+
+        match choice.trim() {
+            "x" => break,
+            "p" => println!("Satu donat dicatat"),
+            _ if bytes == 0 => break,
+            _ => println!("Tidak ada di menu"),
+        }
+    }
+    println!("Sampai jumpa");
+}
+```
+
+```bash
+cargo run -q --bin menu
+```
+
+<Output>
+p = pesan, x = keluar:
+p
+Satu donat dicatat
+p = pesan, x = keluar:
+z
+Tidak ada di menu
+p = pesan, x = keluar:
+x
+Sampai jumpa
+</Output>
+
+`_` berarti "selain itu". `if bytes == 0` di belakangnya adalah syarat tambahan: tidak ada lagi yang bisa dibaca.
+
+<Exercise id="rust-alur-03" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `E0308: expected bool, found integer` | `if stock` | `if stock > 0` |
+| `E0004: non-exhaustive patterns` | Ada kemungkinan yang belum ditangani | Tambahkan pilihan itu, atau `_` |
+| Program tidak berhenti | `loop` tanpa `break` | Tekan **Ctrl + C**, lalu tambahkan `break` |
 
 ## Ringkasan
 
 <Recap>
 
-- `if` adalah ekspresi: `let x = if syarat { a } else { b };`.
-- Syarat harus `bool`.
-- `loop` + `break nilai`, `while syarat`, dan `for x in koleksi`.
-- `a..b` tanpa b, `a..=b` termasuk b.
+- `match` harus menangani semua kemungkinan.
+- `1..=3` termasuk 3, `1..3` tidak.
+- `loop` berhenti hanya dengan `break`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-alur-01" />
-<Exercise id="rust-alur-02" />
+<Exercise id="rust-alur-04" />
+
+<Exercise id="rust-alur-05" />

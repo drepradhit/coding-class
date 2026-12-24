@@ -11,33 +11,7 @@ export function shuffleLines(id: string, n: number): number[] {
 }
 
 export const independent: Record<string, number[][]> = {
-  "css-pseudoel-03": [[1, 2, 3, 4, 5]],
-  "css-gridarea-03": [
-    [1, 2],
-    [7, 8, 9],
-  ],
-  "css-media-03": [[1, 2]],
-  "css-portofolio-02": [
-    [3, 4],
-    [6, 7],
-  ],
-  "javascript-loop-03": [
-    [0, 1],
-    [3, 4],
-  ],
-  "python-lambda-03": [[1, 2, 3]],
-  "typescript-interface-03": [[1, 2, 3]],
-  "typescript-gen-03": [[3, 4]],
-  "typescript-praktis-03": [[1, 2]],
-  "typescript-union-03": [[5, 6]],
-  "typescript-inferensi-03": [[1, 2]],
-  "dsa-queue-03": [
-    [1, 2, 3],
-    [9, 10],
-  ],
-  "git-config-03": [[1, 2, 3]],
-  "uiux-komponen-03": [[0, 1, 2]],
-  "html-head-02": [[2, 3, 4, 5]],
+  "typescript-interface-06": [[1, 2]],
 };
 export function checkOrder(
   lines: string[],

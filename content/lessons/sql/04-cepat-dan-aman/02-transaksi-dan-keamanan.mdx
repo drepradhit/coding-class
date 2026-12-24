@@ -1,0 +1,126 @@
+---
+title: "Transaksi dan SQL Injection"
+description: "Kerjakan semuanya atau tidak sama sekali, dan cegah orang menyelipkan perintah."
+track: sql
+module: Cepat dan Aman
+order: 2
+level: menengah
+tags: [transaction, commit, rollback, sql injection]
+duration: 12
+exercises: [sql-aman-04, sql-aman-05, sql-aman-06, sql-aman-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu bisa menyatukan beberapa perubahan menjadi satu, dan tahu cara memakai isian dari pengguna dengan aman.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Setengah selesai itu berbahaya
+
+Budi membeli 2 Nasi Goreng. Ada dua perubahan: catat pesanannya, lalu kurangi stoknya. Kalau listrik mati di antara keduanya, pesanannya ada tapi stoknya tidak berkurang.
+
+**Transaksi** menyatukan keduanya: semuanya tersimpan, atau tidak ada yang tersimpan.
+
+<TryIt>
+
+```sql
+BEGIN;
+INSERT INTO orders (customer_id, product_id, quantity, order_date)
+VALUES (1, 4, 2, '2024-08-13');
+UPDATE products SET stock = stock - 2 WHERE id = 4;
+COMMIT;
+
+SELECT name, stock FROM products WHERE id = 4;
+```
+
+</TryIt>
+
+| Perintah | Artinya |
+|---|---|
+| `BEGIN` | Mulai. Perubahan setelah ini belum pasti |
+| `COMMIT` | Simpan semuanya |
+| `ROLLBACK` | Batalkan semuanya sejak `BEGIN` |
+
+## Batalkan
+
+<TryIt>
+
+```sql
+BEGIN;
+DELETE FROM orders;
+SELECT COUNT(*) AS inside FROM orders;
+ROLLBACK;
+
+SELECT COUNT(*) AS after_rollback FROM orders;
+```
+
+</TryIt>
+
+Di dalam transaksi pesanannya 0. Setelah `ROLLBACK`, 15 pesanan itu kembali. Ini cara aman mencoba `DELETE` yang menakutkan. Setelah `COMMIT`, `ROLLBACK` tidak bisa menolong lagi.
+
+## SQL injection
+
+Aplikasimu mencari pelanggan menurut nama yang diketik. Kode yang **salah** menempelkan isian itu ke query:
+
+```javascript
+const sql = "SELECT * FROM customers WHERE name = '" + input + "'";
+```
+
+Isian `Budi` aman. Tapi seseorang mengetik `x' OR '1'='1`. Query-nya menjadi:
+
+<TryIt>
+
+```sql
+SELECT * FROM customers WHERE name = 'x' OR '1'='1';
+```
+
+</TryIt>
+
+`'1'='1'` selalu benar, jadi semua data pelanggan keluar. Kutip di dalam isian menutup teksnya, dan sisanya dibaca sebagai perintah.
+
+## Obatnya: kirim nilainya terpisah
+
+```javascript
+db.prepare("SELECT * FROM customers WHERE name = ?").all(input);
+```
+
+`?` menandai tempat nilai. Database menerima query dan nilainya terpisah, jadi isian tidak pernah dibaca sebagai perintah. Ini disebut **parameter**. Semua bahasa punya cara ini:
+
+| Bahasa | Tulisannya |
+|---|---|
+| JavaScript | `db.prepare("... = ?").all(input)` |
+| Python | `cursor.execute("... = ?", (input,))` |
+| PHP | `$stmt->execute([$input]);` |
+
+Memeriksa atau membuang tanda kutip sendiri tidak cukup. Selalu ada kasus yang terlewat.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Perubahan hilang | Lupa `COMMIT` | Akhiri transaksi dengan `COMMIT` |
+| `cannot start a transaction within a transaction` | `BEGIN` dua kali | Selesaikan yang pertama dulu |
+| Nama `Jum'at` membuat error | Isian ditempel ke query | Pakai parameter |
+
+## Ringkasan
+
+<Recap>
+
+- `BEGIN ... COMMIT`: semuanya atau tidak sama sekali. `ROLLBACK` membatalkan.
+- Jangan pernah menempelkan isian pengguna ke query. Pakai `?`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-aman-04" />
+
+<Exercise id="sql-aman-05" />
+
+<Exercise id="sql-aman-06" />
+
+<Exercise id="sql-aman-07" />

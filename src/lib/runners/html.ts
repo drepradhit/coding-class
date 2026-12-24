@@ -6,6 +6,8 @@ const BRIDGE = `${FORMAT_SOURCE}
   var sent = 0;
   function send(level, args) {
     if (sent++ > ${MAX_LOGS}) return;
+    args = Array.prototype.slice.call(args);
+    if (typeof args[0] === "string") args[0] = args[0].replace(/%s/g, function (m) { return args.length > 1 ? String(args.splice(1, 1)[0]) : m; });
     parent.postMessage({ source: "cc-console", level: level, text: Array.prototype.map.call(args, function (a) { return __ccFormat(a); }).join(" ") }, "*");
   }
   ["log", "info", "warn", "error"].forEach(function (l) {

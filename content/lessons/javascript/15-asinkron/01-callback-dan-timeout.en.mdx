@@ -1,123 +1,129 @@
 ---
-title: Callbacks, setTimeout, and setInterval
-description: Understanding the difference between synchronous and asynchronous code, scheduling code with setTimeout and setInterval, and recognizing the callback hell problem.
+title: "setTimeout and setInterval"
+description: "Run code later, or again every second."
 track: javascript
 module: Asinkron
 order: 1
-duration: 14
 level: menengah
-exercises: [javascript-timeout-01, javascript-timeout-02, javascript-timeout-03]
 tags: [async, setTimeout, setInterval, callback, "callback hell"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-timeout-05, javascript-timeout-06, javascript-timeout-07]
+updatedAt: 2026-12-24
 ---
 
-## A world that doesn't always wait
+## Goal
 
-<Chat>
-<Say who="kamu">When JavaScript fetches data from a server, why doesn't the page freeze while waiting?</Say>
-<Say who="bit">Because JavaScript has an **asynchronous** way of working: it can start a slow task, keep doing other things, and come back to finish that task later.</Say>
-</Chat>
+You can delay code, repeat it and stop it.
 
-Think of a coffee shop. The barista doesn't stand still waiting for the coffee to brew — they note the order (start async task), serve other customers (keep working), then bring the coffee when it's ready (callback called).
+## Before you start
 
-<Flow>
-<FlowStep icon="list" title="Synchronous (sync)">Code runs in order — one line finishes before the next starts</FlowStep>
-<FlowStep icon="code" title="Asynchronous (async)">Slow tasks start, code continues, callback is called later</FlowStep>
-<FlowStep icon="terminal" title="Event loop">The browser mechanism that manages the async task queue</FlowStep>
-</Flow>
+You know callbacks from [Arrow functions and callbacks](/belajar/javascript/function/arrow-dan-callback).
 
-## setTimeout
-
-Schedule a function to run **once** after a delay (in milliseconds):
+## Later, not now
 
 <TryIt>
+
 ```js
-console.log("1. Before timeout");
+console.log("The donuts go in the oven");
 
 setTimeout(() => {
-  console.log("3. This runs after 1 second");
+  console.log("The donuts are done");
 }, 1000);
 
-console.log("2. After timeout (immediate)");
+console.log("Meanwhile, serve customers");
 ```
+
 </TryIt>
 
-Notice the order: 1 → 2 → 3. Number 2 runs immediately before the 1-second delay completes.
+Rani does not stand at the oven until the donuts are done. Neither does JavaScript: it notes the callback and **carries on**. The order is 1, 3, 2.
 
-Cancel an unrun `setTimeout` with `clearTimeout`:
+The number is in milliseconds: `1000` is one second.
 
-```js
-const id = setTimeout(() => console.log("Not printed"), 5000);
-clearTimeout(id); // cancelled before 5 seconds
-```
+Even `setTimeout(..., 0)` waits until the running code is finished.
 
-## setInterval
-
-Run a function **repeatedly** every interval:
+## Repeating
 
 <TryIt>
+
+```js
+let left = 3;
+
+const timer = setInterval(() => {
+  console.log(left);
+  left--;
+
+  if (left < 0) {
+    clearInterval(timer);
+    console.log("The oven is off");
+  }
+}, 500);
+```
+
+</TryIt>
+
+`setInterval` hands back a number. `clearInterval(timer)` stops it. Without that it runs as long as the page is open.
+
+`clearTimeout` cancels a `setTimeout` that has not run yet.
+
+## Waiting until someone stops typing
+
+<TryIt>
+
 ```html
-<button id="start">Start countdown</button>
-<p id="display">10</p>
+<label>Search cakes <input id="search" /></label>
+<p id="result"></p>
 
 <script>
-  let count = 10;
-  let intervalId;
+  let timer;
 
-  document.getElementById("start").addEventListener("click", () => {
-    intervalId = setInterval(() => {
-      count--;
-      document.getElementById("display").textContent = count;
-      if (count <= 0) {
-        clearInterval(intervalId);
-        document.getElementById("display").textContent = "Done!";
-      }
+  document.querySelector("#search").addEventListener("input", (event) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      document.querySelector("#result").textContent = `Searching for ${event.target.value}`;
     }, 500);
   });
 </script>
 ```
+
 </TryIt>
 
-Always save the ID and call `clearInterval(id)` when done, or the interval runs forever.
+Each key cancels the one before. The search runs half a second after the last key. This is called **debouncing**.
 
-## Callback hell
+## Layers upon layers
 
-Callbacks are very useful, but deeply nested code becomes hard to read:
+A callback in a callback in a callback soon becomes hard to read. The next two lessons give a tidier way.
 
-```js
-getUser(id, (user) => {
-  getPosts(user.id, (posts) => {
-    getComments(posts[0].id, (comments) => {
-      show(comments); // 3 levels deep!
-    });
-  });
-});
-```
-
-This is called **callback hell** or the "pyramid of doom". The solution: **Promise** and **async/await** (next lessons).
+## Do it in your project
 
 <Steps>
 
-1. Synchronous code runs top to bottom in order.
-2. `setTimeout(fn, ms)` schedules `fn` to run once after `ms` milliseconds.
-3. `setInterval(fn, ms)` schedules `fn` to repeat every `ms` milliseconds.
-4. Store the ID and use `clearTimeout`/`clearInterval` to cancel.
-5. Callbacks can nest, but not too deep — use Promise or async/await.
+1. When an order comes in, show "Order received" and hide it after 3 seconds.
+2. Make a 10-second countdown for an offer that stops at 0.
 
 </Steps>
 
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| It runs at once | `setTimeout(ring(), 1000)` | Pass `ring` |
+| The counter speeds up | `setInterval` was started several times | `clearInterval` before starting a new one |
+| The count goes below 0 | It is never stopped | `clearInterval(timer)` |
+
+## Summary
+
 <Recap>
 
-- Asynchronous JavaScript lets other code run while waiting for slow tasks.
-- `setTimeout(fn, ms)` runs `fn` once after a delay.
-- `setInterval(fn, ms)` runs `fn` repeatedly every interval.
-- Store and cancel with `clearTimeout`/`clearInterval`.
-- Callback hell happens when too many callbacks are nested.
+- `setTimeout` once, `setInterval` repeatedly.
+- The code after it does not wait.
+- Keep the number so you can stop it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-timeout-01" />
-<Exercise id="javascript-timeout-02" />
-<Exercise id="javascript-timeout-03" />
+<Exercise id="javascript-timeout-05" />
+
+<Exercise id="javascript-timeout-06" />
+
+<Exercise id="javascript-timeout-07" />

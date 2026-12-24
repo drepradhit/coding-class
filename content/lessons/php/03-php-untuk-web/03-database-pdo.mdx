@@ -1,127 +1,177 @@
 ---
-title: Database dengan PDO
-description: Hubungkan PHP ke MySQL atau SQLite dengan PDO, jalankan query aman dengan prepared statement, dan tangani error.
+title: "Database dengan PDO"
+description: "Simpan dan tampilkan kue dari database, tanpa celah SQL injection."
 track: php
 module: PHP untuk Web
 order: 3
-duration: 11
 level: pemula
-exercises: [php-pdo-01, php-pdo-02, php-pdo-03]
 tags: [pdo, mysql, sqlite, prepared statement, sql injection, crud]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [php-pdo-04, php-pdo-05, php-pdo-06, php-pdo-07]
+updatedAt: 2026-12-24
 ---
 
-## Satu pintu ke banyak database
+## Tujuan
 
-PDO adalah cara bawaan PHP untuk berbicara dengan database. Kodenya hampir sama untuk MySQL, PostgreSQL, maupun SQLite.
+Halamanmu membaca menu dari database, dan form bisa menambah kue baru.
+
+## Sebelum mulai
+
+Kamu perlu SQL dasar: `SELECT` dan `INSERT` dari course [SQL](/belajar/sql). Buka folder `belajar-php`, dan nyalakan `php -S localhost:8000`.
+
+## Satu pintu untuk banyak database
+
+**PDO** adalah alat PHP untuk berbicara dengan database. Kita memakai SQLite, karena database-nya hanya satu file dan tidak perlu server. Untuk MySQL atau PostgreSQL, yang berbeda hampir hanya baris koneksinya.
+
+## 1. Sambungkan
+
+Buat `db.php`:
 
 ```php
 <?php
-// db.php
-$pdo = new PDO(
-    'mysql:host=localhost;dbname=toko;charset=utf8mb4',
-    'root',
-    '',
-    [PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
-);
-// untuk SQLite cukup: new PDO('sqlite:' . __DIR__ . '/toko.db');
+$db = new PDO("sqlite:" . __DIR__ . "/shop.db");
+$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 ```
 
-Simpan koneksi di satu file, lalu pakai `require 'db.php';` di halaman lain.
+- Baris pertama membuka `shop.db`. Kalau belum ada, file-nya dibuat.
+- Baris kedua meminta setiap baris sebagai array dengan nama kolom.
+- Kalau ada query yang salah, PDO melempar error. Itu sudah bawaan sejak PHP 8.
 
-## Membaca data
+## 2. Buat tabelnya
+
+Buat `setup.php`:
 
 ```php
-require 'db.php';
+<?php
+require __DIR__ . "/db.php";
 
-$stmt = $pdo->prepare('SELECT name, price FROM products WHERE price <= ? ORDER BY price');
-$stmt->execute([20000]);
+$db->exec("DROP TABLE IF EXISTS cakes");
+$db->exec("CREATE TABLE cakes (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  price INTEGER NOT NULL CHECK (price > 0)
+)");
+$db->exec("INSERT INTO cakes (name, price) VALUES ('Donat', 7000), ('Lapis', 15000)");
 
-foreach ($stmt->fetchAll() as $p) {
-    echo "{$p['name']}: Rp{$p['price']}\n";
+echo "Database siap\n";
+```
+
+Jalankan satu kali di terminal kedua:
+
+```bash
+php setup.php
+```
+
+`Database siap` muncul, dan ada file `shop.db` di foldermu. Menjalankannya lagi menghapus isinya dan mulai dari awal.
+
+## 3. Tampilkan dan tambah
+
+Buat `cakes.php`:
+
+```php
+<?php
+require __DIR__ . "/db.php";
+
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $name = trim($_POST["name"] ?? "");
+    $price = filter_var($_POST["price"] ?? "", FILTER_VALIDATE_INT);
+
+    if ($name === "" || !$price || $price < 1) {
+        $error = "Isi nama dan harga yang benar.";
+    } else {
+        try {
+            $insert = $db->prepare("INSERT INTO cakes (name, price) VALUES (?, ?)");
+            $insert->execute([$name, $price]);
+            header("Location: cakes.php");
+            exit;
+        } catch (PDOException $e) {
+            $error = "Kue itu sudah ada.";
+        }
+    }
 }
+
+$q = trim($_GET["q"] ?? "");
+$select = $db->prepare("SELECT id, name, price FROM cakes WHERE name LIKE ? ORDER BY name");
+$select->execute(["%$q%"]);
+$cakes = $select->fetchAll();
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Kue</title></head>
+<body>
+  <h1>Kue</h1>
+  <form><input name="q" aria-label="Cari" value="<?= htmlspecialchars($q) ?>"> <button>Cari</button></form>
+
+  <ul>
+    <?php foreach ($cakes as $cake): ?>
+      <li><?= htmlspecialchars($cake["name"]) ?>: Rp<?= $cake["price"] ?></li>
+    <?php endforeach; ?>
+  </ul>
+
+  <h2>Tambah kue</h2>
+  <?php if ($error): ?><p style="color: crimson"><?= $error ?></p><?php endif; ?>
+  <form method="post" action="cakes.php">
+    <input name="name" aria-label="Nama" placeholder="Nama">
+    <input name="price" aria-label="Harga" placeholder="Harga">
+    <button>Simpan</button>
+  </form>
+</body>
+</html>
 ```
 
-<Output>
-Teh: Rp12000
-Roti: Rp15000
-Kopi: Rp18000
-</Output>
+Buka [http://localhost:8000/cakes.php](http://localhost:8000/cakes.php). Tambahkan `Pai` seharga `12000`, lalu coba tambahkan `Donat` sekali lagi.
 
-- `fetch()`: satu baris berikutnya (atau `false` kalau habis)
-- `fetchAll()`: semua baris dalam array
-- `fetchColumn()`: satu nilai, misalnya hasil `COUNT(*)`
-
-## SQL injection: musuh nomor satu
-
-<Compare>
-<Side title="Berbahaya" tone="coral" good={false}>
+## Query dan nilainya selalu terpisah
 
 ```php
-$id = $_GET['id'];
-$pdo->query("SELECT * FROM users WHERE id = $id");
+$select = $db->prepare("SELECT * FROM cakes WHERE name = ?");
+$select->execute([$name]);
 ```
 
-Kalau `id` diisi `1 OR 1=1`, semua user bocor.
+`prepare` mengirim query dengan tanda `?`. `execute` mengirim nilainya. Isian pengguna tidak pernah menjadi bagian dari query, jadi `x' OR '1'='1` hanya dianggap nama kue yang aneh. Kalau kamu menulis `"... name = '$name'"`, isian itu menjadi perintah. Ini **SQL injection**.
 
-</Side>
-<Side title="Aman" tone="teal" good>
+| Mengambil | Hasilnya |
+|---|---|
+| `$select->fetchAll()` | Semua baris |
+| `$select->fetch()` | Satu baris, atau `false` kalau tidak ada |
+| `$select->fetchColumn()` | Satu nilai, mis. dari `COUNT(*)` |
+| `$db->lastInsertId()` | `id` baris yang baru ditambahkan |
+
+## Pindah ke MySQL
 
 ```php
-$stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');
-$stmt->execute([$_GET['id']]);
+$db = new PDO("mysql:host=localhost;dbname=shop;charset=utf8mb4", $user, $password);
 ```
 
-Data dikirim terpisah dari SQL, jadi tidak pernah dibaca sebagai perintah.
+Sisanya tetap sama. Kata sandinya tidak boleh ditulis di kode yang masuk Git. Simpan di environment variable.
 
-</Side>
-</Compare>
+## Kesalahan yang sering terjadi
 
-## Menulis data
-
-```php
-// tambah
-$stmt = $pdo->prepare('INSERT INTO products (name, price) VALUES (:name, :price)');
-$stmt->execute(['name' => 'Es Coklat', 'price' => 20000]);
-echo "ID baru: " . $pdo->lastInsertId();
-
-// ubah
-$pdo->prepare('UPDATE products SET price = ? WHERE id = ?')->execute([19000, 3]);
-
-// hapus
-$pdo->prepare('DELETE FROM products WHERE id = ?')->execute([7]);
-```
-
-Placeholder bisa berupa `?` (urutan) atau `:nama` (bernama). Pilih satu gaya per query.
-
-## Menangani error
-
-```php
-try {
-    $pdo = new PDO('mysql:host=localhost;dbname=toko', 'root', 'salah');
-} catch (PDOException $e) {
-    error_log($e->getMessage());          // catat detailnya untuk developer
-    exit('Database sedang bermasalah.');   // pesan ramah untuk pengunjung
-}
-```
-
-<Callout type="warning">
-Jangan tampilkan `$e->getMessage()` ke pengunjung. Pesannya bisa berisi nama database, user, atau struktur tabel.
-</Callout>
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `could not find driver` | Ekstensi SQLite tidak aktif | Periksa dengan `php -m`. Harus ada `pdo_sqlite`. Pasang PHP lewat php.new kalau belum |
+| `no such table: cakes` | `setup.php` belum dijalankan | `php setup.php` |
+| Pesan error database tampil ke pengunjung | Tidak ditangkap | `try`/`catch`, dan tampilkan kalimatmu sendiri |
+| `LIKE` tidak menemukan apa pun | `%` ditulis di query sebagai `'%?%'` | Taruh di nilainya: `"%$q%"` |
 
 ## Ringkasan
 
 <Recap>
 
-- `new PDO(dsn, user, password)` membuka koneksi.
-- Selalu `prepare` + `execute` dengan placeholder untuk data dari luar.
-- `fetch`, `fetchAll`, `fetchColumn` mengambil hasil; `lastInsertId` memberi ID baru.
-- Tangkap `PDOException`, catat detailnya, tampilkan pesan umum.
+- `new PDO(...)` membuka koneksi. `exec` untuk perintah tanpa isian pengguna.
+- `prepare` dengan `?`, lalu `execute([...])`. Selalu, untuk setiap nilai dari luar.
+- `fetchAll` untuk daftar, `fetch` untuk satu baris.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="php-pdo-01" />
-<Exercise id="php-pdo-02" />
-<Exercise id="php-pdo-03" />
+<Exercise id="php-pdo-04" />
+
+<Exercise id="php-pdo-05" />
+
+<Exercise id="php-pdo-06" />
+
+<Exercise id="php-pdo-07" />

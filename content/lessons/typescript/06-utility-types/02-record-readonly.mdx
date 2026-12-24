@@ -1,163 +1,100 @@
 ---
 title: "Record, Readonly, dan ReturnType"
-description: Kamus bertipe dengan Record, data yang dikunci dengan Readonly, dan mengambil tipe dari fungsi.
+description: "Kamus yang lengkap, data yang tidak bisa diubah, dan tipe dari hasil fungsi."
 track: typescript
 module: Utility Types
 order: 2
-duration: 14
 level: menengah
-exercises: [typescript-record-01, typescript-record-02, typescript-record-03]
 tags: [Record, Readonly, ReturnType, typeof]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-record-04, typescript-record-05, typescript-record-06]
+updatedAt: 2026-12-24
 ---
 
-## Kamus dan gembok
+## Tujuan
 
-<Chat>
-<Say who="kamu">Stok warungku berbentuk daftar: nama menu lalu jumlahnya. Kuncinya bisa apa saja. Tipe objeknya bagaimana?</Say>
-<Say who="bit">Pakai `Record<string, number>`: kunci teks, nilai angka. Dan kalau datanya tidak boleh diubah, bungkus dengan `Readonly`.</Say>
-</Chat>
+Kamu bisa membuat kamus yang tidak pernah kurang isinya.
 
-Bayangkan papan menu di dinding: setiap baris punya nama dan harga (Record). Papan itu juga bisa dilaminasi sehingga tidak bisa ditulisi lagi (Readonly).
+## Sebelum mulai
 
-## Record
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
+
+## `Record`: kamus dengan kunci yang pasti
 
 ```ts
-const stock: Record<string, number> = {
-  kopi: 12,
-  teh: 0,
-  roti: 5,
-};
+type Size = "S" | "M" | "L";
 
-stock.susu = 8;        // ok, a new key
-stock.kopi = "banyak";
+const prices: Record<Size, number> = { S: 5000, M: 7000, L: 9000 };
+const boxes: Record<Size, number> = { S: 1000, M: 1500 };
+
+console.log(prices.M);
 ```
 
 <Output>
-error TS2322: Type 'string' is not assignable to type 'number'.
+src/main.ts:4:7 - error TS2741: Property 'L' is missing in type '&#123; S: number; M: number; &#125;' but required in type 'Record&lt;Size, number>'.
 </Output>
 
-Kalau kuncinya terbatas, pakai gabungan literal. Kunci yang kurang akan ketahuan:
+`L` lupa diisi di `boxes`. Dengan objek biasa, kamu baru tahu saat pelanggan memesan kotak besar.
+
+Kalau kuncinya bebas, pakai `Record<string, number>`. TypeScript lalu tidak tahu mana yang ada, jadi periksa sendiri.
+
+## `Readonly`: cukup dibaca
 
 ```ts
-type Day = "senin" | "selasa" | "rabu";
+type Settings = { shop: string; open: number };
 
-const open: Record<Day, boolean> = {
-  senin: true,
-  selasa: true,
-};
+function show(settings: Readonly<Settings>) {
+  settings.open = 9;
+}
 ```
 
 <Output>
-error TS2741: Property 'rabu' is missing in type '...' but required in type 'Record\<Day, boolean\>'.
+src/main.ts:4:12 - error TS2540: Cannot assign to 'open' because it is a read-only property.
 </Output>
 
-## Readonly
+Fungsi `show` berjanji tidak mengubah pengaturan yang dikirim kepadanya.
+
+## `ReturnType`: tipe dari sebuah fungsi
 
 ```ts
-type Menu = { name: string; price: number };
-
-const base: Readonly<Menu> = { name: "Kopi", price: 8000 };
-base.price = 9000;
-```
-
-<Output>
-error TS2540: Cannot assign to 'price' because it is a read-only property.
-</Output>
-
-<Callout type="warning">
-`Readonly` hanya dicek oleh TypeScript. Saat program berjalan, JavaScript tidak melarang perubahan. Untuk membekukan sungguhan, pakai `Object.freeze`.
-</Callout>
-
-<TryIt>
-```js
-const base = Object.freeze({ name: "Kopi", price: 8000 });
-base.price = 9000;          // silently ignored
-console.log(base.price);    // still 8000
-```
-</TryIt>
-
-## typeof dan ReturnType
-
-Kadang tipenya sudah "ada" di sebuah nilai atau fungsi. `typeof` mengambil tipe dari nilai, `ReturnType` mengambil tipe hasil sebuah fungsi:
-
-```ts
-function makeOrder() {
-  return { id: 1, total: 5000 };
+function createOrder(customer: string, total: number) {
+  return { id: crypto.randomUUID(), customer, total, paid: false };
 }
 
-type Order = ReturnType<typeof makeOrder>;
-// { id: number; total: number }
+type Order = ReturnType<typeof createOrder>;
+
+const orders: Order[] = [createOrder("Budi", 14000)];
+console.log(orders[0]?.customer, orders[0]?.paid);
 ```
 
-Dengan begitu tipe tidak perlu ditulis dua kali dan selalu ikut berubah bersama fungsinya.
+<Output>
+Budi false
+</Output>
 
-<Compare>
-<Side title="Ditulis dobel" tone="coral" good={false}>
+Kamu tidak menulis tipe `Order` dua kali. Berguna juga untuk fungsi dari pustaka lain yang tipenya tidak dibagikan.
 
-```ts
-type Order = { id: number; total: number };
-function makeOrder(): Order { ... }
-```
+<Exercise id="typescript-record-04" />
 
-</Side>
-<Side title="Satu sumber" tone="teal" good>
+## Kesalahan yang sering terjadi
 
-```ts
-function makeOrder() { return { id: 1, total: 5000 }; }
-type Order = ReturnType<typeof makeOrder>;
-```
-
-</Side>
-</Compare>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-type S = Record<string>;
-type R = ReturnType<makeOrder>;
-const m: Readonly<string[]> = ["a"]; m.push("b");
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-type S = Record<string, number>;
-type R = ReturnType<typeof makeOrder>;
-const m: readonly string[] = ["a"];
-```
-
-</Side>
-</Compare>
-
-`ReturnType` meminta tipe, jadi nilai fungsinya harus dibungkus `typeof`. Untuk array hanya-baca, `readonly string[]` tidak punya `push`.
-
-<Steps>
-
-1. Objek dengan kunci bebas? `Record<string, V>`.
-2. Kunci terbatas? `Record<LiteralUnion, V>`.
-3. Tidak boleh diubah? `Readonly<T>`.
-4. Mau tipe hasil fungsi? `ReturnType<typeof fn>`.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Property 'L' is missing` | Satu kunci belum diisi | Lengkapi. Kalau memang boleh kosong: `Partial<Record<Size, number>>` |
+| Program berhenti di `stock["Pai"].toFixed()` | `Record<string, ...>` menganggap semua kunci ada | `stock["Pai"]?.toFixed()` |
+| Array di dalam `Readonly` tetap bisa diubah | `Readonly` hanya menjaga lapisan pertama | Tulis `readonly string[]` untuk isinya |
 
 ## Ringkasan
 
 <Recap>
 
-- `Record<K, V>` untuk objek kunci-nilai.
-- Kunci dari gabungan literal memaksa semuanya terisi.
-- `Readonly` melarang penetapan ulang, hanya di tingkat tipe.
-- `ReturnType<typeof fn>` mengambil tipe hasil fungsi.
+- `Record<Kunci, Nilai>` memastikan semua kunci terisi.
+- `Readonly<T>` untuk yang hanya dibaca.
+- `ReturnType<typeof fungsi>` mengambil tipe hasilnya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-record-01" />
-<Exercise id="typescript-record-02" />
-<Exercise id="typescript-record-03" />
+<Exercise id="typescript-record-05" />
+
+<Exercise id="typescript-record-06" />

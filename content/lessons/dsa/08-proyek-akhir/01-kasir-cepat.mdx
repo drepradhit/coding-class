@@ -1,0 +1,229 @@
+---
+title: "Proyek Akhir: Kasir yang Cepat"
+description: "Gabungkan Map, queue, stack, sort, dan binary search di satu program, lalu ukur bedanya."
+track: dsa
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [proyek, map, queue, stack]
+duration: 20
+exercises: [dsa-proyek-04, dsa-proyek-05, dsa-proyek-06, dsa-proyek-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu punya file `kasir.js` di laptopmu yang melayani antrean, bisa membatalkan, membuat laporan, dan mencari dalam 100.000 produk.
+
+## Sebelum mulai
+
+Untuk proyek ini kamu butuh VS Code dan browser. Belum ada? Ikuti [Pasang VS Code](/belajar/mulai-ngoding/siapin-alat-tempur/install-vs-code). Kamu juga bisa menempel setiap bagian ke [Playground](/playground).
+
+## Pilih strukturnya dulu
+
+| Yang dibutuhkan | Struktur | Kenapa |
+|---|---|---|
+| Harga dari nama produk | `Map` | `O(1)` untuk setiap barang |
+| Pembeli dilayani sesuai urutan datang | Queue | Yang pertama datang, pertama dilayani |
+| Batalkan transaksi terakhir | Stack | Yang terbaru lebih dulu |
+| Produk terlaris | `Map` untuk menghitung, lalu `sort` | Hitung sekali, urutkan sekali |
+| Produk termurah mulai dari harga tertentu | Array terurut dan binary search | `O(log n)` |
+
+## 1. Siapkan foldernya
+
+<Steps>
+
+1. Buat folder `kasir`, lalu buka di VS Code lewat **File → Open Folder**.
+2. Buat `index.html` dengan isi ini:
+
+```html
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <title>Kasir</title>
+    <script src="kasir.js" defer></script>
+  </head>
+  <body>
+    <h1>Buka Console: F12</h1>
+  </body>
+</html>
+```
+
+3. Buat `kasir.js` di sebelahnya, dan isi dengan `console.log("siap");`.
+4. Buka `index.html` di browser, lalu tekan `F12` dan pilih **Console**. Harus ada tulisan `siap`.
+
+</Steps>
+
+Setelah setiap bagian di bawah: simpan, muat ulang halaman, dan bandingkan Console-nya.
+
+## 2. Harga dan antrean
+
+Ganti seluruh isi `kasir.js`:
+
+<TryIt>
+
+```js
+const prices = new Map([["donat", 4000], ["pai", 15000], ["tart", 90000]]);
+const line = [];     // queue
+const done = [];     // stack
+
+function join(name, items) {
+  line.push({ name, items });
+}
+
+function serve() {
+  if (line.length === 0) return null;
+  const order = line.shift();
+  const unknown = order.items.filter((item) => !prices.has(item));
+  if (unknown.length > 0) {
+    console.log(`${order.name}: tidak dijual: ${unknown.join(", ")}`);
+    return null;
+  }
+  const total = order.items.reduce((sum, item) => sum + prices.get(item), 0);
+  done.push({ ...order, total });
+  console.log(`${order.name} membayar ${total}`);
+  return total;
+}
+
+join("Rani", ["donat", "donat", "pai"]);
+join("Budi", ["pizza"]);
+join("Sari", ["tart"]);
+while (line.length > 0) serve();
+```
+
+</TryIt>
+
+<Output>
+```text
+Rani membayar 23000
+Budi: tidak dijual: pizza
+Sari membayar 90000
+```
+</Output>
+
+## 3. Batalkan dan laporan
+
+Tambahkan di bawahnya. Di sini `done` ditulis lagi supaya contohnya bisa jalan sendiri. Di file-mu, lewati baris itu.
+
+<TryIt>
+
+```js
+const done = [
+  { name: "Rani", items: ["donat", "donat", "pai"], total: 23000 },
+  { name: "Sari", items: ["tart"], total: 90000 },
+  { name: "Dewi", items: ["pai", "donat"], total: 19000 },
+];
+
+function undo() {
+  const last = done.pop();
+  if (last) console.log(`dibatalkan: ${last.name}`);
+}
+
+function report() {
+  const counts = new Map();
+  for (const order of done)
+    for (const item of order.items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+undo();
+for (const [item, sold] of report()) console.log(item, sold);
+```
+
+</TryIt>
+
+Dua loop bersarang di `report` bukan `O(n²)`: setiap barang yang terjual dilihat tepat satu kali.
+
+## 4. Ukur bedanya
+
+Buat 100.000 produk, lalu cari 200 kali dengan dua cara.
+
+<TryIt>
+
+```js
+const products = Array.from({ length: 100000 }, (_, i) => ({ name: `produk-${i}`, price: i * 10 }));
+const byName = new Map(products.map((p) => [p.name, p]));
+
+function time(label, search) {
+  const start = performance.now();
+  for (let i = 0; i < 200; i++) search(`produk-${99000 + i}`);
+  console.log(label, (performance.now() - start).toFixed(1), "ms");
+}
+
+time("satu per satu:", (name) => products.find((p) => p.name === name));
+time("Map:", (name) => byName.get(name));
+```
+
+</TryIt>
+
+Angkanya berbeda di setiap laptop, tapi `Map` akan jauh lebih kecil. Ubah `100000` menjadi `10000`, dan `99000` menjadi `9000`: yang satu per satu menjadi sekitar 10 kali lebih cepat, sedangkan `Map` hampir tidak berubah. Itulah `O(n)` dan `O(1)` di dunia nyata.
+
+## 5. Cari menurut anggaran
+
+Harga di `products` sudah terurut, jadi binary search bisa dipakai.
+
+<TryIt>
+
+```js
+const products = Array.from({ length: 100000 }, (_, i) => ({ name: `produk-${i}`, price: i * 10 }));
+
+function firstAtLeast(minimum) {
+  let low = 0, high = products.length, steps = 0;
+  while (low < high) {
+    steps++;
+    const mid = Math.floor((low + high) / 2);
+    if (products[mid].price < minimum) low = mid + 1;
+    else high = mid;
+  }
+  console.log("langkah:", steps);
+  return products[low] ?? null;
+}
+
+console.log(firstAtLeast(123456).name);
+```
+
+</TryIt>
+
+Sekitar 17 langkah untuk 100.000 produk.
+
+## Periksa hasil akhirmu
+
+- Pesanan dengan barang yang tidak dijual tidak menghentikan program.
+- `serve()` pada antrean kosong tidak menghasilkan error.
+- `undo()` sebanyak lima kali tidak menghasilkan error.
+- Kamu bisa menjelaskan kenapa memilih setiap struktur.
+
+## Tantangan tambahan
+
+1. Pembeli VIP dilayani lebih dulu. Coba dua queue: `vip` dan `line`.
+2. Tambahkan stok, dan tolak pesanan yang melebihi stok.
+3. Buat tombol di `index.html` untuk setiap fungsi.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Console kosong | `kasir.js` tidak ditemukan | Periksa nama filenya di tab **Network** |
+| `Identifier 'done' has already been declared` | `const done` ditulis dua kali | Hapus yang kedua |
+| Totalnya `NaN` | Barang tidak ada di `Map` | Periksa `has` sebelum `get` |
+
+## Ringkasan
+
+<Recap>
+
+- Pilih struktur dari pertanyaan yang harus dijawab.
+- Satu program boleh memakai banyak struktur.
+- Ukur sebelum dan sesudah, jangan menebak.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dsa-proyek-04" />
+
+<Exercise id="dsa-proyek-05" />
+
+<Exercise id="dsa-proyek-06" />
+
+<Exercise id="dsa-proyek-07" />

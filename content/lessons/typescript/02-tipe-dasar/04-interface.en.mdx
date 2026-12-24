@@ -1,208 +1,133 @@
 ---
-title: Interfaces
-description: A second way to describe object shapes, inheriting with extends, methods inside types, and when to pick interface or type.
+title: "Interfaces"
+description: "A contract for objects that you can extend, and how it differs from `type`."
 track: typescript
 module: Basic Types
 order: 4
-duration: 14
 level: pemula
-exercises: [typescript-interface-01, typescript-interface-02, typescript-interface-03]
 tags: [interface, extends, method, "type vs interface"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-interface-04, typescript-interface-05, typescript-interface-06]
+updatedAt: 2026-12-24
 ---
 
-## A contract for object shapes
+## Goal
 
-<Chat>
-<Say who="kamu">In other people's code I often see `interface`, not `type`. What's the difference?</Say>
-<Say who="bit">For objects, they're nearly the same. An `interface` is another way to write a **contract**: "this object must have this property and that method". Its strength is inheritance with `extends`, which reads nicely.</Say>
-</Chat>
+You can make a basic shape `Product` and extend it for cakes and drinks.
+
+## Before you start
+
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
 ## Writing an interface
 
+An `interface` describes an object's shape too. It may contain methods:
+
 ```ts
-interface User {
+interface Cake {
   name: string;
-  email: string;
-  age?: number;          // optional
-  readonly id: number;   // can't be changed
+  price: number;
+  describe(): string;
 }
 
-const rani: User = { id: 1, name: "Rani", email: "rani@mail.id" };
-```
-
-Compare with `type`:
-
-<Compare>
-<Side title="interface" tone="sky">
-
-```ts
-interface User {
-  name: string;
-  email: string;
-}
-```
-
-No `=` sign. Only for object shapes.
-
-</Side>
-<Side title="type" tone="sun">
-
-```ts
-type User = {
-  name: string;
-  email: string;
-};
-```
-
-Uses `=`. Works for any type, including unions.
-
-</Side>
-</Compare>
-
-The rules for `?`, `readonly`, required properties and typos from the previous lesson apply to interfaces in exactly the same way.
-
-## Methods inside an interface
-
-Objects hold not just data but functions too. There are two ways to write them:
-
-```ts
-interface Cashier {
-  name: string;
-  greet(): string;                         // method style
-  pay: (amount: number) => boolean;        // property-holding-a-function style
-}
-
-const kasir: Cashier = {
-  name: "Budi",
-  greet() {
-    return `Halo, saya ${this.name}`;
-  },
-  pay(amount) {
-    return amount > 0;   // amount is automatically a number
+const donut: Cake = {
+  name: "Donut",
+  price: 7000,
+  describe() {
+    return `${this.name}: Rp${this.price}`;
   },
 };
+
+console.log(donut.describe());
 ```
 
-Look at `pay(amount)`: you don't need to write `amount: number` again, because TypeScript already knows from the interface. This is called **contextual typing**.
+<Output>
+Donut: Rp7000
+</Output>
 
-## extends: inheriting a shape
+## Extend it with `extends`
 
-A coffee shop has general products; drinks also have a size and food has a spice level. Instead of rewriting `id`, `name` and `price`, we inherit them:
+Cakes and drinks both have a name and a price. Write the shared part once:
 
 ```ts
 interface Product {
-  id: number;
   name: string;
   price: number;
 }
 
+interface Cake extends Product {
+  slices: number;
+}
+
 interface Drink extends Product {
-  size: "S" | "M" | "L";
+  ice: boolean;
 }
 
-interface Food extends Product {
-  spicyLevel: number;
-}
+const pie: Cake = { name: "Pie", price: 12000, slices: 8 };
+const tea: Drink = { name: "Tea", price: 6000, ice: true };
 
-const kopiSusu: Drink = { id: 1, name: "Kopi Susu", price: 18000, size: "M" };
-```
-
-<Flow>
-<FlowStep icon="bag" title="Product">id, name, price</FlowStep>
-<FlowStep icon="shop" title="Drink extends Product">id, name, price + size</FlowStep>
-<FlowStep icon="shop" title="Food extends Product">id, name, price + spicyLevel</FlowStep>
-</Flow>
-
-An interface can even inherit several at once: `interface Combo extends Drink, Food {}`.
-
-If a `Drink` forgets an inherited property, TypeScript complains as usual:
-
-```ts
-const esTeh: Drink = { id: 2, name: "Es Teh", size: "L" };
+const all: Product[] = [pie, tea];
+console.log(all.map((product) => product.name));
 ```
 
 <Output>
-error TS2741: Property 'price' is missing in type `{ id: number; name: string; size: "L"; }` but required in type 'Drink'.
+[ 'Pie', 'Tea' ]
 </Output>
 
-## The type version: intersection with &
+`Product[]` accepts both, because both have everything that `Product` asks for.
 
-`type` has no `extends`, but it can combine types with `&` (read "and"):
-
-```ts
-type Product = { id: number; name: string; price: number };
-type Drink = Product & { size: "S" | "M" | "L" };
-```
-
-Same result: `Drink` must have every property from both sides.
-
-## Interfaces can be "added to" later
-
-This is a technical difference you'll rarely need, but it's good to know. If you write an interface with the same name twice, the two are **merged**:
+With `type` you write the same thing with `&`:
 
 ```ts
-interface Settings { theme: string }
-interface Settings { fontSize: number }
+type Product = { name: string; price: number };
+type Cake = Product & { slices: number };
 
-const s: Settings = { theme: "terang", fontSize: 16 };   // needs both
+const pie: Cake = { name: "Pie", price: 12000, slices: 8 };
+console.log(pie.slices);
 ```
 
-With `type`, the same name twice is an instant `Duplicate identifier` error. Libraries use this merging to add properties to built-in types such as `Window`.
+<Output>
+8
+</Output>
 
-## So which one?
+## Which one?
 
-<Steps>
+| You need | Use |
+|---|---|
+| An object's shape that you will extend | `interface` or `type`, both are fine |
+| "This or that": `"S" \| "M"` | `type`. An interface cannot do that |
+| A tuple or a function's type | `type` |
 
-1. For object shapes, either is fine. Pick one style and stay consistent within a project.
-2. Need a union (`"a" | "b"`), a tuple or an alias for a primitive? It must be `type`.
-3. Writing a contract for a class, or want it mergeable later? `interface` fits better.
+Pick one for objects and use it in the whole project. This course uses `type`, except for classes.
 
-</Steps>
+<Callout type="warning">
 
-<Callout type="tip">
-Many teams follow a simple rule: `interface` for objects, `type` for everything else. Coding Class uses `type` almost everywhere. Both are correct.
+Two `interface`s with the same name are quietly **merged**. Two `type`s with the same name give an error at once.
+
 </Callout>
+
+<Exercise id="typescript-interface-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| An interface has parts you never wrote | Two interfaces with the same name were merged | Use another name, or use `type` |
+| You cannot write `"S" \| "M"` as an `interface` | An interface only describes objects | Use `type` |
+| `'Cake' only refers to a type, but is being used as a value here` | `new Cake()` or `instanceof Cake` with an interface | Interfaces are gone at run time. Use a class, or check the contents |
 
-```ts
-interface Size = "S" | "M" | "L";
-interface User = { name: string }
-const u: User = { name: "Rani", }; u.nama;
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-type Size = "S" | "M" | "L";
-interface User { name: string }
-const u: User = { name: "Rani" }; u.name;
-```
-
-</Side>
-</Compare>
-
-An interface can't hold a union and doesn't use `=`.
-
-## Recap
+## Summary
 
 <Recap>
 
-- `interface Name { ... }` describes an object shape, without `=`.
-- Methods are written `greet(): string` or `pay: (n: number) => boolean`.
-- `extends` inherits properties from another interface; `type` uses `&`.
-- Interfaces with the same name merge; types can't.
-- Unions, tuples and primitive aliases are only possible with `type`.
+- An `interface` describes an object's shape, `extends` adds to it.
+- `type` can do all that, and also "this or that".
+- Being consistent matters more than which one you pick.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-interface-01" />
-<Exercise id="typescript-interface-02" />
-<Exercise id="typescript-interface-03" />
+<Exercise id="typescript-interface-05" />
+
+<Exercise id="typescript-interface-06" />

@@ -1,149 +1,121 @@
 ---
-title: A Server with the http Module
-description: Build your first server with Node's built-in http module and understand requests, responses, and ports.
+title: "Your First Server"
+description: "Create a server with the http module and open it in your browser."
 track: node
 module: HTTP Server
 order: 1
-duration: 14
 level: menengah
-exercises: [node-http-01, node-http-02, node-http-03]
 tags: [http, server, request, response, port]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [node-http-04, node-http-05, node-http-06]
+updatedAt: 2026-12-24
 ---
 
-## A warung open to the public
+## Goal
 
-<Chat>
-<Say who="kamu">So far my program runs once and ends. How do I keep it alive and answering the people who show up?</Say>
-<Say who="bit">Make it a **server**: a program that stays open like a warung. Every visitor brings a **request**, and you reply with a **response**. Node has the `http` module for that.</Say>
-</Chat>
+You have a server that answers a browser, and you know what is in a request.
 
-## Analogy: the warung waiter
+## Before you start
 
-<Flow>
-<FlowStep icon="user" title="A visitor arrives">The browser sends a request to the server's address</FlowStep>
-<FlowStep icon="shop" title="The warung door (port)">The server listens on a port number, such as 3000</FlowStep>
-<FlowStep icon="code" title="The waiter (handler)">Your function reads the request and prepares the answer</FlowStep>
-<FlowStep icon="check" title="The order is delivered">`res.end(...)` sends the answer and closes it</FlowStep>
-</Flow>
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-<KeyTerm term="Port">A door number on a computer. One computer can run many servers, each on a different port.</KeyTerm>
+## Create the server
 
-## The smallest server
+Create `server.js`:
 
 ```js
 import http from "node:http";
 
-const server = http.createServer((req, res) => {
-  res.writeHead(200, { "Content-Type": "text/plain" });
-  res.end("Hello from Rani's warung!");
+const server = http.createServer((request, response) => {
+  console.log(request.method, request.url);
+
+  response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  response.end("<h1>Rani's Shop</h1>");
 });
 
 server.listen(3000, () => {
-  console.log("Server running at http://localhost:3000");
+  console.log("Open http://localhost:3000");
 });
 ```
+
+Run it, and leave the terminal on:
+
+```bash
+node server.js
+```
+
+Open [http://localhost:3000](http://localhost:3000). The title shows, and the terminal says `GET /`.
 
 <Output>
-Server running at http://localhost:3000
+&lt;h1>Rani's Shop&lt;/h1>
 </Output>
 
-Open `http://localhost:3000` in a browser and you'll see that text. The program doesn't stop by itself; press `Ctrl+C` to shut it down.
+| Part | Meaning |
+|---|---|
+| `request` | What was asked: `method`, `url` and `headers` |
+| `response` | Your answer |
+| `200` | The status code: it worked |
+| `content-type` | What kind of contents, so the browser knows how to show it |
+| `3000` | The **port**: a door number on your computer |
 
-## Three things to know
+You may see a second request, `GET /favicon.ico`. The browser asks for a tab icon by itself.
 
-- **`createServer(handler)`** creates the server. `handler` is called **on every request**, not once.
-- **`req`** holds what was asked: `req.method` (GET, POST, ...) and `req.url` (the address).
-- **`res`** is the tool for answering: `writeHead` for status and headers, `end` for the body and closing.
+## Send data instead of a page
 
-## Status codes and headers
-
-Every answer has a **status code**, a number describing the result:
-
-```text
-200  OK, success
-201  Created, new data was made
-400  Bad Request, the request was wrong
-404  Not Found
-500  Internal Server Error, the server itself has a problem
-```
-
-**Headers** are extra information, such as `Content-Type`, which tells the browser the kind of content: `text/plain`, `text/html`, or `application/json`.
-
-## Sending JSON
+Stop the server with **Ctrl + C**. Create `json.js`:
 
 ```js
-const server = http.createServer((req, res) => {
-  const menu = [
-    { name: "Soto", price: 18000 },
-    { name: "Es Teh", price: 4000 },
-  ];
-  res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(JSON.stringify(menu));
-});
-```
+import http from "node:http";
 
-```text
-[{"name":"Soto","price":18000},{"name":"Es Teh","price":4000}]
-```
-
-`res.end` only accepts text, so the object is converted first with `JSON.stringify`. You can try the logic that builds it here:
-
-<TryIt>
-```js
 const menu = [
-  { name: "Soto", price: 18000 },
-  { name: "Es Teh", price: 4000 },
+  { id: 1, name: "Donut", price: 7000 },
+  { id: 2, name: "Pie", price: 12000 },
 ];
-const body = JSON.stringify(menu);
-console.log(body);
-console.log("Body length:", body.length, "characters");
-console.log(JSON.parse(body)[0].name);
+
+const server = http.createServer((request, response) => {
+  response.writeHead(200, { "content-type": "application/json" });
+  response.end(JSON.stringify(menu));
+});
+
+server.listen(3000);
 ```
-</TryIt>
 
-<Steps>
+```bash
+node json.js
+```
 
-1. `import http from "node:http"`.
-2. Create the server with `createServer((req, res) => ...)`.
-3. In the handler, set the status and headers, then `res.end(body)`.
-4. Start it with `server.listen(port)`.
+Open the same address:
 
-</Steps>
+<Output>
+[&#123;"id":1,"name":"Donut","price":7000&#125;,&#123;"id":2,"name":"Pie","price":12000&#125;]
+</Output>
+
+A phone app or a React page can now get this menu with `fetch`.
+
+Every address still gives the same answer. You change that in the [next lesson](/belajar/node/server-http/routing-manual).
+
+<Exercise id="node-http-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `EADDRINUSE: address already in use` | Another server still uses port 3000 | Stop the old one, or use another port |
+| The browser keeps loading | You forgot `response.end()` | Every request needs an answer |
+| A change in the code does not show | The server still runs the old code | `node --watch server.js` |
 
-- Forgetting `res.end()` so the browser loads forever
-- Calling `res.end` twice
-- The port is already used by another program, giving an `EADDRINUSE` error
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Every path in the handler ends with exactly one `res.end`
-- Use `return` after `res.end` if more code follows
-- Change the port or stop the old program
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A server is a program that stays alive and answers requests.
-- `createServer` takes a handler called for every request.
-- `req` holds what was asked, `res` is used to answer.
-- Status codes describe the result, headers describe the content type.
-- Objects are sent as text through `JSON.stringify`.
+- `http.createServer` takes requests, `listen` opens the door.
+- Every request has to end with `response.end()`.
+- JSON for data, HTML for pages.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-http-01" />
-<Exercise id="node-http-02" />
-<Exercise id="node-http-03" />
+<Exercise id="node-http-05" />
+
+<Exercise id="node-http-06" />

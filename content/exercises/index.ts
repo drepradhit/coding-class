@@ -1,137 +1,101 @@
 import type { Exercise } from "@/lib/exercise";
-import javascriptPack from "./javascript";
-import uiuxPack from "./uiux";
-import dsaPack from "./dsa";
-import gitPack from "./git";
-import nodePack from "./node";
-import reactPack from "./react";
-import mulaiNgodingPack from "./mulai-ngoding";
-import cssPack from "./css";
-import dartPack from "./dart";
-import swiftPack from "./swift";
-import kotlinPack from "./kotlin";
-import rustPack from "./rust";
-import goPack from "./go";
-import laravelPack from "./laravel";
-import phpPack from "./php";
-import typescriptPack from "./typescript";
-import htmlPack from "./html";
-import csharpPack from "./csharp";
-import javaPack from "./java";
-import cppPack from "./cpp";
-import cPack from "./c";
-import sqlPack from "./sql";
-import python from "./python";
-import mnProgramming01 from "./mulai-ngoding/mulai-ngoding-programming-01";
-import mnProgramming02 from "./mulai-ngoding/mulai-ngoding-programming-02";
-import mnBahasa01 from "./mulai-ngoding/mulai-ngoding-bahasa-01";
-import mnBahasa02 from "./mulai-ngoding/mulai-ngoding-bahasa-02";
-import mnPeran01 from "./mulai-ngoding/mulai-ngoding-peran-01";
-import mnPeran02 from "./mulai-ngoding/mulai-ngoding-peran-02";
-import mnBelajar01 from "./mulai-ngoding/mulai-ngoding-belajar-01";
-import mnBelajar02 from "./mulai-ngoding/mulai-ngoding-belajar-02";
-import mnInternet01 from "./mulai-ngoding/mulai-ngoding-internet-01";
-import mnInternet02 from "./mulai-ngoding/mulai-ngoding-internet-02";
-import mnServer01 from "./mulai-ngoding/mulai-ngoding-server-01";
-import mnServer02 from "./mulai-ngoding/mulai-ngoding-server-02";
-import mnHttp01 from "./mulai-ngoding/mulai-ngoding-http-01";
-import mnHttp02 from "./mulai-ngoding/mulai-ngoding-http-02";
-import mnDns01 from "./mulai-ngoding/mulai-ngoding-dns-01";
-import mnDns02 from "./mulai-ngoding/mulai-ngoding-dns-02";
-import mnVscode01 from "./mulai-ngoding/mulai-ngoding-vscode-01";
-import mnVscode02 from "./mulai-ngoding/mulai-ngoding-vscode-02";
-import mnExtension01 from "./mulai-ngoding/mulai-ngoding-extension-01";
-import mnExtension02 from "./mulai-ngoding/mulai-ngoding-extension-02";
-import mnDevtools01 from "./mulai-ngoding/mulai-ngoding-devtools-01";
-import mnDevtools02 from "./mulai-ngoding/mulai-ngoding-devtools-02";
-import mnPlayground01 from "./mulai-ngoding/mulai-ngoding-playground-01";
-import mnPlayground02 from "./mulai-ngoding/mulai-ngoding-playground-02";
-import mnPlayground03 from "./mulai-ngoding/mulai-ngoding-playground-03";
-import mnTerminal01 from "./mulai-ngoding/mulai-ngoding-terminal-01";
-import mnTerminal02 from "./mulai-ngoding/mulai-ngoding-terminal-02";
-import mnPerintah01 from "./mulai-ngoding/mulai-ngoding-perintah-01";
-import mnPerintah02 from "./mulai-ngoding/mulai-ngoding-perintah-02";
-import mnPerintah03 from "./mulai-ngoding/mulai-ngoding-perintah-03";
-import mnPath01 from "./mulai-ngoding/mulai-ngoding-path-01";
-import mnPath02 from "./mulai-ngoding/mulai-ngoding-path-02";
-import mnAlgoritma01 from "./mulai-ngoding/mulai-ngoding-algoritma-01";
-import mnAlgoritma02 from "./mulai-ngoding/mulai-ngoding-algoritma-02";
-import mnFlowchart01 from "./mulai-ngoding/mulai-ngoding-flowchart-01";
-import mnFlowchart02 from "./mulai-ngoding/mulai-ngoding-flowchart-02";
-import mnPseudocode01 from "./mulai-ngoding/mulai-ngoding-pseudocode-01";
-import mnPseudocode02 from "./mulai-ngoding/mulai-ngoding-pseudocode-02";
-import mnPseudocode03 from "./mulai-ngoding/mulai-ngoding-pseudocode-03";
-import mnProyek01 from "./mulai-ngoding/mulai-ngoding-proyek-01";
-import mnProyek02 from "./mulai-ngoding/mulai-ngoding-proyek-02";
-import jsJumlah01 from "./javascript/js-jumlah-01";
+import { dasar as jsDasar } from "./javascript/dasar";
+import { data as jsData } from "./javascript/data";
+import { halaman as jsHalaman } from "./javascript/halaman";
+import { lanjutan as jsLanjutan } from "./javascript/lanjutan";
+import { uiux } from "./uiux";
+import { dasar as dsaDasar } from "./dsa/dasar";
+import { lanjutan as dsaLanjutan } from "./dsa/lanjutan";
+import { dasar as gitDasar } from "./git/dasar";
+import { kerjaTim as gitKerjaTim } from "./git/kerja-tim";
+import { dasar as nodeDasar } from "./node/dasar";
+import { lanjutan as nodeLanjutan } from "./node/lanjutan";
+import { dasar as reactDasar } from "./react/dasar";
+import { lanjutan as reactLanjutan } from "./react/lanjutan";
+import { dasar } from "./mulai-ngoding/dasar";
+import { logikaDanGit } from "./mulai-ngoding/logika-dan-git";
+import { webDanAlat } from "./mulai-ngoding/web-dan-alat";
+import { dasar as cssDasar } from "./css/dasar";
+import { kotak as cssKotak } from "./css/kotak";
+import { lanjutan as cssLanjutan } from "./css/lanjutan";
+import { tataLetak as cssTataLetak } from "./css/tata-letak";
+import { dart } from "./dart";
+import { swift } from "./swift";
+import { kotlin } from "./kotlin";
+import { rust } from "./rust";
+import { go } from "./go";
+import { data as laravelData } from "./laravel/data";
+import { dasar as laravelDasar } from "./laravel/dasar";
+import { dasar as phpDasar } from "./php/dasar";
+import { web as phpWeb } from "./php/web";
+import { dasar as typescriptDasar } from "./typescript/dasar";
+import { lanjutan as typescriptLanjutan } from "./typescript/lanjutan";
+import { dasar as htmlDasar } from "./html/dasar";
+import { halaman as htmlHalaman } from "./html/halaman";
+import { lanjutan as htmlLanjutan } from "./html/lanjutan";
+import { mediaDanData as htmlMedia } from "./html/media-dan-data";
+import { csharp } from "./csharp";
+import { java } from "./java";
+import { cpp } from "./cpp";
+import { c } from "./c";
+import { dasar as sqlDasar } from "./sql/dasar";
+import { lanjutan as sqlLanjutan } from "./sql/lanjutan";
+import { dasar as pyDasar } from "./python/dasar";
+import { lanjutan as pyLanjutan } from "./python/lanjutan";
+import mnPerintah04 from "./mulai-ngoding/mulai-ngoding-perintah-04";
+import mnPerintah05 from "./mulai-ngoding/mulai-ngoding-perintah-05";
+import mnPerintah06 from "./mulai-ngoding/mulai-ngoding-perintah-06";
+import mnPerintah07 from "./mulai-ngoding/mulai-ngoding-perintah-07";
 
 import { cyber } from "./cyber";
 
 export const exercises: Exercise[] = [
-  mnProgramming01,
-  mnProgramming02,
-  mnBahasa01,
-  mnBahasa02,
-  mnPeran01,
-  mnPeran02,
-  mnBelajar01,
-  mnBelajar02,
-  mnInternet01,
-  mnInternet02,
-  mnServer01,
-  mnServer02,
-  mnHttp01,
-  mnHttp02,
-  mnDns01,
-  mnDns02,
-  mnVscode01,
-  mnVscode02,
-  mnExtension01,
-  mnExtension02,
-  mnDevtools01,
-  mnDevtools02,
-  mnPlayground01,
-  mnPlayground02,
-  mnPlayground03,
-  mnTerminal01,
-  mnTerminal02,
-  mnPerintah01,
-  mnPerintah02,
-  mnPerintah03,
-  mnPath01,
-  mnPath02,
-  mnAlgoritma01,
-  mnAlgoritma02,
-  mnFlowchart01,
-  mnFlowchart02,
-  mnPseudocode01,
-  mnPseudocode02,
-  mnPseudocode03,
-  mnProyek01,
-  mnProyek02,
-  jsJumlah01,
-  ...python,
-  ...sqlPack,
-  ...cPack,
-  ...cppPack,
-  ...javaPack,
-  ...csharpPack,
-  ...goPack,
-  ...rustPack,
-  ...kotlinPack,
-  ...swiftPack,
-  ...dartPack,
-  ...cssPack,
-  ...javascriptPack,
-  ...laravelPack,
-  ...phpPack,
-  ...typescriptPack,
-  ...uiuxPack,
-  ...dsaPack,
-  ...gitPack,
-  ...nodePack,
-  ...reactPack,
-  ...mulaiNgodingPack,
-  ...htmlPack,
+  mnPerintah04,
+  mnPerintah05,
+  mnPerintah06,
+  mnPerintah07,
+  ...pyDasar,
+  ...pyLanjutan,
+  ...sqlDasar,
+  ...sqlLanjutan,
+  ...c,
+  ...cpp,
+  ...java,
+  ...csharp,
+  ...go,
+  ...rust,
+  ...kotlin,
+  ...swift,
+  ...dart,
+  ...cssDasar,
+  ...cssKotak,
+  ...cssTataLetak,
+  ...cssLanjutan,
+  ...jsDasar,
+  ...jsData,
+  ...jsHalaman,
+  ...jsLanjutan,
+  ...laravelDasar,
+  ...laravelData,
+  ...phpDasar,
+  ...phpWeb,
+  ...typescriptDasar,
+  ...typescriptLanjutan,
+  ...uiux,
+  ...dsaDasar,
+  ...dsaLanjutan,
+  ...gitDasar,
+  ...gitKerjaTim,
+  ...nodeDasar,
+  ...nodeLanjutan,
+  ...reactDasar,
+  ...reactLanjutan,
+  ...dasar,
+  ...webDanAlat,
+  ...logikaDanGit,
+  ...htmlDasar,
+  ...htmlMedia,
+  ...htmlHalaman,
+  ...htmlLanjutan,
   ...cyber,
 ];

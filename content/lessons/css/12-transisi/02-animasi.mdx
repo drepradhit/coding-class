@@ -1,206 +1,133 @@
 ---
-title: Animasi dengan @keyframes
-description: Buat animasi CSS yang berjalan sendiri menggunakan @keyframes dan animation, termasuk menghormati prefers-reduced-motion.
+title: "Animasi"
+description: "Buat tanda memuat yang berputar dan bagian yang muncul perlahan."
 track: css
 module: Transisi dan Animasi
 order: 2
-duration: 14
 level: pemula
-exercises: [css-keyframes-01, css-keyframes-02, css-keyframes-03]
 tags: [keyframes, animation, prefers-reduced-motion, loading, pulse]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-keyframes-05, css-keyframes-06, css-keyframes-07]
+updatedAt: 2026-12-24
 ---
 
-## Transisi butuh pemicu, animasi tidak
+## Tujuan
 
-<Chat>
-<Say who="kamu">Transition keren. Tapi bagaimana kalau mau animasi yang berjalan sendiri tanpa hover?</Say>
-<Say who="bit">Itu tugas `@keyframes`. Kamu tulis "di titik 0% tampilannya begini, di 50% begitu, di 100% begini lagi", lalu tempelkan ke elemen dengan `animation`. Animasi berjalan sendiri terus.</Say>
-</Chat>
+Kamu bisa membuat gerakan yang berjalan sendiri dan tahu kapan gerakan itu perlu.
 
-## @keyframes: menulis jalur animasi
+## Sebelum mulai
 
-<KeyTerm term="@keyframes">Blok CSS tempat kamu mendefinisikan keadaan elemen di titik-titik waktu tertentu. Namanya bebas, lalu dirujuk oleh properti `animation`.</KeyTerm>
+Kamu sudah mengenal `transform` dan `transition` dari materi [Transform dan transisi](/belajar/css/transisi/transform-transisi).
 
-```css
-@keyframes nama-animasi {
-  0%   { /* keadaan awal */ }
-  50%  { /* titik tengah */ }
-  100% { /* keadaan akhir */ }
-}
+## Transisi atau animasi?
 
-/* Atau pakai kata kunci: */
-@keyframes nama-animasi {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-```
-
-## animation: tempelkan keyframe ke elemen
-
-```css
-.elemen {
-  animation: nama-animasi durasi timing-function delay iterasi direction;
-}
-
-/* Contoh: */
-.loading {
-  animation: putar 1s linear infinite;
-}
-```
-
-| Properti | Contoh | Keterangan |
+| | Transisi | Animasi |
 |---|---|---|
+| Dimulai oleh | Perubahan, misalnya `:hover` | Halaman itu sendiri |
+| Langkahnya | Awal dan akhir | Sebanyak yang kamu mau |
+| Berulang | Tidak | Bisa |
 
-```text
-animation-name          → nama @keyframes
-animation-duration      → 1s, 300ms
-animation-timing-function → ease, linear
-animation-delay         → 0s, 0.5s
-animation-iteration-count → 1, 3, infinite
-animation-direction     → normal, reverse, alternate
-animation-fill-mode     → forwards (tahan keadaan akhir)
-```
+## Dua bagian
 
 <TryIt>
+
+```html
+<style>
+  @keyframes muncul {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  h1 { animation: muncul 600ms ease-out; }
+</style>
+
+<h1>Donat hangat</h1>
+```
+
+</TryIt>
+
+1. `@keyframes nama` berisi langkah-langkahnya. Namanya bebas.
+2. `animation: nama lama cara` menjalankannya di sebuah elemen.
+
+Tekan **Jalankan** lagi untuk melihatnya sekali lagi.
+
+## Berputar terus
+
+<TryIt>
+
 ```html
 <style>
   @keyframes putar {
-    from { transform: rotate(0deg); }
-    to   { transform: rotate(360deg); }
+    to { transform: rotate(360deg); }
   }
-
-  @keyframes denyut {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50%      { transform: scale(1.1); opacity: 0.7; }
-  }
-
-  @keyframes masuk {
-    from { transform: translateY(16px); opacity: 0; }
-    to   { transform: translateY(0); opacity: 1; }
-  }
-
-  .spinner {
-    width: 32px; height: 32px;
-    border: 3px solid #e2e8f0;
-    border-top-color: #0d9488;
+  .loader {
+    width: 40px;
+    height: 40px;
+    border: 5px solid #fde68a;
+    border-top-color: firebrick;
     border-radius: 50%;
-    animation: putar 0.8s linear infinite;
-  }
-
-  .jantung {
-    font-size: 32px;
-    display: inline-block;
-    animation: denyut 1.2s ease-in-out infinite;
-  }
-
-  .kartu {
-    background: #bfdbfe;
-    padding: 12px;
-    border-radius: 8px;
-    animation: masuk 0.4s ease-out both;
+    animation: putar 1s linear infinite;
   }
 </style>
 
-<div class="spinner"></div>
-<div class="jantung">❤️</div>
-<div class="kartu">Kartu muncul dengan mulus</div>
+<div class="loader" role="status" aria-label="Memuat"></div>
 ```
+
 </TryIt>
 
-## prefers-reduced-motion: hormati pengguna
+| Kata | Artinya |
+|---|---|
+| `linear` | Kecepatannya tetap |
+| `infinite` | Tanpa akhir |
+| `3` | Tiga kali |
+| `both` | Pakai langkah pertama sebelum mulai, dan langkah terakhir setelah selesai |
 
-Sebagian pengguna memiliki kondisi vestibular atau epilepsi yang membuat animasi berlebihan menyakitkan. Browser menyediakan preferensi ini:
+Untuk langkah di tengah, pakai persen: `0%`, `50%`, `100%`.
 
-<Callout type="important">
-Selalu tambahkan `prefers-reduced-motion`. Ini adalah kewajiban aksesibilitas, bukan fitur opsional.
-</Callout>
+## Kapan gerakan berguna?
 
-```css
-@keyframes putar {
-  to { transform: rotate(360deg); }
-}
+Gerakan yang baik memberi tahu sesuatu: "sedang memuat", "pesananmu masuk". Hiasan yang terus bergerak di sebelah teks membuat orang sulit membaca.
 
-.spinner {
-  animation: putar 0.8s linear infinite;
-}
-
-/* Hentikan animasi jika pengguna memintanya */
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
-  }
-}
-```
-
-Pola yang lebih ringkas: matikan semua animasi sekaligus:
+Pasang gerakan hanya untuk yang tidak keberatan:
 
 ```css
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 { animation: muncul 600ms ease-out; }
 }
 ```
 
-## Animasi loading skeleton
+Dengan cara ini, orang yang meminta sedikit gerakan langsung melihat judulnya.
 
-Pola umum di aplikasi modern: menampilkan "tulang" konten sambil data dimuat:
-
-<TryIt>
-```html
-<style>
-  @keyframes shimmer {
-    from { background-position: -300px 0; }
-    to   { background-position: 300px 0; }
-  }
-
-  .skeleton {
-    background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
-    background-size: 600px 100%;
-    animation: shimmer 1.4s infinite linear;
-    border-radius: 4px;
-  }
-
-  .kartu-skeleton { padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px; width: 220px; }
-  .sk-judul { height: 16px; margin-bottom: 10px; }
-  .sk-teks  { height: 12px; margin-bottom: 6px; }
-  .sk-teks.pendek { width: 60%; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .skeleton { animation: none; background: #e2e8f0; }
-  }
-</style>
-
-<div class="kartu-skeleton">
-  <div class="skeleton sk-judul"></div>
-  <div class="skeleton sk-teks"></div>
-  <div class="skeleton sk-teks pendek"></div>
-</div>
-```
-</TryIt>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Definisikan animasi di `@keyframes namamu { from { ... } to { ... } }`.
-2. Tempelkan ke elemen dengan `animation: nama durasi timing iterasi`.
-3. Gunakan `animation-fill-mode: both` untuk mempertahankan keadaan setelah animasi selesai.
-4. Selalu tambahkan `@media (prefers-reduced-motion: reduce)` untuk menghentikan atau memperlambat animasi.
+1. Buat judul di `.hero` muncul perlahan, di dalam `prefers-reduced-motion: no-preference`.
+2. Uji: di DevTools tekan `Ctrl + Shift + P` (Mac: `Cmd + Shift + P`), ketik `reduced motion`, lalu pilih **Emulate CSS prefers-reduced-motion: reduce**. Muat ulang. Judulnya harus langsung terlihat.
 
 </Steps>
 
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tidak bergerak | Nama di `animation` dan `@keyframes` berbeda | Samakan |
+| Kembali ke awal setelah selesai | Langkah terakhir tidak dipertahankan | Tambahkan `both` |
+| Putarannya tersendat | Memakai `ease` | `linear` |
+
+## Ringkasan
+
 <Recap>
 
-- `@keyframes` mendefinisikan jalur animasi dengan titik-titik persentase.
-- `animation` menempelkan keyframe ke elemen dengan durasi, timing, dan pengulangan.
-- `animation-fill-mode: both` mempertahankan keadaan awal dan akhir.
-- `@media (prefers-reduced-motion: reduce)` adalah kewajiban aksesibilitas — selalu sertakan.
+- `@keyframes` berisi langkah, `animation` menjalankannya.
+- `linear infinite` untuk putaran.
+- Bungkus gerakan dengan `prefers-reduced-motion`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-keyframes-01" />
-<Exercise id="css-keyframes-02" />
-<Exercise id="css-keyframes-03" />
+<Exercise id="css-keyframes-05" />
+
+<Exercise id="css-keyframes-06" />
+
+<Exercise id="css-keyframes-07" />

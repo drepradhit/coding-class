@@ -1,169 +1,116 @@
 ---
-title: Install Node dan REPL
-description: Memasang Node.js di komputermu, mengecek versinya, lalu bereksperimen langsung lewat REPL.
+title: "Pasang Node.js"
+description: "Pasang Node, buat folder proyek, dan jalankan file pertamamu."
 track: node
 module: Pengenalan Node.js
 order: 2
-duration: 12
 level: pemula
-exercises: [node-repl-01, node-repl-02, node-repl-03]
 tags: [install, repl, terminal, lts, versi]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [node-repl-04, node-repl-05, node-repl-06]
+updatedAt: 2026-12-24
 ---
 
-## Menyiapkan dapur
+## Tujuan
 
-<Chat>
-<Say who="kamu">Oke, aku mau coba Node.js. Harus mulai dari mana?</Say>
-<Say who="bit">Pasang dulu Node-nya, lalu buka terminal. Setelah itu kamu bisa langsung ngobrol dengan JavaScript lewat **REPL**, semacam kalkulator ajaib yang menjawab setiap baris kode yang kamu ketik.</Say>
-</Chat>
+Node.js terpasang, dan folder `belajar-node` siap dipakai di seluruh course ini.
 
-## Langkah memasang Node.js
+## Sebelum mulai
+
+- [VS Code](https://code.visualstudio.com).
+- Bisa memakai `cd` dan `mkdir`. Belum? Lihat [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## 1. Pasang
 
 <Steps>
 
-1. Buka situs resmi `nodejs.org`.
-2. Pilih versi berlabel **LTS** (Long Term Support). Versi ini paling stabil dan didukung paling lama.
-3. Unduh installer untuk sistem operasimu (Windows, macOS, atau Linux), lalu jalankan sampai selesai.
-4. Tutup lalu buka lagi terminal, supaya terminal mengenali perintah baru.
-5. Cek hasilnya dengan perintah di bawah ini.
+1. Buka [nodejs.org](https://nodejs.org) dan unduh versi **LTS**. LTS artinya mendapat perbaikan dalam waktu lama.
+2. Buka file yang diunduh, lalu ikuti dengan pilihan bawaan.
+3. Tutup terminal yang sedang terbuka, lalu buka yang baru.
+4. Periksa:
+
+   ```bash
+   node --version
+   npm --version
+   ```
 
 </Steps>
 
+Dua nomor versi muncul? Beres. `npm` ikut terpasang bersama Node. Untuk course ini, versi Node minimal **22.13**.
+
+## 2. Coba di REPL
+
+Ketik `node` tanpa apa-apa di belakangnya. Tandanya berubah menjadi `>`. Setiap baris langsung dijalankan:
+
+```text
+> 7000 * 3
+21000
+> "donat".toUpperCase()
+'DONAT'
+```
+
+Keluar dengan `.exit`, atau tekan **Ctrl + D**. Tempat ini cocok untuk mencoba satu baris. Untuk selebihnya, pakai file.
+
+## 3. Buat folder proyek
+
 ```bash
-node -v
-npm -v
+mkdir belajar-node
+cd belajar-node
+npm init -y
+npm pkg set type=module
+```
+
+| Perintah | Hasilnya |
+|---|---|
+| `npm init -y` | Membuat `package.json`, kartu identitas proyek |
+| `npm pkg set type=module` | Supaya `import` dan `export` bisa dipakai di file `.js` |
+
+Buka foldernya di VS Code lewat **File → Open Folder**.
+
+## 4. File pertamamu
+
+Buat `hello.js`:
+
+```js
+const price = 7000;
+console.log("Toko Rani siap!");
+console.log("Tiga donat:", price * 3);
+```
+
+Buka terminal di VS Code lewat **Terminal → New Terminal**, lalu jalankan:
+
+```bash
+node hello.js
 ```
 
 <Output>
-v22.11.0
-10.9.0
+Toko Rani siap!
+Tiga donat: 21000
 </Output>
-
-Kalau muncul angka versi, berarti Node.js dan npm sudah terpasang. npm ikut terpasang otomatis bersama Node.
-
-<Callout type="tip">
-Versi **LTS** biasanya bernomor genap, misalnya 20, 22, atau 24. Versi bernomor ganjil adalah versi percobaan yang umurnya pendek. Untuk belajar dan untuk proyek sungguhan, pilih LTS.
-</Callout>
-
-<Compare>
-<Side title="Versi LTS" tone="teal" good>
-
-- Stabil dan sudah teruji
-- Mendapat perbaikan keamanan bertahun-tahun
-- Dipakai sebagian besar perusahaan
-
-</Side>
-<Side title="Versi Current" tone="sun">
-
-- Fitur paling baru
-- Bisa berubah-ubah
-- Cocok untuk mencoba fitur, bukan untuk belajar dasar
-
-</Side>
-</Compare>
-
-## REPL: ngobrol dengan JavaScript
-
-Ketik `node` saja, tanpa nama file, lalu tekan Enter. Kamu masuk ke **REPL**.
-
-<KeyTerm term="REPL">Singkatan dari Read, Eval, Print, Loop. Node membaca baris yang kamu ketik, menjalankannya, mencetak hasilnya, lalu menunggu baris berikutnya. Begitu terus berulang.</KeyTerm>
-
-<Flow>
-<FlowStep icon="terminal" title="Read">Membaca baris yang kamu ketik</FlowStep>
-<FlowStep icon="cpu" title="Eval">Menjalankan baris itu</FlowStep>
-<FlowStep icon="desktop" title="Print">Mencetak hasilnya</FlowStep>
-<FlowStep icon="list" title="Loop">Kembali menunggu baris baru</FlowStep>
-</Flow>
-
-Beginilah tampilan satu sesi REPL. Tanda `>` adalah tempatmu mengetik:
-
-```text
-$ node
-Welcome to Node.js v22.11.0.
-Type ".help" for more information.
-> 2 + 3
-5
-> const harga = 12000
-undefined
-> harga * 3
-36000
-> "warung".toUpperCase()
-'WARUNG'
-> .exit
-```
-
-Perhatikan dua hal:
-
-- Setelah `const harga = 12000`, REPL mencetak `undefined`. Itu bukan error. Deklarasi variabel memang tidak menghasilkan nilai, jadi REPL menuliskan `undefined`.
-- Teks dicetak dengan tanda kutip satu, misalnya `'WARUNG'`, supaya kamu tahu nilainya berupa string.
-
-Ekspresi yang sama bisa kamu coba di sini. Bedanya, di sini kamu perlu `console.log` untuk melihat hasilnya:
-
-<TryIt>
-```js
-const harga = 12000;
-console.log(2 + 3);
-console.log(harga * 3);
-console.log("warung".toUpperCase());
-console.log(Math.round(10 / 3));
-```
-</TryIt>
-
-## Perintah khusus REPL
-
-Perintah yang diawali titik adalah perintah milik REPL, bukan JavaScript:
-
-```text
-.help    menampilkan daftar perintah
-.exit    keluar dari REPL (atau tekan Ctrl + C dua kali)
-.clear   mengosongkan konteks
-.editor  mode menulis banyak baris sekaligus
-```
-
-Ada juga trik kecil yang berguna:
-
-- Tekan **panah atas** untuk memanggil kembali baris sebelumnya.
-- Tekan **Tab** untuk melihat saran nama, misalnya ketik `Math.` lalu Tab.
-- Garis bawah `_` menyimpan hasil terakhir. Setelah `2 + 3`, mengetik `_ * 10` menghasilkan `50`.
-
-## Kapan memakai REPL?
-
-REPL cocok untuk mencoba hal kecil: mengecek hasil method string, menghitung cepat, atau memastikan cara kerja sebuah function. Untuk program yang lebih dari beberapa baris, tulis di file. Itu materi berikutnya.
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Mengetik `node -v` di dalam REPL, lalu bingung kenapa error
-- Mengira `undefined` setelah deklarasi berarti kodenya salah
-- Lupa menutup terminal lama setelah install, lalu perintah `node` tidak dikenali
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- `node -v` diketik di terminal biasa, bukan di REPL
-- `undefined` hanya berarti baris itu tidak menghasilkan nilai
-- Buka terminal baru setelah memasang Node
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `node: command not found`, atau `'node' is not recognized` | Terminalnya dibuka sebelum Node dipasang | Tutup semua terminal, buka lagi |
+| `npm.ps1 cannot be loaded` di Windows | PowerShell melarang skrip | Pakai **Command Prompt** di VS Code |
+| `Cannot find module '.../hello.js'` | Terminal ada di folder lain | `cd` ke folder tempat file-nya |
+| Tanda `>` muncul saat mengetik `node hello.js` | Kamu masih di REPL | `.exit` dulu |
 
 ## Ringkasan
 
 <Recap>
 
-- Pasang Node.js versi LTS dari situs resmi. npm ikut terpasang.
-- Cek dengan `node -v` dan `npm -v` di terminal.
-- Mengetik `node` tanpa nama file membuka REPL: Read, Eval, Print, Loop.
-- Perintah REPL diawali titik, misalnya `.help` dan `.exit`.
-- REPL untuk mencoba hal kecil, file untuk program sungguhan.
+- Pasang versi LTS, lalu buka terminal baru.
+- `npm init -y` dan `npm pkg set type=module` untuk setiap proyek baru.
+- `node nama-file.js` menjalankan file.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-repl-01" />
-<Exercise id="node-repl-02" />
-<Exercise id="node-repl-03" />
+<Exercise id="node-repl-04" />
+
+<Exercise id="node-repl-05" />
+
+<Exercise id="node-repl-06" />

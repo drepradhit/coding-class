@@ -1,238 +1,131 @@
 ---
-title: Generics in the Real World
-description: Generic types and interfaces, default type parameters, Promise, and the API response pattern used in many projects.
+title: "Generics in the Real World"
+description: "Results that can fail, data from a server, and a grouping function you can reuse."
 track: typescript
 module: Generics
 order: 3
-duration: 16
 level: menengah
-exercises: [typescript-generic-02, typescript-praktis-02, typescript-praktis-03]
 tags: [generics, "generic type", Promise, api, fetch]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-praktis-04, typescript-praktis-05, typescript-praktis-06]
+updatedAt: 2026-12-24
 ---
 
-## Generics aren't only for functions
+## Goal
 
-<Chat>
-<Say who="kamu">Every API in my app returns the same shape: there's `ok` and there's `data`. But what's inside `data` differs. Do I need a type for every endpoint?</Say>
-<Say who="bit">One **generic type** is enough: `ApiResponse<T>`. The shared part is written once, and the part that changes (`data`) becomes T. Then you just use `ApiResponse<User>`, `ApiResponse<Menu[]>` and so on.</Say>
-</Chat>
+You have three generic tools you can take to any project.
 
-## Generic types
+## Before you start
 
-Type parameters can go on `type` and `interface`, not only functions:
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
-```ts
-type ApiResponse<T> = {
-  ok: boolean;
-  data: T;
-  message: string;
-};
+## 1. Results that can fail
 
-type User = { id: number; name: string };
-type Menu = { id: number; name: string; price: number };
-
-const userRes: ApiResponse<User> = {
-  ok: true,
-  data: { id: 1, name: "Rani" },
-  message: "berhasil",
-};
-
-const menuRes: ApiResponse<Menu[]> = {
-  ok: true,
-  data: [{ id: 7, name: "Kopi", price: 8000 }],
-  message: "berhasil",
-};
-```
-
-Unlike functions, T on a type is **not inferred**. You write it yourself: `ApiResponse<User>`.
-
-<Compare>
-<Side title="Without generics" tone="coral" good={false}>
+`Result<T>` makes callers check before they use what is inside:
 
 ```ts
-type UserResponse = { ok: boolean; data: User; message: string };
-type MenuResponse = { ok: boolean; data: Menu[]; message: string };
-type OrderResponse = { ok: boolean; data: Order; message: string };
-```
+type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
-Copying the same shape over and over.
-
-</Side>
-<Side title="With generics" tone="teal" good>
-
-```ts
-type ApiResponse<T> = { ok: boolean; data: T; message: string };
-
-type UserResponse = ApiResponse<User>;
-type MenuResponse = ApiResponse<Menu[]>;
-```
-
-One mould, many uses.
-
-</Side>
-</Compare>
-
-Interfaces can too:
-
-```ts
-interface Box<T> {
-  label: string;
-  content: T;
+function parsePrice(text: string): Result<number> {
+  const price = Number(text);
+  if (text.trim() === "" || Number.isNaN(price)) {
+    return { ok: false, error: `"${text}" is not a number` };
+  }
+  return { ok: true, data: price };
 }
 
-const kotakKopi: Box<string[]> = { label: "Biji kopi", content: ["arabika", "robusta"] };
-```
-
-## Promise and fetch
-
-`Promise<T>` is the built-in generic you'll meet most. An `async` function always returns `Promise<T>`, and `await` unwraps it into T:
-
-```ts
-async function getUser(id: number): Promise<User> {
-  const res = await fetch(`/api/users/${id}`);
-  return res.json();
+for (const text of ["7000", "seven"]) {
+  const result = parsePrice(text);
+  console.log(result.ok ? result.data * 2 : result.error);
 }
-
-const user = await getUser(1);   // user: User
-```
-
-A generic helper makes every API call typed:
-
-```ts
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Gagal memuat " + url);
-  return res.json();
-}
-
-const menus = await getJson<Menu[]>("/api/menu");      // menus: Menu[]
-const promo = await getJson<{ code: string }>("/api/promo");
-```
-
-<Callout type="warning">
-`res.json()` is typed `Promise<any>`, so TypeScript **simply trusts** the T you write. If the server sends a different shape, TypeScript can't know. For important data, check the shape at runtime, with a type guard or a validation library such as Zod.
-</Callout>
-
-See how a Promise is unwrapped with `await` in JavaScript:
-
-<TryIt>
-```js
-function getMenu() {
-  // pretend this is a slow server
-  return new Promise((resolve) => {
-    setTimeout(() => resolve([{ name: "Kopi", price: 8000 }]), 300);
-  });
-}
-
-async function main() {
-  const promise = getMenu();
-  console.log("Before await:", promise instanceof Promise);
-  const menus = await promise;
-  console.log("After await:", menus[0].name, menus[0].price);
-}
-
-main();
-```
-</TryIt>
-
-## Default values for T
-
-A type parameter can have a default value, like a function parameter:
-
-```ts
-type ApiResponse<T = unknown> = { ok: boolean; data: T; message: string };
-
-const r: ApiResponse = { ok: false, data: null, message: "server sibuk" };   // T = unknown
-```
-
-## Constraints on generic types
-
-`extends` works on generic types too:
-
-```ts
-type Paginated<T extends { id: number }> = {
-  items: T[];
-  page: number;
-  total: number;
-};
-
-type MenuPage = Paginated<Menu>;   // allowed, Menu has an id
-type Broken = Paginated<string>;
 ```
 
 <Output>
-error TS2344: Type 'string' does not satisfy the constraint `'{ id: number; }'`.
+14000
+"seven" is not a number
 </Output>
 
-## Generic functions that reshape data
+`Result<number>` and `Result<Cake>` use the same mould.
 
-A common pattern in projects: grouping data. Watch T flow from input to output:
+## 2. Data from a server
+
+Many examples write `(await response.json()) as Cake[]`. That is only a **promise**, nothing checks it. This function really does:
 
 ```ts
-function groupBy<T, K extends string>(items: T[], getKey: (item: T) => K): Record<K, T[]> {
-  const result = {} as Record<K, T[]>;
-  for (const item of items) {
-    const key = getKey(item);
-    (result[key] ??= []).push(item);
-  }
-  return result;
+type Cake = { name: string; price: number };
+
+async function getJson<T>(url: string, check: (value: unknown) => value is T): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data: unknown = await response.json();
+  if (!check(data)) throw new Error("Wrong shape of data");
+  return data;
 }
 
-const byCategory = groupBy(menus, (m) => (m.price > 10000 ? "mahal" : "murah"));
-// byCategory: Record<"mahal" | "murah", Menu[]>
+function isCakes(value: unknown): value is Cake[] {
+  return Array.isArray(value) && value.every((cake) => typeof cake?.name === "string" && typeof cake?.price === "number");
+}
+
+const url = 'data:application/json,[{"name":"Donut","price":7000}]';
+const cakes = await getJson(url, isCakes);
+console.log(cakes[0]?.name);
 ```
 
-No need to memorise this function. What matters: you can **read** its signature and know the result is an object of Menu arrays, keyed by `"mahal"` or `"murah"`. `Record` is covered in the Utility Types module.
+<Output>
+Donut
+</Output>
+
+The `data:` address in the example only lets you run it without a server. For larger data, a library such as Zod writes the checks for you.
+
+## 3. Group anything
+
+```ts
+function groupBy<T>(items: T[], keyOf: (item: T) => string): Record<string, T[]> {
+  const groups: Record<string, T[]> = {};
+  for (const item of items) {
+    (groups[keyOf(item)] ??= []).push(item);
+  }
+  return groups;
+}
+
+const orders = [
+  { customer: "Budi", total: 14000 },
+  { customer: "Sari", total: 7000 },
+  { customer: "Budi", total: 12000 },
+];
+
+const byCustomer = groupBy(orders, (order) => order.customer);
+console.log(byCustomer["Budi"]?.length);
+```
+
+<Output>
+2
+</Output>
+
+You need the `?.` because there may be no orders under that name.
+
+<Exercise id="typescript-praktis-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Property 'data' does not exist on type 'Result<number>'` | You did not check `ok` | First `if (result.ok)` |
+| `cakes.map is not a function` when it runs | `as Cake[]` without a check | Use a checking function such as `isCakes` |
+| `fetch` does not fail for a wrong address | A 404 is an answer too | Check `response.ok` |
 
-```ts
-const r: ApiResponse = { ... };        // no default: error
-async function load(): User { ... }
-const res: ApiResponse<T> = { ... };   // where does T come from?
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-const r: ApiResponse<User> = { ... };
-async function load(): Promise<User> { ... }
-const res: ApiResponse<Menu[]> = { ... };
-```
-
-</Side>
-</Compare>
-
-If a generic type has no default, you must fill in T (TS2314: `Generic type 'ApiResponse' requires 1 type argument(s)`).
-
-<Steps>
-
-1. Find a shape that repeats with one changing part.
-2. Turn that part into T: `type Wrapper<T> = \{ ...; data: T \}`.
-3. Use it by filling in T: `Wrapper<User>`.
-4. For async functions, the return type is `Promise<T>`.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `type` and `interface` can have type parameters: `ApiResponse<T>`.
-- On types you write T yourself; on functions T is usually inferred.
-- `Promise<T>` is unwrapped into T with `await`.
-- The T from `res.json()` is trusted, not checked at runtime.
-- Type parameters can have defaults (`T = unknown`) and constraints (`T extends ...`).
+- `Result<T>` shows in its type that something can fail.
+- Data from outside comes in as `unknown` and is then checked. `as` checks nothing.
+- You can use small generic functions in every project.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-generic-02" />
-<Exercise id="typescript-praktis-02" />
-<Exercise id="typescript-praktis-03" />
+<Exercise id="typescript-praktis-05" />
+
+<Exercise id="typescript-praktis-06" />

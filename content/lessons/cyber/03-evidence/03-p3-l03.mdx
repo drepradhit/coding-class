@@ -1,33 +1,84 @@
 ---
 title: "Membaca HTTP history"
-description: "Baca status dan isi tiap baris riwayat HTTP."
+description: "Batasi riwayat ke target yang diizinkan, lalu temukan request yang layak diperiksa."
 track: cyber
 module: "Membaca bukti"
 order: 3
-duration: 12
-level: menengah
-exercises: [cyber-p3-l03-01]
+duration: 20
+level: pemula
+exercises: [cyber-p3-l03-02, cyber-p3-l03-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Baca status dan isi tiap baris riwayat HTTP.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa mengatur scope di Burp dan memilih request yang penting dari riwayat yang panjang.
 
-<CyberScene id="cyber-p3-l03-01" />
+## Sebelum mulai
 
-## Latihan
+Burp dan Juice Shop sudah berjalan seperti di [materi sebelumnya](/belajar/cyber/evidence/p3-l02). Intercept dalam keadaan **off**.
 
-<Exercise id="cyber-p3-l03-01" />
+## Kumpulkan riwayat
+
+Pakai Juice Shop lewat browser Burp selama dua menit: cari produk, buka satu produk, dan daftar akun baru lewat **Account > Login > Not yet a customer?**. Pakai email karangan seperti `budi@latihan.test`.
+
+Sekarang buka **Proxy > HTTP history**. Isinya bisa puluhan baris.
+
+## Batasi ke target yang diizinkan
+
+<Steps>
+
+1. Buka **Target > Site map**.
+2. Di panel kiri, klik kanan `http://localhost:3000`, lalu pilih **Add to scope**.
+3. Kalau muncul pertanyaan soal lalu lintas di luar scope, pilih **Yes** supaya yang lain tidak ikut dicatat.
+4. Kembali ke **HTTP history**. Klik kotak filter di atas tabel, lalu pilih **Show only in-scope items**.
+
+</Steps>
+
+**Berhasil kalau** semua baris yang tersisa mempunyai host `http://localhost:3000`.
+
+Langkah ini bukan cuma soal kerapian. Dengan scope yang benar, kamu tidak menyentuh web lain secara tidak sengaja.
+
+## Baris mana yang menarik?
+
+| Ciri | Kenapa menarik |
+|---|---|
+| `POST`, `PUT`, `PATCH`, `DELETE` | Mengubah data |
+| Ada nomor di path atau query | Mungkin bisa diganti dengan nomor milik orang lain |
+| Berkaitan dengan login atau akun | Menyangkut identitas |
+| Status `4xx` atau `5xx` | Server menolak atau gagal |
+
+Gambar, CSS, dan font biasanya bisa dilewati.
+
+Klik satu baris untuk melihat request di kiri dan response di kanan.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l03-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Memeriksa setiap baris satu per satu | Saring dulu berdasarkan scope, method, dan status |
+| Mengira baris yang tersaring sudah terhapus | Filter hanya menyembunyikan. Hapus filternya untuk melihat lagi |
+| Mendaftar dengan email dan password asli | Selalu pakai data karangan di aplikasi latihan |
 
 ## Ringkasan
 
 <Recap>
 
-- Method berasal dari request.
-- Filter bukan perintah kepada server.
+- Atur scope lebih dulu, baru membaca riwayat.
+- Utamakan request yang mengubah data atau membawa nomor.
+- Status `200` hanya berarti server memprosesnya, belum tentu perubahannya terjadi.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l03-03" />

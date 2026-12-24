@@ -1,179 +1,124 @@
 ---
-title: Error Boundary and Suspense
-description: Catching errors in components with Error Boundary and showing loading states with Suspense.
+title: "Error Boundary"
+description: "One part breaks, and the rest keeps showing."
 track: react
 module: React Performance
 order: 2
-duration: 11
 level: menengah
-exercises: [react-error-boundary-01, react-error-boundary-02, react-error-boundary-03]
 tags: [Error Boundary, Suspense, error handling, fallback]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-error-boundary-04, react-error-boundary-05, react-error-boundary-06]
+updatedAt: 2026-12-24
 ---
 
-## When a component throws an error
+## Goal
 
-<Chat>
-<Say who="kamu">If one component errors, the whole app crashes. How do I isolate it?</Say>
-<Say who="bit">With an Error Boundary. Think of a circuit breaker: if one room short-circuits, only that room's breaker trips. The other rooms stay lit.</Say>
-</Chat>
+An error in one component no longer empties the whole page.
 
-## Error Boundary
+## Before you start
 
-An Error Boundary is a class component that catches JavaScript errors in its child component tree. Without one, an error in any component will bring down the whole app.
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
+
+## Without a guard, everything goes
+
+When a component fails while it is drawn, React removes the **whole** app. Visitors see a white page.
+
+An error boundary catches it. Click **Break it**:
+
+<TryIt>
 
 ```jsx
-import { Component } from "react";
+import { Component, useState } from "react";
 
 class ErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false, errorMessage: "" };
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
 
-  static getDerivedStateFromError(error) {
-    return { hasError: true, errorMessage: error.message };
-  }
-
-  componentDidCatch(error, info) {
-    console.error("Error caught:", error, info);
-    // Send to error tracking service (Sentry, etc.)
+  componentDidCatch(error) {
+    console.log("Reported: " + error.message);
   }
 
   render() {
-    if (this.state.hasError) {
-      return (
-        <div>
-          <h2>Oops! Something went wrong.</h2>
-          <p>{this.state.errorMessage}</p>
-          <button onClick={() => this.setState({ hasError: false })}>
-            Try again
-          </button>
-        </div>
-      );
-    }
-    return this.props.children;
+    if (!this.state.failed) return this.props.children;
+    return (
+      <p>
+        This part has a problem.{" "}
+        <button onClick={() => this.setState({ failed: false })}>Try again</button>
+      </p>
+    );
   }
 }
-```
 
-```jsx
-// Use in App.jsx to protect specific sections
-function App() {
+function Reviews() {
+  const [reviews, setReviews] = useState([]);
   return (
-    <div>
-      <Header />
+    <section>
+      <p>Reviews: {reviews.length}</p>
+      <button onClick={() => setReviews(null)}>Break it</button>
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <h1>Rani's Shop</h1>
       <ErrorBoundary>
-        <MainContent />  {/* an error here won't crash Header */}
+        <Reviews />
       </ErrorBoundary>
-      <Footer />
-    </div>
+      <p>The menu still shows.</p>
+    </main>
   );
 }
 ```
 
-<Output>
-No error: main content renders normally
-If MainContent errors:
-  Header still shows
-  "Oops! Something went wrong."  (in the content area)
-  [Try again]
-  Footer still shows
-</Output>
+</TryIt>
 
-## The react-error-boundary library
+| Part | What it is for |
+|---|---|
+| `getDerivedStateFromError` | Switches to the backup view |
+| `componentDidCatch` | Reports the error |
+| `this.props.children` | The contents it guards |
 
-Writing a class component is fairly verbose. The `react-error-boundary` library makes it more concise:
+This is the only place in the course that needs a class. React has no hook for it yet. In a project you can use the package `react-error-boundary` instead of writing it yourself.
 
-```bash
-npm install react-error-boundary
-```
+## What does it not catch?
 
-```jsx
-import { ErrorBoundary } from "react-error-boundary";
+- Errors in event handlers. Use `try` and `catch` there.
+- Errors in `fetch` and `setTimeout`. Keep the failed state in state.
 
-function ErrorFallback({ error, resetErrorBoundary }) {
-  return (
-    <div>
-      <p>Something went wrong: {error.message}</p>
-      <button onClick={resetErrorBoundary}>Try again</button>
-    </div>
-  );
-}
+## Where to put it
 
-function App() {
-  return (
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
-      <MainContent />
-    </ErrorBoundary>
-  );
-}
-```
+One at the very outside for emergencies, and one around each part that can disappear without breaking the page: reviews, suggestions, charts.
 
-## Suspense for async data
+## Change it yourself
 
-`Suspense` isn't only for lazy loading. It can show a fallback while data is still loading:
+Move `<ErrorBoundary>` so it wraps everything in `main`. What disappears now?
 
-```jsx
-import { Suspense } from "react";
+<Exercise id="react-error-boundary-04" />
 
-function App() {
-  return (
-    <div>
-      <h1>Online Shop</h1>
-      <Suspense fallback={<ProductListSkeleton />}>
-        <AsyncProductList />
-      </Suspense>
-    </div>
-  );
-}
-```
+## Common mistakes
 
-<Callout type="info">
-Data fetching with Suspense requires a library like React Query, SWR, or Next.js. Plain fetch in useEffect doesn't integrate directly with Suspense.
-</Callout>
-
-## Combine Error Boundary and Suspense
-
-```jsx
-import { Suspense } from "react";
-import { ErrorBoundary } from "react-error-boundary";
-
-function DataWidget() {
-  return (
-    <ErrorBoundary FallbackComponent={ErrorFallback}>
-      <Suspense fallback={<p>Loading...</p>}>
-        <DataFromAPI />
-      </Suspense>
-    </ErrorBoundary>
-  );
-}
-```
-
-This setup: show loading → if successful show data → if error show error message.
-
-<Steps>
-
-1. Wrap critical sections with `<ErrorBoundary>`.
-2. Wrap async components with `<Suspense fallback={...}>`.
-3. Make sure the error fallback has a "Try again" button.
-4. Log errors to a monitoring service (optional but recommended for production).
-
-</Steps>
+| What you see | Why | What to do |
+|---|---|---|
+| The error still empties the page | The guard is **inside** the broken component | Put it around it |
+| A red screen still shows during `dev` | That is Vite's tool. Your guard works anyway | Close it, or try `npm run preview` |
 
 ## Summary
 
 <Recap>
 
-- Error Boundary catches errors in child components without crashing the whole app.
-- It must be a class component, or use the `react-error-boundary` library.
-- `Suspense` shows a fallback while a lazy component or async data is loading.
-- Combine Error Boundary + Suspense for a complete loading and error experience.
+- An error boundary is a class that wraps other components.
+- It only catches errors while drawing.
+- Put it around parts that may disappear.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-error-boundary-01" />
-<Exercise id="react-error-boundary-02" />
-<Exercise id="react-error-boundary-03" />
+<Exercise id="react-error-boundary-05" />
+
+<Exercise id="react-error-boundary-06" />

@@ -1,33 +1,77 @@
 ---
 title: "SOC vs Pentesting"
-description: "Tentukan siapa yang menangani setiap sinyal keamanan."
+description: "Dua pekerjaan keamanan yang sering tertukar, dan contoh kerja nyata masing-masing."
 track: cyber
 module: "Fondasi keamanan"
 order: 2
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p1-l02-01]
+exercises: [cyber-p1-l02-02, cyber-p1-l02-03]
 tags: [cyber, foundation]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Tentukan siapa yang menangani setiap sinyal keamanan.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa membaca catatan akses seperti SOC dan mengecek satu halaman seperti penguji.
 
-<CyberScene id="cyber-p1-l02-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah tahu bahwa pengujian butuh izin tertulis. Kalau belum, baca [materi sebelumnya](/belajar/cyber/foundation/p1-l01).
 
-<Exercise id="cyber-p1-l02-01" />
+## Bedanya dalam satu tabel
+
+| | SOC | Pentester |
+|---|---|---|
+| Tugas | Menjaga dan merespons | Mencari celah sebelum orang lain |
+| Kapan | Setiap saat, 24 jam | Sesuai jadwal yang disepakati |
+| Bahan kerja | Catatan (log) dan peringatan | Request yang dikirim sendiri |
+| Hasil | Kejadian ditangani | Laporan temuan dan saran perbaikan |
+
+SOC singkatan dari *Security Operations Center*. Anggap SOC sebagai satpam yang memantau CCTV, dan pentester sebagai orang yang diminta mencoba semua pintu.
+
+## Cara SOC membaca log
+
+Log adalah buku tamu server. Satu baris berarti satu kunjungan.
+
+<Run before={"echo \"09.01 10.10.0.31 GET /produk 200\" > contoh.log\necho \"09.02 10.10.0.44 POST /login 401\" >> contoh.log\necho \"09.02 10.10.0.44 POST /login 401\" >> contoh.log"} cmd={"cat contoh.log"} />
+
+Baris kedua dibaca: jam 09.02, alamat `10.10.0.44` mencoba login, hasilnya `401` (ditolak). Satu kali gagal itu wajar. Berkali-kali dari alamat yang sama dalam waktu singkat patut diperiksa.
+
+`grep` membantu menyaring baris yang penting:
+
+<Run before={"echo \"09.01 10.10.0.31 GET /produk 200\" > contoh.log\necho \"09.02 10.10.0.44 POST /login 401\" >> contoh.log\necho \"09.02 10.10.0.44 POST /login 401\" >> contoh.log"} cmd={"grep 401 contoh.log"} />
+
+## Cara pentester mengecek
+
+Pentester tidak menunggu catatan. Ia mengirim request sendiri, lalu membandingkan hasilnya dengan yang seharusnya. Halaman admin, misalnya, harus menolak orang yang belum login.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p1-l02-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menganggap login gagal selalu serangan | Lihat jumlah, waktu, dan alamatnya. Orang juga bisa lupa password |
+| Menghapus baris log yang dianggap tidak penting | Simpan salinan. Log adalah bukti |
+| Mengira SOC boleh menyerang balik | SOC memblokir dan melapor, bukan membalas |
 
 ## Ringkasan
 
 <Recap>
 
-- SOC mengamati log dan alert untuk mendeteksi serta menangani insiden.
-- SOC menyelidiki sinyal. Pentester menilai kontrol dalam scope.
+- SOC memantau dan merespons. Pentester menguji sesuai izin lalu melapor.
+- Log dibaca per baris: waktu, alamat, method, halaman, hasil.
+- `grep kata file` menampilkan baris yang memuat kata itu.
 
 </Recap>
 
-<CyberNotes area="foundation" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p1-l02-03" />

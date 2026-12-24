@@ -1,166 +1,123 @@
 ---
-title: Semantic Elements
-description: header, nav, main, section, article, aside and footer, the elements that say what each part of a page is for.
+title: "Semantic elements"
+description: "Swap divs for elements that say which part of the page they are."
 track: html
 module: Structure and Semantics
 order: 3
-duration: 14
 level: pemula
-exercises: [html-semantic-01, html-semantic-02, html-semantic-03]
 tags: [semantic, header, nav, main, section, article, aside, footer]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [html-semantic-05, html-semantic-06, html-semantic-07]
+updatedAt: 2026-12-24
 ---
 
-## Labelled boxes
+## Goal
 
-<Chat>
-<Say who="kamu">What's the difference between `<div>` and `<header>`? In the browser they're both plain boxes.</Say>
-<Say who="bit">Think about moving house. Everything goes into boxes. Unlabelled boxes have to be opened one by one. A box labelled "KITCHEN" tells you what's inside. `<header>` is a labelled box.</Say>
-</Chat>
+You can split a page into a header, navigation, main content and footer with the right elements.
 
-**Semantic** means "meaningful". Semantic elements look as plain as `<div>`, but their names tell browsers, Google, screen readers and other developers what **role** that part plays.
+## Before you start
 
-## The seven main elements
+Open `index.html` in your `rani-shop` project. In the [last lesson](/belajar/html/struktur-semantic/div-span-class-id) you used `<div>`.
 
-<Steps>
+## Boxes with a label
 
-1. **`<header>`**: the head of a page or of a section. Usually a logo, a title, sometimes navigation.
-2. **`<nav>`**: a set of main navigation links, like a menu.
-3. **`<main>`**: the page's main content. Only **one** per page, and it excludes the header, footer and sidebar.
-4. **`<section>`**: one themed part of the page, usually starting with a heading. Like a chapter in a book.
-5. **`<article>`**: content that **stands on its own** and still makes sense moved elsewhere. Examples: a blog post, a news story, a product card, a comment.
-6. **`<aside>`**: related side information that isn't the main point. Examples: a sidebar, a "read also" box, an ad.
-7. **`<footer>`**: the foot of a page or section. Usually copyright, contact and extra links.
+A `<div>` is a plain cardboard box. A semantic element is a box with a label.
 
-</Steps>
-
-## What does it look like?
-
-Here's a typical blog page skeleton. Click each box and look at how they relate:
-
-<DomTree html={`<body><header><h1>Rani's Kitchen Blog</h1><nav><a href="/">Home</a><a href="/recipes">Recipes</a></nav></header><main><article><h2>Chicken Soto Recipe</h2><p>Yellow chicken soto from Lamongan...</p></article><aside><h3>Read also</h3></aside></main><footer><p>© 2026 Rani</p></footer></body>`} />
-
-As a floor plan, it looks roughly like this:
-
-```text
-┌──────────────────────────────────┐
-│ header  (logo + nav)             │
-├────────────────────────┬─────────┤
-│ main                   │ aside   │
-│  ┌──────────────────┐  │ (read   │
-│  │ article          │  │  also)  │
-│  └──────────────────┘  │         │
-├────────────────────────┴─────────┤
-│ footer  (copyright, contact)     │
-└──────────────────────────────────┘
-```
+| Element | What it holds | On Rani's site |
+|---|---|---|
+| `<header>` | The opening part | Shop name and menu |
+| `<nav>` | The main navigation links | Menu, Location, Contact |
+| `<main>` | The main content, only one | All cakes and shop details |
+| `<section>` | One topic with its title | Menu, Location |
+| `<article>` | Content that can stand alone | One cake card, one review |
+| `<aside>` | Side content | This week's offer |
+| `<footer>` | The closing part | Address and copyright |
 
 <TryIt>
+
 ```html
 <header>
-  <h1>Rani's Kitchen Blog</h1>
-  <nav>
-    <a href="#">Home</a> |
-    <a href="#">Recipes</a> |
-    <a href="#">About</a>
+  <h1>Rani's Cake Shop</h1>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#location">Location</a></li>
+    </ul>
   </nav>
 </header>
 
 <main>
-  <article>
-    <h2>Chicken Soto Recipe</h2>
-    <p>Yellow chicken soto from Lamongan with savory koya powder.</p>
-  </article>
+  <section id="menu">
+    <h2>Menu</h2>
+    <article>
+      <h3>Sugar Donut</h3>
+      <p>4,000</p>
+    </article>
+  </section>
 
-  <aside>
-    <h3>Read also</h3>
-    <p><a href="#">Rawon Recipe</a></p>
-  </aside>
+  <section id="location">
+    <h2>Location</h2>
+    <p>12 Melati Street, Bandung.</p>
+  </section>
 </main>
 
 <footer>
-  <p>© 2026 Rani. Every recipe is safe to try at home.</p>
+  <p><small>© 2026 Rani's Cake Shop</small></p>
 </footer>
 ```
+
 </TryIt>
 
-Plain, right? That's expected. Semantic elements handle **meaning**; CSS handles layout later.
+## What is the difference if it looks the same?
 
-## Why bother with semantics?
+- People using a screen reader can jump straight to `<main>` or `<nav>`.
+- Google finds the main content more easily.
+- You find the part you want to change faster.
 
-<Flow>
-<FlowStep icon="hp" title="Accessibility">Screen readers can jump straight to "navigation" or "main content".</FlowStep>
-<FlowStep icon="search" title="SEO">Google can more easily tell what your page's main content is.</FlowStep>
-<FlowStep icon="code" title="Readable code">`</main>` is much clearer than `</div></div></div>`.</FlowStep>
-</Flow>
-
-## `section` or `article`? Or `div`?
-
-This question confuses lots of people. Use this simple test:
+## Section, article or div?
 
 <Steps>
 
-1. Would this part still make sense **moved alone** to another site, say shared on social media? If yes, use `<article>`.
-2. If not, does it have **its own theme and heading**? If yes, use `<section>`.
-3. If you just need a container for CSS styling, with no meaning, use `<div>`.
+1. Would it still make sense copied to another website? Use `<article>`.
+2. If not, is it one topic with a title? Use `<section>`.
+3. If you only need a wrapper for CSS, use `<div>`.
 
 </Steps>
 
-<Compare>
-<Side title="article" tone="teal">
+## Do it in your project
 
-- One blog post
-- One news story
-- One product card
-- One reader comment
+<Steps>
 
-</Side>
-<Side title="section" tone="sky">
+1. Wrap the `<h1>` and the list of links in `<header>`. Wrap the list again in `<nav>`.
+2. Wrap all the main content in one `<main>`.
+3. Turn the Menu and Location parts into `<section>`. Move their `id` there.
+4. Change `<div class="card">` to `<article class="card">`.
+5. Add a `<footer>` with the shop's name and the year.
 
-- The "Testimonials" part of a home page
-- The "Ingredients" chapter of a recipe page
-- The "Pricing" part of a services page
-
-</Side>
-</Compare>
-
-`<header>` and `<footer>` can also go **inside** an `<article>`, for example a post's title and date at the top and the author's name at the bottom.
+</Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- Two `<main>`s on one page.
-- `<nav>` around every group of links, including small footer links.
-- `<section>` with no heading, used just as a `<div>`.
-- Choosing `<aside>` only because you want the box on the side.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- One `<main>` per page.
-- `<nav>` for main navigation only.
-- A `<section>` always has a theme and usually a heading.
-- `<aside>` for side content; CSS sets its position.
-
-</Side>
-</Compare>
+| Mistake | Result | Fix |
+|---|---|---|
+| Two `<main>` on one page | Screen readers cannot tell which is the main one | Use one |
+| `<section>` without a title | The topic is unclear | Give it an `<h2>`, or use `<div>` |
+| Every link wrapped in `<nav>` | The main navigation no longer stands out | Use `<nav>` only for important navigation |
 
 ## Summary
 
 <Recap>
 
-- Semantic elements look plain like `<div>` but say what each part of the page is for.
-- `<header>`, `<nav>`, `<main>` and `<footer>` form the page's big structure.
-- `<article>` for self-contained content, `<section>` for themed parts, `<aside>` for side content.
-- There's only one `<main>` per page.
-- Semantics help accessibility, SEO and code readability.
+- `<header>`, `<nav>`, `<main>` and `<footer>` form the page's frame.
+- `<article>` can stand alone, `<section>` is one topic.
+- `<div>` when nothing fits better.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-semantic-01" />
-<Exercise id="html-semantic-02" />
-<Exercise id="html-semantic-03" />
+<Exercise id="html-semantic-05" />
+
+<Exercise id="html-semantic-06" />
+
+<Exercise id="html-semantic-07" />

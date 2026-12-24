@@ -1,99 +1,140 @@
 ---
-title: Arrays and Strings
-description: Keep many values of one type in an array, and meet strings as arrays of characters.
+title: "Arrays and strings"
+description: "Keep many values under one name, then read and compare text safely."
 track: c
 module: Arrays and Functions
 order: 1
-duration: 8
 level: pemula
-exercises: [c-array-01, c-array-02]
 tags: [array, string, strlen, strcpy, sizeof]
-updatedAt: 2026-12-06
+duration: 19
+exercises: [c-array-03, c-array-04, c-array-05]
+updatedAt: 2026-12-24
 ---
 
-## A row of numbered boxes
+## Goal
 
-<Scene action="carry" say="Five lockers, numbered 0 to 4.">
-An array is a row of same-type boxes sitting next to each other in memory. Its size is fixed when it's created.
-</Scene>
+You can store a list of prices, go through it with a loop and compare text.
+
+## Before you start
+
+Create a file `list.c`. You need `for` from the previous lesson.
+
+## An array: one name, many places
 
 ```c
-int scores[5] = {80, 75, 90, 60, 85};
-int total = 0;
+int prices[3] = {15, 8, 12};
+```
 
-for (int i = 0; i < 5; i++) {
-    total += scores[i];
+| Written as | Its value |
+|---|---|
+| `prices[0]` | `15` |
+| `prices[1]` | `8` |
+| `prices[2]` | `12` |
+| `prices[3]` | **Does not exist.** It is outside the array |
+
+Numbering starts at **0**. An array of 3 values has the numbers 0, 1 and 2.
+
+## Finding the most expensive
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int prices[] = {15, 8, 12};
+    int n = sizeof prices / sizeof prices[0];
+    int total = 0, highest = prices[0];
+
+    for (int i = 0; i < n; i++) {
+        total += prices[i];
+        if (prices[i] > highest) highest = prices[i];
+    }
+
+    printf("Count: %d\n", n);
+    printf("Total: %d\n", total);
+    printf("Highest: %d\n", highest);
+    return 0;
 }
-printf("First: %d\n", scores[0]);
-printf("Average: %.1f\n", total / 5.0);
 ```
 
 <Output>
-First: 80
-Average: 78.0
+Count: 3
+Total: 35
+Highest: 15
 </Output>
 
-<Callout type="warning">
-C doesn't check array bounds. `scores[5]` or `scores[10]` still compile, but read random memory. This is one of the most dangerous sources of bugs.
-</Callout>
+`sizeof prices / sizeof prices[0]` counts the values, so you do not have to change a 3 when you add an item. It only works where the array was created.
 
-## Array length
+## A string is an array of letters
 
-```c
-int len = sizeof(scores) / sizeof(scores[0]);
-printf("%d\n", len);
-```
+The text `"Tea"` takes **four** places: `T`, `e`, `a` and the end marker `\0`. So always leave one place extra.
 
-<Output>
-5
-</Output>
-
-## A string = char array + '\0'
-
-<Flow>
-<FlowStep icon="list" title="'H' 'i' '!'">The characters</FlowStep>
-<FlowStep icon="check" title="'\0'">End-of-string marker</FlowStep>
-</Flow>
-
-<Chat>
-<Say who="kamu">Is `char word[] = "Hi!";` 3 long?</Say>
-<Say who="bit">4. There's a hidden `\0` at the end that says "the string stops here".</Say>
-</Chat>
+## Reading and comparing text
 
 ```c
 #include <stdio.h>
 #include <string.h>
 
 int main(void) {
-    char first[20] = "Budi";
-    char full[40];
+    char name[20];
 
-    strcpy(full, first);        // copy
-    strcat(full, " Santoso");   // append
-    printf("%s (%zu letters)\n", full, strlen(full));
-    printf("%d\n", strcmp("abc", "abc"));  // 0 means equal
+    printf("Name: ");
+    if (fgets(name, sizeof name, stdin) == NULL) return 1;
+    name[strcspn(name, "\n")] = '\0';
+
+    if (strcmp(name, "Rani") == 0) {
+        printf("Welcome, shop owner.\n");
+    } else {
+        printf("Hello, %s (%zu letters).\n", name, strlen(name));
+    }
     return 0;
 }
 ```
 
 <Output>
-Budi Santoso (12 letters)
-0
+Name: Rani
+Welcome, shop owner.
 </Output>
 
-Strings can't be compared with `==`; use `strcmp`, which returns 0 when they match.
+| Function | What it does |
+|---|---|
+| `fgets` | Reads one line and never goes past the space you gave it |
+| `strcspn(name, "\n")` | Finds the Enter so you can remove it |
+| `strcmp(a, b)` | Compares text. A result of `0` means equal |
+| `strlen(a)` | Counts the letters |
+
+## Change it
+
+<Steps>
+
+1. Add a fourth price. The count and total should follow.
+2. Find the lowest price.
+3. Type a name longer than 19 letters. The program stays safe, but the rest is cut off.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| A strange value at the end of a list | The loop uses `i <= n` | Use `i < n` |
+| `name == "Rani"` is never true | It compares addresses, not contents | Use `strcmp(name, "Rani") == 0` |
+| The greeting breaks onto a new line | `fgets` stored the Enter too | Remove it with `strcspn` as in the example |
+| The program breaks on a long name | `scanf("%s", name)` has no limit | Use `fgets` |
 
 ## Summary
 
 <Recap>
 
-- `type name[size] = {...};`, indexes 0 to size − 1, no bounds checking.
-- Array length: `sizeof(arr) / sizeof(arr[0])`.
-- A string is a `char` array ending in `'\0'`; use `string.h`: `strlen`, `strcpy`, `strcat`, `strcmp`.
+- Array numbers start at 0 and end at `n - 1`.
+- A string ends with `\0`, so it needs one place extra.
+- Compare text with `strcmp`, not `==`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-array-01" />
-<Exercise id="c-array-02" />
+<Exercise id="c-array-03" />
+
+<Exercise id="c-array-04" />
+
+<Exercise id="c-array-05" />

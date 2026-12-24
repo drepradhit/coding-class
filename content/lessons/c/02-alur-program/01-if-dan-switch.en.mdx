@@ -1,103 +1,151 @@
 ---
-title: If and Switch
-description: Make decisions with if, else if, else, the ternary operator and switch.
+title: "Decisions with if and switch"
+description: "Give discounts, reject too little cash and build a menu."
 track: c
 module: Program Flow
 order: 1
-duration: 7
 level: pemula
-exercises: [c-if-01, c-if-02]
 tags: [if, else, switch, ternary]
-updatedAt: 2026-12-06
+duration: 17
+exercises: [c-if-03, c-if-04, c-if-05]
+updatedAt: 2026-12-24
 ---
 
-## if, else if, else
+## Goal
+
+You can make a program take a different path depending on a condition.
+
+## Before you start
+
+Continue from `cashier.c`, or create a new file `discount.c`.
+
+## The shape of if
 
 ```c
-int score = 78;
-
-if (score >= 80) {
-    printf("Passed with merit\n");
-} else if (score >= 60) {
-    printf("Passed\n");
+if (condition) {
+    // runs when it is true
+} else if (other_condition) {
+    // checked only when the first one is false
 } else {
-    printf("Retake\n");
+    // runs when everything above is false
+}
+```
+
+| Written as | Meaning |
+|---|---|
+| `a == b` | Equal to |
+| `a != b` | Not equal to |
+| `a < b`, `a >= b` | Less than, greater than or equal to |
+| `a && b` | Both are true |
+| `a \|\| b` | At least one is true |
+
+`=` stores a value, `==` compares. They are two very different things.
+
+## Discount and too little cash
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int total, paid;
+    printf("Total: ");
+    if (scanf("%d", &total) != 1) return 1;
+
+    if (total >= 200) {
+        total = total - total * 20 / 100;
+    } else if (total >= 100) {
+        total = total - total * 10 / 100;
+    }
+    printf("After discount: %d\n", total);
+
+    printf("Paid: ");
+    if (scanf("%d", &paid) != 1) return 1;
+    if (paid < total) {
+        printf("Short by %d\n", total - paid);
+    } else {
+        printf("Change %d\n", paid - total);
+    }
+    return 0;
+}
+```
+
+Type `120`, then `100`:
+
+<Output>
+Total: 120
+After discount: 108
+Paid: 100
+Short by 8
+</Output>
+
+The order of conditions matters. If `>= 100` came first, a purchase of 250 would stop there and get only 10%.
+
+## switch for fixed choices
+
+`switch` fits when you compare one value with a few exact choices:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int choice;
+    printf("1. Coffee  2. Tea : ");
+    if (scanf("%d", &choice) != 1) return 1;
+
+    switch (choice) {
+        case 1:
+            printf("Coffee 15\n");
+            break;
+        case 2:
+            printf("Tea 8\n");
+            break;
+        default:
+            printf("Not on the menu\n");
+    }
+    return 0;
 }
 ```
 
 <Output>
-Passed
+1. Coffee  2. Tea : 2
+Tea 8
 </Output>
 
-<Compare>
-<Side title="Python" tone="sky" good>
+`break` ends the `switch`. Without it, the program keeps running the choices below.
 
-`if score >= 80:` then indentation.
+## Change it
 
-</Side>
-<Side title="C" tone="sun" good>
+<Steps>
 
-The condition goes in `( )`, the body in curly braces.
+1. Add choice 3, Bread 12.
+2. Delete the first `break`, compile and choose `1`. See what else prints, then put it back.
+3. Print "Exact amount" when the customer pays exactly.
 
-</Side>
-</Compare>
+</Steps>
 
-<Callout type="warning">
-`if (x = 5)` sets x to 5 and is then always true. To compare, use `==`.
-</Callout>
+## Common mistakes
 
-## Ternary: if-else in one line
-
-```c
-int age = 16;
-printf("%s\n", age >= 17 ? "allowed" : "not yet");
-```
-
-<Output>
-not yet
-</Output>
-
-## switch: many fixed choices
-
-<Scene action="think" say="Menu number 2... Tea!">
-When the choices are fixed values (1, 2, 3 or 'a', 'b'), `switch` is tidier than a chain of `else if`.
-</Scene>
-
-```c
-int menu = 2;
-
-switch (menu) {
-    case 1:
-        printf("Coffee\n");
-        break;
-    case 2:
-        printf("Tea\n");
-        break;
-    default:
-        printf("No such item\n");
-}
-```
-
-<Output>
-Tea
-</Output>
-
-<Chat>
-<Say who="kamu">What if I forget `break`?</Say>
-<Say who="bit">Execution "falls through" into the next `case` and runs it too. That's almost always a bug, so write `break` in every case.</Say>
-</Chat>
+| What you see | Cause | Fix |
+|---|---|---|
+| A condition is always true | You wrote `if (choice = 1)` | Use `==`. `-Wall` warns you about it |
+| The body of an `if` always runs | A stray semicolon: `if (a > b);` | Delete the semicolon after the parenthesis |
+| Two menu items print at once | A missing `break` | End every `case` with `break;` |
+| The biggest discount never applies | A looser condition comes first | Start with the strictest one |
 
 ## Summary
 
 <Recap>
 
-- `if (condition) { ... } else if (...) { ... } else { ... }`.
-- `condition ? a : b` for a quick choice.
-- `switch` for fixed values; end each `case` with `break`, and `default` handles the rest.
+- `if` checks a condition, `else` handles the rest.
+- `==` compares, `=` stores.
+- Use `switch` for exact choices, and give every `case` a `break`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-if-01" />
-<Exercise id="c-if-02" />
+<Exercise id="c-if-03" />
+
+<Exercise id="c-if-04" />
+
+<Exercise id="c-if-05" />

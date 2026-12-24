@@ -1,0 +1,127 @@
+---
+title: "Indexes"
+description: "Make searches in a large table much faster, and see the proof."
+track: sql
+module: Fast and Safe
+order: 1
+level: menengah
+tags: [index, explain, performance]
+duration: 11
+exercises: [sql-index-04, sql-index-05, sql-index-06, sql-index-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You can see how the database runs a query, and make it faster with one command.
+
+## Before you start
+
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Searching without an index
+
+To find all orders of customer 2, the database reads **every** row of `orders`. With 15 rows you do not notice. With 10 million rows, the customer waits a long time.
+
+An index is like the index at the back of a book. It is sorted and points to the right page.
+
+## Ask the database for its plan
+
+`EXPLAIN QUERY PLAN` does not run the query, it tells you how it would. Look at the column `detail`.
+
+<TryIt>
+
+```sql
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 2;
+```
+
+</TryIt>
+
+`SCAN orders`: read the whole table. Now with an index:
+
+<TryIt>
+
+```sql
+CREATE INDEX idx_orders_customer ON orders (customer_id);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 2;
+```
+
+</TryIt>
+
+`SEARCH orders USING INDEX`: straight to the right rows.
+
+| Word | Meaning | With 1,000,000 rows |
+|---|---|---|
+| `SCAN` | Read everything | About 1,000,000 steps |
+| `SEARCH` | Jump there with the index | About 20 steps, plus the rows themselves |
+
+The 20 comes from a tree that keeps splitting in two, as in [Trees](/belajar/dsa/pohon-dan-graf/pohon). In reality it takes even fewer, because each node holds many values.
+
+You do not have to change your query. The database uses the index by itself.
+
+## Which columns need an index?
+
+- Columns that are often in `WHERE`.
+- Foreign key columns that you use in `JOIN`.
+- Columns that are often in `ORDER BY`.
+
+`PRIMARY KEY` and `UNIQUE` already have an index:
+
+<TryIt>
+
+```sql
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE id = 7;
+```
+
+</TryIt>
+
+## When an index does not help
+
+<TryIt>
+
+```sql
+CREATE INDEX idx_products_name ON products (name);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM products WHERE name LIKE '%Ayam';
+```
+
+</TryIt>
+
+Still `SCAN`. A list sorted by letter is no help when you do not know the first letter.
+
+## Why not every column?
+
+Each `INSERT`, `UPDATE` and `DELETE` has to update all the indexes too. Indexes also take up space. Add one when a query is really slow, not "just in case".
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| Still `SCAN` although there is an index | You calculate with the column: `WHERE price + 0 = 5000` | Leave the column on its own: `WHERE price = 5000` |
+| `index ... already exists` | The name is taken | `CREATE INDEX IF NOT EXISTS` |
+| Saving data has become slow | Too many indexes | Remove unused ones with `DROP INDEX` |
+
+## Summary
+
+<Recap>
+
+- `CREATE INDEX name ON table (column);`
+- `EXPLAIN QUERY PLAN` shows `SCAN` or `SEARCH`.
+- An index speeds up reading and slows down writing a little.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="sql-index-04" />
+
+<Exercise id="sql-index-05" />
+
+<Exercise id="sql-index-06" />
+
+<Exercise id="sql-index-07" />

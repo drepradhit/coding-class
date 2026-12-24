@@ -1,96 +1,148 @@
 ---
-title: Pewarisan dan Polimorfisme
-description: Turunkan class dari class lain, timpa perilakunya dengan virtual dan override, dan perlakukan banyak jenis objek dengan cara yang sama.
+title: "Pewarisan dan Polimorfisme"
+description: "Satu daftar berisi kue dan paket hadiah, masing-masing menghitung harganya sendiri."
 track: cpp
 module: Pemrograman Berorientasi Objek
 order: 2
-duration: 9
 level: menengah
-exercises: [cpp-warisan-01, cpp-warisan-02]
 tags: [inheritance, virtual, override, polymorphism]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-warisan-03, cpp-warisan-04, cpp-warisan-05]
+updatedAt: 2026-12-24
 ---
 
-## Pewarisan: "adalah sejenis"
+## Tujuan
 
-<Flow>
-<FlowStep icon="user" title="Enemy">nama, hp, attack()</FlowStep>
-<FlowStep icon="bug" title="Slime : Enemy">Mewarisi semuanya</FlowStep>
-<FlowStep icon="fix" title="Dragon : Enemy">Mewarisi, tapi attack berbeda</FlowStep>
-</Flow>
+Kamu bisa menyimpan benda yang berbeda dalam satu daftar, dan memanggil fungsi yang sama pada semuanya.
 
-```cpp
-class Enemy {
-public:
-    virtual ~Enemy() = default;
-    virtual std::string attack() const { return "menyerang"; }
-};
+## Sebelum mulai
 
-class Slime : public Enemy {
-public:
-    std::string attack() const override { return "melompat"; }
-};
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
 
-class Dragon : public Enemy {
-public:
-    std::string attack() const override { return "menyemburkan api"; }
-};
-```
+## Satu bentuk, banyak isi
 
-## Polimorfisme: satu perintah, banyak gaya
+Buat `shapes.cpp`:
 
 ```cpp
+#include <iostream>
 #include <memory>
+#include <string>
 #include <vector>
 
-std::vector<std::unique_ptr<Enemy>> wave;
-wave.push_back(std::make_unique<Slime>());
-wave.push_back(std::make_unique<Dragon>());
+class Product {
+public:
+    virtual ~Product() = default;
+    virtual int price() const = 0;
+    virtual std::string label() const { return "Produk"; }
+};
 
-for (const auto& e : wave) {
-    std::cout << e->attack() << "\n";
+class Cake : public Product {
+public:
+    int price() const override { return 7000; }
+    std::string label() const override { return "Kue"; }
+};
+
+class GiftBox : public Product {
+public:
+    explicit GiftBox(int cakes) : cakes_(cakes) {}
+    int price() const override { return cakes_ * 7000 + 5000; }
+
+private:
+    int cakes_;
+};
+
+int main() {
+    std::vector<std::unique_ptr<Product>> order;
+    order.push_back(std::make_unique<Cake>());
+    order.push_back(std::make_unique<GiftBox>(4));
+
+    for (const auto& product : order) {
+        std::cout << product->label() << ": " << product->price() << "\n";
+    }
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall shapes.cpp -o shapes
+```
+
+```bash
+./shapes
+```
+
 <Output>
-melompat
-menyemburkan api
+Kue: 7000
+Produk: 33000
 </Output>
 
-<Chat>
-<Say who="kamu">Loop-nya cuma tahu `Enemy`. Kok bisa manggil versi Dragon?</Say>
-<Say who="bit">Karena `attack` ditandai **virtual**. Saat program jalan, C++ melihat objek aslinya dan memanggil versi miliknya.</Say>
-</Chat>
+Perulangannya tidak tahu mana kue dan mana paket. Dia hanya memanggil `price()`, dan yang jalan adalah milik objeknya sendiri. Itu disebut **polimorfisme**.
 
-<Compare>
-<Side title="Tanpa virtual" tone="coral" good={false}>
+| Bagian | Artinya |
+|---|---|
+| `virtual` | Class turunan boleh menggantinya |
+| `= 0` | Wajib diganti. `Product` sendiri tidak bisa dibuat |
+| `: public Product` | `Cake` adalah sebuah `Product` |
+| `override` | Aku mengganti fungsi dari atas |
+| `virtual ~Product()` | Supaya pembersihan jalan dengan benar |
 
-Lewat pointer `Enemy`, yang dipanggil selalu versi `Enemy`: dua-duanya "menyerang".
+`std::unique_ptr` ada di [materi berikutnya](/belajar/cpp/cpp-modern/smart-pointer-dan-raii). Untuk sekarang: isinya sebuah objek, dan `->` memanggil fungsinya.
 
-</Side>
-<Side title="virtual + override" tone="teal" good>
+## `override` menangkap salah ketik
 
-Versi milik objek asli yang dipanggil. `override` juga membuat compiler protes kalau nama atau parameternya salah ketik.
+Buat `typo.cpp`:
 
-</Side>
-</Compare>
+```cpp
+class Product {
+public:
+    virtual ~Product() = default;
+    virtual int price() const { return 0; }
+};
 
-<Callout type="important">
-Class induk yang punya method virtual sebaiknya punya **destructor virtual** (`virtual ~Enemy() = default;`) supaya objek turunan dibersihkan dengan benar.
-</Callout>
+class Cake : public Product {
+public:
+    int prise() const override { return 7000; }
+};
+
+int main() {}
+```
+
+```bash
+g++ -std=c++20 -Wall typo.cpp -o typo
+```
+
+<Output>
+typo.cpp:9:23: error: only virtual member functions can be marked 'override'
+    9 |     int prise() const override &#123; return 7000; &#125;
+      |                       ^~~~~~~~
+</Output>
+
+Tanpa `override`, kode ini lolos dan harganya diam-diam 0.
+
+## Kapan memakainya?
+
+Pakai pewarisan kalau kalimat "X **adalah** Y" benar. Paket hadiah adalah produk. Toko **punya** oven, jadi oven menjadi isi class `Shop`, bukan turunannya.
+
+<Exercise id="cpp-warisan-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Yang jalan selalu versi `Product` | `virtual` kurang, atau disimpan sebagai `std::vector<Product>` | Tambahkan `virtual`, simpan lewat pointer |
+| `cannot allocate an object of abstract class`, atau `variable type is an abstract class` | Fungsi `= 0` belum diganti | Tulis fungsinya di class turunan |
 
 ## Ringkasan
 
 <Recap>
 
-- `class B : public A` membuat B mewarisi isi A.
-- `virtual` di induk + `override` di turunan = perilaku bisa diganti.
-- Polimorfisme: satu daftar `Enemy`, tiap objek bertindak sesuai jenis aslinya.
-- Beri class induk destructor virtual.
+- `virtual` di atas, `override` di bawah.
+- Simpan lewat pointer supaya jenis aslinya terjaga.
+- "Adalah" berarti pewarisan, "punya" berarti isi class.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-warisan-01" />
-<Exercise id="cpp-warisan-02" />
+<Exercise id="cpp-warisan-04" />
+
+<Exercise id="cpp-warisan-05" />

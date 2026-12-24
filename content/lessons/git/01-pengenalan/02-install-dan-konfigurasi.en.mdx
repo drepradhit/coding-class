@@ -1,168 +1,96 @@
 ---
-title: Installing and Configuring Git
-description: Installing Git on Windows, macOS or Linux, then introducing your name and email to Git.
+title: "Install and Set Up Git"
+description: "Install Git on your laptop and tell it who you are."
 track: git
 module: Meet Git
 order: 2
-duration: 12
 level: pemula
-exercises: [git-config-01, git-config-02, git-config-03]
 tags: [git, install, config, terminal]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [git-config-04, git-config-05, git-config-06]
+updatedAt: 2026-12-24
 ---
 
-## Gear up first
+## Goal
 
-<Chat>
-<Say who="kamu">Okay, I want to use Git. Where do I buy it or sign up?</Say>
-<Say who="bit">You don't buy anything. Git is free forever. We'll install it, then introduce you to it. Git needs your name so every save point has a signature.</Say>
-</Chat>
+Git is installed on your laptop, and every commit will record your name.
 
-<Scene action="carry" say="Grab your gear before the adventure.">
+## Before you start
 
-Before an adventure begins, a game character always picks a name and grabs some gear. For Git, the gear is the program itself, and the name is the **name and email** recorded on every commit.
+You need a laptop and a terminal: **Terminal** on macOS and Linux, **PowerShell** on Windows. Want to practise before installing? Go straight to **Practice**.
 
-</Scene>
-
-## Step 1: Check whether Git is already there
-
-Open a terminal (on Windows, use **Git Bash** after installing, or PowerShell). Type:
+## Step 1: check first
 
 ```bash
 git --version
 ```
 
-<Output>
-git version 2.47.1
-</Output>
+Do you see something like `git version 2.50.1`? Git is there, go to step 3. Your number may differ.
 
-If you see a version number like this, Git is installed. Your number may differ. If you get "command not found" or "not recognized", go on to step 2.
+## Step 2: install
 
-## Step 2: Install for your operating system
+| System | How |
+|---|---|
+| Windows | Download it from [git-scm.com/downloads](https://git-scm.com/downloads), run it and press **Next** until it is done. The default choices are fine |
+| macOS | Run `git --version`. If Git is missing, macOS offers the **Command Line Developer Tools**. Press **Install** and wait |
+| Ubuntu, Debian | `sudo apt install git` |
 
-<Steps>
+**Close the terminal, open it again** and repeat `git --version`. The old terminal does not know the new program yet.
 
-1. **Windows**: download the installer from the official site `git-scm.com`, run it and click Next until it finishes. The default choices are fine. The installer also gives you **Git Bash**, a terminal whose commands match macOS and Linux.
-2. **macOS**: type `git --version` in Terminal. If it's missing, macOS offers to install the "Command Line Developer Tools". Click Install and wait.
-3. **Linux (Ubuntu/Debian)**: type `sudo apt install git` and enter your password.
-4. Close the terminal, open it again, and repeat `git --version` to make sure.
+On Windows, Git also installs **Git Bash**. Use Git Bash for this course, so commands like `ls`, `touch` and `rm` match the examples exactly.
 
-</Steps>
+## Step 3: introduce yourself
 
-## Step 3: Introduce yourself
+<Run cmd={"git config --global user.name \"Rani Putri\"\ngit config --global user.email \"rani@example.com\"\ngit config --global init.defaultBranch main\ngit config --global --list"} />
 
-Every commit records **who** made it. Set your name and email once:
+| Part | Means |
+|---|---|
+| `--global` | For every project on this laptop |
+| `user.name`, `user.email` | Written into every commit |
+| `init.defaultBranch main` | The name of the main line, the same as on GitHub |
 
-```bash
-git config --global user.name "Rani Putri"
-git config --global user.email "rani@example.com"
-```
+The first three commands answer nothing. Silence means success.
 
-These commands print nothing when they succeed. In the terminal world, silence means success.
-
-The parts of the command:
-
-```text
-git config --global user.name "Rani Putri"
-│   │      │        │         └─ the value (quote it if it has spaces)
-│   │      │        └─ the setting being changed
-│   │      └─ applies to every project on this computer
-│   └─ the settings subcommand
-└─ always starts with git
-```
-
-<Callout type="tip">
-Use the same email as your future GitHub account. That way your commits link to your GitHub profile automatically, and your green contribution squares fill in.
+<Callout type="warning">
+Anyone who opens your commits in a public repo can see this email. GitHub offers a replacement address under **Settings → Emails → Keep my email addresses private**. You can switch later.
 </Callout>
 
-## Step 4: The main branch name
+## Step 4: use VS Code as the editor
 
-A Git project has a main line called a **branch**. You'll learn about it later. For now, match the main branch name to GitHub's standard, `main`:
-
-```bash
-git config --global init.defaultBranch main
-```
-
-## Step 5: An editor for long messages
-
-Sometimes Git opens a text editor, for example when you forget to write a commit message. The default is **Vim**, which confuses beginners. Switch to VS Code:
+When Git needs a long message it opens an editor. Often that is **Vim**, which beginners find hard to close.
 
 ```bash
 git config --global core.editor "code --wait"
 ```
 
-<Callout type="warning">
-Ended up in Vim and can't get out? Press `Esc`, type `:q!`, then press `Enter`. Nearly every developer has a story about this.
-</Callout>
+If `code` is not known yet: open VS Code, press **Ctrl+Shift+P** (**Cmd+Shift+P** on a Mac), type `shell command` and choose **Install 'code' command in PATH**. On Windows the command comes with VS Code.
 
-## Check the result
+## Practice
 
-See every setting you've made:
+Press **Open terminal** and work through the steps one at a time.
 
-```bash
-git config --global --list
-```
-
-<Output>
-user.name=Rani Putri
-user.email=rani@example.com
-init.defaultbranch=main
-core.editor=code --wait
-</Output>
-
-Or check a single setting:
-
-```bash
-git config user.name
-```
-
-<Output>
-Rani Putri
-</Output>
-
-## Global vs one project
-
-`--global` means the setting applies to all projects. If one project needs a different identity (say, a work email), go into that project's folder and run the command without `--global`:
-
-```bash
-git config user.email "rani@company.com"
-```
-
-A project setting always wins over the global one.
+<Exercise id="git-config-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Causes trouble" tone="coral" good={false}>
-
-- `git config --global user.name Rani Putri` without quotes, so only "Rani" is saved
-- Forgetting the email, so commits don't link to GitHub
-- A typo: `git confg`
-
-</Side>
-<Side title="Correct" tone="teal" good>
-
-- `git config --global user.name "Rani Putri"`
-- The same email as your GitHub account
-- Check with `git config --global --list`
-
-</Side>
-</Compare>
+| What you see | Why | Fix |
+|---|---|---|
+| `git` is not recognised right after installing | The terminal was open before you installed | Close it and open it again |
+| Only `Rani` was stored | A name with a space and no quotes | `"Rani Putri"` |
+| You are stuck on a screen full of `~` | That is Vim | Press `Esc`, type `:q!`, then Enter |
 
 ## Summary
 
 <Recap>
 
-- Check for Git with `git --version`. Install it from `git-scm.com` (Windows), the Developer Tools (macOS) or `apt` (Linux).
-- Set your identity once with `git config --global user.name` and `user.email`.
-- `init.defaultBranch main` names the main branch `main`.
-- `core.editor "code --wait"` swaps the default editor for VS Code.
-- A setting without `--global` applies only to that project and wins over the global one.
+- `git --version` checks whether Git is there.
+- You set your name and email once for all projects.
+- `git config --global --list` shows your settings.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-config-01" />
-<Exercise id="git-config-02" />
-<Exercise id="git-config-03" />
+<Exercise id="git-config-05" />
+
+<Exercise id="git-config-06" />

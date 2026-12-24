@@ -46,10 +46,6 @@ export function Parsons({
   return (
     <ExerciseShell
       {...e}
-      exercise={e}
-      boss={!!onResult}
-      attempt={order.map((i) => e.lines[i]).join("\n")}
-      feedback={wrong ? e.hint : ""}
       scope={scope}
       mood={result ? mood : null}
       misses={misses}
@@ -121,7 +117,7 @@ function Line({
   const controls = useDragControls();
   const reduce = useReducedMotion();
   const arrow =
-    "grid size-8 shrink-0 cursor-pointer place-items-center text-on-dark/80 hover:bg-white/10 disabled:cursor-default disabled:opacity-30";
+    "grid size-8 shrink-0 cursor-pointer place-items-center max-md:h-11 max-md:w-10 text-on-dark/80 hover:bg-white/10 disabled:cursor-default disabled:opacity-30";
   return (
     <Reorder.Item
       value={line}
@@ -130,7 +126,7 @@ function Line({
       layout={reduce ? undefined : true}
       whileDrag={{ scale: 1.03, rotate: -1 }}
       className={cn(
-        "flex items-center gap-2 border-2 border-white/15 bg-white/5 py-1 pr-1 pl-1 text-on-dark",
+        "flex items-center gap-2 max-md:gap-0 border-2 border-white/15 bg-white/5 py-1 pr-1 pl-1 text-on-dark",
         state === "ok" && "border-teal-400",
         state === "bad" && "border-coral-400 bg-coral-500/20",
       )}
@@ -138,11 +134,11 @@ function Line({
       <span
         aria-hidden="true"
         onPointerDown={(ev) => controls.start(ev)}
-        className="grid size-8 shrink-0 cursor-grab touch-none place-items-center text-on-dark/60 active:cursor-grabbing"
+        className="grid size-8 shrink-0 cursor-grab max-md:h-11 touch-none place-items-center text-on-dark/60 active:cursor-grabbing"
       >
         <DotsSixVertical size={20} weight="bold" />
       </span>
-      <span className="min-w-0 flex-1 overflow-x-auto font-mono text-[14px] whitespace-pre">
+      <span className="min-w-0 flex-1 overflow-x-auto font-mono text-[14px] whitespace-pre max-md:whitespace-pre-wrap max-md:[overflow-wrap:anywhere]">
         {text}
       </span>
       {state === "ok" && (

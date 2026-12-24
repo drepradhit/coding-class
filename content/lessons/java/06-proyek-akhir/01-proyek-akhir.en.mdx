@@ -1,0 +1,272 @@
+---
+title: "Final Project: Rani's Till"
+description: "A till with several classes, tests and a record of the income."
+track: java
+module: Final Project
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [java-proyek-01, java-proyek-02, java-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You build a complete till, from an empty folder to a finished program.
+
+## Before you start
+
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
+
+## 1. A new folder
+
+```bash
+mkdir till
+cd till
+```
+
+Open that folder in VS Code. Every class has its own file:
+
+| File | Its job |
+|---|---|
+| `Cake.java` | One cake, which guards its stock |
+| `Shop.java` | Sells and adds up the income |
+| `ShopTest.java` | Proof that the shop is right |
+| `Main.java` | The menu and the questions |
+
+## 2. `Cake.java`
+
+```java
+public class Cake {
+    private final String name;
+    private final int price;
+    private int stock;
+
+    public Cake(String name, int price, int stock) {
+        this.name = name;
+        this.price = price;
+        this.stock = stock;
+    }
+
+    public String getName() { return name; }
+    public int getPrice() { return price; }
+    public int getStock() { return stock; }
+
+    void take(int quantity) {
+        if (quantity < 1 || quantity > stock) {
+            throw new IllegalArgumentException("The quantity has to be 1 to " + stock);
+        }
+        stock -= quantity;
+    }
+}
+```
+
+`take` is not `public`, so only classes in the same folder can call it.
+
+## 3. `Shop.java`
+
+```java
+import java.util.List;
+
+public class Shop {
+    private final List<Cake> cakes;
+    private int income;
+
+    public Shop(List<Cake> cakes) {
+        this.cakes = List.copyOf(cakes);
+    }
+
+    public List<Cake> getCakes() { return cakes; }
+    public int getIncome() { return income; }
+
+    public int sell(int number, int quantity) {
+        if (number < 1 || number > cakes.size()) {
+            throw new IllegalArgumentException("There is no cake number " + number);
+        }
+        Cake cake = cakes.get(number - 1);
+        cake.take(quantity);
+
+        int total = cake.getPrice() * quantity;
+        income += total;
+        return total;
+    }
+}
+```
+
+`List.copyOf` makes a copy that cannot change, so nobody can quietly add a cake.
+
+## 4. Test first: `ShopTest.java`
+
+```java
+import java.util.List;
+
+public class ShopTest {
+    static void check(String name, boolean ok) {
+        if (!ok) throw new AssertionError("FAILED: " + name);
+        System.out.println("ok: " + name);
+    }
+
+    static boolean refuses(Runnable action) {
+        try {
+            action.run();
+            return false;
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
+    }
+
+    public static void main(String[] args) {
+        Shop shop = new Shop(List.of(new Cake("Donut", 7000, 3)));
+
+        check("right total", shop.sell(1, 2) == 14000);
+        check("stock goes down", shop.getCakes().get(0).getStock() == 1);
+        check("too many is refused", refuses(() -> shop.sell(1, 2)));
+        check("wrong number is refused", refuses(() -> shop.sell(9, 1)));
+        check("below zero is refused", refuses(() -> shop.sell(1, -5)));
+        check("right income", shop.getIncome() == 14000);
+    }
+}
+```
+
+```bash
+javac ShopTest.java Shop.java Cake.java
+```
+
+```bash
+java ShopTest
+```
+
+<Output>
+ok: right total
+ok: stock goes down
+ok: too many is refused
+ok: wrong number is refused
+ok: below zero is refused
+ok: right income
+</Output>
+
+Change `14000` to `1`, compile and run. Look at the message, then change it back. In larger projects, a tool called **JUnit** takes over the job of `check`.
+
+## 5. `Main.java`
+
+```java
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
+import java.util.Scanner;
+
+public class Main {
+    static int readNumber(Scanner scanner, String question) {
+        System.out.print(question);
+        while (scanner.hasNextLine()) {
+            try {
+                return Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.print("Type a number: ");
+            }
+        }
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        Shop shop = new Shop(List.of(
+            new Cake("Donut", 7000, 10), new Cake("Pie", 12000, 4), new Cake("Tart", 15000, 2)));
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            int number = 1;
+            for (Cake cake : shop.getCakes()) {
+                System.out.printf("%d. %s Rp%d (stock %d)%n", number++, cake.getName(), cake.getPrice(), cake.getStock());
+            }
+
+            int choice = readNumber(scanner, "Cake number, 0 to finish: ");
+            if (choice == 0) break;
+
+            int quantity = readNumber(scanner, "Quantity: ");
+            try {
+                System.out.println("Rp" + shop.sell(choice, quantity));
+            } catch (IllegalArgumentException e) {
+                System.out.println("Not possible: " + e.getMessage());
+            }
+            System.out.println();
+        }
+
+        System.out.println("Today's income: Rp" + shop.getIncome());
+        try {
+            Files.writeString(Path.of("income.txt"), shop.getIncome() + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            System.err.println("Could not save income.txt: " + e.getMessage());
+        }
+    }
+}
+```
+
+```bash
+javac Main.java Shop.java Cake.java
+```
+
+```bash
+java Main
+```
+
+<Output>
+1. Donut Rp7000 (stock 10)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 1
+Quantity: 2
+Rp14000
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 3
+Quantity: 5
+Not possible: The quantity has to be 1 to 2
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: abc
+Type a number: 0
+Today's income: Rp14000
+</Output>
+
+The message from a `throw` in `Cake` or `Shop` goes straight to the customer through `getMessage()`. The income is added to `income.txt`.
+
+## 6. Make it your own
+
+Choose one or more:
+
+- Show the best seller with a `HashMap`.
+- Read the cakes from a file with `Files.readAllLines`.
+- Give 10% off above Rp50,000. Write the test **first**.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `cannot find symbol class Shop` | The file is in another folder, or has another name | Keep all files in `till`, named after their class |
+| A change does not show | `java Main` uses the old `.class` | Run `javac` again |
+| There is no `income.txt` | You ran it from another folder | Run it from inside `till` |
+
+## Summary
+
+<Recap>
+
+- One class, one job, one file.
+- The rules are in `Cake` and `Shop`, not in the menu.
+- Tests show that wrong orders really are refused.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="java-proyek-01" />
+
+<Exercise id="java-proyek-02" />
+
+<Exercise id="java-proyek-03" />

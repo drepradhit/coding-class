@@ -1,0 +1,272 @@
+---
+title: "Proyek Akhir: Kasir Toko Rani"
+description: "Program kasir dengan paket sendiri, tes, dan catatan pemasukan."
+track: go
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [go-proyek-01, go-proyek-02, go-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu membuat program kasir yang lengkap, dari folder kosong sampai jadi.
+
+## Sebelum mulai
+
+Go dari [materi pertama](/belajar/go/dasar-go/halo-go), dan folder `belajar-go` terbuka di VS Code bersama terminalnya.
+
+## 1. Proyek baru
+
+```bash
+mkdir kasir
+cd kasir
+go mod init cashier
+```
+
+Buka folder itu di VS Code. Kamu membuat tiga file:
+
+| File | Isinya |
+|---|---|
+| `shop/shop.go` | Aturan toko |
+| `shop/shop_test.go` | Bukti bahwa aturannya benar |
+| `main.go` | Menu dan pertanyaan |
+
+## 2. Aturan toko: `shop/shop.go`
+
+```go
+package shop
+
+import "fmt"
+
+type Cake struct {
+	Name  string
+	Price int
+	stock int
+}
+
+func NewCake(name string, price, stock int) *Cake {
+	return &Cake{Name: name, Price: price, stock: stock}
+}
+
+func (c *Cake) Stock() int { return c.stock }
+
+type Shop struct {
+	Cakes  []*Cake
+	income int
+}
+
+func (s *Shop) Income() int { return s.income }
+
+func (s *Shop) Sell(number, quantity int) (int, error) {
+	if number < 1 || number > len(s.Cakes) {
+		return 0, fmt.Errorf("tidak ada kue nomor %d", number)
+	}
+	cake := s.Cakes[number-1]
+	if quantity < 1 || quantity > cake.stock {
+		return 0, fmt.Errorf("jumlah harus 1 sampai %d", cake.stock)
+	}
+
+	cake.stock -= quantity
+	total := cake.Price * quantity
+	s.income += total
+	return total, nil
+}
+```
+
+`stock` dan `income` diawali huruf kecil, jadi `main.go` hanya bisa membacanya lewat `Stock()` dan `Income()`. Semua perubahan harus lewat `Sell`.
+
+## 3. Tes dulu: `shop/shop_test.go`
+
+```go
+package shop
+
+import "testing"
+
+func TestSell(t *testing.T) {
+	shop := &Shop{Cakes: []*Cake{NewCake("Donut", 7000, 3)}}
+
+	total, err := shop.Sell(1, 2)
+	if err != nil || total != 14000 {
+		t.Fatalf("Sell(1, 2) = %d, %v; seharusnya 14000", total, err)
+	}
+	if left := shop.Cakes[0].Stock(); left != 1 {
+		t.Errorf("stok = %d; seharusnya 1", left)
+	}
+}
+
+func TestSellRefuses(t *testing.T) {
+	cases := []struct {
+		name             string
+		number, quantity int
+	}{
+		{"melebihi stok", 1, 4},
+		{"nomor salah", 9, 1},
+		{"jumlah minus", 1, -5},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			shop := &Shop{Cakes: []*Cake{NewCake("Donut", 7000, 3)}}
+			if _, err := shop.Sell(c.number, c.quantity); err == nil {
+				t.Error("seharusnya ditolak")
+			}
+			if shop.Income() != 0 {
+				t.Errorf("pemasukan = %d; seharusnya 0", shop.Income())
+			}
+		})
+	}
+}
+```
+
+Jalankan semua tes:
+
+```bash
+go test ./...
+```
+
+Hasilnya `ok  cashier/shop`. Ganti `14000` menjadi `1` dan lihat pesannya, lalu kembalikan. Daftar `cases` membuat tes baru cukup satu baris.
+
+## 4. Menunya: `main.go`
+
+```go
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+
+	"cashier/shop"
+)
+
+var in = bufio.NewScanner(os.Stdin)
+
+func readNumber(question string) int {
+	fmt.Print(question)
+	for in.Scan() {
+		if number, err := strconv.Atoi(strings.TrimSpace(in.Text())); err == nil {
+			return number
+		}
+		fmt.Print("Ketik angka: ")
+	}
+	return 0
+}
+
+func save(income int) error {
+	file, err := os.OpenFile("income.txt", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	_, err = fmt.Fprintln(file, income)
+	return err
+}
+
+func main() {
+	rani := &shop.Shop{Cakes: []*shop.Cake{
+		shop.NewCake("Donat", 7000, 10),
+		shop.NewCake("Pai", 12000, 4),
+		shop.NewCake("Tart", 15000, 2),
+	}}
+
+	for {
+		for i, cake := range rani.Cakes {
+			fmt.Printf("%d. %s Rp%d (stok %d)\n", i+1, cake.Name, cake.Price, cake.Stock())
+		}
+
+		number := readNumber("Nomor kue, 0 untuk selesai: ")
+		if number == 0 {
+			break
+		}
+
+		quantity := readNumber("Jumlah: ")
+		total, err := rani.Sell(number, quantity)
+		if err != nil {
+			fmt.Printf("Tidak bisa: %v\n\n", err)
+			continue
+		}
+		fmt.Printf("Rp%d\n\n", total)
+	}
+
+	fmt.Printf("Pemasukan hari ini: Rp%d\n", rani.Income())
+	if err := save(rani.Income()); err != nil {
+		fmt.Println("Gagal menyimpan:", err)
+	}
+}
+```
+
+```bash
+go run .
+```
+
+<Output>
+1. Donat Rp7000 (stok 10)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 1
+Jumlah: 2
+Rp14000
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 3
+Jumlah: 5
+Tidak bisa: jumlah harus 1 sampai 2
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: abc
+Ketik angka: 0
+Pemasukan hari ini: Rp14000
+</Output>
+
+Pemasukan ditambahkan ke `income.txt`, satu baris untuk setiap kali program selesai.
+
+## 5. Jadikan satu file
+
+```bash
+go build -o cashier.exe .
+```
+
+`cashier.exe` bisa disalin ke laptop lain dengan sistem yang sama. Di sana Go tidak perlu dipasang.
+
+## 6. Kembangkan sendiri
+
+Pilih satu atau lebih:
+
+- Tampilkan kue terlaris dengan sebuah `map`.
+- Baca daftar kue dari file dengan `os.ReadFile`.
+- Beri diskon 10% untuk pembelian di atas Rp50.000. Tulis tesnya **dulu**.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `package cashier/shop is not in std` | Nama di `go.mod` bukan `cashier` | Samakan dengan nama di `import` |
+| `cake.stock undefined (cannot refer to unexported field stock)` | Diakses dari `main.go` | Pakai `cake.Stock()` |
+| `no test files` | Nama file tidak berakhir `_test.go` | Ganti namanya |
+
+## Ringkasan
+
+<Recap>
+
+- Aturan di paket `shop`, menu di `main.go`.
+- Huruf kecil menjaga data di dalam paket.
+- `go test ./...` sebelum mengubah apa pun.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="go-proyek-01" />
+
+<Exercise id="go-proyek-02" />
+
+<Exercise id="go-proyek-03" />

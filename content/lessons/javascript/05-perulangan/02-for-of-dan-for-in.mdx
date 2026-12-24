@@ -1,197 +1,147 @@
 ---
-title: for...of, for...in, dan Loop Bersarang
-description: Mengulang isi daftar dengan for...of, mengulang nama properti dengan for...in, mengumpulkan hasil di dalam loop, dan membuat loop di dalam loop.
+title: "for...of"
+description: "Kerjakan setiap isi daftar satu per satu."
 track: javascript
 module: Perulangan
 order: 2
-duration: 14
 level: pemula
-exercises: [javascript-forof-01, javascript-forof-02, javascript-forof-03]
 tags: [loop, "for of", "for in", "nested loop", akumulator]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-forof-05, javascript-forof-06, javascript-forof-07]
+updatedAt: 2026-12-24
 ---
+
+## Tujuan
+
+Kamu bisa mengerjakan setiap isi sebuah daftar, dan menyimpan hasilnya.
+
+## Sebelum mulai
+
+Kamu sudah bisa `for` dari materi [for dan while](/belajar/javascript/perulangan/for-dan-while). Daftar ditulis di dalam kurung siku: `["Donat", "Bolu"]`. Detailnya ada di modul 7.
 
 ## Ambil satu per satu
 
-<Chat>
-<Say who="kamu">Kalau aku punya daftar belanjaan, apa aku harus pakai `i` dan menghitung posisinya?</Say>
-<Say who="bit">Tidak harus. Pakai `for...of`. Ia seperti tangan yang mengambil barang dari keranjang satu per satu, tanpa perlu tahu nomor urutnya.</Say>
-</Chat>
-
-Sebuah daftar nilai di JavaScript disebut **array**, ditulis di dalam kurung siku. Kamu akan mempelajarinya lengkap di modul Array. Untuk sekarang, cukup tahu bentuknya:
-
-```js
-const cart = ["kopi", "gula", "roti"];
-```
-
-## for...of: ambil isinya
-
 <TryIt>
-```js
-const cart = ["kopi", "gula", "roti"];
 
-for (const item of cart) {
-  console.log("Ambil " + item);
+```js
+const cakes = ["Donat", "Bolu", "Nastar"];
+
+for (const cake of cakes) {
+  console.log(`Kue: ${cake}`);
 }
 ```
+
 </TryIt>
 
-<MemorySteps code={`const cart = ["kopi", "gula", "roti"];\nfor (const item of cart) {\n  console.log(item);\n}`} steps={[{ line: 1, vars: { cart: '["kopi", "gula", "roti"]' } }, { line: 2, vars: { item: '"kopi"' }, note: "Putaran 1: item diisi isi pertama." }, { line: 3, out: "kopi" }, { line: 2, vars: { item: '"gula"' }, note: "Putaran 2: item diisi isi kedua." }, { line: 3, out: "gula" }, { line: 2, vars: { item: '"roti"' } }, { line: 3, out: "roti", note: "Isi habis, loop selesai." }]} />
+Dibaca: "Untuk setiap kue **dari** `cakes`." Tidak ada `i`, tidak ada batas yang bisa salah hitung.
 
-Di setiap putaran, `item` adalah kotak baru yang diisi barang berikutnya. Karena tidak diubah di dalam badan loop, `const` boleh dipakai.
+`const` boleh dipakai di sini, karena setiap putaran membuat variabel baru.
 
-`for...of` juga bisa mengulang huruf di dalam string:
-
-<TryIt>
-```js
-for (const letter of "RANI") {
-  console.log(letter);
-}
-```
-</TryIt>
-
-## Pola akumulator: mengumpulkan hasil
-
-Loop sering dipakai untuk **mengumpulkan** sesuatu: menjumlah, menghitung, atau mencari yang terbesar. Polanya selalu sama: siapkan wadah kosong **sebelum** loop, isi **di dalam** loop, pakai **setelah** loop.
+## Jumlahkan, hitung, cari
 
 <TryIt>
-```js
-const prices = [5000, 12000, 7000, 3000];
 
-let total = 0;                 // 1. empty container
+```js
+const prices = [4000, 38000, 50000, 5000];
+let total = 0;
+let cheap = 0;
+
 for (const price of prices) {
-  total += price;              // 2. fill it in the loop
+  total += price;
+  if (price < 10000) cheap++;
 }
-console.log("Total:", total);  // 3. use it after
 
-let expensive = 0;
-for (const price of prices) {
-  if (price > 6000) expensive++;
-}
-console.log("Barang di atas Rp6000:", expensive);
+console.log("Total:", total);
+console.log("Kue murah:", cheap);
 ```
+
 </TryIt>
 
-<MemorySteps code={`const prices = [5000, 12000, 7000];\nlet max = prices[0];\nfor (const p of prices) {\n  if (p > max) max = p;\n}\nconsole.log(max);`} steps={[{ line: 1, vars: { prices: "[5000, 12000, 7000]" } }, { line: 2, vars: { max: "5000" }, note: "Anggap dulu yang pertama paling mahal." }, { line: 3, vars: { p: "5000" } }, { line: 4, note: "5000 > 5000? false, max tetap." }, { line: 3, vars: { p: "12000" } }, { line: 4, vars: { max: "12000" }, note: "12000 > 5000? true, max diganti." }, { line: 3, vars: { p: "7000" } }, { line: 4, note: "7000 > 12000? false." }, { line: 6, out: "12000" }]} />
+Polanya selalu sama: siapkan penampung, isi di dalam perulangan, pakai setelahnya.
 
-## Butuh nomor urutnya juga?
-
-Kalau kamu butuh posisi dan isinya, pakai `for` biasa dengan `.length`, atau `.entries()`:
+## Kalau butuh nomornya
 
 <TryIt>
+
 ```js
-const queue = ["Rani", "Budi", "Siti"];
+const cakes = ["Donat", "Bolu", "Nastar"];
 
-for (let i = 0; i < queue.length; i++) {
-  console.log(`Nomor ${i + 1}: ${queue[i]}`);
-}
-
-for (const [i, name] of queue.entries()) {
-  console.log(i, name);
+for (const [i, cake] of cakes.entries()) {
+  console.log(`${i + 1}. ${cake}`);
 }
 ```
+
 </TryIt>
 
-## for...in: ulangi nama properti
+`entries()` memberi nomor dan isinya. Nomornya mulai dari 0, jadi ditambah 1 untuk ditampilkan.
 
-`for...in` dipakai untuk **object**, yaitu data yang punya nama-nama properti. Ia mengulang **nama** propertinya, bukan isinya:
+## Teks juga daftar
+
+`for (const letter of "Rani")` memberi huruf satu per satu.
+
+## `for...in` untuk object
 
 <TryIt>
+
 ```js
-const stock = { kopi: 12, teh: 0, gula: 5 };
+const stock = { donat: 10, bolu: 2 };
 
 for (const name in stock) {
-  console.log(name, "tersisa", stock[name]);
+  console.log(name, stock[name]);
 }
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="for...of" tone="teal">
+`for...in` memberi **nama kunci**. Jangan pakai untuk daftar: yang kamu dapat adalah `"0"`, `"1"`, sebagai teks.
 
-- Untuk array dan string.
-- Memberi **isi**: `"kopi"`, `"gula"`.
-- Pilihan utama untuk array.
-
-</Side>
-<Side title="for...in" tone="sky">
-
-- Untuk object.
-- Memberi **nama properti** (kunci): `"kopi"`, `"teh"`.
-- Jangan dipakai untuk array, karena yang keluar nomor posisi berupa teks.
-
-</Side>
-</Compare>
-
-## Loop di dalam loop
-
-Loop boleh ditaruh di dalam loop lain. Untuk setiap putaran luar, loop dalam berjalan sampai selesai. Seperti jam: untuk setiap jam, jarum menit berputar 60 kali.
+## Perulangan di dalam perulangan
 
 <TryIt>
-```js
-for (let row = 1; row <= 3; row++) {
-  let line = "";
-  for (let col = 1; col <= 4; col++) {
-    line += "* ";
-  }
-  console.log("Baris " + row + ": " + line);
-}
-```
-</TryIt>
 
-<TryIt>
 ```js
-// multiplication table 1 to 3
-for (let a = 1; a <= 3; a++) {
-  for (let b = 1; b <= 3; b++) {
-    console.log(`${a} x ${b} = ${a * b}`);
+for (const cake of ["Donat", "Bolu"]) {
+  for (const size of ["kecil", "besar"]) {
+    console.log(cake, size);
   }
 }
 ```
+
 </TryIt>
+
+Perulangan dalam selesai seluruhnya untuk setiap putaran luar: 2 × 2 = 4 baris.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Loop luar mulai, `a = 1`.
-2. Loop dalam berjalan penuh: `b = 1`, `2`, `3`.
-3. Loop luar maju ke `a = 2`, loop dalam mulai lagi dari `b = 1`.
-4. Begitu terus sampai loop luar selesai. Total 3 x 3 = 9 baris.
+1. Buat daftar nama kue tokomu, lalu tampilkan bernomor.
+2. Buat daftar harganya, lalu hitung total dan rata-ratanya. Jumlah isi daftar adalah `prices.length`.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `let total = 0;` ditaruh **di dalam** loop, jadi diulang dari nol setiap putaran.
-- `for (const i in ["a", "b"])` lalu mengira `i` berisi `"a"`.
-- `for (const item of cart) { item = "teh"; }` mengubah const.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- Siapkan akumulator **sebelum** loop.
-- `for (const item of ["a", "b"])` untuk isi array.
-- Pakai `let` kalau memang perlu mengubahnya, atau buat variabel baru.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Yang tampil `0`, `1`, `2` | Memakai `in` untuk daftar | Pakai `of` |
+| `is not iterable` | `of` dipakai untuk object | Pakai `in`, atau `Object.entries()` |
+| Jumlahnya `NaN` | Penampungnya belum diisi 0 | `let total = 0;` |
 
 ## Ringkasan
 
 <Recap>
 
-- `for...of` mengambil isi array atau string satu per satu.
-- `for...in` mengulang nama properti sebuah object.
-- Pola akumulator: wadah sebelum loop, isi di dalam loop, pakai setelah loop.
-- Butuh posisi? Pakai `for` dengan `.length` atau `.entries()`.
-- Loop bersarang: loop dalam berjalan penuh untuk setiap putaran loop luar.
+- `for (const x of daftar)` untuk isi daftar.
+- `entries()` kalau nomornya juga dibutuhkan.
+- `for...in` untuk kunci object.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-forof-01" />
-<Exercise id="javascript-forof-02" />
-<Exercise id="javascript-forof-03" />
+<Exercise id="javascript-forof-05" />
+
+<Exercise id="javascript-forof-06" />
+
+<Exercise id="javascript-forof-07" />

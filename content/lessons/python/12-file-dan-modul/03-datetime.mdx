@@ -1,128 +1,134 @@
 ---
-title: Tanggal dan Waktu dengan datetime
-description: Mengambil waktu sekarang, membuat tanggal sendiri, menghitung selisih hari, dan menampilkannya dalam format yang rapi.
+title: "Tanggal dan Waktu"
+description: "Hitung tanggal ambil, tampilkan dengan rapi, dan baca tanggal dari ketikan."
 track: python
 module: File & Modul
 order: 3
-duration: 13
 level: menengah
-exercises: [python-date-01, python-date-02, python-date-03]
 tags: [datetime, date, timedelta, strftime]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-date-05, python-date-06, python-date-07]
+updatedAt: 2026-12-24
 ---
 
-## Kalender di dalam Python
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau menghitung berapa hari lagi sampai ulang tahun Rani. Bisa?</Say>
-<Say who="bit">Bisa, pakai modul `datetime`. Ia mengerti tanggal, jam, dan selisih di antara keduanya.</Say>
-</Chat>
+Kamu bisa menghitung dengan tanggal, bukan dengan teks.
 
-Menghitung tanggal sendiri itu ribet: bulan punya panjang berbeda dan ada tahun kabisat. `datetime` seperti kalender pintar yang sudah tahu semua aturannya.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="home" title="date">Hanya tanggal: tahun, bulan, hari.</FlowStep>
-<FlowStep icon="walk" title="datetime">Tanggal beserta jam.</FlowStep>
-<FlowStep icon="puzzle" title="timedelta">Selisih waktu, misalnya 10 hari.</FlowStep>
-</Flow>
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-## Membuat tanggal
+## Tanggal sebagai nilai
 
 <TryIt>
-```python
+
+```py
 from datetime import date
 
-birthday = date(2026, 12, 25)
-print(birthday)
-print(birthday.year, birthday.month, birthday.day)
-print(birthday.weekday())   # 0 = Monday
+today = date.today()
+party = date(2027, 3, 14)
+print(today)
+print(party.year, party.month, party.day)
+print(party > date(2027, 1, 1))
 ```
+
 </TryIt>
 
-## Waktu dan format
+Urutannya selalu tahun, bulan, hari. Tanggal bisa dibandingkan seperti angka: yang lebih baru lebih besar.
+
+## Menambah hari
 
 <TryIt>
-```python
-from datetime import datetime
 
-now = datetime(2026, 12, 7, 14, 30)   # fixed time so the output is stable
-print(now)
-print(now.strftime("%d/%m/%Y"))
-print(now.strftime("%H:%M"))
-print(now.strftime("%A, %d %B %Y"))
-```
-</TryIt>
-
-Untuk waktu sungguhan, pakai `datetime.now()`. Kode format yang sering dipakai: `%d` hari, `%m` bulan, `%Y` tahun, `%H` jam, `%M` menit.
-
-## Menghitung selisih
-
-<TryIt>
-```python
+```py
 from datetime import date, timedelta
 
-today = date(2026, 12, 7)
-birthday = date(2026, 12, 25)
-
-gap = birthday - today
-print(gap.days, "hari lagi")
-
-print(today + timedelta(days=30))
-print(today - timedelta(weeks=1))
+ordered = date(2027, 2, 26)
+pickup = ordered + timedelta(days=3)
+print(pickup)
+print((date(2027, 3, 14) - ordered).days, "hari lagi")
 ```
+
 </TryIt>
 
-<MemorySteps code={`from datetime import date\na = date(2026, 12, 7)\nb = date(2026, 12, 25)\nprint((b - a).days)`} steps={[{ line: 2, vars: { a: "2026-12-07" } }, { line: 3, vars: { b: "2026-12-25" } }, { line: 4, out: "18", note: "b dikurangi a menghasilkan selisih, .days mengambil jumlah harinya." }]} />
+Hasilnya 1 Maret: Python tahu Februari 2027 punya 28 hari. Mengurangi dua tanggal menghasilkan selisihnya, dan `.days` mengambil angkanya.
 
-<Callout type="info">
-Format dengan `strftime` mengubah tanggal menjadi teks. Kebalikannya, `strptime`, mengubah teks menjadi tanggal.
-</Callout>
+## Menampilkan
+
+<TryIt>
+
+```py
+from datetime import datetime
+
+moment = datetime(2027, 3, 14, 9, 5)
+print(moment.strftime("%d/%m/%Y"))
+print(moment.strftime("%H:%M"))
+
+days = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+print(days[moment.weekday()])
+```
+
+</TryIt>
+
+| Kode | Artinya |
+|---|---|
+| `%d` `%m` `%Y` | Hari, bulan, tahun empat angka |
+| `%H` `%M` | Jam (00 sampai 23), menit |
+
+`weekday()` memberi 0 untuk Senin sampai 6 untuk Minggu. Dengan list, nama harinya berbahasa Indonesia di komputer mana pun.
+
+## Membaca ketikan
+
+<TryIt input="14/03/2027">
+
+```py
+from datetime import datetime
+
+text = input("Tanggal ambil (hh/bb/tttt): ")
+try:
+    pickup = datetime.strptime(text, "%d/%m/%Y").date()
+    print("Diambil", pickup)
+except ValueError:
+    print("Tulis seperti 14/03/2027")
+```
+
+</TryIt>
+
+`strptime` membaca teks menurut polanya. Coba `31/02/2027`: ditolak, karena tanggal itu tidak ada.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. `from datetime import date, datetime, timedelta`.
-2. Buat tanggal dengan `date(tahun, bulan, hari)`.
-3. Kurangkan dua tanggal untuk mendapat `timedelta`, ambil `.days`.
-4. Tampilkan rapi dengan `strftime("%d/%m/%Y")`.
+1. Di `pesanan.py`, tanyakan tanggal ambil seperti contoh di atas.
+2. Tolak kalau kurang dari 2 hari dari `date.today()`.
+3. Simpan ke file sebagai `pickup.isoformat()`, misalnya `2027-03-14`. Bentuk ini urut dengan benar walaupun sebagai teks.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-print("Tanggal: " + date(2026, 12, 7))
-```
-
-Objek tanggal tidak bisa digabung langsung dengan teks.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-print("Tanggal: " + date(2026, 12, 7).strftime("%d/%m/%Y"))
-```
-
-Ubah dulu menjadi teks dengan `strftime`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `day is out of range for month` | Tanggalnya tidak ada | Tangani dengan `except ValueError` |
+| `can't compare datetime.datetime to datetime.date` | Satu punya jam, satu tidak | `.date()` |
+| `time data ... does not match format` | Pola dan ketikannya berbeda | Samakan pemisah dan urutannya |
 
 ## Ringkasan
 
 <Recap>
 
-- `date` untuk tanggal, `datetime` untuk tanggal dan jam.
-- Mengurangkan dua tanggal memberi `timedelta`, `.days` adalah jumlah harinya.
-- `timedelta` bisa ditambahkan ke tanggal untuk maju atau mundur.
-- `strftime` mengatur format tampilan.
+- `date(tahun, bulan, hari)` dan `timedelta(days=n)` untuk menghitung.
+- `strftime` menampilkan, `strptime` membaca.
+- Simpan tanggal sebagai `tahun-bulan-hari`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-date-01" />
-<Exercise id="python-date-02" />
-<Exercise id="python-date-03" />
+<Exercise id="python-date-05" />
+
+<Exercise id="python-date-06" />
+
+<Exercise id="python-date-07" />

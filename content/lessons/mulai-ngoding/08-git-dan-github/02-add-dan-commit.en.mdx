@@ -1,106 +1,89 @@
 ---
-title: Add and Commit
-description: The basic Git flow, from checking the status, stage changes with add, then save them with commit.
+title: "Add and commit"
+description: "Save two versions of a file, then look at its history."
 track: mulai-ngoding
 module: Git and GitHub
 order: 2
-duration: 12
 level: pemula
-exercises: [mulai-ngoding-commit-01, mulai-ngoding-commit-02, mulai-ngoding-commit-03]
 tags: [git, add, commit, status, log]
-updatedAt: 2026-12-07
+duration: 14
+exercises: [mulai-ngoding-commit-04, mulai-ngoding-commit-05, mulai-ngoding-commit-06]
+updatedAt: 2026-12-24
 ---
 
-Once you have a repository, it's time to save your work. The flow is always the same and you'll use it thousands of times: check, stage, save.
+## Goal
 
-<Chat>
-<Say who="kamu">Why two steps, add then commit? Can't I just save?</Say>
-<Say who="bit">Picture packing moving boxes. `add` is putting items in the box, `commit` is sealing and labeling it. You choose which items go in the same box.</Say>
-</Chat>
+You can save changes with `git add` and `git commit`, and read the history.
 
-## Three working areas
+## Before you start
 
-<Flow>
-<FlowStep icon="code" title="Working folder">Where you edit files</FlowStep>
-<FlowStep icon="bag" title="Staging">Changes chosen to be saved</FlowStep>
-<FlowStep icon="database" title="History">Commits already saved</FlowStep>
-</Flow>
+You know `git init` and `git status` from the [previous lesson](/belajar/mulai-ngoding/git-dan-github/apa-itu-git). The practice uses the terminal on this page.
 
-`git add` moves changes from the working folder to staging. `git commit` moves staging into the history.
+## Saving takes two steps
 
-## The full flow
+Think of sending a parcel.
 
-<Steps>
+| Step | Command | Like |
+|---|---|---|
+| Choose | `git add menu.txt` | Putting things in the box |
+| Save | `git commit -m "Add menu"` | Closing the box and writing the label |
 
-1. Create or edit a file, for example `index.html`.
-2. `git status` to see what changed.
-3. `git add index.html` to stage it.
-4. `git commit -m "Add home page"` to save.
-5. `git log --oneline` to see the history.
+Why two steps? So you can choose. Of five changed files, maybe only two belong to the same piece of work.
 
-</Steps>
+## Watch it happen
 
-```bash
-git status
-git add index.html
-git commit -m "Add home page"
-git log --oneline
-```
+A new file is not recorded yet. Git calls it **untracked**:
 
-<Output>
-[main 3f2a9c1] Add home page
- 1 file changed, 5 insertions(+)
-3f2a9c1 Add home page
-</Output>
+<Run before={"git config --global user.name \"Budi\"\ngit config --global user.email \"budi@contoh.com\"\nmkdir resep\ncd resep\ngit init"} cmd={"echo \"Donut 5000\" > menu.txt\ngit status"} />
 
-To stage all changes at once, use `git add -A`.
+Choose the file, then look again:
 
-## Writing a good commit message
+<Run before={"git config --global user.name \"Budi\"\ngit config --global user.email \"budi@contoh.com\"\nmkdir resep\ncd resep\ngit init\necho \"Donut 5000\" > menu.txt"} cmd={"git add menu.txt\ngit status"} />
 
-<Compare>
-<Side title="Less good" tone="coral" good={false}>
+Now `menu.txt` is under **Changes to be committed**. It is in the box, but not saved. Save it:
 
-- `update`
-- `asdf`
-- `lots of changes`
+<Run before={"git config --global user.name \"Budi\"\ngit config --global user.email \"budi@contoh.com\"\nmkdir resep\ncd resep\ngit init\necho \"Donut 5000\" > menu.txt\ngit add menu.txt"} cmd={"git commit -m \"Add donut to menu\"\ngit log --oneline"} />
 
-</Side>
-<Side title="Better" tone="teal" good>
+The code in front of the message is the commit's number. On your laptop it will be different.
 
-- `Add contact form to home page`
-- `Fix typo in the header`
-- `Change button color to teal`
+## Practice
 
-</Side>
-</Compare>
+Press **Open terminal** and work through the steps one at a time.
 
-A good message is short, uses a verb and says what changed. One commit should hold one sensible change.
+<Exercise id="mulai-ngoding-commit-04" />
 
-<Callout type="tip">
-Commit small and often. If something breaks one day, a tidy history lets you return to a point that still works.
-</Callout>
+## Writing a useful message
 
-## If you committed wrong
+A message answers: "What does this commit do?"
 
-Don't panic. To fix the message of the latest commit that hasn't been shared:
+| Not useful | Useful |
+|---|---|
+| `update` | `Add price for sponge cake` |
+| `fix` | `Fix typo in the title` |
+| `asdf` | `Remove sold-out items` |
 
-```bash
-git commit --amend -m "Add home page with logo"
-```
+Commit each time one thing is done, not once at the end of the day.
 
-## Recap
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `nothing added to commit` | You forgot `git add` | Choose the file, then commit again |
+| Your latest change is missing | The file changed after `git add` | Run `git add` once more |
+| A strange screen you cannot close | You forgot `-m`, so Git opened the Vim editor | Type `:q!`, press Enter, then try again with `-m` |
+
+## Summary
 
 <Recap>
 
-- The flow: `git status`, `git add`, `git commit`.
-- `add` stages changes, `commit` saves them as a save point.
-- `git log --oneline` shows a compact history.
-- Write short, clear commit messages, and commit often.
+- `git add` chooses, `git commit` saves.
+- `git status` between the steps keeps you from getting lost.
+- A commit message explains one change.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-commit-01" />
-<Exercise id="mulai-ngoding-commit-02" />
-<Exercise id="mulai-ngoding-commit-03" />
+<Exercise id="mulai-ngoding-commit-05" />
+
+<Exercise id="mulai-ngoding-commit-06" />

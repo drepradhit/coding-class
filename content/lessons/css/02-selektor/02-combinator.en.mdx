@@ -1,177 +1,118 @@
 ---
-title: Combinators and Attribute Selectors
-description: Selecting elements by their family relationships in the HTML tree and by their attributes.
+title: "Selecting by relationship"
+description: "Choose direct children, neighbours and elements with a certain attribute."
 track: css
 module: Selectors
 order: 2
-duration: 15
 level: pemula
-exercises: [css-combinator-01, css-combinator-02, css-combinator-03]
 tags: [combinator, descendant, child, sibling, attribute]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-combinator-05, css-combinator-06, css-combinator-07]
+updatedAt: 2026-12-24
 ---
 
-## Selecting through the family tree
+## Goal
 
-<Chat>
-<Say who="kamu">I want the links in my nav to be white, but links in articles to stay blue. Do I have to give every link a class?</Say>
-<Say who="bit">No need! You can say "links **inside** nav". That's a **combinator**: a selector that picks elements by how they're related.</Say>
-</Chat>
+You can choose elements by where they are in the HTML, without adding classes.
 
-Remember, HTML forms a tree. Every element has a parent, children and siblings. Click the boxes in this tree to see how they're related:
+## Before you start
 
-<DomTree html={`<nav><ul><li><a href="#">Home</a></li><li><a href="#">Menu</a></li></ul></nav><article><h2>Recipe</h2><p>Read the <a href="#">full recipe</a></p><p>Enjoy</p></article>`} />
+You know tag, class and "inside" selectors from [Basic selectors](/belajar/css/selektor/selektor-dasar).
 
-- `ul` is a **direct child** of `nav`. `a` is a **descendant** of `nav`, but not its direct child.
-- `h2` and both `p` elements are **siblings**, because they share a parent: `article`.
+## Four relationships
 
-## 1. Descendant: a space
-
-`nav a` means "every `a` **inside** `nav`, however deep". You write it with a space.
-
-<TryIt>
-```html
-<style>
-  nav { background: #264653; padding: 8px; }
-  nav a { color: white; margin-right: 12px; }
-</style>
-
-<nav>
-  <a href="#">Home</a>
-  <a href="#">Menu</a>
-</nav>
-<p>Read the <a href="#">full recipe</a> here.</p>
-```
-</TryIt>
-
-The link in the paragraph stays blue, because it isn't a descendant of `nav`.
-
-## 2. Child: the greater-than sign
-
-`ul > li` means "an `li` that is a **direct child** of `ul`". Grandchildren don't count.
+| You write | It chooses |
+|---|---|
+| `nav a` | Every `a` inside `nav`, at any depth |
+| `nav > a` | Only an `a` that is a **direct** child |
+| `h2 + p` | The `p` **right** after an `h2` |
+| `h2 ~ p` | Every `p` after an `h2`, in the same parent |
 
 <TryIt>
+
 ```html
 <style>
-  .menu > li { font-weight: bold; color: darkred; }
+  .menu > li { font-weight: bold; }
+  h2 + p { color: firebrick; }
 </style>
+
+<h2>Menu</h2>
+<p>Made every morning.</p>
+<p>Available until sold out.</p>
 
 <ul class="menu">
-  <li>Food
+  <li>Donuts
     <ul>
-      <li>Fried rice</li>
-      <li>Chicken noodles</li>
+      <li>Sugar</li>
     </ul>
   </li>
-  <li>Drinks</li>
 </ul>
 ```
+
 </TryIt>
 
-Only "Food" and "Drinks" are bold and red. "Fried rice" is a grandchild, so it isn't selected. Swap `>` for a space and see the difference.
+Only the first paragraph is red. "Sugar" is bold too, although it is not a direct child of `.menu`. Why? `font-weight` is **inherited** from "Donuts" above it. Swap it for `border: 1px solid` and see the difference: borders are not inherited. [Inheritance](/belajar/css/cascade/pewarisan) has its own lesson.
 
-## 3. Siblings: plus and tilde
+## By attribute
 
-- `h2 + p` selects the `p` **right after** an `h2` (the sibling directly next to it).
-- `h2 ~ p` selects **every** sibling `p` that comes after the `h2`.
+| You write | It chooses |
+|---|---|
+| `[required]` | Anything with a `required` attribute |
+| `[type="tel"]` | A value of exactly `tel` |
+| `[href^="https"]` | A value that **starts** with `https` |
+| `[href$=".pdf"]` | A value that **ends** with `.pdf` |
 
 <TryIt>
+
 ```html
 <style>
-  h2 + p { font-size: 20px; color: teal; }
-  h3 ~ p { color: gray; }
+  a[href^="tel:"] { color: seagreen; }
+  a[href$=".pdf"] { color: firebrick; }
 </style>
 
-<h2>Layer Cake</h2>
-<p>The intro, right after the h2.</p>
-<p>The second paragraph, nothing special.</p>
-<h3>Notes</h3>
-<p>Grey.</p>
-<p>Grey too.</p>
+<p><a href="#menu">Menu</a></p>
+<p><a href="tel:+6281200000000">Call Rani</a></p>
+<p><a href="menu.pdf">Download the menu</a></p>
 ```
+
 </TryIt>
 
-<Scene action="think" say="Plus = the next neighbor. Tilde = every neighbor after.">
+## Do not make them long
 
-Picture a queue at a warung. `+` calls the person standing **right** behind Budi. `~` calls **everyone** queuing behind Budi.
+`main > section > div > ul > li > a` breaks as soon as you add a wrapper. Give the element a class once your selector has more than three parts.
 
-</Scene>
-
-## 4. Attribute selectors
-
-Square brackets select elements by their attributes. They're very handy for forms and links.
-
-```text
-[required]          has a required attribute
-[type="email"]      type is exactly "email"
-[href^="https"]     href starts with "https"
-[href$=".pdf"]      href ends with ".pdf"
-[class*="card"]     class contains "card"
-```
-
-<TryIt>
-```html
-<style>
-  input[required] { border: 2px solid crimson; }
-  input[type="email"] { background: #eef6ff; }
-  a[href$=".pdf"] { color: darkred; font-weight: bold; }
-  a[href^="https"]::after { content: " ↗"; }
-</style>
-
-<input placeholder="Name (required)" required>
-<input type="email" placeholder="Email">
-<p><a href="menu.pdf">Download the menu (PDF)</a></p>
-<p><a href="https://example.com">External site</a></p>
-```
-</TryIt>
-
-## Reading a long selector
+## Do it in your project
 
 <Steps>
 
-1. Read it **right to left**. The rightmost part is the element that finally gets styled.
-2. `.card > h3 + p` reads: "a `p`, right after an `h3`, where that `h3` is a direct child of `.card`".
-3. If a selector has more than three parts, consider just adding a class. Short selectors are easier to maintain.
+1. Remove the bullets from the top menu only: `nav ul { list-style: none; padding: 0; }`. Other lists keep theirs.
+2. Make the first paragraph after each `h2` gray with `h2 + p`.
+3. Give phone links their own colour with `[href^="tel:"]`.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Not great" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| `h2 + p` does nothing | Something else sits between them | Use `~` or add a class |
+| `nav > a` does nothing | The `a` is inside an `li` | Use `nav a` |
+| A rule matches too much | A space reaches all descendants | Use `>` |
 
-```css
-body div ul li a span { color: red; }
-```
-
-Too long and fragile. Move a single tag in the HTML and the style disappears.
-
-</Side>
-<Side title="Better" tone="teal" good>
-
-```css
-.menu a { color: red; }
-```
-
-Short, clear in intent, and still works when the structure inside `.menu` changes.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A space (`nav a`): descendants, however deep.
-- `>` (`ul > li`): direct children only.
-- `+` (`h2 + p`): the sibling right after. `~`: every sibling after.
-- Square brackets select by attribute: `[type="email"]`, `[href$=".pdf"]`.
-- Read selectors right to left, and keep them short.
+- A space for everything inside, `>` for direct children.
+- `+` for the next neighbour, `~` for all after it.
+- `[attribute]` chooses by what the HTML says.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-combinator-01" />
-<Exercise id="css-combinator-02" />
-<Exercise id="css-combinator-03" />
+<Exercise id="css-combinator-05" />
+
+<Exercise id="css-combinator-06" />
+
+<Exercise id="css-combinator-07" />

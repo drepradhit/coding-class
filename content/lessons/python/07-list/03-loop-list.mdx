@@ -1,167 +1,135 @@
 ---
-title: Mengolah List dengan Perulangan
-description: Menelusuri isi list dengan for, memakai enumerate dan zip, serta menghitung total, rata-rata, nilai terbesar, dan menyaring isi list.
+title: "Menelusuri List"
+description: "Jumlahkan, saring, dan pasangkan isi list dengan for."
 track: python
 module: List
 order: 3
-duration: 15
 level: pemula
-exercises: [python-listloop-01, python-listloop-02, python-listloop-03]
 tags: [list, for, enumerate, zip, sum]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [python-listloop-05, python-listloop-06, python-listloop-07]
+updatedAt: 2026-12-24
 ---
 
-## List dan for adalah pasangan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku punya list nilai ujian sekelas. Gimana cara ngitung rata-ratanya dan cari siapa yang lulus?</Say>
-<Say who="bit">Gabungkan list dengan `for`. Perulangan mendatangi setiap isi list satu per satu, dan kamu memutuskan mau diapakan isi itu.</Say>
-</Chat>
+Kamu bisa mengolah setiap isi list: menjumlah, menyaring, dan menampilkan dengan nomor.
 
-Seperti guru yang memeriksa tumpukan kertas ujian: ambil satu kertas, beri nilai, catat, ambil kertas berikutnya, sampai tumpukannya habis.
+## Sebelum mulai
 
-## Menelusuri isi list
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-<TryIt>
-```python
-menu = ["nasi goreng", "mie ayam", "soto"]
-for food in menu:
-    print("Hari ini ada", food)
-```
-</TryIt>
-
-## Butuh nomor urut? enumerate
-
-`enumerate()` memberi **nomor dan isi** sekaligus di setiap putaran.
+## Satu per satu
 
 <TryIt>
-```python
-menu = ["nasi goreng", "mie ayam", "soto"]
-for i, food in enumerate(menu):
-    print(i, food)
 
-for number, food in enumerate(menu, start=1):
-    print(f"{number}. {food}")
+```py
+cakes = ["Donat", "Pie", "Brownies"]
+for cake in cakes:
+    print("-", cake)
 ```
+
 </TryIt>
 
-<MemorySteps code={`menu = ["nasi", "mie", "soto"]\nfor i, food in enumerate(menu, start=1):\n    print(i, food)`} steps={[{ line: 1, vars: { menu: "['nasi', 'mie', 'soto']" } }, { line: 2, vars: { i: "1", food: "'nasi'" }, note: "enumerate memberi pasangan nomor dan isi." }, { line: 3, out: "1 nasi" }, { line: 2, vars: { i: "2", food: "'mie'" } }, { line: 3, out: "2 mie" }, { line: 2, vars: { i: "3", food: "'soto'" } }, { line: 3, out: "3 soto" }]} />
+Kamu tidak butuh nomor. Setiap putaran, `cake` berisi satu isi.
 
-## Dua list berpasangan? zip
-
-`zip()` berjalan di dua list sekaligus, mengambil isi dari posisi yang sama.
+## Dengan nomor urut
 
 <TryIt>
-```python
-items = ["kopi", "teh", "roti"]
-prices = [15000, 8000, 12000]
-for item, price in zip(items, prices):
-    print(f"{item:<6} Rp{price:,}")
+
+```py
+cakes = ["Donat", "Pie", "Brownies"]
+for number, cake in enumerate(cakes, start=1):
+    print(f"{number}. {cake}")
 ```
+
 </TryIt>
 
-## Total, rata-rata, terbesar
+`enumerate` menyerahkan nomor dan isinya sekaligus.
 
-Python punya fungsi bawaan yang langsung bekerja pada list angka:
+## Dua list berpasangan
 
 <TryIt>
-```python
-scores = [80, 65, 92, 70, 88]
-print("Total:", sum(scores))
-print("Rata-rata:", sum(scores) / len(scores))
-print("Tertinggi:", max(scores))
-print("Terendah:", min(scores))
+
+```py
+cakes = ["Donat", "Pie", "Brownies"]
+prices = [4000, 15000, 38000]
+for cake, price in zip(cakes, prices):
+    print(f"{cake}: {price}")
 ```
+
 </TryIt>
 
-Supaya paham cara kerjanya, berikut `max()` yang ditulis sendiri dengan perulangan. Perhatikan kotak `best`:
+`zip` berhenti di list yang paling pendek, tanpa error. Pastikan panjangnya sama.
 
-<MemorySteps code={`scores = [80, 65, 92, 70]\nbest = scores[0]\nfor s in scores:\n    if s > best:\n        best = s\nprint(best)`} steps={[{ line: 1, vars: { scores: "[80, 65, 92, 70]" } }, { line: 2, vars: { best: "80" }, note: "Anggap dulu yang pertama adalah yang terbaik." }, { line: 3, vars: { s: "80" } }, { line: 4, note: "80 > 80? Tidak." }, { line: 3, vars: { s: "65" } }, { line: 4, note: "65 > 80? Tidak." }, { line: 3, vars: { s: "92" } }, { line: 4, note: "92 > 80? Ya!" }, { line: 5, vars: { best: "92" }, note: "Juara baru." }, { line: 3, vars: { s: "70" } }, { line: 4, note: "70 > 92? Tidak." }, { line: 6, out: "92" }]} />
-
-## Menyaring: membuat list baru
-
-Pola penting lainnya: mulai dari list kosong, lalu `append` hanya isi yang memenuhi syarat.
+## Jumlah dan rata-rata
 
 <TryIt>
-```python
-scores = [80, 65, 92, 70, 88]
-passed = []
-for s in scores:
-    if s >= 75:
-        passed.append(s)
-print("Lulus:", passed)
-print(len(passed), "dari", len(scores), "murid lulus")
+
+```py
+sales = [12, 30, 8, 25]
+print("Total:", sum(sales))
+print("Rata-rata:", sum(sales) / len(sales))
+print("Terbanyak:", max(sales))
+
+count = 0
+for n in sales:
+    if n >= 20:
+        count += 1
+print("Hari ramai:", count)
 ```
+
 </TryIt>
 
-<MemorySteps code={`scores = [80, 65, 92]\npassed = []\nfor s in scores:\n    if s >= 75:\n        passed.append(s)\nprint(passed)`} steps={[{ line: 1, vars: { scores: "[80, 65, 92]" } }, { line: 2, vars: { passed: "[]" }, note: "Wadah kosong untuk hasil." }, { line: 3, vars: { s: "80" } }, { line: 5, vars: { passed: "[80]" }, note: "80 lulus, masuk wadah." }, { line: 3, vars: { s: "65" } }, { line: 4, note: "65 >= 75? Tidak, dilewati." }, { line: 3, vars: { s: "92" } }, { line: 5, vars: { passed: "[80, 92]" } }, { line: 6, out: "[80, 92]" }]} />
-
-## Mengubah setiap isi
-
-Untuk membuat list baru yang isinya hasil olahan, misalnya semua harga naik 10%:
+## Menyaring
 
 <TryIt>
-```python
-prices = [10000, 25000, 8000]
-new_prices = []
-for p in prices:
-    new_prices.append(round(p * 1.1))
-print(new_prices)
+
+```py
+prices = [4000, 15000, 38000, 9000]
+cheap = []
+for price in prices:
+    if price <= 15000:
+        cheap.append(price)
+print(cheap)
 ```
+
 </TryIt>
 
-<Callout type="tip">
-Di modul berikutnya kamu akan belajar **list comprehension**, cara satu baris untuk menulis pola saring dan ubah di atas.
-</Callout>
+Polanya selalu sama: list kosong, telusuri, periksa, `append`. Versi satu barisnya ada di [List Comprehension](/belajar/python/comprehension/list-comprehension).
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Isi saja: `for x in items`. Butuh nomor: `enumerate`. Dua list: `zip`.
-2. Hitungan cepat: `sum`, `len`, `max`, `min`.
-3. Menyaring: list kosong, lalu `append` di dalam `if`.
-4. Jangan menghapus isi list yang sedang kamu telusuri. Buat list baru saja.
+1. Di `menu.py`, tampilkan menunya bernomor dengan `enumerate` dan `zip`: `for n, (cake, price) in enumerate(zip(cakes, prices), start=1):`.
+2. Hitung rata-rata harganya.
+3. Tampilkan hanya kue yang harganya paling tinggi 20.000.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-for i in range(len(menu)):
-    print(menu[i])
-```
-
-Jalan, tapi berbelit. Indeks hanya perantara.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-for food in menu:
-    print(food)
-```
-
-Langsung ambil isinya. Butuh nomor? Pakai `enumerate`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `ZeroDivisionError` di rata-rata | List-nya kosong | Periksa `if sales:` dulu |
+| Isi list tidak berubah | `cake = ...` hanya mengubah nama sementara | `cakes[i] = ...` dengan `enumerate` |
+| Kue terakhir hilang | `zip` dengan panjang berbeda | Samakan panjangnya |
 
 ## Ringkasan
 
 <Recap>
 
-- `for x in list` mendatangi setiap isi.
-- `enumerate` memberi nomor dan isi, `zip` memasangkan dua list.
-- `sum`, `len`, `max`, `min` untuk hitungan cepat.
-- Pola saring: list kosong lalu `append` dengan syarat.
-- Pola ubah: list kosong lalu `append` hasil olahan.
+- `for cake in cakes` memberi isinya satu per satu.
+- `enumerate` untuk nomor, `zip` untuk pasangan.
+- Menyaring: list kosong, periksa, `append`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-listloop-01" />
-<Exercise id="python-listloop-02" />
-<Exercise id="python-listloop-03" />
+<Exercise id="python-listloop-05" />
+
+<Exercise id="python-listloop-06" />
+
+<Exercise id="python-listloop-07" />

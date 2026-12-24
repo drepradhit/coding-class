@@ -1,180 +1,88 @@
 ---
-title: A GitHub Account and Remotes
-description: Creating a GitHub account, making an online repository, and connecting it to the project on your laptop.
+title: "A GitHub Account and Remotes"
+description: "Make an account and an empty repo, then connect it to the folder on your laptop."
 track: git
 module: GitHub
 order: 1
-duration: 16
 level: pemula
-exercises: [git-remote-01, git-remote-02, git-remote-03]
 tags: [github, remote, origin, ssh, token]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [git-remote-04, git-remote-05, git-remote-06]
+updatedAt: 2026-12-24
 ---
 
-## From laptop to the internet
+## Goal
 
-<Chat>
-<Say who="kamu">All my commits are still on my laptop. If I lose it, everything's gone, right?</Say>
-<Say who="bit">Exactly, which is why we need **GitHub**. We'll make a free account, create an empty repo there, then connect it to the repo on your laptop. That connection is called a **remote**.</Say>
-</Chat>
+The repo on your laptop is connected to an empty repo on GitHub, and your laptop can sign in to GitHub.
 
-<Scene action="carry" say="Save to the cloud so it survives a broken console.">
+## Before you start
 
-Modern games save your progress to the **cloud**. If your console breaks, you buy a new one, log in, and all your progress comes back. GitHub is a cloud save for your Git repositories.
+For the real GitHub you need an email address and a Git that is [set up](/belajar/git/pengenalan/install-dan-konfigurasi). Not ready for an account? Do **Practice** first: the GitHub in this page's terminal is only a stand-in.
 
-</Scene>
-
-## Step 1: Create a GitHub account
+## Step 1: make an account
 
 <Steps>
 
-1. Go to `github.com` and click **Sign up**.
-2. Use the same email as your `git config user.email`.
-3. Pick a professional username, such as `raniputri` or `rani-dev`. It will show up in your profile address and portfolio.
-4. Verify your email and choose the **Free** plan. It already includes unlimited public and private repos.
-5. Turn on **two-factor authentication** (2FA) in Settings to keep your account safe.
+1. Open [github.com](https://github.com) and press **Sign up**.
+2. Fill in your email, a password and a username. The username appears in your portfolio's address, so pick one you are happy to show, such as `raniputri`.
+3. Enter the code sent to your email.
+4. Open **Settings → Password and authentication** and turn on **Two-factor authentication**. Keep the recovery codes somewhere other than your laptop.
 
 </Steps>
 
-## Step 2: Create a repository on GitHub
+## Step 2: make an empty repo
 
-Click **New** (or the `+` icon top right, then **New repository**):
+<Steps>
 
-```text
-Repository name:  rani-recipes
-Description:      A website of home-cooked recipes
-○ Public   ● Private        ← Public if you want people to see it
-☐ Add a README file         ← leave unchecked, our project already exists
-☐ Add .gitignore            ← leave unchecked too
-[ Create repository ]
-```
+1. Press **+** at the top right, then **New repository**.
+2. Fill in `shop` as the **Repository name**.
+3. Choose **Public** if people may see it, **Private** if not.
+4. Do **not** add a README, .gitignore or license. The repo must be truly empty, because your project already has commits.
+5. Press **Create repository** and copy the HTTPS address that ends in `.git`.
 
-<Callout type="important">
-If your laptop project **already has commits**, keep the GitHub repo completely empty (no README, no .gitignore). Otherwise the two histories differ and your first push gets rejected.
-</Callout>
+</Steps>
 
-## What is a remote?
+## Step 3: connect them
 
-<KeyTerm term="Remote">The address of another repository (usually on GitHub) connected to your local repo. Each remote has a short name.</KeyTerm>
+<Run before={"git init -q --bare https://github.com/rani/shop.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\""} cmd={"git remote add origin https://github.com/rani/shop.git\ngit remote -v"} />
 
-<KeyTerm term="origin">The default name for the main remote. It's just a convention, like `main` for branches.</KeyTerm>
+A **remote** is the address of another repo that Git remembers. `origin` is just its nickname. Nothing was sent yet: that is what `git push` does in the next lesson.
 
-<Flow>
-<FlowStep icon="desktop" title="Local repo">On your laptop, the `rani-recipes` folder</FlowStep>
-<FlowStep icon="list" title="Remote origin">The saved address: `github.com/raniputri/rani-recipes`</FlowStep>
-<FlowStep icon="globe" title="GitHub repo">An online copy you can view and share</FlowStep>
-</Flow>
+## Step 4: sign in from your laptop
 
-## Step 3: Connect them
+The terminal does not accept your GitHub password. Pick one way:
 
-Once the repo exists, GitHub shows ready-to-copy commands. Run them in your project folder:
+| System | How |
+|---|---|
+| Windows | Nothing to do. On your first push a browser window opens and you approve it |
+| macOS, Linux | Install [GitHub CLI](https://cli.github.com), run `gh auth login`, choose **GitHub.com → HTTPS → Login with a web browser** and follow the code |
 
-```bash
-git remote add origin https://github.com/raniputri/rani-recipes.git
-git remote -v
-```
+## Practice
 
-<Output>
-origin  https://github.com/raniputri/rani-recipes.git (fetch)
-origin  https://github.com/raniputri/rani-recipes.git (push)
-</Output>
+Press **Open terminal** and work through the steps one at a time.
 
-`git remote -v` lists your remotes. `fetch` is the address for downloading, `push` is the address for sending. They're usually the same.
-
-```text
-git remote add origin https://github.com/raniputri/rani-recipes.git
-│          │   │      └─ the repo's address on GitHub
-│          │   └─ the remote's short name
-│          └─ add a new remote
-└─ manage remotes
-```
-
-## Step 4: Signing in from the terminal
-
-GitHub doesn't accept your account password in the terminal. There are two ways in:
-
-<Compare>
-<Side title="HTTPS + browser login" tone="sky">
-
-Easiest for beginners. On the first push, Git Credential Manager (bundled with Git for Windows) or the GitHub CLI (`gh auth login`) opens a browser so you can sign in. After that it's remembered.
-
-Address: `https://github.com/...`
-
-</Side>
-<Side title="SSH key" tone="sun">
-
-Create a key pair on your laptop and register the public key on GitHub (Settings, SSH and GPG keys). No more logging in.
-
-Address: `git@github.com:...`
-
-</Side>
-</Compare>
-
-For SSH, the short version:
-
-```bash
-ssh-keygen -t ed25519 -C "rani@example.com"
-cat ~/.ssh/id_ed25519.pub
-```
-
-Copy the text that appears (it starts with `ssh-ed25519`) into GitHub. Then test it:
-
-```bash
-ssh -T git@github.com
-```
-
-<Output>
-Hi raniputri! You've successfully authenticated, but GitHub does not provide shell access.
-</Output>
-
-<Callout type="warning">
-Only the file ending in `.pub` (the public key) may be shared. The `id_ed25519` file without `.pub` is your private key. Never send it to anyone.
-</Callout>
-
-## Changing or removing a remote
-
-```text
-git remote -v                          list remotes
-git remote set-url origin NEW-ADDRESS  change origin's address
-git remote rename origin github        rename a remote
-git remote remove origin               remove a remote
-```
+<Exercise id="git-remote-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Makes it fail" tone="coral" good={false}>
-
-- Creating the GitHub repo with a README when the local project already exists
-- Typing your GitHub account password in the terminal
-- A typo in the username inside the remote address
-- Running `git remote add origin` twice and getting "remote origin already exists"
-
-</Side>
-<Side title="Correct" tone="teal" good>
-
-- An empty GitHub repo for an existing project
-- Sign in through the browser or with an SSH key
-- Copy the address straight from the GitHub repo page
-- Already exists? Use `git remote set-url origin`
-
-</Side>
-</Compare>
+| What you see | Why | Fix |
+|---|---|---|
+| `remote origin already exists` | You connected it before | `git remote -v`, then `git remote set-url origin <address>` |
+| `Repository not found` | The address is wrong, or you are signed in as someone else | Copy the address from the repo's page again |
+| `Password authentication is not supported` | You typed your account password | Sign in through the browser as in step 4 |
 
 ## Summary
 
 <Recap>
 
-- GitHub stores Git repos online. A free account is enough.
-- Create an empty GitHub repo when the local project already has commits.
-- `git remote add origin address` connects your local repo to the GitHub repo.
-- `git remote -v` lists the connected remotes.
-- Sign in from the terminal with a browser login (HTTPS) or an SSH key, not your account password.
+- Make the GitHub repo empty when your project already exists.
+- `git remote add origin <address>` just once.
+- Sign in through the browser, not with a password.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-remote-01" />
-<Exercise id="git-remote-02" />
-<Exercise id="git-remote-03" />
+<Exercise id="git-remote-05" />
+
+<Exercise id="git-remote-06" />

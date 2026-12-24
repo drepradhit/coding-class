@@ -1,179 +1,103 @@
 ---
-title: package.json and Scripts
-description: Read a package.json, create npm scripts, and understand version numbers like ^4.21.0.
+title: "package.json"
+description: "A project's identity card, and the place for commands you use often."
 track: node
 module: Modules and npm
 order: 4
-duration: 14
 level: pemula
-exercises: [node-pkg-01, node-pkg-02, node-pkg-03]
 tags: [package.json, "npm scripts", semver, version, lockfile]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-pkg-04, node-pkg-05, node-pkg-06]
+updatedAt: 2026-12-24
 ---
 
-## A project's ID card
+## Goal
 
-<Chat>
-<Say who="kamu">Every Node project has a `package.json`. What's actually in it?</Say>
-<Say who="bit">Think of it as your **project's ID card**. It has the name, the version, the packages it needs, and a list of shortcut commands. Anyone opening your project can learn how to run it just by reading this file.</Say>
-</Chat>
+You can read `package.json` and make your own commands.
 
-## Dissecting package.json
+## Before you start
+
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
+
+## What is in it
 
 ```json
 {
-  "name": "warung-cashier",
+  "name": "learn-node",
   "version": "1.0.0",
-  "description": "A cashier app for Bu Siti's warung",
+  "private": true,
   "type": "module",
-  "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js",
-    "test": "vitest"
+    "start": "node main.js",
+    "dev": "node --watch main.js",
+    "test": "node --test"
   },
   "dependencies": {
-    "express": "^4.21.0"
-  },
-  "devDependencies": {
-    "vitest": "^2.1.0"
+    "nanoid": "^5.0.0"
   }
 }
 ```
 
-<Steps>
+| Part | What it is for |
+|---|---|
+| `private` | Stops you from publishing the project to npm by accident |
+| `type` | `"module"`, so you can use `import` |
+| `scripts` | Your own commands |
+| `dependencies` | Packages it needs to run |
+| `devDependencies` | Packages you only need while writing code |
 
-1. `name` and `version`: the project's identity.
-2. `type`: `"module"` means `.js` files use ESM.
-3. `main`: the project's main file.
-4. `scripts`: shortcut commands you run with `npm run`.
-5. `dependencies` and `devDependencies`: the packages and their versions.
+## Your own commands
 
-</Steps>
+With a `main.js` like this:
 
-<Callout type="warning">
-JSON is stricter than a JavaScript object. Keys need double quotes, there's no comma after the last item, and comments aren't allowed. One stray comma and npm refuses to read the file.
-</Callout>
-
-## npm scripts: shortcut buttons
-
-Instead of memorizing long commands, store them in `scripts` and run them by name:
-
-<Flow>
-<FlowStep icon="terminal" title="You type">`npm run dev`</FlowStep>
-<FlowStep icon="search" title="npm looks up">`scripts.dev` in package.json</FlowStep>
-<FlowStep icon="cpu" title="npm runs">`node --watch src/index.js`</FlowStep>
-</Flow>
+```js
+console.log("The shop is running");
+```
 
 ```bash
-npm run dev
+npm start --silent
 ```
 
 <Output>
-warung-cashier@1.0.0 dev
-node --watch src/index.js
-
-Cashier server ready on port 3000
+The shop is running
 </Output>
 
-Two names get a shortcut without `run`: `npm start` and `npm test`. Every other name needs `npm run name`.
+`start` and `test` work without `run`. Others need it: `npm run dev`. `--silent` only hides npm's own title.
 
-Another perk: commands in scripts can use tools from `node_modules` directly. That's why `"test": "vitest"` works even though `vitest` isn't installed globally on your computer.
+Why not type `node main.js`? You write a long command only once, and everyone on the project uses the same one.
 
-## Reading version numbers
+## What a version number means
 
-Package versions have three numbers, called **semantic versioning** or semver:
+Read `5.0.9` as **major.minor.patch**.
 
-```text
-     4  .  21  .  0
-     │     │      └── PATCH: small bug fixes
-     │     └───────── MINOR: new features, old code still safe
-     └─────────────── MAJOR: big changes, old code may break
-```
+| You write | It may go up to |
+|---|---|
+| `"^5.0.0"` | Any version 5, but not 6 |
+| `"~5.0.0"` | Only 5.0.x |
+| `"5.0.9"` | Nothing else |
 
-The symbol in front decides how far npm may update:
+The major number changes when something no longer fits older code. That is why `^` stops there.
 
-```text
-"4.21.0"    exactly this version
-"~4.21.0"   4.21.x allowed (patch only)
-"^4.21.0"   4.x.x allowed (minor and patch), never 5.0.0
-```
-
-You can try the `^` logic yourself:
-
-<TryIt>
-```js
-// does version v satisfy "^base"? (same major, and not older)
-function satisfiesCaret(base, v) {
-  const [bMaj, bMin, bPat] = base.split(".").map(Number);
-  const [maj, min, pat] = v.split(".").map(Number);
-  if (maj !== bMaj) return false;
-  if (min !== bMin) return min > bMin;
-  return pat >= bPat;
-}
-
-console.log(satisfiesCaret("4.21.0", "4.21.3")); // patch update
-console.log(satisfiesCaret("4.21.0", "4.30.0")); // minor update
-console.log(satisfiesCaret("4.21.0", "5.0.0"));  // major: blocked
-console.log(satisfiesCaret("4.21.0", "4.20.9")); // older: blocked
-```
-</TryIt>
-
-## package-lock.json: locking exact versions
-
-`package.json` says "any version 4 is fine". But if Rani installs today and Budi next week, they could get different versions. `package-lock.json` records the **exact** versions installed, so everyone gets the same result.
-
-<Compare>
-<Side title="package.json" tone="sky">
-
-The shopping list: "buy sugar, any brand, as long as it's 1 kg."
-
-Written and edited by you.
-
-</Side>
-<Side title="package-lock.json" tone="sun">
-
-The receipt: "sugar, brand X, 1 kg, this price."
-
-Generated by npm. Don't edit it by hand, but do commit it.
-
-</Side>
-</Compare>
+<Exercise id="node-pkg-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Missing script: "dev"` | It is not in `scripts`, or you are in another folder | Run `npm run` to see the list |
+| `EJSONPARSE` | An extra comma, or single quotes | JSON only knows `"`, and no comma at the end |
 
-- `npm dev` without `run`, which confuses npm
-- A trailing comma after the last item in `package.json`
-- Deleting `package-lock.json` whenever something breaks
-- Editing versions in the lockfile by hand
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `npm run dev`. Only `start` and `test` work without `run`
-- JSON with no trailing commas and no comments
-- Commit `package-lock.json` with your code
-- Change versions with `npm install name@version`
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `package.json` is the project's ID card: name, version, scripts and packages.
-- `scripts` holds shortcut commands you run with `npm run name`.
-- Semver: MAJOR.MINOR.PATCH. The `^` symbol allows minor and patch updates.
-- `package-lock.json` locks exact versions and gets committed.
+- `scripts` holds commands, and `npm run name` runs them.
+- `^` allows newer versions that still fit.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-pkg-01" />
-<Exercise id="node-pkg-02" />
-<Exercise id="node-pkg-03" />
+<Exercise id="node-pkg-05" />
+
+<Exercise id="node-pkg-06" />

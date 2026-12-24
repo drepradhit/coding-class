@@ -1,144 +1,149 @@
 ---
-title: Membaca dan Menulis File
-description: Menyimpan teks ke file dan membacanya kembali dengan open dan with, lengkap dengan mode r, w, dan a.
+title: "Membaca dan Menulis File"
+description: "Simpan data supaya masih ada setelah programnya selesai."
 track: python
 module: File & Modul
 order: 1
-duration: 14
 level: menengah
-exercises: [python-file-01, python-file-02, python-file-03]
 tags: [file, open, with, read, write]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [python-file-05, python-file-06, python-file-07]
+updatedAt: 2026-12-24
 ---
 
-## Buku catatan permanen
+## Tujuan
 
-<Chat>
-<Say who="kamu">Variabel hilang begitu program selesai. Gimana menyimpan data supaya awet?</Say>
-<Say who="bit">Tulis ke file. File itu seperti buku catatan: isinya tetap ada walau program sudah mati.</Say>
-</Chat>
+Programmu bisa menyimpan data ke file, lalu membacanya lagi besok.
 
-Memakai file mirip memakai buku catatan. Kamu **membuka** buku, **menulis** atau **membaca**, lalu **menutupnya**. Python punya `with` yang menutup buku otomatis.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="home" title="Buka">`open("nama.txt", mode)`</FlowStep>
-<FlowStep icon="list" title="Baca/Tulis">`read()` atau `write()`</FlowStep>
-<FlowStep icon="check" title="Tutup">`with` menutupnya otomatis.</FlowStep>
-</Flow>
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-<Callout type="info">
-Contoh di sini berjalan di ruang file kecil dalam browser, jadi file yang kamu buat hanya hidup selama halaman terbuka. Di komputermu sendiri, kodenya sama dan filenya betulan tersimpan.
-</Callout>
-
-## Menulis file
+## Menulis
 
 <TryIt>
-```python
-with open("notes.txt", "w") as f:
-    f.write("Beli kopi\n")
-    f.write("Beli gula\n")
 
-print("Selesai menulis")
+```py
+with open("pesanan.txt", "w", encoding="utf-8") as file:
+    file.write("Sari,Donat,6\n")
+    file.write("Budi,Pie,2\n")
+
+print("Tersimpan")
 ```
+
 </TryIt>
 
-Mode `"w"` membuat file baru, atau **menimpa** isi lama. Mode `"a"` menambah di akhir tanpa menghapus. Mode `"r"` hanya membaca.
+| Bagian | Artinya |
+|---|---|
+| `"w"` | Tulis dari awal. **Isi lama terhapus** |
+| `encoding="utf-8"` | Semua huruf dan simbol tersimpan dengan benar |
+| `with ... as file:` | File ditutup sendiri di akhir blok |
+| `\n` | Baris baru. `write` tidak menambahkannya untukmu |
 
-## Membaca file
+## Membaca
 
 <TryIt>
-```python
-with open("notes.txt", "w") as f:
-    f.write("Beli kopi\nBeli gula\n")
 
-with open("notes.txt", "r") as f:
-    content = f.read()
-print(content)
+```py
+with open("pesanan.txt", "w", encoding="utf-8") as file:
+    file.write("Sari,Donat,6\nBudi,Pie,2\n")
 
-with open("notes.txt") as f:
-    for line in f:
-        print("-", line.strip())
+with open("pesanan.txt", encoding="utf-8") as file:
+    for line in file:
+        name, cake, qty = line.strip().split(",")
+        print(name, "memesan", int(qty), cake)
 ```
+
 </TryIt>
 
-<MemorySteps code={`with open("a.txt", "w") as f:\n    f.write("halo")\nwith open("a.txt") as f:\n    text = f.read()\nprint(text)`} steps={[{ line: 1, vars: { f: "file a.txt (tulis)" }, note: "Buku dibuka untuk ditulis." }, { line: 2, note: "Teks halo masuk ke file. Keluar dari with, file ditutup." }, { line: 3, vars: { f: "file a.txt (baca)" } }, { line: 4, vars: { text: "'halo'" }, note: "read() mengambil seluruh isi sebagai satu string." }, { line: 5, out: "halo" }]} />
+`strip()` membuang `\n` di akhir baris. `split(",")` memecahnya menjadi tiga. Angka dari file masih berupa teks, jadi butuh `int(...)`.
 
-## Menambah isi dengan mode a
+## Menambah di belakang
 
 <TryIt>
-```python
-with open("log.txt", "w") as f:
-    f.write("hari 1\n")
 
-with open("log.txt", "a") as f:
-    f.write("hari 2\n")
+```py
+for name in ["Sari", "Budi"]:
+    with open("log.txt", "a", encoding="utf-8") as file:
+        file.write(name + "\n")
 
-with open("log.txt") as f:
-    print(f.read())
+with open("log.txt", encoding="utf-8") as file:
+    print(file.read())
 ```
+
 </TryIt>
 
-## Membaca sebagai list baris
+`"a"` menambah tanpa menghapus. Ganti dengan `"w"`: hanya Budi yang tersisa.
+
+## Data yang lebih rumit: JSON
 
 <TryIt>
-```python
-with open("menu.txt", "w") as f:
-    f.write("kopi\nteh\nroti\n")
 
-with open("menu.txt") as f:
-    lines = f.read().splitlines()
-print(lines)
-print(len(lines), "menu")
+```py
+import json
+
+orders = [{"name": "Sari", "qty": 6}, {"name": "Budi", "qty": 2}]
+with open("orders.json", "w", encoding="utf-8") as file:
+    json.dump(orders, file, indent=2)
+
+with open("orders.json", encoding="utf-8") as file:
+    loaded = json.load(file)
+print(loaded[0]["name"], loaded[0]["qty"] + 1)
 ```
+
 </TryIt>
+
+`json.dump` menyimpan list dan dictionary, `json.load` mengembalikannya. Angkanya tetap angka.
+
+## File yang belum ada
+
+<TryIt>
+
+```py
+try:
+    with open("belum-ada.txt", encoding="utf-8") as file:
+        print(file.read())
+except FileNotFoundError:
+    print("Belum ada catatan")
+```
+
+</TryIt>
+
+Saat programmu pertama kali dijalankan, filenya memang belum ada.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Buka dengan `with open(nama, mode) as f:`.
-2. Tulis memakai `f.write(teks)`, ingat `\n` untuk baris baru.
-3. Baca dengan `f.read()` atau loop `for line in f`.
-4. Pilih mode: `r` baca, `w` timpa, `a` tambah.
+1. Di `pesanan.py`, tambahkan setiap pesanan ke `pesanan.txt` dengan `"a"`.
+2. Jalankan dua kali. Buka `pesanan.txt` di VS Code: pesanan pertama masih ada.
+3. Buat `baca.py` yang menampilkan semua barisnya dengan nomor.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-with open("log.txt", "w") as f:
-    f.write("hari 2")
-```
-
-Dipakai untuk menambah, tapi mode `w` menghapus semua isi lama.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-with open("log.txt", "a") as f:
-    f.write("hari 2\n")
-```
-
-Mode `a` menambah di akhir dan isi lama aman.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Isi lama hilang | Dibuka dengan `"w"` | `"a"` untuk menambah |
+| Semua menempel di satu baris | `\n` lupa | Tambahkan di akhir setiap `write` |
+| `FileNotFoundError` padahal filenya ada | Terminal berada di folder lain | `cd` ke folder filenya |
+| `write() argument must be str` | Menulis angka | `str(qty)` atau f-string |
 
 ## Ringkasan
 
 <Recap>
 
-- `with open(...) as f` membuka dan menutup file otomatis.
-- `r` membaca, `w` menimpa, `a` menambah.
-- `read()` mengambil semua isi, loop `for line in f` membaca per baris.
-- `write()` tidak menambah baris baru sendiri, tulis `\n`.
+- `with open(nama, mode, encoding="utf-8") as file:` membuka dan menutup.
+- `"w"` menimpa, `"a"` menambah, tanpa mode berarti membaca.
+- `json` untuk menyimpan list dan dictionary.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-file-01" />
-<Exercise id="python-file-02" />
-<Exercise id="python-file-03" />
+<Exercise id="python-file-05" />
+
+<Exercise id="python-file-06" />
+
+<Exercise id="python-file-07" />

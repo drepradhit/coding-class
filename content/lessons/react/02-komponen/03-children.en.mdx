@@ -1,224 +1,94 @@
 ---
-title: Children and Composition
-description: Build wrapper components that can hold anything through the children prop.
+title: "Children"
+description: "A wrapper component that can hold anything."
 track: react
 module: Components
 order: 3
-duration: 13
 level: pemula
-exercises: [react-children-01, react-children-02, react-children-03]
 tags: [children, composition, layout, wrapper]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [react-children-04, react-children-05, react-children-06]
+updatedAt: 2026-12-24
 ---
 
-## A lunchbox with any filling
+## Goal
 
-<Chat>
-<Say who="kamu">I have a card with a border and a shadow. Sometimes it holds a photo, sometimes a form, sometimes text. Do I add `photo`, `form` and `text` props one by one?</Say>
-<Say who="bit">No need. Make the card a **lunchbox**: the box stays the same, whoever uses it decides what goes in. In React, the contents travel through a special prop called `children`.</Say>
-</Chat>
+You can make a component like `Card` that wraps any content.
 
-## What is children?
+## Before you start
 
-When a component is used with an opening and closing tag, everything **between** them is sent as the `children` prop.
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
 
-```jsx
-<Card>
-  <h2>Fried rice</h2>
-  <p>Rp15.000</p>
-</Card>
-```
+## What is between two tags
 
-Inside `Card`, both elements are available as `children`. The card just decides **where** to put them:
+Everything between `<Card>` and `</Card>` reaches the component as a prop called `children`:
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<style>
-  body { font-family: sans-serif; }
-  .card { border: 3px solid #333; border-radius: 10px; padding: 12px; margin: 10px 0; box-shadow: 4px 4px 0 #333; max-width: 280px; }
-</style>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  function Card({ children }) {
-    return <div className="card">{children}</div>;
-  }
-
-  function App() {
-    return (
-      <>
-        <Card>
-          <h2>Fried rice</h2>
-          <p>Rp15.000</p>
-        </Card>
-        <Card>
-          <img src="https://picsum.photos/id/429/240/120" alt="Fresh vegetables" />
-        </Card>
-        <Card>
-          <label>Note: <input /></label>
-        </Card>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
-```
-</TryIt>
-
-Three cards, three different contents, one component.
-
-<Flow>
-<FlowStep icon="bag" title="Content between the tags">`<Card>...</Card>`</FlowStep>
-<FlowStep icon="puzzle" title="Received as children">`function Card({ children })`</FlowStep>
-<FlowStep icon="desktop" title="Placed in the JSX">`<div className="card">{children}</div>`</FlowStep>
-</Flow>
-
-## Children alongside other props
-
-`children` mixes with regular props. For example, a panel with a title and a color:
-
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<style>
-  body { font-family: sans-serif; }
-  .panel { border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
-  .panel h3 { margin: 0 0 6px; }
-</style>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  function Panel({ title, tone = "#e0f2fe", children }) {
-    return (
-      <section className="panel" style={{ background: tone }}>
-        <h3>{title}</h3>
-        {children}
-      </section>
-    );
-  }
-
-  function App() {
-    return (
-      <>
-        <Panel title="Info">
-          <p>The warung is closed on Friday afternoons.</p>
-        </Panel>
-        <Panel title="Spicy alert!" tone="#fee2e2">
-          <p>Level 5 sambal is only for the brave.</p>
-          <p>Keep an iced tea nearby.</p>
-        </Panel>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
-```
-</TryIt>
-
-## Composition: building from small components
-
-Using `children` to assemble components is called **composition**. It's React's way of making flexible components. Common examples:
-
-- A `Layout` with a header and footer, with the page content as `children`.
-- A `Modal` with a dark backdrop and any content.
-- A `Button` whose content can be text or an icon.
 
 ```jsx
-function Layout({ children }) {
+function Card({ title, children }) {
   return (
-    <>
-      <Header />
-      <main>{children}</main>
-      <Footer />
-    </>
+    <section style={{ border: "2px solid", padding: 12, marginBottom: 12 }}>
+      <h2>{title}</h2>
+      {children}
+    </section>
   );
 }
 
-function MenuPage() {
+export default function App() {
   return (
-    <Layout>
-      <h1>Menu</h1>
-      <MenuList />
-    </Layout>
+    <main>
+      <Card title="Opening hours">
+        <p>08.00 – 17.00</p>
+      </Card>
+      <Card title="Menu">
+        <ul>
+          <li>Donut</li>
+          <li>Pie</li>
+        </ul>
+      </Card>
+    </main>
   );
 }
 ```
 
-The component tree looks like this:
+</TryIt>
 
-<DomTree html={`<MenuPage><Layout><Header></Header><main><h1></h1><MenuList></MenuList></main><Footer></Footer></Layout></MenuPage>`} />
+`Card` does not know what is inside, and does not need to. It only takes care of the frame and the title.
 
-Notice: `h1` and `MenuList` are written by `MenuPage`, yet they appear inside `Layout`'s `main`. `Layout` doesn't need to know what they are.
+## When to use it
 
-## Building a wrapper component
+| You need | Use |
+|---|---|
+| Contents that always look the same: a name and a price | Ordinary props |
+| Any contents: paragraphs, a list, a form | `children` |
 
-<Steps>
+Other examples: `Button`, `Modal`, `Page`. That way you set borders and spacing in one place.
 
-1. Find a part with the same "frame" but changing content.
-2. Create a component that takes `{ children }`.
-3. Write the frame, then place `{children}` where the content goes.
-4. Use it with an opening and closing tag: `<Card>...</Card>`.
+## Change it yourself
 
-</Steps>
+Change the border color in `Card`. Both boxes change together.
 
-<KeyTerm term="children">A special prop holding everything written between a component's opening and closing tags.</KeyTerm>
+<Exercise id="react-children-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Content disappears" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| The contents do not show | There is no `{children}` in the component | Add it where you want it |
+| `children` is empty | You wrote `<Card />` without contents | `<Card>...</Card>` |
 
-```jsx
-function Card() {
-  return <div className="card"></div>;
-}
-// <Card><p>Hi</p></Card>
-// shows an empty card
-```
-
-Forgot to receive and place `children`.
-
-</Side>
-<Side title="Content shows" tone="teal" good>
-
-```jsx
-function Card({ children }) {
-  return <div className="card">{children}</div>;
-}
-```
-
-`children` is received and placed in the JSX.
-
-</Side>
-</Compare>
-
-Another mistake: using a wrapper with a self-closing tag, `<Card />`. Nothing is passed that way, so `children` is `undefined`.
-
-## Recap
+## Summary
 
 <Recap>
 
-- Everything between `<Card>` and `</Card>` is sent as the `children` prop.
-- Place `{children}` where the content should appear.
-- `children` combines with other props, like `title`.
-- Assembling components with `children` is called composition.
-- Layouts, cards, panels and modals are typical wrapper components.
+- `children` is what sits between the opening and closing tag.
+- It suits components that wrap something.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-children-01" />
-<Exercise id="react-children-02" />
-<Exercise id="react-children-03" />
+<Exercise id="react-children-05" />
+
+<Exercise id="react-children-06" />

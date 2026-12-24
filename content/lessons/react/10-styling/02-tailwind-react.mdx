@@ -1,148 +1,118 @@
 ---
-title: Tailwind CSS di React
-description: Memakai Tailwind CSS di dalam komponen React untuk styling yang cepat dan konsisten.
+title: "Tailwind CSS di React"
+description: "Pasang Tailwind, lalu buat tombol dengan dua gaya."
 track: react
 module: Styling di React
 order: 2
-duration: 11
 level: pemula
-exercises: [react-tailwind-01, react-tailwind-02, react-tailwind-03]
 tags: [Tailwind, utility-first, className, cn, kondisional]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-tailwind-04, react-tailwind-05, react-tailwind-06]
+updatedAt: 2026-12-24
 ---
 
-## Utility di dalam JSX
+## Tujuan
 
-<Chat>
-<Say who="kamu">Sudah belajar Tailwind di track CSS. Bagaimana cara memakainya di React? Sama saja atau ada bedanya?</Say>
-<Say who="bit">Hampir sama. Yang berbeda hanya kamu pakai `className` bukan `class`, dan kamu bisa menggabungkan class secara kondisional dengan JavaScript.</Say>
-</Chat>
+Kamu bisa menulis gaya langsung di JSX, tanpa file CSS terpisah.
 
-Tailwind bekerja sangat baik dengan React karena logic JavaScript bisa menentukan class mana yang aktif secara dinamis.
+## Sebelum mulai
 
-## Setup di Vite
+Kerjakan di proyek `toko-react` di laptopmu. Kamu sudah mengenal [CSS](/belajar/css) dasar.
+
+## 1. Pasang
 
 ```bash
 npm install tailwindcss @tailwindcss/vite
 ```
 
+## 2. Hubungkan ke Vite
+
+Ganti `vite.config.js`:
+
 ```js
-// vite.config.js
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 });
 ```
 
+Ganti seluruh isi `src/index.css`:
+
 ```css
-/* src/index.css */
 @import "tailwindcss";
 ```
 
-## Pakai di komponen
+Hentikan `npm run dev`, lalu jalankan lagi.
+
+## 3. Buat tombolnya
+
+Buat `src/Button.jsx`:
 
 ```jsx
-function KartuProduk({ nama, harga, stok }) {
+const looks = {
+  primary: "bg-green-700 text-white hover:bg-green-800",
+  quiet: "bg-white text-green-800 ring-1 ring-green-800",
+};
+
+export default function Button({ look = "primary", className = "", ...props }) {
+  return <button className={`rounded-lg px-4 py-2 font-semibold ${looks[look]} ${className}`} {...props} />;
+}
+```
+
+Ganti `src/App.jsx`:
+
+```jsx
+import Button from "./Button.jsx";
+
+export default function App() {
   return (
-    <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
-      <h3 className="text-lg font-semibold text-gray-800">{nama}</h3>
-      <p className="text-green-600 font-bold mt-2">Rp {harga}</p>
-      <span className={`text-sm mt-1 ${stok > 0 ? "text-blue-500" : "text-red-500"}`}>
-        {stok > 0 ? `Stok: ${stok}` : "Habis"}
-      </span>
-    </div>
+    <main className="mx-auto grid max-w-md gap-4 p-6">
+      <h1 className="text-2xl font-bold">Toko Rani</h1>
+      <Button>Pesan</Button>
+      <Button look="quiet">Lihat menu</Button>
+    </main>
   );
 }
 ```
 
-<Output>
-[Kartu putih dengan sudut melengkung]
-Beras Premium
-Rp 60.000
-Stok: 15     (biru) atau Habis (merah)
-</Output>
+| Class | CSS-nya |
+|---|---|
+| `p-6` | `padding: 1.5rem` |
+| `grid gap-4` | `display: grid; gap: 1rem` |
+| `max-w-md mx-auto` | Lebar terbatas dan di tengah |
+| `hover:bg-green-800` | Hanya saat disentuh kursor |
 
-## Class kondisional dengan clsx / cn
+`{...props}` meneruskan sisanya, seperti `onClick` dan `disabled`.
 
-Library `clsx` atau `cn` (dari shadcn/ui) membuat class kondisional lebih rapi:
+## Tulis nama class lengkap
 
-```jsx
-import { clsx } from "clsx";
+Tailwind mencari nama class sebagai teks di file-mu. `bg-${color}-700` tidak akan ditemukan. Karena itu `looks` menyimpan nama yang utuh.
 
-function Tombol({ variant = "primer", disabled, children }) {
-  return (
-    <button
-      disabled={disabled}
-      className={clsx(
-        "px-4 py-2 rounded-lg font-medium transition-colors",
-        variant === "primer" && "bg-blue-600 text-white hover:bg-blue-700",
-        variant === "sekunder" && "bg-gray-100 text-gray-800 hover:bg-gray-200",
-        disabled && "opacity-50 cursor-not-allowed"
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-```
+## Kesalahan yang sering terjadi
 
-<Output>
-[Tombol biru]  variant="primer"
-[Tombol abu]   variant="sekunder"
-[Tombol redup] disabled={true}
-</Output>
-
-## Hindari string class dinamis
-
-```jsx
-// JANGAN — Tailwind tidak akan menemukan class ini saat build
-const warna = isDanger ? "red" : "green";
-<p className={`text-${warna}-500`}>Teks</p>
-
-// LAKUKAN — class lengkap selalu ada di kode
-<p className={isDanger ? "text-red-500" : "text-green-500"}>Teks</p>
-```
-
-Tailwind melakukan scan teks statis untuk menemukan class yang dipakai. Kalau class-nya dibentuk dari potongan string, Tailwind tidak bisa menemukannya dan tidak akan menghasilkan CSS-nya.
-
-## Komponen reusable dengan varian
-
-```jsx
-function Badge({ status }) {
-  const kelas = {
-    aktif: "bg-green-100 text-green-800",
-    nonaktif: "bg-gray-100 text-gray-600",
-    pending: "bg-yellow-100 text-yellow-800",
-  };
-
-  return (
-    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-medium ${kelas[status] ?? kelas.nonaktif}`}>
-      {status}
-    </span>
-  );
-}
-```
-
-<Callout type="tip">
-Untuk proyek yang serius, buat komponen UI dasar (`Button`, `Card`, `Badge`) sekali lalu pakai di mana-mana. Jangan copy-paste class Tailwind yang sama di banyak tempat.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tidak ada gaya sama sekali | Plugin atau `@import` belum ada, atau server belum dinyalakan ulang | Periksa langkah 2 |
+| Satu warna tidak muncul | Namanya dirakit dari potongan | Tulis lengkap di sebuah objek |
+| Class yang sama diulang di mana-mana | Belum dijadikan komponen | Buat komponen, seperti `Button` |
 
 ## Ringkasan
 
 <Recap>
 
-- Pakai `className` (bukan `class`) di JSX untuk Tailwind.
-- Gunakan ekspresi JavaScript untuk class kondisional, tapi pastikan nama class lengkap ada di kode.
-- Library `clsx` atau `cn` membuat penggabungan class kondisional lebih rapi.
-- Buat komponen reusable untuk pola class yang sering dipakai ulang.
+- Pasang plugin Vite dan `@import "tailwindcss"`.
+- Satu class, satu gaya.
+- Nama class harus utuh di dalam kode.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-tailwind-01" />
-<Exercise id="react-tailwind-02" />
-<Exercise id="react-tailwind-03" />
+<Exercise id="react-tailwind-04" />
+
+<Exercise id="react-tailwind-05" />
+
+<Exercise id="react-tailwind-06" />

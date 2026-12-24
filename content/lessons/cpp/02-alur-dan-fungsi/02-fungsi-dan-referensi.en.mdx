@@ -1,104 +1,131 @@
 ---
-title: Functions and References
-description: Wrap steps into functions, give default values, write overloads, and change variables through references.
+title: "Functions and References"
+description: "Give work a name, and decide whether a function may change the original."
 track: cpp
 module: Flow and Functions
 order: 2
-duration: 8
 level: pemula
-exercises: [cpp-fungsi-01, cpp-fungsi-02]
 tags: [function, overloading, default argument, reference, const reference]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-fungsi-03, cpp-fungsi-04, cpp-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## A function is a reusable recipe
+## Goal
+
+You can write functions, and choose between a copy and a reference.
+
+## Before you start
+
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
+
+## Write a function
+
+Create `total.cpp`:
 
 ```cpp
-int damage(int attack, int defense) {
-    return attack - defense;
+#include <iostream>
+#include <string>
+
+int total(int price, int quantity = 1) {
+    return price * quantity;
+}
+
+void printLine(const std::string& name, int amount) {
+    std::cout << name << ": Rp" << amount << "\n";
 }
 
 int main() {
-    std::cout << damage(50, 20) << "\n";
+    printLine("Donut", total(7000));
+    printLine("Pie", total(12000, 2));
 }
+```
+
+```bash
+g++ -std=c++20 -Wall total.cpp -o total
+```
+
+```bash
+./total
 ```
 
 <Output>
-30
+Donut: Rp7000
+Pie: Rp24000
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="Parameters">attack = 50, defense = 20</FlowStep>
-<FlowStep icon="cpu" title="Body">50 - 20</FlowStep>
-<FlowStep icon="check" title="return">30 comes back</FlowStep>
-</Flow>
+| Part | Meaning |
+|---|---|
+| `int total(...)` | Gives back an `int` |
+| `void` | Gives nothing back |
+| `int quantity = 1` | The value when you leave it out |
 
-## Default values and overloading
+Write a function **above** the place that uses it, because the compiler reads from the top.
 
-```cpp
-void greet(std::string name, std::string mark = "!") {
-    std::cout << "Hi " << name << mark << "\n";
-}
+## A copy or the original?
 
-int twice(int x)    { return x * 2; }
-double twice(double x) { return x * 2; }
-
-greet("Bit");          // Hi Bit!
-greet("Rani", "?");    // Hi Rani?
-twice(4);              // int version: 8
-twice(1.5);            // double version: 3
-```
-
-<Chat>
-<Say who="kamu">Two functions with the same name don't clash?</Say>
-<Say who="bit">Not as long as their parameters differ. That's **overloading**: the compiler picks the version that matches the arguments.</Say>
-</Chat>
-
-## References: send the original, not a copy
-
-<Compare>
-<Side title="By value: int x" tone="coral">
-
-The function gets a **photocopy**. Changing it doesn't touch the original.
-
-</Side>
-<Side title="By reference: int& x" tone="teal">
-
-The function gets **another name** for the original. Change it there, it changes here.
-
-</Side>
-</Compare>
+Create `sell.cpp`:
 
 ```cpp
-void heal(int& hp) {
-    hp += 25;
-}
+#include <iostream>
+
+void sellCopy(int stock) { stock--; }
+void sell(int& stock) { stock--; }
 
 int main() {
-    int hp = 50;
-    heal(hp);
-    std::cout << hp << "\n";
+    int stock = 10;
+    sellCopy(stock);
+    std::cout << "After the copy: " << stock << "\n";
+    sell(stock);
+    std::cout << "After the reference: " << stock << "\n";
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall sell.cpp -o sell
+```
+
+```bash
+./sell
+```
+
 <Output>
-75
+After the copy: 10
+After the reference: 9
 </Output>
 
-For big data you only read, use `const std::string& text`: no copy (fast) and no changes (safe).
+`int stock` is a copy. Changing it does nothing outside. `int& stock` is a **reference**: another name for the same variable.
+
+| You want to | Write |
+|---|---|
+| Only read a number | `int price` |
+| Only read text or a vector | `const std::string& name` |
+| Change the original | `int& stock` |
+
+`const` with `&` copies nothing and promises not to change it. With a vector of a million items you feel the difference.
+
+<Exercise id="cpp-fungsi-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| The function changes nothing | The `&` is missing | `int& stock` |
+| `was not declared in this scope` | The function is below `main` | Move it up |
+| Odd results, with the warning `non-void function does not return a value` | One path has no `return` | Make sure every path gives a value |
 
 ## Summary
 
 <Recap>
 
-- A function has a return type, a name, parameters, and `return`.
-- Parameters can have default values.
-- Overloading: same name, different parameters.
-- `T&` changes the original; `const T&` reads without copying.
+- The type it gives back, the name, then the parameters.
+- `&` uses the original, without `&` it is a copy.
+- `const&` for large data you only read.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-fungsi-01" />
-<Exercise id="cpp-fungsi-02" />
+<Exercise id="cpp-fungsi-04" />
+
+<Exercise id="cpp-fungsi-05" />

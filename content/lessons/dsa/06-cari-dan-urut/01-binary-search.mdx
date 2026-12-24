@@ -1,0 +1,131 @@
+---
+title: "Binary Search"
+description: "Cari satu dari sejuta data dalam 20 langkah, dengan membuang setengahnya."
+track: dsa
+module: Mencari dan Mengurutkan
+order: 1
+level: menengah
+tags: [binary search, pencarian, log n]
+duration: 12
+exercises: [dsa-cari-04, dsa-cari-05, dsa-cari-06, dsa-cari-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu bisa menulis binary search yang benar, dan tahu syaratnya: datanya harus terurut.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
+
+## Tebak angka
+
+Temanmu memikirkan angka 1 sampai 100, dan hanya menjawab "lebih besar" atau "lebih kecil". Kamu menebak 50, lalu 25 atau 75, dan seterusnya. Setiap tebakan membuang setengahnya: paling banyak 7 tebakan.
+
+## Dua cara mencari
+
+| | Cari satu per satu | Binary search |
+|---|---|---|
+| Syarat | Tidak ada | Datanya **terurut** |
+| Langkah untuk 1.000 data | sampai 1.000 | sampai 10 |
+| Langkah untuk 1.000.000 data | sampai 1.000.000 | sampai 20 |
+| Big-O | `O(n)` | `O(log n)` |
+
+## Kodenya
+
+`low` dan `high` menandai bagian yang masih mungkin.
+
+<TryIt>
+
+```js
+function search(prices, target) {
+  let low = 0;
+  let high = prices.length - 1;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    console.log("low", low, "high", high, "lihat", prices[mid]);
+    if (prices[mid] === target) return mid;
+    if (prices[mid] < target) low = mid + 1;  // buang yang kiri
+    else high = mid - 1;                      // buang yang kanan
+  }
+  return -1;
+}
+
+const prices = [3000, 4000, 7000, 9000, 12000, 15000, 25000, 90000];
+console.log(search(prices, 15000));
+```
+
+</TryIt>
+
+| Langkah | `low` | `high` | `mid` | Isinya | Keputusan |
+|---|---|---|---|---|---|
+| 1 | 0 | 7 | 3 | 9000 | Terlalu kecil, `low = 4` |
+| 2 | 4 | 7 | 5 | 15000 | Ketemu di nomor 5 |
+
+Ganti `15000` dengan `8000`. Saat `low` melewati `high`, tidak ada lagi yang mungkin, dan hasilnya `-1`.
+
+## Tiga detail yang sering salah
+
+1. `low <= high`, bukan `<`. Kalau tinggal satu item, item itu tetap harus dilihat.
+2. `mid + 1` dan `mid - 1`. `mid` sudah dilihat, jadi jangan diikutkan lagi. Tanpa itu, loop bisa tidak pernah selesai.
+3. `Math.floor`. Nomor kotak harus bilangan bulat.
+
+## Cari batasnya
+
+Binary search juga menjawab "yang **pertama** paling sedikit X", walaupun X sendiri tidak ada.
+
+<TryIt>
+
+```js
+function firstAtLeast(prices, minimum) {
+  let low = 0;
+  let high = prices.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (prices[mid] < minimum) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+const prices = [3000, 4000, 7000, 9000, 12000];
+const i = firstAtLeast(prices, 5000);
+console.log(i, prices[i]);
+```
+
+</TryIt>
+
+Di sini `high = mid`, karena `mid` sendiri mungkin jawabannya.
+
+## Perlukah diurutkan dulu?
+
+Mengurutkan juga butuh waktu. Kalau hanya mencari satu kali, cari satu per satu saja. Kalau mencari ribuan kali, urutkan sekali, lalu pakai binary search. Kalau yang dicari selalu persis sama, `Map` lebih cepat lagi.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Kadang tidak ketemu, padahal ada | Datanya tidak terurut | Urutkan dulu |
+| Loop tidak pernah selesai | `low = mid` | `low = mid + 1` |
+| Item terakhir tidak pernah ketemu | `while (low < high)` | `while (low <= high)` |
+
+## Ringkasan
+
+<Recap>
+
+- Lihat yang di tengah, buang setengahnya, ulangi: `O(log n)`.
+- Hanya untuk data yang terurut.
+- `low <= high`, `mid + 1`, dan `mid - 1`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dsa-cari-04" />
+
+<Exercise id="dsa-cari-05" />
+
+<Exercise id="dsa-cari-06" />
+
+<Exercise id="dsa-cari-07" />

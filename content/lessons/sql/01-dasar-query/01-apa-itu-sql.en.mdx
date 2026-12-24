@@ -1,86 +1,124 @@
 ---
-title: What Is SQL?
-description: Meet databases, tables and your first SELECT query.
+title: "What Is SQL?"
+description: "Get data from a table with SELECT and FROM, right in your browser."
 track: sql
 module: Query Basics
 order: 1
-duration: 6
 level: pemula
-exercises: [sql-select-01, sql-select-02]
 tags: [sql, database, table, select]
-updatedAt: 2026-12-06
+duration: 11
+exercises: [sql-select-04, sql-select-05, sql-select-06, sql-select-07]
+updatedAt: 2026-12-24
 ---
 
-## A database is a filing cabinet
+## Goal
 
-<Scene action="carry" say="Every order of the shop lives here.">
-Apps keep their data in a **database**. Inside are **tables**, much like spreadsheet sheets: rows are records, columns are kinds of data.
-</Scene>
+You can read what is in a table and choose the columns you want to see.
 
-In this course you use a sample database for a small food shop with three tables:
+## Before you start
 
-<Flow>
-<FlowStep icon="user" title="customers">Customers: name, city</FlowStep>
-<FlowStep icon="bag" title="products">Menu: name, category, price, stock</FlowStep>
-<FlowStep icon="shop" title="orders">Orders: who bought what, how many</FlowStep>
-</Flow>
+You do not need to install anything. Every code box in this course holds a sample database that is ready to use.
 
-## SQL is the language for asking
+## A database is a set of tables
 
-<Chat>
-<Say who="kamu">How do I see every customer?</Say>
-<Say who="bit">Ask the database in **SQL**: "select all columns from the customers table".</Say>
-</Chat>
+Rani has a small café. Its data is stored in three tables:
+
+| Table | What it holds | Columns |
+|---|---|---|
+| `customers` | Customers | `id`, `name`, `city`, `joined` |
+| `products` | The menu | `id`, `name`, `category`, `price`, `stock` |
+| `orders` | Orders | `id`, `customer_id`, `product_id`, `quantity`, `order_date` |
+
+The menu is Indonesian: `Minuman` means drinks, `Makanan` food and `Camilan` snacks.
+
+Each **row** is one thing, for example one product. Each **column** is one fact about it, such as its price. It looks like a spreadsheet, but one table can hold millions of rows.
+
+**SQL** is the language you use to ask a database questions. One question is called a *query*.
+
+## Your first query
 
 <TryIt>
+
 ```sql
-SELECT * FROM customers;
+SELECT * FROM products;
 ```
+
 </TryIt>
 
-`*` means every column. If you only need some, name them:
+Read it as: "Select all columns (`*`) from the table `products`."
+
+## Choose the columns
 
 <TryIt>
+
 ```sql
 SELECT name, price FROM products;
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="search" title="SELECT">Which columns?</FlowStep>
-<FlowStep icon="database" title="FROM">From which table?</FlowStep>
-<FlowStep icon="check" title=";">Done</FlowStep>
-</Flow>
+Separate columns with commas. They appear in the order you write them. Try `price, name`.
 
-## Small rules
+## Calculate and name
 
-<Compare>
-<Side title="Flexible" tone="teal" good>
+You can calculate inside `SELECT`. `AS` gives the result a name.
 
-- Keyword case: `select` = `SELECT`
-- Line breaks and spaces
+<TryIt>
 
-</Side>
-<Side title="Good habits" tone="sky" good>
+```sql
+SELECT name, price, stock, price * stock AS value
+FROM products;
+```
 
-- Keywords in CAPITALS
-- End with `;`
-- Text uses single quotes: `'Bandung'`
+</TryIt>
 
-</Side>
-</Compare>
+The table itself does not change. `SELECT` only reads.
+
+## Writing rules
+
+- End every query with a semicolon `;`.
+- Capital or small letters make no difference for keywords. `select` works too. People usually write `SELECT` in capitals so it stands out from the column names.
+- You may use several lines.
+- `--` starts a note that the database skips.
+
+<TryIt>
+
+```sql
+-- name and city of every customer
+SELECT
+  name,
+  city
+FROM customers;
+```
+
+</TryIt>
+
+The `NULL` for Tono's city means "unknown". That is not the same as empty text.
+
+## Common mistakes
+
+| Message | Why | Fix |
+|---|---|---|
+| `no such column: nme` | A column name is misspelled | Look at the list of columns above |
+| `no such table: product` | The table's name is wrong | It is plural: `products` |
+| `near "FROM": syntax error` | There is a comma before `FROM` | Remove the comma after the last column |
 
 ## Summary
 
 <Recap>
 
-- A database holds tables; a table has rows (records) and columns (kinds of data).
+- A database holds tables, a table holds rows and columns.
 - `SELECT columns FROM table;` reads data. `*` means all columns.
-- The sample database is rebuilt on every run, so feel free to experiment.
+- `AS` names the result of a calculation.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-select-01" />
-<Exercise id="sql-select-02" />
+<Exercise id="sql-select-04" />
+
+<Exercise id="sql-select-05" />
+
+<Exercise id="sql-select-06" />
+
+<Exercise id="sql-select-07" />

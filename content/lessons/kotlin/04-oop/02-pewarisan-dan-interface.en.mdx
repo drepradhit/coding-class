@@ -1,113 +1,140 @@
 ---
-title: Inheritance, Interfaces, and Sealed Classes
-description: Open classes for inheritance with open, replace behavior with override, define contracts with interfaces, and limit options with sealed classes.
+title: "Interfaces, Inheritance and Sealed Types"
+description: "One list for different things, and choices you cannot forget."
 track: kotlin
 module: Object-Oriented Programming
 order: 2
-duration: 8
 level: menengah
-exercises: [kotlin-warisan-01, kotlin-warisan-02]
 tags: [open, override, interface, abstract, sealed, when]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-warisan-03, kotlin-warisan-04, kotlin-warisan-05]
+updatedAt: 2026-12-24
 ---
 
-## Classes are closed by default
+## Goal
 
-<Chat>
-<Say who="kamu">Why does `class Cat : Animal()` fail?</Say>
-<Say who="bit">In Kotlin, a class can't be inherited unless it's marked `open`. The same goes for methods you want to override.</Say>
-</Chat>
+You can keep different things in one list, and make choices the compiler checks.
+
+## Before you start
+
+The Kotlin compiler from the [first lesson](/belajar/kotlin/dasar-kotlin/halo-kotlin), and the folder `learn-kotlin` open in VS Code together with its terminal.
+
+## One list, many kinds
+
+Create `shapes.kt`:
 
 ```kotlin
-open class Animal(val name: String) {
-    open fun sound() = "..."
-    fun intro() = "$name says ${sound()}"
+interface Product {
+    val price: Int
+    fun label() = "Product"
 }
 
-class Cat(name: String) : Animal(name) {
-    override fun sound() = "meow"
+open class PlainCake : Product {
+    override val price = 7000
+    override fun label() = "Cake"
 }
 
-class Duck(name: String) : Animal(name) {
-    override fun sound() = "quack"
+class BirthdayCake : PlainCake() {
+    override val price = 70000
 }
 
-listOf(Cat("Ginger"), Duck("Donal")).forEach { println(it.intro()) }
+class GiftBox(private val cakes: Int) : Product {
+    override val price get() = cakes * 7000 + 5000
+}
+
+fun main() {
+    val order = listOf(PlainCake(), BirthdayCake(), GiftBox(4))
+    for (product in order) {
+        println("${product.label()}: ${product.price}")
+    }
+}
+```
+
+```bash
+kotlinc shapes.kt -include-runtime -d shapes.jar
+```
+
+```bash
+java -jar shapes.jar
 ```
 
 <Output>
-Ginger says meow
-Donal says quack
+Cake: 7000
+Cake: 70000
+Product: 33000
 </Output>
 
-## interface
+| You write | Meaning |
+|---|---|
+| `interface Product` | A promise: every product has a `price` |
+| `: Product` | This class keeps the promise |
+| `open class PlainCake` | Others may inherit from it. Without `open` they may not |
+| `: PlainCake()` | Inherits everything it has |
+| `override` | Replaces what was inherited or promised |
+
+`GiftBox` has no `label()` of its own, so it uses the default from the interface.
+
+## Sealed means every choice is known
+
+Create `payment.kt`:
 
 ```kotlin
-interface Clickable {
-    fun click()
-    fun hint() = "Click me"   // can have a default body
+sealed interface Payment
+data class Cash(val received: Int) : Payment
+data class Transfer(val bank: String) : Payment
+data object Unpaid : Payment
+
+fun describe(payment: Payment): String = when (payment) {
+    is Cash -> "Cash Rp${payment.received}"
+    is Transfer -> "Transfer ${payment.bank}"
+    Unpaid -> "Not paid"
 }
 
-class Button(val label: String) : Clickable {
-    override fun click() = println("$label pressed")
+fun main() {
+    println(describe(Cash(20000)))
+    println(describe(Transfer("BCA")))
+    println(describe(Unpaid))
 }
+```
 
-val b = Button("Save")
-b.click()
-println(b.hint())
+```bash
+kotlinc payment.kt -include-runtime -d payment.jar
+```
+
+```bash
+java -jar payment.jar
 ```
 
 <Output>
-Save pressed
-Click me
+Cash Rp20000
+Transfer BCA
+Not paid
 </Output>
 
-## sealed class: a limited set of options
+`sealed` means all its kinds are in this file. That is why the `when` needs no `else`. If you add `Qris`, this code is refused until you handle it. After `is Cash`, Kotlin also knows that `payment.received` exists.
 
-```kotlin
-sealed class Result
-data class Success(val data: String) : Result()
-data class Failure(val message: String) : Result()
-object Loading : Result()
+<Exercise id="kotlin-warisan-03" />
 
-fun show(r: Result) = when (r) {
-    is Success -> "Data: ${r.data}"
-    is Failure -> "Failed: ${r.message}"
-    Loading -> "Loading..."
-}
+## Common mistakes
 
-println(show(Failure("no internet")))
-```
-
-<Output>
-Failed: no internet
-</Output>
-
-<Compare>
-<Side title="sealed class" tone="teal" good>
-
-The compiler knows every subclass, so `when` needs no `else` and complains if a case is missing.
-
-</Side>
-<Side title="Plain open class" tone="sky">
-
-Anyone can add subclasses, so `when` always needs an `else`.
-
-</Side>
-</Compare>
+| What you see | Why | What to do |
+|---|---|---|
+| `This type is final, so it cannot be extended` | The parent class has no `open` | Write `open class` |
+| `'price' hides member of supertype 'Product' and needs an 'override' modifier` | A missing `override` | Add it in front |
+| `This type has a constructor, so it must be initialized here` | Missing brackets | `: PlainCake()` |
 
 ## Summary
 
 <Recap>
 
-- Classes and methods must be `open` to be inherited or overridden; children use `override`.
-- Inheritance is written `class B(...) : A(...)`.
-- Interfaces can contain methods with default bodies.
-- A `sealed class` limits its subclasses so `when` can check them all.
+- An interface holds promises, with defaults if you like.
+- `open` allows inheritance, `override` replaces.
+- `sealed` makes `when` check every choice.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="kotlin-warisan-01" />
-<Exercise id="kotlin-warisan-02" />
+<Exercise id="kotlin-warisan-04" />
+
+<Exercise id="kotlin-warisan-05" />

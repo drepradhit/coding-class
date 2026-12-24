@@ -23,7 +23,7 @@ export default async function RefLangPage({ params }: PageProps<"/referensi/[lan
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <Link href="/referensi" className="w-fit rounded-control text-small text-muted hover:text-primary">
+        <Link href="/referensi" className="w-fit rounded-control text-small text-muted max-md:py-3 max-md:-my-2 hover:text-primary">
           {t.title}
         </Link>
         <h1 className="text-h1">{t.of(REF_LANGS[lang].title)}</h1>
@@ -44,16 +44,16 @@ export default async function RefLangPage({ params }: PageProps<"/referensi/[lan
             </thead>
             <tbody>
               {entries.map((e) => (
-                <tr key={e.slug} className="group">
-                  <td className="w-1 rounded-l-xl py-2.5 pr-4 pl-3 align-top group-hover:bg-surface-muted">
-                    <code className="inline-block rounded-control bg-surface-sunken px-3 py-1 font-mono text-small break-all sm:rounded-control sm:break-normal sm:whitespace-nowrap">{e.name}</code>
+                <tr key={e.slug} className="group max-sm:mb-2 max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:bg-surface-muted">
+                  <td className="w-1 rounded-l-xl py-2.5 pr-4 pl-3 align-top max-sm:w-auto group-hover:bg-surface-muted">
+                    <code className="inline-block rounded-control bg-surface-sunken px-3 py-1 font-mono text-small [overflow-wrap:anywhere] sm:whitespace-nowrap">{e.name}</code>
                   </td>
-                  <td className="py-2.5 pr-4 align-top text-secondary group-hover:bg-surface-muted">{e.summary}</td>
-                  <td className="w-1 rounded-r-xl py-2.5 pr-3 text-right align-top group-hover:bg-surface-muted">
+                  <td className="py-2.5 pr-4 align-top text-secondary max-sm:order-1 max-sm:col-span-full max-sm:px-3 max-sm:pt-0 group-hover:bg-surface-muted">{e.summary}</td>
+                  <td className="w-1 rounded-r-xl py-2.5 pr-3 text-right align-top max-sm:w-auto max-sm:py-0 group-hover:bg-surface-muted">
                     <Link
                       href={`/referensi/${lang}/${e.slug}`}
                       aria-label={t.exampleOf(e.name)}
-                      className="rounded-control text-small font-semibold whitespace-nowrap underline underline-offset-4"
+                      className="rounded-control text-small font-semibold whitespace-nowrap max-sm:inline-flex max-sm:min-h-11 max-sm:items-center underline underline-offset-4"
                     >
                       {t.example}
                     </Link>

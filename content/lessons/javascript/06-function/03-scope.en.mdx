@@ -1,203 +1,128 @@
 ---
-title: Scope
-description: Understand where a variable can be seen, the difference between global, function and block scope, and why var is best avoided.
+title: "Scope"
+description: "Know where a variable can be used."
 track: javascript
 module: Functions
 order: 3
-duration: 14
 level: pemula
-exercises: [javascript-scope-01, javascript-scope-02, javascript-scope-03]
 tags: [scope, global, block, var, closure]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-scope-05, javascript-scope-06, javascript-scope-07]
+updatedAt: 2026-12-24
 ---
 
-## Rooms and doors
+## Goal
 
-<Chat>
-<Say who="kamu">I made a `sum` variable inside a function. When I use it outside, it says `sum is not defined`. But I clearly made it!</Say>
-<Say who="bit">It does exist, but only **inside the function's room**. From outside you can't see it. The area where a variable can be seen is called its **scope**.</Say>
-</Chat>
+You can explain why a variable is "not defined" although you made it.
 
-Picture a house. Things in the **living room** are visible to everyone who lives there. Things inside a **bedroom** can only be seen from inside that bedroom. But from the bedroom, you can still step out and see the living room.
+## Before you start
 
-<Flow>
-<FlowStep icon="globe" title="Global">Living room: visible from anywhere</FlowStep>
-<FlowStep icon="home" title="Function">Bedroom: visible only inside the function</FlowStep>
-<FlowStep icon="bag" title="Block">A wardrobe in the room: only inside the curly braces</FlowStep>
-</Flow>
+You can make functions and `if` blocks.
 
-## Global scope
-
-A variable made outside every function and block is **global**. It can be read from anywhere:
+## Every `{ }` is a room
 
 <TryIt>
-```js
-const shopName = "Warung Bu Siti"; // global
 
-function welcome() {
-  console.log(`Selamat datang di ${shopName}`); // can see it
+```js
+const shop = "Rani's Shop";
+
+function openShop() {
+  const cashier = "Sari";
+  console.log(shop, cashier);
 }
 
-welcome();
-console.log(shopName);
+openShop();
+console.log(shop);
+console.log(cashier);
 ```
+
 </TryIt>
 
-## Function scope
+`cashier` was made inside the room `openShop`, so nobody outside knows it. The rule: **from inside you can see out, from outside you cannot see in.**
 
-Variables and parameters made inside a function only live **inside** that function. When the function finishes, its boxes are thrown away.
+It holds for every `{ }`: functions, `if` and loops.
+
+## The most common mistake
 
 <TryIt>
+
 ```js
-function calculate() {
-  const sum = 5000 * 3;    // local to calculate
-  console.log("Di dalam:", sum);
+const total = 120000;
+
+if (total >= 100000) {
+  const discount = 10;
 }
 
-calculate();
-console.log("Di luar:", sum); // ReferenceError
+console.log(discount);
 ```
+
 </TryIt>
 
-<MemorySteps code={`const tax = 11;\nfunction price(base) {\n  const final = base + base * tax / 100;\n  return final;\n}\nconst p = price(10000);\nconsole.log(p);`} steps={[{ line: 1, vars: { tax: "11" }, note: "A global box." }, { line: 6, vars: { base: "10000" }, note: "Enter the function's room. base is created inside." }, { line: 3, vars: { final: "11100" }, note: "From inside the room, tax in the living room is still visible." }, { line: 4, note: "final is handed out." }, { line: 6, vars: { p: "11100", base: "-", final: "-" }, note: "The function is done. base and final are thrown away; only the result remains." }, { line: 7, out: "11100" }]} />
+`discount` lives only inside the `if` block. Make it outside and fill it inside:
 
-This is actually good news. You can use the name `total` in two different functions without them interfering, because each has its own room.
+```js
+let discount = 0;
+if (total >= 100000) {
+  discount = 10;
+}
+console.log(discount);
+```
 
-## Block scope
-
-`let` and `const` are also locked inside any **block**: the body of an `if`, `for`, `while`, or just a pair of curly braces.
+## One name in two rooms
 
 <TryIt>
+
 ```js
-const score = 90;
+const price = 4000;
 
-if (score >= 75) {
-  const message = "Lulus";  // only inside this if block
-  console.log(message);
+function promo() {
+  const price = 3000;
+  console.log("Inside:", price);
 }
 
-for (let i = 0; i < 2; i++) {
-  console.log("i di dalam loop:", i);
-}
-
-console.log(typeof message); // "undefined": not visible here
-console.log(typeof i);       // "undefined"
+promo();
+console.log("Outside:", price);
 ```
+
 </TryIt>
 
-If you need the value outside the block, create the variable **before** the block:
+The nearest one is used. They are two different variables, so the outer one does not change. It is allowed but confusing. Choose another name: `promoPrice`.
 
-<TryIt>
-```js
-const score = 90;
-let message;          // declared outside
+## Send it through a parameter
 
-if (score >= 75) {
-  message = "Lulus";  // filled inside
-} else {
-  message = "Remedial";
-}
+A function that reads variables from outside is hard to reuse. Send the value in instead: `getTotal(price, qty)`, not a `getTotal()` that takes `price` from outside. Then its first line shows everything it needs.
 
-console.log(message); // works
-```
-</TryIt>
+## Do it in your project
 
-## Shadowing
+<Steps>
 
-If a room has a variable with the same name as one in the living room, the **nearest** one wins. The outer one isn't changed:
+1. Find a function in `script.js` that uses a variable from outside.
+2. Change it so the value comes in through a parameter.
 
-<TryIt>
-```js
-const name = "Rani";
-
-function greet() {
-  const name = "Budi";   // a different box with the same label
-  console.log("Dalam:", name);
-}
-
-greet();
-console.log("Luar:", name);
-```
-</TryIt>
-
-JavaScript always looks in the nearest room first, then steps outward one level at a time up to global. If it finds nothing anywhere, you get a `ReferenceError`.
-
-## Why var causes trouble
-
-`var` ignores block scope. It leaks out of `if` and `for`:
-
-<TryIt>
-```js
-if (true) {
-  var leaky = "aku bocor";
-  let safe = "aku aman";
-}
-console.log(leaky);          // "aku bocor"
-console.log(typeof safe);    // "undefined"
-
-for (var k = 0; k < 3; k++) {}
-console.log("k setelah loop:", k); // 3, still alive
-```
-</TryIt>
-
-Leaks like this let variables get overwritten by accident elsewhere. That's why we always use `let` and `const`.
-
-## Functions that remember (closures)
-
-A function created inside another function still **remembers** the variables around it, even after the outer function has finished. This is called a **closure**:
-
-<TryIt>
-```js
-function makeCounter() {
-  let count = 0;            // private to this counter
-  return function () {
-    count++;
-    return count;
-  };
-}
-
-const nextQueue = makeCounter();
-console.log(nextQueue()); // 1
-console.log(nextQueue()); // 2
-console.log(nextQueue()); // 3
-```
-</TryIt>
-
-`count` can't be changed from outside, only through `nextQueue()`. Like the queue ticket machine at a bank: you can press its button, but you can't change the number directly.
+</Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- Creating a variable inside an `if` and using it outside.
-- Putting every variable in global so it "works everywhere".
-- Using `var` in new code.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Declare the variable in the outermost scope that needs it.
-- Create variables as close as possible to where they're used. Pass data with parameters and `return`.
-- Use `const`, or `let` when it must change.
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| `is not defined` | It was made in another room | Make it outside, or use `return` |
+| `before initialization` | It is used above its `let` or `const` line | Move the creation up |
+| The value does not change | `let` was written again inside the block | Remove that `let`, just fill it |
 
 ## Summary
 
 <Recap>
 
-- Scope is the area where a variable can be seen.
-- Global is visible everywhere. Function variables only inside the function. `let` and `const` are also locked inside blocks.
-- From inside you can see out; from outside you can't see in.
-- The same name inside hides the outer one (shadowing).
-- `var` leaks out of blocks. A closure lets a function remember the variables around it.
+- A variable lives inside the `{ }` where it was made.
+- From inside you can see out, not the other way round.
+- Send values in with parameters, get them out with `return`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-scope-01" />
-<Exercise id="javascript-scope-02" />
-<Exercise id="javascript-scope-03" />
+<Exercise id="javascript-scope-05" />
+
+<Exercise id="javascript-scope-06" />
+
+<Exercise id="javascript-scope-07" />

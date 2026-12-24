@@ -1,198 +1,79 @@
 ---
-title: push, pull and fetch
-description: Sending commits to GitHub with push, getting the latest commits with pull, and peeking first with fetch.
+title: "push, fetch and pull"
+description: "Send your commits, get your teammate's, and handle a refused push."
 track: git
 module: GitHub
 order: 2
-duration: 16
 level: pemula
-exercises: [git-push-01, git-push-02, git-push-03]
 tags: [github, push, pull, fetch, upstream]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-push-04, git-push-05, git-push-06]
+updatedAt: 2026-12-24
 ---
 
-## Send and receive
+## Goal
 
-<Chat>
-<Say who="kamu">The remote is connected. So how do my commits get to GitHub?</Say>
-<Say who="bit">`git push` **sends** commits from your laptop to GitHub. `git pull` **fetches** new commits from GitHub to your laptop. These two keep you and your team in sync.</Say>
-</Chat>
+You can send and get commits, and you know what to do when a push is refused.
 
-<Scene action="carry" say="Drop it at the warehouse, pick it up from the warehouse.">
+## Before you start
 
-Imagine Bu Siti's stall has a **central warehouse**. Every evening Rani drops off her sales notes there (push). Every morning Budi picks up the latest notes before starting work (pull). The warehouse is GitHub.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Sending
 
-<Flow>
-<FlowStep icon="desktop" title="Rani's laptop">A new commit is made locally</FlowStep>
-<FlowStep icon="walk" title="git push">The commit goes to origin</FlowStep>
-<FlowStep icon="globe" title="GitHub">Now has Rani's commit</FlowStep>
-<FlowStep icon="walk" title="git pull">Budi fetches that commit</FlowStep>
-<FlowStep icon="desktop" title="Budi's laptop">Matches GitHub</FlowStep>
-</Flow>
+<Run before={"git init -q --bare https://github.com/rani/shop.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit remote add origin https://github.com/rani/shop.git"} cmd={"git push -u origin main\ngit status"} />
 
-## The first push
+`-u` makes Git remember that `main` goes with `origin/main`. From then on `git push` is enough.
 
-```bash
-git push -u origin main
-```
+What you send are **commits**, not files you just changed. Not committed means not sent.
 
-<Output>
-Enumerating objects: 9, done.
-Counting objects: 100% (9/9), done.
-Writing objects: 100% (9/9), 1.24 KiB, done.
-To https://github.com/raniputri/rani-recipes.git
- [new branch]      main -> main
-branch 'main' set up to track 'origin/main'.
-</Output>
+## Getting
 
-```text
-git push -u origin main
-│    │   │  │      └─ the branch being sent
-│    │   │  └─ which remote
-│    │   └─ remember this pairing (upstream)
-│    └─ send
-└─ git
-```
+<Run before={"git init -q --bare https://github.com/rani/shop.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit remote add origin https://github.com/rani/shop.git\ngit push -u origin main\ncd ..\ngit clone -q https://github.com/rani/shop.git budi\ncd budi\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Add tart\"\ngit push -q\ncd ../shop"} cmd={"git fetch\ngit status\ngit pull\ncat menu.txt"} />
 
-The `-u` (upstream) option is only needed **once**. Git remembers that `main` on your laptop is paired with `main` on origin. From then on, just:
+| Command | What happens |
+|---|---|
+| `git fetch` | New commits are fetched, but your folder does not change |
+| `git pull` | They are fetched **and** merged into your folder |
 
-```bash
-git push
-```
+## A refused push
 
-Open the repo page on GitHub and refresh. Your files and commits are there!
+Budi already sent a commit you do not have. Git refuses, so Budi's commit is not overwritten:
 
-## The daily loop
+<Run before={"git init -q --bare https://github.com/rani/shop.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit remote add origin https://github.com/rani/shop.git\ngit push -u origin main\ncd ..\ngit clone -q https://github.com/rani/shop.git budi\ncd budi\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Add tart\"\ngit push -q\ncd ../shop"} cmd={"echo \"Open 08.00\" > hours.txt\ngit add hours.txt\ngit commit -m \"Add opening hours\"\ngit push\ngit pull --no-rebase --no-edit\ngit push"} />
 
-<Steps>
+The answer is always the same: get first, then send again. `--no-rebase` joins them with a merge. If the same line changed, solve the [conflict](/belajar/git/branch/konflik) first.
 
-1. Morning: `git pull` to get your teammates' changes.
-2. Work: edit files, `git add`, `git commit`, repeat.
-3. Evening: `git push` to send your commits.
+<Callout type="warning">
+Do not "fix" a refusal with `git push --force`. That removes your teammate's commit from GitHub.
+</Callout>
 
-</Steps>
+## Practice
 
-## Pull: getting what's new
+Press **Open terminal** and work through the steps one at a time.
 
-Budi added a promo page and already pushed it. Rani pulls it:
+<Exercise id="git-push-04" />
 
-```bash
-git pull
-```
+## Common mistakes
 
-<Output>
-Updating c41f9a2..b72e5d8
-Fast-forward
- promo.html | 20 ++++++++++++++++++++
- 1 file changed, 20 insertions(+)
- create mode 100644 promo.html
-</Output>
-
-`git pull` is really two steps in one: **fetch** (download new commits) then **merge** (combine them into your branch). That's why conflicts can appear during a pull too, and you resolve them just like in the Branches module.
-
-## Fetch: peek first
-
-```text
-git fetch  = download the latest news, your files don't change
-git pull   = git fetch + git merge
-```
-
-```bash
-git fetch
-git status
-```
-
-<Output>
-On branch main
-Your branch is behind 'origin/main' by 2 commits, and can be fast-forwarded.
-</Output>
-
-`origin/main` is your laptop's note of where `main` is on GitHub. Look at what's there first, then decide:
-
-```bash
-git log --oneline main..origin/main
-```
-
-## The full picture
-
-```text
- Laptop                                      GitHub (origin)
- ┌─────────────────────────────┐            ┌──────────────┐
- │ working dir → staging → repo│ ── push ─▶ │ repo         │
- │                    ▲        │            │              │
- │                    └────────│◀─ pull ─── │              │
- └─────────────────────────────┘            └──────────────┘
-```
-
-Push and pull only move **commits**. Uncommitted changes stay on your laptop.
-
-## Push rejected?
-
-You'll definitely meet this message:
-
-```text
- ! [rejected]        main -> main (fetch first)
-error: failed to push some refs to 'https://github.com/raniputri/rani-recipes.git'
-hint: Updates were rejected because the remote contains work that you do
-hint: not have locally.
-```
-
-Meaning: GitHub has commits your laptop doesn't (say, Budi's push). Git refuses so Budi's commit doesn't get overwritten.
-
-```text
-GitHub:  A──B──C──F        (F from Budi)
-Laptop:  A──B──C──D        (D is yours)
-```
-
-The fix: fetch first, combine, then send.
-
-```bash
-git pull
-git push
-```
-
-<Compare>
-<Side title="Dangerous" tone="coral" good={false}>
-
-- `git push --force` when rejected: Budi's commit is wiped from GitHub
-- Working all day without pulling, then a huge conflict
-- Thinking `git commit` already sent things to GitHub
-
-</Side>
-<Side title="Safe" tone="teal" good>
-
-- Rejected? `git pull`, resolve any conflicts, then `git push`
-- Pull at the start of every work session
-- Remember: commit = save on the laptop, push = send to GitHub
-
-</Side>
-</Compare>
-
-## Pushing other branches
-
-Feature branches can be sent too, and that's how teams work, as you'll see in the next module:
-
-```bash
-git switch -c contact-feature
-git push -u origin contact-feature
-```
+| What you see | Why | Fix |
+|---|---|---|
+| `has no upstream branch` | A first push without `-u` | `git push -u origin main` |
+| `rejected (fetch first)` | GitHub has new commits | `git pull`, then `git push` |
+| `src refspec main does not match any` | No commits yet, or the branch is `master` | Commit first, or `git branch -M main` |
 
 ## Summary
 
 <Recap>
 
-- `git push -u origin main` sends commits and remembers the branch pairing. After that, just `git push`.
-- `git pull` = `git fetch` + `git merge`. Conflicts can happen during a pull.
-- `git fetch` only downloads the news, it doesn't change your files.
-- A rejected push means GitHub has new commits. Pull first, then push.
-- Avoid `git push --force` on shared branches.
+- First `git push -u origin main`, after that `git push`.
+- `fetch` only gets, `pull` also merges.
+- Refused? `pull` first, never `--force`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-push-01" />
-<Exercise id="git-push-02" />
-<Exercise id="git-push-03" />
+<Exercise id="git-push-05" />
+
+<Exercise id="git-push-06" />

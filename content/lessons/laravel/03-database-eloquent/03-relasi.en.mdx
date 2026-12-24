@@ -1,114 +1,254 @@
 ---
-title: Relationships
-description: Link users and posts with hasMany and belongsTo, use foreign keys, and avoid the N+1 query problem.
+title: "Relations Between Tables"
+description: "Group cakes into categories and fetch both without slowing the page down."
 track: laravel
 module: Database and Eloquent
 order: 3
-duration: 10
 level: menengah
-exercises: [laravel-relasi-01, laravel-relasi-02]
 tags: [relationship, hasMany, belongsTo, foreign key, eager loading, n+1]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [laravel-relasi-04, laravel-relasi-05, laravel-relasi-06, laravel-relasi-07]
+updatedAt: 2026-12-24
 ---
 
-## Who wrote what?
+## Goal
 
-<Chat>
-<Say who="kamu">How do we know who owns a post?</Say>
-<Say who="bit">The `posts` table stores a `user_id` column. Then we tell Eloquent about the relationship, and it writes the queries.</Say>
-</Chat>
+Every cake has a category, and the menu page shows it with only two queries.
 
-```php
-// migration: add an owner to posts
-$table->foreignId('user_id')->constrained()->cascadeOnDelete();
+## Before you start
+
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
+
+## One to many
+
+One category has **many** cakes. One cake belongs to **one** category. The key is stored on the "many" side: the table `cakes` gets a column `category_id`.
+
+```text
+categories            cakes
+id | name             id | name       | category_id
+1  | Sweet   ←──────  1  | Donut      | 1
+2  | Savory  ←──┐     2  | Layer cake | 1
+                └───  3  | Pie        | 2
 ```
 
-`constrained()` points at the `users` table, and `cascadeOnDelete()` removes the posts when their user is deleted.
+## 1. A table of categories
 
-## Two sides of a relationship
+```bash
+php artisan make:model Category -m
+```
 
-<Compare>
-<Side title="User: hasMany" tone="sky">
+Replace the contents of the migration `..._create_categories_table.php`:
 
 ```php
-public function posts()
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
 {
-    return $this->hasMany(Post::class);
+    public function up(): void
+    {
+        Schema::create('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->timestamps();
+        });
+
+        Schema::table('cakes', function (Blueprint $table) {
+            $table->foreignId('category_id')->nullable()->constrained()->nullOnDelete();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('cakes', function (Blueprint $table) {
+            $table->dropConstrainedForeignId('category_id');
+        });
+
+        Schema::dropIfExists('categories');
+    }
+};
+```
+
+| You write | Meaning |
+|---|---|
+| `foreignId('category_id')` | A column that points to `categories` |
+| `->constrained()` | The database refuses a category that does not exist |
+| `->nullOnDelete()` | Is the category deleted? The cake stays, without a category |
+
+## 2. Write the relation in both models
+
+`app/Models/Category.php`:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Category extends Model
+{
+    protected $fillable = ['name'];
+
+    public function cakes(): HasMany
+    {
+        return $this->hasMany(Cake::class);
+    }
 }
 ```
 
-One user has many posts.
-
-</Side>
-<Side title="Post: belongsTo" tone="teal">
+`app/Models/Cake.php`:
 
 ```php
-public function user()
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Cake extends Model
 {
-    return $this->belongsTo(User::class);
+    protected $fillable = ['name', 'description', 'price', 'stock', 'category_id'];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
 }
 ```
 
-Each post belongs to one user.
+`hasMany` on the "one" side, `belongsTo` on the side that stores `category_id`.
 
-</Side>
-</Compare>
+## 3. New sample data
 
-The easy rule: the model that **stores** the foreign key (`user_id`) uses `belongsTo`.
-
-## Using relationships
+Replace the contents of `database/seeders/DatabaseSeeder.php`:
 
 ```php
-$user = User::find(1);
+<?php
 
-$user->posts;                      // a collection of user 1's posts
-$user->posts()->where('published', true)->count();
+namespace Database\Seeders;
 
-$post = Post::find(10);
-echo $post->user->name;            // the author's name
+use App\Models\Category;
+use Illuminate\Database\Seeder;
 
-$user->posts()->create([           // user_id is filled automatically
-    'title' => 'A new note',
-    'slug'  => 'a-new-note',
-    'body'  => '...',
-]);
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $sweet = Category::create(['name' => 'Sweet']);
+        $sweet->cakes()->create(['name' => 'Donut', 'price' => 7000, 'stock' => 12]);
+        $sweet->cakes()->create(['name' => 'Layer cake', 'price' => 15000, 'stock' => 0]);
+
+        $savory = Category::create(['name' => 'Savory']);
+        $savory->cakes()->create(['name' => 'Pie', 'price' => 12000, 'stock' => 4]);
+    }
+}
 ```
 
-<Callout type="info">
-`$user->posts` (no parentheses) fetches the data right away. `$user->posts()` (with parentheses) gives a query builder, so you can add `where` before `get` or `count`.
-</Callout>
+`$sweet->cakes()->create(...)` fills in `category_id` by itself. Build everything again:
 
-## The N+1 trap
-
-```blade
-@foreach ($posts as $post)
-  <p>{{ $post->title }} by {{ $post->user->name }}</p>
-@endforeach
+```bash
+php artisan migrate:fresh --seed
 ```
 
-With 50 posts, this runs 1 query for the posts + 50 queries for the authors. The fix is **eager loading**:
+## 4. Show it on the menu
+
+In `CakeController`, replace the method `index`:
 
 ```php
-$posts = Post::with('user')->latest()->get();   // just 2 queries
+public function index()
+{
+    $cakes = Cake::with('category')->orderBy('name')->get();
+
+    return view('cakes.index', ['cakes' => $cakes]);
+}
 ```
 
-<Flow>
-<FlowStep icon="bug" title="Without with">1 + N queries, slower and slower</FlowStep>
-<FlowStep icon="check" title="with('user')">Always 2 queries</FlowStep>
-</Flow>
+Then replace `resources/views/cakes/index.blade.php`:
+
+```html
+<x-layout title="Menu">
+    <ul>
+        @forelse ($cakes as $cake)
+            <li>
+                <a href="{{ route('cakes.show', $cake) }}">{{ $cake->name }}</a>
+                ({{ $cake->category?->name ?? 'Other' }}):
+                <x-price :amount="$cake->price" />
+
+                @if ($cake->stock === 0)
+                    <strong>Sold out</strong>
+                @endif
+            </li>
+        @empty
+            <li>No cakes yet.</li>
+        @endforelse
+    </ul>
+</x-layout>
+```
+
+Reload [localhost:8000/cakes](http://localhost:8000/cakes). Every cake shows its category.
+
+`?->` and `??` look after cakes without a category.
+
+## Why `with('category')`?
+
+Without it, Laravel fetches the categories **one at a time** as the page asks for them:
+
+| How | Queries for 100 cakes |
+|---|---|
+| `Cake::get()` | 1 for the cakes, plus 100 for the categories |
+| `Cake::with('category')->get()` | 2 |
+
+This is called the **N+1** problem. With three cakes on a laptop you do not notice it. With thousands on a server, the page is slow.
+
+Let Laravel remind you. In `app/Providers/AppServiceProvider.php`, fill in `boot()`:
+
+```php
+public function boot(): void
+{
+    \Illuminate\Database\Eloquent\Model::preventLazyLoading(! app()->isProduction());
+}
+```
+
+Remove `with('category')` for a moment and reload. You see `Attempted to lazy load [category]`. Put it back.
+
+## With or without brackets
+
+| You write | What you get |
+|---|---|
+| `$category->cakes` | The list of cakes |
+| `$category->cakes()` | A query you can continue: `->where('stock', '>', 0)->get()` |
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `no such column: cakes.category_id` | The migration has not run | `php artisan migrate` |
+| `FOREIGN KEY constraint failed` | There is no category with that number | Create the category first |
+| `Attempt to read property "name" on null` | A cake without a category | `$cake->category?->name` |
+| `Attempted to lazy load [category]` | `with` is missing | `Cake::with('category')` |
 
 ## Summary
 
 <Recap>
 
-- Foreign key: `$table->foreignId('user_id')->constrained()`.
-- `hasMany` on the "has many" side, `belongsTo` on the side storing the foreign key.
-- `$model->relation` fetches data; `$model->relation()` gives a query builder.
-- `with('relation')` prevents the N+1 problem.
+- The key is stored on the "many" side, which uses `belongsTo`.
+- `with()` fetches a relation in one go and prevents N+1.
+- `preventLazyLoading` tells you when you forget.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-relasi-01" />
-<Exercise id="laravel-relasi-02" />
+<Exercise id="laravel-relasi-04" />
+
+<Exercise id="laravel-relasi-05" />
+
+<Exercise id="laravel-relasi-06" />
+
+<Exercise id="laravel-relasi-07" />

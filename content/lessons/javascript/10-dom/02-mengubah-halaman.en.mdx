@@ -1,136 +1,144 @@
 ---
-title: Changing Text, Attributes and Styles
-description: Change an element's content, attributes, classes and styles from JavaScript with textContent, setAttribute, classList and style.
+title: "Changing the page"
+description: "Replace text, add cards and switch classes from JavaScript."
 track: javascript
 module: DOM
 order: 2
-duration: 15
 level: pemula
-exercises: [javascript-ubah-01, javascript-ubah-02, javascript-ubah-03]
 tags: [textContent, classList, style, setAttribute]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-ubah-05, javascript-ubah-06, javascript-ubah-07]
+updatedAt: 2026-12-24
 ---
 
-## Repainting the page
+## Goal
 
-<Chat>
-<Say who="kamu">I can select elements now. How do I change them?</Say>
-<Say who="bit">Every element has properties you can **read** and **write**: text, attributes, classes and styles. Changes show up on screen right away.</Say>
-</Chat>
+You can change what is on the page and make new elements from data.
 
-## Changing text
+## Before you start
 
-<TryIt>
-```html
-<h1 id="title">Old title</h1>
-<p id="info">Original <b>content</b></p>
+You can select elements from [Selecting elements](/belajar/javascript/dom/memilih-elemen).
 
-<script>
-  const title = document.getElementById("title");
-  const info = document.getElementById("info");
-
-  title.textContent = "Warung Rani";             // plain text
-  info.innerHTML = "New <em>content</em>";       // parses HTML tags
-  console.log(title.textContent);
-</script>
-```
-</TryIt>
-
-<Callout type="warning">
-`textContent` is always safe because it treats everything as text. Never put text from a user into `innerHTML`, because any tags inside will run.
-</Callout>
-
-## Changing attributes
+## Text, attributes and classes
 
 <TryIt>
-```html
-<img id="pic" src="https://picsum.photos/id/10/200/120" alt="Forest">
-<a id="link" href="#">Link</a>
 
-<script>
-  const pic = document.getElementById("pic");
-  pic.src = "https://picsum.photos/id/20/200/120";
-  pic.setAttribute("alt", "Desk");
-
-  const link = document.getElementById("link");
-  link.setAttribute("href", "https://example.com");
-  console.log(link.getAttribute("href"));
-</script>
-```
-</TryIt>
-
-## Changing classes and styles
-
-<TryIt>
 ```html
 <style>
-  .box { padding: 16px; border-radius: 12px; background: #eee; }
-  .active { background: #ffd6a5; font-weight: bold; }
+  .sold-out { color: gray; text-decoration: line-through; }
 </style>
 
-<div id="box" class="box">Box</div>
+<h2>Donut</h2>
+<button>Order</button>
 
 <script>
-  const box = document.getElementById("box");
+  const title = document.querySelector("h2");
+  const button = document.querySelector("button");
 
-  box.classList.add("active");        // add a class
-  box.classList.toggle("active");     // flip it: removed again
-  box.classList.toggle("active");     // flipped back: added
-  console.log(box.classList.contains("active"));
-
-  box.style.color = "teal";           // inline style, camelCase names
-  box.style.borderRadius = "24px";
+  title.textContent = "Sugar Donut";
+  title.classList.add("sold-out");
+  button.disabled = true;
 </script>
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="home" title="textContent">Replaces the text inside an element</FlowStep>
-<FlowStep icon="puzzle" title="setAttribute">Changes attributes such as `src` or `href`</FlowStep>
-<FlowStep icon="idea" title="classList">Adds, removes and flips classes</FlowStep>
-</Flow>
+| You write | What it does |
+|---|---|
+| `el.textContent = "..."` | Replaces the text |
+| `el.classList.add("x")` | Adds a class |
+| `el.classList.remove("x")` | Removes a class |
+| `el.classList.toggle("x")` | On if it was off, off if it was on |
+| `el.src = "..."`, `el.disabled = true` | Changes an attribute |
+
+For looks, change the **class** and let CSS do the styling. `el.style.color = "red"` works, but then styles live in two places.
+
+## Making elements from data
+
+<TryIt>
+
+```html
+<ul id="menu"></ul>
+
+<script>
+  const cakes = [
+    { name: "Donut", price: 4000 },
+    { name: "Sponge", price: 38000 },
+  ];
+  const menu = document.querySelector("#menu");
+
+  for (const cake of cakes) {
+    const item = document.createElement("li");
+    item.textContent = `${cake.name}: ${cake.price}`;
+    menu.append(item);
+  }
+</script>
+```
+
+</TryIt>
+
+1. `createElement` makes an element that is not on the page yet.
+2. Fill in its text.
+3. `append` puts it at the end.
+
+`el.remove()` takes it away. `menu.replaceChildren()` empties the whole thing.
+
+## The danger of `innerHTML`
+
+`innerHTML` reads text as HTML. If that text comes from a user, they can slip in their own code:
+
+<TryIt>
+
+```html
+<p id="safe"></p>
+<p id="danger"></p>
+
+<script>
+  const typed = `<img src="x" onerror="document.body.style.background='tomato'">`;
+
+  document.querySelector("#safe").textContent = typed;
+  document.querySelector("#danger").innerHTML = typed;
+</script>
+```
+
+</TryIt>
+
+The page turns red: the user's code ran. This is called XSS. With `textContent` it only shows as text.
+
+**The rule: data from outside always goes through `textContent`.**
+
+## Do it in your project
 
 <Steps>
 
-1. Select the element and keep it in a variable.
-2. Change text with `textContent`.
-3. Change attributes with `setAttribute(name, value)` or directly like `img.src`.
-4. Control looks with `classList.add`, `remove`, `toggle`. Use `style` only for small changes.
+1. Put an empty `<ul id="menu"></ul>` in the HTML.
+2. Fill it from the `cakes` list in `script.js`.
+3. Give the class `sold-out` to cakes with a stock of 0.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| The new element does not appear | `append` is missing | Add it to its parent |
+| The list doubles after an update | The old items are still there | `replaceChildren()` first |
+| Tags show up as text | You used `textContent` for HTML | Build it with `createElement` |
 
-- `box.style.background-color = "red"`: the minus sign is not part of the property name.
-- `box.className = "active"` which overwrites every other class.
-- `title.textContent()` with parentheses.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `box.style.backgroundColor = "red"` (camelCase).
-- `box.classList.add("active")`.
-- `title.textContent = "..."`, it is a property, not a function.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `textContent` changes text, `innerHTML` changes HTML content (be careful).
-- Attributes change with `setAttribute` or the property directly.
-- `classList.add`, `remove`, `toggle`, `contains` manage classes.
-- `element.style.camelCaseName` changes styles directly.
+- `textContent` for text, `classList` for looks.
+- `createElement`, fill it, then `append`.
+- Never put user data into `innerHTML`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-ubah-01" />
-<Exercise id="javascript-ubah-02" />
-<Exercise id="javascript-ubah-03" />
+<Exercise id="javascript-ubah-05" />
+
+<Exercise id="javascript-ubah-06" />
+
+<Exercise id="javascript-ubah-07" />

@@ -1,177 +1,124 @@
 ---
-title: Inheritance and !important
-description: Properties passed from parent to child, the inherit and initial keywords, and when (not) to use !important.
+title: "Inheritance"
+description: "Set the font once on body and let everything follow."
 track: css
 module: Cascade
 order: 2
-duration: 13
 level: pemula
-exercises: [css-cascade-01, css-cascade-02, css-cascade-03]
 tags: [inheritance, inherit, initial, important, cascade]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-cascade-05, css-cascade-06, css-cascade-07]
+updatedAt: 2026-12-24
 ---
 
-## Passed down from the parents
+## Goal
 
-<Chat>
-<Say who="kamu">I only gave `font-family` to `body`, so why did every paragraph, heading and list change too?</Say>
-<Say who="bit">That's **inheritance**. Some properties are passed from parent to child, like an accent passed from parents to their kids. But not everything is inherited. Height doesn't come along automatically!</Say>
-</Chat>
+You know which styles pass down to what is inside, and can use that to keep your CSS short.
 
-<Compare>
-<Side title="Inherited" tone="teal">
+## Before you start
 
-Mostly **text** properties:
+Open `style.css` in your `rani-shop` project.
 
-- `color`
-- `font-family`, `font-size`, `font-weight`
-- `line-height`, `text-align`
-- `list-style`, `cursor`
-
-</Side>
-<Side title="Not inherited" tone="sky">
-
-Mostly **box and layout** properties:
-
-- `background`
-- `border`, `padding`, `margin`
-- `width`, `height`
-- `display`, `position`
-
-</Side>
-</Compare>
-
-Makes sense, right? If `border` were inherited, every paragraph inside a card would get its own frame. Chaos!
+## From parent to child
 
 <TryIt>
+
 ```html
 <style>
-  .card {
-    color: darkslateblue;
-    font-family: Georgia, serif;
-    border: 3px solid orange;
-    padding: 12px;
+  .box {
+    color: firebrick;
+    border: 2px solid firebrick;
   }
 </style>
 
-<div class="card">
-  <h3>Layer Cake</h3>
-  <p>The color and font are inherited by this heading and paragraph.</p>
-  <p>But the orange frame stays on the card only.</p>
+<div class="box">
+  <p>I have no rule of my own.</p>
+  <p>Neither do I.</p>
 </div>
 ```
+
 </TryIt>
 
-<Callout type="info">
-Some form elements like `button` and `input` **don't** inherit the font by default. That's why many projects write `button, input { font: inherit; }`.
-</Callout>
+Both paragraphs turn red but have no border. Colour is inherited, borders are not.
 
-## Direct styles always beat inheritance
+| Inherited | Not inherited |
+|---|---|
+| `color` | `border` |
+| `font-family`, `font-size`, `font-weight` | `padding`, `margin` |
+| `line-height`, `text-align` | `background`, `width` |
 
-Inheritance is the weakest weight there is. Any rule that targets the element directly, even a plain tag selector, beats an inherited value.
+To remember it: what concerns **text** passes down, what concerns the **box** does not.
+
+## Inheritance always loses
+
+A rule that matches the element directly always beats inheritance, however weak it is. That is why links stay blue:
 
 <TryIt>
+
 ```html
 <style>
-  #box { color: red; }   /* very heavy, but only inherited by p */
-  p { color: green; }    /* targets p directly: wins */
+  nav { color: firebrick; }
 </style>
 
-<div id="box">
-  <p>I'm green. Inheriting from an id loses to a direct tag rule.</p>
-  This text is red because it belongs to the div itself.
-</div>
+<nav>Menu: <a href="#">Donuts</a></nav>
 ```
+
 </TryIt>
 
-## Keywords that control inheritance
+The browser has a built-in rule for `a`. Add `nav a { color: inherit; }` and the link turns red too.
 
-```text
-inherit   take the value from the parent
-initial   go back to CSS's default value for that property
-unset     inherit if the property normally inherits, otherwise initial
-```
+## Three special words
 
-<TryIt>
-```html
-<style>
-  .card { border: 2px solid teal; color: teal; padding: 8px; }
-  .card a { color: inherit; }        /* link follows the card color */
-  .card button { border: inherit; }  /* copy the parent's border */
-</style>
+| Value | Meaning |
+|---|---|
+| `inherit` | Follow the parent |
+| `initial` | Go back to CSS's starting value |
+| `revert` | Go back to the browser's default |
 
-<div class="card">
-  Card text and <a href="#">a link that turns teal too</a>.
-  <button>A button with the same border</button>
-</div>
-```
-</TryIt>
-
-## !important: the emergency button
-
-Adding `!important` at the end of a declaration lets it skip specificity.
+Buttons and fields do not follow the page's font. That is why almost every site writes:
 
 ```css
-.price {
-  color: green !important;
+button, input, select, textarea {
+  font: inherit;
 }
 ```
 
-<Scene action="sad" say="If everything is important, nothing is.">
+## `!important`
 
-`!important` is like a car horn. Once in a while it helps. But if everyone honks all the time, nobody listens anymore. One `!important` can only be beaten by another, more specific `!important`, and your CSS turns into a honking contest.
+`color: red !important;` beats nearly every rule. To change it again you need another `!important`. Use it only when the CSS is not yours and cannot be changed.
 
-</Scene>
+## Do it in your project
 
 <Steps>
 
-1. If a style doesn't change, check DevTools first: which rule wins, and why.
-2. Fix it by lowering the other rule's specificity, or by changing the order.
-3. Use `!important` only for small utility classes that must always win, such as `.hidden { display: none !important; }`.
+1. Write `font-family`, `color` and `line-height: 1.6` on `body` only.
+2. Remove the same rules elsewhere.
+3. Add `font: inherit` for buttons and form fields. See the difference in `pages/order.html`.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| A link does not follow its parent's colour | The browser has a rule for `a` | `color: inherit` |
+| A button uses another font | Form elements do not inherit it | `font: inherit` |
+| `padding` on `body` does not reach paragraphs | Box styles are not inherited | Set it on the element |
 
-```css
-.card { padding: 16px; }
-/* expecting p inside to get padding too */
-
-p { color: red !important; }
-```
-
-`padding` isn't inherited. `!important` is used to hide a problem instead of fixing it.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```css
-.card p { padding: 16px; }
-
-.note { color: red; }
-```
-
-Give box properties straight to the element. Fix clashes with a fitting selector.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Text properties are usually inherited, box and layout properties aren't.
-- A style that targets the element directly always beats an inherited value.
-- `inherit` takes the parent's value, `initial` goes back to the default, `unset` picks between them.
-- `!important` skips specificity, but save it for emergencies or small utilities.
+- Text styles pass down, box styles do not.
+- A direct rule always beats inheritance.
+- `inherit` makes an element follow its parent.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-cascade-01" />
-<Exercise id="css-cascade-02" />
-<Exercise id="css-cascade-03" />
+<Exercise id="css-cascade-05" />
+
+<Exercise id="css-cascade-06" />
+
+<Exercise id="css-cascade-07" />

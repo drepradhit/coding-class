@@ -91,13 +91,13 @@ export function MemorySteps({ code, steps }: { code: string; steps: MemoryStep[]
       </div>
       <p className="pixel mt-4 mb-3 min-h-11 bg-sky-50 px-3 py-2 text-body">{step?.note ?? (at < 0 ? m.start : "")}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setAt(-1)} disabled={at < 0} className="pixel-btn h-9 cursor-pointer bg-surface px-3 font-pixel disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" onClick={() => setAt(-1)} disabled={at < 0} className="pixel-btn h-9 cursor-pointer max-md:h-11 bg-surface px-3 font-pixel disabled:cursor-not-allowed disabled:opacity-50">
           {m.reset}
         </button>
-        <button type="button" onClick={() => setAt(at - 1)} disabled={at < 0} aria-label={m.prev} className="pixel-btn h-9 cursor-pointer bg-surface px-3 font-pixel disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" onClick={() => setAt(at - 1)} disabled={at < 0} aria-label={m.prev} className="pixel-btn h-9 cursor-pointer max-md:h-11 bg-surface px-3 font-pixel disabled:cursor-not-allowed disabled:opacity-50">
           ◀
         </button>
-        <button type="button" onClick={() => setAt(at + 1)} disabled={at >= steps.length - 1} className="pixel-btn h-9 cursor-pointer bg-teal-400 px-4 font-pixel disabled:cursor-not-allowed disabled:opacity-50">
+        <button type="button" onClick={() => setAt(at + 1)} disabled={at >= steps.length - 1} className="pixel-btn h-9 cursor-pointer max-md:h-11 bg-teal-400 px-4 font-pixel disabled:cursor-not-allowed disabled:opacity-50">
           {m.next} ▶
         </button>
         <span className="text-small text-secondary">{m.step(at + 1, steps.length)}</span>

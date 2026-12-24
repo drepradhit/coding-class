@@ -1,115 +1,197 @@
 ---
-title: Sessions and Cookies
-description: Remember visitors across pages with sessions and cookies, build a simple login, and store passwords safely.
+title: "Sessions, Cookies and Login"
+description: "Remember a visitor on the next page, and build a login with safe passwords."
 track: php
 module: PHP for the Web
 order: 2
-duration: 10
 level: pemula
-exercises: [php-session-01, php-session-02]
 tags: [session, cookie, login, password_hash, password_verify, logout]
-updatedAt: 2026-12-06
+duration: 22
+exercises: [php-session-04, php-session-05, php-session-06, php-session-07]
+updatedAt: 2026-12-24
 ---
 
-## The web is forgetful
+## Goal
 
-<Chat>
-<Say who="kamu">Why doesn't the next page know who I am after I log in?</Say>
-<Say who="bit">Every HTTP request stands alone, like a cashier who forgets your face each visit. Sessions and cookies hand you a "member card".</Say>
-</Chat>
+You have a secret page that only opens after logging in, and the password is not stored as it is.
 
-<Compare>
-<Side title="Session" tone="teal" good>
+## Before you start
 
-Data lives **on the server**. The browser holds only a random ID. Good for login state and carts.
+Open the folder `learn-php` and start `php -S localhost:8000`.
 
-</Side>
-<Side title="Cookie" tone="sky">
+## The server forgets
 
-Data lives **in the browser** and the user can change it. Good for light preferences like a theme.
+Every request starts from nothing. Variables from the previous page are gone. A **session** solves that:
 
-</Side>
-</Compare>
-
-## A simple login
-
-```php
-<?php
-// login.php
-session_start();
-
-$users = [
-    'rani' => password_hash('secret123', PASSWORD_DEFAULT),   // usually loaded from a database
-];
-
-$username = $_POST['username'] ?? '';
-$password = $_POST['password'] ?? '';
-
-if (isset($users[$username]) && password_verify($password, $users[$username])) {
-    session_regenerate_id(true);
-    $_SESSION['user'] = $username;
-    header('Location: dashboard.php');
-    exit;
-}
-$error = 'Wrong username or password';
+```text
+1. The server makes a random number, e.g. 8f3a, and sends it as a cookie
+2. The browser sends 8f3a with every later request
+3. The server opens drawer 8f3a and reads what is in it
 ```
 
+The browser only holds the number. What is in the drawer stays on the server.
+
+## 1. Count visits
+
+Create `visits.php`:
+
 ```php
 <?php
-// dashboard.php
 session_start();
-if (!isset($_SESSION['user'])) {
-    header('Location: login.php');
+
+$_SESSION["visits"] = ($_SESSION["visits"] ?? 0) + 1;
+?>
+<p>Visit number <?= $_SESSION["visits"] ?></p>
+```
+
+Open [http://localhost:8000/visits.php](http://localhost:8000/visits.php) and reload a few times. The number goes up. Open it in a private window: it starts at 1 again, because that browser has another number.
+
+Call `session_start()` on every page that uses `$_SESSION`, before any HTML.
+
+## 2. Never store a password as it is
+
+If your database leaks, all the passwords leak with it. Store a **hash**: a scrambled version that cannot be turned back.
+
+```php
+<?php
+$hash = password_hash("rani-secret", PASSWORD_DEFAULT);
+
+var_dump(password_verify("rani-secret", $hash));
+var_dump(password_verify("a guess", $hash));
+```
+
+<Output>
+bool(true)
+bool(false)
+</Output>
+
+`password_hash` gives a different result each time, so do not compare it with `===`. Use `password_verify`.
+
+## 3. Log in
+
+Create `login.php`. In a real app the hash comes from the database. Here we make it on the spot to keep the example short.
+
+```php
+<?php
+session_start();
+
+$users = ["rani" => password_hash("donut123", PASSWORD_DEFAULT)];
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $user = $_POST["user"] ?? "";
+    $password = $_POST["password"] ?? "";
+
+    if (isset($users[$user]) && password_verify($password, $users[$user])) {
+        session_regenerate_id(true);
+        $_SESSION["user"] = $user;
+        header("Location: secret.php");
+        exit;
+    }
+    $error = "Wrong name or password.";
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Log in</title></head>
+<body>
+  <h1>Log in</h1>
+  <?php if ($error): ?><p style="color: crimson"><?= $error ?></p><?php endif; ?>
+  <form method="post">
+    <p><label>Name: <input name="user" autocomplete="username"></label></p>
+    <p><label>Password: <input type="password" name="password" autocomplete="current-password"></label></p>
+    <button>Log in</button>
+  </form>
+</body>
+</html>
+```
+
+Create `secret.php`:
+
+```php
+<?php
+session_start();
+
+if (!isset($_SESSION["user"])) {
+    header("Location: login.php");
     exit;
 }
 ?>
-<h1>Hi, <?= htmlspecialchars($_SESSION['user']) ?>!</h1>
-<a href="logout.php">Log out</a>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Secret recipe</title></head>
+<body>
+  <h1>Hello, <?= htmlspecialchars($_SESSION["user"]) ?></h1>
+  <p>The secret recipe: add a little salt to the chocolate.</p>
+  <form method="post" action="logout.php"><button>Log out</button></form>
+</body>
+</html>
 ```
+
+And `logout.php`:
 
 ```php
 <?php
-// logout.php
 session_start();
 $_SESSION = [];
 session_destroy();
-header('Location: login.php');
+header("Location: login.php");
 ```
 
-<Callout type="important">
-Never store passwords as plain text or with `md5`. Use `password_hash()` on sign-up and `password_verify()` on login. Both are safe by default.
-</Callout>
+## 4. Test it
 
-## Cookies for preferences
+<Steps>
+
+1. Open [http://localhost:8000/secret.php](http://localhost:8000/secret.php). You are sent to `login.php`.
+2. Log in as `rani` with a wrong password. The message does not say which part is wrong, so nobody can find out which names exist.
+3. Log in as `rani` with `donut123`. The recipe opens.
+4. Press **Log out** and open `secret.php` again. It is closed.
+
+</Steps>
+
+`session_regenerate_id(true)` gives a new number at login, so an old number that may have been stolen is useless.
+
+## Plain cookies
+
+For a choice that is not secret, such as a theme, a cookie is enough:
 
 ```php
-// keep the theme for 30 days
-setcookie('theme', 'dark', time() + 60 * 60 * 24 * 30, '/');
-
-// read it on the next request
-$theme = $_COOKIE['theme'] ?? 'light';
+<?php
+setcookie("theme", "dark", [
+    "expires" => time() + 60 * 60 * 24 * 30,
+    "path" => "/",
+    "httponly" => true,
+    "samesite" => "Lax",
+]);
 ```
 
-<Flow>
-<FlowStep icon="cpu" title="setcookie">The server asks the browser to store it</FlowStep>
-<FlowStep icon="desktop" title="Browser">Sends the cookie with every request</FlowStep>
-<FlowStep icon="check" title="$_COOKIE">Available on the next request</FlowStep>
-</Flow>
+You read it on the **next** request with `$_COOKIE["theme"] ?? "light"`. Visitors can change their own cookies, so do not store `admin=1` in one.
 
-`session_start()` and `setcookie()` send headers, so both must run **before** any HTML or `echo`.
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `Session cannot be started after headers have already been sent` | There is HTML or a space before `session_start()` | Make it the first line after `<?php` |
+| `$_SESSION` is always empty | You forgot `session_start()` on that page | Add it |
+| `curl` can still read the secret page | You forgot `exit` after `header()` | Add `exit;` |
+| Logging in always fails | You compare the hash with `===` | `password_verify` |
 
 ## Summary
 
 <Recap>
 
-- `session_start()` then `$_SESSION['key']` for data kept safely on the server.
-- Cookies (`setcookie`, `$_COOKIE`) live in the browser and users can change them.
-- Passwords: `password_hash` to store, `password_verify` to check.
-- Log out: empty `$_SESSION` and call `session_destroy()`.
+- `session_start()` and then `$_SESSION`: the data is on the server, the browser only holds a number.
+- `password_hash` to store, `password_verify` to check.
+- A secret page checks the session at the very top, then `exit`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-session-01" />
-<Exercise id="php-session-02" />
+<Exercise id="php-session-04" />
+
+<Exercise id="php-session-05" />
+
+<Exercise id="php-session-06" />
+
+<Exercise id="php-session-07" />

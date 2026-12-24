@@ -1,0 +1,166 @@
+---
+title: "Graf dan Jalan Terpendek"
+description: "Simpan peta jalan, dan temukan rute dengan perhentian paling sedikit."
+track: dsa
+module: Pohon dan Graf
+order: 2
+level: menengah
+tags: [graf, bfs, dfs, jalan terpendek]
+duration: 13
+exercises: [dsa-graf-04, dsa-graf-05, dsa-graf-06, dsa-graf-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu bisa menyimpan graf di JavaScript, dan mencari jalan terpendek dengan BFS.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
+
+## Titik dan garis
+
+Graf adalah titik yang saling terhubung: kota dan jalan, orang dan pertemanan, halaman dan tautannya. Berbeda dengan pohon, graf boleh **berputar kembali**.
+
+```text
+Toko ─── Pasar ─── Stasiun
+  │        │          │
+Taman ── Sekolah ── Rumah
+```
+
+## Simpan sebagai daftar tetangga
+
+Untuk setiap tempat, tulis ke mana saja kamu bisa langsung pergi.
+
+<TryIt>
+
+```js
+const map = {
+  toko: ["pasar", "taman"],
+  pasar: ["toko", "stasiun", "sekolah"],
+  taman: ["toko", "sekolah"],
+  stasiun: ["pasar", "rumah"],
+  sekolah: ["pasar", "taman", "rumah"],
+  rumah: ["stasiun", "sekolah"],
+};
+
+console.log(map.pasar);
+console.log(map.toko.includes("rumah"));
+```
+
+</TryIt>
+
+## Cari melebar (BFS)
+
+*Breadth-first search* memeriksa semua yang berjarak 1, lalu semua yang berjarak 2, dan seterusnya. Seperti riak air. Yang dibutuhkan: sebuah **queue** untuk yang akan dikunjungi, dan sebuah **Set** untuk yang sudah.
+
+<TryIt>
+
+```js
+const map = {
+  toko: ["pasar", "taman"],
+  pasar: ["toko", "stasiun", "sekolah"],
+  taman: ["toko", "sekolah"],
+  stasiun: ["pasar", "rumah"],
+  sekolah: ["pasar", "taman", "rumah"],
+  rumah: ["stasiun", "sekolah"],
+};
+
+function visit(start) {
+  const queue = [start];
+  const seen = new Set([start]);
+  while (queue.length > 0) {
+    const place = queue.shift();
+    console.log(place, "| antrean:", queue.join(", "));
+    for (const next of map[place]) {
+      if (seen.has(next)) continue;
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+}
+
+visit("toko");
+```
+
+</TryIt>
+
+Tanpa `seen`, toko ke pasar, pasar ke toko, dan seterusnya tanpa akhir.
+
+## Jalan terpendek
+
+Simpan **rutenya** di dalam queue. Karena BFS melebar, yang pertama sampai pasti punya perhentian paling sedikit.
+
+<TryIt>
+
+```js
+const map = {
+  toko: ["pasar", "taman"],
+  pasar: ["toko", "stasiun", "sekolah"],
+  taman: ["toko", "sekolah"],
+  stasiun: ["pasar", "rumah"],
+  sekolah: ["pasar", "taman", "rumah"],
+  rumah: ["stasiun", "sekolah"],
+};
+
+function route(start, goal) {
+  const queue = [[start]];
+  const seen = new Set([start]);
+  while (queue.length > 0) {
+    const path = queue.shift();
+    const place = path.at(-1);
+    if (place === goal) return path;
+    for (const next of map[place]) {
+      if (seen.has(next)) continue;
+      seen.add(next);
+      queue.push([...path, next]);
+    }
+  }
+  return null;
+}
+
+console.log(route("toko", "rumah").join(" → "));
+```
+
+</TryIt>
+
+## Cari mendalam (DFS)
+
+Ganti queue dengan **stack** (`pop`, bukan `shift`), dan kamu menyusuri satu jalan sampai habis sebelum mencoba yang lain. Namanya *depth-first search*.
+
+| | BFS | DFS |
+|---|---|---|
+| Memakai | Queue | Stack, atau rekursi |
+| Cocok untuk | Jalan terpendek, "teman dari teman" | Memeriksa semua kemungkinan, labirin |
+| Big-O | `O(titik + garis)` | `O(titik + garis)` |
+
+BFS menghitung **jumlah perhentian**. Kalau setiap jalan punya jarak yang berbeda, dipakai algoritma Dijkstra. Itu langkah berikutnya setelah course ini.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Program tidak pernah selesai | Tidak mencatat yang sudah dikunjungi | Pakai `Set` |
+| Tempat yang sama dikunjungi dua kali | Dicatat saat **diambil**, bukan saat dimasukkan | `seen.add` tepat sebelum `queue.push` |
+| Rutenya bukan yang terpendek | Memakai `pop` | Pakai `shift` untuk BFS |
+
+## Ringkasan
+
+<Recap>
+
+- Graf: titik dan garis. Simpan tetangga setiap titik.
+- BFS memakai queue dan menemukan perhentian paling sedikit.
+- `Set` mencegah berputar tanpa akhir.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dsa-graf-04" />
+
+<Exercise id="dsa-graf-05" />
+
+<Exercise id="dsa-graf-06" />
+
+<Exercise id="dsa-graf-07" />

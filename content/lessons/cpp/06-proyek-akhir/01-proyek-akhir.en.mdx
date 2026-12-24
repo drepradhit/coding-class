@@ -1,0 +1,248 @@
+---
+title: "Final Project: Rani's Till"
+description: "A till with several files, tests and a record of the income."
+track: cpp
+module: Final Project
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [cpp-proyek-01, cpp-proyek-02, cpp-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You build a complete till, from an empty folder to a finished program.
+
+## Before you start
+
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
+
+## 1. A new folder
+
+```bash
+mkdir till
+cd till
+```
+
+Open that folder in VS Code. The program has four files:
+
+| File | What is in it |
+|---|---|
+| `shop.hpp` | What the shop can do |
+| `shop.cpp` | How it does it |
+| `main.cpp` | The menu and the questions |
+| `test.cpp` | Proof that the shop is right |
+
+## 2. The plan: `shop.hpp`
+
+```cpp
+#pragma once
+
+#include <string>
+#include <vector>
+
+struct Cake {
+    std::string name;
+    int price;
+    int stock;
+};
+
+class Shop {
+public:
+    explicit Shop(std::vector<Cake> cakes);
+
+    const std::vector<Cake>& cakes() const { return cakes_; }
+    int income() const { return income_; }
+
+    // Returns the total, or -1 when the order cannot be filled.
+    int sell(std::size_t number, int quantity);
+
+private:
+    std::vector<Cake> cakes_;
+    int income_ = 0;
+};
+```
+
+A `.hpp` file is called a **header**. Other files use it with `#include "shop.hpp"`. `#pragma once` keeps it from being read twice.
+
+## 3. The contents: `shop.cpp`
+
+```cpp
+#include "shop.hpp"
+
+#include <utility>
+
+Shop::Shop(std::vector<Cake> cakes) : cakes_(std::move(cakes)) {}
+
+int Shop::sell(std::size_t number, int quantity) {
+    if (number < 1 || number > cakes_.size()) return -1;
+
+    Cake& cake = cakes_[number - 1];
+    if (quantity < 1 || quantity > cake.stock) return -1;
+
+    cake.stock -= quantity;
+    int total = cake.price * quantity;
+    income_ += total;
+    return total;
+}
+```
+
+`Shop::sell` means "the `sell` that belongs to `Shop`". All checks are here, so the menu cannot get around them.
+
+## 4. Test first: `test.cpp`
+
+```cpp
+#include <cassert>
+#include <iostream>
+
+#include "shop.hpp"
+
+int main() {
+    Shop shop({{"Donut", 7000, 3}});
+
+    assert(shop.sell(1, 2) == 14000);
+    assert(shop.cakes()[0].stock == 1);
+    assert(shop.sell(1, 2) == -1);
+    assert(shop.sell(9, 1) == -1);
+    assert(shop.sell(1, -5) == -1);
+    assert(shop.income() == 14000);
+
+    std::cout << "All tests passed\n";
+}
+```
+
+Compile two files at once:
+
+```bash
+g++ -std=c++20 -Wall test.cpp shop.cpp -o test
+```
+
+```bash
+./test
+```
+
+<Output>
+All tests passed
+</Output>
+
+`assert` stops the program when something is not true, and names the line. Change `14000` to `1` and look at the message. Then change it back.
+
+## 5. The menu: `main.cpp`
+
+```cpp
+#include <fstream>
+#include <iostream>
+#include <limits>
+#include <string>
+
+#include "shop.hpp"
+
+int readNumber(const std::string& question) {
+    int number;
+    std::cout << question;
+    while (!(std::cin >> number)) {
+        if (std::cin.eof()) return 0;
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Type a number: ";
+    }
+    return number;
+}
+
+int main() {
+    Shop shop({{"Donut", 7000, 10}, {"Pie", 12000, 4}, {"Tart", 15000, 2}});
+
+    while (true) {
+        int number = 0;
+        for (const auto& cake : shop.cakes()) {
+            std::cout << ++number << ". " << cake.name << " Rp" << cake.price << " (stock " << cake.stock << ")\n";
+        }
+
+        int choice = readNumber("Cake number, 0 to finish: ");
+        if (choice <= 0) break;
+
+        int quantity = readNumber("Quantity: ");
+        int total = shop.sell(choice, quantity);
+        if (total < 0) {
+            std::cout << "Not possible. Check the number and the stock.\n\n";
+        } else {
+            std::cout << "Rp" << total << "\n\n";
+        }
+    }
+
+    std::cout << "Today's income: Rp" << shop.income() << "\n";
+
+    std::ofstream file("income.txt", std::ios::app);
+    file << shop.income() << "\n";
+    if (!file) std::cerr << "Could not save income.txt\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall main.cpp shop.cpp -o cashier
+```
+
+```bash
+./cashier
+```
+
+<Output>
+1. Donut Rp7000 (stock 10)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 1
+Quantity: 2
+Rp14000
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 3
+Quantity: 5
+Not possible. Check the number and the stock.
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: abc
+Type a number: 0
+Today's income: Rp14000
+</Output>
+
+`readNumber` throws away anything that is not a number and asks again. The income is added to `income.txt`, one line for each day.
+
+## 6. Make it your own
+
+Choose one or more:
+
+- Show the best seller with a `std::map`.
+- Read the cakes from a file with `std::ifstream`.
+- Give 10% off above Rp50,000. Write the test **first**.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `undefined reference to Shop::sell`, or `Undefined symbols` | `shop.cpp` was not compiled along | Put both files in the command |
+| `redefinition of 'Cake'` | `#pragma once` is missing | Add it as the header's first line |
+| There is no `income.txt` | You ran it from another folder | Run it from inside `till` |
+
+## Summary
+
+<Recap>
+
+- A header holds the plan, a `.cpp` holds the how.
+- The shop's rules are in the class, not in the menu.
+- A small test with `assert` already helps a lot.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="cpp-proyek-01" />
+
+<Exercise id="cpp-proyek-02" />
+
+<Exercise id="cpp-proyek-03" />

@@ -1,81 +1,146 @@
 ---
-title: INSERT, UPDATE, DELETE
-description: Tambah, ubah, dan hapus baris data, dan kenapa WHERE sangat penting di sini.
+title: "INSERT, UPDATE, DELETE"
+description: "Tambah, ubah, dan hapus baris, dengan cara yang aman."
 track: sql
 module: Mengubah Data
 order: 1
-duration: 7
 level: pemula
-exercises: [sql-ubah-01, sql-ubah-02]
 tags: [insert, update, delete, crud]
-updatedAt: 2026-12-06
+duration: 12
+exercises: [sql-ubah-04, sql-ubah-05, sql-ubah-06, sql-ubah-07]
+updatedAt: 2026-12-24
 ---
 
-## Empat aksi dasar
+## Tujuan
 
-<Flow>
-<FlowStep icon="bag" title="INSERT">Tambah baris</FlowStep>
-<FlowStep icon="search" title="SELECT">Baca</FlowStep>
-<FlowStep icon="fix" title="UPDATE">Ubah</FlowStep>
-<FlowStep icon="bug" title="DELETE">Hapus</FlowStep>
-</Flow>
+Kamu bisa menambah menu baru, mengganti harganya, dan menghapusnya, tanpa merusak baris lain.
 
-Empat aksi ini sering disebut **CRUD**: Create, Read, Update, Delete.
+## Sebelum mulai
 
-## INSERT: menu baru
+Database contoh dibuat ulang setiap kali kamu menekan Jalankan. Jadi kamu tidak bisa merusak apa pun di sini.
+
+## Tambah baris: `INSERT`
 
 <TryIt>
+
 ```sql
 INSERT INTO products (name, category, price, stock)
 VALUES ('Es Teh', 'Minuman', 6000, 50);
 
 SELECT * FROM products WHERE name = 'Es Teh';
 ```
+
 </TryIt>
 
-Kolom `id` tidak perlu diisi; database memberinya nomor otomatis.
+- Sebutkan nama kolomnya, lalu nilainya **dengan urutan yang sama**.
+- `id` tidak perlu diisi. Database memberinya nomor berikutnya, yaitu 11.
+- Perintah kedua hanya untuk melihat hasilnya.
 
-## UPDATE: ganti harga
+Beberapa baris sekaligus, dipisahkan koma:
 
 <TryIt>
+
 ```sql
-UPDATE products SET price = 20000, stock = 35 WHERE name = 'Kopi Susu';
+INSERT INTO customers (name, city, joined)
+VALUES ('Lina', 'Bogor', '2024-08-15'),
+       ('Hadi', NULL, '2024-08-16');
+
+SELECT * FROM customers WHERE id > 8;
+```
+
+</TryIt>
+
+## Ubah baris: `UPDATE`
+
+<TryIt>
+
+```sql
+UPDATE products
+SET price = 20000, stock = 35
+WHERE name = 'Kopi Susu';
+
 SELECT name, price, stock FROM products WHERE name = 'Kopi Susu';
 ```
+
 </TryIt>
 
-## DELETE: hapus yang habis
+Nilai barunya boleh dihitung dari yang lama. Semua minuman naik 1000:
 
 <TryIt>
+
 ```sql
-DELETE FROM products WHERE stock = 0;
-SELECT name, stock FROM products;
+UPDATE products
+SET price = price + 1000
+WHERE category = 'Minuman';
+
+SELECT name, price FROM products WHERE category = 'Minuman';
 ```
+
 </TryIt>
 
-## WHERE adalah sabuk pengaman
+## Hapus baris: `DELETE`
 
-<Scene action="sad" say="Semua harga jadi 0...">
-`UPDATE products SET price = 0;` tanpa `WHERE` mengubah **semua** baris. Di database sungguhan, ini bisa jadi bencana.
-</Scene>
+<TryIt>
 
-<Callout type="important">
-Sebelum menjalankan `UPDATE` atau `DELETE`, jalankan dulu `SELECT` dengan `WHERE` yang sama untuk melihat baris mana yang akan kena.
-</Callout>
+```sql
+DELETE FROM products
+WHERE stock = 0;
 
-Di sini database contoh dibuat ulang setiap kali kamu menekan Jalankan, jadi kesalahan tidak permanen.
+SELECT name, stock FROM products;
+```
+
+</TryIt>
+
+Es Jeruk hilang, sembilan produk lain tetap ada.
+
+## Tanpa `WHERE`, semuanya kena
+
+<TryIt>
+
+```sql
+UPDATE products SET price = 0;
+
+SELECT name, price FROM products;
+```
+
+</TryIt>
+
+Database tidak bertanya "yakin?". Karena itu, selalu kerjakan tiga langkah ini:
+
+<Steps>
+
+1. Tulis `SELECT * FROM products WHERE stock = 0;` dan jalankan.
+2. Periksa: apakah hanya baris yang kamu maksud?
+3. Ganti `SELECT *` dengan `DELETE`. `WHERE`-nya jangan disentuh.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Semua baris berubah | Lupa `WHERE` | Coba dulu `WHERE`-nya dengan `SELECT` |
+| `2 values for 3 columns` | Jumlah nilai tidak sama dengan jumlah kolom | Satu nilai untuk setiap kolom |
+| `NOT NULL constraint failed: products.name` | Kolom wajib tidak diisi | Tambahkan `name` |
+| `UNIQUE constraint failed: products.id` | `id` itu sudah dipakai | Jangan isi `id` |
 
 ## Ringkasan
 
 <Recap>
 
-- `INSERT INTO tabel (kolom) VALUES (nilai);` menambah baris.
-- `UPDATE tabel SET kolom = nilai WHERE ...;` mengubah baris.
-- `DELETE FROM tabel WHERE ...;` menghapus baris. Selalu cek `WHERE`-nya.
+- `INSERT INTO tabel (kolom) VALUES (nilai);`
+- `UPDATE tabel SET kolom = nilai WHERE syarat;`
+- `DELETE FROM tabel WHERE syarat;`
+- Jalankan `SELECT` dengan `WHERE` yang sama sebelum mengubah atau menghapus.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-ubah-01" />
-<Exercise id="sql-ubah-02" />
+<Exercise id="sql-ubah-04" />
+
+<Exercise id="sql-ubah-05" />
+
+<Exercise id="sql-ubah-06" />
+
+<Exercise id="sql-ubah-07" />

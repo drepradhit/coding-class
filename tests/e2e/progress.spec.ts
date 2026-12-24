@@ -6,36 +6,40 @@ test("finish a lesson and an exercise, then see XP and the next lesson on the da
   await page.goto("/belajar/html/pengenalan/apa-itu-html");
 
   const quiz = page.getByRole("region", { name: "Tugas HTML" });
-  await quiz.getByText("Mengatur warna dan tata letak").click();
+  await quiz.getByText("File-nya belum disimpan").click();
   await quiz.getByRole("button", { name: "Cek Jawaban" }).click();
   await expect(quiz.getByText("Petunjuk", { exact: true })).toBeVisible();
-  await quiz.getByText("Menyusun struktur dan makna isi halaman").click();
+  await quiz.getByText("HTML hanya memberi arti").click();
   await quiz.getByRole("button", { name: "Cek Jawaban" }).click();
   await expect(page.getByRole("status").filter({ hasText: "+10 XP" })).toBeVisible();
-
-  const blank = page.getByRole("region", { name: "Lengkapi judul paling besar" });
-  await blank.getByLabel("Bagian kosong 1").fill("H1");
-  await blank.getByLabel("Bagian kosong 2").fill("h1");
-  await blank.getByRole("button", { name: "Cek Jawaban" }).click();
-  await expect(blank.getByText("Semua bagian benar.")).toBeVisible();
 
   await page.getByRole("button", { name: "Selesaikan level" }).click();
   await expect(page.getByText("Level selesai", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Coding Class, ke beranda" }).filter({ visible: true }).first().click();
-  await expect(page.getByText(/Struktur Dokumen HTML/).first()).toBeVisible();
+  await expect(page.getByText(/Struktur dokumen HTML/).first()).toBeVisible();
   await page.getByRole("link", { name: "Profil dan pengaturan" }).click();
-  await expect(page.getByRole("main").getByText("40", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText("20", { exact: true })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
+test("a fill-in accepts an HTML name in capitals", async ({ page }) => {
+  await page.goto("/latihan/html-atribut-05");
+  const blank = page.getByRole("region", { name: "Isi bagian link" });
+  await blank.getByLabel("Bagian kosong 1").fill("A");
+  await blank.getByLabel("Bagian kosong 2").fill("href");
+  await blank.getByLabel("Bagian kosong 3").fill("a");
+  await blank.getByRole("button", { name: "Cek Jawaban" }).click();
+  await expect(blank.getByText("Semua bagian benar.")).toBeVisible();
+});
+
 test("DOM code challenge grades in the browser", async ({ page }) => {
-  await page.goto("/latihan/html-atribut-03");
+  await page.goto("/latihan/html-atribut-07");
   await page.locator(".cm-content").click();
   await page.keyboard.press("ControlOrMeta+a");
-  await page.keyboard.type('<a href="https://id.wikipedia.org" target="_blank">Wikipedia');
+  await page.keyboard.type('<a href="https://github.com" title="Info GitHub">GitHub');
   await page.getByRole("button", { name: "Cek Jawaban" }).click();
-  await expect(page.getByText("4 dari 4 test lulus")).toBeVisible();
+  await expect(page.getByText("3 dari 3 test lulus")).toBeVisible();
 });
 
 test("a guest visit updates resume without overwriting legacy saved progress", async ({ page }) => {

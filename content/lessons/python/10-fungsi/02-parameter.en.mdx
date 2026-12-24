@@ -1,139 +1,136 @@
 ---
-title: Parameters and Arguments
-description: Send data into a function with parameters, use default values and keyword arguments, and accept any number of arguments.
+title: "Parameters"
+description: "Give default values, name them in the call and take any number of them."
 track: python
 module: Functions
 order: 2
-duration: 14
 level: pemula
-exercises: [python-param-01, python-param-02, python-param-03]
 tags: [parameter, argument, default, args]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-param-05, python-param-06, python-param-07]
+updatedAt: 2026-12-24
 ---
 
-## Ingredients sent into a function
+## Goal
 
-<Chat>
-<Say who="kamu">My function always greets the same person. How do I make it greet anyone?</Say>
-<Say who="bit">Give the function a parameter. A parameter is an empty slot that gets filled when the function is called.</Say>
-</Chat>
+You can write functions that are easy to call and hard to misuse.
 
-A coffee machine has slots for the bean type and the amount of sugar. Those slots are **parameters**. What you put in when you use the machine is the **argument**.
+## Before you start
 
-<Compare>
-<Side title="Parameter" tone="sky">
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-The slot name in the definition: `def greet(name):`
-
-</Side>
-<Side title="Argument" tone="sun">
-
-The value sent when calling: `greet("Rani")`
-
-</Side>
-</Compare>
-
-## One or many parameters
+## Default values
 
 <TryIt>
-```python
-def greet(name, city):
-    print(f"Halo {name} dari {city}!")
 
-greet("Rani", "Bandung")
-greet("Budi", "Medan")
+```py
+def get_shipping(distance, express=False):
+    cost = distance * 2000
+    if express:
+        cost += 10000
+    return cost
+
+print(get_shipping(3))
+print(get_shipping(3, True))
 ```
+
 </TryIt>
 
-Positional arguments are matched in order: the first argument goes to the first parameter, and so on.
+`express=False` is used when the caller leaves it out. Those with a default go **at the end**.
 
-<MemorySteps code={`def total(price, qty):\n    return price * qty\n\nbill = total(5000, 3)\nprint(bill)`} steps={[{ line: 1, note: "The total recipe has two slots." }, { line: 4, note: "Called with 5000 and 3." }, { line: 2, vars: { price: "5000", qty: "3" }, note: "The order decides which slot is filled." }, { line: 4, vars: { bill: "15000" } }, { line: 5, out: "15000" }]} />
-
-## Defaults and keywords
-
-A parameter can have a default value, so its argument may be skipped. You can also name the parameter when calling.
+## Say the name
 
 <TryIt>
-```python
-def order(menu, sugar=1, size="sedang"):
-    print(menu, "gula", sugar, "ukuran", size)
 
-order("teh")
-order("kopi", 2)
-order("kopi", size="besar")
-order(size="kecil", menu="susu")
+```py
+def get_shipping(distance, express=False):
+    return distance * 2000 + (10000 if express else 0)
+
+print(get_shipping(3, express=True))
+print(get_shipping(express=True, distance=3))
 ```
+
 </TryIt>
 
-## Any number of arguments with *args
+`get_shipping(3, True)` makes people ask "True what?". With the name, the answer is right there.
+
+## Any number of them
 
 <TryIt>
-```python
-def total(*prices):
+
+```py
+def add_all(*prices):
+    print(prices)
     return sum(prices)
 
-print(total(5000, 7000))
-print(total(1000, 2000, 3000, 4000))
+print(add_all(4000, 15000))
+print(add_all(4000, 15000, 38000))
+
+cart = [4000, 4000]
+print(add_all(*cart))
 ```
+
 </TryIt>
 
-`*prices` gathers all the arguments into a tuple.
+A star in the `def` collects everything into one tuple. A star in the call does the opposite: it unpacks a list.
 
-<Callout type="warning">
-Parameters with defaults must come after those without. `def f(a=1, b)` is an error.
-</Callout>
+## The default value trap
+
+<TryIt>
+
+```py
+def add_cake(cake, cart=[]):
+    cart.append(cake)
+    return cart
+
+print(add_cake("Donut"))
+print(add_cake("Pie"))
+```
+
+</TryIt>
+
+The second call still has the Donut: that default list is made once and shared. Use `None`:
+
+```py
+def add_cake(cake, cart=None):
+    if cart is None:
+        cart = []
+    cart.append(cake)
+    return cart
+```
+
+## Do it in your project
 
 <Steps>
 
-1. Write parameters inside the `def` parentheses.
-2. Send arguments in order, or use `name=value`.
-3. Give optional parameters a default value.
-4. Use `*args` when the number of arguments is unknown.
+1. In `shop.py`, change `get_discount(total)` to `get_discount(total, member=False)`.
+2. Members get 15%, others 10%, both from 100,000.
+3. Call it with `member=True` and without.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `takes 1 positional argument but 2 were given` | You passed too much | Match the `def` |
+| `parameter without a default follows parameter with a default` | The order is wrong | Those with a default go last |
+| `unexpected keyword argument` | The name is misspelled | Match the `def` |
 
-```python
-def greet(name, city):
-    print(name, city)
-
-greet("Rani")
-```
-
-An argument is missing, so a `TypeError` appears.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-def greet(name, city="Jakarta"):
-    print(name, city)
-
-greet("Rani")
-```
-
-The default makes `city` optional.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Parameters live in the definition, arguments in the call.
-- Positional arguments match by order, keywords match by name.
-- Defaults make a parameter optional.
-- `*args` accepts as many arguments as you like.
+- `name=value` in the `def` becomes a default.
+- Say the name in the call so it reads well.
+- Never use `[]` or `{}` as a default.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-param-01" />
-<Exercise id="python-param-02" />
-<Exercise id="python-param-03" />
+<Exercise id="python-param-05" />
+
+<Exercise id="python-param-06" />
+
+<Exercise id="python-param-07" />

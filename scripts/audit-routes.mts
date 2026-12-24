@@ -1,7 +1,5 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { exercises } from "#exercises";
-import { trace } from "../src/components/learning/trace";
-import { walkthrough } from "../content/walkthroughs";
 const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 const file = "docs/course-qa/ledger.json";
 const ledger = JSON.parse(readFileSync(file, "utf8"));
@@ -31,52 +29,27 @@ function check(
     if (++hits % 200 === 0) console.log(hits, failures.length);
   });
 }
-for (const [path, row] of Object.entries(ledger.lessons) as [
-  string,
-  (typeof ledger.lessons)[string],
-][]) {
-  const key = row.track + "/" + row.slug,
-    w = walkthrough(key, row.locale);
-  row.visual = [w.start, w.action, w.end, w.variant, w.other];
-  row.animation = [false, true].map(
-    (second) => trace(w, second, row.locale === "en").kind,
-  );
-  row.change = row.missing.length
-    ? "Walkthrough, transfer and restored inline exercises"
-    : "Walkthrough, transfer and illustrated notes";
-  row.status = "authored";
-  row.test = "pnpm content:check + scripts/audit-routes.mts";
-  row.editorialReview ??= "pending";
-  const source = readFileSync(path, "utf8");
-  for (const id of row.ids)
-    if (!source.includes('id="' + id + '"'))
-      failures.push(path + " missing " + id);
-  check("/belajar/" + key, row.locale, row, [
-    'data-walk="' + row.track + '"',
-    'data-stage="' + row.animation[0] + '"',
-    'data-compare=""',
-    ...row.ids.map((id: string) => 'id="ex-' + id + '"'),
-  ]);
-}
+for (const l of JSON.parse(readFileSync(".velite/lessons.json", "utf8")))
+  check("/belajar/" + l.trackSlug + "/" + l.slug, l.locale, {}, l.exercises.map((id: string) => 'id="ex-' + id + '"'));
+delete ledger.lessons;
+const known = new Set(exercises.map((e) => e.id));
+for (const id of Object.keys(ledger.exercises)) if (!known.has(id)) delete ledger.exercises[id];
 for (const e of exercises) {
-  if (e.type === "cyber") continue;
-  const row = ledger.exercises[e.id];
+  const row = (ledger.exercises[e.id] ??= { type: e.type, track: e.track });
   row.status = "contract-audited";
-  const single = "content/exercises/" + e.track + "/" + e.id + ".ts";
-  const source = existsSync(single)
-    ? single
-    : "content/exercises/" + e.track + ".ts";
-  if (!readFileSync(source, "utf8").includes('"' + e.id + '"'))
+  // One file per exercise, a folder of packs, or one pack per course.
+  const folder = "content/exercises/" + e.track;
+  const single = folder + "/" + e.id + ".ts";
+  const pack = existsSync(folder)
+    ? readdirSync(folder).map((f) => folder + "/" + f).find((f) => readFileSync(f, "utf8").includes('"' + e.id + '"'))
+    : undefined;
+  const source = existsSync(single) ? single : (pack ?? folder + ".ts");
+  // Pentest ids are built from the lesson name, so the literal id is not in the pack.
+  if (e.track !== "cyber" && !readFileSync(source, "utf8").includes('"' + e.id + '"'))
     failures.push("unknown source " + e.id);
   row.lesson ??= row.source?.endsWith(".mdx") ? row.source : null;
   row.source = source;
   row.editorialReview ??= "pending";
-  row.visual = Object.fromEntries(
-    (["id", "en"] as const).map((locale) => {
-      const w = walkthrough(e.id, locale);
-      return [locale, [w.start, w.action, w.end, w.variant, w.other]];
-    }),
-  );
   row.prompt = [e.prompt, e.en?.prompt];
   row.criteria =
     e.type === "quiz"
@@ -85,7 +58,9 @@ for (const e of exercises) {
         ? e.answers
         : e.type === "parsons"
           ? e.lines
-          : e.tests.map((t) => t.name);
+          : e.type === "terminal" || e.type === "canvas"
+            ? e.steps.map((s) => s.text)
+            : e.tests.map((t) => t.name);
   row.change = "Localized guidance, hint ladder and practice";
   row.contract =
     e.type === "quiz"
@@ -94,12 +69,15 @@ for (const e of exercises) {
         ? "ordered lines + declared permutations"
         : e.type === "fill-blank"
           ? "per-gap tokens + explicit alternatives"
+          : e.type === "terminal"
+            ? "folder state after each step"
+          : e.type === "canvas"
+            ? "layout rules after each step"
           : e.runner + " · " + e.tests.map((t) => t.name).join(" / ");
   row.test = "pnpm content:check";
   for (const lang of ["id", "en"])
     check("/latihan/" + e.id, lang, row, [
       'id="ex-' + e.id + '"',
-      lang === "en" ? "Worked example" : "Contoh lain",
     ]);
 }
 let index = 0;

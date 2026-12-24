@@ -1,33 +1,77 @@
 ---
 title: "File upload security"
-description: "Ikuti keputusan validasi dari unggahan hingga penyimpanan."
+description: "Uji apakah server menerima dan menjalankan file yang tidak seharusnya."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 7
-duration: 10
-level: menengah
-exercises: [cyber-p4-l07-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l07-02, cyber-p4-l07-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Ikuti keputusan validasi dari unggahan hingga penyimpanan.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji fitur unggah dan menyebutkan empat lapis perlindungannya.
 
-<CyberScene id="cyber-p4-l07-01" />
+## Sebelum mulai
 
-## Latihan
+Bekali diri dengan `curl -F "file=@nama"`, yang mengirim file seperti formulir unggah biasa.
 
-<Exercise id="cyber-p4-l07-01" />
+## Apa bahayanya?
+
+Fitur unggah menaruh file milik orang lain di servermu. Ada dua risiko besar:
+
+- File itu **program**, dan server menjalankannya.
+- File itu **halaman HTML**, dan browser pengunjung menjalankannya di domainmu.
+
+## Coba dulu yang normal
+
+<Run before={"echo \"isi foto\" > kue.jpg"} cmd={"curl -b \"sesi=7f3a-budi\" -F \"file=@kue.jpg\" http://aman.lab/unggah"} />
+
+## Empat lapis perlindungan
+
+1. **Daftar jenis yang diizinkan.** Sebut yang boleh, tolak sisanya.
+2. **Periksa isinya**, bukan hanya akhiran nama. Untuk gambar, coba buka dan simpan ulang sebagai gambar.
+3. **Buat nama baru di server.** Nama dari pengguna tidak dipakai.
+4. **Simpan di tempat yang tidak menjalankan program**, misalnya layanan penyimpanan file di domain terpisah.
+
+```js
+const jenis = { "image/jpeg": ".jpg", "image/png": ".png" };
+const akhiran = jenis[await bacaJenisDariIsi(file)];
+if (!akhiran) return res.status(415).end();
+await simpan(crypto.randomUUID() + akhiran, file);
+```
+
+Batasi juga ukurannya, supaya satu orang tidak menghabiskan ruang penyimpanan.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l07-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Percaya pada `Content-Type` dari browser | Nilai itu ditulis pengirim. Baca isinya sendiri |
+| Memblokir `.php` saja | Sebut jenis yang boleh, bukan yang dilarang |
+| Mengunggah program berbahaya sebagai bukti | Program yang hanya mencetak identitas sudah cukup |
 
 ## Ringkasan
 
 <Recap>
 
-- File upload harus diperlakukan sebagai data.
-- Content-Type dari client juga tidak cukup.
+- Risikonya: file dijalankan server, atau dijalankan browser pengunjung.
+- Izinkan jenis tertentu, periksa isi, beri nama baru, simpan terpisah.
+- Hapus file ujimu setelah selesai.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l07-03" />

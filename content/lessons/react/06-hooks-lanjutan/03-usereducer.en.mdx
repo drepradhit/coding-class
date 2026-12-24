@@ -1,165 +1,115 @@
 ---
-title: useReducer
-description: Managing complex state with a reducer, an alternative to useState for branching state logic.
+title: "useReducer"
+description: "Bring all the rules of a cart together in one function."
 track: react
 module: Advanced Hooks
 order: 3
-duration: 13
 level: menengah
-exercises: [react-usereducer-01, react-usereducer-02, react-usereducer-03]
 tags: [useReducer, reducer, dispatch, action, state]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-usereducer-04, react-usereducer-05, react-usereducer-06]
+updatedAt: 2026-12-24
 ---
 
-## State getting complicated
+## Goal
 
-<Chat>
-<Say who="kamu">My state now has many interconnected parts. When one changes, others change too. `useState` is starting to feel messy.</Say>
-<Say who="bit">That's the moment for `useReducer`. Think of a shop cashier taking commands: "add item", "remove item", "clear cart". One function that takes a command and updates the state.</Say>
-</Chat>
+You can manage state that changes in many ways.
 
-## Anatomy of useReducer
+## Before you start
 
-```jsx
-const [state, dispatch] = useReducer(reducer, initialState);
-```
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
 
-<Flow>
-<FlowStep icon="list" title="state">The current state value</FlowStep>
-<FlowStep icon="terminal" title="dispatch">Function to send an action</FlowStep>
-<FlowStep icon="code" title="reducer">Pure function: (state, action) => new state</FlowStep>
-<FlowStep icon="database" title="initialState">The starting value of state</FlowStep>
-</Flow>
+## One place for all the rules
 
-## Example: a shopping cart
+You can add to a cart, remove from it and clear it. With `useState` those rules end up in many handlers. A reducer brings them together:
+
+<TryIt>
 
 ```jsx
 import { useReducer } from "react";
 
-const initialState = { items: [], total: 0 };
+const prices = { Donut: 7000, Pie: 12000 };
 
-function reducer(state, action) {
+function cartReducer(cart, action) {
   switch (action.type) {
-    case "ADD_ITEM":
-      return {
-        items: [...state.items, action.item],
-        total: state.total + action.item.price,
-      };
-    case "REMOVE_ITEM":
-      return {
-        items: state.items.filter((i) => i.id !== action.id),
-        total: state.total - state.items.find((i) => i.id === action.id).price,
-      };
-    case "CLEAR":
-      return initialState;
+    case "add":
+      return { ...cart, [action.name]: (cart[action.name] ?? 0) + 1 };
+    case "remove": {
+      const { [action.name]: _, ...rest } = cart;
+      return rest;
+    }
+    case "clear":
+      return {};
     default:
-      return state;
+      throw new Error("Unknown action: " + action.type);
   }
 }
 
-function ShoppingCart() {
-  const [state, dispatch] = useReducer(reducer, initialState);
-
-  function addItem(item) {
-    dispatch({ type: "ADD_ITEM", item });
-  }
+export default function App() {
+  const [cart, dispatch] = useReducer(cartReducer, {});
+  const total = Object.entries(cart).reduce((sum, [name, quantity]) => sum + prices[name] * quantity, 0);
 
   return (
-    <div>
-      <button onClick={() => addItem({ id: 1, name: "Rice", price: 60000 })}>
-        + Rice
-      </button>
-      <button onClick={() => dispatch({ type: "CLEAR" })}>
-        Clear
-      </button>
-      <p>Total: Rp {state.total}</p>
-      <ul>
-        {state.items.map((item) => (
-          <li key={item.id}>{item.name}</li>
-        ))}
-      </ul>
-    </div>
+    <main>
+      <button onClick={() => dispatch({ type: "add", name: "Donut" })}>+ Donut</button>
+      <button onClick={() => dispatch({ type: "add", name: "Pie" })}>+ Pie</button>
+      <button onClick={() => dispatch({ type: "remove", name: "Donut" })}>Remove donuts</button>
+      <button onClick={() => dispatch({ type: "clear" })}>Clear</button>
+      <p>
+        {Object.entries(cart).map(([name, quantity]) => `${quantity} × ${name}`).join(", ") || "Empty"} | Rp{total}
+      </p>
+    </main>
   );
 }
 ```
 
-<Output>
-[+ Rice] [Clear]
-Total: Rp 0
+</TryIt>
 
-(after clicking + Rice)
-Total: Rp 60000
-- Rice
-</Output>
+How it goes:
 
-## useState vs useReducer
+1. A button sends an **action**: `dispatch({ type: "add", name: "Donut" })`.
+2. React calls `cartReducer(oldCart, action)`.
+3. The result becomes the new cart.
 
-<Compare>
-<Side title="useState" tone="sky" good>
+## Rules for a reducer
 
-```jsx
-const [count, setCount] = useState(0);
-const [loading, setLoading] = useState(false);
-const [error, setError] = useState(null);
-// 3 separate variables, can get messy
-```
+- Return a **new** object, do not change the old one.
+- Do not call a server or read the clock inside it. The same input has to give the same result.
+- Throw an error for an action you do not know, so typing mistakes show up.
 
-Good for independent, simple state.
+A reducer is just a function outside the component, so you can test it without React.
 
-</Side>
-<Side title="useReducer" tone="teal" good>
+## When to use it
 
-```jsx
-const [state, dispatch] = useReducer(reducer, {
-  count: 0,
-  loading: false,
-  error: null,
-});
-// one place, one set of rules
-```
+| Situation | Use |
+|---|---|
+| One value that changes in one or two ways | `useState` |
+| Several values that change together, many actions | `useReducer` |
 
-Good when many parts of state change together.
+## Change it yourself
 
-</Side>
-</Compare>
+Add an action `"less"` that takes one away.
 
-## Reducer rules
+<Exercise id="react-usereducer-04" />
 
-<Steps>
+## Common mistakes
 
-1. Reducer must be **pure**: no side effects, no fetch calls, no mutation of the original state.
-2. Always return a new state; never mutate the existing `state`.
-3. `action` usually has a `type` (string) and a `payload` (extra data).
-4. Add `default: return state` so the reducer is safe from unknown actions.
-
-</Steps>
-
-```jsx
-// DON'T — mutating state
-function reducer(state, action) {
-  state.items.push(action.item); // wrong!
-  return state;
-}
-
-// DO — return new state
-function reducer(state, action) {
-  return { ...state, items: [...state.items, action.item] };
-}
-```
+| What you see | Why | What to do |
+|---|---|---|
+| The cart becomes `undefined` | A `case` has no `return` | Every `case` must return something |
+| It adds two during `dev` | The reducer changes the old object | Copy it with `...` |
 
 ## Summary
 
 <Recap>
 
-- `useReducer` is ideal for complex state or many parts that change together.
-- A reducer is a pure function `(state, action) => newState` with no side effects.
-- Send commands with `dispatch(\{ type: "ACTION_NAME", ...data \})`.
-- The reducer must always return new state; it must never mutate the old state.
+- `const [state, dispatch] = useReducer(reducer, start)`.
+- A reducer: old state and an action in, new state out.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-usereducer-01" />
-<Exercise id="react-usereducer-02" />
-<Exercise id="react-usereducer-03" />
+<Exercise id="react-usereducer-05" />
+
+<Exercise id="react-usereducer-06" />

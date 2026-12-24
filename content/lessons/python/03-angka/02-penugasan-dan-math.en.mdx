@@ -1,163 +1,140 @@
 ---
-title: Shorthand Assignment and Number Functions
-description: Shortening x = x + 1 to x += 1, then using round, abs, min, max and the math module for everyday calculations.
+title: "Updating and Rounding Numbers"
+description: "Add to a value with += and round it the right way."
 track: python
 module: Numbers & Math
 order: 2
-duration: 12
 level: pemula
-exercises: [python-penugasan-01, python-penugasan-02, python-penugasan-03]
 tags: [assignment operators, round, math, abs]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-penugasan-05, python-penugasan-06, python-penugasan-07]
+updatedAt: 2026-12-24
 ---
 
-## Writing less
+## Goal
 
-<Chat>
-<Say who="kamu">I keep writing `total = total + price`. Is there a shorter way?</Say>
-<Say who="bit">There is! Write `total += price`. It means exactly the same, just shorter. Python programmers use it everywhere.</Say>
-</Chat>
+You can update a number briefly and round it in the right direction.
 
-Think of a piggy bank: you don't empty it and recount everything each time you save. You just **add** the new money to what's there. `+=` means "add to what's already inside".
+## Before you start
 
-## Assignment operators
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-```text
-x += 3    same as   x = x + 3
-x -= 3    same as   x = x - 3
-x *= 3    same as   x = x * 3
-x /= 3    same as   x = x / 3
-x //= 3   same as   x = x // 3
-x %= 3    same as   x = x % 3
-x **= 3   same as   x = x ** 3
-```
+## The short form
 
 <TryIt>
-```python
-savings = 50000
-savings += 20000   # deposit
-savings -= 15000   # buy a snack
-savings *= 2       # parents double it
-print("Tabungan:", savings)
+
+```py
+total = 0
+total += 24000
+total += 5000
+print(total)
+total -= 4000
+print(total)
 ```
+
 </TryIt>
 
-<MemorySteps code={`savings = 50000\nsavings += 20000\nsavings -= 15000\nsavings *= 2\nprint(savings)`} steps={[{ line: 1, vars: { savings: "50000" }, note: "The piggy bank starts with 50 thousand." }, { line: 2, vars: { savings: "70000" }, note: "Add 20 thousand to what's there." }, { line: 3, vars: { savings: "55000" }, note: "Take out 15 thousand." }, { line: 4, vars: { savings: "110000" }, note: "The contents are doubled." }, { line: 5, out: "110000" }]} />
+| Short | Same as |
+|---|---|
+| `total += 5` | `total = total + 5` |
+| `stock -= 1` | `stock = stock - 1` |
+| `price *= 2` | `price = price * 2` |
+| `cakes //= 6` | `cakes = cakes // 6` |
 
-## Built-in number functions
+Python has no `++`. To add one, write `count += 1`.
 
-Python has a few number functions you can use straight away:
+## Number functions you already have
 
 <TryIt>
-```python
-print(round(3.14159, 2))  # round to 2 decimals
-print(round(7.5))          # round to whole number
-print(abs(-25000))         # absolute value, drops the minus
-print(min(12000, 9500, 15000))
-print(max(12000, 9500, 15000))
-print(sum([10, 20, 30]))
+
+```py
+print(max(4000, 15000, 9000))
+print(min(4000, 15000, 9000))
+print(abs(-250))
+print(round(3.14159, 2))
+print(sum([4000, 15000]))
 ```
+
 </TryIt>
 
-- `round(x, n)` rounds to `n` decimal places.
-- `abs(x)` drops the minus sign, handy for working out a difference.
-- `min()` and `max()` find the smallest and largest.
+## Three ways to round
+
+23 donuts, 6 to a box. How many boxes do you need so that **all** of them fit?
+
+<TryIt>
+
+```py
+import math
+
+print(23 / 6)
+print(math.floor(23 / 6))
+print(math.ceil(23 / 6))
+print(round(23 / 6))
+```
+
+</TryIt>
+
+| Use | Direction | For |
+|---|---|---|
+| `math.floor` or `//` | Down | How many boxes are **full** |
+| `math.ceil` | Up | How many boxes you **need** |
+| `round` | To the nearest | Showing a result |
+
+`import math` opens the toolbox called `math`. Write it once, at the very top.
 
 <Callout type="info">
-`round(2.5)` gives `2`, not `3`. Python rounds a value that sits exactly in the middle to the nearest **even** number. It's called *banker's rounding* and it's deliberate, so averages don't drift upward.
+`round(2.5)` gives 2, not 3. Exactly halfway, Python picks the nearest even number.
 </Callout>
 
-## The math module
-
-For more specialised calculations, Python has the `math` **module**. A module is a set of extra tools you first bring in with `import`. You'll learn modules properly later.
+## Working out a discount
 
 <TryIt>
-```python
-import math
 
-print(math.sqrt(144))    # square root
-print(math.pi)           # the number pi
-print(math.ceil(4.1))    # always round up
-print(math.floor(4.9))   # always round down
+```py
+total = 150000
+percent = 10
+discount = total * percent // 100
+total -= discount
+print("Discount:", discount)
+print("To pay:", total)
 ```
+
 </TryIt>
 
-`ceil` and `floor` are useful in real life. Say 23 people are going to the beach and one car seats 7. How many cars are needed?
+Multiply first, then divide with `//`. That way the result stays a whole amount.
 
-<TryIt>
-```python
-import math
-
-people = 23
-seats = 7
-print(people / seats)             # 3.28...
-print(math.ceil(people / seats))  # 4 cars, nobody left behind
-```
-</TryIt>
-
-## Example: working out a discount
-
-<TryIt>
-```python
-price = 85000
-discount_percent = 15
-discount = price * discount_percent / 100
-final_price = price - discount
-print("Diskon: Rp", round(discount))
-print("Bayar: Rp", round(final_price))
-```
-</TryIt>
+## Do it in your project
 
 <Steps>
 
-1. Keep every number in a clearly named variable.
-2. Work out the parts one by one.
-3. Use `+=` and friends to update existing values.
-4. Round with `round()` only when displaying.
+1. Open `boxes.py` and add `import math` on the first line.
+2. Also show how many boxes you need, with `math.ceil`.
+3. Try 24 donuts. Full boxes and boxes needed must be the same.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `NameError: name 'math' is not defined` | You forgot `import math` | Write it at the very top |
+| `NameError` at `total += 5` | `total` does not exist yet | Start with `total = 0` |
+| `total =+ 5` makes the total 5 | The signs are swapped | `+=` |
 
-```python
-total =+ 5000
-print(sqrt(16))
-```
-
-- `=+` means "set to +5000", not add.
-- `sqrt` without `import math` and `math.` is unknown.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-total += 5000
-import math
-print(math.sqrt(16))
-```
-
-- Operator first, then `=`: `+=`.
-- Import first, then call `math.sqrt`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `x += n` is short for `x = x + n`; the same goes for `-=`, `*=`, `/=` and the rest.
-- `round()`, `abs()`, `min()`, `max()` and `sum()` work straight away.
-- `import math` gives you `math.sqrt`, `math.pi`, `math.ceil`, `math.floor`.
-- `ceil` always rounds up, `floor` always rounds down.
+- `+=` adds to the old value, which must already exist.
+- `ceil` goes up, `floor` goes down, `round` to the nearest.
+- For a percentage: multiply first, then `// 100`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="python-penugasan-01" />
-<Exercise id="python-penugasan-02" />
-<Exercise id="python-penugasan-03" />
+<Exercise id="python-penugasan-05" />
+
+<Exercise id="python-penugasan-06" />
+
+<Exercise id="python-penugasan-07" />

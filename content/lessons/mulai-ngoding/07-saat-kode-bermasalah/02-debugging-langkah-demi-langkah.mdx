@@ -1,112 +1,128 @@
 ---
-title: Debugging Langkah demi Langkah
-description: Mencari bug logika dengan console.log, menebak lalu menguji, dan mengubah satu hal setiap kali.
+title: "Debugging langkah demi langkah"
+description: "Temukan baris yang salah saat program jalan tapi hasilnya keliru."
 track: mulai-ngoding
 module: Saat Kode Bermasalah
 order: 2
-duration: 12
 level: pemula
-exercises: [mulai-ngoding-debug-01, mulai-ngoding-debug-02, mulai-ngoding-debug-03]
 tags: [debugging, bug, console.log, logika]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [mulai-ngoding-debug-04, mulai-ngoding-debug-05, mulai-ngoding-debug-06]
+updatedAt: 2026-12-24
 ---
 
-Tidak semua masalah muncul sebagai tulisan merah. Kadang program berjalan mulus tapi hasilnya salah. Itu disebut **bug logika**, dan mencarinya butuh cara kerja yang tenang.
+## Tujuan
 
-<Chat>
-<Say who="kamu">Programnya tidak error, tapi totalnya salah. Aku harus mulai dari mana?</Say>
-<Say who="bit">Bayangkan kamu mencari kunci yang hilang. Kamu tidak membongkar seluruh rumah, kamu telusuri ke belakang tempat terakhir kamu memegangnya.</Say>
-</Chat>
+Kamu bisa melacak kesalahan di program yang tidak menampilkan error, dengan mencetak nilai di tengah jalan.
 
-## Bug itu apa
+## Sebelum mulai
 
-<KeyTerm term="Bug">
-Kesalahan di dalam program yang membuatnya berperilaku berbeda dari yang kamu harapkan.
-</KeyTerm>
+Kamu sudah bisa membaca pesan error dari materi [sebelumnya](/belajar/mulai-ngoding/saat-kode-bermasalah/membaca-pesan-error).
 
-Mencari dan memperbaikinya disebut **debugging**. Kuncinya bukan menebak acak, tapi **menyempitkan** lokasi masalah sedikit demi sedikit.
+## Bug yang diam
 
-## Lihat isi variabel dengan console.log
+**Bug** adalah kesalahan di program. Yang paling sulit adalah bug tanpa pesan error: programnya jalan, tapi hasilnya salah.
 
-Contoh: Rani membeli 3 bakwan seharga Rp5.000. Totalnya seharusnya 15000, tapi hasilnya salah.
+Rani menghitung total belanja. Harusnya 10000 + 8000 = 18000, dipotong diskon 10% menjadi **16200**.
 
 <TryIt>
+
 ```js
-function total(price, qty) {
-  return price + qty;
+const prices = [10000, 8000];
+let total = 0;
+
+for (const price of prices) {
+  total = price;
 }
 
-console.log(total(5000, 3));
+const discount = total * 0.1;
+console.log(total - discount);
 ```
+
 </TryIt>
 
-Hasilnya 5003. Tidak ada error, tapi jelas bukan 15000. Tambahkan `console.log` di dalam fungsi untuk melihat apa yang masuk:
+<Output>
+7200
+</Output>
 
-<TryIt>
+Hasilnya 7200. Di baris mana salahnya?
+
+## 1. Tulis yang kamu harapkan
+
+Sebelum mencari, tulis nilai yang benar di setiap titik:
+
+| Titik | Harusnya |
+|---|---|
+| `total` setelah perulangan | 18000 |
+| `discount` | 1800 |
+| Hasil akhir | 16200 |
+
+## 2. Cetak nilai di tengah
+
+Tambahkan satu `console.log` setelah perulangan:
+
 ```js
-function total(price, qty) {
-  console.log("price =", price, "qty =", qty);
-  return price + qty;
-}
-
-console.log(total(5000, 3));
+console.log("total setelah loop:", total);
 ```
-</TryIt>
 
-Nilai masukannya benar. Berarti masalahnya ada di rumusnya: `+` seharusnya `*`. Ganti, lalu jalankan lagi.
+Yang muncul `total setelah loop: 8000`, padahal harusnya 18000. Jadi salahnya **sebelum** titik ini. Bagian diskon tidak perlu dicurigai.
 
-## Menelusuri dengan MemorySteps
+## 3. Persempit lagi
 
-Lihat bagaimana nilai berubah baris demi baris. Seperti inilah kamu membayangkan program di kepala saat mencari bug.
+Pindahkan `console.log` ke dalam perulangan:
 
-<MemorySteps code={`let money = 10000;\nlet price = 3500;\nmoney = money - price;\nconsole.log(money);`} steps={[{ line: 1, vars: { money: "10000" }, note: "Uang awal." }, { line: 2, vars: { price: "3500" } }, { line: 3, vars: { money: "6500" }, note: "Uang berkurang sebesar harga." }, { line: 4, out: "6500" }]} />
+```js
+for (const price of prices) {
+  total = price;
+  console.log("harga", price, "total", total);
+}
+```
+
+```text
+harga 10000 total 10000
+harga 8000 total 8000
+```
+
+Total tidak bertambah, tapi **diganti**. Baris yang salah adalah `total = price`.
+
+## 4. Perbaiki dan buktikan
+
+Ganti menjadi `total = total + price;`, lalu jalankan. Hasilnya harus 16200. Setelah benar, hapus semua `console.log` tambahan.
+
+## Ringkasan caranya
 
 <Steps>
 
-1. **Ulangi**: pastikan masalahnya bisa kamu munculkan kapan saja.
-2. **Persempit**: tentukan di bagian mana hasilnya mulai salah.
-3. **Cetak**: pakai `console.log` untuk melihat nilai sebenarnya.
-4. **Duga**: tulis satu dugaan penyebab.
-5. **Uji**: ubah satu hal dan jalankan lagi.
+1. Tulis hasil yang kamu harapkan.
+2. Cetak nilai di tengah program.
+3. Benar? Salahnya setelah titik itu. Salah? Salahnya sebelumnya.
+4. Ulangi sampai tersisa satu baris.
+5. Ubah satu hal, lalu uji lagi.
 
 </Steps>
 
-<Callout type="warning">
-Jangan mengubah banyak hal sekaligus. Kalau programnya jadi benar, kamu tidak tahu perubahan mana yang berhasil. Kalau jadi lebih rusak, kamu tidak tahu mana penyebabnya.
-</Callout>
+## Kesalahan yang sering terjadi
 
-## Cara yang kurang dan lebih baik
-
-<Compare>
-<Side title="Menebak acak" tone="coral" good={false}>
-
-- Mengganti tanda dan angka sembarangan
-- Berharap hasilnya tiba-tiba benar
-- Lupa apa saja yang sudah diubah
-
-</Side>
-<Side title="Sistematis" tone="teal" good>
-
-- Mencetak nilai di titik yang dicurigai
-- Satu dugaan, satu ujian
-- Mencatat apa yang sudah dicoba
-
-</Side>
-</Compare>
+| Kebiasaan | Akibatnya | Gantinya |
+|---|---|---|
+| Membaca kode terus tanpa mencetak | Mata melihat yang ingin dilihat | Cetak nilainya |
+| `console.log(total)` di banyak tempat | Tidak tahu angka mana dari mana | Beri label: `console.log("total:", total)` |
+| Memperbaiki lalu tidak mengujinya | Bug lain muncul | Uji dengan data lain juga |
 
 ## Ringkasan
 
 <Recap>
 
-- Bug logika tidak menampilkan error, hanya hasil yang salah.
-- `console.log` adalah alat debug termurah untuk melihat nilai.
-- Persempit lokasi masalah, jangan menebak acak.
-- Ubah satu hal setiap kali, lalu uji.
+- Tidak ada error bukan berarti benar.
+- Bandingkan nilai yang diharapkan dengan yang tercetak.
+- Setiap cetakan membuang separuh tempat yang dicurigai.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="mulai-ngoding-debug-01" />
-<Exercise id="mulai-ngoding-debug-02" />
-<Exercise id="mulai-ngoding-debug-03" />
+<Exercise id="mulai-ngoding-debug-04" />
+
+<Exercise id="mulai-ngoding-debug-05" />
+
+<Exercise id="mulai-ngoding-debug-06" />

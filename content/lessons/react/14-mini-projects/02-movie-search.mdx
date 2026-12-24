@@ -1,235 +1,176 @@
 ---
-title: "Mini Project: Pencarian Film"
-description: Membangun aplikasi pencarian film menggunakan API publik gratis dengan fitur debounce dan keranjang tonton.
+title: "Proyek Kecil: Cari Tontonan"
+description: "Cari serial dari data sungguhan, tanpa membanjiri servernya."
 track: react
 module: Mini Projects
 order: 2
-duration: 20
 level: menengah
-exercises: [react-movie-search-01, react-movie-search-02, react-movie-search-03]
 tags: [mini project, fetch, API, debounce, keranjang, useCallback]
-updatedAt: 2026-12-07
+duration: 40
+exercises: [react-movie-search-04, react-movie-search-05, react-movie-search-06]
+updatedAt: 2026-12-24
 ---
 
-## Mencari film dengan API nyata
+## Tujuan
 
-<Chat>
-<Say who="kamu">Bagaimana cara mengambil data dari API nyata dan langsung menampilkannya saat pengguna mengetik?</Say>
-<Say who="bit">Itulah proyek ini! Kita pakai The Movie Database API (TMDB) yang gratis, tambahkan debounce supaya tidak spam request, dan buat daftar tonton dengan Zustand.</Say>
-</Chat>
+Kamu membuat pencarian yang memakai API sungguhan, lengkap dengan memuat, kosong, dan gagal.
 
-## Fitur yang akan dibangun
+## Sebelum mulai
 
-- Kotak pencarian dengan debounce (tunda 500ms)
-- Daftar film dari API TMDB
-- Kartu film dengan poster, judul, rating
-- Tambah/hapus film ke daftar tonton
-- Daftar tonton tersimpan di localStorage
+Kamu sudah menyelesaikan [Ambil Data dari Server](/belajar/react/useeffect/fetch-data) dan [Membuat Hook Sendiri](/belajar/react/custom-hooks/membuat-custom-hook). Contohnya butuh internet.
 
-## Mendapatkan API key
+## Lihat datanya dulu
 
-Daftar gratis di [themoviedb.org](https://www.themoviedb.org/), buka Settings → API, dan salin API key.
+TVmaze menyediakan data serial secara gratis, tanpa kunci. Buka alamat ini di browser:
 
-Simpan di file `.env`:
+[https://api.tvmaze.com/search/shows?q=bake](https://api.tvmaze.com/search/shows?q=bake)
 
-```text
-VITE_TMDB_KEY=api_key_kamu_di_sini
+Jawabannya sebuah array. Serialnya ada di dalam `show`:
+
+```json
+[
+  {
+    "score": 0.66,
+    "show": {
+      "id": 56812,
+      "name": "Bake Squad",
+      "premiered": "2021-08-11",
+      "image": { "medium": "https://..." }
+    }
+  }
+]
 ```
 
-## Custom hook: useDebounce
+`image` dan `premiered` bisa `null`. Kode harus siap untuk itu.
 
-```js
-// src/hooks/useDebounce.js
-import { useState, useEffect } from "react";
+## Aplikasinya
 
-export function useDebounce(nilai, tunda = 500) {
-  const [nilaiTerlambat, setNilaiTerlambat] = useState(nilai);
+<TryIt>
+
+```jsx
+import { useEffect, useState } from "react";
+
+function useDebounced(value, delay) {
+  const [later, setLater] = useState(value);
 
   useEffect(() => {
-    const timer = setTimeout(() => setNilaiTerlambat(nilai), tunda);
+    const timer = setTimeout(() => setLater(value), delay);
     return () => clearTimeout(timer);
-  }, [nilai, tunda]);
+  }, [value, delay]);
 
-  return nilaiTerlambat;
+  return later;
 }
-```
 
-## Custom hook: useCariFilm
-
-```js
-// src/hooks/useCariFilm.js
-import { useState, useEffect } from "react";
-import { useDebounce } from "./useDebounce";
-
-const BASE = "https://api.themoviedb.org/3";
-const KUNCI = import.meta.env.VITE_TMDB_KEY;
-
-export function useCariFilm(query) {
-  const [film, setFilm] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const queryTerlambat = useDebounce(query);
+function useShows(query) {
+  const [state, setState] = useState({ status: "idle", shows: [] });
 
   useEffect(() => {
-    if (!queryTerlambat.trim()) {
-      setFilm([]);
+    if (query === "") {
+      setState({ status: "idle", shows: [] });
       return;
     }
-
     const controller = new AbortController();
+    setState((current) => ({ ...current, status: "loading" }));
 
-    async function cari() {
+    async function load() {
       try {
-        setLoading(true);
-        const res = await fetch(
-          `${BASE}/search/movie?api_key=${KUNCI}&query=${encodeURIComponent(queryTerlambat)}&language=id-ID`,
-          { signal: controller.signal }
-        );
-        if (!res.ok) throw new Error("Gagal mengambil data film");
-        const data = await res.json();
-        setFilm(data.results ?? []);
-      } catch (err) {
-        if (err.name !== "AbortError") setError(err.message);
-      } finally {
-        setLoading(false);
+        const url = `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`;
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const results = await response.json();
+        setState({ status: "ready", shows: results.map((result) => result.show) });
+      } catch (error) {
+        if (error.name !== "AbortError") setState({ status: "error", shows: [] });
       }
     }
 
-    cari();
+    load();
     return () => controller.abort();
-  }, [queryTerlambat]);
+  }, [query]);
 
-  return { film, loading, error };
+  return state;
 }
-```
 
-## Store Zustand untuk daftar tonton
-
-```js
-// src/stores/daftarTontonStore.js
-import { create } from "zustand";
-
-const simpanLS = (items) => localStorage.setItem("daftar-tonton", JSON.stringify(items));
-const muatLS = () => {
-  try { return JSON.parse(localStorage.getItem("daftar-tonton") ?? "[]"); }
-  catch { return []; }
-};
-
-export const useDaftarTonton = create((set) => ({
-  items: muatLS(),
-
-  tambah: (film) =>
-    set((state) => {
-      if (state.items.find((f) => f.id === film.id)) return state;
-      const baru = [...state.items, film];
-      simpanLS(baru);
-      return { items: baru };
-    }),
-
-  hapus: (id) =>
-    set((state) => {
-      const baru = state.items.filter((f) => f.id !== id);
-      simpanLS(baru);
-      return { items: baru };
-    }),
-}));
-```
-
-## Komponen KartuFilm
-
-```jsx
-// src/components/KartuFilm.jsx
-import { useDaftarTonton } from "../stores/daftarTontonStore";
-
-const IMG = "https://image.tmdb.org/t/p/w200";
-
-export function KartuFilm({ film }) {
-  const { items, tambah, hapus } = useDaftarTonton();
-  const sudahAda = items.some((f) => f.id === film.id);
-
+function ShowCard({ show }) {
   return (
-    <div>
-      {film.poster_path ? (
-        <img src={`${IMG}${film.poster_path}`} alt={film.title} width={120} />
-      ) : (
-        <div aria-label="Tidak ada poster">?</div>
-      )}
-      <h3>{film.title}</h3>
-      <p>⭐ {film.vote_average?.toFixed(1) ?? "N/A"}</p>
-      <p>{film.release_date?.slice(0, 4) ?? ""}</p>
-      <button onClick={() => sudahAda ? hapus(film.id) : tambah(film)}>
-        {sudahAda ? "✓ Di daftar" : "+ Tonton nanti"}
-      </button>
-    </div>
+    <li>
+      {show.image ? <img src={show.image.medium} alt="" width="80" /> : <span>🎬</span>}{" "}
+      <strong>{show.name}</strong> ({show.premiered?.slice(0, 4) ?? "?"})
+    </li>
   );
 }
-```
-
-## App utama
-
-```jsx
-// src/App.jsx
-import { useState } from "react";
-import { useCariFilm } from "./hooks/useCariFilm";
-import { useDaftarTonton } from "./stores/daftarTontonStore";
-import { KartuFilm } from "./components/KartuFilm";
 
 export default function App() {
-  const [query, setQuery] = useState("");
-  const { film, loading, error } = useCariFilm(query);
-  const { items } = useDaftarTonton();
+  const [text, setText] = useState("");
+  const query = useDebounced(text.trim(), 400);
+  const { status, shows } = useShows(query);
 
   return (
-    <div>
-      <h1>Pencarian Film</h1>
-      <input
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Cari film..."
-        aria-label="Cari film"
-      />
-      {loading && <p>Mencari...</p>}
-      {error && <p>Error: {error}</p>}
-      <div>
-        {film.map((f) => <KartuFilm key={f.id} film={f} />)}
-      </div>
-      {items.length > 0 && (
-        <aside>
-          <h2>Daftar Tonton ({items.length})</h2>
-          <ul>{items.map((f) => <li key={f.id}>{f.title}</li>)}</ul>
-        </aside>
-      )}
-    </div>
+    <main>
+      <h1>Cari tontonan</h1>
+      <label htmlFor="search">Judul</label>
+      <input id="search" type="search" value={text} onChange={(event) => setText(event.target.value)} />
+      <p role="status">
+        {status === "idle" && "Ketik sebuah judul, misalnya bake."}
+        {status === "loading" && "Mencari..."}
+        {status === "error" && "Gagal mencari. Periksa internetmu."}
+        {status === "ready" && (shows.length === 0 ? "Tidak ditemukan." : `Ditemukan: ${shows.length}`)}
+      </p>
+      <ul>
+        {shows.map((show) => (
+          <ShowCard key={show.id} show={show} />
+        ))}
+      </ul>
+    </main>
   );
 }
 ```
 
-<Output>
-[Cari film...]
+</TryIt>
 
-(setelah ketik "Avengers", 500ms kemudian)
-Hasil untuk "Avengers":
-[Poster] Avengers: Endgame ⭐ 8.4 (2019) [+ Tonton nanti]
-[Poster] The Avengers ⭐ 7.9 (2012) [+ Tonton nanti]
-...
+## Bagian yang penting
 
-Daftar Tonton (1):
-- Avengers: Endgame
-</Output>
+| Bagian | Kenapa |
+|---|---|
+| `useDebounced(text, 400)` | Menunggu 400 milidetik setelah ketikan terakhir. "bake" menjadi satu permintaan, bukan empat |
+| `controller.abort()` | Jawaban yang lama tidak menimpa yang baru |
+| `encodeURIComponent` | Spasi dan `&` tidak merusak alamatnya |
+| `show.image ? ... : ...` | Sebagian serial tidak punya gambar |
+| `role="status"` | Pembaca layar menyebut hasilnya |
 
-## Konsep yang dipakai
+## Periksa sendiri
+
+- Kotak kosong menampilkan petunjuk, bukan error.
+- `zzzzzz` menampilkan "Tidak ditemukan".
+- Di proyekmu, buka **DevTools → Network**, pilih **Offline**, lalu cari. Pesan gagalnya tampil.
+- Mengetik cepat hanya mengirim satu permintaan.
+
+## Coba ubah
+
+Tampilkan juga genre serialnya: `show.genres` adalah array teks.
+
+<Exercise id="react-movie-search-04" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot read properties of null (reading 'medium')` | Serial tanpa gambar | Periksa `show.image` dulu |
+| `undefined` di mana-mana | Lupa bahwa isinya ada di `result.show` | `results.map((result) => result.show)` |
+| Jawaban 429 | Terlalu banyak permintaan | Pakai `useDebounced` |
+
+## Ringkasan
 
 <Recap>
 
-- Custom hook `useDebounce` menunda request API supaya tidak spam.
-- `AbortController` membatalkan request lama saat query berubah.
-- Zustand untuk daftar tonton global yang persisten di localStorage.
-- Komponen terpisah yang kecil dan fokus.
+- Lihat jawaban API sebelum menulis kode.
+- Tunggu ketikan berhenti, lalu cari.
+- Data dari luar bisa kosong. Siapkan tampilannya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-movie-search-01" />
-<Exercise id="react-movie-search-02" />
-<Exercise id="react-movie-search-03" />
+<Exercise id="react-movie-search-05" />
+
+<Exercise id="react-movie-search-06" />

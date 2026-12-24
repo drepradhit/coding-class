@@ -1,102 +1,116 @@
 ---
-title: Lambdas and Streams
-description: Write short functions with lambdas, then filter, transform, and summarize collections with the Stream API.
+title: "Lambdas and Streams"
+description: "Filter, change and add up a list without writing a loop."
 track: java
 module: Advanced Java
 order: 2
-duration: 8
 level: lanjut
-exercises: [java-stream-01, java-stream-02]
 tags: [lambda, stream, filter, map, collect, method reference]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-stream-03, java-stream-04, java-stream-05]
+updatedAt: 2026-12-24
 ---
 
-## Lambda: a short function
+## Goal
+
+You can work on a list in short steps that are easy to read.
+
+## Before you start
+
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
+
+## Work on the menu
+
+Create `Streams.java`:
 
 ```java
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-List<String> names = new ArrayList<>(List.of("Rani", "Bo", "Citra"));
-names.sort((a, b) -> a.length() - b.length());
-System.out.println(names);
+public class Streams {
+    record Cake(String name, int price) {}
 
-names.forEach(n -> System.out.println("Hi " + n));
+    public static void main(String[] args) {
+        List<Cake> menu = new ArrayList<>(List.of(
+            new Cake("Tart", 15000), new Cake("Donut", 7000), new Cake("Pie", 12000)));
+
+        menu.sort(Comparator.comparingInt(Cake::price));
+        menu.forEach(cake -> System.out.println(cake.name()));
+
+        List<String> cheap = menu.stream()
+            .filter(cake -> cake.price() <= 12000)
+            .map(Cake::name)
+            .toList();
+        System.out.println(cheap);
+
+        int total = menu.stream().mapToInt(Cake::price).sum();
+        System.out.println("Total: " + total);
+
+        String dearest = menu.stream()
+            .max(Comparator.comparingInt(Cake::price))
+            .map(Cake::name)
+            .orElse("-");
+        System.out.println("Dearest: " + dearest);
+    }
+}
+```
+
+```bash
+java Streams.java
 ```
 
 <Output>
-[Bo, Rani, Citra]
-Hi Bo
-Hi Rani
-Hi Citra
+Donut
+Pie
+Tart
+[Donut, Pie]
+Total: 34000
+Dearest: Tart
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="(a, b)">Parameters</FlowStep>
-<FlowStep icon="walk" title="->">"becomes"</FlowStep>
-<FlowStep icon="code" title="a.length() - b.length()">The result</FlowStep>
-</Flow>
+`cake -> cake.price() <= 12000` is a **lambda**: input on the left, result on the right. `Cake::price` is short for `cake -> cake.price()`.
 
-## Streams: a data conveyor belt
+## How to read a stream
 
-<Flow>
-<FlowStep icon="list" title="stream()">Put data on the belt</FlowStep>
-<FlowStep icon="search" title="filter">Keep what passes</FlowStep>
-<FlowStep icon="fix" title="map">Change its shape</FlowStep>
-<FlowStep icon="bag" title="collect / sum">Gather the result</FlowStep>
-</Flow>
-
-```java
-import java.util.*;
-import java.util.stream.*;
-
-List<Integer> prices = List.of(12000, 3000, 45000, 8000);
-
-List<Integer> cheap = prices.stream()
-    .filter(p -> p < 10000)
-    .collect(Collectors.toList());
-
-int totalWithTax = prices.stream()
-    .mapToInt(p -> p * 11 / 10)
-    .sum();
-
-System.out.println(cheap);
-System.out.println(totalWithTax);
+```text
+menu.stream()  →  filter  →  map  →  toList()
+ start            drop      change    collect
 ```
 
-<Output>
-[3000, 8000]
-74800
-</Output>
+| Step | What it does |
+|---|---|
+| `filter(test)` | Keeps what passes |
+| `map(change)` | Turns every item into something else |
+| `sorted(rule)` | Sorts |
+| `toList()` | Collects them in a new list |
+| `mapToInt(...).sum()` | Adds them up |
+| `max(rule)` | The largest, in an `Optional` |
 
-<Compare>
-<Side title="Plain loop" tone="sky">
+The original list **does not change**. An `Optional` means "there may be one, or not". `orElse` gives a replacement when the list is empty.
 
-You write **how**: make an empty list, loop, check, add.
+<Exercise id="java-stream-03" />
 
-</Side>
-<Side title="Stream" tone="teal">
+## Common mistakes
 
-You write **what** you want: keep the cheap ones, collect them.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-A lambda that just calls one method can be shortened to a **method reference**: `n -> System.out.println(n)` is the same as `System.out::println`.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| Nothing happens | There is no closing step | End with `toList()`, `sum()` or `forEach` |
+| `stream has already been operated upon or closed` | You used the same stream twice | Start again from `menu.stream()` |
+| `local variables referenced from a lambda expression must be final or effectively final` | The lambda uses a variable that changes | Use `sum()` or `count()` instead of your own counter |
 
 ## Summary
 
 <Recap>
 
-- Lambda: `(parameters) -> result`.
-- Stream: `stream()` → `filter` / `map` → `collect` or `sum`.
-- A stream doesn't change the original collection.
-- `Class::method` is lambda shorthand.
+- `filter` drops, `map` changes, `toList` collects.
+- `Cake::price` is shorter than a lambda.
+- A stream leaves the original list alone.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="java-stream-01" />
-<Exercise id="java-stream-02" />
+<Exercise id="java-stream-04" />
+
+<Exercise id="java-stream-05" />

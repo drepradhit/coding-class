@@ -30,10 +30,10 @@ export function SettingsPanel() {
         <h2 id="statistik" className="text-h3">
           {t.stats}
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-3 gap-2 sm:gap-3">
           {stats.map(({ label, value, Icon }) => (
             <li key={label}>
-              <Card tone="sun" className="flex items-center gap-3">
+              <Card tone="sun" className="flex h-full items-center gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-1.5 max-sm:p-3">
                 <Icon
                   weight="fill"
                   size={28}

@@ -1,33 +1,83 @@
 ---
-title: "Business logic"
-description: "Ikuti perubahan kupon dalam satu transaksi utuh."
+title: "Business logic testing"
+description: "Temukan celah pada aturan toko, bukan pada kodenya."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 12
-duration: 10
-level: menengah
-exercises: [cyber-p4-l12-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l12-02, cyber-p4-l12-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Ikuti perubahan kupon dalam satu transaksi utuh.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji aturan bisnis dengan request yang semuanya terlihat normal.
 
-<CyberScene id="cyber-p4-l12-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah melihat kelemahan teknis di materi sebelumnya. Di sini tidak ada tanda kutip atau skrip. Yang diuji adalah aturannya.
 
-<Exercise id="cyber-p4-l12-01" />
+## Mulai dari aturan
+
+Tulis aturan bisnisnya dulu, lalu tanya "bagaimana kalau tidak diikuti?"
+
+| Aturan | Pertanyaan ujinya |
+|---|---|
+| Harga ditentukan toko | Bagaimana kalau aku mengirim harga sendiri? |
+| Jumlah minimal 1 | Bagaimana kalau 0 atau -1? |
+| Kupon sekali pakai | Bagaimana kalau dikirim dua kali? |
+| Bayar dulu, baru dikirim | Bagaimana kalau langkah bayar dilewati? |
+
+<Run cmd={"curl -b \"sesi=7f3a-budi\" -d \"id=1&jumlah=2\" http://aman.lab/checkout"} />
+
+Itu baseline-nya: harga dihitung server dari nomor produk dan jumlahnya.
+
+## Request yang datang bersamaan
+
+Kupon dicek, lalu dicatat sudah dipakai. Kalau dua request datang di antara dua langkah itu, keduanya lolos. Ini disebut **race condition**.
+
+Perbaikannya adalah membuat database yang menolak, misalnya dengan aturan unik:
+
+```sql
+CREATE UNIQUE INDEX satu_kupon ON pemakaian (pengguna_id, kode);
+```
+
+## Perbaikannya di kode
+
+```js
+const produk = await db.produk.find(id);
+if (!Number.isInteger(jumlah) || jumlah < 1) return res.status(400).end();
+const total = produk.harga * jumlah;   // harga dari database, bukan dari request
+```
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l12-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Mengandalkan alat pemindai | Alat tidak tahu aturan bisnisnya. Tanya pemiliknya |
+| Menyimpulkan tanpa tahu aturannya | Pastikan dulu apa yang seharusnya terjadi |
+| Menguji pembayaran sungguhan | Pakai lab atau mode uji dari penyedia pembayaran |
 
 ## Ringkasan
 
 <Recap>
 
-- Aturan bisnis harus ditegakkan server.
-- Input valid bisa melanggar aturan bisnis.
+- Tulis aturan, lalu uji apa yang terjadi kalau dilanggar.
+- Harga, jumlah, dan status dihitung server.
+- Aturan "sekali saja" ditegakkan di database.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l12-03" />

@@ -1,170 +1,128 @@
 ---
-title: Bubbling and Event Delegation
-description: Understanding how events rise to parent elements (bubbling), stopping them with stopPropagation, preventing default behavior with preventDefault, and using delegation to manage many elements.
+title: "Bubbling and delegation"
+description: "Handle many buttons with one listener."
 track: javascript
 module: Events
 order: 2
-duration: 14
 level: pemula
-exercises: [javascript-delegate-01, javascript-delegate-02, javascript-delegate-03]
 tags: [bubbling, delegation, preventDefault, stopPropagation]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-delegate-05, javascript-delegate-06, javascript-delegate-07]
+updatedAt: 2026-12-24
 ---
 
-## Events rise like bubbles
+## Goal
 
-<Chat>
-<Say who="kamu">I attached a listener to an outer div, but it fires even when I click a button inside it — why?</Say>
-<Say who="bit">That's **bubbling**! The event starts at the clicked element, then rises to the parent, grandparent, all the way up to `document`. Like air bubbles in water — they always float up.</Say>
-</Chat>
+The buttons on every card work, including cards you add later.
+
+## Before you start
+
+You know `addEventListener` from [Events](/belajar/javascript/events/addeventlistener).
+
+## Events travel up
 
 <TryIt>
+
 ```html
-<div id="outer" style="padding:20px;background:#fef3c7">
-  Outer div
-  <button id="inner">Inner button</button>
+<div id="card" style="padding: 20px; background: gold">
+  <button>Order</button>
 </div>
-<p id="log"></p>
 
 <script>
-  const log = document.getElementById("log");
-
-  document.getElementById("outer").addEventListener("click", () => {
-    log.textContent += " → DIV";
+  document.querySelector("button").addEventListener("click", () => {
+    console.log("button");
   });
-  document.getElementById("inner").addEventListener("click", () => {
-    log.textContent += " → BUTTON";
+  document.querySelector("#card").addEventListener("click", () => {
+    console.log("card");
   });
 </script>
 ```
+
 </TryIt>
 
-Click the button: you'll see `→ BUTTON → DIV` because the event rises to the div after the button handles it.
+Pressing the button shows both. The event starts at the button, then goes up to its parent and on to the page. This is called **bubbling**.
 
-## Stopping bubbling
+## One listener for all
 
-Use `e.stopPropagation()` if you don't want the event to rise to the parent.
-
-<TryIt>
-```html
-<div id="box" style="padding:20px;background:#dbeafe">
-  Click box
-  <button id="btn">Click me (won't bubble)</button>
-</div>
-<p id="info"></p>
-
-<script>
-  document.getElementById("box").addEventListener("click", () => {
-    document.getElementById("info").textContent = "Box clicked";
-  });
-  document.getElementById("btn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    document.getElementById("info").textContent = "Only button";
-  });
-</script>
-```
-</TryIt>
-
-## preventDefault: stop the default behavior
-
-Some elements have default browser behavior you can stop with `e.preventDefault()`:
-
-- `<a href>` — navigates to a new page
-- `<form>` — reloads/submits the page
-- `<input type="checkbox">` — checks/unchecks
+You can use that: put one listener on the parent and ask which button was pressed.
 
 <TryIt>
+
 ```html
-<form id="f">
-  <input id="name" placeholder="Your name" />
-  <button type="submit">Send</button>
-</form>
-<p id="result"></p>
-
-<script>
-  document.getElementById("f").addEventListener("submit", (e) => {
-    e.preventDefault(); // stop page reload
-    const name = document.getElementById("name").value;
-    document.getElementById("result").textContent = "Hello, " + name + "!";
-  });
-</script>
-```
-</TryIt>
-
-## Event delegation
-
-Instead of attaching a listener to every list item, attach **one listener** to the parent and use bubbling.
-
-<Compare>
-<Side title="Without delegation" tone="coral" good={false}>
-
-```js
-// 100 buttons = 100 listeners
-buttons.forEach(btn => {
-  btn.addEventListener("click", fn);
-});
-```
-
-Wasteful on memory and doesn't work for elements added later.
-
-</Side>
-<Side title="With delegation" tone="teal" good>
-
-```js
-// 1 listener on the parent
-list.addEventListener("click", (e) => {
-  if (e.target.tagName === "BUTTON") {
-    fn(e.target);
-  }
-});
-```
-
-Efficient, and works for elements added dynamically later.
-
-</Side>
-</Compare>
-
-<TryIt>
-```html
-<ul id="list">
-  <li>Coffee <button data-item="Coffee">Remove</button></li>
-  <li>Tea <button data-item="Tea">Remove</button></li>
-  <li>Milk <button data-item="Milk">Remove</button></li>
+<ul id="menu">
+  <li>Donut <button data-name="Donut">Remove</button></li>
+  <li>Sponge <button data-name="Sponge">Remove</button></li>
 </ul>
-<p id="action"></p>
+<button id="add">Add a tart</button>
 
 <script>
-  document.getElementById("list").addEventListener("click", (e) => {
-    if (e.target.tagName === "BUTTON") {
-      const item = e.target.dataset.item;
-      document.getElementById("action").textContent = item + " removed";
-      e.target.closest("li").remove();
-    }
+  const menu = document.querySelector("#menu");
+
+  menu.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    console.log("Remove", button.dataset.name);
+    button.closest("li").remove();
+  });
+
+  document.querySelector("#add").addEventListener("click", () => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    item.textContent = "Tart ";
+    button.textContent = "Remove";
+    button.dataset.name = "Tart";
+    item.append(button);
+    menu.append(item);
   });
 </script>
 ```
+
 </TryIt>
+
+- `event.target` is what was really pressed, perhaps an icon inside the button. `closest("button")` finds the button.
+- `if (!button) return;` ignores clicks outside a button.
+- `data-name` in HTML is read with `dataset.name`. It is always text.
+
+Add the tart, then remove it. Its button works without a new listener.
+
+## Stopping the default
+
+`event.preventDefault()` stops what the browser would normally do, such as following a link or sending a form.
+
+`event.stopPropagation()` stops the bubbling. You rarely need it, and it can break other parts.
+
+## Do it in your project
 
 <Steps>
 
-1. Attach the listener to the **parent** container, not each child.
-2. Inside the handler, check `e.target.tagName` or `e.target.matches("selector")`.
-3. Read data from `data-*` attributes via `e.target.dataset.dataName`.
-4. This works even for elements created later.
+1. Give each card a `<button data-name="...">Order</button>`.
+2. Put **one** listener on their wrapper.
+3. Show the name of the cake that was ordered.
 
 </Steps>
 
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| A button you just made does not work | Only the old buttons have listeners | Put it on the parent |
+| `closest(...)` is `null` | A click outside a button | `if (!button) return;` |
+| `data-cake-id` cannot be read | Its name becomes `cakeId` | `dataset.cakeId` |
+
+## Summary
+
 <Recap>
 
-- Events **bubble** from the target to parent elements up to `document`.
-- `e.stopPropagation()` stops the event from bubbling further.
-- `e.preventDefault()` blocks browser defaults (reload, navigation).
-- **Delegation** places one listener on the parent and inspects `e.target`.
+- Events travel from what was pressed up to its parents.
+- One listener on the parent handles all, new ones included.
+- `event.target.closest("button")` finds the button.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-delegate-01" />
-<Exercise id="javascript-delegate-02" />
-<Exercise id="javascript-delegate-03" />
+<Exercise id="javascript-delegate-05" />
+
+<Exercise id="javascript-delegate-06" />
+
+<Exercise id="javascript-delegate-07" />

@@ -1,0 +1,79 @@
+---
+title: "API security"
+description: "Test object ownership, which fields may change, and oversharing of data."
+track: cyber
+module: "Application defense"
+order: 11
+duration: 20
+level: pemula
+exercises: [cyber-p4-l11-02, cyber-p4-l11-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test an API without going through its app and name three common weaknesses.
+
+## Before you start
+
+You did [APIs and JSON](/belajar/cyber/web/p2-l03) and [Access control](/belajar/cyber/defense/p4-l01).
+
+## The app is not a boundary
+
+A phone app only calls an API. Anyone can call the same API directly, including in ways the buttons never offer.
+
+## Three common weaknesses
+
+**1. Someone else's object.** Swap a number and the server hands it over. This is IDOR again.
+
+**2. Fields that should not change.** The app only sends `email`, but the server saves whatever arrives, including `peran` (role). This is **mass assignment**.
+
+**3. Too much data.** The app shows a name, but the response also carries an address and phone number.
+
+<Run cmd={"curl -b \"sesi=7f3a-budi\" http://aman.lab/api/saya"} />
+
+A good response holds only the fields that are needed.
+
+## The fix in code
+
+```js
+// Weak: every field from the user is saved
+await db.users.update(session.userId, req.body);
+
+// Right: only allowed fields
+const { email } = ProfileSchema.parse(req.body);
+await db.users.update(session.userId, { email });
+```
+
+Do the same for answers: pick fields one by one instead of sending the whole database row.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l11-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Testing only through the app | Call the API directly |
+| Testing only `GET` | Test `PATCH`, `PUT` and `DELETE` too |
+| Forgetting old versions like `/v1` | Old versions often live on without fixes |
+
+## Summary
+
+<Recap>
+
+- An API can be called without its app.
+- Check object owner, changeable fields and returned fields.
+- Write allow lists of fields, both in and out.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l11-03" />

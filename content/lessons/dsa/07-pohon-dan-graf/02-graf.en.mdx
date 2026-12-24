@@ -1,0 +1,166 @@
+---
+title: "Graphs and Shortest Paths"
+description: "Store a map of roads and find the route with the fewest stops."
+track: dsa
+module: Trees and Graphs
+order: 2
+level: menengah
+tags: [graph, bfs, dfs, shortest path]
+duration: 13
+exercises: [dsa-graf-04, dsa-graf-05, dsa-graf-06, dsa-graf-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You can store a graph in JavaScript and find the shortest path with BFS.
+
+## Before you start
+
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
+
+## Points and lines
+
+A graph is a set of connected points: towns and roads, people and friendships, pages and links. Unlike a tree, a graph may **loop back**.
+
+```text
+Shop ─── Market ─── Station
+  │        │           │
+Park ─── School ──── Home
+```
+
+## Store it as a list of neighbours
+
+For each place, write down where you can go directly.
+
+<TryIt>
+
+```js
+const map = {
+  shop: ["market", "park"],
+  market: ["shop", "station", "school"],
+  park: ["shop", "school"],
+  station: ["market", "home"],
+  school: ["market", "park", "home"],
+  home: ["station", "school"],
+};
+
+console.log(map.market);
+console.log(map.shop.includes("home"));
+```
+
+</TryIt>
+
+## Search wide (BFS)
+
+*Breadth-first search* checks everything 1 step away, then everything 2 steps away, and so on. Like ripples in water. You need a **queue** for what comes next and a **Set** for what you have seen.
+
+<TryIt>
+
+```js
+const map = {
+  shop: ["market", "park"],
+  market: ["shop", "station", "school"],
+  park: ["shop", "school"],
+  station: ["market", "home"],
+  school: ["market", "park", "home"],
+  home: ["station", "school"],
+};
+
+function visit(start) {
+  const queue = [start];
+  const seen = new Set([start]);
+  while (queue.length > 0) {
+    const place = queue.shift();
+    console.log(place, "| queue:", queue.join(", "));
+    for (const next of map[place]) {
+      if (seen.has(next)) continue;
+      seen.add(next);
+      queue.push(next);
+    }
+  }
+}
+
+visit("shop");
+```
+
+</TryIt>
+
+Without `seen` you go from shop to market, market to shop, and so on forever.
+
+## The shortest path
+
+Keep the **route** in the queue. BFS spreads out evenly, so the first to arrive has the fewest stops.
+
+<TryIt>
+
+```js
+const map = {
+  shop: ["market", "park"],
+  market: ["shop", "station", "school"],
+  park: ["shop", "school"],
+  station: ["market", "home"],
+  school: ["market", "park", "home"],
+  home: ["station", "school"],
+};
+
+function route(start, goal) {
+  const queue = [[start]];
+  const seen = new Set([start]);
+  while (queue.length > 0) {
+    const path = queue.shift();
+    const place = path.at(-1);
+    if (place === goal) return path;
+    for (const next of map[place]) {
+      if (seen.has(next)) continue;
+      seen.add(next);
+      queue.push([...path, next]);
+    }
+  }
+  return null;
+}
+
+console.log(route("shop", "home").join(" → "));
+```
+
+</TryIt>
+
+## Search deep (DFS)
+
+Replace the queue with a **stack** (`pop`, not `shift`) and you follow one road to its end before you try another. That is *depth-first search*.
+
+| | BFS | DFS |
+|---|---|---|
+| Uses | A queue | A stack, or recursion |
+| Good for | Shortest path, "friends of friends" | Trying every option, mazes |
+| Big-O | `O(points + lines)` | `O(points + lines)` |
+
+BFS counts **stops**. If each road has its own distance, you use Dijkstra's algorithm. That is the next step after this course.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| The program never ends | You do not keep track of what you visited | Use a `Set` |
+| The same place is visited twice | You marked it when you **took** it, not when you added it | `seen.add` right before `queue.push` |
+| The route is not the shortest | You used `pop` | Use `shift` for BFS |
+
+## Summary
+
+<Recap>
+
+- A graph has points and lines. Store each point's neighbours.
+- BFS uses a queue and finds the fewest stops.
+- A `Set` keeps you from going round forever.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dsa-graf-04" />
+
+<Exercise id="dsa-graf-05" />
+
+<Exercise id="dsa-graf-06" />
+
+<Exercise id="dsa-graf-07" />

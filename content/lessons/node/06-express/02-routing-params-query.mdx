@@ -1,143 +1,111 @@
 ---
-title: Params dan Query
-description: Membaca bagian dinamis dari alamat dengan req.params dan req.query untuk mengambil satu data atau menyaring daftar.
+title: "Params dan Query"
+description: "Satu alamat untuk semua kue, dan pencarian lewat tanda tanya."
 track: node
 module: Express
 order: 2
-duration: 14
 level: menengah
-exercises: [node-params-01, node-params-02, node-params-03]
 tags: [req.params, req.query, route, REST]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-params-04, node-params-05, node-params-06]
+updatedAt: 2026-12-24
 ---
 
-## Alamat yang membawa pesan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau satu rute untuk semua catatan: `/notes/1`, `/notes/2`, dan seterusnya. Masa aku buat satu per satu?</Say>
-<Say who="bit">Tidak perlu. Tandai bagian yang berubah dengan titik dua, misalnya `/notes/:id`. Dan untuk penyaringan seperti `?sort=new`, ada **query**.</Say>
-</Chat>
+`/menu/2` memberi satu kue, dan `/menu?q=do` memberi hasil pencarian.
 
-## Analogi: alamat rumah
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="home" title="/notes/5">Seperti "Jl. Mawar No. 5": nomor 5 menunjuk **satu** rumah</FlowStep>
-<FlowStep icon="search" title="?sort=new&limit=3">Seperti catatan di amplop: cara kamu mau barangnya disajikan</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-- **Params** menunjuk sumber daya tertentu, ada di dalam path.
-- **Query** menyaring, mengurutkan, atau membatasi, ada setelah tanda `?`.
+## Dua cara mengirim nilai lewat alamat
 
-## req.params
+Ganti `app.js`:
 
 ```js
-const notes = [
-  { id: 1, title: "Beli telur" },
-  { id: 2, title: "Bayar listrik" },
+import express from "express";
+
+const app = express();
+
+const menu = [
+  { id: 1, name: "Donat", price: 7000 },
+  { id: 2, name: "Pai", price: 12000 },
+  { id: 3, name: "Tart", price: 15000 },
 ];
 
-app.get("/notes/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const note = notes.find((n) => n.id === id);
-  if (!note) return res.status(404).json({ error: "Tidak ketemu" });
-  res.json(note);
+app.get("/menu", (req, res) => {
+  const { q = "", max } = req.query;
+  let found = menu.filter((cake) => cake.name.toLowerCase().includes(String(q).toLowerCase()));
+  if (max !== undefined) found = found.filter((cake) => cake.price <= Number(max));
+  res.json(found);
 });
+
+app.get("/menu/:id", (req, res) => {
+  const cake = menu.find((item) => item.id === Number(req.params.id));
+  if (!cake) return res.status(404).json({ error: "Kue tidak ada" });
+  res.json(cake);
+});
+
+app.listen(3000, () => console.log("http://localhost:3000"));
 ```
+
+```bash
+node app.js
+```
+
+[http://localhost:3000/menu/2](http://localhost:3000/menu/2):
 
 <Output>
-GET /notes/2  -> catatan "Bayar listrik"
-GET /notes/9  -> 404, error "Tidak ketemu"
+&#123;"id":2,"name":"Pai","price":12000&#125;
 </Output>
 
-Nilai di `req.params` **selalu string**. Ubah dengan `Number(...)` sebelum membandingkan dengan id yang berupa angka. Ini salah satu sumber bug paling umum.
+[http://localhost:3000/menu?max=12000](http://localhost:3000/menu?max=12000):
 
-## req.query
+<Output>
+[&#123;"id":1,"name":"Donat","price":7000&#125;,&#123;"id":2,"name":"Pai","price":12000&#125;]
+</Output>
 
-```js
-app.get("/notes", (req, res) => {
-  const { q, limit } = req.query;
-  let result = notes;
-  if (q) result = result.filter((n) => n.title.toLowerCase().includes(q.toLowerCase()));
-  if (limit) result = result.slice(0, Number(limit));
-  res.json(result);
-});
-```
+[http://localhost:3000/menu/99](http://localhost:3000/menu/99) menjawab dengan status 404:
 
-Alamat `/notes?q=beli&limit=5` mengisi `req.query` dengan `q: "beli"` dan `limit: "5"`, lagi-lagi string.
+<Output>
+&#123;"error":"Kue tidak ada"&#125;
+</Output>
 
-## Apa isi query itu sebenarnya
+| | Params | Query |
+|---|---|---|
+| Alamat | `/menu/2` | `/menu?max=12000` |
+| Ditulis | `"/menu/:id"` | Tidak perlu ditulis |
+| Dibaca | `req.params.id` | `req.query.max` |
+| Untuk | **Satu** benda tertentu | Menyaring, mengurutkan, halaman ke berapa |
 
-Query hanyalah teks `kunci=nilai` yang dipisah `&`. Kamu bisa membongkarnya sendiri:
+## Semuanya teks
 
-<TryIt>
-```js
-function parseQuery(qs) {
-  const out = {};
-  if (!qs) return out;
-  for (const pair of qs.split("&")) {
-    const [k, v = ""] = pair.split("=");
-    out[decodeURIComponent(k)] = decodeURIComponent(v);
-  }
-  return out;
-}
+`req.params.id` berisi `"2"`, bukan `2`. Karena itu `Number(req.params.id)`. Tanpa itu, `item.id === "2"` tidak pernah cocok.
 
-console.log(parseQuery("q=nasi%20goreng&limit=5"));
-console.log(typeof parseQuery("limit=5").limit);
-```
-</TryIt>
+Query juga bisa datang dua kali: `?q=a&q=b` memberi **array**. `String(q)` menjaga supaya `toLowerCase` tidak gagal.
 
-Express melakukan hal yang sama untukmu. Perhatikan bahwa `limit` tetap string.
-
-## Urutan rute penting
-
-Express mencocokkan dari atas ke bawah. Rute spesifik harus lebih dulu daripada yang dinamis:
-
-```js
-app.get("/notes/latest", latestHandler); // before :id
-app.get("/notes/:id", oneHandler);       // otherwise "latest" becomes an id
-```
-
-<Steps>
-
-1. Tandai bagian dinamis dengan `:nama` di path rute.
-2. Baca lewat `req.params.nama` dan ubah ke tipe yang kamu butuhkan.
-3. Baca penyaring lewat `req.query`, beri nilai cadangan.
-4. Balas 404 kalau data tidak ada.
-
-</Steps>
+<Exercise id="node-params-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- `n.id === req.params.id`, angka dibandingkan dengan string sehingga tidak pernah cocok
-- Menaruh `/notes/:id` sebelum `/notes/latest`
-- Menganggap `req.query.limit` sudah berupa angka
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- `n.id === Number(req.params.id)`
-- Rute spesifik di atas, rute dinamis di bawah
-- `Number(req.query.limit)` dengan nilai cadangan
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Selalu 404 | Teks dibandingkan dengan angka | `Number(req.params.id)` |
+| `/menu/new` ditangkap `/menu/:id` | Express memakai yang pertama cocok | Tulis `/menu/new` di atasnya |
+| `Cannot set headers after they are sent` | `return` kurang setelah 404 | `return res.status(404)...` |
 
 ## Ringkasan
 
 <Recap>
 
-- `:nama` di path membuat segmen dinamis, dibaca lewat `req.params`.
-- Query setelah `?` dibaca lewat `req.query`.
-- Keduanya selalu berupa string, ubah tipenya bila perlu.
-- Rute dicocokkan dari atas ke bawah.
+- `:id` untuk satu benda, `?` untuk pilihan.
+- Nilai dari alamat selalu teks, dan bisa apa saja.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-params-01" />
-<Exercise id="node-params-02" />
-<Exercise id="node-params-03" />
+<Exercise id="node-params-05" />
+
+<Exercise id="node-params-06" />

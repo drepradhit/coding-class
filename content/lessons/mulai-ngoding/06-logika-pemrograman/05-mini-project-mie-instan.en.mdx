@@ -1,125 +1,124 @@
 ---
-title: "Mini Project: Instant Noodle Algorithm"
-description: Write an algorithm for cooking instant noodles, turn it into a flowchart and pseudocode, then run it as a program.
+title: "Mini project: noodle machine"
+description: "Combine steps, choices and loops into one finished program."
 track: mulai-ngoding
 module: Programming Logic
 order: 4
-duration: 15
 level: pemula
-exercises: [mulai-ngoding-proyek-01, mulai-ngoding-proyek-02, mulai-ngoding-proyek-03]
 tags: [mini project, algorithm, flowchart, pseudocode, instant noodles]
-updatedAt: 2026-12-07
+duration: 14
+exercises: [mulai-ngoding-proyek-04, mulai-ngoding-proyek-05, mulai-ngoding-proyek-06]
+updatedAt: 2026-12-24
 ---
 
-Time to combine everything from this module. Your task: write an algorithm for cooking instant noodles, draw it as a flowchart, write the pseudocode, then watch it run as a program.
+## Goal
 
-<Chat>
-<Say who="kamu">Cooking noodles is a project?</Say>
-<Say who="bit">Exactly because you already know it by heart, you can focus on learning to write it as clear steps. That's the core of thinking like a programmer.</Say>
-</Chat>
+You finish a small program from plan to working code, then extend it on your own.
 
-## Step 1: write the algorithm
+## Before you start
 
-Grab paper or open a note and write the steps for boiled instant noodles. Be as detailed as possible, as if explaining to a robot that has never seen a kitchen.
+You need the last three lessons: clear steps, `if` choices and the `for` loop.
 
-When done, check whether your algorithm handles these:
+## The problem
 
-- What if the stove gas runs out?
-- Exactly when are the noodles taken out? How do you know the water is boiling?
-- When does the seasoning go in?
-- When does the algorithm end?
+Write a program that prints how to cook noodles for a number of people.
 
-<Callout type="tip">
-If a step says "cook until done", ask yourself: how does the robot know the noodles are done? Turn it into something checkable, like "boil for 3 minutes".
-</Callout>
+- Each person needs 1 pack of noodles and 400 ml of water.
+- If the order is spicy, add chilli.
+- The result is a numbered list of steps.
 
-## Step 2: draw the flowchart
-
-Turn your algorithm into a flowchart. Make sure it has:
-
-- **Start** and **End** ovals.
-- At least one **decision** diamond, like "Is the water boiling?".
-- At least one **loop**, an arrow that goes back up.
-
-Use paper or draw.io. Photograph or save it, it will be useful for your learning portfolio.
-
-## Step 3: write the pseudocode
-
-Here's sample pseudocode to compare with yours. It doesn't have to match exactly, since one problem can have many correct algorithms.
+## 1. Write the plan
 
 ```text
-START
-  IF gas is empty THEN
-    SHOW "Buy gas first"
-    END
-  Fill the pot with 400 ml water
-  Turn on the stove
-  WHILE water is not boiling DO
-    Wait 1 minute
-  Add the noodles
-  minutes ← 0
-  WHILE minutes < 3 DO
-    Stir a little
-    minutes ← minutes + 1
-  Turn off the stove
-  Pour into a bowl, mix with seasoning
-  SHOW "Noodles are ready"
-END
+STORE people = 2, spicy = yes
+STORE steps: an empty list
+add "Boil (people x 400) ml of water"
+add "Put in (people) packs of noodles"
+IF spicy THEN add "Add chilli"
+add "Pour into bowls"
+FOR EACH step, SHOW its number and text
 ```
 
-## Step 4: run it as a program
-
-The pseudocode above is translated into JavaScript. Run it, then change `gasEmpty` to `true` to see a different path.
+## 2. Turn it into code
 
 <TryIt>
+
 ```js
-const gasEmpty = false;
-let waterTemp = 25; // degrees Celsius
+const people = 2;
+const spicy = true;
+const steps = [];
 
-if (gasEmpty) {
-  console.log("Buy gas first");
-} else {
-  console.log("Fill the pot with 400 ml water, turn on the stove");
+steps.push(`Boil ${people * 400} ml of water`);
+steps.push(`Put in ${people} packs of noodles`);
+if (spicy) {
+  steps.push("Add chilli");
+}
+steps.push("Pour into bowls");
 
-  while (waterTemp < 100) {
-    waterTemp = waterTemp + 25;
-    console.log("Waiting... water temperature", waterTemp, "degrees");
-  }
-
-  console.log("Water is boiling, add the noodles");
-  for (let minute = 1; minute <= 3; minute++) {
-    console.log("Minute " + minute + ": stir a little");
-  }
-
-  console.log("Turn off the stove, pour into a bowl, mix the seasoning");
-  console.log("Noodles are ready!");
+let number = 1;
+for (const step of steps) {
+  console.log(`${number}. ${step}`);
+  number = number + 1;
 }
 ```
+
 </TryIt>
 
-The `for` part is another kind of loop, suited to when the number of repeats is known. You'll learn it in the JavaScript track.
+<Output>
+1. Boil 800 ml of water
+2. Put in 2 packs of noodles
+3. Add chilli
+4. Pour into bowls
+</Output>
 
-## Extra challenges
+| New part | Meaning |
+|---|---|
+| `[]` | A list that is still empty |
+| `steps.push(...)` | Adds one item to the end of the list |
+| `` `...${people}...` `` | Puts a value inside text, using backticks |
 
-When you're done, try extending it:
+## 3. Test it
 
-- Add a condition: if there's an egg, add it in minute two.
-- Add a servings input and adjust the water (400 ml per serving).
-- Share your code through the Playground and ask a friend to check the logic.
+| Change | What should happen |
+|---|---|
+| `spicy = false` | The chilli step disappears and the numbers still run from 1 to 3 |
+| `people = 5` | The water is 2000 ml |
+| `people = 0` | It still runs, but the result is odd: 0 ml of water |
 
-## Recap
+The last one is a "what if" we have not handled.
+
+## 4. Extend it
+
+<Steps>
+
+1. If `people` is less than 1, show `At least 1 person` and do not print the steps. Use `if` and `else`.
+2. Add `const egg = true;`. When it is true, add a step `Add eggs`, one for each person.
+3. Replace the content with your own recipe.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `${people}` shows up as it is | You used `"` instead of a backtick | Replace it with `` ` `` |
+| Every step is number 1 | `number` never goes up | Write `number = number + 1` inside the loop |
+| Chilli comes after pouring | The `push` order is wrong | Move the `if` above the pouring step |
+
+## Summary
 
 <Recap>
 
-- A good algorithm is checkable: avoid vague steps like "until done".
-- Flowcharts help you see decisions and loops.
-- Pseudocode bridges the algorithm and real code.
-- A simple program can be translated straight from pseudocode.
+- Plan first, then code, then test with different values.
+- `push` adds to a list, `for` goes through it.
+- A small finished program is worth more than a big plan.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-proyek-01" />
-<Exercise id="mulai-ngoding-proyek-02" />
-<Exercise id="mulai-ngoding-proyek-03" />
+<Exercise id="mulai-ngoding-proyek-04" />
+
+<Exercise id="mulai-ngoding-proyek-05" />
+
+<Exercise id="mulai-ngoding-proyek-06" />

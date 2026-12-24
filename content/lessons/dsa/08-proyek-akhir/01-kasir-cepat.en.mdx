@@ -1,0 +1,229 @@
+---
+title: "Final Project: A Fast Till"
+description: "Combine a Map, queue, stack, sort and binary search in one program, then measure the difference."
+track: dsa
+module: Final Project
+order: 1
+level: menengah
+tags: [project, map, queue, stack]
+duration: 20
+exercises: [dsa-proyek-04, dsa-proyek-05, dsa-proyek-06, dsa-proyek-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You have a file `till.js` on your laptop that serves a line of customers, can undo, makes a report and searches 100,000 products.
+
+## Before you start
+
+You need VS Code and a browser for this project. Do not have them? Follow [Install VS Code](/belajar/mulai-ngoding/siapin-alat-tempur/install-vs-code). You can also paste each part into the [Playground](/playground).
+
+## Choose the structures first
+
+| What you need | Structure | Why |
+|---|---|---|
+| The price for a product name | `Map` | `O(1)` for every item |
+| Serve customers in order of arrival | Queue | First come, first served |
+| Undo the last sale | Stack | The newest first |
+| Best sellers | A `Map` to count, then `sort` | Count once, sort once |
+| The cheapest product from a given price | A sorted array and binary search | `O(log n)` |
+
+## 1. Prepare the folder
+
+<Steps>
+
+1. Create a folder `till` and open it in VS Code through **File → Open Folder**.
+2. Create `index.html` with this:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Till</title>
+    <script src="till.js" defer></script>
+  </head>
+  <body>
+    <h1>Open the Console: F12</h1>
+  </body>
+</html>
+```
+
+3. Create `till.js` next to it, with `console.log("ready");`.
+4. Open `index.html` in your browser, press `F12` and choose **Console**. It should say `ready`.
+
+</Steps>
+
+After each part below: save, reload the page and compare the Console.
+
+## 2. Prices and the line
+
+Replace everything in `till.js`:
+
+<TryIt>
+
+```js
+const prices = new Map([["donut", 4000], ["pie", 15000], ["tart", 90000]]);
+const line = [];     // queue
+const done = [];     // stack
+
+function join(name, items) {
+  line.push({ name, items });
+}
+
+function serve() {
+  if (line.length === 0) return null;
+  const order = line.shift();
+  const unknown = order.items.filter((item) => !prices.has(item));
+  if (unknown.length > 0) {
+    console.log(`${order.name}: not for sale: ${unknown.join(", ")}`);
+    return null;
+  }
+  const total = order.items.reduce((sum, item) => sum + prices.get(item), 0);
+  done.push({ ...order, total });
+  console.log(`${order.name} pays ${total}`);
+  return total;
+}
+
+join("Rani", ["donut", "donut", "pie"]);
+join("Budi", ["pizza"]);
+join("Sari", ["tart"]);
+while (line.length > 0) serve();
+```
+
+</TryIt>
+
+<Output>
+```text
+Rani pays 23000
+Budi: not for sale: pizza
+Sari pays 90000
+```
+</Output>
+
+## 3. Undo and a report
+
+Add this below it. `done` is written again here so the example runs by itself. In your own file, skip that part.
+
+<TryIt>
+
+```js
+const done = [
+  { name: "Rani", items: ["donut", "donut", "pie"], total: 23000 },
+  { name: "Sari", items: ["tart"], total: 90000 },
+  { name: "Dewi", items: ["pie", "donut"], total: 19000 },
+];
+
+function undo() {
+  const last = done.pop();
+  if (last) console.log(`undone: ${last.name}`);
+}
+
+function report() {
+  const counts = new Map();
+  for (const order of done)
+    for (const item of order.items) counts.set(item, (counts.get(item) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+undo();
+for (const [item, sold] of report()) console.log(item, sold);
+```
+
+</TryIt>
+
+The two nested loops in `report` are not `O(n²)`: each item sold is looked at exactly once.
+
+## 4. Measure the difference
+
+Make 100,000 products and search 200 times in two ways.
+
+<TryIt>
+
+```js
+const products = Array.from({ length: 100000 }, (_, i) => ({ name: `product-${i}`, price: i * 10 }));
+const byName = new Map(products.map((p) => [p.name, p]));
+
+function time(label, search) {
+  const start = performance.now();
+  for (let i = 0; i < 200; i++) search(`product-${99000 + i}`);
+  console.log(label, (performance.now() - start).toFixed(1), "ms");
+}
+
+time("one by one:", (name) => products.find((p) => p.name === name));
+time("Map:", (name) => byName.get(name));
+```
+
+</TryIt>
+
+The numbers differ on every laptop, but the `Map` will be far lower. Change `100000` to `10000` (and `99000` to `9000`): one by one becomes about 10 times faster, while the `Map` hardly changes. That is `O(n)` and `O(1)` in real life.
+
+## 5. Search by budget
+
+The prices in `products` are already sorted, so you can use binary search.
+
+<TryIt>
+
+```js
+const products = Array.from({ length: 100000 }, (_, i) => ({ name: `product-${i}`, price: i * 10 }));
+
+function firstAtLeast(minimum) {
+  let low = 0, high = products.length, steps = 0;
+  while (low < high) {
+    steps++;
+    const mid = Math.floor((low + high) / 2);
+    if (products[mid].price < minimum) low = mid + 1;
+    else high = mid;
+  }
+  console.log("steps:", steps);
+  return products[low] ?? null;
+}
+
+console.log(firstAtLeast(123456).name);
+```
+
+</TryIt>
+
+About 17 steps for 100,000 products.
+
+## Check your result
+
+- An order with something you do not sell does not stop the program.
+- `serve()` with an empty line gives no error.
+- Calling `undo()` five times gives no error.
+- You can explain why you chose each structure.
+
+## Extra challenges
+
+1. VIP customers go first. Try two queues: `vip` and `line`.
+2. Add stock, and refuse orders that ask for too much.
+3. Make a button in `index.html` for each function.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| The Console is empty | `till.js` was not found | Check the file name in the **Network** tab |
+| `Identifier 'done' has already been declared` | You wrote `const done` twice | Delete the second one |
+| The total is `NaN` | The item is not in the `Map` | Check `has` before `get` |
+
+## Summary
+
+<Recap>
+
+- Choose a structure from the question it must answer.
+- One program may use many structures.
+- Measure before and after. Do not guess.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dsa-proyek-04" />
+
+<Exercise id="dsa-proyek-05" />
+
+<Exercise id="dsa-proyek-06" />
+
+<Exercise id="dsa-proyek-07" />

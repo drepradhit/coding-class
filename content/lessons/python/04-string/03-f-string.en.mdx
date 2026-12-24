@@ -1,181 +1,125 @@
 ---
-title: F-Strings
-description: Putting variables and calculations into text with f-strings, and formatting numbers with decimals, thousands separators and column widths.
+title: "F-Strings"
+description: "Put values straight into a sentence and tidy numbers and columns."
 track: python
 module: Strings
 order: 3
-duration: 13
 level: pemula
-exercises: [python-fstring-01, python-fstring-02, python-fstring-03]
 tags: [f-string, format, string]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-fstring-05, python-fstring-06, python-fstring-07]
+updatedAt: 2026-12-24
 ---
 
-## Text with blanks to fill
+## Goal
 
-<Chat>
-<Say who="kamu">Writing `"Halo " + name + ", umurmu " + str(age)` is such a pain. So many plus signs and `str()` calls.</Say>
-<Say who="bit">Use an **f-string**! Put the letter `f` before the quote, then write the variable inside curly braces: `f"Halo {name}"`. Python fills in the blanks for you.</Say>
-</Chat>
+You can write sentences with values in them, with tidy prices and columns.
 
-Picture a form with empty fields: "Name: ____, Age: ____". An f-string is that kind of form, and Python fills the fields with your variables.
+## Before you start
 
-## How to write one
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-<TryIt>
-```python
-name = "Rani"
-age = 17
-print(f"Halo {name}, umurmu {age} tahun.")
-print(f"Tahun depan kamu {age + 1} tahun.")
-print(f"Namamu huruf besar: {name.upper()}")
-```
-</TryIt>
-
-- The `f` before the quote is required.
-- Inside the braces you can put a variable, a calculation, even a method call.
-- Numbers no longer need `str()`.
-
-<MemorySteps code={`item = "kopi susu"\nprice = 18000\nqty = 2\nline = f"{qty}x {item} = Rp{price * qty}"\nprint(line)`} steps={[{ line: 1, vars: { item: "'kopi susu'" } }, { line: 2, vars: { price: "18000" } }, { line: 3, vars: { qty: "2" } }, { line: 4, vars: { line: "'2x kopi susu = Rp36000'" }, note: "Each pair of braces is filled in: qty, item, then the result of price * qty." }, { line: 5, out: "2x kopi susu = Rp36000" }]} />
-
-<Compare>
-<Side title="The old way" tone="coral" good={false}>
-
-```python
-print("Halo " + name + ", umurmu " + str(age))
-```
-
-Lots of `+`, easy to forget a space or a `str()`.
-
-</Side>
-<Side title="F-string" tone="teal" good>
-
-```python
-print(f"Halo {name}, umurmu {age}")
-```
-
-Reads like the finished sentence.
-
-</Side>
-</Compare>
-
-## Formatting numbers
-
-After the variable name, add a colon and a format code.
+## An f before the quotes
 
 <TryIt>
-```python
-price = 1250000
-pi = 3.14159265
-ratio = 0.8567
 
-print(f"{pi:.2f}")        # 2 decimals
-print(f"{price:,}")       # thousands separator
-print(f"{ratio:.1%}")     # as a percentage
-print(f"{7:03}")          # pad with zeros
+```py
+name = "Sari"
+qty = 6
+print(f"Hello {name}, you ordered {qty} donuts.")
+print(f"The total is {qty * 4000}.")
 ```
+
 </TryIt>
 
-```text
-:.2f    two decimal places          3.14
-:,      thousands separator         1,250,000
-:.1%    percent with 1 decimal      85.7%
-:03     width 3, zero padded        007
-```
+Anything inside `{ }` is worked out and its result goes into the sentence. Numbers do not need `str(...)`.
 
-<Callout type="tip">
-Python uses a comma as the thousands separator, English style. For Indonesian style (dots), a simple trick: `f"{price:,}".replace(",", ".")` gives `1.250.000`.
-</Callout>
+Remove the `f` and run it. The brackets now show as they are.
+
+## Tidy numbers
+
+After a colon you write the shape.
 
 <TryIt>
-```python
-price = 1250000
-print("Rp" + f"{price:,}".replace(",", "."))
+
+```py
+total = 1250000
+print(f"{total:,}")
+print(f"Rp{total:,}".replace(",", "."))
+print(f"{2 / 3:.2f}")
+print(f"{0.15:.0%}")
+print(f"{7:03d}")
 ```
+
 </TryIt>
 
-## Lining up columns
+| Shape | Means | Example |
+|---|---|---|
+| `:,` | Separate the thousands | `1,250,000` |
+| `:.2f` | Two decimals | `0.67` |
+| `:.0%` | A percentage | `15%` |
+| `:03d` | Three digits, filled with 0 | `007` |
 
-Format codes can also set width and alignment. Great for printing a neat receipt.
+## Straight columns
 
 <TryIt>
-```python
-print(f"{'Barang':<12}{'Harga':>10}")
-print(f"{'Kopi susu':<12}{18000:>10,}")
-print(f"{'Roti bakar':<12}{15000:>10,}")
-print(f"{'Total':<12}{33000:>10,}")
+
+```py
+print(f"{'Donut':<10}{4000:>8,}")
+print(f"{'Brownie':<10}{38000:>8,}")
+print(f"{'Pie':<10}{15000:>8,}")
 ```
+
 </TryIt>
 
-- `<12` left-aligns in a width of 12.
-- `>10` right-aligns in a width of 10.
-- `^10` centres.
+`<10` means aligned left, 10 letters wide. `>8` means aligned right, 8 wide.
 
-## Debug trick: the equals sign
-
-Add `=` after a variable name to show the name and its value together. Very helpful when hunting bugs.
+## Hunting mistakes
 
 <TryIt>
-```python
-total = 36000
-discount = 3600
-print(f"{total=}")
-print(f"{total - discount=}")
+
+```py
+price = 4000
+qty = "6"
+print(f"{price=} {qty=}")
 ```
+
 </TryIt>
+
+An `=` inside the brackets shows the name **and** its value. You can see `qty` has quotes, so it is text.
+
+## Do it in your project
 
 <Steps>
 
-1. Write `f` right before the opening quote.
-2. Put a variable or calculation inside curly braces.
-3. Add a format after a colon if needed, such as `:.2f` or `:,`.
-4. For debugging, use `=` inside the braces.
+1. In `till.py`, replace the last `print` with an f-string.
+2. Show the total as `Rp24.000`.
+3. Print a three-line receipt with cake names on the left and prices aligned right.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| It shows `{name}` | The `f` is missing | `f"..."` |
+| `Unknown format code 'f' for object of type 'str'` | A number shape for text | Convert first with `int()` or `float()` |
+| `f-string: expecting '}'` | A bracket is not closed | Count the pairs |
 
-```python
-name = "Rani"
-print("Halo {name}")
-print(f"Harga {price:2f}")
-```
-
-- Without the `f`, the braces are printed literally.
-- The dot before `2f` is missing.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-name = "Rani"
-print(f"Halo {name}")
-print(f"Harga {price:.2f}")
-```
-
-- The `f` switches the blanks on.
-- Decimal format is written `:.2f`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- An f-string has an `f` before the quote, with blanks inside curly braces.
-- A blank can hold a variable, a calculation or a method call.
-- `:.2f` for decimals, `:,` for thousands, `:.1%` for percent.
-- `<`, `>`, `^` with a number set alignment and column width.
-- An `=` inside a blank shows the name and its value for debugging.
+- `f"... {value} ..."` puts a value into a sentence.
+- `:,` for thousands, `:.2f` for decimals.
+- `{name=}` helps you hunt mistakes.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="python-fstring-01" />
-<Exercise id="python-fstring-02" />
-<Exercise id="python-fstring-03" />
+<Exercise id="python-fstring-05" />
+
+<Exercise id="python-fstring-06" />
+
+<Exercise id="python-fstring-07" />

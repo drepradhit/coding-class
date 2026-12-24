@@ -1,98 +1,139 @@
 ---
-title: Interface
-description: Tulis kode yang bekerja untuk banyak tipe lewat interface yang dipenuhi secara otomatis.
+title: "Interface"
+description: "Satu fungsi untuk banyak tipe, tanpa mendaftarkan apa pun."
 track: go
 module: Go Lanjut
 order: 1
-duration: 7
 level: menengah
-exercises: [go-interface-01, go-interface-02]
 tags: [interface, polymorphism, Stringer, implicit]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-interface-03, go-interface-04, go-interface-05]
+updatedAt: 2026-12-24
 ---
 
-## Interface = daftar kemampuan
+## Tujuan
+
+Kamu bisa menulis fungsi yang menerima benda apa pun, asal benda itu punya kemampuan yang kamu butuhkan.
+
+## Sebelum mulai
+
+Go dari [materi pertama](/belajar/go/dasar-go/halo-go), dan folder `belajar-go` terbuka di VS Code bersama terminalnya.
+
+## Apa pun yang punya harga
+
+Buat `shapes/main.go`:
 
 ```go
-type Shape interface {
-    Area() float64
+package main
+
+import "fmt"
+
+type Product interface {
+	Price() int
 }
 
-type Rect struct{ W, H float64 }
-type Circle struct{ R float64 }
+type PlainCake struct{}
 
-func (r Rect) Area() float64   { return r.W * r.H }
-func (c Circle) Area() float64 { return 3.14 * c.R * c.R }
+func (PlainCake) Price() int { return 7000 }
 
-func total(shapes []Shape) float64 {
-    sum := 0.0
-    for _, s := range shapes {
-        sum += s.Area()
-    }
-    return sum
+type GiftBox struct{ Cakes int }
+
+func (g GiftBox) Price() int { return g.Cakes*7000 + 5000 }
+
+func total(order []Product) int {
+	sum := 0
+	for _, product := range order {
+		sum += product.Price()
+	}
+	return sum
 }
 
 func main() {
-    fmt.Println(total([]Shape{Rect{2, 3}, Circle{1}}))
+	order := []Product{PlainCake{}, GiftBox{Cakes: 4}}
+	fmt.Println(total(order))
+
+	for _, product := range order {
+		switch p := product.(type) {
+		case GiftBox:
+			fmt.Println("Paket isi", p.Cakes)
+		default:
+			fmt.Println("Satu kue")
+		}
+	}
 }
 ```
 
+```bash
+go run ./shapes
+```
+
 <Output>
-9.14
+40000
+Satu kue
+Paket isi 4
 </Output>
 
-<Chat>
-<Say who="kamu">Di mana tulisan `implements Shape`-nya?</Say>
-<Say who="bit">Tidak ada! Di Go, tipe apa pun yang punya method `Area() float64` **otomatis** memenuhi `Shape`. Kalau bisa berjalan seperti bebek dan bersuara seperti bebek...</Say>
-</Chat>
+`Product` berarti "apa pun yang punya `Price() int`". `PlainCake` dan `GiftBox` tidak menulis bahwa mereka sebuah `Product`. Cukup punya method-nya, dan Go mengenalinya sendiri.
 
-<Compare>
-<Side title="Java / C#" tone="sky">
+`product.(type)` di dalam `switch` bertanya jenis aslinya. Pakai ini hanya kalau memang perlu.
 
-Class harus menulis `implements` secara eksplisit.
+## Kalau method-nya belum ada
 
-</Side>
-<Side title="Go" tone="teal">
-
-Cukup punya method yang cocok. Interface dipenuhi diam-diam.
-
-</Side>
-</Compare>
-
-## Interface kecil itu kuat
-
-Interface bawaan Go biasanya hanya berisi satu method. Contohnya `fmt.Stringer`:
+Buat `candle/main.go`:
 
 ```go
-type Stringer interface {
-    String() string
+package main
+
+import "fmt"
+
+type Product interface {
+	Price() int
 }
 
-func (r Rect) String() string {
-    return fmt.Sprintf("Persegi %vx%v", r.W, r.H)
-}
+type Candle struct{}
 
-fmt.Println(Rect{2, 3})
+func main() {
+	var product Product = Candle{}
+	fmt.Println(product.Price())
+}
+```
+
+```bash
+go run ./candle
 ```
 
 <Output>
-Persegi 2x3
+candle/main.go:12:24: cannot use Candle&#123;&#125; (value of struct type Candle) as Product value in variable declaration: Candle does not implement Product (missing method Price)
 </Output>
 
-Karena `Rect` sekarang punya `String()`, `fmt.Println` otomatis memakainya.
+Baca bagian terakhirnya: `missing method Price`. Itu yang harus ditulis.
+
+## Interface yang sudah sering kamu pakai
+
+`error` adalah interface dengan satu method: `Error() string`. Karena itu kamu bisa membuat jenis error sendiri. Interface kecil seperti ini lebih mudah dipenuhi daripada yang besar.
+
+<Exercise id="go-interface-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `missing method Price` | Method belum ditulis | Tulis dengan nama dan tipe yang persis sama |
+| `method Price has pointer receiver` | Method memakai `*`, tapi yang diberikan bukan alamat | `&GiftBox{...}` |
+| `panic: ... nil pointer dereference` | Interface-nya masih kosong | Isi dulu sebelum memanggil method |
 
 ## Ringkasan
 
 <Recap>
 
-- `type Nama interface { Method() Tipe }` mendaftar kemampuan.
-- Tipe memenuhi interface secara otomatis kalau punya semua method-nya.
-- Fungsi yang menerima interface bekerja untuk semua tipe yang memenuhinya.
-- Buat interface kecil: satu atau dua method.
+- Interface menyebut kemampuan, bukan jenis.
+- Tipe memenuhinya otomatis kalau method-nya ada.
+- Interface kecil lebih berguna.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="go-interface-01" />
-<Exercise id="go-interface-02" />
+<Exercise id="go-interface-04" />
+
+<Exercise id="go-interface-05" />

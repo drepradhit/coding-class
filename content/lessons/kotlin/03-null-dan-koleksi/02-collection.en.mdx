@@ -1,95 +1,159 @@
 ---
-title: Collections
-description: Use read-only and mutable Lists, Sets, and Maps, then process them with filter, map, and friends.
+title: "Lists, Sets and Maps"
+description: "Keep a list of cakes, look up prices, then filter and sort."
 track: kotlin
 module: Null and Collections
 order: 2
-duration: 8
 level: menengah
-exercises: [kotlin-koleksi-01, kotlin-koleksi-02]
 tags: [listOf, mutableListOf, mapOf, setOf, filter, map, sortedBy]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-koleksi-03, kotlin-koleksi-04, kotlin-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## Read-only or changeable
+## Goal
 
-<Compare>
-<Side title="listOf, setOf, mapOf" tone="sky">
+You can pick the right collection and work on it in one line.
 
-Read-only. No `add` or `remove`.
+## Before you start
 
-</Side>
-<Side title="mutableListOf, ..." tone="teal">
+The Kotlin compiler from the [first lesson](/belajar/kotlin/dasar-kotlin/halo-kotlin), and the folder `learn-kotlin` open in VS Code together with its terminal.
 
-Can be added to, changed, and removed from.
+## Three collections
 
-</Side>
-</Compare>
+Create `cakes.kt`:
 
 ```kotlin
-val days = listOf("Mon", "Tue", "Wed")
-val bag = mutableListOf("bread")
-bag.add("key")
-bag.remove("bread")
-println("$days ${days.size} $bag")
+fun main() {
+    val cakes = mutableListOf("Donut", "Pie")
+    cakes.add("Tart")
+    cakes.remove("Pie")
+    println(cakes)
+    println("${cakes[0]}, ${cakes.size}")
 
-val tags = setOf("kotlin", "android", "kotlin")
-println(tags)
+    val prices = mutableMapOf("Donut" to 7000, "Tart" to 15000)
+    prices["Pie"] = 12000
+    for ((name, price) in prices) {
+        println("$name = $price")
+    }
 
-val stock = mutableMapOf("coffee" to 10, "tea" to 4)
-stock["milk"] = 7
-stock["tea"] = stock.getValue("tea") - 1
-println(stock)
-println(stock["bread"] ?: 0)
+    val customers = setOf("Sari", "Budi", "Sari")
+    println("${customers.size} ${"Budi" in customers}")
+}
+```
+
+```bash
+kotlinc cakes.kt -include-runtime -d cakes.jar
+```
+
+```bash
+java -jar cakes.jar
 ```
 
 <Output>
-[Mon, Tue, Wed] 3 [key]
-[kotlin, android]
-\{coffee=10, tea=3, milk=7\}
-0
+[Donut, Tart]
+Donut, 2
+Donut = 7000
+Tart = 15000
+Pie = 12000
+2 true
 </Output>
 
-## Collection operations
+| Cannot change | Can change | For |
+|---|---|---|
+| `listOf` | `mutableListOf` | A sequence, counting from 0 |
+| `mapOf` | `mutableMapOf` | Looking up a value by key |
+| `setOf` | `mutableSetOf` | Only the different ones |
+
+`"Donut" to 7000` makes one pair of a key and a value.
+
+## A list you cannot add to
+
+Create `fixedlist.kt`:
 
 ```kotlin
-data class Player(val name: String, val level: Int)
+fun main() {
+    val cakes = listOf("Donut")
+    cakes.add("Tart")
+}
+```
 
-val players = listOf(
-    Player("Rani", 12), Player("Bimo", 5), Player("Citra", 20)
-)
-
-println(players.filter { it.level >= 10 }.map { it.name })
-println(players.sortedByDescending { it.level }.first().name)
-println(players.sumOf { it.level })
-println(players.any { it.level > 15 })
+```bash
+kotlinc fixedlist.kt -include-runtime -d fixedlist.jar
 ```
 
 <Output>
-[Rani, Citra]
-Citra
-37
-true
+fixedlist.kt:3:11: error: unresolved reference 'add'.
+    cakes.add("Tart")
+          ^^^
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="filter">Keep some</FlowStep>
-<FlowStep icon="fix" title="map">Transform</FlowStep>
-<FlowStep icon="list" title="sortedBy">Sort</FlowStep>
-<FlowStep icon="bag" title="sumOf / any / first">Summarize</FlowStep>
-</Flow>
+Start with `listOf`. Change to `mutableListOf` only when the contents really change.
+
+## Filter, change, sort
+
+Create `chain.kt`:
+
+```kotlin
+data class Cake(val name: String, val price: Int)
+
+fun main() {
+    val menu = listOf(Cake("Tart", 15000), Cake("Donut", 7000), Cake("Pie", 12000))
+
+    println(menu.filter { it.price <= 12000 }.map { it.name })
+    println(menu.sumOf { it.price })
+    println(menu.sortedBy { it.price }.joinToString { it.name })
+    println(menu.maxByOrNull { it.price }?.name)
+    println(menu.groupBy { it.price > 10000 }.mapValues { it.value.size })
+}
+```
+
+```bash
+kotlinc chain.kt -include-runtime -d chain.jar
+```
+
+```bash
+java -jar chain.jar
+```
+
+<Output>
+[Donut, Pie]
+34000
+Donut, Pie, Tart
+Tart
+&#123;true=2, false=1&#125;
+</Output>
+
+| Step | What it does |
+|---|---|
+| `filter { test }` | Keeps what passes |
+| `map { change }` | Changes every item |
+| `sumOf { number }` | Adds them up |
+| `sortedBy { number }` | A new, sorted list |
+| `groupBy { ... }` | Groups them by the answer |
+
+<Exercise id="kotlin-koleksi-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Unresolved reference 'add'` | The list came from `listOf` | `mutableListOf` |
+| `IndexOutOfBoundsException` | A number past the end | `cakes.getOrNull(9)` |
+| A number from a map is refused | The key may be missing | `prices["Pie"] ?: 0` |
 
 ## Summary
 
 <Recap>
 
-- `listOf`/`setOf`/`mapOf` are read-only; the `mutable...Of` versions can change.
-- Maps are built from `key to value` pairs.
-- `filter`, `map`, `sortedBy`, `sumOf`, `any`, `first` process collections without manual loops.
+- `listOf` first, `mutableListOf` when it changes.
+- `filter`, `map` and `sortedBy` give a new list.
+- `map[key]` may be `null`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="kotlin-koleksi-01" />
-<Exercise id="kotlin-koleksi-02" />
+<Exercise id="kotlin-koleksi-04" />
+
+<Exercise id="kotlin-koleksi-05" />

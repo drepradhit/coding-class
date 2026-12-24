@@ -1,87 +1,137 @@
 ---
-title: GROUP BY and HAVING
-description: Calculate summaries per group, then filter the groups with HAVING.
+title: "GROUP BY and HAVING"
+description: "Count per category or per customer, and filter the counted result."
 track: sql
 module: Working with Data
 order: 2
-duration: 7
 level: menengah
-exercises: [sql-group-01, sql-group-02, sql-group-03]
 tags: [group by, having, aggregate]
-updatedAt: 2026-12-06
+duration: 12
+exercises: [sql-group-04, sql-group-05, sql-group-06, sql-group-07]
+updatedAt: 2026-12-24
 ---
 
-## A summary per group
+## Goal
 
-<Chat>
-<Say who="kamu">I want the number of products in each category.</Say>
-<Say who="bit">`GROUP BY category` drops rows into one "bucket" per category, then `COUNT` runs for each bucket.</Say>
-</Chat>
+You can make a "how many products per category" report and show only the groups that are large enough.
 
-<Flow>
-<FlowStep icon="database" title="All rows">10 products</FlowStep>
-<FlowStep icon="puzzle" title="GROUP BY">Buckets: Minuman, Makanan, Camilan</FlowStep>
-<FlowStep icon="list" title="COUNT per bucket">4, 3, 3</FlowStep>
-</Flow>
+## Before you start
+
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## One row per group
 
 <TryIt>
+
 ```sql
-SELECT category, COUNT(*) AS items, AVG(price) AS avg_price
+SELECT category, COUNT(*) AS total
 FROM products
 GROUP BY category;
 ```
+
 </TryIt>
 
+What happens, step by step:
+
+<Steps>
+
+1. `FROM` takes the 10 products.
+2. `GROUP BY` piles them up by category: 4 drinks, 3 meals, 3 snacks.
+3. `COUNT(*)` counts each pile.
+4. `SELECT` shows one row per pile.
+
+</Steps>
+
+## The golden rule
+
+Every column in `SELECT` must be **in `GROUP BY`** or **inside an aggregate function**.
+
+Why? The pile of drinks holds four names. Which one should be shown? SQLite picks one without telling you. PostgreSQL refuses with an error, which is safer.
+
+## A useful report
+
 <TryIt>
+
 ```sql
-SELECT customer_id, SUM(quantity) AS total_items
-FROM orders
-GROUP BY customer_id
-ORDER BY total_items DESC;
+SELECT category,
+       COUNT(*) AS products,
+       ROUND(AVG(price)) AS average_price,
+       SUM(stock) AS stock
+FROM products
+GROUP BY category
+ORDER BY average_price DESC;
 ```
+
 </TryIt>
 
-## WHERE or HAVING?
+## Filter the groups: `HAVING`
 
-<Compare>
-<Side title="WHERE" tone="sky" good>
-
-Filters **rows** before grouping.
-
-</Side>
-<Side title="HAVING" tone="sun" good>
-
-Filters **groups** after they're counted. It can use `COUNT`, `SUM` and friends.
-
-</Side>
-</Compare>
+"Which customers ordered at least three times?"
 
 <TryIt>
+
 ```sql
-SELECT customer_id, COUNT(*) AS orders_count
+SELECT customer_id, COUNT(*) AS orders
 FROM orders
-WHERE quantity >= 1
 GROUP BY customer_id
 HAVING COUNT(*) >= 3;
 ```
+
 </TryIt>
 
-<Callout type="tip">
-Columns in `SELECT` should be ones listed in `GROUP BY` or results of aggregate functions.
-</Callout>
+| | `WHERE` | `HAVING` |
+|---|---|---|
+| Filters | Rows | Groups |
+| Runs | Before counting | After counting |
+| May use `COUNT`, `SUM`? | No | Yes |
+
+## Both together
+
+<TryIt>
+
+```sql
+SELECT category, COUNT(*) AS cheap_products
+FROM products
+WHERE price < 20000
+GROUP BY category
+HAVING COUNT(*) >= 2
+ORDER BY cheap_products DESC;
+```
+
+</TryIt>
+
+First drop the expensive ones, pile up, count, then drop the piles that are too small. `Makanan` is missing because it has no product below 20000.
+
+## The full order of writing
+
+```text
+SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT
+```
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `misuse of aggregate` | `COUNT(*)` inside `WHERE` | Move it to `HAVING` |
+| Only one row | You forgot `GROUP BY` | Add it, with the column to group by |
+| An odd product name in each group | That column is not in `GROUP BY` | Follow the golden rule |
 
 ## Summary
 
 <Recap>
 
-- `GROUP BY column` groups rows; aggregates are then calculated per group.
-- `WHERE` filters rows before grouping; `HAVING` filters groups afterwards.
-- Order: `SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY … LIMIT`.
+- `GROUP BY` makes one row for each different value.
+- Columns in `SELECT` are in `GROUP BY` or inside an aggregate function.
+- `WHERE` filters rows, `HAVING` filters groups.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-group-01" />
-<Exercise id="sql-group-02" />
-<Exercise id="sql-group-03" />
+<Exercise id="sql-group-04" />
+
+<Exercise id="sql-group-05" />
+
+<Exercise id="sql-group-06" />
+
+<Exercise id="sql-group-07" />

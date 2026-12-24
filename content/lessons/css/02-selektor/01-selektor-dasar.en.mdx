@@ -1,193 +1,116 @@
 ---
-title: Basic Selectors
-description: Picking elements by tag name, class and id, and grouping several selectors at once.
+title: "Basic selectors"
+description: "Choose elements by tag, class and id."
 track: css
 module: Selectors
 order: 1
-duration: 14
 level: pemula
-exercises: [css-selektor-01, css-selektor-02, css-selektor-03]
 tags: [selector, class, id, grouping, universal]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-selektor-05, css-selektor-06, css-selektor-07]
+updatedAt: 2026-12-24
 ---
 
-## Calling the right elements
+## Goal
 
-<Chat>
-<Say who="kamu">If I write `p { color: red; }`, every paragraph turns red. What if I only want one red paragraph?</Say>
-<Say who="bit">That's what selectors are for. Picture a teacher calling students: "Everyone!", "Everyone in the scout club!", or "Budi, roll number 7!". CSS selectors work the same way.</Say>
-</Chat>
+You can choose all elements of a kind, a group of them or just one.
 
-<Flow>
-<FlowStep icon="user" title="Tag name">`p` = every student in class</FlowStep>
-<FlowStep icon="list" title="Class">`.scout` = every member of a group</FlowStep>
-<FlowStep icon="search" title="Id">`#budi` = one unique person</FlowStep>
-</Flow>
+## Before you start
 
-## 1. Element (tag) selectors
+Open `style.css` and `index.html` in your `rani-shop` project.
 
-An element selector uses the tag name as is. It selects **every** element with that tag.
+## Three main selectors
 
 <TryIt>
+
 ```html
 <style>
-  h2 { color: teal; }
-  li { font-size: 18px; }
-</style>
-
-<h2>Drinks Menu</h2>
-<ul>
-  <li>Sweet iced tea</li>
-  <li>Kopi tubruk</li>
-  <li>Avocado juice</li>
-</ul>
-```
-</TryIt>
-
-## 2. Class selectors
-
-A class is a label you attach yourself with the `class` attribute. In CSS a class is written with a **dot** in front. Many elements can share a class, and one element can have several classes (separated by spaces).
-
-<TryIt>
-```html
-<style>
+  p { color: dimgray; }
   .price { color: seagreen; font-weight: bold; }
-  .sold-out { color: gray; text-decoration: line-through; }
+  #promo { background: gold; }
 </style>
 
-<p>Sweet iced tea <span class="price">Rp5.000</span></p>
-<p>Kopi tubruk <span class="price">Rp6.000</span></p>
-<p>Avocado juice <span class="price sold-out">Rp12.000</span></p>
+<p id="promo">Buy 5, get 1 free</p>
+<p>Sugar donut <span class="price">4,000</span></p>
+<p>Chocolate donut <span class="price">5,000</span></p>
 ```
+
 </TryIt>
 
-Look at the avocado juice price. It has two classes, `price` and `sold-out`, so it gets styles from both. Grey wins because the `.sold-out` rule comes later.
+| Selector | Chooses | In HTML |
+|---|---|---|
+| `p` | Every `<p>` | `<p>` |
+| `.price` | Everything with the class `price` | `class="price"` |
+| `#promo` | The one element with the id `promo` | `id="promo"` |
 
-## 3. Id selectors
+The dot and hash are only written in CSS. In HTML you write just the name.
 
-An id is written with a **hash** `#`. An `id` value must be unique: only **one** element on a page may use it.
+**Get used to classes.** Tags are too broad, and an `id` is for one element only.
+
+## Combining selectors
+
+Mind the spaces and commas:
+
+| You write | Meaning |
+|---|---|
+| `h1, h2` | `h1` **or** `h2` |
+| `p.price` | A `<p>` that **also** has the class `price` |
+| `.card.promo` | An element with **both** classes |
+| `.card .price` | A `price` **inside** a `card` |
 
 <TryIt>
+
 ```html
 <style>
-  #main-promo {
-    background: gold;
-    padding: 12px;
-  }
+  h1, h2 { color: firebrick; }
+  .card { border: 1px solid gray; padding: 8px; }
+  .card.promo { border-color: firebrick; }
+  .card .price { font-size: 20px; }
 </style>
 
-<div id="main-promo">20% off every Friday!</div>
-<p>Everything else is regular price.</p>
+<h1>Rani's Cake Shop</h1>
+<h2>Menu</h2>
+<div class="card promo">Pineapple tarts <span class="price">50,000</span></div>
+<div class="card">Sponge cake <span class="price">38,000</span></div>
+<p>Delivery <span class="price">10,000</span></p>
 ```
+
 </TryIt>
 
-<Callout type="tip">
-For styling, prefer **classes**. Ids are very strong (you'll see why in the specificity lesson), which makes them hard to override. Ids fit better for jump links like `href="#contact"`, connecting a `label`, and JavaScript.
-</Callout>
+The delivery price stays small, because it is not inside a `.card`.
 
-## 4. The universal selector
-
-The asterisk `*` selects **every** element. It's usually used for base settings at the top of a CSS file.
-
-```css
-* {
-  margin: 0;
-  box-sizing: border-box;
-}
-```
-
-## 5. Grouping: one style for several selectors
-
-When several selectors need the same style, separate them with **commas**. It saves typing and keeps the style consistent.
-
-<TryIt>
-```html
-<style>
-  h1, h2, h3 {
-    font-family: Georgia, serif;
-    color: #6d4c41;
-  }
-</style>
-
-<h1>Grandma's Recipes</h1>
-<h2>Layer Cake</h2>
-<h3>Ingredients</h3>
-<p>Rice flour, coconut milk, sugar.</p>
-```
-</TryIt>
-
-## 6. Combining a tag and a class
-
-Selectors can be glued together **without a space** to narrow the choice. `p.note` means "a paragraph with the class note". `.price.sold-out` means "an element with both price **and** sold-out".
-
-<TryIt>
-```html
-<style>
-  .note { color: purple; }
-  p.note { font-style: italic; }
-  .price.sold-out { background: #eee; }
-</style>
-
-<p class="note">A note paragraph: purple and italic.</p>
-<div class="note">A note div: purple only.</div>
-<span class="price sold-out">Rp12.000</span>
-```
-</TryIt>
-
-<Callout type="warning">
-Spaces matter. `p.note` (no space) selects paragraphs with the note class. `p .note` (with a space) selects elements with the note class **inside** a paragraph. That's a combinator, the next lesson.
-</Callout>
-
-## Choosing a selector
+## Do it in your project
 
 <Steps>
 
-1. Base style for all elements of a kind (every `p`, every `a`): use a tag selector.
-2. Style for a specific component (card, button, price): use a class.
-3. The same style in several places: group them with commas.
-4. Avoid styling through ids unless you really need to.
+1. Give every cake the class `card` and every price the class `price`. Done in the HTML course already? Move on.
+2. Give `.card` a border and `padding`, as in the example.
+3. Give one cake the extra class `promo` and a different border colour.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| A class rule does nothing | The dot is missing: `price { }` | Write `.price` |
+| `.card.price` matches nothing | It means "has both classes" | Use a space: `.card .price` |
+| The class is not recognised | Upper and lower case differ | Match them exactly |
 
-```css
-price { color: green; }
-.#promo { color: red; }
-```
-
-The dot for the class is missing, so the browser looks for a tag called `price`. Dot and hash are mixed up.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```css
-.price { color: green; }
-#promo { color: red; }
-```
-
-A dot for classes, a hash for ids. In the HTML the sign isn't written: `class="price"`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `p` selects every p tag, `.name` selects a class, `#name` selects an id.
-- One element can have many classes, separated by spaces in `class`.
-- `*` selects every element.
-- Commas group several selectors into one rule.
-- Selectors glued without a space (`p.note`) narrow the choice.
+- Tags have no mark, classes a dot, ids a hash.
+- A comma means "or", a space means "inside".
+- Prefer classes.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-selektor-01" />
-<Exercise id="css-selektor-02" />
-<Exercise id="css-selektor-03" />
+<Exercise id="css-selektor-05" />
+
+<Exercise id="css-selektor-06" />
+
+<Exercise id="css-selektor-07" />

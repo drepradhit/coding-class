@@ -1,0 +1,83 @@
+---
+title: "Business logic testing"
+description: "Find weaknesses in a shop's rules rather than in its code."
+track: cyber
+module: "Application defense"
+order: 12
+duration: 20
+level: pemula
+exercises: [cyber-p4-l12-02, cyber-p4-l12-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test business rules with requests that all look normal.
+
+## Before you start
+
+You have seen technical weaknesses in earlier lessons. Here there are no quotes or scripts. The rules are what you test.
+
+## Start from the rules
+
+Write the business rules first, then ask "what if they are not followed?"
+
+| Rule | Test question |
+|---|---|
+| The shop sets the price | What if I send my own? |
+| At least 1 item | What about 0 or -1? |
+| A coupon works once | What if I send it twice? |
+| Pay first, then ship | What if I skip the payment step? |
+
+<Run cmd={"curl -b \"sesi=7f3a-budi\" -d \"id=1&jumlah=2\" http://aman.lab/checkout"} />
+
+That is the baseline: the server works out the price from the product number and quantity.
+
+## Requests that arrive together
+
+A coupon is checked, then recorded as used. If two requests arrive between those steps, both pass. This is a **race condition**.
+
+The fix is to let the database refuse, for example with a unique rule:
+
+```sql
+CREATE UNIQUE INDEX one_coupon ON coupon_uses (user_id, code);
+```
+
+## The fix in code
+
+```js
+const product = await db.products.find(id);
+if (!Number.isInteger(quantity) || quantity < 1) return res.status(400).end();
+const total = product.price * quantity;   // price from the database, not the request
+```
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l12-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Relying on a scanner | Tools do not know the business rules. Ask the owner |
+| Concluding without knowing the rule | First confirm what should happen |
+| Testing real payments | Use a lab or the payment provider's test mode |
+
+## Summary
+
+<Recap>
+
+- Write the rules, then test what happens when they are broken.
+- The server computes price, quantity and status.
+- "Only once" rules are enforced in the database.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l12-03" />

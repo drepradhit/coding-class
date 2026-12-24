@@ -1,269 +1,404 @@
 ---
-title: "Final Project: Online Store App"
-description: Building a complete online store app combining all React concepts learned in this course.
+title: "Final Project: Rani's Shop"
+description: "Build a complete cake shop, from an empty project to a page others can open."
 track: react
 module: Final Project
 order: 1
-duration: 60
 level: menengah
-exercises: [react-final-project-01, react-final-project-02, react-final-project-03]
 tags: [final project, online store, full app, React Router, Zustand, TypeScript]
-updatedAt: 2026-12-07
+duration: 90
+exercises: [react-final-project-04, react-final-project-05, react-final-project-06, react-final-project-07]
+updatedAt: 2026-12-24
 ---
 
-## All concepts in one app
+## Goal
 
-<Chat>
-<Say who="kamu">I've mastered all the React concepts. What now?</Say>
-<Say who="bit">Time to build something real! We'll make a simple online store. It will use routing, global state, API fetching, TypeScript, and everything you've learned.</Say>
-</Chat>
+A shop with a menu from a server, search, a cart that is remembered, tests, and an address on the internet.
 
-This final project is an online store with:
+## Before you start
 
-- Product list page with category filtering
-- Product detail page
-- Global shopping cart (Zustand)
-- Simple checkout flow
-- Order confirmation page
-- Full routing (React Router)
-- TypeScript
-- Responsive layout
+- [Node.js](https://nodejs.org) is installed. Not yet? Follow [Create a React Project](/belajar/react/pengenalan/setup-vite).
+- All lessons up to [Test Components](/belajar/react/testing/rtl).
 
-## Project structure
+## 1. A new project
 
-```text
-src/
-  components/
-    ui/
-      Button.tsx
-      Card.tsx
-      Badge.tsx
-    layout/
-      Header.tsx
-      Footer.tsx
-      Layout.tsx
-    product/
-      ProductCard.tsx
-      ProductGrid.tsx
-      CategoryFilter.tsx
-    cart/
-      CartSidebar.tsx
-      CartItem.tsx
-  pages/
-    HomePage.tsx
-    ProductDetailPage.tsx
-    CartPage.tsx
-    CheckoutPage.tsx
-    OrderConfirmationPage.tsx
-  stores/
-    cartStore.ts
-  hooks/
-    useProducts.ts
-    useDebounce.ts
-  types/
-    index.ts
-  App.tsx
-  main.tsx
+```bash
+npm create vite@latest rani-shop -- --template react
+cd rani-shop
+npm install
+npm install -D vitest
+npm pkg set scripts.test=vitest
+npm run dev
 ```
 
-## Data types (TypeScript)
+Open the folder `rani-shop` in VS Code. Leave this terminal on and open a second one for other commands.
 
-```ts
-// src/types/index.ts
-export interface Product {
-  id: number;
-  name: string;
-  price: number;
-  category: string;
-  image: string;
-  description: string;
-  rating: number;
-  stock: number;
+## 2. The data
+
+Create `public/menu.json`:
+
+```json
+[
+  { "id": "donut", "name": "Donut", "price": 7000 },
+  { "id": "pie", "name": "Apple pie", "price": 12000 },
+  { "id": "tart", "name": "Strawberry tart", "price": 15000 }
+]
+```
+
+Check: [http://localhost:5173/menu.json](http://localhost:5173/menu.json) shows it.
+
+## 3. The cart's rules, without anything to see
+
+Create `src/cart.js`:
+
+```js
+export function cartReducer(cart, action) {
+  switch (action.type) {
+    case "add":
+      return { ...cart, [action.id]: (cart[action.id] ?? 0) + 1 };
+    case "less": {
+      const { [action.id]: quantity = 0, ...rest } = cart;
+      return quantity > 1 ? { ...rest, [action.id]: quantity - 1 } : rest;
+    }
+    case "clear":
+      return {};
+    default:
+      throw new Error("Unknown action: " + action.type);
+  }
 }
 
-export interface CartItem {
-  product: Product;
-  quantity: number;
+export function cartTotal(cart, menu) {
+  return menu.reduce((sum, cake) => sum + cake.price * (cart[cake.id] ?? 0), 0);
 }
 
-export interface Order {
-  id: string;
-  items: CartItem[];
-  total: number;
-  date: string;
-  status: "pending" | "processing" | "completed";
+export function rupiah(amount) {
+  return "Rp" + amount.toLocaleString("id-ID");
 }
 ```
 
-## Cart store (Zustand + TypeScript)
+The cart is an object: `{ donut: 2 }` means two donuts. Prices are not kept in the cart, because they belong to the menu.
 
-```ts
-// src/stores/cartStore.ts
-import { create } from "zustand";
-import type { Product, CartItem } from "../types";
+## 4. Test the rules
 
-interface CartStore {
-  items: CartItem[];
-  add: (product: Product) => void;
-  remove: (id: number) => void;
-  updateQuantity: (id: number, quantity: number) => void;
-  clear: () => void;
-  total: () => number;
-}
+Create `src/cart.test.js`:
 
-export const useCart = create<CartStore>((set, get) => ({
-  items: [],
+```js
+import { expect, test } from "vitest";
+import { cartReducer, cartTotal, rupiah } from "./cart.js";
 
-  add: (product) =>
-    set((state) => {
-      const existing = state.items.find((i) => i.product.id === product.id);
-      if (existing) {
-        return {
-          items: state.items.map((i) =>
-            i.product.id === product.id ? { ...i, quantity: i.quantity + 1 } : i
-          ),
-        };
+const menu = [
+  { id: "donut", price: 7000 },
+  { id: "pie", price: 12000 },
+];
+
+test("adds and takes away", () => {
+  let cart = cartReducer({}, { type: "add", id: "donut" });
+  cart = cartReducer(cart, { type: "add", id: "donut" });
+  expect(cart).toEqual({ donut: 2 });
+
+  cart = cartReducer(cart, { type: "less", id: "donut" });
+  cart = cartReducer(cart, { type: "less", id: "donut" });
+  expect(cart).toEqual({});
+});
+
+test("works out the total", () => {
+  expect(cartTotal({ donut: 2, pie: 1 }, menu)).toBe(26000);
+  expect(rupiah(26000)).toBe("Rp26.000");
+});
+```
+
+In the second terminal:
+
+```bash
+npx vitest run
+```
+
+It has to say `2 passed` before you go on.
+
+## 5. Get the menu
+
+Create `src/useMenu.js`:
+
+```js
+import { useEffect, useState } from "react";
+
+export function useMenu() {
+  const [state, setState] = useState({ status: "loading", menu: [] });
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function load() {
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}menu.json`, { signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        setState({ status: "ready", menu: await response.json() });
+      } catch (error) {
+        if (error.name !== "AbortError") setState({ status: "error", menu: [] });
       }
-      return { items: [...state.items, { product, quantity: 1 }] };
-    }),
+    }
 
-  remove: (id) =>
-    set((state) => ({ items: state.items.filter((i) => i.product.id !== id) })),
+    load();
+    return () => controller.abort();
+  }, []);
 
-  updateQuantity: (id, quantity) =>
-    set((state) => ({
-      items: quantity <= 0
-        ? state.items.filter((i) => i.product.id !== id)
-        : state.items.map((i) => i.product.id === id ? { ...i, quantity } : i),
-    })),
-
-  clear: () => set({ items: [] }),
-
-  total: () => get().items.reduce((acc, i) => acc + i.product.price * i.quantity, 0),
-}));
+  return state;
+}
 ```
 
-## Routing in App.tsx
+`import.meta.env.BASE_URL` keeps the address right when your site is placed inside a folder.
 
-```tsx
-// src/App.tsx
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { lazy, Suspense } from "react";
-import Layout from "./components/layout/Layout";
+## 6. Show the menu
 
-const HomePage = lazy(() => import("./pages/HomePage"));
-const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
-const CartPage = lazy(() => import("./pages/CartPage"));
-const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
-const OrderConfirmationPage = lazy(() => import("./pages/OrderConfirmationPage"));
+Create `src/Menu.jsx`:
+
+```jsx
+import { useState } from "react";
+import { rupiah } from "./cart.js";
+
+export default function Menu({ menu, onAdd }) {
+  const [query, setQuery] = useState("");
+  const found = menu.filter((cake) => cake.name.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <section>
+      <h2>Menu</h2>
+      <label htmlFor="search">Search cakes</label>
+      <input id="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+      {found.length === 0 && <p>No cakes match.</p>}
+      <ul className="menu">
+        {found.map((cake) => (
+          <li key={cake.id}>
+            <h3>{cake.name}</h3>
+            <p>{rupiah(cake.price)}</p>
+            <button aria-label={`Add ${cake.name}`} onClick={() => onAdd(cake.id)}>
+              Add
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+## 7. Show the cart
+
+Create `src/Cart.jsx`:
+
+```jsx
+import { cartTotal, rupiah } from "./cart.js";
+
+export default function Cart({ cart, menu, dispatch, onOrder }) {
+  const lines = menu.filter((cake) => cart[cake.id]);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    onOrder(data.get("customer").trim());
+  }
+
+  if (lines.length === 0) {
+    return (
+      <section>
+        <h2>Cart</h2>
+        <p>Your cart is empty.</p>
+      </section>
+    );
+  }
+
+  return (
+    <section>
+      <h2>Cart</h2>
+      <ul>
+        {lines.map((cake) => (
+          <li key={cake.id}>
+            {cart[cake.id]} × {cake.name}{" "}
+            <button aria-label={`Less ${cake.name}`} onClick={() => dispatch({ type: "less", id: cake.id })}>
+              −
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p>
+        Total: <strong>{rupiah(cartTotal(cart, menu))}</strong>
+      </p>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="customer">Your name</label>
+        <input id="customer" name="customer" required />
+        <button>Order</button>
+      </form>
+    </section>
+  );
+}
+```
+
+## 8. Put it together
+
+Replace everything in `src/App.jsx`:
+
+```jsx
+import { useEffect, useReducer, useState } from "react";
+import Cart from "./Cart.jsx";
+import Menu from "./Menu.jsx";
+import { cartReducer } from "./cart.js";
+import { useMenu } from "./useMenu.js";
 
 export default function App() {
+  const { status, menu } = useMenu();
+  const [cart, dispatch] = useReducer(cartReducer, null, () => JSON.parse(localStorage.getItem("cart")) ?? {});
+  const [customer, setCustomer] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
+  function handleAdd(id) {
+    setCustomer("");
+    dispatch({ type: "add", id });
+  }
+  function handleOrder(name) {
+    setCustomer(name);
+    dispatch({ type: "clear" });
+  }
+
   return (
-    <BrowserRouter>
-      <Suspense fallback={<div>Loading...</div>}>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="products/:id" element={<ProductDetailPage />} />
-            <Route path="cart" element={<CartPage />} />
-            <Route path="checkout" element={<CheckoutPage />} />
-            <Route path="orders/:id" element={<OrderConfirmationPage />} />
-          </Route>
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <main>
+      <h1>Rani's Shop</h1>
+      {status === "loading" && <p>Loading the menu...</p>}
+      {status === "error" && <p role="alert">The menu did not load. Reload this page.</p>}
+      {status === "ready" && (
+        <>
+          <Menu menu={menu} onAdd={handleAdd} />
+          <Cart cart={cart} menu={menu} dispatch={dispatch} onOrder={handleOrder} />
+        </>
+      )}
+      <p role="status">{customer && `Thank you, ${customer}!`}</p>
+    </main>
   );
 }
 ```
 
-## Header with cart indicator
+Replace everything in `src/index.css`:
 
-```tsx
-// src/components/layout/Header.tsx
-import { Link } from "react-router-dom";
-import { useCart } from "../../stores/cartStore";
+```css
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1f2544;
+  background: #fffaf3;
+}
 
-export default function Header() {
-  const itemCount = useCart((state) =>
-    state.items.reduce((acc, i) => acc + i.quantity, 0)
-  );
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
 
-  return (
-    <header>
-      <Link to="/">
-        <h1>Rani's Shop</h1>
-      </Link>
-      <nav>
-        <Link to="/">Products</Link>
-        <Link to="/cart" aria-label={`Cart, ${itemCount} items`}>
-          🛒 {itemCount > 0 && <span>{itemCount}</span>}
-        </Link>
-      </nav>
-    </header>
-  );
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.menu li {
+  padding: 16px;
+  background: white;
+  border: 2px solid #1f2544;
+  border-radius: 8px;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 8px 12px;
+}
+
+button {
+  color: white;
+  background: #1f6f4a;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #e07a1f;
+  outline-offset: 2px;
 }
 ```
 
-## Build steps
+Open the browser. Add cakes, take some away, reload, and order.
 
-<Steps>
+## 9. Check it like a visitor
 
-1. Create a new Vite + React + TypeScript project.
-2. Install dependencies: `react-router-dom`, `zustand`.
-3. Define types in `src/types/index.ts`.
-4. Build the Zustand cart store.
-5. Build base UI components (`Button`, `Card`).
-6. Build `Layout` with `Header` and `Outlet`.
-7. Build `HomePage` with product list and filters.
-8. Build `ProductDetailPage` with `useParams`.
-9. Build `CartPage` and checkout logic.
-10. Add `React.lazy` for code splitting.
-11. Test all features and fix bugs.
+- Reload the page: the cart still has its contents.
+- Search for `zzz`: it says that nothing matches.
+- Rename `menu.json` for a moment: you see the failed message, not an empty page.
+- Use only Tab and Enter: you can reach everything.
+- Make the window 375 pixels wide: nothing is cut off.
 
-</Steps>
+## 10. Put it on the internet
 
-## Temporary product data
+Replace `vite.config.js`. With `base: "./"` the files are found at any address:
 
-If you don't have an API yet, use static data:
+```js
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
-```ts
-// src/data/products.ts
-import type { Product } from "../types";
-
-export const products: Product[] = [
-  { id: 1, name: "Premium Rice 5kg", price: 65000, category: "Staples", image: "https://picsum.photos/id/292/400/300", description: "High-quality white rice.", rating: 4.8, stock: 50 },
-  { id: 2, name: "Cooking Oil 2L", price: 28000, category: "Staples", image: "https://picsum.photos/id/312/400/300", description: "Clear cooking oil.", rating: 4.5, stock: 30 },
-  // add more...
-];
+export default defineConfig({
+  base: "./",
+  plugins: [react()],
+});
 ```
 
-## Done checklist
+```bash
+npm run build
+npm run preview
+```
 
-<Callout type="important">
-Before considering the project done, make sure:
+`preview` shows the version that will go online. When it looks right:
 
-- Navigation between pages works without reloading
-- The cart persists while navigating (but resets after checkout)
-- No `any` types in TypeScript
-- Works with keyboard only (tab, enter, space)
-- Responsive on mobile and desktop
-- No errors in the console
+1. Open [app.netlify.com/drop](https://app.netlify.com/drop).
+2. Drag the folder `dist` onto that page.
+3. Open the address you get, and try it on a phone.
 
-</Callout>
+A site placed without an account only stays up for a short while. Create a free account if you want to keep it.
+
+This shop does not send orders anywhere yet. For that you need a server, which the [Node.js](/belajar/node) course covers.
+
+## If you want to go on
+
+- A detail page for each cake with [React Router](/belajar/react/routing/react-router).
+- Tests for `Cart.jsx` with [Testing Library](/belajar/react/testing/rtl).
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| The menu does not load | `menu.json` is not in `public`, or has a wrong comma | Open its address in the browser |
+| A white page once it is online | `base` is not set, or you did not upload `dist` | Repeat step 10 |
+| `Unexpected token` when it opens | Old contents in `localStorage` are broken | Remove them in **DevTools → Application** |
 
 ## Summary
 
 <Recap>
 
-- This project combines: TypeScript, React Router, Zustand, lazy loading, custom hooks, and structured components.
-- Start with data types, then the store, then components, then pages.
-- Use static data first to validate the UI, then connect to a real API.
-- Run through the accessibility and responsiveness checklist before finishing.
+- Data, rules, tests, then what people see.
+- Try each part before you go on.
+- `npm run build` makes `dist`, and that is what goes online.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-final-project-01" />
-<Exercise id="react-final-project-02" />
-<Exercise id="react-final-project-03" />
+<Exercise id="react-final-project-04" />
+
+<Exercise id="react-final-project-05" />
+
+<Exercise id="react-final-project-06" />
+
+<Exercise id="react-final-project-07" />

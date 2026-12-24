@@ -1,106 +1,164 @@
 ---
-title: Variables and Types
-description: Dollar-sign variables, PHP data types, single vs double quotes, joining strings, and == vs ===.
+title: "Variables and Types"
+description: "Store names and prices, put them in a sentence, and avoid the == trap."
 track: php
 module: PHP Basics
 order: 2
-duration: 9
 level: pemula
-exercises: [php-variabel-01, php-variabel-02]
 tags: [variable, string, int, float, bool, array, var_dump, ===]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [php-variabel-04, php-variabel-05, php-variabel-06, php-variabel-07]
+updatedAt: 2026-12-24
 ---
 
-## Every variable starts with $
+## Goal
+
+You can store values, calculate with them and show them as a receipt.
+
+## Before you start
+
+PHP is installed and the folder `learn-php` is open in VS Code. Not yet? Follow [Install PHP](/belajar/php/dasar-php/halo-php). Save each example as a file and run it with `php file-name.php`.
+
+## Every variable starts with `$`
+
+Create a file `receipt.php`:
 
 ```php
-$name = "Rani";        // string
-$age = 17;             // int
-$height = 158.5;       // float
-$isMember = true;      // bool
-$hobbies = ["music", "coding"];   // array
-$nothing = null;       // null
+<?php
+$name = "Donut";
+$price = 7000;
+$weight = 0.25;
+$fresh = true;
 
-var_dump($age, $isMember);
+$quantity = 3;
+$total = $price * $quantity;
+
+echo "$quantity x $name = Rp$total\n";
+```
+
+```bash
+php receipt.php
 ```
 
 <Output>
-int(17)
+3 x Donut = Rp21000
+</Output>
+
+There is no special word to create a variable. As soon as you give it a value, it exists. `$name` and `$Name` are two different variables.
+
+## The types
+
+`var_dump` shows the value **and** its type. It is your best tool when you are puzzled.
+
+```php
+<?php
+var_dump("Donut");
+var_dump(7000);
+var_dump(0.25);
+var_dump(true);
+var_dump(null);
+```
+
+<Output>
+string(5) "Donut"
+int(7000)
+float(0.25)
+bool(true)
+NULL
+</Output>
+
+`string(5)` is a text of 5 bytes. `null` means "there is no value yet".
+
+## Single or double quotes?
+
+```php
+<?php
+$name = "Donut";
+echo "Cake: $name\n";
+echo 'Cake: $name\n', "\n";
+echo "Two {$name}s\n";
+echo "Cake: " . $name . "\n";
+```
+
+<Output>
+Cake: Donut
+Cake: $name\n
+Two Donuts
+Cake: Donut
+</Output>
+
+- Double quotes replace a variable with its value and understand `\n`.
+- Single quotes show the text as it is.
+- `{$name}` marks clearly where the name ends when a letter follows.
+- A dot `.` joins text. `+` is only for numbers.
+
+## Calculating
+
+```php
+<?php
+echo 7 / 2, "\n";
+echo intdiv(7, 2), "\n";
+echo 7 % 2, "\n";
+echo round(10 / 3, 2), "\n";
+echo "Rp" . number_format(21000, 0, ",", "."), "\n";
+```
+
+<Output>
+3.5
+3
+1
+3.33
+Rp21.000
+</Output>
+
+`%` is the remainder. `number_format` makes large numbers readable: the number, how many decimals, the decimal mark, the thousands mark.
+
+## `==` or `===`?
+
+```php
+<?php
+var_dump("1" == 1);
+var_dump("1" === 1);
+var_dump("10" == "10.0");
+var_dump(null == false);
+```
+
+<Output>
+bool(true)
+bool(false)
+bool(true)
 bool(true)
 </Output>
 
-`var_dump` shows the type and value, handy for checking a variable while learning.
+`==` first converts the types and then compares. That can surprise you. `===` asks for the same value **and** the same type. Make `===` your habit.
 
-## Single vs double quotes
+What people type in a form is always text. Convert it with `(int) $quantity` before you calculate.
 
-<Compare>
-<Side title="Double quotes" tone="teal">
+## Common mistakes
 
-```php
-echo "Hi, $name!";
-// Hi, Rani!
-```
-
-Variables inside are replaced by their values. `\n` becomes a new line.
-
-</Side>
-<Side title="Single quotes" tone="sky">
-
-```php
-echo 'Hi, $name!';
-// Hi, $name!
-```
-
-Text prints as is. Slightly faster and free of surprises.
-
-</Side>
-</Compare>
-
-## Joining and calculating
-
-```php
-$item = "Iced latte";
-$price = 18000;
-$qty = 3;
-
-$total = $price * $qty;
-echo "Order " . $qty . " " . $item . "\n";
-echo "Total: Rp" . number_format($total, 0, ',', '.') . "\n";
-echo 10 / 4, " ", intdiv(10, 4), " ", 10 % 4;
-```
-
-<Output>
-Order 3 Iced latte
-Total: Rp54.000
-2.5 2 2
-</Output>
-
-<Callout type="important">
-In PHP, `.` joins strings and `+` is only for numbers. `"Total: " + $total` actually throws an error.
-</Callout>
-
-## == or ===?
-
-```php
-var_dump("5" == 5);    // bool(true)  same value after type juggling
-var_dump("5" === 5);   // bool(false) different types: string vs int
-var_dump(0 == "");     // bool(false) in PHP 8
-```
-
-Make `===` and `!==` your habit. Results are predictable because PHP doesn't convert types quietly.
+| Message | Why | Fix |
+|---|---|---|
+| `Undefined variable $pirce` | A typo, or no value yet | Use the same spelling |
+| `Unsupported operand types: string + string` | You used `+` to join text | Use a dot `.` |
+| `$name` shows as it is | You used single quotes | Use double quotes |
+| `Undefined constant "price"` | You forgot the `$` | `$price` |
 
 ## Summary
 
 <Recap>
 
-- Variables start with `$`; their type follows the stored value.
-- Double quotes replace variables, single quotes don't.
-- `.` joins strings; `/`, `intdiv`, `%` for division.
-- Use `===` so the type is compared too.
+- `$name = value;`. The type follows from the value.
+- Double quotes read variables, a dot joins text.
+- `var_dump` shows value and type. Compare with `===`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-variabel-01" />
-<Exercise id="php-variabel-02" />
+<Exercise id="php-variabel-04" />
+
+<Exercise id="php-variabel-05" />
+
+<Exercise id="php-variabel-06" />
+
+<Exercise id="php-variabel-07" />

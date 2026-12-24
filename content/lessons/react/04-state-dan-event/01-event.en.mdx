@@ -1,237 +1,151 @@
 ---
-title: Handling Events
-description: Respond to clicks, typing and form submits with event handlers, and pass handlers down through props.
+title: "Handling Events"
+description: "Run code when a button is clicked and a form is sent."
 track: react
 module: State and Events
 order: 1
-duration: 15
 level: pemula
-exercises: [react-event-01, react-event-02, react-event-03]
 tags: [events, onClick, onChange, handler]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-event-04, react-event-05, react-event-06]
+updatedAt: 2026-12-24
 ---
 
-## The bell on the counter
+## Goal
 
-<Chat>
-<Say who="kamu">In plain JavaScript I use `addEventListener`. How does React do it?</Say>
-<Say who="bit">More simply. You write it right in the JSX, like putting a bell on the counter: `onClick={handleClick}`. When the bell is pressed, that function runs.</Say>
-</Chat>
+You can run a function when a visitor clicks or sends a form.
 
-## Your first event handler
+## Before you start
 
-An **event handler** is a function that runs when something happens: a click, a keystroke, the mouse entering, a form being sent.
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
 
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  function OrderButton() {
-    function handleClick() {
-      alert("Order received! Please wait.");
-    }
-
-    return <button onClick={handleClick}>Order now</button>;
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<OrderButton />);
-</script>
-```
-</TryIt>
-
-<Steps>
-
-1. Create a function inside the component. Its name usually starts with `handle`, like `handleClick`.
-2. Attach it in JSX with a camelCase attribute: `onClick`, `onChange`, `onSubmit`.
-3. Pass the **function itself**, with no parentheses: `onClick={handleClick}`.
-
-</Steps>
-
-## The biggest trap: parentheses sneaking in
-
-<Compare>
-<Side title="Runs during render" tone="coral" good={false}>
-
-```jsx
-<button onClick={handleClick()}>
-  Order
-</button>
-```
-
-`handleClick()` **calls** the function while the component is drawn, not on click.
-
-</Side>
-<Side title="Runs on click" tone="teal" good>
-
-```jsx
-<button onClick={handleClick}>
-  Order
-</button>
-```
-
-React keeps the function and calls it later, when the button is clicked.
-
-</Side>
-</Compare>
-
-Think of `handleClick` as a motorbike taxi driver's phone number. `handleClick()` is calling right now. React only needs the number, so it can call when the time comes.
-
-### When you need to pass data
-
-What if the function needs an argument, like a dish name? Wrap it in an arrow function:
+## Pass the function, do not call it
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const menu = ["Nasi uduk", "Lontong sayur", "Bubur ayam"];
-
-  function App() {
-    function order(name) {
-      alert(`You ordered ${name}`);
-    }
-
-    return (
-      <>
-        {menu.map((name) => (
-          <button key={name} onClick={() => order(name)} style={{ marginRight: 6 }}>
-            {name}
-          </button>
-        ))}
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
-```
-</TryIt>
-
-`() => order(name)` is a new function that **hasn't** run yet. It only calls `order(name)` when the button is clicked.
-
-## The event object
-
-React passes an **event** object as the handler's first parameter. The two you'll use most:
-
-- `e.target.value`: the input's current content.
-- `e.preventDefault()`: stops the browser's default behavior, like a form reloading the page.
-
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  function App() {
-    function handleChange(e) {
-      console.log("Typed:", e.target.value);
-    }
-
-    function handleSubmit(e) {
-      e.preventDefault();
-      console.log("Form sent without a reload");
-    }
-
-    return (
-      <form onSubmit={handleSubmit}>
-        <input placeholder="Dish name" onChange={handleChange} />
-        <button>Search</button>
-      </form>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<App />);
-</script>
-```
-</TryIt>
-
-Type something, then press Search. Watch the console panel below the result. In React, `onChange` fires on **every** change, instead of waiting for the input to lose focus as in plain HTML.
-
-## Common events
-
-```text
-onClick        clicking a button, link or any element
-onChange       an input, textarea or select changes
-onSubmit       a form is sent (Enter or a submit button)
-onKeyDown      a keyboard key is pressed
-onMouseEnter   the pointer enters an element
-onFocus/onBlur an input gains or loses focus
-```
-
-## Passing handlers through props
-
-A child often needs to tell its parent that something happened. The parent sends a **function** as a prop, and the child calls it.
 
 ```jsx
-function AddButton({ onAdd }) {
-  return <button onClick={onAdd}>+ Add</button>;
-}
-
-function Cart() {
-  function handleAdd() {
-    console.log("One item added");
+export default function App() {
+  function handleClick() {
+    console.log("Donut added");
   }
-  return <AddButton onAdd={handleAdd} />;
+
+  return <button onClick={handleClick}>Add a donut</button>;
 }
 ```
 
-<Flow>
-<FlowStep icon="home" title="Parent">Has `handleAdd`, sent as the `onAdd` prop</FlowStep>
-<FlowStep icon="puzzle" title="Child">Puts `onAdd` on its button's `onClick`</FlowStep>
-<FlowStep icon="user" title="Click">The child's button is clicked</FlowStep>
-<FlowStep icon="check" title="Parent knows">The parent's `handleAdd` runs</FlowStep>
-</Flow>
+</TryIt>
 
-Naming convention: event props start with `on` (`onAdd`, `onDelete`), and the functions handling them start with `handle` (`handleAdd`, `handleDelete`).
+| You write | What happens |
+|---|---|
+| `onClick={handleClick}` | Runs on a click |
+| `onClick={handleClick()}` | Runs **when it is drawn**, not on a click |
+
+## Passing a value
+
+Need an argument? Wrap it in an arrow function:
+
+<TryIt>
+
+```jsx
+export default function App() {
+  function add(name) {
+    console.log(name + " added");
+  }
+
+  return (
+    <main>
+      <button onClick={() => add("Donut")}>Donut</button>
+      <button onClick={() => add("Pie")}>Pie</button>
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+## Forms
+
+<TryIt>
+
+```jsx
+export default function App() {
+  function handleSubmit(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    console.log("Order for", data.get("customer"));
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        Name <input name="customer" required />
+      </label>
+      <button>Order</button>
+    </form>
+  );
+}
+```
+
+</TryIt>
+
+- Put `onSubmit` on the `<form>`, not `onClick` on the button. Then Enter works too.
+- `event.preventDefault()` stops the browser from reloading the page.
+
+## Telling the component above
+
+A child component does not change `App`'s data. It calls a function that `App` gave it:
+
+<TryIt>
+
+```jsx
+function Cake({ name, onAdd }) {
+  return <button onClick={() => onAdd(name)}>Add {name}</button>;
+}
+
+export default function App() {
+  function handleAdd(name) {
+    console.log("App: " + name);
+  }
+
+  return (
+    <main>
+      <Cake name="Donut" onAdd={handleAdd} />
+      <Cake name="Pie" onAdd={handleAdd} />
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+The usual names: a prop `onAdd`, a function `handleAdd`.
+
+## Change it yourself
+
+In the first example, add `()` after `handleClick` and run it. Look at the console before you click anything.
+
+<Exercise id="react-event-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| It runs without a click | `handleClick()` | `handleClick`, or `() => handleClick(...)` |
+| The page flashes and the text is gone | `preventDefault` is missing | Call it on the first line |
+| Nothing happens | `onclick` in small letters | `onClick` |
 
-- `onClick={handleClick()}`: runs during render.
-- Lowercase `onclick={...}`: React doesn't recognize it.
-- `onClick="handleClick()"`: a string, not a function.
-- No `e.preventDefault()` in `onSubmit`, so the page reloads.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `onClick={handleClick}`
-- `onClick={() => order(name)}` when you need an argument.
-- camelCase event names.
-- `e.preventDefault()` at the start of a submit handler.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Events go in JSX as camelCase attributes like `onClick` and `onChange`.
-- Pass the function, not the result of calling it: `onClick={handleClick}`.
-- Need an argument? Wrap it in an arrow function: `onClick={() => order(name)}`.
-- Handlers receive an event object: `e.target.value`, `e.preventDefault()`.
-- A parent can pass a function as a prop, like `onAdd`, so a child can report back.
+- `onClick={fn}`, without brackets.
+- `onSubmit` and `preventDefault` for forms.
+- A child reports through a prop such as `onAdd`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-event-01" />
-<Exercise id="react-event-02" />
-<Exercise id="react-event-03" />
+<Exercise id="react-event-05" />
+
+<Exercise id="react-event-06" />

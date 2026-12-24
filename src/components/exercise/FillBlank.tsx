@@ -60,10 +60,6 @@ export function FillBlank({
   return (
     <ExerciseShell
       {...e}
-      exercise={e}
-      boss={!!onResult}
-      attempt={values.join(" ")}
-      feedback={wrong ? e.hint : ""}
       scope={scope}
       mood={checked ? mood : null}
       misses={misses}
@@ -81,7 +77,7 @@ export function FillBlank({
           report(r.every(Boolean));
         }}
       >
-        <pre className="overflow-x-auto rounded-card bg-code-bg p-5 font-mono text-code leading-loose text-on-dark pixel">
+        <pre className="overflow-x-auto rounded-card bg-code-bg p-5 font-mono text-code leading-loose text-on-dark pixel max-md:p-4 max-md:whitespace-pre-wrap max-md:[overflow-wrap:anywhere]">
           <code>
             {segments.map((s, i) =>
               "text" in s ? (
@@ -114,7 +110,7 @@ export function FillBlank({
                       width: `${Math.max(...e.answers[s.blank]!.map((a) => a.length), 3) + 2}ch`,
                     }}
                     className={cn(
-                      "mx-0.5 h-7 rounded-pill bg-surface-sunken px-2 text-center font-mono text-[14px] text-primary focus-visible:shadow-[0_0_0_2px_var(--coral-500)]",
+                      "mx-0.5 h-7 max-w-full rounded-pill max-md:my-1 max-md:h-10 bg-surface-sunken px-2 text-center font-mono text-[14px] text-primary focus-visible:shadow-[0_0_0_2px_var(--coral-500)]",
                       result?.[s.blank] === true &&
                         "bg-success-bg text-success shadow-[0_0_0_2px_var(--success)]",
                       result?.[s.blank] === false &&
@@ -139,7 +135,7 @@ export function FillBlank({
         </pre>
         {e.bank && (
           <details>
-            <summary className="cursor-pointer font-bold">
+            <summary className="cursor-pointer font-bold max-md:py-2.5">
               {m.exercise.bank}
             </summary>
             <AnswerBank

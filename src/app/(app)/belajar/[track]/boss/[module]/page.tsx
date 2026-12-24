@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CyberExam } from "@/components/cyber/CyberExam";
-import { examFor } from "../../../../../../../content/exercises/cyber";
 import { BossFight } from "@/components/boss/BossFight";
 import { bossKey, fightable, pickRounds } from "@/lib/boss";
 import { lessonUrl, trackModules } from "@/lib/content";
@@ -43,10 +41,8 @@ export default async function BossPage({ params }: PageProps<"/belajar/[track]/b
         ← {m.boss.backToMap}
       </Link>
       <h1 className="text-h1">{m.boss.title(a.mod.title)}</h1>
-      {a.track === "cyber" ? <CyberExam key={a.mod.slug} area={a.mod.slug} questions={examFor(a.mod.slug)} nextHref={a.next && lessonUrl(a.next)} /> : <>
       <p className="max-w-[60ch] text-secondary">{m.boss.lead}</p>
       <BossFight id={bossKey(a.track, a.mod.slug)} rounds={pickRounds(pool)} mapHref={`/belajar/${a.track}`} nextHref={a.next && lessonUrl(a.next)} />
-      </>}
     </div>
   );
 }

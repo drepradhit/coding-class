@@ -1,102 +1,146 @@
 ---
-title: Conditions and Loops
-description: Use if as an expression that produces a value, then repeat work with loop, while, and for.
+title: "Conditions and Loops"
+description: "Choose with if and match, repeat with for and loop."
 track: rust
 module: Flow and Functions
 order: 1
-duration: 7
 level: pemula
-exercises: [rust-alur-01, rust-alur-02]
 tags: [if, else, loop, while, for, range]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [rust-alur-03, rust-alur-04, rust-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if produces a value
+## Goal
+
+Your program can choose, count and show a menu that keeps asking.
+
+## Before you start
+
+Rust from the [first lesson](/belajar/rust/dasar-rust/halo-rust), and the folder `learn-rust` open in VS Code together with its terminal.
+
+## Choose and repeat
+
+Create `src/bin/stock.rs`:
 
 ```rust
-let hp = 25;
-
-if hp == 0 {
-    println!("Defeated");
-} else if hp < 30 {
-    println!("Critical");
-} else {
-    println!("Safe");
-}
-
-let status = if hp < 30 { "weak" } else { "strong" };
-println!("{status}");
-```
-
-<Output>
-Critical
-weak
-</Output>
-
-<Callout type="warning">
-An `if` condition must really be a `bool`. `if hp { ... }` is rejected: Rust doesn't treat numbers as true/false.
-</Callout>
-
-## Three kinds of loop
-
-<Flow>
-<FlowStep icon="fix" title="loop">Repeat until break</FlowStep>
-<FlowStep icon="search" title="while">Repeat while a condition holds</FlowStep>
-<FlowStep icon="list" title="for x in ...">Every item of a range or collection</FlowStep>
-</Flow>
-
-```rust
-let mut tries = 0;
-let found = loop {
-    tries += 1;
-    if tries == 3 {
-        break tries * 10;   // a loop can return a value
+fn main() {
+    for stock in [0, 4, 12] {
+        if stock == 0 {
+            println!("Sold out");
+        } else if stock < 5 {
+            println!("Only {stock}");
+        } else {
+            println!("Plenty");
+        }
     }
-};
-println!("{found}");
 
-for i in 1..=3 {
-    print!("{i} ");
-}
-println!();
+    for number in 1..=3 {
+        println!("Customer {number}");
+    }
 
-for fruit in ["apple", "snake fruit"] {
-    println!("- {fruit}");
+    let day = "Sunday";
+    let hours = match day {
+        "Saturday" | "Sunday" => "10-15",
+        _ => "8-17",
+    };
+    println!("{day}: {hours}");
+
+    let kind = if hours == "8-17" { "a weekday" } else { "the weekend" };
+    println!("{kind}");
 }
 ```
 
+```bash
+cargo run -q --bin stock
+```
+
 <Output>
-30
-1 2 3 
-- apple
-- snake fruit
+Sold out
+Only 4
+Plenty
+Customer 1
+Customer 2
+Customer 3
+Sunday: 10-15
+the weekend
 </Output>
 
-<Compare>
-<Side title="1..4" tone="sky">
+| Form | Use it when |
+|---|---|
+| `if`, `else if`, `else` | The conditions differ. No brackets |
+| `match value { ... }` | One value with several options |
+| `for x in list` | Every item |
+| `1..=3` | 1 up to 3. `1..3` stops at 2 |
+| `while condition` | As long as it is true |
+| `loop` | On and on, until a `break` |
 
-1, 2, 3 (without 4).
+`if` and `match` also give a result, so you can store it with `let`.
 
-</Side>
-<Side title="1..=4" tone="teal">
+## A menu that keeps asking
 
-1, 2, 3, 4 (including 4).
+Create `src/bin/menu.rs`:
 
-</Side>
-</Compare>
+```rust
+use std::io;
+
+fn main() {
+    loop {
+        println!("o = order, x = quit:");
+        let mut choice = String::new();
+        let bytes = io::stdin().read_line(&mut choice).expect("no input");
+
+        match choice.trim() {
+            "x" => break,
+            "o" => println!("One donut noted"),
+            _ if bytes == 0 => break,
+            _ => println!("Not on the menu"),
+        }
+    }
+    println!("See you");
+}
+```
+
+```bash
+cargo run -q --bin menu
+```
+
+<Output>
+o = order, x = quit:
+o
+One donut noted
+o = order, x = quit:
+z
+Not on the menu
+o = order, x = quit:
+x
+See you
+</Output>
+
+The `_` means "anything else". The `if bytes == 0` after it is an extra condition: there is nothing left to read.
+
+<Exercise id="rust-alur-03" />
+
+## Common mistakes
+
+| Message | Why | What to do |
+|---|---|---|
+| `E0308: expected bool, found integer` | `if stock` | `if stock > 0` |
+| `E0004: non-exhaustive patterns` | A case is not handled | Add that case, or `_` |
+| The program does not stop | A `loop` without a `break` | Press **Ctrl + C**, then add a `break` |
 
 ## Summary
 
 <Recap>
 
-- `if` is an expression: `let x = if cond { a } else { b };`.
-- Conditions must be `bool`.
-- `loop` + `break value`, `while cond`, and `for x in collection`.
-- `a..b` excludes b, `a..=b` includes b.
+- A `match` has to handle every case.
+- `1..=3` includes the 3, `1..3` does not.
+- A `loop` only ends with a `break`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="rust-alur-01" />
-<Exercise id="rust-alur-02" />
+<Exercise id="rust-alur-04" />
+
+<Exercise id="rust-alur-05" />

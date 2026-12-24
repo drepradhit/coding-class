@@ -2,109 +2,6 @@ import type { Exercise } from "./exercise";
 import { shuffleLines } from "./parsons";
 import { checkBlank } from "./fill-blank";
 
-const SWAPS: [RegExp, string][] = [
-  [/_blank/, "_new"],
-  [/\bhref=/, "src="],
-  [/\bsrc=/, "href="],
-  [/===/, "="],
-  [/(?<![=!<>])==(?!=)/, "="],
-  [/\.length\b/, ".size"],
-  [/\.push\(/, ".add("],
-  [/=>/, "->"],
-  [/addEventListener\((["'])(\w+)/, "addEventListener($1on$2"],
-  [/querySelector\((["'])#/, "getElementById($1#"],
-  [/\bdisplay:\s*flex\b/, "display: flexbox"],
-  [/\bjustify-content\b/, "align-text"],
-  [/\balign-items\b/, "align-text"],
-  [/(?<![-\w])color:/, "font-color:"],
-  [/\bconsole\.log\(/, "console.print("],
-  [/\bprint\(/, "Print("],
-  [/<ul>/, "<ol>"],
-];
-
-export function nearMisses(answer: string): string[] {
-  const out = SWAPS.map(([re, to]) => answer.replace(re, to));
-  const attrs = [...answer.matchAll(/\s[\w-]+="[^"]*"/g)];
-  if (attrs.length) out.push(answer.replace(attrs.at(-1)![0], ""));
-  const num = answer.match(/\d+/);
-  if (num) out.push(answer.replace(num[0], String(Number(num[0]) + 1)));
-  return [...new Set(out)].filter((x) => x !== answer && x.trim());
-}
-
-const trivial = (l: string) =>
-  /^[\s{}()[\];,<>/]*$/.test(l) || /^<\/?\w+>$/.test(l);
-
-export function missingLines(starter: string, solution: string): string[] {
-  const have = new Set(starter.split("\n").map((l) => l.trim()));
-  const out = solution
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l && !have.has(l) && !trivial(l));
-  return [...new Set(out)];
-}
-
-const inserts: Record<string, string[]> = {
-  "javascript-asyncawait-03": [
-    "return n * 2;",
-    "return n + 2;",
-    "console.log(n * 2);",
-  ],
-  "javascript-promise-03": [
-    "return Promise.all(values);",
-    "return Promise.race(values);",
-    "return values;",
-  ],
-  "javascript-tipe-03": [
-    "return Number(a) + Number(b);",
-    "return Number(a + b);",
-    "return a + b;",
-  ],
-  "javascript-number-03": [
-    "return Math.ceil(total / people);",
-    "return Math.floor(total / people);",
-    "return total / people;",
-  ],
-  "javascript-push-03": [
-    "return arr.slice(-n);",
-    "return arr.slice(n);",
-    "return arr.slice(0,n);",
-  ],
-  "javascript-ubah-03": [
-    "return nums.map(n => n * 2);",
-    "return nums.map(n => n + 2);",
-    "return nums.filter(n => n * 2);",
-  ],
-  "javascript-delegate-03": [
-    "return arr.find(fn);",
-    "return arr.map(fn);",
-    "return arr.filter(fn);",
-  ],
-  "javascript-array-03": [
-    "return nums.reduce((total, n) => total + n, 0);",
-    "return nums.length;",
-    "return nums.join('');",
-  ],
-  "html-atribut-03": [
-    '<a href="https://id.wikipedia.org" target="_blank">Wikipedia</a>',
-    '<a href="https://id.wikipedia.org">Wikipedia</a>',
-    '<a href="/" target="_blank">Wikipedia</a>',
-  ],
-  "javascript-halo-03": [
-    'return "Halo, JavaScript!";',
-    'console.log("Halo, JavaScript!");',
-    'return "Halo, JavaScript";',
-  ],
-  "mulai-ngoding-proyek-02": [
-    "return porsi * 400;",
-    "return porsi + 400;",
-    "return 400;",
-  ],
-  "js-jumlah-01": [
-    "return arr.reduce((total, n) => total + n, 0);",
-    "return arr.length;",
-    "return arr[0];",
-  ],
-};
 const families = [
   "h1 h2 h3 p",
   "src href alt title id class name",
@@ -155,21 +52,15 @@ const families = [
   "GROUP BY|ORDER BY|PARTITION BY",
 ].map((s) => s.split(s.includes(" BY") ? "|" : " "));
 export function answerBank(e: Exercise): string[] | undefined {
-  let chips: string[];
-  if (e.type === "code-challenge") {
-    const set = inserts[e.id];
-    if (!set || !e.solution.includes(set[0]!)) return;
-    chips = set;
-  } else if (e.type === "fill-blank") {
-    const right = e.answers.map((a) => a[0]!);
-    const possible = right.flatMap(
-      (a) => families.find((group) => group.includes(a)) ?? [],
-    );
-    const other = [...new Set(possible)].filter(
-      (v) => !e.answers.some((a) => checkBlank(v, a, e.id)),
-    );
-    if (!other.length) return;
-    chips = [...right, ...other.slice(0, 3)];
-  } else return;
+  if (e.type !== "fill-blank") return;
+  const right = e.answers.map((a) => a[0]!);
+  const possible = right.flatMap(
+    (a) => families.find((group) => group.includes(a)) ?? [],
+  );
+  const other = [...new Set(possible)].filter(
+    (v) => !e.answers.some((a) => checkBlank(v, a, e.id)),
+  );
+  if (!other.length) return;
+  const chips = [...right, ...other.slice(0, 3)];
   return shuffleLines(e.id + "#bank", chips.length).map((i) => chips[i]!);
 }

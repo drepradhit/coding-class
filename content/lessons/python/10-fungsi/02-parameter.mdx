@@ -1,139 +1,136 @@
 ---
-title: Parameter dan Argumen
-description: Mengirim data ke fungsi lewat parameter, memakai nilai bawaan dan keyword argument, serta menerima jumlah argumen yang bebas.
+title: "Parameter"
+description: "Beri nilai bawaan, sebut namanya saat memanggil, dan terima berapa pun isinya."
 track: python
 module: Fungsi
 order: 2
-duration: 14
 level: pemula
-exercises: [python-param-01, python-param-02, python-param-03]
 tags: [parameter, argumen, default, args]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-param-05, python-param-06, python-param-07]
+updatedAt: 2026-12-24
 ---
 
-## Bahan yang dikirim ke fungsi
+## Tujuan
 
-<Chat>
-<Say who="kamu">Fungsiku selalu menyapa orang yang sama. Gimana biar bisa menyapa siapa saja?</Say>
-<Say who="bit">Beri fungsi parameter. Parameter adalah slot kosong yang diisi saat fungsi dipanggil.</Say>
-</Chat>
+Kamu bisa menulis fungsi yang enak dipanggil dan sulit disalahgunakan.
 
-Mesin pembuat kopi punya slot untuk jenis biji dan jumlah gula. Slot itu adalah **parameter**. Isi yang kamu masukkan saat memakai mesin adalah **argumen**.
+## Sebelum mulai
 
-<Compare>
-<Side title="Parameter" tone="sky">
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-Nama slot di definisi: `def sapa(nama):`
-
-</Side>
-<Side title="Argumen" tone="sun">
-
-Nilai yang dikirim saat memanggil: `sapa("Rani")`
-
-</Side>
-</Compare>
-
-## Satu atau banyak parameter
+## Nilai bawaan
 
 <TryIt>
-```python
-def greet(name, city):
-    print(f"Halo {name} dari {city}!")
 
-greet("Rani", "Bandung")
-greet("Budi", "Medan")
+```py
+def get_shipping(distance, express=False):
+    cost = distance * 2000
+    if express:
+        cost += 10000
+    return cost
+
+print(get_shipping(3))
+print(get_shipping(3, True))
 ```
+
 </TryIt>
 
-Argumen posisi dicocokkan berurutan: argumen pertama ke parameter pertama, dan seterusnya.
+`express=False` dipakai kalau pemanggilnya tidak mengisi. Yang punya nilai bawaan harus ditulis **di belakang**.
 
-<MemorySteps code={`def total(price, qty):\n    return price * qty\n\nbill = total(5000, 3)\nprint(bill)`} steps={[{ line: 1, note: "Resep total punya dua slot." }, { line: 4, note: "Dipanggil dengan 5000 dan 3." }, { line: 2, vars: { price: "5000", qty: "3" }, note: "Urutan menentukan slot mana yang terisi." }, { line: 4, vars: { bill: "15000" } }, { line: 5, out: "15000" }]} />
-
-## Nilai bawaan dan keyword
-
-Parameter boleh punya nilai bawaan, jadi argumennya boleh dilewati. Kamu juga bisa menyebut nama parameter saat memanggil.
+## Sebut namanya
 
 <TryIt>
-```python
-def order(menu, sugar=1, size="sedang"):
-    print(menu, "gula", sugar, "ukuran", size)
 
-order("teh")
-order("kopi", 2)
-order("kopi", size="besar")
-order(size="kecil", menu="susu")
+```py
+def get_shipping(distance, express=False):
+    return distance * 2000 + (10000 if express else 0)
+
+print(get_shipping(3, express=True))
+print(get_shipping(express=True, distance=3))
 ```
+
 </TryIt>
 
-## Argumen bebas dengan *args
+`get_shipping(3, True)` membuat orang bertanya "True apa?". Dengan nama, jawabannya langsung terbaca.
+
+## Berapa pun jumlahnya
 
 <TryIt>
-```python
-def total(*prices):
+
+```py
+def add_all(*prices):
+    print(prices)
     return sum(prices)
 
-print(total(5000, 7000))
-print(total(1000, 2000, 3000, 4000))
+print(add_all(4000, 15000))
+print(add_all(4000, 15000, 38000))
+
+cart = [4000, 4000]
+print(add_all(*cart))
 ```
+
 </TryIt>
 
-`*prices` mengumpulkan semua argumen menjadi sebuah tuple.
+Bintang di `def` mengumpulkan semuanya ke satu tuple. Bintang saat memanggil melakukan sebaliknya: membongkar list.
 
-<Callout type="warning">
-Parameter dengan nilai bawaan harus ditulis setelah yang tanpa nilai bawaan. `def f(a=1, b)` itu error.
-</Callout>
+## Jebakan nilai bawaan
+
+<TryIt>
+
+```py
+def add_cake(cake, cart=[]):
+    cart.append(cake)
+    return cart
+
+print(add_cake("Donat"))
+print(add_cake("Pie"))
+```
+
+</TryIt>
+
+Pemanggilan kedua masih berisi Donat: list bawaan itu dibuat sekali dan dipakai bersama. Pakai `None`:
+
+```py
+def add_cake(cake, cart=None):
+    if cart is None:
+        cart = []
+    cart.append(cake)
+    return cart
+```
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Tulis parameter di dalam tanda kurung `def`.
-2. Kirim argumen sesuai urutan, atau pakai `nama=nilai`.
-3. Beri nilai bawaan untuk parameter yang opsional.
-4. Pakai `*args` kalau jumlah argumennya tidak pasti.
+1. Di `toko.py`, ubah `get_discount(total)` menjadi `get_discount(total, member=False)`.
+2. Member mendapat 15%, yang lain 10%, keduanya mulai dari 100.000.
+3. Panggil dengan `member=True`, dan tanpa itu.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-def greet(name, city):
-    print(name, city)
-
-greet("Rani")
-```
-
-Argumen kurang, muncul `TypeError`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-def greet(name, city="Jakarta"):
-    print(name, city)
-
-greet("Rani")
-```
-
-Nilai bawaan membuat `city` opsional.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `takes 1 positional argument but 2 were given` | Terlalu banyak isi | Cocokkan dengan `def` |
+| `parameter without a default follows parameter with a default` | Urutannya terbalik | Yang punya nilai bawaan di belakang |
+| `unexpected keyword argument` | Namanya salah eja | Samakan dengan `def` |
 
 ## Ringkasan
 
 <Recap>
 
-- Parameter ada di definisi, argumen ada di panggilan.
-- Argumen posisi dicocokkan berurutan, keyword dicocokkan lewat nama.
-- Nilai bawaan membuat parameter opsional.
-- `*args` menampung argumen sebanyak apa pun.
+- `nama=nilai` di `def` menjadi nilai bawaan.
+- Sebut namanya saat memanggil supaya terbaca.
+- Jangan pakai `[]` atau `{}` sebagai nilai bawaan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-param-01" />
-<Exercise id="python-param-02" />
-<Exercise id="python-param-03" />
+<Exercise id="python-param-05" />
+
+<Exercise id="python-param-06" />
+
+<Exercise id="python-param-07" />

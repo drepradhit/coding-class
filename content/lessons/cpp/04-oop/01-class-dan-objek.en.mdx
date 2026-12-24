@@ -1,90 +1,139 @@
 ---
-title: Classes and Objects
-description: Bundle data and behavior in a class, create objects with a constructor, and protect data with private.
+title: "Classes and Objects"
+description: "Keep data together with its rules, so the stock never drops below zero."
 track: cpp
 module: Object-Oriented Programming
 order: 1
-duration: 8
 level: menengah
-exercises: [cpp-class-01, cpp-class-02]
 tags: [class, object, constructor, private, public, encapsulation]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-class-03, cpp-class-04, cpp-class-05]
+updatedAt: 2026-12-24
 ---
 
-## The mold and what comes out of it
+## Goal
 
-<Compare>
-<Side title="Class" tone="sky">
+You can write a class that looks after its own data.
 
-**The mold**: "Every Hero has a name and HP, and can take a hit."
+## Before you start
 
-</Side>
-<Side title="Object" tone="teal">
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
 
-**What comes out**: Bit with 100 HP, Rani with 80 HP.
+## A cake that guards its stock
 
-</Side>
-</Compare>
+Create `cake.cpp`:
 
 ```cpp
 #include <iostream>
 #include <string>
+#include <utility>
 
-class Hero {
+class Cake {
 public:
-    Hero(std::string name, int hp) : name(name), hp(hp) {}
+    Cake(std::string name, int price, int stock)
+        : name_(std::move(name)), price_(price), stock_(stock) {}
 
-    void takeHit(int damage) {
-        hp = std::max(0, hp - damage);
+    bool sell(int quantity) {
+        if (quantity < 1 || quantity > stock_) return false;
+        stock_ -= quantity;
+        return true;
     }
 
-    int getHp() const { return hp; }
-    std::string getName() const { return name; }
+    const std::string& name() const { return name_; }
+    int price() const { return price_; }
+    int stock() const { return stock_; }
 
 private:
-    std::string name;
-    int hp;
+    std::string name_;
+    int price_;
+    int stock_;
 };
 
 int main() {
-    Hero bit("Bit", 100);
-    bit.takeHit(30);
-    std::cout << bit.getName() << " HP " << bit.getHp() << "\n";
+    Cake donut("Donut", 7000, 5);
+
+    std::cout << std::boolalpha;
+    std::cout << "Sell 2: " << donut.sell(2) << "\n";
+    std::cout << "Sell 9: " << donut.sell(9) << "\n";
+    std::cout << donut.name() << " left: " << donut.stock() << "\n";
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall cake.cpp -o cake
+```
+
+```bash
+./cake
+```
+
 <Output>
-Bit HP 70
+Sell 2: true
+Sell 9: false
+Donut left: 3
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="Constructor">Hero(name, hp) fills the starting data</FlowStep>
-<FlowStep icon="code" title="Method">takeHit changes hp</FlowStep>
-<FlowStep icon="search" title="Getter">getHp reads hp</FlowStep>
-</Flow>
+| Part | Meaning |
+|---|---|
+| `class Cake` | The mould. `donut` is an **object** made with it |
+| `Cake(...)` | The **constructor**, which runs when you create an object |
+| `: name_(...), price_(price)` | Fills the data before the constructor's body runs |
+| `public:` | Others may use it |
+| `private:` | Only for this class itself |
+| `const` after the brackets | This function does not change the object |
 
-## Why is hp private?
+## Why `private`?
 
-<Scene action="think" say="If anyone could write hp = -999...">
-With `private`, code outside the class can't write `bit.hp = -999;`. The only way in is `takeHit`, which already keeps HP from dropping below 0. This is called **encapsulation**.
-</Scene>
+The only way to lower the stock is `sell`, and `sell` checks the quantity. Create `cheat.cpp`:
 
-<Callout type="tip">
-`const` after a method (`getHp() const`) promises the method won't change the object. Make it a habit for every getter.
-</Callout>
+```cpp
+class Cake {
+private:
+    int stock_ = 5;
+};
+
+int main() {
+    Cake donut;
+    donut.stock_ = 999;
+}
+```
+
+```bash
+g++ -std=c++20 -Wall cheat.cpp -o cheat
+```
+
+<Output>
+cheat.cpp:8:11: error: 'stock_' is a private member of 'Cake'
+    8 |     donut.stock_ = 999;
+      |           ^
+</Output>
+
+The compiler refuses. This mistake never reaches a customer.
+
+For data without rules, a `struct` is shorter: its contents are `public` by default.
+
+<Exercise id="cpp-class-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `expected ';' after class` | No semicolon after the `}` | `};` |
+| `no matching constructor` | The number or types of the values differ | Match them with the constructor |
+| `passing 'const Cake' as 'this' argument discards qualifiers`, or `'this' argument ... is not marked const` | A function that only reads is not `const` | Add `const` after its brackets |
 
 ## Summary
 
 <Recap>
 
-- A `class` is the mold; an object is what it makes.
-- The constructor has the class's name and fills the starting data.
-- `private` hides data, `public` exposes the methods others may use.
-- A `const` method doesn't change the object.
+- Data is `private`, actions are `public`.
+- The constructor makes an object that is right from the start.
+- Mark functions that only read with `const`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-class-01" />
-<Exercise id="cpp-class-02" />
+<Exercise id="cpp-class-04" />
+
+<Exercise id="cpp-class-05" />

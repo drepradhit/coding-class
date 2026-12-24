@@ -1,33 +1,83 @@
 ---
 title: "DNS"
-description: "Tentukan kapan resolver perlu mencari record dan baca jenis jawabannya."
+description: "Baca catatan DNS sebuah web: alamat, nama lain, dan tujuan emailnya."
 track: cyber
 module: "Fondasi keamanan"
 order: 8
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p1-l08-01]
+exercises: [cyber-p1-l08-02, cyber-p1-l08-03]
 tags: [cyber, foundation]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Tentukan kapan resolver perlu mencari record dan baca jenis jawabannya.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa meminta catatan DNS dengan `dig` dan membaca tiap bagian jawabannya.
 
-<CyberScene id="cyber-p1-l08-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah tahu bahwa DNS mengubah nama menjadi alamat IP. Di sini kamu melihat isinya lebih dekat.
 
-<Exercise id="cyber-p1-l08-01" />
+## Buku kontak internet
+
+DNS menyimpan beberapa jenis catatan untuk satu nama.
+
+| Jenis | Menjawab pertanyaan | Contoh isi |
+|---|---|---|
+| A | Berapa alamat IPv4-nya? | `10.10.0.5` |
+| AAAA | Berapa alamat IPv6-nya? | `fd00::5` |
+| CNAME | Ini nama lain dari siapa? | `toko.lab.` |
+| MX | Emailnya dikirim ke mana? | `10 surat.toko.lab.` |
+| TXT | Ada catatan tambahan? | `"pemilik=..."` |
+
+## Membaca jawaban dig
+
+<Run cmd={"dig aman.lab"} />
+
+- `status: NOERROR` artinya namanya ditemukan.
+- `QUESTION SECTION` adalah pertanyaanmu.
+- `ANSWER SECTION` adalah jawabannya: nama, `300`, `IN`, jenis, lalu isinya.
+- `300` disebut **TTL**. Jawaban ini boleh disimpan 300 detik sebelum ditanyakan lagi.
+
+Untuk jenis lain, tulis setelah namanya:
+
+<Run cmd={"dig toko.lab AAAA"} />
+
+## Kalau namanya tidak ada
+
+Statusnya menjadi `NXDOMAIN` dan tidak ada `ANSWER SECTION`. Kalau statusnya `NOERROR` tapi tanpa jawaban, namanya ada, hanya tidak punya catatan jenis itu.
+
+<Callout type="info">
+DNS yang memberi alamat tidak ikut mengamankan webnya. Keamanan isi percakapan adalah urusan HTTPS, yang dibahas di area berikutnya.
+</Callout>
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p1-l08-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menulis `dig http://toko.lab` | DNS hanya mengenal nama, jadi cukup `dig toko.lab` |
+| Mengira perubahan DNS langsung terlihat | Jawaban lama bisa bertahan sampai TTL-nya habis |
+| Mengira CNAME berisi alamat IP | CNAME selalu berisi nama lain |
 
 ## Ringkasan
 
 <Recap>
 
-- DNS menyimpan record: A untuk IPv4, AAAA untuk IPv6, CNAME untuk alias.
-- DNS membantu mencari alamat terkait nama.
+- A untuk IPv4, AAAA untuk IPv6, CNAME untuk nama lain, MX untuk email.
+- TTL menentukan berapa lama jawaban boleh disimpan.
+- `NXDOMAIN` artinya nama itu tidak terdaftar.
 
 </Recap>
 
-<CyberNotes area="foundation" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p1-l08-03" />

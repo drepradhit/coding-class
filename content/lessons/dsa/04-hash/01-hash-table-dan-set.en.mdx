@@ -1,140 +1,165 @@
 ---
-title: Hash Tables, Maps and Sets
-description: Find data in nearly constant time with a hash function, and when to use a Map or a Set.
+title: "Hash Tables, Map and Set"
+description: "Look data up by name in one step, and replace a loop inside a loop."
 track: dsa
 module: Hash
 order: 1
-duration: 16
 level: pemula
-exercises: [dsa-hash-01, dsa-hash-02, dsa-hash-03]
 tags: [hash table, map, set, collision]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [dsa-hash-04, dsa-hash-05, dsa-hash-06, dsa-hash-07, dsa-hash-08]
+updatedAt: 2026-12-24
 ---
 
-## A filing cabinet with codes
+## Goal
 
-<Chat>
-<Say who="kamu">Finding a name in an array means checking one by one. Is there a way to jump straight there?</Say>
-<Say who="bit">Yes: a hash table. Picture a filing cabinet. From the name you compute a drawer number (the hash function), then open that drawer directly. No need to open them all.</Say>
-</Chat>
+You can use `Map` and `Set` to look things up, count them and find duplicates, without a loop inside a loop.
 
-<Flow>
-<FlowStep icon="user" title="Key">The name "Rani"</FlowStep>
-<FlowStep icon="cpu" title="Hash">A formula turns it into a number, say 4</FlowStep>
-<FlowStep icon="database" title="Drawer 4">Open it directly, grab the data</FlowStep>
-</Flow>
+## Before you start
 
-<KeyTerm term="Hash table">A structure that stores key and value pairs, using a hash function to turn a key into a storage position.</KeyTerm>
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
-## A simple homemade hash
+## A cabinet with labels
 
-<TryIt>
-```js
-function hash(key, size) {
-  let total = 0;
-  for (const ch of key) total += ch.charCodeAt(0);
-  return total % size; // always a number from 0 to size - 1
-}
-
-console.log(hash("Rani", 5));
-console.log(hash("Budi", 5));
-console.log(hash("Sari", 5));
-```
-</TryIt>
-
-<MemorySteps code={`const size = 5;\nconst slot = hash("Rani", size);\ntable[slot] = "Rani: 08123";\nconst phone = table[hash("Rani", size)];`} steps={[{ line: 1, vars: { size: "5" } }, { line: 2, vars: { slot: "4" }, note: "Hash turns Rani into drawer number 4." }, { line: 3, vars: { table: "[_, _, _, _, Rani]" }, note: "Store it in drawer 4." }, { line: 4, vars: { phone: "08123" }, note: "Hash again, open drawer 4 directly. O(1) on average." }]} />
-
-## Collisions
-
-Two keys can land in the same drawer. A common fix: each drawer holds a **small list**, and you search inside it.
+Finding the price of "tart" in an array means checking one by one. A hash table is like a cabinet that works out the drawer number **from the name**.
 
 ```text
-drawer 4: [Rani] -> [Dedi]
+"tart"  → hash function → 3 → drawer 3 → 90000
+"donut" → hash function → 4 → drawer 4 → 4000
 ```
 
-While collisions are rare, operations stay `O(1)` on average. With many, they slow to `O(n)`.
-
-## Map and objects in JavaScript
+One calculation and you are at the drawer: `O(1)` on average, for 10 items or 10 million.
 
 <TryIt>
+
 ```js
-const stock = new Map();
-stock.set("kopi", 12);
-stock.set("teh", 7);
-console.log(stock.get("kopi")); // O(1) average
-console.log(stock.has("susu"));
-stock.set("kopi", stock.get("kopi") - 1);
-console.log(stock.size, stock.get("kopi"));
-```
-</TryIt>
-
-## Set: a collection of unique values
-
-A Set stores only keys, no values, and rejects duplicates. Membership checks are `O(1)`.
-
-<TryIt>
-```js
-const visitors = ["Rani", "Budi", "Rani", "Sari", "Budi"];
-const unique = new Set(visitors);
-console.log(unique.size);
-console.log([...unique]);
-console.log(unique.has("Sari"));
-```
-</TryIt>
-
-## Pattern: frequency counter
-
-Counting occurrences is faster with a Map than with nested loops.
-
-<TryIt>
-```js
-function countWords(words) {
-  const counts = new Map();
-  for (const w of words) {
-    counts.set(w, (counts.get(w) || 0) + 1);
-  }
-  return counts;
+function hash(text, drawers) {
+  let total = 0;
+  for (const char of text) total += char.charCodeAt(0);
+  return total % drawers;
 }
-console.log(countWords(["nasi", "teh", "nasi"]));
+
+for (const name of ["donut", "tart", "pie", "bread"]) {
+  console.log(name, "→ drawer", hash(name, 5));
+}
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="Array: search one by one" tone="coral" good={false}>
+Look at drawer 3: two names can get the same drawer. That is a **collision**, and both are kept side by side in that drawer. JavaScript takes care of it for you.
 
-`includes` on an array: `O(n)`. Checking 1,000 customers repeatedly is slow.
+## `Map`: from name to value
 
-</Side>
-<Side title="Set/Map: direct" tone="teal" good>
+<TryIt>
 
-`has` or `get`: `O(1)` on average.
+```js
+const prices = new Map([["donut", 4000], ["pie", 15000]]);
 
-</Side>
-</Compare>
+prices.set("tart", 90000);
+console.log(prices.get("tart"));
+console.log(prices.has("bread"));
+console.log(prices.get("bread") ?? "not for sale");
 
-<Callout type="tip">
-Trade-off: a hash table uses extra memory and its data has no order. A fair price for fast lookup.
-</Callout>
+prices.delete("pie");
+console.log(prices.size);
+```
 
-<Steps>
+</TryIt>
 
-1. Need lookup by key? Use a Map.
-2. Need uniqueness or membership checks? Use a Set.
-3. Need to count occurrences? A frequency counter with a Map.
+| Code | What it does | Big-O |
+|---|---|---|
+| `map.set(k, v)` | Store or replace | `O(1)` |
+| `map.get(k)` | Take, `undefined` if it is not there | `O(1)` |
+| `map.has(k)` | Is it there? | `O(1)` |
 
-</Steps>
+## `Set`: only there or not there
+
+<TryIt>
+
+```js
+const guests = new Set(["Rani", "Budi", "Rani"]);
+console.log(guests.size);
+console.log(guests.has("Budi"));
+console.log([...guests]);
+```
+
+</TryIt>
+
+A `Set` keeps no duplicates.
+
+## Counting things
+
+A pattern you will use a lot: take the old count, add one, store it again.
+
+<TryIt>
+
+```js
+const sold = ["donut", "pie", "donut", "donut"];
+const counts = new Map();
+
+for (const cake of sold) {
+  counts.set(cake, (counts.get(cake) ?? 0) + 1);
+}
+for (const [cake, total] of counts) console.log(cake, total);
+```
+
+</TryIt>
+
+| `cake` | Old count | Stored |
+|---|---|---|
+| donut | not there, so 0 | 1 |
+| pie | not there, so 0 | 1 |
+| donut | 1 | 2 |
+| donut | 2 | 3 |
+
+## Replace a loop inside a loop
+
+The question: which two cakes cost exactly 19,000 together?
+
+<TryIt>
+
+```js
+const prices = [4000, 9000, 15000, 7000];
+const target = 19000;
+
+const seen = new Set();
+for (const price of prices) {
+  const need = target - price;
+  if (seen.has(need)) console.log(need, "+", price);
+  seen.add(price);
+}
+```
+
+</TryIt>
+
+Instead of comparing every price with all the others (`O(n²)`), you ask: "Did its partner already pass by?" One loop, `O(n)`.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `map.donut` gives `undefined` | You do not read a `Map` with a dot | Use `map.get("donut")` |
+| `NaN` while counting | The first count is not there yet | Add `?? 0` |
+| An object with the same content is not found | Objects are compared by address | Use text or numbers as keys |
+
+## Summary
 
 <Recap>
 
-- Hash table: key, hash function, drawer.
-- Operations are `O(1)` on average, `O(n)` worst case with many collisions.
-- Map for key-value pairs, Set for unique collections.
-- The frequency counter is a very common pattern.
+- A hash table works out the place from the name: `O(1)` on average.
+- A `Map` stores names and values, a `Set` only what is there.
+- A loop inside a loop that looks for pairs can often become one `Set`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-hash-01" />
-<Exercise id="dsa-hash-02" />
-<Exercise id="dsa-hash-03" />
+<Exercise id="dsa-hash-04" />
+
+<Exercise id="dsa-hash-05" />
+
+<Exercise id="dsa-hash-06" />
+
+<Exercise id="dsa-hash-07" />
+
+<Exercise id="dsa-hash-08" />

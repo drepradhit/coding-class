@@ -1,0 +1,234 @@
+---
+title: "Proyek Akhir: Kasir Toko Rani"
+description: "Program kasir dengan proyek Dart yang rapi, tes, dan catatan pemasukan."
+track: dart
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [dart-proyek-01, dart-proyek-02, dart-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu membuat program kasir yang lengkap, dari folder kosong sampai jadi.
+
+## Sebelum mulai
+
+Dart SDK dari [materi pertama](/belajar/dart/dasar-dart/halo-dart), dan folder `belajar-dart` terbuka di VS Code bersama terminalnya.
+
+## 1. Buat proyek
+
+```bash
+dart create cashier
+cd cashier
+```
+
+Buka folder `cashier` di VS Code. Tiga tempat yang kamu pakai:
+
+| Folder | Isinya |
+|---|---|
+| `lib/` | Aturan toko |
+| `bin/` | Program yang dijalankan |
+| `test/` | Bukti bahwa aturannya benar |
+
+Hapus `lib/cashier.dart` dan `test/cashier_test.dart`. Itu hanya contoh.
+
+## 2. Aturan toko: `lib/shop.dart`
+
+```dart
+class Refused implements Exception {
+  final String message;
+  Refused(this.message);
+}
+
+class Cake {
+  final String name;
+  final int price;
+  int _stock;
+
+  Cake(this.name, this.price, this._stock);
+
+  int get stock => _stock;
+
+  void _take(int quantity) {
+    if (quantity < 1 || quantity > _stock) {
+      throw Refused('Jumlah harus 1 sampai $_stock');
+    }
+    _stock -= quantity;
+  }
+}
+
+class Shop {
+  final List<Cake> cakes;
+  int _income = 0;
+
+  Shop(List<Cake> cakes) : cakes = List.unmodifiable(cakes);
+
+  int get income => _income;
+
+  int sell(int number, int quantity) {
+    if (number < 1 || number > cakes.length) {
+      throw Refused('Tidak ada kue nomor $number');
+    }
+    final cake = cakes[number - 1];
+    cake._take(quantity);
+
+    final total = cake.price * quantity;
+    _income += total;
+    return total;
+  }
+}
+```
+
+`_take` dan `_income` diawali garis bawah, jadi menu tidak bisa melewati pemeriksaannya. `Refused` adalah error buatanmu sendiri, supaya mudah dibedakan dari error lain.
+
+## 3. Tes dulu: `test/shop_test.dart`
+
+```dart
+import 'package:cashier/shop.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late Shop shop;
+  setUp(() => shop = Shop([Cake('Donut', 7000, 3)]));
+
+  test('menghitung total dan stok', () {
+    expect(shop.sell(1, 2), 14000);
+    expect(shop.cakes.first.stock, 1);
+    expect(shop.income, 14000);
+  });
+
+  test('menolak pesanan yang salah', () {
+    expect(() => shop.sell(1, 4), throwsA(isA<Refused>()));
+    expect(() => shop.sell(9, 1), throwsA(isA<Refused>()));
+    expect(() => shop.sell(1, -5), throwsA(isA<Refused>()));
+    expect(shop.income, 0);
+  });
+}
+```
+
+Jalankan:
+
+```bash
+dart test
+```
+
+Baris terakhirnya harus `All tests passed!`. Ganti `14000` menjadi `1` dan lihat pesannya, lalu kembalikan.
+
+## 4. Menunya: `bin/cashier.dart`
+
+Ganti seluruh isinya:
+
+```dart
+import 'dart:io';
+
+import 'package:cashier/shop.dart';
+
+int readNumber(String question) {
+  stdout.write(question);
+  while (true) {
+    final line = stdin.readLineSync();
+    if (line == null) return 0;
+    final number = int.tryParse(line.trim());
+    if (number != null) return number;
+    stdout.write('Ketik angka: ');
+  }
+}
+
+void main() {
+  final shop = Shop([Cake('Donat', 7000, 10), Cake('Pai', 12000, 4), Cake('Tart', 15000, 2)]);
+
+  while (true) {
+    for (final (index, cake) in shop.cakes.indexed) {
+      print('${index + 1}. ${cake.name} Rp${cake.price} (stok ${cake.stock})');
+    }
+
+    final choice = readNumber('Nomor kue, 0 untuk selesai: ');
+    if (choice == 0) break;
+
+    final quantity = readNumber('Jumlah: ');
+    try {
+      print('Rp${shop.sell(choice, quantity)}\n');
+    } on Refused catch (error) {
+      print('Tidak bisa: ${error.message}\n');
+    }
+  }
+
+  print('Pemasukan hari ini: Rp${shop.income}');
+  File('income.txt').writeAsStringSync('${shop.income}\n', mode: FileMode.append);
+}
+```
+
+```bash
+dart run bin/cashier.dart
+```
+
+<Output>
+1. Donat Rp7000 (stok 10)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 1
+Jumlah: 2
+Rp14000
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 3
+Jumlah: 5
+Tidak bisa: Jumlah harus 1 sampai 2
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: abc
+Ketik angka: 0
+Pemasukan hari ini: Rp14000
+</Output>
+
+Pemasukan ditambahkan ke `income.txt`, satu baris untuk setiap kali program selesai.
+
+## 5. Jadikan program
+
+```bash
+dart compile exe bin/cashier.dart -o cashier.exe
+```
+
+File `cashier.exe` bisa dijalankan di laptop dengan sistem yang sama, tanpa memasang Dart.
+
+## 6. Kembangkan sendiri
+
+Pilih satu atau lebih:
+
+- Tampilkan kue terlaris dengan sebuah `Map`.
+- Baca daftar kue dari file dengan `File('cakes.txt').readAsLinesSync()`.
+- Beri diskon 10% untuk pembelian di atas Rp50.000. Tulis tesnya **dulu**.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Couldn't resolve the package 'cashier'` | Nama di `pubspec.yaml` berbeda | Samakan dengan nama di `import` |
+| `Couldn't resolve the package 'test'` | Paketnya belum diunduh | `dart pub get` |
+| `income.txt` tidak ada | Program dijalankan dari folder lain | Jalankan dari dalam `cashier` |
+
+## Ringkasan
+
+<Recap>
+
+- `lib` untuk aturan, `bin` untuk program, `test` untuk bukti.
+- Error buatan sendiri membuat pesan ke pembeli jelas.
+- `dart test` sebelum mengubah apa pun.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dart-proyek-01" />
+
+<Exercise id="dart-proyek-02" />
+
+<Exercise id="dart-proyek-03" />

@@ -1,180 +1,158 @@
 ---
-title: useEffect and Side Effects
-description: Running code outside the render cycle, like saving data, setting timers, or subscribing to events.
+title: "useEffect"
+description: "Connect a component to the outside world: a clock, the page title and browser storage."
 track: react
 module: useEffect and Fetching Data
 order: 1
-duration: 15
 level: pemula
-exercises: [react-useeffect-01, react-useeffect-02, react-useeffect-03]
 tags: [useEffect, side effect, cleanup, dependency]
-updatedAt: 2026-12-07
+duration: 25
+exercises: [react-useeffect-04, react-useeffect-05, react-useeffect-06]
+updatedAt: 2026-12-24
 ---
 
-## Side effects in components
+## Goal
 
-<Chat>
-<Say who="kamu">React components only handle the UI, right? Where do I put things like changing the page title or setting a timer?</Say>
-<Say who="bit">In `useEffect`. Picture a component that finishes painting the screen, then turns and says: "Oh right, I also need to start the background music." That's a side effect.</Say>
-</Chat>
+You can start something when a component appears and stop it when it goes away.
 
-A **side effect** is anything that happens **outside** the process of drawing the UI: changing `document.title`, setting a timer, opening a connection, or saving to localStorage.
+## Before you start
 
-React separates this into `useEffect` so that renders stay clean and predictable.
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
 
-## Basic form
+## What are effects for?
 
-```jsx
-import { useEffect } from "react";
+A component works out what to show. Sometimes something **outside** React has to run too: a timer, the tab's title, browser storage, a connection to a server. That is the job of `useEffect`.
 
-function WarungBudi() {
-  useEffect(() => {
-    document.title = "Warung Budi — Open!";
-  });
-
-  return <h1>Welcome to Warung Budi</h1>;
-}
-```
-
-<Output>
-The browser tab title changes to "Warung Budi — Open!" on every render.
-</Output>
-
-The first argument to `useEffect` is the **effect function**. React runs it after every render.
-
-## Dependency array: when the effect runs
-
-The second argument is the **dependency array**. It controls when the effect repeats.
-
-<Flow>
-<FlowStep icon="code" title="No array">Runs after EVERY render</FlowStep>
-<FlowStep icon="list" title="Empty array []">Runs once when the component first mounts</FlowStep>
-<FlowStep icon="check" title="[value]">Runs again whenever a value in the array changes</FlowStep>
-</Flow>
+<TryIt>
 
 ```jsx
-import { useState, useEffect } from "react";
-
-function ContactView({ userId }) {
-  const [name, setName] = useState("");
-
-  // Re-runs every time userId changes
-  useEffect(() => {
-    document.title = `Profile: ${userId}`;
-  }, [userId]);
-
-  return <p>User ID: {userId}</p>;
-}
-```
-
-<Output>
-The tab title updates every time userId changes, not on every component render.
-</Output>
-
-<Callout type="tip">
-Always include every variable you use inside the effect in the dependency array. The ESLint `react-hooks` plugin will remind you if you miss one.
-</Callout>
-
-## The cleanup function
-
-Some effects need to be torn down: timers, event subscriptions, or connections. Return a function from the effect to clean up.
-
-```jsx
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 function Clock() {
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setSeconds((s) => s + 1);
-    }, 1000);
+    console.log("start");
+    const timer = setInterval(() => setSeconds((current) => current + 1), 1000);
 
-    // cleanup: stop the timer when the component unmounts
-    return () => clearInterval(interval);
-  }, []); // empty array = set up once
+    return () => {
+      console.log("stop");
+      clearInterval(timer);
+    };
+  }, []);
 
-  return <p>Running for: {seconds} seconds</p>;
+  return <p>Open for {seconds} seconds</p>;
+}
+
+export default function App() {
+  const [show, setShow] = useState(true);
+
+  return (
+    <main>
+      <button onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button>
+      {show && <Clock />}
+    </main>
+  );
 }
 ```
 
-<Output>
-0, 1, 2, 3... the number increases every second.
-When the component is removed from the screen, the timer stops.
-</Output>
+</TryIt>
 
-<Compare>
-<Side title="Forgetting cleanup" tone="coral" good={false}>
+Open the console and press **Hide**. It shows `stop`.
 
-```jsx
-useEffect(() => {
-  const id = setInterval(tick, 1000);
-  // no return
-}, []);
-```
+| Part | When it runs |
+|---|---|
+| The body of the effect | After the component is on the page |
+| The function you `return` | When the component goes away, or before the effect runs again |
+| The `[]` at the end | Decides when the effect runs again |
 
-The timer keeps running after the component is gone. This is a **memory leak**.
+Without `clearInterval` the timer keeps running after the component is gone.
 
-</Side>
-<Side title="With cleanup" tone="teal" good>
+## The list at the end
 
-```jsx
-useEffect(() => {
-  const id = setInterval(tick, 1000);
-  return () => clearInterval(id);
-}, []);
-```
+| You write | The effect runs |
+|---|---|
+| `[]` | When it appears |
+| `[count]` | When it appears, and each time `count` changes |
+| Nothing | Every time it is drawn. Almost always wrong |
 
-The timer stops when the component unmounts. Safe.
+List all props and state that you use inside the effect.
 
-</Side>
-</Compare>
-
-## Order of events
-
-<Flow>
-<FlowStep icon="code" title="1. Render">The component is calculated and the UI is painted</FlowStep>
-<FlowStep icon="check" title="2. Effect runs">useEffect is called after the render</FlowStep>
-<FlowStep icon="fix" title="3. State changes?">React re-renders the component</FlowStep>
-<FlowStep icon="bug" title="4. Cleanup">The old effect is cleaned up before the new one runs</FlowStep>
-</Flow>
-
-## When NOT to use useEffect
-
-<Callout type="warning">
-Don't use `useEffect` to calculate a value from existing state or props. Just write it as a plain variable inside the component, or use `useMemo`.
-</Callout>
+<TryIt>
 
 ```jsx
-// DON'T — no need for useEffect here
-function PriceTotal({ price, qty }) {
-  const [total, setTotal] = useState(0);
+import { useEffect, useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(() => Number(localStorage.getItem("count") ?? 0));
+
   useEffect(() => {
-    setTotal(price * qty);
-  }, [price, qty]);
-  return <p>Total: Rp {total}</p>;
-}
+    localStorage.setItem("count", count);
+    document.title = `Cart (${count})`;
+  }, [count]);
 
-// DO — just compute it directly
-function PriceTotal({ price, qty }) {
-  const total = price * qty;
-  return <p>Total: Rp {total}</p>;
+  return <button onClick={() => setCount(count + 1)}>Donuts: {count}</button>;
 }
 ```
+
+</TryIt>
+
+`useState(() => ...)` reads the storage only once, when the component first appears.
+
+## Why does `start` show twice?
+
+During `npm run dev`, React adds, removes and adds every component on purpose. If your cleanup is right, you notice nothing. In the `build` version it happens once.
+
+## When you do not need an effect
+
+A value you can work out from state needs no effect:
+
+<TryIt>
+
+```jsx
+import { useState } from "react";
+
+const cakes = ["Donut", "Pie", "Tart"];
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const found = cakes.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <main>
+      <input aria-label="Search cakes" value={query} onChange={(event) => setQuery(event.target.value)} />
+      <p>{found.join(", ") || "None"}</p>
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+A rule of thumb: because of a **click**? Put it in the event handler. Can you **work it out**? Do it right there. Does it have to stay **connected** to something outside? Then use an effect.
+
+<Exercise id="react-useeffect-04" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| It runs forever | `setCount` in an effect without a list, or one that changes its own list | Check the list, or work it out directly |
+| The timer gets faster and faster | No cleanup | `return () => clearInterval(timer)` |
+| It always uses the old value | State is missing from the list | Add it, or use the function form `setX((x) => ...)` |
 
 ## Summary
 
 <Recap>
 
-- `useEffect` runs side-effect code after the component finishes drawing its UI.
-- No dependency array: runs every render. Empty `[]`: runs once. `[value]`: runs when that value changes.
-- Return a function from the effect to clean up timers, subscriptions, or connections.
-- Don't use useEffect to calculate values from existing state or props.
+- Effects connect to things outside React.
+- `return` cleans up, the list decides when it runs again.
+- What you can work out, work out directly.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-useeffect-01" />
-<Exercise id="react-useeffect-02" />
-<Exercise id="react-useeffect-03" />
+<Exercise id="react-useeffect-05" />
+
+<Exercise id="react-useeffect-06" />

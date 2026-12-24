@@ -1,126 +1,128 @@
 ---
-title: Big-O and Complexity
-description: Measure how fast and how frugal an algorithm is as its data grows.
+title: "Big-O: How Fast?"
+description: "Count a piece of code's steps and predict what happens as the data grows."
 track: dsa
 module: Basics
 order: 2
-duration: 15
 level: pemula
-exercises: [dsa-bigo-01, dsa-bigo-02, dsa-bigo-03]
 tags: [big-o, complexity, time, space]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [dsa-bigo-04, dsa-bigo-05, dsa-bigo-06, dsa-bigo-07]
+updatedAt: 2026-12-24
 ---
 
-## Fast is relative
+## Goal
 
-<Chat>
-<Say who="kamu">My code runs in 1 second on my laptop. Is that fast or slow?</Say>
-<Say who="bit">Depends on the laptop and the amount of data. So we don't measure seconds, we measure **how much the number of steps grows as the data grows**. That's Big-O.</Say>
-</Chat>
+You can look at code and name its Big-O: `O(1)`, `O(log n)`, `O(n)` or `O(n²)`.
 
-## Analogy: finding a name in a book
+## Before you start
 
-<Compare>
-<Side title="Unsorted phone book" tone="coral" good={false}>
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
-10 names: 10 steps. 1,000 names: 1,000 steps. Steps grow **in a straight line** with the data: `O(n)`.
+## Do not measure in seconds
 
-</Side>
-<Side title="Alphabetical dictionary" tone="teal" good>
+A fast laptop and an old phone give different seconds for the same code. So we count **steps**, and ask: with 10 times the data, how many times the steps?
 
-Open the middle, throw away half, repeat. 1,000 names take only about 10 steps: `O(log n)`.
+The amount of data is called `n`.
 
-</Side>
-</Compare>
-
-## The classes you will see most
-
-```text
-O(1)        constant     grab the first item
-O(log n)    logarithmic  binary search
-O(n)        linear       one loop
-O(n log n)  merge sort, quick sort
-O(n^2)      quadratic    a loop inside a loop
-```
-
-Ordered from fastest to slowest. For n = 1,000: `O(1)` is 1 step, `O(log n)` about 10, `O(n)` 1,000, `O(n^2)` a million.
-
-<KeyTerm term="Big-O">A way to state the upper bound of how the number of steps grows with input size n. Constants and small terms are dropped.</KeyTerm>
-
-## Counting from code
+## Count the steps
 
 <TryIt>
+
 ```js
-function first(items) {
-  return items[0]; // O(1): always one step
+function countOne(n) {     // take one item
+  return 1;
+}
+function countLoop(n) {    // one loop
+  let steps = 0;
+  for (let i = 0; i < n; i++) steps++;
+  return steps;
+}
+function countNested(n) {  // a loop inside a loop
+  let steps = 0;
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) steps++;
+  return steps;
 }
 
-function sum(items) {
-  let total = 0;
-  for (const x of items) total += x; // O(n): once per item
-  return total;
+for (const n of [10, 100, 1000]) {
+  console.log(n, "items:", countOne(n), countLoop(n), countNested(n));
 }
-
-function pairs(items) {
-  let count = 0;
-  for (const a of items) {
-    for (const b of items) count++; // O(n^2): n times n
-  }
-  return count;
-}
-
-console.log(first([5, 6, 7]), sum([5, 6, 7]), pairs([5, 6, 7]));
 ```
+
 </TryIt>
 
-A loop inside a loop multiplies the steps. See `pairs` with 3 items:
+With 10 times the data, the first stays at 1, the second takes 10 times as many steps, and the third **100 times**.
 
-<MemorySteps code={`let count = 0;\nfor a of [5,6,7]\n  for b of [5,6,7]\n    count++;`} steps={[{ line: 1, vars: { count: "0" } }, { line: 3, vars: { count: "3" }, note: "For a = 5, the inner loop runs 3 times." }, { line: 3, vars: { count: "6" }, note: "a = 6: 3 more." }, { line: 3, vars: { count: "9" }, note: "a = 7: total 3 x 3 = 9 steps." }]} />
+## The four you meet most
 
-## Two rules to simplify
+| Big-O | What the code looks like | 1,000 items | 1,000,000 items |
+|---|---|---|---|
+| `O(1)` | Take directly: `prices[5]` | 1 | 1 |
+| `O(log n)` | Throw away half each time | 10 | 20 |
+| `O(n)` | One loop | 1,000 | 1,000,000 |
+| `O(n²)` | A loop inside a loop | 1,000,000 | 1,000,000,000,000 |
 
-<Steps>
+A computer does about 100 million simple steps per second. A trillion steps take almost three hours.
 
-1. Drop constants: `O(2n)` becomes `O(n)`.
-2. Keep the biggest term: `O(n^2 + n)` becomes `O(n^2)`.
+## Three rules to simplify
 
-</Steps>
+1. **Drop the multiplier.** Two loops one after the other are `2n` steps, written `O(n)`.
+2. **Keep the biggest part.** `n² + n` becomes `O(n²)`, because with a lot of data you hardly notice the `n`.
+3. **Think of the worst case.** A search may end at the first step, but also at the last. We use the last.
 
-## Time and space
+## Hidden loops
 
-Besides steps (time) there is **space**: how much extra memory you use. `sum` above needs just one variable `total`, so its space is `O(1)`. Copying an array of n items is `O(n)` space.
+Array methods look at the items one by one too.
 
-<Callout type="tip">
-Sometimes we trade: use more memory to get more speed. That is called a trade-off, and you'll meet it often.
-</Callout>
+<TryIt>
+
+```js
+const menu = ["donut", "pie", "tart", "bread"];
+const order = ["tart", "bread"];
+
+// includes looks through the menu, and filter repeats that for every order
+const available = order.filter((name) => menu.includes(name));
+console.log(available);
+```
+
+</TryIt>
+
+`includes`, `indexOf`, `find`, `filter` and `map` are each `O(n)`. One inside another becomes `O(n²)`, even though you see no `for`.
+
+## Memory counts too
+
+| Code | Extra memory |
+|---|---|
+| One variable `best` | `O(1)` |
+| `prices.map(...)` makes a new array | `O(n)` |
+
+You often use more memory to be faster. The hash table lesson has an example.
 
 ## Common mistakes
 
-<Compare>
-<Side title="Only timing with a stopwatch" tone="coral" good={false}>
+| Mix-up | What is true |
+|---|---|
+| "`O(n²)` is always bad" | For 20 items it is 400 steps, and nobody notices |
+| "Two loops mean `O(n²)`" | Only when one is **inside** the other |
+| "Big-O tells you the seconds" | It tells you how the steps grow |
 
-Results vary with the machine and its load.
-
-</Side>
-<Side title="Counting how steps grow" tone="teal" good>
-
-Big-O is the same on any machine.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- Big-O asks: how fast do steps grow as n grows?
-- Order: `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`.
-- Nested loops multiply, sequential loops add.
-- Drop constants and small terms.
-- There is time complexity and space complexity.
+- Big-O answers: what happens as the data grows?
+- One loop is `O(n)`, a loop inside a loop `O(n²)`, taking directly `O(1)`.
+- Drop multipliers, keep the biggest part, think of the worst case.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-bigo-01" />
-<Exercise id="dsa-bigo-02" />
-<Exercise id="dsa-bigo-03" />
+<Exercise id="dsa-bigo-04" />
+
+<Exercise id="dsa-bigo-05" />
+
+<Exercise id="dsa-bigo-06" />
+
+<Exercise id="dsa-bigo-07" />

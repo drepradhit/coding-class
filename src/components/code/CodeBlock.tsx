@@ -9,7 +9,7 @@ export type CodePreProps = ComponentProps<"pre"> & { "data-code"?: string; "data
 export function CodeBlock({ "data-code": code = "", "data-lang": lang = "text", className, style, children, actions, ...rest }: CodePreProps & { actions?: ReactNode }) {
   return (
     <figure className="my-6 overflow-hidden rounded-card pixel bg-code-bg">
-      <figcaption className="flex items-center justify-between gap-2 px-4 pt-3">
+      <figcaption className="flex items-center justify-between gap-2 px-4 pt-3 max-md:pt-1.5">
         <span className="rounded-pill bg-white/10 px-2.5 py-0.5 text-tiny text-on-dark">{LANG_LABEL[lang] ?? lang}</span>
         <span className="flex items-center gap-1">
           <CopyButton text={code} />
@@ -19,7 +19,7 @@ export function CodeBlock({ "data-code": code = "", "data-lang": lang = "text", 
       <pre
         {...rest}
         style={{ ...style, backgroundColor: "transparent" }}
-        className={cn(className, "overflow-x-auto px-5 pt-3 pb-5 font-mono text-code")}
+        className={cn(className, "scroll-edge overflow-x-auto px-5 pt-3 pb-5 font-mono text-code max-sm:px-4")}
       >
         {children}
       </pre>

@@ -1,100 +1,168 @@
 ---
-title: Classes and Objects
-description: Design a class with fields, a constructor, and methods, then protect its data with private and getters.
+title: "Classes and Objects"
+description: "Keep data together with its rules, so the stock never drops below zero."
 track: java
 module: Object-Oriented Programming
 order: 1
-duration: 9
 level: menengah
-exercises: [java-class-01, java-class-02]
 tags: [class, object, constructor, this, private, getter, encapsulation]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-class-03, java-class-04, java-class-05]
+updatedAt: 2026-12-24
 ---
 
-## Class = the mold, object = what it makes
+## Goal
 
-<Compare>
-<Side title="class Account" tone="sky">
+You can write a class that looks after its own data.
 
-Every account has an **owner** and a **balance**, and can **deposit** and **withdraw**.
+## Before you start
 
-</Side>
-<Side title="new Account(...)" tone="teal">
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
 
-Rani's account holds 50,000. Bimo's holds 0. Each one has its own data.
+## A cake that guards its stock
 
-</Side>
-</Compare>
+Create `Cake.java`:
 
 ```java
-public class Account {
-    private String owner;
-    private int balance;
+public class Cake {
+    private final String name;
+    private final int price;
+    private int stock;
 
-    public Account(String owner, int balance) {
-        this.owner = owner;
-        this.balance = balance;
+    public Cake(String name, int price, int stock) {
+        this.name = name;
+        this.price = price;
+        this.stock = stock;
     }
 
-    public void deposit(int amount) {
-        if (amount > 0) balance += amount;
-    }
-
-    public boolean withdraw(int amount) {
-        if (amount > balance) return false;
-        balance -= amount;
+    public boolean sell(int quantity) {
+        if (quantity < 1 || quantity > stock) return false;
+        stock -= quantity;
         return true;
     }
 
-    public int getBalance() {
-        return balance;
+    public String getName() { return name; }
+    public int getPrice() { return price; }
+    public int getStock() { return stock; }
+
+    @Override
+    public String toString() {
+        return name + " (left " + stock + ")";
     }
 }
 ```
 
+Then `Main.java` in the same folder:
+
 ```java
-Account rani = new Account("Rani", 50000);
-rani.deposit(20000);
-System.out.println(rani.withdraw(100000));
-System.out.println(rani.getBalance());
+public class Main {
+    public static void main(String[] args) {
+        Cake donut = new Cake("Donut", 7000, 5);
+
+        System.out.println("Sell 2: " + donut.sell(2));
+        System.out.println("Sell 9: " + donut.sell(9));
+        System.out.println(donut);
+    }
+}
+```
+
+```bash
+javac Main.java Cake.java
+```
+
+```bash
+java Main
 ```
 
 <Output>
-false
-70000
+Sell 2: true
+Sell 9: false
+Donut (left 3)
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="Fields">The object's data</FlowStep>
-<FlowStep icon="user" title="Constructor">Called by new</FlowStep>
-<FlowStep icon="code" title="Methods">The object's behavior</FlowStep>
-</Flow>
+| Part | Meaning |
+|---|---|
+| `class Cake` | The mould. `new Cake(...)` makes an **object** |
+| `Cake(String name, ...)` | The **constructor**, which runs when you create an object |
+| `this.name = name` | Fill this object's own field with the input |
+| `private` | Only this class may touch it |
+| `private final` | Set once, then fixed |
+| `toString()` | Used when you print the object |
 
-## this and private
+## Why `private`?
 
-<Chat>
-<Say who="kamu">What does `this.owner = owner` mean?</Say>
-<Say who="bit">`this.owner` is the object's field, `owner` is the parameter. `this` tells them apart.</Say>
-<Say who="kamu">Why is balance private?</Say>
-<Say who="bit">So nobody can write `rani.balance = 999999999;`. Every change has to go through `deposit` and `withdraw`, which already check the rules.</Say>
-</Chat>
+The only way to lower the stock is `sell`, and `sell` checks the quantity. Create `Cheat.java`:
 
-<Callout type="tip">
-This pattern is called **encapsulation**: `private` fields, reached through `public` methods such as getters (`getBalance`).
-</Callout>
+```java
+public class Cheat {
+    public static void main(String[] args) {
+        Cake donut = new Cake("Donut", 7000, 5);
+        donut.stock = 999;
+    }
+}
+```
+
+```bash
+javac Cheat.java Cake.java
+```
+
+<Output>
+Cheat.java:4: error: stock has private access in Cake
+        donut.stock = 999;
+             ^
+</Output>
+
+## Only data? Use a `record`
+
+Create `Receipt.java`:
+
+```java
+public class Receipt {
+    public static void main(String[] args) {
+        Line line = new Line("Donut", 2);
+        System.out.println(line.cake() + " x" + line.quantity());
+        System.out.println(line);
+        System.out.println(line.equals(new Line("Donut", 2)));
+    }
+}
+
+record Line(String cake, int quantity) {}
+```
+
+```bash
+java Receipt.java
+```
+
+<Output>
+Donut x2
+Line[cake=Donut, quantity=2]
+true
+</Output>
+
+One `record` line gives you a constructor, `cake()`, `quantity()`, `toString` and `equals`. Its contents cannot change.
+
+<Exercise id="java-class-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `NullPointerException` | The object was never created | `new Cake(...)` |
+| The name is still `null` after the constructor | `name = name;` | `this.name = name;` |
+| `constructor Cake in class Cake cannot be applied to given types` | The number or types of the values differ | Match them with the constructor |
 
 ## Summary
 
 <Recap>
 
-- A class holds fields, a constructor, and methods. Objects are made with `new`.
-- The constructor has the class's name and no result type.
-- `this` refers to the object itself.
-- `private` fields + `public` methods = encapsulation.
+- Data is `private`, actions are `public`.
+- The constructor makes an object that is right from the start.
+- A `record` for data that does not change.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="java-class-01" />
-<Exercise id="java-class-02" />
+<Exercise id="java-class-04" />
+
+<Exercise id="java-class-05" />

@@ -1,132 +1,134 @@
 ---
-title: async/await dan Event Loop
-description: Menulis kode asinkron yang terasa sinkron dengan async/await, menangani error dengan try/catch, serta memahami cara kerja event loop JavaScript.
+title: "async dan await"
+description: "Tunggu hasil dengan kode yang dibaca dari atas ke bawah."
 track: javascript
 module: Asinkron
 order: 3
-duration: 16
 level: menengah
-exercises: [javascript-asyncawait-01, javascript-asyncawait-02, javascript-asyncawait-03]
 tags: [async, await, "event loop", try, catch, Promise]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-asyncawait-05, javascript-asyncawait-06, javascript-asyncawait-07]
+updatedAt: 2026-12-24
 ---
 
-## Kode async yang terasa sync
+## Tujuan
 
-<Chat>
-<Say who="kamu">Promise .then().then() masih terasa seperti rantai yang membingungkan. Ada cara yang lebih seperti kode biasa?</Say>
-<Say who="bit">Ada! **async/await** adalah cara menulis Promise yang terasa seperti kode sinkron biasa. Di balik layar, ia tetap menggunakan Promise.</Say>
-</Chat>
+Kamu bisa menulis kode yang menunggu, menangani kegagalannya, dan menebak urutan jalannya.
 
-Bayangkan kamu menelepon pihak bank. Tanpa async/await, kamu terus menelepon ulang ("sudah selesai belum?"). Dengan async/await, kamu bilang "hubungi balik waktu selesai" lalu melanjutkan aktivitas—dan saat ada telepon masuk, kamu langsung tangani.
+## Sebelum mulai
 
-## Sintaks async/await
+Kamu sudah mengenal Promise dari materi [Promise](/belajar/javascript/asinkron/promise).
+
+## `await` membuka hasilnya
 
 <TryIt>
+
 ```js
-// simulasi pengambilan data
-function ambilData(id) {
-  return new Promise((resolve) =>
-    setTimeout(() => resolve({ id, nama: "Rani" }), 500)
-  );
+const bake = (cake) =>
+  new Promise((resolve) => setTimeout(() => resolve(`${cake} matang`), 500));
+
+async function morning() {
+  console.log("Mulai");
+  const first = await bake("Donat");
+  console.log(first);
+  const second = await bake("Bolu");
+  console.log(second);
 }
 
-async function tampilkanUser(id) {
-  const user = await ambilData(id); // tunggu promise selesai
-  console.log("Nama:", user.nama);
-  return user;
-}
-
-tampilkanUser(1);
-console.log("Ini dicetak sebelum data siap");
+morning();
 ```
+
 </TryIt>
 
-`await` **hanya boleh dipakai di dalam `async function`**. Ia menjeda fungsi itu saja—kode di luar tetap jalan.
+- `await` menunggu Promise dan memberi **hasilnya**.
+- `await` hanya boleh di dalam function `async`, atau di tingkat paling atas sebuah module.
+- Function `async` selalu menyerahkan Promise, walaupun kamu menulis `return 5`.
 
-## Menangani error dengan try/catch
+Hanya `morning` yang menunggu. Bagian lain dari halaman tetap berjalan.
+
+## Kegagalan
 
 <TryIt>
-```js
-function ambilHarga(nama) {
-  return new Promise((resolve, reject) => {
-    const menu = { Kopi: 15000 };
-    if (menu[nama]) resolve(menu[nama]);
-    else reject(new Error(nama + " tidak tersedia"));
-  });
-}
 
-async function pesan(nama) {
+```js
+const bake = async (isOvenOn) => {
+  if (!isOvenOn) throw new Error("Oven mati");
+  return "Matang";
+};
+
+async function morning() {
   try {
-    const harga = await ambilHarga(nama);
-    console.log(`${nama}: Rp${harga}`);
-  } catch (err) {
-    console.log("Gagal:", err.message);
+    console.log(await bake(false));
+  } catch (error) {
+    console.log("Gagal:", error.message);
+  } finally {
+    console.log("Oven dibersihkan");
   }
 }
 
-pesan("Kopi");
-pesan("Jus");
+morning();
 ```
+
 </TryIt>
 
-## Menggabungkan banyak await
+`try` dan `catch` yang sudah kamu kenal bekerja juga di sini. `await` yang lupa di dalam `try` membuat kegagalannya lolos.
+
+## Satu per satu atau bersamaan?
 
 ```js
-async function ringkasanPesanan(ids) {
-  // jalankan bersamaan, lebih cepat dari await berurutan
-  const harga = await Promise.all(ids.map(id => ambilData(id)));
-  return harga;
-}
+// Satu per satu: 1 detik
+const a = await bake("Donat");
+const b = await bake("Bolu");
+
+// Bersamaan: setengah detik
+const [c, d] = await Promise.all([bake("Donat"), bake("Bolu")]);
 ```
 
-<Callout type="tip">
-Jangan `await` satu per satu kalau tidak saling bergantung — gunakan `Promise.all` agar semua berjalan bersamaan.
-</Callout>
+Kalau yang kedua tidak butuh hasil yang pertama, jalankan bersamaan.
 
-## Event loop — cara kerja di balik layar
+## Urutan jalannya
 
-JavaScript berjalan di **satu thread**. Event loop-lah yang memungkinkannya terasa multitasking:
-
-<Flow>
-<FlowStep icon="code" title="Call Stack">Kode sinkron berjalan satu per satu di sini</FlowStep>
-<FlowStep icon="list" title="Web APIs">setTimeout, fetch, dll. dikerjakan di luar call stack</FlowStep>
-<FlowStep icon="terminal" title="Task Queue">Callback yang sudah selesai menunggu di sini</FlowStep>
-<FlowStep icon="check" title="Event Loop">Kalau call stack kosong, pindahkan task ke call stack</FlowStep>
-</Flow>
+<TryIt>
 
 ```js
-console.log("A");
-setTimeout(() => console.log("B"), 0); // 0ms pun tetap async
-Promise.resolve().then(() => console.log("C")); // microtask
-console.log("D");
-// Output: A D C B
+console.log("1");
+setTimeout(() => console.log("4"), 0);
+Promise.resolve().then(() => console.log("3"));
+console.log("2");
 ```
 
-Microtask (Promise) didahulukan sebelum task biasa (setTimeout).
+</TryIt>
 
-<Steps>
+JavaScript mengerjakan satu hal pada satu waktu:
 
-1. Tandai function dengan `async`.
-2. Gunakan `await` di depan ekspresi yang menghasilkan Promise.
-3. Bungkus dengan `try/catch` untuk menangkap error.
-4. Untuk banyak operasi paralel, pakai `Promise.all([...])` lalu `await`.
-5. Ingat: `await` hanya menjeda fungsi async-nya, bukan seluruh program.
+1. Semua kode biasa dulu.
+2. Lalu callback Promise.
+3. Lalu `setTimeout` dan klik pengguna.
 
-</Steps>
+Karena itu perulangan yang sangat panjang membuat halaman macet: tidak ada yang lain yang mendapat giliran.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `await is only valid in async functions` | Function-nya bukan `async` | Tambahkan `async` |
+| Hasilnya `{}` atau `Promise` | `await` lupa | Tambahkan di depannya |
+| `await` di dalam `forEach` tidak menunggu | `forEach` mengabaikan Promise | Pakai `for...of` |
+
+## Ringkasan
 
 <Recap>
 
-- `async function` selalu mengembalikan Promise.
-- `await` menunggu Promise selesai, membuat kode terasa sinkron.
-- Error dari `await` bisa ditangkap dengan `try/catch`.
-- Untuk operasi paralel, pakai `Promise.all` bukan `await` berurutan.
-- Event loop: call stack kosong → ambil microtask (Promise) → ambil macrotask (setTimeout).
+- `await` menunggu dan memberi hasilnya, di dalam `async`.
+- `try` dan `catch` menangani kegagalannya.
+- `Promise.all` untuk yang bisa bersamaan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-asyncawait-01" />
-<Exercise id="javascript-asyncawait-02" />
-<Exercise id="javascript-asyncawait-03" />
+<Exercise id="javascript-asyncawait-05" />
+
+<Exercise id="javascript-asyncawait-06" />
+
+<Exercise id="javascript-asyncawait-07" />

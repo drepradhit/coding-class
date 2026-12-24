@@ -1,117 +1,179 @@
 ---
-title: Functions
-description: Write functions with parameter and return types, default values, named arguments, strict_types, and arrow functions.
+title: "Functions"
+description: "Write a calculation once, use it on every page, and let PHP check the types."
 track: php
 module: Functions and Arrays
 order: 1
-duration: 9
 level: pemula
-exercises: [php-fungsi-01, php-fungsi-02]
 tags: [function, return, type hint, strict_types, arrow function, named arguments]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [php-fungsi-04, php-fungsi-05, php-fungsi-06, php-fungsi-07]
+updatedAt: 2026-12-24
 ---
 
-## Write once, use many times
+## Goal
+
+You have a file `helpers.php` with functions you can use on all your pages.
+
+## Before you start
+
+PHP is installed and the folder `learn-php` is open in VS Code. Not yet? Follow [Install PHP](/belajar/php/dasar-php/halo-php). Save each example as a file and run it with `php file-name.php`.
+
+## Create and call
 
 ```php
 <?php
-declare(strict_types=1);
-
-function rupiah(int $amount): string
+function total(int $price, int $quantity): int
 {
-    return "Rp" . number_format($amount, 0, ',', '.');
+    return $price * $quantity;
 }
 
-echo rupiah(18000), "\n";
-echo rupiah(1250000);
+echo total(7000, 3), "\n";
+echo total(15000, 2), "\n";
 ```
 
 <Output>
-Rp18.000
-Rp1.250.000
+21000
+30000
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="int $amount">Parameter type</FlowStep>
-<FlowStep icon="cpu" title="Function body">Works on the data</FlowStep>
-<FlowStep icon="check" title=": string">The promised return type</FlowStep>
-</Flow>
+```text
+function total(int $price, int $quantity): int
+         name  type  parameter             result type
+```
 
-<Callout type="tip">
-`declare(strict_types=1);` on the first line makes PHP reject wrong types (like the string "5" for an `int` parameter). Mistakes show up earlier.
-</Callout>
+`return` gives back a result **and** stops the function. That is not the same as `echo`, which only shows something. You can calculate further with a returned value.
+
+## Types catch mistakes
+
+```php
+<?php
+function total(int $price, int $quantity): int
+{
+    return $price * $quantity;
+}
+
+try {
+    echo total("seven thousand", 3);
+} catch (TypeError $e) {
+    echo "Refused: the price must be a number\n";
+}
+```
+
+<Output>
+Refused: the price must be a number
+</Output>
+
+Without types, you would notice this mistake much later, somewhere else. Add `declare(strict_types=1);` right after `<?php` to make PHP refuse `"3"` for an `int` as well.
 
 ## Default values and named arguments
 
 ```php
-function order(string $item, int $qty = 1, bool $takeaway = false): string
+<?php
+function price(int $amount, string $currency = "Rp", bool $space = false): string
 {
-    $mode = $takeaway ? "takeaway" : "dine in";
-    return "$qty $item ($mode)";
+    return $currency . ($space ? " " : "") . number_format($amount, 0, ",", ".");
 }
 
-echo order("Coffee"), "\n";
-echo order("Tea", 2), "\n";
-echo order("Bread", takeaway: true);
+echo price(21000), "\n";
+echo price(21000, "IDR", true), "\n";
+echo price(21000, space: true), "\n";
 ```
 
 <Output>
-1 Coffee (dine in)
-2 Tea (dine in)
-1 Bread (takeaway)
+Rp21.000
+IDR 21.000
+Rp 21.000
 </Output>
 
-Named arguments (`takeaway: true`) let you skip middle parameters without retyping their defaults.
+`space: true` fills in one parameter by its name, and the others use their default. `condition ? a : b` is a short `if` that gives a value.
 
-## More flexible types
-
-```php
-function findUser(int $id): ?array      // an array or null
-{
-    return $id === 1 ? ["name" => "Rani"] : null;
-}
-
-function show(int|float $n): string     // an int or a float
-{
-    return "Value: $n";
-}
-```
-
-## Functions as values
+## It may be empty
 
 ```php
-$prices = [18000, 12000, 25000];
+<?php
+function find(array $menu, string $name): ?int
+{
+    return $menu[$name] ?? null;
+}
 
-$withTax = array_map(fn ($p) => $p * 1.11, $prices);
-print_r($withTax);
-
-$discount = 0.1;
-$cut = fn ($p) => $p * (1 - $discount);   // the arrow function "sees" $discount
-echo $cut(20000);
+$menu = ["Donut" => 7000];
+var_dump(find($menu, "Donut"));
+var_dump(find($menu, "Pie"));
 ```
 
 <Output>
-Array
-(
-    [0] => 19980
-    [1] => 13320
-    [2] => 27750
-)
-18000
+int(7000)
+NULL
 </Output>
+
+`?int` means "`int` or `null`".
+
+## Small functions: `fn`
+
+```php
+<?php
+$tax = 11;
+$withTax = fn (int $price): int => intdiv($price * (100 + $tax), 100);
+
+echo $withTax(10000), "\n";
+```
+
+<Output>
+11100
+</Output>
+
+An `fn` holds just one calculation and may read variables outside it. An ordinary function **cannot** read `$tax` from outside. You will use `fn` with arrays in the next lesson.
+
+## Use it on every page
+
+Create `helpers.php`:
+
+```php
+<?php
+function price(int $amount): string
+{
+    return "Rp" . number_format($amount, 0, ",", ".");
+}
+```
+
+Then `prices.php`:
+
+```php
+<?php
+require __DIR__ . "/helpers.php";
+?>
+<p>Donut: <?= price(7000) ?></p>
+<p>Layer cake: <?= price(15000) ?></p>
+```
+
+`require` brings in another file. `__DIR__` is the folder of this file, so it is right wherever you run it from. With the server running, open [http://localhost:8000/prices.php](http://localhost:8000/prices.php).
+
+## Common mistakes
+
+| Message | Why | Fix |
+|---|---|---|
+| `Undefined variable $tax` inside a function | An ordinary function does not see outside variables | Pass it as a parameter |
+| `Too few arguments` | One value is missing | Give it, or add a default |
+| `Cannot redeclare price()` | The same file came in twice | `require_once` |
+| The result is `NULL` | You forgot `return` | Add `return` |
 
 ## Summary
 
 <Recap>
 
-- `function name(type $param): returnType` and `return` to send a result.
-- Parameters can have defaults; named arguments skip the ones you don't need.
-- `?type` means it may be null; `int|float` means either one.
-- `fn ($x) => ...` is a short function that can use outside variables.
+- `function name(type $a): type { return ...; }`
+- Types show a mistake where it happens.
+- `require __DIR__ . "/file.php"` uses functions from another file.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-fungsi-01" />
-<Exercise id="php-fungsi-02" />
+<Exercise id="php-fungsi-04" />
+
+<Exercise id="php-fungsi-05" />
+
+<Exercise id="php-fungsi-06" />
+
+<Exercise id="php-fungsi-07" />

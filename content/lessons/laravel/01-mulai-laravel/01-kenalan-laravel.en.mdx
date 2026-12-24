@@ -1,90 +1,202 @@
 ---
-title: Meet Laravel
-description: What Laravel is, the MVC pattern, creating a project, what each folder holds, and Artisan commands.
+title: "Install Laravel and Create a Project"
+description: "From an empty laptop to your first Laravel app open in the browser."
 track: laravel
 module: Getting Started with Laravel
 order: 1
-duration: 9
 level: menengah
-exercises: [laravel-kenalan-01, laravel-kenalan-02]
 tags: [laravel, mvc, composer, artisan, install]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [laravel-kenalan-04, laravel-kenalan-05, laravel-kenalan-06, laravel-kenalan-07]
+updatedAt: 2026-12-24
 ---
 
-## Why a framework?
+## Goal
 
-<Chat>
-<Say who="kamu">I already know PHP. Why use Laravel?</Say>
-<Say who="bit">Every web app needs the same things: URLs, pages, a database, forms, login. Laravel has them ready and tidy, so you focus on your app's features.</Say>
-</Chat>
+The app `cake-shop` runs on your laptop, and you know which files you will change later.
 
-Throughout this course we build one app: a **small blog** where users write posts.
+## Before you start
 
-## The MVC pattern
+- Basic PHP, up to [Classes and Objects](/belajar/php/php-modern/class-dan-objek).
+- PHP 8.3 or newer and Composer are installed. Not yet? Follow [Install PHP](/belajar/php/dasar-php/halo-php).
+- [VS Code](https://code.visualstudio.com) and [Git](/belajar/git).
 
-<Flow>
-<FlowStep icon="globe" title="Route">The URL `/posts` comes in</FlowStep>
-<FlowStep icon="cpu" title="Controller">Decides what happens</FlowStep>
-<FlowStep icon="database" title="Model">Reads data from a table</FlowStep>
-<FlowStep icon="desktop" title="View">Renders HTML</FlowStep>
-</Flow>
-
-Each part has one job. If the look changes, you edit the view. If the data rules change, you edit the model.
-
-## Creating a project
-
-You need PHP 8.2 or newer and Composer (PHP's package manager).
+First check in the terminal:
 
 ```bash
-composer global require laravel/installer
-laravel new blog
-cd blog
+php --version
+composer --version
+```
+
+Do both show a version number? Carry on.
+
+## What does Laravel do?
+
+In the PHP course you wrote your own database connection, form checks, login and CSRF protection. Almost every website needs them. Laravel already has them, and gives each kind of code a fixed place.
+
+```text
+browser → route → controller → model → database
+browser ←  view ← controller ←──┘
+```
+
+| Part | Its job | Like in a restaurant |
+|---|---|---|
+| Route | Matches an address with code | The host at the door |
+| Controller | Decides what happens | The waiter |
+| Model | Reads and saves data | The storeroom |
+| View | Builds the HTML | The plate |
+
+This split into model, view and controller is called **MVC**.
+
+## 1. Install the `laravel` command
+
+### macOS and Linux
+
+```bash
+curl -fsSL https://laravel.com/install.sh | sh
+```
+
+### Windows
+
+Open **PowerShell** and paste:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://laravel.com/install.ps1 | iex"
+```
+
+Close the terminal, open it again, then check:
+
+```bash
+laravel --version
+```
+
+The result starts with `Laravel CLI`. Does it say `Laravel Installer`? That is the old one. Run `composer global remove laravel/installer`, then open a new terminal.
+
+## 2. Create the project
+
+<Steps>
+
+1. Go to where you keep your projects:
+
+   ```bash
+   cd Documents
+   ```
+
+2. Create the project. The options after the name only save you some questions:
+
+   ```bash
+   laravel new cake-shop --php --database=sqlite --phpunit --no-boost --no-node
+   ```
+
+3. Answer the two questions that are left:
+
+   | Question | Choose |
+   |---|---|
+   | Do you want to use a starter kit? | **No** |
+   | Which frontend stack do you want to build on? | **Blade** |
+
+4. Wait until you see **Application ready**. This can take a few minutes, because it downloads dozens of packages.
+
+</Steps>
+
+| Option | Meaning |
+|---|---|
+| `--php` | Laravel for PHP |
+| `--database=sqlite` | The database is one file, with no server to install |
+| `--phpunit` | A tool for testing code |
+| `--no-boost` | Skip the helper for AI tools |
+| `--no-node` | Skip Node.js. This course does not use it |
+
+## 3. Run it
+
+```bash
+cd cake-shop
 php artisan serve
 ```
 
-<Output>
-INFO  Server running on [http://127.0.0.1:8000].
-</Output>
+Open [http://localhost:8000](http://localhost:8000). You see Laravel's welcome page.
 
-Open that address in a browser and Laravel's welcome page appears. New projects use an SQLite database, so there's no MySQL to install yet.
+Leave this terminal running while you learn, and open a second one for other commands. To stop it, press **Ctrl + C**.
 
-## Folder map
+## 4. Get to know the folders
 
-- `routes/web.php`: The app's URLs
-- `app/Http/Controllers`: Controllers
-- `app/Models`: Models
-- `resources/views`: Blade view files
-- `database/migrations`: Table designs
-- `.env`: Secret settings (database, app key)
+In VS Code choose **File → Open Folder** and open `cake-shop`. Out of all those folders, you only need five:
 
-<Callout type="warning">
-`.env` holds passwords and secret keys. Never upload it to GitHub. Laravel already lists it in `.gitignore`.
-</Callout>
+| Place | What it holds |
+|---|---|
+| `routes/web.php` | The list of addresses |
+| `app/Http/Controllers` | Controllers |
+| `app/Models` | Models |
+| `resources/views` | HTML pages |
+| `database/migrations` | The shape of the tables |
 
-## Artisan, your command-line helper
+Two other things matter:
+
+- `.env` holds your laptop's settings and secrets. It never goes into Git.
+- `vendor` holds packages by other people. Do not change anything in there.
+
+## 5. Change the first page
+
+<Steps>
+
+1. Open `resources/views/welcome.blade.php`, delete everything in it, then write:
+
+   ```html
+   <h1>Rani's Cake Shop</h1>
+   <p>Opening soon.</p>
+   ```
+
+2. Save and reload the browser. Your page has changed.
+
+</Steps>
+
+## 6. Save it with Git
 
 ```bash
-php artisan serve                       # start the local server
-php artisan make:controller PostController
-php artisan make:model Post -m          # model + migration
-php artisan migrate                     # create tables in the database
-php artisan route:list                  # list every route
+git init
+git add .
+git commit -m "New Laravel project"
 ```
 
-Every `make:` command creates a file from a template, so you never type the skeleton by hand.
+Commit each time you finish a lesson. If something breaks, you can go back.
+
+## Artisan
+
+`php artisan` is your project's assistant. It creates files and runs tasks. Always run it from inside the folder `cake-shop`.
+
+```bash
+php artisan about
+php artisan list make
+```
+
+The first shows versions and settings. The second shows everything it can create for you.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `command not found: laravel` | The terminal was open before the install finished | Close every terminal and open one again |
+| `Could not open input file: artisan` | The terminal is not in the project's folder | `cd cake-shop` |
+| `Failed to listen on localhost:8000` | Something else uses port 8000 | Stop the old server, or `php artisan serve --port=8001` |
+| `No application encryption key has been specified` | `.env` has no key yet, usually after copying a project | `php artisan key:generate` |
+| `could not find driver` | PHP's SQLite part is not active | Install PHP again as shown in [the PHP lesson](/belajar/php/dasar-php/halo-php) |
 
 ## Summary
 
 <Recap>
 
-- Laravel is a PHP framework built on MVC: Model, View, Controller.
-- `laravel new name` creates a project; `php artisan serve` runs it.
-- Routes live in `routes/web.php`, views in `resources/views`, models in `app/Models`.
-- Artisan (`php artisan ...`) generates files and runs routine tasks.
+- `laravel new name` creates a project, `php artisan serve` runs it.
+- A request comes in through a route, a controller handles it, the data comes from a model and the page from a view.
+- `.env` and `vendor` do not go into Git.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-kenalan-01" />
-<Exercise id="laravel-kenalan-02" />
+<Exercise id="laravel-kenalan-04" />
+
+<Exercise id="laravel-kenalan-05" />
+
+<Exercise id="laravel-kenalan-06" />
+
+<Exercise id="laravel-kenalan-07" />

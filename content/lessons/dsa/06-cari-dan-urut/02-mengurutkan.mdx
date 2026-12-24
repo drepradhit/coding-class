@@ -1,0 +1,149 @@
+---
+title: "Mengurutkan"
+description: "Pakai sort dengan benar, dan pahami cara kerjanya lewat insertion sort."
+track: dsa
+module: Mencari dan Mengurutkan
+order: 2
+level: menengah
+tags: [sort, insertion sort, pembanding]
+duration: 13
+exercises: [dsa-urut-04, dsa-urut-05, dsa-urut-06, dsa-urut-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu bisa mengurutkan angka, teks, dan object dengan `sort`, dan menulis insertion sort sendiri.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
+
+## Jebakan pertama
+
+<TryIt>
+
+```js
+const prices = [9000, 15000, 4000, 100000];
+prices.sort();
+console.log(prices);
+```
+
+</TryIt>
+
+Hasilnya salah! Tanpa aturan, `sort` mengurutkan sebagai **teks**. `"100000"` ada di depan `"15000"`, karena `0` lebih kecil dari `5` di huruf kedua.
+
+## Beri aturan
+
+Aturannya fungsi yang menerima dua item dan mengembalikan angka:
+
+| Hasil | Artinya |
+|---|---|
+| Negatif | `a` di depan `b` |
+| Positif | `b` di depan `a` |
+| 0 | Urutannya tetap |
+
+<TryIt>
+
+```js
+const prices = [9000, 15000, 4000, 100000];
+
+console.log(prices.toSorted((a, b) => a - b)); // termurah dulu
+console.log(prices.toSorted((a, b) => b - a)); // termahal dulu
+console.log(prices);                            // yang asli tetap
+```
+
+</TryIt>
+
+`sort` mengubah array aslinya. `toSorted` membuat yang baru.
+
+## Teks dan object
+
+<TryIt>
+
+```js
+const cakes = [
+  { name: "tart", sold: 3 },
+  { name: "donat", sold: 40 },
+  { name: "bolu", sold: 3 },
+];
+
+// terlaris dulu, kalau sama urutkan namanya
+cakes.sort((a, b) => b.sold - a.sold || a.name.localeCompare(b.name));
+for (const cake of cakes) console.log(cake.name, cake.sold);
+```
+
+</TryIt>
+
+`||` dipakai saat bagian pertama menghasilkan 0, artinya jumlahnya sama.
+
+## Bagaimana komputer mengurutkan?
+
+**Insertion sort** bekerja seperti merapikan kartu di tangan: ambil kartu berikutnya, geser yang lebih besar ke kanan, lalu selipkan.
+
+<TryIt>
+
+```js
+function insertionSort(list) {
+  for (let i = 1; i < list.length; i++) {
+    const card = list[i];
+    let j = i - 1;
+    while (j >= 0 && list[j] > card) {
+      list[j + 1] = list[j]; // geser ke kanan
+      j--;
+    }
+    list[j + 1] = card;      // selipkan
+    console.log(list.join(" "));
+  }
+  return list;
+}
+
+insertionSort([7, 3, 9, 1]);
+```
+
+</TryIt>
+
+| `i` | Kartu | Yang digeser | Hasilnya |
+|---|---|---|---|
+| 1 | 3 | 7 | 3 7 9 1 |
+| 2 | 9 | tidak ada | 3 7 9 1 |
+| 3 | 1 | 9, 7, 3 | 1 3 7 9 |
+
+Kartu di sebelah kiri `i` selalu sudah rapi.
+
+## Seberapa cepat?
+
+| Datanya | Langkah insertion sort | Big-O |
+|---|---|---|
+| Terbalik | Setiap kartu menggeser semua yang di kirinya | `O(n²)` |
+| Sudah hampir rapi | Hampir tidak ada yang digeser | `O(n)` |
+
+`sort` bawaan memakai cara yang lebih cepat, `O(n log n)`. Kamu akan membuat versinya di materi berikutnya. Untuk kode sungguhan, selalu pakai `sort` bawaan.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `100000` di depan `9000` | `sort()` tanpa aturan | `sort((a, b) => a - b)` |
+| Daftar di tempat lain ikut berubah | `sort` mengubah aslinya | `toSorted`, atau salin dulu dengan `[...list]` |
+| Urutannya tidak berubah | Aturannya mengembalikan `a > b` (true/false) | Kembalikan angka: `a - b` |
+
+## Ringkasan
+
+<Recap>
+
+- `sort` tanpa aturan mengurutkan sebagai teks.
+- Aturan mengembalikan negatif, positif, atau 0.
+- Insertion sort menyelipkan satu per satu: `O(n²)`, tapi cepat kalau hampir rapi.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dsa-urut-04" />
+
+<Exercise id="dsa-urut-05" />
+
+<Exercise id="dsa-urut-06" />
+
+<Exercise id="dsa-urut-07" />

@@ -1,109 +1,149 @@
 ---
-title: Conditions and Loops
-description: Use if, switch, and Go's only loop, for, in its three shapes.
+title: "Conditions and Loops"
+description: "Choose with if and switch, repeat with a single word: for."
 track: go
 module: Flow and Functions
 order: 1
-duration: 7
 level: pemula
-exercises: [go-alur-01, go-alur-02]
 tags: [if, switch, for, range, break]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [go-alur-03, go-alur-04, go-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if without parentheses
+## Goal
+
+Your program can choose, count and show a menu that keeps asking.
+
+## Before you start
+
+Go from the [first lesson](/belajar/go/dasar-go/halo-go), and the folder `learn-go` open in VS Code together with its terminal.
+
+## Choose and repeat
+
+Create `stock/main.go`:
 
 ```go
-temp := 33
+package main
 
-if temp > 30 {
-    fmt.Println("Hot, drink water")
-} else if temp < 20 {
-    fmt.Println("Cold, grab a jacket")
-} else {
-    fmt.Println("Just right")
+import "fmt"
+
+func main() {
+	for _, stock := range []int{0, 4, 12} {
+		if stock == 0 {
+			fmt.Println("Sold out")
+		} else if stock < 5 {
+			fmt.Println("Only", stock)
+		} else {
+			fmt.Println("Plenty")
+		}
+	}
+
+	for number := 1; number <= 3; number++ {
+		fmt.Println("Customer", number)
+	}
+
+	switch day := "Sunday"; day {
+	case "Saturday", "Sunday":
+		fmt.Println("10-15")
+	default:
+		fmt.Println("8-17")
+	}
 }
 ```
 
-<Output>
-Hot, drink water
-</Output>
-
-Curly braces are required, but parentheses around the condition aren't used.
-
-## A tidy switch
-
-```go
-day := "saturday"
-switch day {
-case "saturday", "sunday":
-    fmt.Println("Day off!")
-default:
-    fmt.Println("School")
-}
+```bash
+go run ./stock
 ```
 
 <Output>
-Day off!
+Sold out
+Only 4
+Plenty
+Customer 1
+Customer 2
+Customer 3
+10-15
 </Output>
 
-<Callout type="info">
-In Go, every `case` stops on its own. No `break` needed like in C or Java.
-</Callout>
+Go has only one loop, `for`, in four forms:
 
-## There's only for
+| Form | Meaning |
+|---|---|
+| `for i := 1; i <= 3; i++` | You know how many times |
+| `for _, cake := range cakes` | Every item of a list |
+| `for stock > 0` | As long as the condition is true |
+| `for { ... }` | On and on, until a `break` |
 
-<Chat>
-<Say who="kamu">Where's while?</Say>
-<Say who="bit">Go only has `for`, but it comes in three shapes.</Say>
-</Chat>
+`range` gives the number and the item. `_` means "I do not use this one". A `case` stops by itself, without `break`.
 
-<Flow>
-<FlowStep icon="list" title="for i := 0; i < n; i++">Classic counting</FlowStep>
-<FlowStep icon="search" title="for condition">Like while</FlowStep>
-<FlowStep icon="bag" title="for i, v := range xs">Every item of a collection</FlowStep>
-</Flow>
+A condition needs no round brackets, but the `{ }` are always required. The opening brace has to be on the same line.
+
+## A menu that keeps asking
+
+Create `menu/main.go`:
 
 ```go
-for i := 1; i <= 3; i++ {
-    fmt.Print(i, " ")
-}
-fmt.Println()
+package main
 
-energy := 10
-for energy > 0 {
-    energy -= 4
-}
-fmt.Println(energy)
+import (
+	"bufio"
+	"fmt"
+	"os"
+)
 
-fruits := []string{"apple", "mango"}
-for i, f := range fruits {
-    fmt.Println(i, f)
+func main() {
+	in := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Print("o = order, x = quit: ")
+		if !in.Scan() || in.Text() == "x" {
+			break
+		}
+		if in.Text() == "o" {
+			fmt.Println("One donut noted")
+		} else {
+			fmt.Println("Not on the menu")
+		}
+	}
+	fmt.Println("See you")
 }
 ```
 
+```bash
+go run ./menu
+```
+
 <Output>
-1 2 3 
--2
-0 apple
-1 mango
+o = order, x = quit: o
+One donut noted
+o = order, x = quit: z
+Not on the menu
+o = order, x = quit: x
+See you
 </Output>
 
-<Callout type="tip">
-If you don't need the index, write `for _, f := range fruits`. The underscore means "ignore this value".
-</Callout>
+<Exercise id="go-alur-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `non-boolean condition in if statement` | `if stock` | `if stock > 0` |
+| `unexpected newline, expected { after if clause` | The `{` is on the next line | Move it to the line of the `if` |
+| It shows 0, 1, 2 instead of cakes | `for cake := range cakes` gives the numbers | `for _, cake := range cakes` |
 
 ## Summary
 
 <Recap>
 
-- `if` and `switch` skip parentheses; `case` needs no `break`.
-- `for` is the only loop: classic, "while" style, and `range`.
-- `_` ignores a value you don't use.
+- `for` does every kind of loop.
+- `range` gives the number and the item.
+- A `switch` stops by itself after each `case`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="go-alur-01" />
-<Exercise id="go-alur-02" />
+<Exercise id="go-alur-04" />
+
+<Exercise id="go-alur-05" />

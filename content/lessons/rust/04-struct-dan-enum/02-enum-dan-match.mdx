@@ -1,112 +1,140 @@
 ---
-title: Enum, Option, dan match
-description: Buat tipe dengan beberapa kemungkinan memakai enum, tangani nilai yang mungkin kosong dengan Option, dan periksa semuanya dengan match.
+title: "Enum, Match, dan Option"
+description: "Pilihan yang membawa data, dan nilai yang mungkin tidak ada."
 track: rust
 module: Struct dan Enum
 order: 2
-duration: 8
 level: menengah
-exercises: [rust-enum-01, rust-enum-02]
 tags: [enum, match, Option, Some, None, if let]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-enum-03, rust-enum-04, rust-enum-05]
+updatedAt: 2026-12-24
 ---
 
-## Enum bisa membawa data
+## Tujuan
+
+Kamu bisa membuat pilihan yang membawa datanya sendiri, dan bekerja tanpa `null`.
+
+## Sebelum mulai
+
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
+
+## Setiap pilihan membawa datanya
+
+Buat `src/bin/payment.rs`:
 
 ```rust
-enum Action {
-    Move { x: i32, y: i32 },
-    Say(String),
-    Quit,
+enum Payment {
+    Cash { paid: u32 },
+    Transfer(String),
+    Free,
 }
 
-fn run(a: Action) {
-    match a {
-        Action::Move { x, y } => println!("Jalan ke {x},{y}"),
-        Action::Say(text) => println!("Bilang: {text}"),
-        Action::Quit => println!("Keluar"),
+fn describe(payment: &Payment, total: u32) -> String {
+    match payment {
+        Payment::Cash { paid } if *paid < total => format!("Kurang {}", total - paid),
+        Payment::Cash { paid } => format!("Kembali {}", paid - total),
+        Payment::Transfer(bank) => format!("Transfer {bank}"),
+        Payment::Free => String::from("Gratis"),
     }
 }
 
-run(Action::Move { x: 2, y: 5 });
-run(Action::Say(String::from("halo")));
+fn main() {
+    let payments = [
+        Payment::Cash { paid: 20000 },
+        Payment::Cash { paid: 5000 },
+        Payment::Transfer(String::from("Bank A")),
+        Payment::Free,
+    ];
+    for payment in &payments {
+        println!("{}", describe(payment, 14000));
+    }
+}
+```
+
+```bash
+cargo run -q --bin payment
 ```
 
 <Output>
-Jalan ke 2,5
-Bilang: halo
+Kembali 6000
+Kurang 9000
+Transfer Bank A
+Gratis
 </Output>
 
-<Callout type="important">
-`match` harus menangani **semua** kemungkinan. Kalau kamu menambah varian baru ke enum dan lupa menanganinya, compiler langsung memberitahumu.
-</Callout>
+`Cash` membawa uangnya, `Transfer` membawa nama bank, dan `Free` tidak membawa apa-apa. `match` mengeluarkan data itu, dan memeriksa dari atas ke bawah.
 
-## Option: Rust tidak punya null
+Hapus baris `Payment::Free => ...` dan jalankan lagi. Rust menolak: `error[E0004]: non-exhaustive patterns: &Payment::Free not covered`. Kalau nanti kamu menambah cara bayar, Rust menunjukkan semua tempat yang harus diperbarui.
 
-<Compare>
-<Side title="Some(nilai)" tone="teal">
+## Option: ada atau tidak ada
 
-Ada isinya.
-
-</Side>
-<Side title="None" tone="sky">
-
-Tidak ada isinya. Kamu **dipaksa** menangani kasus ini.
-
-</Side>
-</Compare>
+Rust tidak punya `null`. Nilai yang mungkin tidak ada adalah enum biasa bernama `Option`: isinya `Some(nilai)` atau `None`. Buat `src/bin/find.rs`:
 
 ```rust
-fn find_item(bag: &[&str], name: &str) -> Option<usize> {
-    bag.iter().position(|item| *item == name)
+fn find_price(name: &str) -> Option<u32> {
+    match name {
+        "donat" => Some(7000),
+        "tart" => Some(15000),
+        _ => None,
+    }
 }
 
-let bag = ["roti", "kunci"];
+fn main() {
+    if let Some(price) = find_price("tart") {
+        println!("Tart: {price}");
+    }
+    println!("{}", find_price("pai").unwrap_or(0));
+    println!("{:?}", find_price("donat").map(|price| price * 2));
 
-match find_item(&bag, "kunci") {
-    Some(i) => println!("Kunci di slot {i}"),
-    None => println!("Tidak ketemu"),
+    let Some(price) = find_price("pai") else {
+        println!("Tidak dijual");
+        return;
+    };
+    println!("{price}");
 }
+```
 
-if let Some(i) = find_item(&bag, "peta") {
-    println!("Peta di slot {i}");
-} else {
-    println!("Belum punya peta");
-}
+```bash
+cargo run -q --bin find
 ```
 
 <Output>
-Kunci di slot 1
-Belum punya peta
+Tart: 15000
+0
+Some(14000)
+Tidak dijual
 </Output>
 
-<Scene action="happy" say="Nggak ada lagi null kejutan!">
-Di banyak bahasa, lupa mengecek null membuat program crash. Di Rust, `Option` membuat kasus "kosong" terlihat di tipe, jadi tidak bisa terlupa.
-</Scene>
+| Tulisan | Pakai kalau |
+|---|---|
+| `if let Some(x) = ...` | Hanya mau bekerja kalau ada |
+| `unwrap_or(0)` | Ada nilai pengganti |
+| `map(...)` | Mengubah isinya kalau ada |
+| `let Some(x) = ... else { return; }` | Berhenti lebih awal kalau tidak ada |
 
-## match juga untuk angka
+<Exercise id="rust-enum-03" />
 
-```rust
-let n = 7;
-let label = match n {
-    0 => "nol",
-    1..=5 => "sedikit",
-    _ => "banyak",
-};
-```
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `E0004: non-exhaustive patterns` | Ada pilihan yang belum ditangani | Tambahkan pilihannya |
+| `E0369: cannot multiply Option<u32> by integer` | Isinya belum dikeluarkan | `map`, `if let`, atau `unwrap_or` |
+| `called Option::unwrap() on a None value` | `unwrap()` pada `None` | Tangani `None` |
 
 ## Ringkasan
 
 <Recap>
 
-- `enum` mendaftar kemungkinan; tiap varian bisa membawa data.
-- `match` wajib menangani semua kasus; `_` untuk sisanya.
-- `Option<T>` = `Some(T)` atau `None`, pengganti null.
-- `if let Some(x) = ...` untuk menangani satu kasus saja.
+- Pilihan di enum bisa membawa data.
+- `match` harus lengkap, dan itu melindungimu.
+- `Option` menggantikan `null`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-enum-01" />
-<Exercise id="rust-enum-02" />
+<Exercise id="rust-enum-04" />
+
+<Exercise id="rust-enum-05" />

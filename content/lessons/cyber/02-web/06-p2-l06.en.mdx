@@ -1,0 +1,80 @@
+---
+title: "HTTPS and TLS"
+description: "What the browser padlock guarantees, and what it does not."
+track: cyber
+module: "How the web works"
+order: 6
+duration: 15
+level: pemula
+exercises: [cyber-p2-l06-02, cyber-p2-l06-03]
+tags: [cyber, web]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can check a site's certificate and decide whether to continue.
+
+## Before you start
+
+You have used `curl -v`. Here we read the lines that start with `*`.
+
+## HTTP is a postcard
+
+Over plain HTTP, anyone along the way can read your message, such as whoever runs the café Wi-Fi. HTTPS puts the same message in a sealed envelope. **TLS** makes the envelope.
+
+TLS guarantees three things **in transit**:
+
+1. **Secret**: people along the way cannot read it.
+2. **Intact**: changes on the way are noticed.
+3. **Right address**: the server proves it owns that domain with a **certificate**.
+
+## Reading a certificate
+
+<Run cmd={"curl -v https://aman.lab/"} />
+
+- `subject: CN=aman.lab` must match the address you opened.
+- `expire date` must not have passed.
+- `certificate verify ok` means every check passed.
+
+## When the certificate is bad
+
+<Run cmd={"curl https://kedaluwarsa.lab/"} />
+
+`curl` stops **before** sending anything. Browsers show a warning page for the same reason. (*Kedaluwarsa* means expired.)
+
+`-k` tells `curl` to ignore the problem. Use it only to inspect things in a lab. Never send a password while using `-k`.
+
+## What HTTPS does not promise
+
+Scam sites can have valid certificates too. HTTPS does not check the owner's honesty, does not close weaknesses in the application, and does not protect data once it has arrived.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p2-l06-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| "There is a padlock, so the site is safe" | A padlock only means the channel is safe |
+| Clicking "Proceed anyway" on a browser warning | Stop and tell whoever runs the site |
+| Using `-k` in a real script | Fix the certificate |
+
+## Summary
+
+<Recap>
+
+- TLS protects secrecy, integrity and the domain's identity in transit.
+- Check the domain name and expiry date on the certificate.
+- HTTPS does not prove a site is honest or free of weaknesses.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p2-l06-03" />

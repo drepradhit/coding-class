@@ -1,33 +1,88 @@
 ---
 title: "Wireshark dan packet capture"
-description: "Hubungkan tahap koneksi TCP dengan pesan aplikasi yang terbagi."
+description: "Rekam lalu lintas laptopmu sendiri dan temukan percakapan TCP dan HTTP di dalamnya."
 track: cyber
 module: "Membaca bukti"
 order: 10
-duration: 12
-level: menengah
-exercises: [cyber-p3-l10-01]
+duration: 25
+level: pemula
+exercises: [cyber-p3-l10-02, cyber-p3-l10-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Hubungkan tahap koneksi TCP dengan pesan aplikasi yang terbagi.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa merekam kunjungan ke Juice Shop dan menunjukkan perkenalan TCP serta request HTTP-nya.
 
-<CyberScene id="cyber-p3-l10-01" />
+## Sebelum mulai
 
-## Latihan
+- Juice Shop berjalan di `localhost:3000`.
+- Rekam hanya lalu lintas komputermu sendiri. Merekam jaringan milik orang lain butuh izin.
 
-<Exercise id="cyber-p3-l10-01" />
+## Beda dengan Burp
+
+Burp melihat **pesan HTTP** yang utuh. Wireshark melihat **paket**, potongan kecil yang membawa pesan itu. Pakai Wireshark kalau pertanyaannya soal jaringan: apakah sambungannya terbentuk, ada yang hilang, atau ke alamat mana paketnya pergi.
+
+## Pasang dan rekam
+
+<Steps>
+
+1. Unduh dari [wireshark.org](https://www.wireshark.org/download.html), lalu pasang. Di Windows, setujui pemasangan **Npcap**. Di macOS, pasang juga **ChmodBPF** yang disertakan supaya boleh merekam.
+2. Buka Wireshark. Di daftar antarmuka, pilih yang untuk komputer sendiri: **Loopback: lo0** di macOS, **Loopback: lo** di Linux, atau **Adapter for loopback traffic capture** di Windows.
+3. Klik dua kali untuk mulai merekam.
+4. Di browser, buka `http://localhost:3000` dan muat ulang sekali.
+5. Kembali ke Wireshark, tekan tombol kotak merah untuk berhenti.
+
+</Steps>
+
+**Berhasil kalau** daftar paketnya terisi banyak baris.
+
+## Cari yang penting
+
+Ketik di kotak filter di atas, lalu Enter:
+
+| Filter | Menampilkan |
+|---|---|
+| `tcp.port == 3000` | Semua paket dari dan ke Juice Shop |
+| `http` | Hanya pesan HTTP |
+| `tcp.flags.syn == 1` | Paket pembuka sambungan |
+
+Klik kanan salah satu paket HTTP, pilih **Follow**, lalu **TCP Stream**. Wireshark menyusun potongan-potongannya menjadi percakapan utuh.
+
+## Membaca urutannya
+
+1. `SYN`, `SYN, ACK`, `ACK`: sambungan dibuka.
+2. `GET / HTTP/1.1`: request.
+3. Beberapa paket data: response yang terpotong-potong.
+4. `FIN`: sambungan ditutup.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l10-02" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Penyebab | Yang harus dilakukan |
+|---|---|---|
+| Tidak ada paket sama sekali | Antarmuka yang dipilih salah | Pilih **loopback**, bukan Wi-Fi |
+| Kotak filter berwarna merah | Penulisan filternya salah | Pakai dua tanda sama dengan: `==` |
+| Isi HTTPS tidak terbaca | Terenkripsi | Itu normal. Latihan memakai HTTP lokal |
 
 ## Ringkasan
 
 <Recap>
 
-- Enkripsi membatasi isi yang terlihat.
-- Satu baris capture tidak selalu satu request.
+- Wireshark melihat paket, Burp melihat pesan HTTP.
+- Untuk `localhost`, rekam antarmuka loopback.
+- Filter tampilan hanya menyembunyikan paket. Rekamannya tetap utuh.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l10-03" />

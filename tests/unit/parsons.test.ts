@@ -3,7 +3,7 @@ import { checkOrder, shuffleLines } from "@/lib/parsons";
 
 describe("shuffleLines", () => {
   it("is a stable permutation that is never already solved", () => {
-    for (const id of ["a-b-01", "javascript-loop-03", "x-y-99"]) {
+    for (const id of ["a-b-01", "typescript-interface-06", "x-y-99"]) {
       for (const n of [3, 4, 7]) {
         const o = shuffleLines(id, n);
         expect([...o].sort((a, b) => a - b)).toEqual([...Array(n).keys()]);

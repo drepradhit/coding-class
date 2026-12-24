@@ -1,94 +1,97 @@
 ---
-title: Functions
-description: Write Dart functions with types, the arrow form, required or optional named parameters, and functions as values.
+title: "Functions"
+description: "Named input, default values and short functions with an arrow."
 track: dart
 module: Flow and Functions
 order: 2
-duration: 7
 level: pemula
-exercises: [dart-fungsi-01, dart-fungsi-02]
 tags: [function, arrow, named parameter, required, optional, anonymous function]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [dart-fungsi-03, dart-fungsi-04, dart-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Basic functions and the arrow form
+## Goal
+
+You can write functions whose calls are easy to read.
+
+## Before you start
+
+The Dart SDK from the [first lesson](/belajar/dart/dasar-dart/halo-dart), and the folder `learn-dart` open in VS Code together with its terminal.
+
+## Four forms of a function
+
+Create `total.dart`:
 
 ```dart
-int damage(int attack, int defense) {
-  return attack > defense ? attack - defense : 0;
+int total(int price, [int quantity = 1]) => price * quantity;
+
+void printOrder({required String customer, String cake = 'donut', int quantity = 1}) {
+  print('$customer: $quantity $cake');
 }
 
-int square(int x) => x * x;
+int Function(int) discountOf(int percent) {
+  return (price) => price * (100 - percent) ~/ 100;
+}
 
 void main() {
-  print(damage(40, 15));
-  print(square(8));
+  print(total(7000));
+  print(total(12000, 2));
+
+  printOrder(customer: 'Sari', quantity: 3);
+  printOrder(customer: 'Budi', cake: 'pie');
+
+  final memberPrice = discountOf(10);
+  print(memberPrice(7000));
 }
 ```
 
-<Output>
-25
-64
-</Output>
-
-## Named parameters
-
-Flutter uses this pattern everywhere. Parameters inside curly braces are passed by name:
-
-```dart
-String order({required String item, int qty = 1, bool spicy = false}) {
-  return '$qty $item${spicy ? ' spicy' : ''}';
-}
-
-print(order(item: 'fried noodles'));
-print(order(item: 'smashed chicken', spicy: true, qty: 2));
+```bash
+dart run total.dart
 ```
 
 <Output>
-1 fried noodles
-2 smashed chicken spicy
+7000
+24000
+Sari: 3 donut
+Budi: 1 pie
+6300
 </Output>
 
-<Flow>
-<FlowStep icon="check" title="required">Must be given when calling</FlowStep>
-<FlowStep icon="list" title="qty = 1">Has a default value</FlowStep>
-<FlowStep icon="search" title="spicy: true">Any order, thanks to names</FlowStep>
-</Flow>
+| You write | Meaning |
+|---|---|
+| `=> price * quantity` | Short for `{ return ...; }` |
+| `[int quantity = 1]` | You may leave it out. The order matters |
+| `{required String customer}` | Called by name, and required |
+| `{int quantity = 1}` | Called by name, and you may leave it out |
+| `(price) => ...` | A function without a name |
 
-<Chat>
-<Say who="kamu">Why does Flutter love named parameters?</Say>
-<Say who="bit">Widgets have lots of settings. `Text('Hi', style: ..., maxLines: 2)` is much clearer than a row of unnamed values.</Say>
-</Chat>
+`printOrder(customer: 'Sari', quantity: 3)` is clear at once. `printOrder('Sari', 3)` makes people guess. Flutter uses this named form everywhere.
 
-## Functions as values
+`discountOf(10)` gives back a **function**. That function still remembers the number 10.
 
-```dart
-var scores = [55, 90, 72];
-scores.forEach((s) => print('Score $s'));
+<Exercise id="dart-fungsi-03" />
 
-var passed = scores.where((s) => s >= 70).toList();
-print(passed);
-```
+## Common mistakes
 
-<Output>
-Score 55
-Score 90
-Score 72
-[90, 72]
-</Output>
+| What you see | Why | What to do |
+|---|---|---|
+| `The named parameter 'customer' is required` | You left it out | Add `customer: ...` |
+| `Too many positional arguments` | You passed named input without its name | `quantity: 3` |
+| `The body might complete normally, causing 'null' to be returned` | One path has no `return` | Make sure every path gives a result |
 
 ## Summary
 
 <Recap>
 
-- `ResultType name(Type param) { ... }` or `=> expression`.
-- Named parameters go in curly braces; `required` makes one mandatory.
-- Parameters can have default values.
-- Nameless functions `(x) => ...` can be passed to other functions.
+- `=>` for a function of one line.
+- `{ }` for named input, `required` when it is needed.
+- You can store functions and return them.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dart-fungsi-01" />
-<Exercise id="dart-fungsi-02" />
+<Exercise id="dart-fungsi-04" />
+
+<Exercise id="dart-fungsi-05" />

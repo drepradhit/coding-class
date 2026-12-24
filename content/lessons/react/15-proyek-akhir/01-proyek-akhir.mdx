@@ -1,270 +1,404 @@
 ---
-title: "Proyek Akhir: Aplikasi Toko Online"
-description: Membangun aplikasi toko online lengkap yang menggabungkan semua konsep React yang telah dipelajari.
+title: "Proyek Akhir: Toko Rani"
+description: "Bangun toko kue lengkap dari proyek kosong sampai bisa dibuka orang lain."
 track: react
 module: Proyek Akhir
 order: 1
-duration: 60
 level: menengah
-exercises: [react-final-project-01, react-final-project-02, react-final-project-03]
 tags: [proyek akhir, toko online, full app, React Router, Zustand, TypeScript]
-updatedAt: 2026-12-07
+duration: 90
+exercises: [react-final-project-04, react-final-project-05, react-final-project-06, react-final-project-07]
+updatedAt: 2026-12-24
 ---
 
-## Semua konsep dalam satu aplikasi
+## Tujuan
 
-<Chat>
-<Say who="kamu">Sudah menguasai semua konsep React. Sekarang apa?</Say>
-<Say who="bit">Saatnya membangun sesuatu yang nyata! Kita buat aplikasi toko online sederhana. Ini akan memakai routing, state global, fetch API, TypeScript, dan semua yang sudah kamu pelajari.</Say>
-</Chat>
+Toko dengan menu dari server, pencarian, keranjang yang diingat, tes, dan alamat di internet.
 
-Proyek akhir ini adalah aplikasi toko online dengan fitur:
+## Sebelum mulai
 
-- Halaman daftar produk dengan filter kategori
-- Halaman detail produk
-- Keranjang belanja global (Zustand)
-- Proses checkout sederhana
-- Halaman konfirmasi pesanan
-- Routing lengkap (React Router)
-- TypeScript
-- Responsif
+- [Node.js](https://nodejs.org) sudah terpasang. Belum? Ikuti [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
+- Semua materi sampai [Tes Komponen](/belajar/react/testing/rtl).
 
-## Struktur proyek
+## 1. Proyek baru
 
-```text
-src/
-  components/
-    ui/
-      Button.tsx
-      Card.tsx
-      Badge.tsx
-    layout/
-      Header.tsx
-      Footer.tsx
-      Layout.tsx
-    product/
-      ProductCard.tsx
-      ProductGrid.tsx
-      CategoryFilter.tsx
-    cart/
-      CartSidebar.tsx
-      CartItem.tsx
-  pages/
-    HomePage.tsx
-    ProductDetailPage.tsx
-    CartPage.tsx
-    CheckoutPage.tsx
-    OrderConfirmationPage.tsx
-  stores/
-    cartStore.ts
-  hooks/
-    useProducts.ts
-    useDebounce.ts
-  types/
-    index.ts
-  App.tsx
-  main.tsx
+```bash
+npm create vite@latest toko-rani -- --template react
+cd toko-rani
+npm install
+npm install -D vitest
+npm pkg set scripts.test=vitest
+npm run dev
 ```
 
-## Tipe data (TypeScript)
+Buka folder `toko-rani` di VS Code. Biarkan terminal ini menyala, dan buka terminal kedua untuk perintah lain.
 
-```ts
-// src/types/index.ts
-export interface Produk {
-  id: number;
-  nama: string;
-  harga: number;
-  kategori: string;
-  gambar: string;
-  deskripsi: string;
-  rating: number;
-  stok: number;
+## 2. Datanya
+
+Buat `public/menu.json`:
+
+```json
+[
+  { "id": "donut", "name": "Donat", "price": 7000 },
+  { "id": "pie", "name": "Pai apel", "price": 12000 },
+  { "id": "tart", "name": "Tart stroberi", "price": 15000 }
+]
+```
+
+Periksa: [http://localhost:5173/menu.json](http://localhost:5173/menu.json) menampilkan isinya.
+
+## 3. Aturan keranjang, tanpa tampilan
+
+Buat `src/cart.js`:
+
+```js
+export function cartReducer(cart, action) {
+  switch (action.type) {
+    case "add":
+      return { ...cart, [action.id]: (cart[action.id] ?? 0) + 1 };
+    case "less": {
+      const { [action.id]: quantity = 0, ...rest } = cart;
+      return quantity > 1 ? { ...rest, [action.id]: quantity - 1 } : rest;
+    }
+    case "clear":
+      return {};
+    default:
+      throw new Error("Aksi tidak dikenal: " + action.type);
+  }
 }
 
-export interface ItemKeranjang {
-  produk: Produk;
-  jumlah: number;
+export function cartTotal(cart, menu) {
+  return menu.reduce((sum, cake) => sum + cake.price * (cart[cake.id] ?? 0), 0);
 }
 
-export interface Pesanan {
-  id: string;
-  items: ItemKeranjang[];
-  total: number;
-  tanggal: string;
-  status: "pending" | "diproses" | "selesai";
+export function rupiah(amount) {
+  return "Rp" + amount.toLocaleString("id-ID");
 }
 ```
 
-## Store keranjang (Zustand + TypeScript)
+Keranjangnya sebuah objek: `{ donut: 2 }` berarti dua donat. Harganya tidak disimpan di keranjang, karena harga milik menu.
 
-```ts
-// src/stores/cartStore.ts
-import { create } from "zustand";
-import type { Produk, ItemKeranjang } from "../types";
+## 4. Tes aturannya
 
-interface CartStore {
-  items: ItemKeranjang[];
-  tambah: (produk: Produk) => void;
-  hapus: (id: number) => void;
-  ubahJumlah: (id: number, jumlah: number) => void;
-  kosongkan: () => void;
-  total: () => number;
-}
+Buat `src/cart.test.js`:
 
-export const useCart = create<CartStore>((set, get) => ({
-  items: [],
+```js
+import { expect, test } from "vitest";
+import { cartReducer, cartTotal, rupiah } from "./cart.js";
 
-  tambah: (produk) =>
-    set((state) => {
-      const ada = state.items.find((i) => i.produk.id === produk.id);
-      if (ada) {
-        return {
-          items: state.items.map((i) =>
-            i.produk.id === produk.id ? { ...i, jumlah: i.jumlah + 1 } : i
-          ),
-        };
+const menu = [
+  { id: "donut", price: 7000 },
+  { id: "pie", price: 12000 },
+];
+
+test("menambah dan mengurangi", () => {
+  let cart = cartReducer({}, { type: "add", id: "donut" });
+  cart = cartReducer(cart, { type: "add", id: "donut" });
+  expect(cart).toEqual({ donut: 2 });
+
+  cart = cartReducer(cart, { type: "less", id: "donut" });
+  cart = cartReducer(cart, { type: "less", id: "donut" });
+  expect(cart).toEqual({});
+});
+
+test("menghitung total", () => {
+  expect(cartTotal({ donut: 2, pie: 1 }, menu)).toBe(26000);
+  expect(rupiah(26000)).toBe("Rp26.000");
+});
+```
+
+Di terminal kedua:
+
+```bash
+npx vitest run
+```
+
+Harus `2 passed` sebelum lanjut.
+
+## 5. Ambil menunya
+
+Buat `src/useMenu.js`:
+
+```js
+import { useEffect, useState } from "react";
+
+export function useMenu() {
+  const [state, setState] = useState({ status: "loading", menu: [] });
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function load() {
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}menu.json`, { signal: controller.signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        setState({ status: "ready", menu: await response.json() });
+      } catch (error) {
+        if (error.name !== "AbortError") setState({ status: "error", menu: [] });
       }
-      return { items: [...state.items, { produk, jumlah: 1 }] };
-    }),
+    }
 
-  hapus: (id) =>
-    set((state) => ({ items: state.items.filter((i) => i.produk.id !== id) })),
+    load();
+    return () => controller.abort();
+  }, []);
 
-  ubahJumlah: (id, jumlah) =>
-    set((state) => ({
-      items: jumlah <= 0
-        ? state.items.filter((i) => i.produk.id !== id)
-        : state.items.map((i) => i.produk.id === id ? { ...i, jumlah } : i),
-    })),
-
-  kosongkan: () => set({ items: [] }),
-
-  total: () => get().items.reduce((acc, i) => acc + i.produk.harga * i.jumlah, 0),
-}));
+  return state;
+}
 ```
 
-## Routing di App.tsx
+`import.meta.env.BASE_URL` membuat alamatnya tetap benar saat situsmu dipasang di dalam sebuah folder.
 
-```tsx
-// src/App.tsx
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { lazy, Suspense } from "react";
-import Layout from "./components/layout/Layout";
+## 6. Tampilan menu
 
-const HomePage = lazy(() => import("./pages/HomePage"));
-const ProductDetailPage = lazy(() => import("./pages/ProductDetailPage"));
-const CartPage = lazy(() => import("./pages/CartPage"));
-const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
-const OrderConfirmationPage = lazy(() => import("./pages/OrderConfirmationPage"));
+Buat `src/Menu.jsx`:
+
+```jsx
+import { useState } from "react";
+import { rupiah } from "./cart.js";
+
+export default function Menu({ menu, onAdd }) {
+  const [query, setQuery] = useState("");
+  const found = menu.filter((cake) => cake.name.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <section>
+      <h2>Menu</h2>
+      <label htmlFor="search">Cari kue</label>
+      <input id="search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+      {found.length === 0 && <p>Tidak ada kue yang cocok.</p>}
+      <ul className="menu">
+        {found.map((cake) => (
+          <li key={cake.id}>
+            <h3>{cake.name}</h3>
+            <p>{rupiah(cake.price)}</p>
+            <button aria-label={`Tambah ${cake.name}`} onClick={() => onAdd(cake.id)}>
+              Tambah
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+```
+
+## 7. Tampilan keranjang
+
+Buat `src/Cart.jsx`:
+
+```jsx
+import { cartTotal, rupiah } from "./cart.js";
+
+export default function Cart({ cart, menu, dispatch, onOrder }) {
+  const lines = menu.filter((cake) => cart[cake.id]);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    onOrder(data.get("customer").trim());
+  }
+
+  if (lines.length === 0) {
+    return (
+      <section>
+        <h2>Keranjang</h2>
+        <p>Keranjangmu masih kosong.</p>
+      </section>
+    );
+  }
+
+  return (
+    <section>
+      <h2>Keranjang</h2>
+      <ul>
+        {lines.map((cake) => (
+          <li key={cake.id}>
+            {cart[cake.id]} × {cake.name}{" "}
+            <button aria-label={`Kurangi ${cake.name}`} onClick={() => dispatch({ type: "less", id: cake.id })}>
+              −
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p>
+        Total: <strong>{rupiah(cartTotal(cart, menu))}</strong>
+      </p>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="customer">Nama pemesan</label>
+        <input id="customer" name="customer" required />
+        <button>Pesan</button>
+      </form>
+    </section>
+  );
+}
+```
+
+## 8. Satukan
+
+Ganti seluruh isi `src/App.jsx`:
+
+```jsx
+import { useEffect, useReducer, useState } from "react";
+import Cart from "./Cart.jsx";
+import Menu from "./Menu.jsx";
+import { cartReducer } from "./cart.js";
+import { useMenu } from "./useMenu.js";
 
 export default function App() {
+  const { status, menu } = useMenu();
+  const [cart, dispatch] = useReducer(cartReducer, null, () => JSON.parse(localStorage.getItem("cart")) ?? {});
+  const [customer, setCustomer] = useState("");
+
+  useEffect(() => {
+    localStorage.setItem("cart", JSON.stringify(cart));
+  }, [cart]);
+
+  function handleAdd(id) {
+    setCustomer("");
+    dispatch({ type: "add", id });
+  }
+  function handleOrder(name) {
+    setCustomer(name);
+    dispatch({ type: "clear" });
+  }
+
   return (
-    <BrowserRouter>
-      <Suspense fallback={<div>Memuat...</div>}>
-        <Routes>
-          <Route path="/" element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="produk/:id" element={<ProductDetailPage />} />
-            <Route path="keranjang" element={<CartPage />} />
-            <Route path="checkout" element={<CheckoutPage />} />
-            <Route path="pesanan/:id" element={<OrderConfirmationPage />} />
-          </Route>
-        </Routes>
-      </Suspense>
-    </BrowserRouter>
+    <main>
+      <h1>Toko Rani</h1>
+      {status === "loading" && <p>Memuat menu...</p>}
+      {status === "error" && <p role="alert">Menu gagal dimuat. Muat ulang halaman ini.</p>}
+      {status === "ready" && (
+        <>
+          <Menu menu={menu} onAdd={handleAdd} />
+          <Cart cart={cart} menu={menu} dispatch={dispatch} onOrder={handleOrder} />
+        </>
+      )}
+      <p role="status">{customer && `Terima kasih, ${customer}!`}</p>
+    </main>
   );
 }
 ```
 
-## Header dengan indikator keranjang
+Ganti seluruh isi `src/index.css`:
 
-```tsx
-// src/components/layout/Header.tsx
-import { Link } from "react-router-dom";
-import { useCart } from "../../stores/cartStore";
+```css
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1f2544;
+  background: #fffaf3;
+}
 
-export default function Header() {
-  const jumlahItem = useCart((state) =>
-    state.items.reduce((acc, i) => acc + i.jumlah, 0)
-  );
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
 
-  return (
-    <header>
-      <Link to="/">
-        <h1>Toko Rani</h1>
-      </Link>
-      <nav>
-        <Link to="/">Produk</Link>
-        <Link to="/keranjang" aria-label={`Keranjang, ${jumlahItem} item`}>
-          🛒 {jumlahItem > 0 && <span>{jumlahItem}</span>}
-        </Link>
-      </nav>
-    </header>
-  );
+.menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.menu li {
+  padding: 16px;
+  background: white;
+  border: 2px solid #1f2544;
+  border-radius: 8px;
+}
+
+input,
+button {
+  font: inherit;
+  padding: 8px 12px;
+}
+
+button {
+  color: white;
+  background: #1f6f4a;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #e07a1f;
+  outline-offset: 2px;
 }
 ```
 
-## Langkah pengerjaan
+Buka browser. Tambah kue, kurangi, muat ulang, lalu pesan.
 
-<Steps>
+## 9. Periksa seperti pengunjung
 
-1. Buat proyek Vite + React + TypeScript baru.
-2. Install dependency: `react-router-dom`, `zustand`.
-3. Definisikan tipe di `src/types/index.ts`.
-4. Buat store Zustand untuk keranjang.
-5. Buat komponen UI dasar (`Button`, `Card`).
-6. Buat `Layout` dengan `Header` dan `Outlet`.
-7. Buat `HomePage` dengan daftar produk dan filter.
-8. Buat `ProductDetailPage` dengan `useParams`.
-9. Buat `CartPage` dan logika checkout.
-10. Tambahkan `React.lazy` untuk code splitting.
-11. Uji semua fitur dan perbaiki bug.
+- Muat ulang halaman: isi keranjang masih ada.
+- Cari `zzz`: muncul pesan bahwa tidak ada yang cocok.
+- Ganti nama `menu.json` sebentar: muncul pesan gagal, bukan halaman kosong.
+- Pakai hanya tombol Tab dan Enter: semuanya bisa dijangkau.
+- Kecilkan jendela sampai 375 piksel: tidak ada yang terpotong.
 
-</Steps>
+## 10. Pasang di internet
 
-## Data produk sementara
+Ganti `vite.config.js`. `base: "./"` membuat file-nya ditemukan di alamat mana pun:
 
-Kalau belum punya API, gunakan data statis:
+```js
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
-```ts
-// src/data/produk.ts
-import type { Produk } from "../types";
-
-export const produk: Produk[] = [
-  { id: 1, nama: "Beras Premium 5kg", harga: 65000, kategori: "Sembako", gambar: "https://picsum.photos/id/292/400/300", deskripsi: "Beras putih berkualitas tinggi.", rating: 4.8, stok: 50 },
-  { id: 2, nama: "Minyak Goreng 2L", harga: 28000, kategori: "Sembako", gambar: "https://picsum.photos/id/312/400/300", deskripsi: "Minyak goreng jernih.", rating: 4.5, stok: 30 },
-  { id: 3, nama: "Gula Pasir 1kg", harga: 15000, kategori: "Sembako", gambar: "https://picsum.photos/id/431/400/300", deskripsi: "Gula pasir halus.", rating: 4.6, stok: 40 },
-  // tambahkan lebih banyak...
-];
+export default defineConfig({
+  base: "./",
+  plugins: [react()],
+});
 ```
 
-## Checklist selesai
+```bash
+npm run build
+npm run preview
+```
 
-<Callout type="important">
-Sebelum menganggap proyek selesai, pastikan:
+`preview` menampilkan versi yang akan dipasang. Kalau sudah benar:
 
-- Navigasi antar halaman berfungsi tanpa reload
-- Keranjang bertahan saat navigasi (tapi reset setelah checkout)
-- Semua tipe TypeScript tidak ada `any`
-- Bisa dipakai dengan keyboard saja (tab, enter, spasi)
-- Responsif di mobile dan desktop
-- Tidak ada error di console
+1. Buka [app.netlify.com/drop](https://app.netlify.com/drop).
+2. Seret folder `dist` ke halaman itu.
+3. Buka alamat yang diberikan, lalu coba dari HP.
 
-</Callout>
+Situs yang dipasang tanpa akun hanya bertahan sebentar. Buat akun gratis kalau mau menyimpannya.
+
+Toko ini belum mengirim pesanan ke mana pun. Untuk itu kamu butuh server, yang dibahas di course [Node.js](/belajar/node).
+
+## Kalau mau lanjut
+
+- Halaman detail kue dengan [React Router](/belajar/react/routing/react-router).
+- Tes untuk `Cart.jsx` dengan [Testing Library](/belajar/react/testing/rtl).
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Menu gagal dimuat | `menu.json` tidak di `public`, atau ada koma yang salah | Buka alamatnya langsung di browser |
+| Halaman putih setelah dipasang | `base` belum diatur, atau yang diunggah bukan `dist` | Ulangi langkah 10 |
+| `Unexpected token` saat membuka | Isi lama di `localStorage` rusak | Hapus di **DevTools → Application** |
 
 ## Ringkasan
 
 <Recap>
 
-- Proyek ini menggabungkan: TypeScript, React Router, Zustand, lazy loading, custom hooks, dan komponen terstruktur.
-- Mulai dari tipe data, lalu store, lalu komponen, lalu halaman.
-- Data statis dulu untuk memvalidasi UI, baru sambungkan ke API nyata.
-- Checklist aksesibilitas dan responsif sebelum selesai.
+- Data, aturan, tes, lalu tampilan.
+- Setiap bagian dicoba sebelum lanjut.
+- `npm run build` membuat `dist`, dan itulah yang dipasang.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-final-project-01" />
-<Exercise id="react-final-project-02" />
-<Exercise id="react-final-project-03" />
+<Exercise id="react-final-project-04" />
+
+<Exercise id="react-final-project-05" />
+
+<Exercise id="react-final-project-06" />
+
+<Exercise id="react-final-project-07" />

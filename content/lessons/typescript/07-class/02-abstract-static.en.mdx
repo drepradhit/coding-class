@@ -1,180 +1,141 @@
 ---
-title: Inheritance, Abstract and Static
-description: Subclasses with extends, skeletons with abstract classes, class-owned members with static, and implements on interfaces.
+title: "Inheritance, Abstract and Static"
+description: "One frame for several kinds of items, and data that belongs to the class itself."
 track: typescript
 module: Classes
 order: 2
-duration: 15
 level: menengah
-exercises: [typescript-oop-01, typescript-oop-02, typescript-oop-03]
 tags: [extends, abstract, static, inheritance, implements, protected]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-oop-04, typescript-oop-05, typescript-oop-06]
+updatedAt: 2026-12-24
 ---
 
-## One skeleton, many variants
+## Goal
 
-<Chat>
-<Say who="kamu">My shop accepts cash and e-wallets. Both have `pay`, but the way differs. How do I tidy this up?</Say>
-<Say who="bit">Build a **shared skeleton**. Write the common part once in the parent class, and let subclasses fill in the differing part. TypeScript makes sure nothing is forgotten.</Say>
-</Chat>
+Cakes and drinks share code, and TypeScript makes both fill in their own part.
 
-Like a registration form: name and date fields are printed for everyone, but the special field is filled by each applicant.
+## Before you start
 
-## extends
+You understand [typed classes](/belajar/typescript/class/class-dasar). The project `learn-ts` is open in VS Code.
 
-```ts
-class Shape {
-  constructor(protected name: string) {}
-  describe(): string {
-    return "Shape: " + this.name;
-  }
-}
-
-class Circle extends Shape {
-  constructor(private radius: number) {
-    super("circle");
-  }
-  area(): number {
-    return Math.PI * this.radius ** 2;
-  }
-}
-
-const c = new Circle(7);
-console.log(c.describe());   // Shape: circle
-```
-
-`super(...)` calls the parent constructor and must run first. `protected` lets subclasses read `name`, but not code outside.
-
-## abstract: an incomplete skeleton
+## A frame that is not complete
 
 ```ts
-abstract class Payment {
-  abstract pay(amount: number): string;   // no body: subclasses must write it
-  receipt(amount: number): string {
-    return "Receipt: " + this.pay(amount);
+abstract class Item {
+  readonly name: string;
+  readonly price: number;
+
+  constructor(name: string, price: number) {
+    this.name = name;
+    this.price = price;
+  }
+
+  abstract describe(): string;
+
+  label() {
+    return `${this.describe()}: Rp${this.price}`;
   }
 }
 
-class Cash extends Payment {
-  pay(amount: number): string {
-    return "Cash Rp" + amount;
+class Cake extends Item {
+  readonly slices: number;
+
+  constructor(name: string, price: number, slices: number) {
+    super(name, price);
+    this.slices = slices;
+  }
+
+  override describe() {
+    return `${this.name} (${this.slices} slices)`;
   }
 }
 
-const p = new Payment();
-const ok = new Cash();
+class Drink extends Item {
+  override describe() {
+    return `${this.name} cold`;
+  }
+}
+
+for (const item of [new Cake("Pie", 12000, 8), new Drink("Tea", 6000)]) {
+  console.log(item.label());
+}
 ```
 
 <Output>
-error TS2511: Cannot create an instance of an abstract class.
+Pie (8 slices): Rp12000
+Tea cold: Rp6000
 </Output>
 
-An abstract class cannot be created directly, and every subclass must fill in the `abstract` methods. If one is forgotten, the error shows right away.
-
-<MemorySteps code={`const ok = new Cash();\nconst text = ok.receipt(5000);\nconsole.log(text);`} steps={[{ line: 1, vars: { ok: "Cash" }, note: "What is created is Cash, not Payment." }, { line: 2, vars: { text: "Receipt: Cash Rp5000" }, note: "The parent's receipt calls Cash's pay." }, { line: 3, out: "Receipt: Cash Rp5000" }]} />
-
-## static: owned by the class
-
-A `static` member is attached to the class, not to each object:
+| You write | Meaning |
+|---|---|
+| `abstract class` | A frame. You cannot create one directly |
+| `abstract describe()` | Every child has to write it |
+| `super(name, price)` | First run the parent's constructor |
+| `override` | You replace the parent's on purpose. A wrong name shows at once |
 
 ```ts
-class Counter {
-  static total = 0;
-  static create(): Counter {
-    Counter.total += 1;
-    return new Counter();
+abstract class Item {
+  abstract describe(): string;
+}
+
+class Drink extends Item {}
+
+const item = new Item();
+```
+
+<Output>
+src/main.ts:5:7 - error TS2515: Non-abstract class 'Drink' does not implement inherited abstract member describe from class 'Item'.
+src/main.ts:7:14 - error TS2511: Cannot create an instance of an abstract class.
+</Output>
+
+## `static`: belongs to the class
+
+```ts
+class Order {
+  static #next = 1;
+  readonly id: number;
+
+  constructor() {
+    this.id = Order.#next++;
   }
 }
 
-Counter.create();
-Counter.create();
-console.log(Counter.total);   // 2
+console.log(new Order().id, new Order().id);
 ```
 
-<TryIt>
-```js
-class Counter {
-  static total = 0;
-  static create() {
-    Counter.total += 1;
-    return new Counter();
-  }
-}
+<Output>
+1 2
+</Output>
 
-Counter.create();
-Counter.create();
-console.log(Counter.total);
-```
-</TryIt>
+All orders use the same counter. `static` suits that, but avoid keeping data that changes there: anyone can use it from anywhere, and tests start to affect each other.
 
-## Which one to pick?
+## Inherit or include?
 
-<Compare>
-<Side title="abstract class" tone="sky" good>
+Use `extends` when "a pie **is** an item". When "a shop **has** a storage", pass the object in, like `Storage` in the last lesson. The second is easier to change, so pick that one when in doubt.
 
-Has shared code and some methods subclasses must fill in.
-
-</Side>
-<Side title="interface" tone="teal" good>
-
-Only a shape contract. No code, and one class may `implements` many interfaces.
-
-</Side>
-</Compare>
+<Exercise id="typescript-oop-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Constructors for derived classes must contain a 'super' call` | `super()` is missing | Call it on the first line of the constructor |
+| `Cannot create an instance of an abstract class` | `new Item()` | Create one of its children |
+| `Did you mean to access the static member 'Order.next' instead?` | You read it through an object | `Order.next`, through the class |
 
-```ts
-class Circle extends Shape {
-  constructor(private radius: number) {
-    this.radius = radius;
-  }
-}
-new Payment();
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-class Circle extends Shape {
-  constructor(private radius: number) {
-    super("circle");
-  }
-}
-new Cash();
-```
-
-</Side>
-</Compare>
-
-A subclass constructor must call `super(...)` before using `this`.
-
-<Steps>
-
-1. Put the shared part in the parent class.
-2. Mark methods that must be filled in with `abstract`.
-3. Create subclasses with `extends` and call `super`.
-4. Use `static` for things owned by the class, not the object.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `extends` creates a subclass; call `super()` in the constructor.
-- An `abstract class` cannot be created directly and forces subclasses to fill in abstract methods.
-- `static` members are accessed through the class name.
-- `interface` fits contracts without code.
+- `abstract` makes a frame and forces children to complete it.
+- `super()` comes first, `override` marks what you replace.
+- `static` belongs to the class, not to one object.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-oop-01" />
-<Exercise id="typescript-oop-02" />
-<Exercise id="typescript-oop-03" />
+<Exercise id="typescript-oop-05" />
+
+<Exercise id="typescript-oop-06" />

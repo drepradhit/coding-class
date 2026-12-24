@@ -1,0 +1,78 @@
+---
+title: "File access and path traversal"
+description: "Check whether a user-supplied file name can leave the allowed folder."
+track: cyber
+module: "Application defense"
+order: 6
+duration: 15
+level: pemula
+exercises: [cyber-p4-l06-02, cyber-p4-l06-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test for path traversal and fix it by checking the final destination.
+
+## Before you start
+
+You have used `cd ..` to go one folder up. That is the heart of this lesson.
+
+## How does it escape?
+
+The server builds a file path like this:
+
+```text
+/app/publik/ + name from the user
+```
+
+With the name `../rahasia/config.txt` the final path is:
+
+```text
+/app/publik/../rahasia/config.txt  →  /app/rahasia/config.txt
+```
+
+The server opens a file outside `publik` and sends its content to the user.
+
+## The fix in code
+
+```js
+const root = path.resolve("publik");
+const target = path.resolve(root, name);
+if (!target.startsWith(root + path.sep)) return res.status(400).end();
+```
+
+`path.resolve` works out the final path, every `..` included. Only then is it checked. The separator at the end (`path.sep`) matters, so `publik-lama` does not count as inside `publik`.
+
+Stronger still: do not accept file names at all. Accept a number and look the file name up in the database.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l06-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Removing `../` from the input | `....//` becomes `../` afterwards. Check the final path |
+| Forgetting encoded forms like `%2e%2e%2f` | Decode first, then check |
+| Reading other sensitive files as proof | One agreed file is enough |
+
+## Summary
+
+<Recap>
+
+- `..` leads out of the allowed folder.
+- Work out the final path, then confirm it is inside.
+- Numbers are safer than file names.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l06-03" />

@@ -1,0 +1,80 @@
+---
+title: "HTTP methods"
+description: "GET, POST, PUT, PATCH and DELETE through one product you change yourself."
+track: cyber
+module: "How the web works"
+order: 3
+duration: 15
+level: pemula
+exercises: [cyber-p2-l03-02, cyber-p2-l03-03]
+tags: [cyber, web]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can choose the right method and predict what happens to the data.
+
+## Before you start
+
+In this lab you act as the shop's manager. Include `-b lab=1` with every change; think of it as a practice key. Real logins are covered in lessons 7 to 9.
+
+## Five methods
+
+| Method | Meaning | In the shop |
+|---|---|---|
+| `GET` | Read | View product 1 |
+| `POST` | Send data to be processed | Log in, place an order |
+| `PUT` | Replace everything | Rewrite a product |
+| `PATCH` | Change part of it | Change only the price |
+| `DELETE` | Remove | Delete a product |
+
+`GET` should never change anything. Browsers and search engines may repeat a `GET` freely, so a shop that deletes products through `GET` can lose data by accident.
+
+## PATCH and PUT
+
+These two get mixed up most. Product 2 before and after a `PATCH` (*harga* = price):
+
+<Run cmd={"curl http://aman.lab/produk/2\ncurl -X PATCH -b lab=1 -d '{\"harga\":40000}' http://aman.lab/produk/2"} />
+
+The name stays and only the price changes. The same command with `PUT` would lose the name you did not mention.
+
+- `-X` sets the method.
+- `-d` fills the body.
+- Wrap JSON in single quotes, because it already contains double quotes.
+
+## DELETE
+
+<Run cmd={"curl -i -X DELETE -b lab=1 http://aman.lab/produk/3"} />
+
+`204 No Content` means it worked and there is nothing to show. This practice shop does not really delete the product, so you can try as often as you like.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p2-l03-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Using `PUT` to change one field | Use `PATCH`, or send every field |
+| `403` when changing a product | The practice key `-b lab=1` is missing |
+| `400` with "Body harus JSON" (body must be JSON) | Check quotes: single outside, double inside |
+
+## Summary
+
+<Recap>
+
+- `GET` reads and must not change data.
+- `PATCH` changes what you name, `PUT` replaces everything.
+- `-X` for the method, `-d` for the body.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p2-l03-03" />

@@ -1,127 +1,153 @@
 ---
-title: "Modul: math dan random"
-description: Mengimpor modul bawaan Python, memakai math untuk hitungan lanjutan, dan random untuk mengacak serta memilih.
+title: "Modul"
+description: "Pakai alat bawaan Python, dan pecah programmu ke beberapa file."
 track: python
 module: File & Modul
 order: 2
-duration: 13
 level: pemula
-exercises: [python-module-01, python-module-02, python-module-03]
 tags: [import, math, random, modul]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-module-05, python-module-06, python-module-07]
+updatedAt: 2026-12-24
 ---
 
-## Kotak perkakas tambahan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku butuh akar kuadrat dan angka acak. Apa harus bikin sendiri?</Say>
-<Say who="bit">Tidak perlu. Python membawa banyak modul siap pakai. Tinggal `import`, lalu ambil perkakasnya.</Say>
-</Chat>
+Kamu bisa memakai modul bawaan, dan membuat modulmu sendiri.
 
-Modul itu seperti kotak perkakas di gudang. Python tidak menaruh semuanya di meja kerja supaya tidak penuh. Kamu **mengambil** kotak yang dibutuhkan dengan `import`.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="bag" title="import">`import math` mengambil kotaknya.</FlowStep>
-<FlowStep icon="puzzle" title="Pakai">`math.sqrt(16)` memakai perkakas di dalamnya.</FlowStep>
-</Flow>
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-## Modul math
+## Tiga cara mengimpor
 
 <TryIt>
-```python
-import math
 
-print(math.sqrt(16))
-print(math.pi)
-print(math.ceil(4.2))    # round up
-print(math.floor(4.9))   # round down
-print(math.pow(2, 5))
+```py
+import math
+from random import randint
+import statistics as stats
+
+print(math.ceil(23 / 6))
+print(1 <= randint(1, 6) <= 6)
+print(stats.mean([12, 30, 8]))
 ```
+
 </TryIt>
 
-## Cara import
+| Tulis | Lalu panggil |
+|---|---|
+| `import math` | `math.ceil(...)` |
+| `from random import randint` | `randint(...)` |
+| `import statistics as stats` | `stats.mean(...)` |
+
+Yang pertama paling jelas: orang langsung tahu dari mana `ceil` berasal.
+
+## Angka acak
 
 <TryIt>
-```python
-import math
-from math import sqrt, pi
-import math as m
 
-print(math.sqrt(25))
-print(sqrt(25))      # no prefix needed
-print(m.sqrt(25))    # short alias
-```
-</TryIt>
-
-## Modul random
-
-<TryIt>
-```python
+```py
 import random
 
-random.seed(7)   # fixed seed so the result repeats
-print(random.randint(1, 6))        # dice roll
-print(random.choice(["nasi", "mie", "roti"]))
-
-menu = ["a", "b", "c", "d"]
-random.shuffle(menu)
-print(menu)
-print(random.sample(range(1, 50), 3))
+print(random.randint(1, 6))
+print(random.choice(["Donat", "Pie", "Brownies"]))
+numbers = [1, 2, 3, 4, 5]
+random.shuffle(numbers)
+print(numbers)
+print(random.sample(["Sari", "Budi", "Dewi"], 2))
 ```
+
 </TryIt>
 
-<Callout type="tip">
-Hasil `random` berubah tiap dijalankan. `random.seed(angka)` membuat urutannya tetap sama, berguna untuk menguji program.
+Jalankan beberapa kali. `randint(1, 6)` **termasuk** 6, berbeda dengan `range`.
+
+<Callout type="warning">
+`random` untuk permainan dan undian. Untuk kata sandi dan kode rahasia, pakai modul `secrets`.
 </Callout>
 
-<MemorySteps code={`import math\nr = 3\narea = math.pi * r ** 2\nprint(round(area, 2))`} steps={[{ line: 1, note: "Kotak perkakas math diambil." }, { line: 2, vars: { r: "3" } }, { line: 3, vars: { area: "28.274333882308138" }, note: "pi dari math dikali r kuadrat." }, { line: 4, out: "28.27" }]} />
+## Modulmu sendiri
+
+Setiap file `.py` adalah modul. Di `belajar-python`:
+
+```py
+# toko.py
+def get_total(price, qty):
+    return price * qty
+
+if __name__ == "__main__":
+    print(get_total(4000, 6))
+```
+
+```py
+# main.py
+from toko import get_total
+
+print(get_total(15000, 2))
+```
+
+Bagian di bawah `if __name__ == "__main__":` hanya jalan kalau `toko.py` dijalankan langsung, bukan saat diimpor. Pas untuk mencoba fungsimu.
+
+## Modul buatan orang lain
+
+Yang tidak ada di Python dipasang dengan `pip`. Buat dulu ruang terpisah untuk proyekmu:
+
+```bash
+python3 -m venv .venv
+```
+
+Aktifkan. Di Mac dan Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Di Windows (PowerShell):
+
+```bash
+.venv\Scripts\Activate.ps1
+```
+
+Lalu pasang, misalnya:
+
+```bash
+python -m pip install requests
+```
+
+Tanda `(.venv)` di depan terminal berarti ruangnya aktif. Course ini tidak membutuhkan modul tambahan.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Tulis `import nama_modul` di bagian atas kode.
-2. Pakai dengan `modul.fungsi()`.
-3. Atau `from modul import fungsi` untuk memakainya tanpa awalan.
-4. Pakai alias `as` bila namanya panjang.
+1. Pindahkan percobaan di `toko.py` ke bawah `if __name__ == "__main__":`.
+2. Di `kasir.py`, tulis `from toko import get_total, get_discount, format_rupiah`.
+3. Hapus hitungan yang dobel di `kasir.py`, dan pakai fungsinya.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-print(sqrt(16))
-```
-
-`sqrt` belum diambil dari modul, muncul `NameError`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-import math
-print(math.sqrt(16))
-```
-
-Impor modul dulu, lalu pakai dengan awalan `math.`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `module 'random' has no attribute 'randint'` | Filemu sendiri bernama `random.py` | Ganti nama filemu |
+| `No module named 'toko'` | Filenya di folder lain | Taruh di folder yang sama |
+| Hasil percobaan ikut tampil saat diimpor | Tidak di bawah `__main__` | Pindahkan ke bawahnya |
 
 ## Ringkasan
 
 <Recap>
 
-- `import` mengambil modul bawaan atau pustaka lain.
-- `math` berisi `sqrt`, `pi`, `ceil`, `floor`, dan lainnya.
-- `random` punya `randint`, `choice`, `shuffle`, `sample`.
-- `from ... import` dan `as` mempersingkat penulisan.
+- `import modul`, lalu `modul.fungsi()`.
+- File `.py`-mu sendiri juga modul.
+- Jangan beri nama file yang sama dengan modul Python.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-module-01" />
-<Exercise id="python-module-02" />
-<Exercise id="python-module-03" />
+<Exercise id="python-module-05" />
+
+<Exercise id="python-module-06" />
+
+<Exercise id="python-module-07" />

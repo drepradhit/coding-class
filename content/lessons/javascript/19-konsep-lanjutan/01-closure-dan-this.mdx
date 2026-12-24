@@ -1,170 +1,122 @@
 ---
-title: Closure dan this
-description: Memahami closure sebagai fungsi yang mengingat scope pembuatannya, dan memahami nilai this yang bergantung pada cara fungsi dipanggil.
+title: "Closure dan this"
+description: "Buat function yang mengingat, dan pahami kenapa this bisa hilang."
 track: javascript
 module: Konsep Lanjutan
 order: 1
-duration: 15
 level: lanjut
-exercises: [javascript-closure-01, javascript-closure-02, javascript-closure-03]
 tags: [closure, this, scope, lexical, context]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-closure-05, javascript-closure-06, javascript-closure-07]
+updatedAt: 2026-12-24
 ---
 
-## Fungsi yang mengingat
+## Tujuan
 
-<Chat>
-<Say who="kamu">Saya buat counter di dalam function, lalu return function-nya. Anehnya, counter tetap ingat nilainya meski function asal sudah selesai. Kenapa?</Say>
-<Say who="bit">Itulah **closure**! Fungsi membawa referensi ke scope tempat ia dibuat. Meski fungsi luarnya selesai, variabelnya tetap hidup selama fungsi dalam masih ada yang pegang.</Say>
-</Chat>
+Kamu bisa membuat function yang mengingat sebuah nilai, dan memperbaiki `this` yang hilang.
 
-## Closure dasar
+## Sebelum mulai
+
+Kamu sudah mengenal scope dari materi [Scope](/belajar/javascript/function/scope).
+
+## Function yang mengingat
 
 <TryIt>
-```js
-function buatCounter(awal = 0) {
-  let count = awal; // variabel ini "ditutup" oleh fungsi dalam
 
-  return {
-    tambah() { count++; return count; },
-    kurang() { count--; return count; },
-    reset()  { count = awal; },
-    nilai()  { return count; },
+```js
+function makeCounter() {
+  let count = 0;
+  return () => {
+    count++;
+    return count;
   };
 }
 
-const c1 = buatCounter(10);
-const c2 = buatCounter();  // awal 0
+const queueA = makeCounter();
+const queueB = makeCounter();
 
-console.log(c1.tambah()); // 11
-console.log(c1.tambah()); // 12
-console.log(c2.tambah()); // 1 — terpisah dari c1
-c1.reset();
-console.log(c1.nilai());  // 10
+console.log(queueA(), queueA(), queueA());
+console.log(queueB());
 ```
+
 </TryIt>
 
-`count` milik masing-masing panggilan `buatCounter`. Dua counter punya `count` yang berbeda karena setiap pemanggilan membuat scope baru.
+`makeCounter` sudah selesai, tapi `count` tetap hidup. Function di dalamnya masih memegangnya, seperti ransel yang dibawa pergi. Ini disebut **closure**.
 
-## Closure untuk data privat
+Setiap panggilan `makeCounter()` membuat ransel baru, jadi kedua antrean terpisah. Dari luar, `count` tidak bisa disentuh.
+
+## Berguna untuk apa?
 
 <TryIt>
+
 ```js
-function buatSaldo(awal) {
-  let saldo = awal; // tidak bisa diakses dari luar
+const withDiscount = (percent) => (price) => price - (price * percent) / 100;
 
-  return {
-    setor(jumlah) {
-      if (jumlah > 0) saldo += jumlah;
-    },
-    tarik(jumlah) {
-      if (jumlah > saldo) throw new Error("Saldo tidak cukup");
-      saldo -= jumlah;
-    },
-    cek() { return saldo; },
-  };
-}
+const memberPrice = withDiscount(10);
+const partnerPrice = withDiscount(25);
 
-const rek = buatSaldo(500000);
-rek.setor(100000);
-console.log(rek.cek());    // 600000
-// console.log(saldo);      // ReferenceError!
+console.log(memberPrice(50000), partnerPrice(50000));
+console.log([4000, 38000].map(memberPrice));
 ```
+
 </TryIt>
 
-## this — konteks yang berubah
+Kamu mengisi sebagian dulu, sisanya nanti. Setiap callback di `addEventListener` yang memakai variabel di luarnya juga sebuah closure. Kamu sudah memakainya sejak modul 11.
 
-Nilai `this` tergantung pada **cara fungsi dipanggil**, bukan di mana ia ditulis:
+## Kenapa `this` hilang
 
 <TryIt>
+
 ```js
-const warung = {
-  nama: "Warung Bu Siti",
-  sapa() {
-    console.log("Selamat datang di", this.nama);
-  }
+const shop = {
+  name: "Toko Rani",
+  hello() {
+    return `Halo dari ${this?.name}`;
+  },
 };
 
-warung.sapa(); // this = warung → "Warung Bu Siti"
+console.log(shop.hello());
 
-const fn = warung.sapa;
-fn(); // this = undefined (strict) atau window → nama adalah undefined
+const hello = shop.hello;
+console.log(hello());
+
+const fixed = () => shop.hello();
+console.log(fixed());
 ```
+
 </TryIt>
 
-Solusi: gunakan **arrow function** yang tidak punya `this` sendiri—ia menggunakan `this` dari scope luar:
+`this` ditentukan oleh **cara memanggil**: apa yang ada di depan titik. `hello()` tidak punya titik, jadi `this` hilang.
 
-<TryIt>
-```js
-class Timer {
-  constructor() {
-    this.detik = 0;
-  }
+Hal yang sama terjadi saat kamu mengirim `shop.hello` sebagai callback. Dua cara memperbaikinya:
 
-  mulai() {
-    // arrow function: this merujuk ke instance Timer
-    this.interval = setInterval(() => {
-      this.detik++;
-      console.log(this.detik);
-    }, 1000);
-  }
+| Cara | Contoh |
+|---|---|
+| Bungkus dengan arrow | `button.addEventListener("click", () => shop.hello())` |
+| Ikat dengan `bind` | `button.addEventListener("click", shop.hello.bind(shop))` |
 
-  berhenti() {
-    clearInterval(this.interval);
-  }
-}
-```
-</TryIt>
+## Kesalahan yang sering terjadi
 
-Atau gunakan `.bind(this)` untuk "mengunci" this:
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Semua penghitung selalu 1 | `makeCounter()` dipanggil lagi setiap kali | Simpan hasilnya di variabel |
+| `Cannot read properties of undefined` di method | `this` hilang | Bungkus dengan arrow |
+| `this` adalah tombolnya | Function biasa sebagai listener | Pakai arrow |
 
-```js
-this.interval = setInterval(this.tick.bind(this), 1000);
-```
-
-<Compare>
-<Side title="Regular function (this bisa hilang)" tone="coral" good={false}>
-
-```js
-class A {
-  constructor() { this.x = 42; }
-  go() {
-    setTimeout(function() {
-      console.log(this.x); // undefined!
-    }, 100);
-  }
-}
-```
-
-</Side>
-<Side title="Arrow function (this aman)" tone="teal" good>
-
-```js
-class A {
-  constructor() { this.x = 42; }
-  go() {
-    setTimeout(() => {
-      console.log(this.x); // 42
-    }, 100);
-  }
-}
-```
-
-</Side>
-</Compare>
+## Ringkasan
 
 <Recap>
 
-- **Closure**: fungsi membawa referensi ke variabel dari scope pembuatannya.
-- Closure berguna untuk data privat dan fungsi pabrik.
-- `this` bergantung pada cara pemanggilan, bukan lokasi penulisan.
-- Arrow function tidak punya `this` sendiri — ia menggunakan `this` dari scope luar.
-- Gunakan arrow function atau `.bind(this)` di callback agar `this` tidak hilang.
+- Closure adalah function yang mengingat variabel di sekitarnya.
+- Setiap panggilan membuat ingatan baru.
+- `this` adalah yang ada di depan titik saat dipanggil.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-closure-01" />
-<Exercise id="javascript-closure-02" />
-<Exercise id="javascript-closure-03" />
+<Exercise id="javascript-closure-05" />
+
+<Exercise id="javascript-closure-06" />
+
+<Exercise id="javascript-closure-07" />

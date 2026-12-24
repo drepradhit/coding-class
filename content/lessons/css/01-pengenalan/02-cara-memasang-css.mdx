@@ -1,188 +1,115 @@
 ---
-title: Tiga Cara Memasang CSS
-description: Menulis CSS secara inline, internal, dan eksternal, serta kapan memakai masing-masing.
+title: "Cara memasang CSS"
+description: "Hubungkan satu file style.css ke semua halaman tokomu."
 track: css
 module: Pengenalan
 order: 2
-duration: 12
 level: pemula
-exercises: [css-pasang-01, css-pasang-02, css-pasang-03]
 tags: [inline, internal, eksternal, link, style]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-pasang-05, css-pasang-06, css-pasang-07]
+updatedAt: 2026-12-24
 ---
 
-## Di mana CSS ditulis?
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aturan CSS-nya sudah paham. Tapi aku nulisnya di mana? Di file HTML juga?</Say>
-<Say who="bit">Bisa di tiga tempat: langsung di tag, di bagian `head`, atau di file terpisah. Mirip cara kamu menyimpan catatan resep: di sobekan kertas, di halaman belakang buku, atau di buku resep khusus.</Say>
-</Chat>
+Semua halaman `toko-rani` memakai satu file `style.css`, dan kamu tahu kapan cara lain boleh dipakai.
 
-<Flow>
-<FlowStep icon="fix" title="Inline">Ditulis di atribut `style` pada satu tag</FlowStep>
-<FlowStep icon="home" title="Internal">Ditulis di dalam tag `style` di satu halaman</FlowStep>
-<FlowStep icon="globe" title="Eksternal">Ditulis di file `.css` dan dipakai banyak halaman</FlowStep>
-</Flow>
+## Sebelum mulai
 
-## 1. Inline: langsung di tag
+Buka proyek `toko-rani` di VS Code. Belum punya? Buat folder `toko-rani` berisi `index.html` dengan kerangka HTML (`!` lalu `Tab`), sebuah `<h1>`, dan sebuah `<p>`.
 
-CSS inline ditulis di atribut `style`. Isinya hanya deklarasi, tanpa selektor dan tanpa kurung kurawal, karena targetnya sudah jelas: tag itu sendiri.
+## Tiga tempat menulis CSS
 
-<TryIt>
-```html
-<h1 style="color: crimson; font-size: 36px;">Promo Hari Ini</h1>
-<p style="background: lightyellow;">Beli 2 gorengan gratis 1 es teh.</p>
-<p>Paragraf ini tidak ikut berubah.</p>
-```
-</TryIt>
+| Cara | Ditulis di | Berlaku untuk |
+|---|---|---|
+| Eksternal | File `style.css` | Semua halaman yang menghubungkannya |
+| Internal | `<style>` di `<head>` | Satu halaman |
+| Inline | Atribut `style` di sebuah tag | Satu elemen |
 
-Inline praktis untuk mencoba sesuatu dengan cepat. Tapi bayangkan halamanmu punya 50 paragraf, dan semuanya harus berwarna abu-abu. Kamu harus menulis `style` 50 kali, lalu mengubahnya 50 kali lagi saat warnanya diganti.
+**Pakai eksternal** untuk proyekmu. Mengganti satu warna cukup di satu tempat. Internal dipakai di contoh halaman ini supaya semuanya terlihat sekaligus.
 
-## 2. Internal: di tag style
-
-CSS internal ditulis di dalam tag `style`, biasanya di bagian `head`. Satu aturan berlaku untuk **semua** elemen yang cocok di halaman itu.
+## Lihat bedanya
 
 <TryIt>
-```html
-<!DOCTYPE html>
-<html lang="id">
-  <head>
-    <style>
-      p {
-        color: #444;
-        line-height: 1.6;
-      }
-      .harga {
-        color: seagreen;
-        font-weight: bold;
-      }
-    </style>
-  </head>
-  <body>
-    <p>Nasi uduk komplit dengan telur dan tempe orek.</p>
-    <p class="harga">Rp15.000</p>
-    <p>Tambah kerupuk gratis.</p>
-  </body>
-</html>
-```
-</TryIt>
 
-Satu aturan `p` mengatur ketiga paragraf sekaligus. Mengganti warna cukup di satu tempat. Contoh-contoh di kursus ini memakai cara internal supaya bisa langsung dicoba.
-
-## 3. Eksternal: file .css terpisah
-
-Di proyek sungguhan, CSS disimpan di file sendiri, misalnya `style.css`. Setiap halaman HTML menautkannya dengan tag `link` di dalam `head`.
-
-```text
-proyek-warung/
-├── index.html
-├── menu.html
-├── kontak.html
-└── style.css      ← satu file untuk semua halaman
-```
-
-Isi `style.css` hanya aturan CSS, tanpa tag `style`:
-
-```css
-/* style.css */
-body {
-  font-family: system-ui, sans-serif;
-  background: #fffaf0;
-}
-h1 {
-  color: seagreen;
-}
-```
-
-Lalu setiap halaman menautkannya:
-
-```html
-<head>
-  <meta charset="UTF-8">
-  <title>Menu Warung</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-```
-
-<Scene action="happy" say="Ubah sekali, semua halaman ikut berubah!">
-
-Mau ganti warna judul di seluruh situs? Cukup ubah satu baris di `style.css`. Browser juga menyimpan file itu di *cache*, jadi halaman berikutnya terbuka lebih cepat karena CSS-nya tidak perlu diunduh ulang.
-
-</Scene>
-
-## Kalau ketiganya bertabrakan
-
-Bagaimana kalau sebuah paragraf diatur di file eksternal, di tag `style`, dan juga inline? Secara umum, **inline menang**, karena ia paling dekat dengan elemennya. Antara internal dan eksternal, yang ditulis **paling akhir** yang menang. Kamu akan mempelajari aturan lengkapnya di modul Cascade.
-
-<TryIt>
 ```html
 <style>
-  p { color: blue; }
-  p { color: green; }  /* written later: wins over blue */
+  p { color: seagreen; }
 </style>
 
-<p>Aku hijau, karena aturan hijau ditulis lebih akhir.</p>
-<p style="color: orange;">Aku oranye, karena inline paling kuat.</p>
+<p>Aku ikut aturan di atas.</p>
+<p>Aku juga.</p>
+<p style="color: firebrick">Aku punya aturan sendiri.</p>
 ```
+
 </TryIt>
 
-## Memilih cara yang tepat
+Aturan inline menang atas aturan biasa. Itulah masalahnya: kalau besok warnanya diganti di `<style>`, paragraf ketiga tidak ikut.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Situs sungguhan dengan beberapa halaman: pakai **eksternal**.
-2. Satu halaman kecil, latihan, atau contoh: **internal** sudah cukup.
-3. Mencoba cepat di DevTools atau nilai yang dibuat JavaScript: **inline**.
+1. Buat file `style.css` di folder `toko-rani`, sejajar dengan `index.html`. Sudah ada dari course HTML? Pakai yang itu.
+2. Isi dengan:
+
+```css
+body {
+  font-family: sans-serif;
+  background: #fffbeb;
+}
+
+h1 {
+  color: firebrick;
+}
+```
+
+3. Di `<head>` pada `index.html`, tulis:
+
+```html
+<link rel="stylesheet" href="style.css" />
+```
+
+4. Buka dengan Live Server. Latarnya menjadi krem dan judulnya merah.
+5. Hubungkan juga di file dalam folder `halaman`, dengan `href="../style.css"`.
+6. Ubah `firebrick` menjadi warna lain, simpan, lalu buka kedua halaman. Keduanya ikut berubah.
+
+</Steps>
+
+## Periksa kalau tidak berubah
+
+<Steps>
+
+1. Buka DevTools, tab **Network**, lalu refresh.
+2. Cari `style.css`. Tertulis `404`? Path-nya salah.
+3. Tidak ada di daftar? `<link>`-nya belum ditulis, atau HTML belum disimpan.
+4. Ada dan `200`? Klik kanan judulnya, **Inspect**, lalu lihat aturanmu di tab **Styles**.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```html
-<link href="style.css">
-<style>
-  <p>color: red;</p>
-</style>
-```
-
-`link` tanpa `rel="stylesheet"` diabaikan. Di dalam `style` tidak boleh ada tag HTML.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```html
-<link rel="stylesheet" href="style.css">
-<style>
-  p { color: red; }
-</style>
-```
-
-`rel` memberi tahu browser bahwa file itu lembar gaya. Isi `style` murni aturan CSS.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-Kalau CSS eksternalmu tidak berpengaruh sama sekali, periksa nama dan lokasi file di `href`. Buka DevTools, tab **Network**, dan lihat apakah `style.css` berstatus 404 (tidak ditemukan).
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| CSS tidak berpengaruh | `rel="stylesheet"` tidak ada | Tambahkan |
+| Bekerja di beranda, tidak di halaman lain | Path-nya kurang `../` | Tulis `../style.css` |
+| Aturan pertama tidak bekerja | Ada `<style>` di dalam file `.css` | File `.css` hanya berisi CSS |
 
 ## Ringkasan
 
 <Recap>
 
-- Inline: atribut `style` di satu tag, hanya berisi deklarasi.
-- Internal: tag `style` di `head`, berlaku untuk satu halaman.
-- Eksternal: file `.css` yang ditautkan dengan `link rel="stylesheet"`, untuk banyak halaman.
-- Inline paling kuat. Untuk aturan setara, yang ditulis paling akhir menang.
-- Proyek sungguhan hampir selalu memakai file eksternal.
+- Satu `style.css` untuk semua halaman, dihubungkan dengan `<link>`.
+- `<style>` untuk percobaan, atribut `style` untuk keadaan khusus.
+- Tab Network menunjukkan apakah file CSS ditemukan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-pasang-01" />
-<Exercise id="css-pasang-02" />
-<Exercise id="css-pasang-03" />
+<Exercise id="css-pasang-05" />
+
+<Exercise id="css-pasang-06" />
+
+<Exercise id="css-pasang-07" />

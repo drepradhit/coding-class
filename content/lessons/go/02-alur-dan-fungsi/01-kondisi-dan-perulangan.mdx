@@ -1,109 +1,149 @@
 ---
-title: Kondisi dan Perulangan
-description: Pakai if, switch, dan satu-satunya loop di Go, yaitu for, dalam tiga bentuknya.
+title: "Kondisi dan Perulangan"
+description: "Pilih jalan dengan if dan switch, ulangi dengan satu kata: for."
 track: go
 module: Alur dan Fungsi
 order: 1
-duration: 7
 level: pemula
-exercises: [go-alur-01, go-alur-02]
 tags: [if, switch, for, range, break]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [go-alur-03, go-alur-04, go-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if tanpa kurung
+## Tujuan
+
+Programmu bisa memilih, menghitung, dan menampilkan menu yang terus bertanya.
+
+## Sebelum mulai
+
+Go dari [materi pertama](/belajar/go/dasar-go/halo-go), dan folder `belajar-go` terbuka di VS Code bersama terminalnya.
+
+## Memilih dan mengulang
+
+Buat `stock/main.go`:
 
 ```go
-temp := 33
+package main
 
-if temp > 30 {
-    fmt.Println("Panas, minum air")
-} else if temp < 20 {
-    fmt.Println("Dingin, pakai jaket")
-} else {
-    fmt.Println("Pas")
+import "fmt"
+
+func main() {
+	for _, stock := range []int{0, 4, 12} {
+		if stock == 0 {
+			fmt.Println("Habis")
+		} else if stock < 5 {
+			fmt.Println("Tinggal", stock)
+		} else {
+			fmt.Println("Banyak")
+		}
+	}
+
+	for number := 1; number <= 3; number++ {
+		fmt.Println("Antrean", number)
+	}
+
+	switch day := "Minggu"; day {
+	case "Sabtu", "Minggu":
+		fmt.Println("10-15")
+	default:
+		fmt.Println("8-17")
+	}
 }
 ```
 
-<Output>
-Panas, minum air
-</Output>
-
-Kurung kurawal wajib, tapi kurung biasa di sekitar syarat tidak dipakai.
-
-## switch yang rapi
-
-```go
-day := "sabtu"
-switch day {
-case "sabtu", "minggu":
-    fmt.Println("Libur!")
-default:
-    fmt.Println("Sekolah")
-}
+```bash
+go run ./stock
 ```
 
 <Output>
-Libur!
+Habis
+Tinggal 4
+Banyak
+Antrean 1
+Antrean 2
+Antrean 3
+10-15
 </Output>
 
-<Callout type="info">
-Di Go, setiap `case` berhenti sendiri. Tidak perlu `break` seperti di C atau Java.
-</Callout>
+Go hanya punya satu perulangan, yaitu `for`, dengan empat bentuk:
 
-## Hanya ada for
+| Bentuk | Artinya |
+|---|---|
+| `for i := 1; i <= 3; i++` | Kamu tahu berapa kali |
+| `for _, cake := range cakes` | Setiap isi daftar |
+| `for stock > 0` | Selama syaratnya benar |
+| `for { ... }` | Terus, sampai `break` |
 
-<Chat>
-<Say who="kamu">While-nya mana?</Say>
-<Say who="bit">Go cuma punya `for`, tapi bisa dipakai dalam tiga bentuk.</Say>
-</Chat>
+`range` memberi nomor dan isinya. `_` berarti "yang ini tidak kupakai". `case` berhenti sendiri, tanpa `break`.
 
-<Flow>
-<FlowStep icon="list" title="for i := 0; i < n; i++">Hitungan klasik</FlowStep>
-<FlowStep icon="search" title="for syarat">Seperti while</FlowStep>
-<FlowStep icon="bag" title="for i, v := range xs">Setiap isi koleksi</FlowStep>
-</Flow>
+Syarat ditulis tanpa kurung, tapi `{ }` selalu wajib. Kurung bukanya harus di baris yang sama.
+
+## Menu yang terus bertanya
+
+Buat `menu/main.go`:
 
 ```go
-for i := 1; i <= 3; i++ {
-    fmt.Print(i, " ")
-}
-fmt.Println()
+package main
 
-energy := 10
-for energy > 0 {
-    energy -= 4
-}
-fmt.Println(energy)
+import (
+	"bufio"
+	"fmt"
+	"os"
+)
 
-fruits := []string{"apel", "mangga"}
-for i, f := range fruits {
-    fmt.Println(i, f)
+func main() {
+	in := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Print("p = pesan, x = keluar: ")
+		if !in.Scan() || in.Text() == "x" {
+			break
+		}
+		if in.Text() == "p" {
+			fmt.Println("Satu donat dicatat")
+		} else {
+			fmt.Println("Tidak ada di menu")
+		}
+	}
+	fmt.Println("Sampai jumpa")
 }
 ```
 
+```bash
+go run ./menu
+```
+
 <Output>
-1 2 3 
--2
-0 apel
-1 mangga
+p = pesan, x = keluar: p
+Satu donat dicatat
+p = pesan, x = keluar: z
+Tidak ada di menu
+p = pesan, x = keluar: x
+Sampai jumpa
 </Output>
 
-<Callout type="tip">
-Kalau tidak butuh indeks, tulis `for _, f := range fruits`. Garis bawah berarti "abaikan nilai ini".
-</Callout>
+<Exercise id="go-alur-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `non-boolean condition in if statement` | `if stock` | `if stock > 0` |
+| `unexpected newline, expected { after if clause` | `{` ada di baris berikutnya | Pindahkan ke baris `if` |
+| Yang tampil 0, 1, 2, bukan nama kue | `for cake := range cakes` memberi nomor | `for _, cake := range cakes` |
 
 ## Ringkasan
 
 <Recap>
 
-- `if` dan `switch` tanpa kurung biasa; `case` tidak butuh `break`.
-- `for` adalah satu-satunya loop: bentuk klasik, bentuk "while", dan `range`.
-- `_` mengabaikan nilai yang tidak dipakai.
+- `for` untuk semua perulangan.
+- `range` memberi nomor dan isi.
+- `switch` berhenti sendiri di setiap `case`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="go-alur-01" />
-<Exercise id="go-alur-02" />
+<Exercise id="go-alur-04" />
+
+<Exercise id="go-alur-05" />

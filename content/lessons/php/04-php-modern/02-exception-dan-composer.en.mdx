@@ -1,134 +1,180 @@
 ---
-title: Exceptions, Namespaces, and Composer
-description: Throw and catch exceptions, organize code with namespaces, and install libraries with Composer and autoload.
+title: "Exceptions, Namespaces and Composer"
+description: "Handle problems neatly, and split your project over many files."
 track: php
 module: Modern PHP
 order: 2
-duration: 10
 level: pemula
-exercises: [php-error-01, php-error-02]
 tags: [exception, try catch, namespace, composer, autoload, psr-4]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [php-error-04, php-error-05, php-error-06, php-error-07]
+updatedAt: 2026-12-24
 ---
 
-## When something goes wrong
+## Goal
+
+You have a small project with a `src/` folder, and Composer loads its classes for you.
+
+## Before you start
+
+PHP is installed and the folder `learn-php` is open in VS Code. Not yet? Follow [Install PHP](/belajar/php/dasar-php/halo-php). Save each example as a file and run it with `php file-name.php`.
+
+## Throw and catch
 
 ```php
 <?php
-function divide(int $a, int $b): float
+class SoldOut extends Exception {}
+
+function buy(string $cake, int $stock): string
 {
-    if ($b === 0) {
-        throw new InvalidArgumentException("Cannot divide by zero");
+    if ($stock < 1) {
+        throw new SoldOut("$cake is sold out");
     }
-    return $a / $b;
+    return "Bought: $cake";
 }
 
 try {
-    echo divide(10, 4), "\n";
-    echo divide(5, 0), "\n";
-    echo "this line is skipped";
-} catch (InvalidArgumentException $e) {
-    echo "Failed: " . $e->getMessage() . "\n";
+    echo buy("Donut", 3), "\n";
+    echo buy("Layer cake", 0), "\n";
+    echo buy("Pie", 5), "\n";
+} catch (SoldOut $e) {
+    echo "Sorry: " . $e->getMessage() . "\n";
 } finally {
-    echo "Done calculating";
+    echo "Thank you\n";
 }
 ```
 
 <Output>
-2.5
-Failed: Cannot divide by zero
-Done calculating
+Bought: Donut
+Sorry: Layer cake is sold out
+Thank you
 </Output>
 
-<Flow>
-<FlowStep icon="code" title="try">Attempt it</FlowStep>
-<FlowStep icon="bug" title="throw">Trouble, jump out</FlowStep>
-<FlowStep icon="fix" title="catch">Handle it by type</FlowStep>
-<FlowStep icon="check" title="finally">Always runs</FlowStep>
-</Flow>
+As soon as `throw` happens, the rest of `try` is skipped. That is why nobody bought the Pie. `finally` always runs.
 
-## Your own exceptions
+Only catch problems you can handle. An empty `catch (Exception $e) {}` hides mistakes, and you will spend hours looking for them.
 
-```php
-class OutOfStockException extends Exception {}
+## Namespaces: an address for a class
 
-function buy(array $product): void
-{
-    if ($product['stock'] < 1) {
-        throw new OutOfStockException("{$product['name']} is sold out");
-    }
-}
-```
+Two projects can both have a class `Order`. A **namespace** tells them apart, like a folder name.
 
-With your own class, `catch (OutOfStockException $e)` catches only stock problems and lets other errors through.
+| You write | Meaning |
+|---|---|
+| `namespace App;` | The full name of a class in this file is `App\...` |
+| `use App\Order;` | In this file, `Order` means `App\Order` |
 
-## Namespaces: addresses for classes
+## A project with Composer
 
-Two libraries might both have a `User` class. Namespaces tell them apart, much like folders.
+**Composer** loads your classes automatically and installs code by other people. It came with PHP through php.new.
 
-```php
-<?php
-// src/Models/User.php
-namespace App\Models;
+<Steps>
 
-class User
-{
-    public function __construct(public string $name) {}
-}
-```
+1. Check Composer and make a new folder:
 
-```php
-<?php
-// index.php
-use App\Models\User;
+   ```bash
+   composer --version
+   mkdir till
+   cd till
+   ```
 
-$user = new User("Rani");
-```
+2. Create `composer.json`. It tells Composer to look for `App\...` in the folder `src/`:
 
-## Composer: PHP's package manager
+   ```json
+   {
+     "autoload": {
+       "psr-4": { "App\\": "src/" }
+     }
+   }
+   ```
 
-```bash
-composer init                      # create composer.json
-composer require nesbot/carbon     # install a date library
-```
+3. Make a folder `src` and a file `src/Order.php`. The file must have the same name as the class, capitals included:
 
-```json
-{
-  "require": {
-    "nesbot/carbon": "^3.8"
-  },
-  "autoload": {
-    "psr-4": { "App\\": "src/" }
-  }
-}
-```
+   ```php
+   <?php
+   namespace App;
 
-```php
-<?php
-require __DIR__ . '/vendor/autoload.php';
+   class Order
+   {
+       private array $lines = [];
 
-use Carbon\Carbon;
-use App\Models\User;
+       public function add(string $cake, int $price, int $quantity = 1): void
+       {
+           $this->lines[] = [$cake, $price * $quantity];
+       }
 
-echo Carbon::now()->addDays(3)->format('d M Y');
-```
+       public function total(): int
+       {
+           return array_sum(array_column($this->lines, 1));
+       }
+   }
+   ```
 
-<Callout type="info">
-The PSR-4 rule above means the class `App\Models\User` is looked up in `src/Models/User.php`. After changing the `autoload` section, run `composer dump-autoload`. Don't commit the `vendor` folder; `composer.json` and `composer.lock` are enough.
-</Callout>
+4. Create `main.php`, outside `src`:
+
+   ```php
+   <?php
+   require __DIR__ . "/vendor/autoload.php";
+
+   use App\Order;
+
+   $order = new Order();
+   $order->add("Donut", 7000, 3);
+   $order->add("Pie", 12000);
+   echo "Total: Rp" . $order->total() . "\n";
+   ```
+
+5. Make the loader, then run it:
+
+   ```bash
+   composer dump-autoload
+   php main.php
+   ```
+
+</Steps>
+
+<Output>
+Total: Rp33000
+</Output>
+
+There is only one `require`. Every new class in `src/` works right away.
+
+## Code by other people
+
+`composer require name/package` downloads a package from [packagist.org](https://packagist.org) into the folder `vendor/`.
+
+| File | In Git? |
+|---|---|
+| `composer.json` | Yes, the list of what you asked for |
+| `composer.lock` | Yes, the exact versions |
+| `vendor/` | No. Write `vendor/` in `.gitignore` |
+
+Others only have to run `composer install` to get the same versions.
+
+## Common mistakes
+
+| Message | Why | Fix |
+|---|---|---|
+| `Class "App\Order" not found` | The file name or namespace does not match, or `composer.json` changed | Make them match, then `composer dump-autoload` |
+| `Class "Order" not found` | You forgot `use App\Order;` | Add it |
+| `Failed opening required '.../vendor/autoload.php'` | The loader does not exist yet | `composer dump-autoload` or `composer install` |
+| `Uncaught Exception` | No `catch` fits | Catch it where you can explain it to the user |
 
 ## Summary
 
 <Recap>
 
-- `throw new ...Exception("message")` raises an error; `try / catch / finally` handles it.
-- Extend `Exception` to make your own error types.
-- `namespace` and `use` organize class names like folders.
-- `composer require` installs libraries; `require 'vendor/autoload.php'` loads them all.
+- `throw` jumps to the matching `catch`. `finally` always runs.
+- A `namespace` gives an address, `use` shortens it.
+- Composer loads classes from `src/` and installs packages in `vendor/`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-error-01" />
-<Exercise id="php-error-02" />
+<Exercise id="php-error-04" />
+
+<Exercise id="php-error-05" />
+
+<Exercise id="php-error-06" />
+
+<Exercise id="php-error-07" />

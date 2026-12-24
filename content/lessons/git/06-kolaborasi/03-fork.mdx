@@ -1,143 +1,80 @@
 ---
-title: Fork dan Open Source
-description: Menyalin repo orang lain ke akunmu, mengubahnya, mengusulkan perubahan, dan menjaga salinanmu tetap terbarui.
+title: "Fork dan Open Source"
+description: "Sumbang perubahan ke proyek yang bukan milikmu."
 track: git
 module: Kolaborasi
 order: 3
-duration: 15
 level: menengah
-exercises: [git-fork-01, git-fork-02, git-fork-03]
 tags: [github, fork, open source, upstream]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-fork-04, git-fork-05, git-fork-06]
+updatedAt: 2026-12-24
 ---
 
-## Ikut proyek orang asing
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku menemukan typo di repo open source. Aku tidak punya izin push ke sana. Bagaimana memperbaikinya?</Say>
-<Say who="bit">Dengan **fork**. Kamu menyalin repo itu ke akun GitHub-mu, memperbaiki di salinanmu, lalu membuka pull request ke repo aslinya.</Say>
-</Chat>
+Kamu bisa mengusulkan perubahan ke repo orang lain, dan menjaga salinanmu tetap terbaru.
 
-<Scene action="carry" say="Aku salin petanya, perbaiki, lalu tunjukkan ke pembuat peta.">
+## Sebelum mulai
 
-Bayangkan peta dungeon milik guild lain. Kamu tidak boleh mencoret petanya, jadi kamu menyalinnya, memperbaiki jalur yang salah di salinanmu, lalu menunjukkannya ke pembuat peta. Kalau cocok, ia menyalin perbaikanmu.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Kenapa perlu fork?
 
-<KeyTerm term="Fork">Salinan sebuah repo di akun GitHub-mu sendiri. Kamu bebas mengubahnya tanpa izin dari pemilik asli.</KeyTerm>
+Kamu tidak boleh push ke repo orang lain. **Fork** adalah salinan repo itu di akunmu sendiri. Kamu push ke fork, lalu mengusulkannya lewat PR.
 
-## Tiga repo, dua nama
+| Nama | Alamat | Kamu boleh push? |
+|---|---|---|
+| `upstream` | Repo aslinya | Tidak |
+| `origin` | Fork di akunmu | Ya |
 
-```text
-pemilik/proyek  ← repo asli      (di laptop disebut: upstream)
-      │ Fork (di GitHub)
-      ▼
-rani/proyek     ← forkmu         (di laptop disebut: origin)
-      │ git clone
-      ▼
-laptop Rani     ← salinan kerja
-```
+## Langkahnya di GitHub
 
-Perubahanmu dikirim ke `origin` (forkmu), lalu diusulkan ke repo asli lewat pull request.
+<Steps>
 
-## Alur kontribusi
+1. Baca `README.md` dan `CONTRIBUTING.md` proyeknya. Lihat tab **Issues**, terutama yang berlabel `good first issue`.
+2. Tekan **Fork** di kanan atas, lalu **Create fork**.
+3. Di terminal: `git clone` alamat **fork-mu**, lalu masuk ke foldernya.
+4. Sambungkan aslinya: `git remote add upstream <alamat-asli>`.
+5. Buat branch, commit, dan `git push -u origin nama-branch`.
+6. Di GitHub, tekan **Compare & pull request**. Arahnya ke repo asli.
 
-<Flow>
-<FlowStep icon="globe" title="Fork">Klik Fork di halaman repo asli</FlowStep>
-<FlowStep icon="desktop" title="Clone">Unduh forkmu ke laptop</FlowStep>
-<FlowStep icon="code" title="Branch dan commit">Perbaiki di branch sendiri</FlowStep>
-<FlowStep icon="list" title="PR">Push ke forkmu, buka PR ke repo asli</FlowStep>
-</Flow>
+</Steps>
 
-```bash
-git clone https://github.com/rani/proyek.git
-cd proyek
-git switch -c perbaiki-typo-readme
-# edit README.md
-git add README.md
-git commit -m "Fix typo in README"
-git push -u origin perbaiki-typo-readme
-```
+## Menjaga fork tetap terbaru
 
-Di GitHub, buka halaman forkmu dan klik **Contribute**, lalu **Open pull request**. Tujuannya adalah repo asli.
+Repo asli terus bergerak. Ambil perubahannya, lalu kirim ke fork-mu:
 
-## Menyambung ke repo asli
+<Run before={"git init -q --bare https://github.com/budi/toko.git\ngit init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\ngit remote add origin https://github.com/rani/toko.git\ngit push -q -u origin main\ngit remote add upstream https://github.com/budi/toko.git\ngit push -q upstream main\ncd ..\ngit clone -q https://github.com/budi/toko.git budi\ncd budi\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Tambah tart\"\ngit push -q\ncd ../toko"} cmd={"git remote -v\ngit fetch upstream\ngit merge upstream/main\ngit push"} />
 
-Repo asli terus berubah. Supaya forkmu bisa menyusul, tambahkan remote kedua:
+Lakukan ini di `main` sebelum membuat branch baru.
 
-```bash
-git remote add upstream https://github.com/pemilik/proyek.git
-git remote -v
-```
+## Praktik
 
-<Output>
-origin    https://github.com/rani/proyek.git (fetch)
-origin    https://github.com/rani/proyek.git (push)
-upstream  https://github.com/pemilik/proyek.git (fetch)
-upstream  https://github.com/pemilik/proyek.git (push)
-</Output>
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-## Menyamakan fork
+<Exercise id="git-fork-04" />
 
-```bash
-git switch main
-git fetch upstream
-git merge upstream/main
-git push origin main
-```
+## Kesalahan yang sering terjadi
 
-<Output>
-Updating a1b2c3d..f4e5d6c
-Fast-forward
- README.md | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
-</Output>
-
-Sekarang `main` di forkmu sama dengan repo asli. Lakukan ini sebelum memulai kontribusi baru.
-
-## Etika open source
-
-- Baca `README.md` dan `CONTRIBUTING.md`, karena banyak proyek punya aturan sendiri.
-- Cari label **good first issue** untuk kontribusi pertama.
-- Pilih perubahan kecil dan jelaskan alasannya dengan sopan.
-- Sabar. Pemelihara proyek sering mengerjakannya di waktu luang.
-
-<Callout type="tip">
-Kontribusi pertama tidak harus kode. Memperbaiki typo, menerjemahkan, atau memperjelas dokumentasi sangat dihargai.
-</Callout>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Bikin repot" tone="coral" good={false}>
-
-- Mengerjakan langsung di `main` forkmu
-- Tidak menyamakan fork sebelum mulai, lalu PR penuh konflik
-- Mengirim PR raksasa ke proyek orang
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- Satu branch baru per kontribusi
-- `git fetch upstream` dan merge sebelum mulai
-- PR kecil dengan penjelasan yang jelas
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Permission denied` atau `403` saat push | Kamu push ke repo asli | `git remote -v`. `origin` harus fork-mu |
+| PR berisi puluhan commit asing | Branch dibuat dari `main` yang lama | Perbarui `main` dulu, lalu buat branch baru |
+| PR tidak dijawab | Pemeliharanya sukarelawan | Tunggu dengan sabar, atau tanyakan sekali dengan sopan |
 
 ## Ringkasan
 
 <Recap>
 
-- Fork menyalin repo orang lain ke akunmu, dan kamu bebas mengubahnya.
-- `origin` adalah forkmu, `upstream` adalah repo asli.
-- Alur: fork, clone, branch, commit, push, pull request ke repo asli.
-- Samakan fork dengan `git fetch upstream` lalu `git merge upstream/main`.
+- Fork adalah salinan di akunmu.
+- `origin` untuk push, `upstream` untuk mengambil.
+- Mulai dari hal kecil: salah ketik di dokumentasi juga berguna.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-fork-01" />
-<Exercise id="git-fork-02" />
-<Exercise id="git-fork-03" />
+<Exercise id="git-fork-05" />
+
+<Exercise id="git-fork-06" />

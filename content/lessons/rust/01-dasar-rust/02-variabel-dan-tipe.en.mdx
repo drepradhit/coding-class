@@ -1,101 +1,158 @@
 ---
-title: Variables, mut, and Types
-description: Learn why Rust variables can't change by default, when to use mut, and the basic types.
+title: "Variables, Types and Input"
+description: "Store a name, a quantity and a price, then ask the user."
 track: rust
 module: Rust Basics
 order: 2
-duration: 7
 level: pemula
-exercises: [rust-variabel-01, rust-variabel-02]
 tags: [let, mut, shadowing, i32, f64, bool, char, tuple]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-variabel-03, rust-variabel-04, rust-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Fixed by default
+## Goal
 
-<Compare>
-<Side title="let hp = 100;" tone="sky">
+You can store data in the right type and read what a user types.
 
-Can't change. Changing it fails to compile.
+## Before you start
 
-</Side>
-<Side title="let mut hp = 100;" tone="teal">
+Rust from the [first lesson](/belajar/rust/dasar-rust/halo-rust), and the folder `learn-rust` open in VS Code together with its terminal.
 
-Marked `mut` (mutable), so it may change.
+## Store an order
 
-</Side>
-</Compare>
+Create `src/bin/order.rs`:
 
 ```rust
-let mut hp = 100;
-hp -= 30;
-println!("{hp}");
+const PRICE: u32 = 7000;
 
-let gold = 50;
-// gold = 60;   // error: cannot assign twice to immutable variable
+fn main() {
+    let name = "Sari";
+    let mut quantity = 3;
+    let weight = 0.25;
+    let member: bool = true;
+
+    quantity += 1;
+    let total = quantity * PRICE;
+
+    println!("{name} ({} letters)", name.len());
+    println!("Total: {total}");
+    println!("Member: {member}");
+    println!("Weight: {:.2} kg", weight * quantity as f64);
+    println!("{} and {}", 7 / 2, 7 % 2);
+}
+```
+
+```bash
+cargo run -q --bin order
 ```
 
 <Output>
-70
+Sari (4 letters)
+Total: 28000
+Member: true
+Weight: 1.00 kg
+3 and 1
 </Output>
 
-<Chat>
-<Say who="kamu">Why not just make everything changeable?</Say>
-<Say who="bit">So you can tell at a glance which values change. Fewer surprises, fewer bugs.</Say>
-</Chat>
+| You write | Meaning |
+|---|---|
+| `let` | A variable that cannot change |
+| `let mut` | A variable that may change |
+| `const` | A fixed value for the whole program. It needs its type |
+| `{name}` | A variable right inside the text |
+| `{:.2}` | Two digits after the point |
+| `quantity as f64` | Turn it into another type. Rust never does so by itself |
 
-## Shadowing: same name, new value
+| Type | For |
+|---|---|
+| `u32` | Whole numbers, never below zero |
+| `i32` | Whole numbers, also below zero |
+| `f64` | Numbers with decimals |
+| `bool` | `true` or `false` |
+| `&str`, `String` | Text. The difference is in [Ownership](/belajar/rust/ownership/ownership) |
+
+## What may not change
+
+Create `src/bin/frozen.rs`:
 
 ```rust
-let input = "42";
-let input: i32 = input.parse().unwrap();
-println!("{}", input + 1);
+fn main() {
+    let price = 7000;
+    println!("{price}");
+    price = 8000;
+    println!("{price}");
+}
+```
+
+```bash
+cargo run -q --bin frozen
+```
+
+Rust refuses: `error[E0384]: cannot assign twice to immutable variable price`. Below it is a hint: `consider making this binding mutable: mut price`. Rust's error messages often hold the solution, so read them to the end.
+
+## Ask the user
+
+Create `src/bin/ask.rs`:
+
+```rust
+use std::io;
+
+fn read_line() -> String {
+    let mut text = String::new();
+    io::stdin().read_line(&mut text).expect("no input");
+    text.trim().to_string()
+}
+
+fn main() {
+    println!("Name:");
+    let name = read_line();
+
+    println!("Quantity:");
+    match read_line().parse::<u32>() {
+        Ok(quantity) => println!("{name}: Rp{}", quantity * 7000),
+        Err(_) => println!("That is not a number."),
+    }
+}
+```
+
+```bash
+cargo run -q --bin ask
 ```
 
 <Output>
-43
+Name:
+Sari Dewi
+Quantity:
+3
+Sari Dewi: Rp21000
 </Output>
 
-The second `let` makes a **new** variable with the same name, even with a different type. That's different from `mut`.
+`parse` gives an `Ok` with the number, or an `Err` when the text is no number. The `match` makes you handle both.
 
-## Basic types
+<Exercise id="rust-variabel-03" />
 
-<Flow>
-<FlowStep icon="list" title="i32, i64, u8">Whole numbers (u = no negatives)</FlowStep>
-<FlowStep icon="money" title="f64">Decimals</FlowStep>
-<FlowStep icon="check" title="bool">true / false</FlowStep>
-<FlowStep icon="user" title="char">One character: 'R'</FlowStep>
-<FlowStep icon="bag" title="(i32, &str)">Tuple: several values</FlowStep>
-</Flow>
+## Common mistakes
 
-```rust
-let age: u8 = 17;
-let speed = 2.5;            // f64
-let pos = (3, -1);
-let scores = [90, 75, 88];  // array: fixed size
-println!("{} {} {} {:?}", age, speed, pos.0, scores);
-```
-
-<Output>
-17 2.5 3 [90, 75, 88]
-</Output>
-
-<Callout type="info">
-Rust doesn't convert types silently. `age as i32` turns a u8 into an i32 explicitly.
-</Callout>
+| Message | Why | What to do |
+|---|---|---|
+| `E0384: cannot assign twice to immutable variable` | A missing `mut` | `let mut` |
+| `E0308: mismatched types` | The types differ | Convert with `as`, or `parse` for text |
+| `E0277: cannot multiply a float by an integer` | An `f64` times a whole number | `quantity as f64` |
+| `parse` always fails | The Enter is read too | `trim()` first |
 
 ## Summary
 
 <Recap>
 
-- `let` makes a variable that can't change; `let mut` can.
-- Shadowing: another `let` with the same name makes a new variable.
-- Basic types: `i32`, `u8`, `f64`, `bool`, `char`, tuples, arrays.
-- Type conversions are written with `as`.
+- `let` is fixed, `let mut` changes.
+- Rust never converts types by itself. Use `as` or `parse`.
+- The error message holds the solution.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="rust-variabel-01" />
-<Exercise id="rust-variabel-02" />
+<Exercise id="rust-variabel-04" />
+
+<Exercise id="rust-variabel-05" />

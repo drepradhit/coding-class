@@ -1,33 +1,77 @@
 ---
 title: "Status codes"
-description: "Cocokkan respons HTTP dengan keadaan akun dan server."
+description: "Kenali arti kode 2xx sampai 5xx dengan memunculkannya sendiri."
 track: cyber
 module: "Cara kerja web"
 order: 4
-duration: 14
+duration: 12
 level: pemula
-exercises: [cyber-p2-l04-01]
+exercises: [cyber-p2-l04-02, cyber-p2-l04-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Cocokkan respons HTTP dengan keadaan akun dan server.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menebak penyebab sebuah kegagalan dari kode statusnya.
 
-<CyberScene id="cyber-p2-l04-01" />
+## Sebelum mulai
 
-## Latihan
+Pakai `curl -i` supaya kode statusnya terlihat.
 
-<Exercise id="cyber-p2-l04-01" />
+## Empat kelompok
+
+| Kelompok | Artinya | Contoh |
+|---|---|---|
+| `2xx` | Berhasil | `200 OK`, `201 Created`, `204 No Content` |
+| `3xx` | Pindah ke alamat lain | `302 Found` |
+| `4xx` | Permintaanmu bermasalah | `400`, `401`, `403`, `404`, `429` |
+| `5xx` | Servernya gagal | `500 Internal Server Error` |
+
+Angka pertama sudah menjawab pertanyaan terpenting: masalahnya di pihakku atau di server?
+
+## Yang paling sering ditemui penguji
+
+- `400 Bad Request`: isi permintaannya tidak masuk akal bagi server.
+- `401 Unauthorized`: server belum tahu siapa kamu. Login dulu.
+- `403 Forbidden`: server menolak permintaan ini, dan mengulanginya tidak akan membantu.
+- `404 Not Found`: tidak ada apa pun di alamat itu.
+- `429 Too Many Requests`: terlalu sering mencoba.
+
+<Run cmd={"curl -i http://aman.lab/cadangan"} />
+
+Folder cadangan ini ada, tapi tidak untuk umum. Karena itu jawabannya `403`, bukan `404`.
+
+## Kode 200 belum tentu berarti benar
+
+Server bisa menjawab `200` sambil menampilkan pesan gagal, atau menampilkan data yang tidak seharusnya kamu lihat. Selalu baca kode **dan** isinya.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l04-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menganggap `401` dan `403` sama | `401` soal siapa kamu, `403` soal hakmu |
+| Menyimpulkan "aman" karena kodenya `200` | Baca isinya. Data orang lain juga bisa datang dengan `200` |
+| Mencoba terus saat dapat `500` | Catat request-nya. Kegagalan server adalah temuan, bukan tantangan |
 
 ## Ringkasan
 
 <Recap>
 
-- 2xx sukses. 3xx redirect. 4xx masalah request atau akses. 5xx masalah server.
-- 403 menandakan penolakan akses.
+- 2 berhasil, 3 pindah, 4 di pihak client, 5 di pihak server.
+- `401` perlu login, `403` tidak punya hak, `404` tidak ada.
+- `-L` membuat `curl` mengikuti pengalihan.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l04-03" />

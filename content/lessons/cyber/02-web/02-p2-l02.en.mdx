@@ -1,0 +1,94 @@
+---
+title: "URLs and query parameters"
+description: "Take a web address apart and send values through the query correctly."
+track: cyber
+module: "How the web works"
+order: 2
+duration: 12
+level: pemula
+exercises: [cyber-p2-l02-02, cyber-p2-l02-03]
+tags: [cyber, web]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can read every part of a URL and send values containing spaces or special characters.
+
+## Before you start
+
+You know the shape of an HTTP request from [the previous lesson](/belajar/cyber/web/p2-l01).
+
+## The parts of a URL
+
+```text
+https://toko.lab:443/cari?q=nastar&hal=2#hasil
+```
+
+| Part | Value | Sent to the server? |
+|---|---|---|
+| Scheme | `https` | Decides how to connect |
+| Host | `toko.lab` | Yes, in the `Host` header |
+| Port | `443` | Used to connect. Usually left out |
+| Path | `/cari` (*search*) | Yes |
+| Query | `q=nastar&hal=2` | Yes |
+| Fragment | `#hasil` | **No** |
+
+A query starts with `?`. Each pair is `name=value`, separated by `&`.
+
+## Sending a query
+
+<Run cmd={"curl \"http://aman.lab/cari?q=kastengel\""} />
+
+The quotes matter. Without them the terminal misreads `&` and `?`.
+
+## Special characters
+
+Spaces and some signs cannot be written directly in a URL. Percent codes stand in for them.
+
+| Character | Written as |
+|---|---|
+| space | `%20` |
+| `&` | `%26` |
+| `#` | `%23` |
+| `'` | `%27` |
+
+No need to memorise these. `curl` converts them for you with `-G --data-urlencode`:
+
+<Run cmd={"curl -G --data-urlencode \"q=bolu pandan\" http://aman.lab/cari"} />
+
+`-G` means "send the data as a query, not a body". You will use this a lot in the Defense area.
+
+<Callout type="warning">
+Queries end up in browser history and server logs. Never put passwords or tokens there.
+</Callout>
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p2-l02-02" />
+
+## Common mistakes
+
+| Message | Meaning | What to do |
+|---|---|---|
+| `parse error near '&'` | The URL has no quotes | Write `"http://..."` |
+| `curl: (3) URL rejected` | There is a space in the URL | Use `%20` or `--data-urlencode` |
+| The server gets a cut-off value | The value contains `#` or `&` | Write `%23` or `%26` |
+
+## Summary
+
+<Recap>
+
+- The path and query reach the server; the fragment does not.
+- Put quotes around URLs.
+- `-G --data-urlencode "name=value"` takes care of special characters.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p2-l02-03" />

@@ -1,153 +1,129 @@
 ---
-title: Inheritance dan Atribut Class
-description: Membuat class turunan yang mewarisi isi class induk, menimpa method dengan super, dan memakai atribut milik class.
+title: "Mewarisi Class"
+description: "Buat class baru dari yang lama, dan ubah hanya yang berbeda."
 track: python
 module: OOP
 order: 2
-duration: 14
 level: lanjut
-exercises: [python-inherit-01, python-inherit-02, python-inherit-03]
 tags: [inheritance, super, override, class]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-inherit-05, python-inherit-06, python-inherit-07]
+updatedAt: 2026-12-24
 ---
 
-## Mewarisi sifat orang tua
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku punya class Hewan, tapi Kucing dan Anjing punya suara berbeda. Harus copy semua kodenya?</Say>
-<Say who="bit">Tidak. Buat Kucing dan Anjing sebagai turunan Hewan. Mereka otomatis mewarisi semua isi Hewan, lalu kamu tinggal menambah atau menimpa bagian yang beda.</Say>
-</Chat>
+Kamu bisa membuat versi khusus dari sebuah class tanpa menyalin isinya.
 
-Seperti anak yang mewarisi warna mata orang tuanya tapi punya bakat sendiri. Class induk berisi hal umum, class anak berisi yang khusus.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="user" title="Induk">`Animal` punya `name` dan `eat()`.</FlowStep>
-<FlowStep icon="puzzle" title="Anak">`Cat(Animal)` mewarisi semuanya.</FlowStep>
-<FlowStep icon="fix" title="Tambahan">`Cat` menambah atau menimpa method.</FlowStep>
-</Flow>
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-## Class turunan
+## Kue biasa dan kue hadiah
 
 <TryIt>
-```python
-class Animal:
-    def __init__(self, name):
+
+```py
+class Cake:
+    def __init__(self, name, price):
         self.name = name
+        self.price = price
 
-    def eat(self):
-        return f"{self.name} makan"
+    def label(self):
+        return f"{self.name}: {self.price}"
 
-    def speak(self):
-        return "..."
+class GiftCake(Cake):
+    def label(self):
+        return super().label() + " + kartu"
 
-class Cat(Animal):
-    def speak(self):            # override the parent method
-        return "Meong"
-
-class Dog(Animal):
-    def speak(self):
-        return "Guk guk"
-
-for pet in [Cat("Mimi"), Dog("Doni")]:
-    print(pet.eat(), "dan bilang", pet.speak())
+print(Cake("Pie", 15000).label())
+print(GiftCake("Pie", 15000).label())
 ```
+
 </TryIt>
 
-`Cat(Animal)` berarti Cat adalah turunan Animal. `eat` dan `__init__` tidak ditulis ulang, tetapi tetap bisa dipakai. `speak` ditimpa dengan versi khusus.
+`class GiftCake(Cake)` berarti: "semua milik `Cake`, kecuali yang aku tulis ulang". `super()` memanggil versi milik induknya.
 
-<MemorySteps code={`class Animal:\n    def speak(self):\n        return "..."\nclass Cat(Animal):\n    def speak(self):\n        return "Meong"\nc = Cat()\nprint(c.speak())`} steps={[{ line: 1, note: "Induk dibuat dengan speak umum." }, { line: 4, note: "Cat mewarisi Animal dan menyiapkan speak sendiri." }, { line: 7, vars: { c: "Cat()" } }, { line: 8, note: "Python mencari speak di Cat dulu, ketemu, jadi versi Cat dipakai." }, { line: 8, out: "Meong" }]} />
-
-## super: memanggil milik induk
+## Menambah data
 
 <TryIt>
-```python
-class Animal:
-    def __init__(self, name):
+
+```py
+class Cake:
+    def __init__(self, name, price):
         self.name = name
+        self.price = price
 
-class Cat(Animal):
-    def __init__(self, name, color):
-        super().__init__(name)   # let the parent set the name
-        self.color = color
+class BirthdayCake(Cake):
+    def __init__(self, name, price, age):
+        super().__init__(name, price)
+        self.age = age
 
-mimi = Cat("Mimi", "oranye")
-print(mimi.name, mimi.color)
+cake = BirthdayCake("Tart", 250000, 7)
+print(cake.name, cake.age)
 ```
+
 </TryIt>
 
-## Atribut milik class
+Hapus baris `super().__init__(...)`, lalu jalankan. `name` tidak pernah diisi, jadi muncul `AttributeError`.
 
-Atribut yang ditulis langsung di dalam class dipakai bersama oleh semua object.
+## Milik class, milik object
 
 <TryIt>
-```python
-class Member:
-    shop = "Warung Rani"   # shared by all objects
+
+```py
+class Cake:
+    count = 0
 
     def __init__(self, name):
         self.name = name
+        Cake.count += 1
 
-a = Member("Budi")
-b = Member("Sari")
-print(a.shop, b.shop)
-print(isinstance(a, Member))
+Cake("Donat")
+Cake("Pie")
+print(Cake.count)
 ```
+
 </TryIt>
 
-<Callout type="info">
-`isinstance(obj, Kelas)` mengecek apakah sebuah object berasal dari class itu, termasuk dari turunannya.
-</Callout>
+`count` ditulis di luar `__init__`, jadi hanya ada satu untuk semua kue. Data yang berbeda per kue selalu lewat `self`.
+
+## Adalah, atau punya?
+
+Baca sebagai kalimat. "Kue ulang tahun **adalah** kue": mewarisi. "Keranjang **punya** kue": simpan kuenya di dalam keranjang, jangan mewarisi.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Tulis `class Anak(Induk):`.
-2. Method yang tidak ditulis ulang otomatis dipakai dari induk.
-3. Tulis method bernama sama untuk menimpa.
-4. Pakai `super()` untuk menjalankan versi induk.
+1. Di `rak.py`, buat `ColdShelf(Shelf)` dengan data tambahan `temperature`.
+2. Buat `take` di `ColdShelf` menolak kalau suhunya di atas 5, lalu panggil `super().take(qty)`.
+3. Coba dengan suhu 4 dan 9.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-class Cat(Animal):
-    def __init__(self, name, color):
-        self.color = color
-```
-
-`__init__` induk tidak dijalankan, jadi `self.name` tidak pernah ada.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-class Cat(Animal):
-    def __init__(self, name, color):
-        super().__init__(name)
-        self.color = color
-```
-
-`super().__init__` melengkapi data milik induk.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `object has no attribute 'name'` | `super().__init__(...)` lupa | Panggil di baris pertama |
+| Semua object berbagi satu list | List ditulis di badan class | Buat di `__init__` dengan `self.` |
+| `RecursionError` | `self.label()` di dalam `label` | `super().label()` |
 
 ## Ringkasan
 
 <Recap>
 
-- `class Anak(Induk)` mewarisi semua isi induk.
-- Method bernama sama di anak menimpa milik induk.
-- `super()` memanggil versi induk.
-- Atribut di level class dipakai bersama semua object.
+- `class Baru(Lama):` mewarisi semuanya.
+- `super()` memakai versi milik induknya.
+- Mewarisi hanya untuk hubungan "adalah".
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-inherit-01" />
-<Exercise id="python-inherit-02" />
-<Exercise id="python-inherit-03" />
+<Exercise id="python-inherit-05" />
+
+<Exercise id="python-inherit-06" />
+
+<Exercise id="python-inherit-07" />

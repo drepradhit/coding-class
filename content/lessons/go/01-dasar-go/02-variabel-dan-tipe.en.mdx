@@ -1,92 +1,176 @@
 ---
-title: Variables and Types
-description: Declare variables with var and :=, meet zero values, constants, and type conversion in Go.
+title: "Variables, Types and Input"
+description: "Store a name, a quantity and a price, then ask the user."
 track: go
 module: Go Basics
 order: 2
-duration: 7
 level: pemula
-exercises: [go-variabel-01, go-variabel-02]
 tags: [var, ":=", const, zero value, int, float64, string, bool]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-variabel-03, go-variabel-04, go-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Two ways to make a variable
+## Goal
+
+You can store data in the right type and read what a user types.
+
+## Before you start
+
+Go from the [first lesson](/belajar/go/dasar-go/halo-go), and the folder `learn-go` open in VS Code together with its terminal.
+
+## Store an order
+
+Create `order/main.go`:
 
 ```go
-var city string = "Medan"
-var coins int            // no starting value
+package main
 
-hp := 100                // short form: type inferred from the value
-speed := 1.5
-online := true
+import "fmt"
 
-fmt.Println(city, coins, hp, speed, online)
+func main() {
+	name := "Sari"
+	quantity := 3
+	const price = 7000
+	discount := 0.1
+	var member bool
+	var note string
+
+	quantity++
+	total := quantity * price
+
+	fmt.Println(name, len(name))
+	fmt.Printf("Total: %d\n", total)
+	fmt.Printf("Member: %t, note: %q\n", member, note)
+	fmt.Printf("After discount: %.0f\n", float64(total)*(1-discount))
+	fmt.Println(7/2, 7/2.0)
+}
+```
+
+```bash
+go run ./order
 ```
 
 <Output>
-Medan 0 100 1.5 true
+Sari 4
+Total: 28000
+Member: false, note: ""
+After discount: 25200
+3 3.5
 </Output>
 
-<Compare>
-<Side title="var name type = value" tone="sky">
+| You write | Meaning |
+|---|---|
+| `name := "Sari"` | Create a variable, Go works out its type |
+| `var member bool` | Create a variable without a value. It gets the **zero value** |
+| `const price = 7000` | It cannot change |
 
-The full form. Works outside functions, and the value is optional.
+| Type | For | Zero value |
+|---|---|---|
+| `int` | Whole numbers | `0` |
+| `float64` | Numbers with decimals | `0` |
+| `bool` | `true` or `false` | `false` |
+| `string` | Text | `""` |
 
-</Side>
-<Side title="name := value" tone="teal" good>
+| In `Printf` | For |
+|---|---|
+| `%d` | A whole number |
+| `%.2f` | Decimals, two of them |
+| `%s` and `%q` | Text, and text in quotes |
+| `%v` | Anything |
 
-Short and the most common, but only inside functions.
+## Types do not mix
 
-</Side>
-</Compare>
-
-## Zero values: no random "empty"
-
-<Flow>
-<FlowStep icon="list" title="int">0</FlowStep>
-<FlowStep icon="money" title="float64">0</FlowStep>
-<FlowStep icon="code" title="string">"" (empty text)</FlowStep>
-<FlowStep icon="check" title="bool">false</FlowStep>
-</Flow>
-
-A variable you haven't filled always has a known starting value. That's why `coins` above is 0.
-
-## Constants and conversion
+Create `mix/main.go`:
 
 ```go
-const MaxHP = 100
+package main
 
-price := 25000
-discount := 0.1
-final := float64(price) * (1 - discount)
-fmt.Println(final)
+import "fmt"
 
-score := 87.9
-fmt.Println(int(score))
+func main() {
+	total := 28000
+	discount := 0.1
+	fmt.Println(total * discount)
+}
+```
+
+```bash
+go run ./mix
 ```
 
 <Output>
-22500
-87
+mix/main.go:8:14: invalid operation: total * discount (mismatched types int and float64)
 </Output>
 
-<Callout type="important">
-Go **never** changes types silently. `price * discount` (int times float64) is rejected. Convert it yourself with `float64(...)` or `int(...)`.
-</Callout>
+Convert first: `float64(total) * discount`.
+
+## Ask the user
+
+Create `ask/main.go`:
+
+```go
+package main
+
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+)
+
+func main() {
+	in := bufio.NewScanner(os.Stdin)
+
+	fmt.Print("Name: ")
+	in.Scan()
+	name := in.Text()
+
+	fmt.Print("Quantity: ")
+	in.Scan()
+	quantity, err := strconv.Atoi(in.Text())
+	if err != nil {
+		fmt.Println("That is not a number.")
+		return
+	}
+	fmt.Printf("%s: Rp%d\n", name, quantity*7000)
+}
+```
+
+```bash
+go run ./ask
+```
+
+<Output>
+Name: Sari Dewi
+Quantity: 3
+Sari Dewi: Rp21000
+</Output>
+
+`strconv.Atoi` gives **two** results: the number and an error. When `err` is not `nil`, the text was no number. You will see this pattern everywhere in Go.
+
+<Exercise id="go-variabel-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `declared and not used: note` | You created a variable and never use it | Use it or delete it |
+| `no new variables on left side of :=` | `:=` for a variable that exists | `quantity = 4` |
+| `mismatched types int and float64` | The types differ | `float64(total)` |
 
 ## Summary
 
 <Recap>
 
-- `var name type = value` or `name := value` (inside functions).
-- Variables without a value get a zero value: 0, "", false.
-- `const` for fixed values.
-- Type conversions must be written out: `float64(x)`, `int(y)`.
+- `:=` creates, `=` changes.
+- A variable without a value holds the zero value.
+- A function that can fail gives an `err`. Always check it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="go-variabel-01" />
-<Exercise id="go-variabel-02" />
+<Exercise id="go-variabel-04" />
+
+<Exercise id="go-variabel-05" />

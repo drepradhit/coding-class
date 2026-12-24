@@ -1,201 +1,171 @@
 ---
-title: Setup dan tsc
-description: Memasang TypeScript, membuat tsconfig.json, mengompilasi dengan tsc, dan menjalankan hasilnya di Node.
+title: "Pasang TypeScript"
+description: "Buat proyek TypeScript di laptopmu, periksa kodenya, dan jalankan."
 track: typescript
 module: Pengenalan
 order: 2
-duration: 14
 level: pemula
-exercises: [typescript-setup-01, typescript-setup-02, typescript-setup-03]
 tags: [tsc, tsconfig, npm, node, setup]
-updatedAt: 2026-12-07
+duration: 25
+exercises: [typescript-setup-04, typescript-setup-05, typescript-setup-06]
+updatedAt: 2026-12-24
 ---
 
-## Dari file .ts ke program yang jalan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau browser nggak ngerti TypeScript, terus aku menjalankan kodenya gimana?</Say>
-<Say who="bit">Pakai **tsc**, singkatan dari TypeScript Compiler. Ia membaca file `.ts`, memeriksa tipenya, lalu menulis file `.js` yang bisa dijalankan siapa pun. Yuk kita pasang dari nol.</Say>
-</Chat>
+Kamu punya folder `belajar-ts` yang bisa memeriksa dan menjalankan file `.ts`. Semua materi berikutnya memakainya.
 
-<Scene action="carry" say="Bawa peralatan dulu, baru mulai bertualang!">
+## Sebelum mulai
 
-Materi ini dikerjakan di komputermu sendiri, bukan di browser. Kamu butuh **Node.js** (unduh versi LTS di nodejs.org) dan terminal. Kalau belum pernah memakai terminal, buka dulu jalur Mulai Ngoding bagian Terminal Dasar.
+- Bisa memakai `cd` di terminal. Belum? Lihat [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+- [VS Code](https://code.visualstudio.com) sudah terpasang.
 
-</Scene>
+## 1. Pasang Node.js
 
-## Analogi: penerjemah dokumen
-
-<Flow>
-<FlowStep icon="code" title="Naskah asli">app.ts, ditulis untuk manusia dan editor</FlowStep>
-<FlowStep icon="search" title="Penerjemah">tsc memeriksa lalu menerjemahkan</FlowStep>
-<FlowStep icon="list" title="Hasil terjemahan">app.js, untuk mesin</FlowStep>
-<FlowStep icon="terminal" title="Dibacakan">node app.js menjalankannya</FlowStep>
-</Flow>
-
-Kamu selalu mengedit **naskah asli** (`.ts`). File `.js` hasil terjemahan tidak pernah diedit dengan tangan, karena akan tertimpa setiap kali kamu mengompilasi ulang.
-
-## Langkah 1: siapkan proyek
-
-Buka terminal, lalu ketik perintah ini satu per satu:
+Buka [nodejs.org](https://nodejs.org), unduh versi **LTS**, lalu ikuti pemasangannya dengan semua pilihan bawaan. Tutup terminal, buka lagi, dan periksa:
 
 ```bash
-mkdir kasir-warung
-cd kasir-warung
-npm init -y
-npm install --save-dev typescript
+node --version
+npm --version
 ```
 
-- `npm init -y` membuat `package.json`, daftar isi proyekmu.
-- `npm install --save-dev typescript` memasang TypeScript **khusus untuk proyek ini**. `--save-dev` (atau `-D`) artinya alat bantu pengembangan, bukan bagian dari program akhir.
+Kamu butuh Node **22.18 atau lebih baru**. Sejak versi itu Node bisa menjalankan file `.ts` langsung.
 
-Cek apakah berhasil:
+## 2. Buat proyek
 
-```bash
-npx tsc --version
-```
+<Steps>
 
-<Output>
-Version 5.9.3
-</Output>
+1. Buat folder dan masuk ke dalamnya:
 
-Angka versimu mungkin berbeda, itu tidak masalah. `npx` menjalankan alat yang terpasang di folder proyek.
+   ```bash
+   mkdir belajar-ts
+   cd belajar-ts
+   ```
 
-## Langkah 2: buat tsconfig.json
+2. Jadikan proyek Node, dan pakai `import` modern:
 
-```bash
-npx tsc --init
-```
+   ```bash
+   npm init -y
+   npm pkg set type=module
+   ```
 
-Perintah ini membuat file `tsconfig.json`, yaitu **pengaturan** untuk tsc. File bawaannya panjang dan penuh komentar. Untuk belajar, cukup yang ini:
+3. Pasang TypeScript dan keterangan tipe untuk Node:
+
+   ```bash
+   npm install --save-dev typescript @types/node
+   ```
+
+4. Buka folder itu di VS Code: **File → Open Folder**.
+
+</Steps>
+
+## 3. Beri tahu aturannya
+
+Buat file `tsconfig.json` di folder `belajar-ts`:
 
 ```json
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "strict": true,
+    "noEmit": true,
+    "target": "esnext",
     "module": "nodenext",
-    "rootDir": "src",
-    "outDir": "dist",
-    "strict": true
-  }
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src"]
 }
 ```
 
-Artinya satu per satu:
+| Pilihan | Artinya |
+|---|---|
+| `strict` | Pemeriksaan lengkap. Selalu nyalakan |
+| `noEmit` | Cukup periksa, jangan membuat file `.js` |
+| `erasableSyntaxOnly` | Tolak tulisan yang tidak bisa dijalankan Node langsung |
+| `include` | Hanya folder `src` yang diperiksa |
 
-- `target`: versi JavaScript hasil terjemahan. ES2022 sudah dimengerti Node dan browser modern.
-- `module`: cara `import` dan `export` diterjemahkan. `nodenext` cocok untuk Node.
-- `rootDir`: folder tempat file `.ts`-mu berada.
-- `outDir`: folder tempat file `.js` hasil kompilasi ditulis.
-- `strict`: menyalakan semua pemeriksaan ketat. **Selalu nyalakan** untuk proyek baru.
+Yang lain mengatur cara file saling memanggil. Kamu tidak perlu menghafalnya.
 
-## Langkah 3: tulis kode pertama
+## 4. Program pertama
 
-Buat folder `src`, lalu file `src/app.ts`:
+Buat folder `src`, lalu file `src/hello.ts`:
 
 ```ts
-const shop: string = "Warung Bu Sari";
-const prices: number[] = [5000, 12000, 3500];
+const shop: string = "Toko Rani";
+const open: number = 8;
 
-const total = prices.reduce((sum, p) => sum + p, 0);
-
-console.log(`${shop}: total Rp${total}`);
+console.log(`${shop} buka jam ${open}`);
 ```
 
-## Langkah 4: kompilasi dan jalankan
+Ada dua perintah, dan keduanya punya tugas sendiri:
 
 ```bash
 npx tsc
-node dist/app.js
+node src/hello.ts
+```
+
+| Perintah | Tugasnya |
+|---|---|
+| `npx tsc` | **Memeriksa** tipe. Tidak ada tulisan apa pun? Berarti semuanya benar |
+| `node src/hello.ts` | **Menjalankan**. Node membuang tipenya tanpa memeriksa |
+
+## 5. Buat kesalahan dengan sengaja
+
+Ganti `8` dengan teks, simpan, dan jalankan `npx tsc`:
+
+```ts
+const shop: string = "Toko Rani";
+const open: number = "delapan";
+
+console.log(`${shop} buka jam ${open}`);
 ```
 
 <Output>
-Warung Bu Sari: total Rp20500
+src/main.ts:2:7 - error TS2322: Type 'string' is not assignable to type 'number'.
 </Output>
 
-Buka `dist/app.js`. Isinya kode yang sama, tanpa `: string` dan `: number[]`. Itulah hasil terjemahannya.
+Di laptopmu nama file-nya `src/hello.ts`. Course ini memakai nama `src/main.ts` di semua contoh.
 
-## Kalau ada kesalahan tipe
+VS Code juga memberi garis merah di tempat yang sama. Kembalikan angkanya.
 
-Ubah baris kedua menjadi `const prices: number[] = [5000, "12000", 3500];` lalu jalankan `npx tsc` lagi:
+Kalau kamu melewati `npx tsc` dan langsung menjalankan `node`, program tetap jalan dengan nilai yang salah. Biasakan memeriksa dulu.
 
-<Output>
-src/app.ts:2:33 - error TS2322: Type 'string' is not assignable to type 'number'.
-
-Found 1 error in src/app.ts:2
-</Output>
-
-<Callout type="warning">
-Secara bawaan, tsc **tetap menulis** file `.js` walaupun ada kesalahan tipe. Kesalahan itu peringatan keras, bukan penghalang. Kalau ingin tsc berhenti total, tambahkan `"noEmitOnError": true` di `compilerOptions`.
-</Callout>
-
-## Perintah tsc yang sering dipakai
-
-```text
-npx tsc              cek tipe + tulis file .js ke outDir
-npx tsc --watch      sama, tapi otomatis ulang setiap kamu menyimpan file
-npx tsc --noEmit     hanya cek tipe, tidak menulis file apa pun
-```
-
-`--noEmit` sering dipakai di proyek modern. Framework seperti Next.js dan Vite sudah punya penerjemah sendiri yang lebih cepat, jadi tsc hanya dipakai sebagai **pemeriksa**. Coding Class sendiri memakai perintah `tsc --noEmit` untuk mengecek kodenya.
-
-## Jalan pintas: tsx
-
-Untuk mencoba-coba, mengompilasi lalu menjalankan terasa lambat. Alat bernama **tsx** menjalankan file `.ts` langsung:
+## 6. Satu perintah untuk keduanya
 
 ```bash
-npm install --save-dev tsx
-npx tsx src/app.ts
+npm pkg set scripts.check="tsc"
+npm pkg set scripts.watch="tsc --watch"
 ```
 
-Penting: tsx **tidak memeriksa tipe**. Ia hanya menghapus tipe lalu menjalankan. Jadi tetap jalankan `npx tsc --noEmit` untuk mengecek kesalahan.
+`npm run check` memeriksa sekali. `npm run watch` memeriksa ulang setiap kali kamu menyimpan. Hentikan dengan **Ctrl + C**.
 
-<Callout type="tip">
-Node.js versi baru juga bisa menjalankan file `.ts` sederhana secara langsung dengan `node app.ts`, dengan cara yang sama: tipenya dibuang, tidak diperiksa. Editor (misalnya VS Code) tetap menjadi tempat utama kamu melihat garis merah.
-</Callout>
+## Kesalahan yang sering terjadi
 
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Mengedit `dist/app.js` lalu bingung perubahannya hilang.
-- Menjalankan `node src/app.ts` di Node versi lama dan mendapat SyntaxError.
-- Memasang TypeScript global saja, sehingga versi di laptop teman berbeda.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- Selalu edit file `.ts`, lalu kompilasi ulang.
-- Jalankan `node dist/app.js` setelah `npx tsc`, atau pakai `npx tsx`.
-- Pasang dengan `npm install -D typescript` per proyek, supaya versinya tercatat di `package.json`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Unknown file extension ".ts"` | Node terlalu lama | Pasang versi LTS terbaru |
+| `This is not the tsc command you are looking for` | TypeScript belum dipasang di folder ini | `npm install --save-dev typescript` |
+| `No inputs were found in config file` | Folder `src` kosong atau belum ada | Buat file `.ts` di `src` |
+| `Cannot find name 'process'` | `@types/node` belum ada | `npm install --save-dev @types/node` |
 
 ## Ringkasan
 
-<Steps>
-
-1. `npm init -y` lalu `npm install -D typescript`.
-2. `npx tsc --init` untuk membuat `tsconfig.json`, nyalakan `strict`.
-3. Tulis kode di `src/*.ts`.
-4. `npx tsc` untuk mengompilasi ke `dist/`, lalu `node dist/app.js`.
-
-</Steps>
-
 <Recap>
 
-- tsc membaca `.ts`, memeriksa tipe, lalu menulis `.js`.
-- `tsconfig.json` mengatur tsc: `rootDir`, `outDir`, `target`, dan `strict`.
-- `--watch` mengompilasi otomatis, `--noEmit` hanya memeriksa.
-- tsx menjalankan `.ts` langsung tanpa memeriksa tipe.
-- Jangan pernah mengedit file `.js` hasil kompilasi.
+- `npx tsc` memeriksa, `node file.ts` menjalankan.
+- `strict: true` di setiap proyek.
+- `npm run watch` menyala selama kamu menulis.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-setup-01" />
-<Exercise id="typescript-setup-02" />
-<Exercise id="typescript-setup-03" />
+<Exercise id="typescript-setup-04" />
+
+<Exercise id="typescript-setup-05" />
+
+<Exercise id="typescript-setup-06" />

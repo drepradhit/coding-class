@@ -1,138 +1,129 @@
 ---
-title: Method, this, dan Mengulang Object
-description: Menaruh function di dalam object, memahami this, lalu memakai Object.keys, values, dan entries.
+title: "Method dan this"
+description: "Beri object kemampuan, dan ulangi isinya."
 track: javascript
 module: Object
 order: 2
-duration: 16
 level: menengah
-exercises: [javascript-method-01, javascript-method-02, javascript-method-03]
 tags: [method, this, "Object.keys", "Object.entries"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-method-05, javascript-method-06, javascript-method-07]
+updatedAt: 2026-12-24
 ---
 
-## Object yang bisa bertindak
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau object menyimpan data, bisa juga menyimpan aksi?</Say>
-<Say who="bit">Bisa. Function di dalam object disebut **method**. Di dalam method, kata `this` berarti "object yang sedang memanggilku".</Say>
-</Chat>
+Kamu bisa menaruh function di dalam object dan mengulang semua kunci dan nilainya.
 
-<Scene action="idle" say="Aku ini siapa?">
+## Sebelum mulai
 
-Kalau Rani berkata "namaku Rani", kata "ku" mengacu pada Rani. Kalau Budi yang berkata, "ku" mengacu pada Budi. `this` bekerja seperti itu.
+Kamu sudah mengenal object dari materi [Object](/belajar/javascript/object/dasar-object).
 
-</Scene>
-
-## Method dan this
+## Function di dalam object
 
 <TryIt>
+
 ```js
-const rani = {
-  name: "Rani",
-  greet() {
-    return "Halo, aku " + this.name;
+const cart = {
+  items: [],
+  add(name, price) {
+    this.items.push({ name, price });
+  },
+  total() {
+    return this.items.reduce((sum, item) => sum + item.price, 0);
   },
 };
 
-const budi = {
-  name: "Budi",
-  greet: rani.greet,   // same function, different owner
-};
-
-console.log(rani.greet());   // this = rani
-console.log(budi.greet());   // this = budi
+cart.add("Donat", 4000);
+cart.add("Bolu", 38000);
+console.log(cart.total());
 ```
+
 </TryIt>
 
-<MemorySteps code={`const cart = { total: 0, add(p) { this.total += p; } };\ncart.add(5000);\ncart.add(3000);\nconsole.log(cart.total);`} steps={[{ line: 1, vars: { cart: "{ total: 0, add }" } }, { line: 2, vars: { cart: "{ total: 5000, add }" }, note: "this adalah cart, jadi cart.total bertambah." }, { line: 3, vars: { cart: "{ total: 8000, add }" } }, { line: 4, out: "8000" }]} />
+Function di dalam object disebut **method**. `this` berarti "object di depan titik". Di `cart.add(...)`, itu `cart`.
 
-<Callout type="warning">
-Arrow function tidak punya `this` sendiri. Untuk method di dalam object, tulis dengan sintaks `nama() { ... }` seperti di atas, bukan `nama: () => ...`.
-</Callout>
+`{ name, price }` adalah singkatan dari `{ name: name, price: price }`.
+
+## `this` tergantung cara memanggil
+
+<TryIt>
+
+```js
+const shop = {
+  name: "Toko Rani",
+  hello() {
+    return `Selamat datang di ${this.name}`;
+  },
+  oops: () => `Selamat datang di ${this?.name}`,
+};
+
+console.log(shop.hello());
+console.log(shop.oops());
+```
+
+</TryIt>
+
+Arrow function tidak punya `this` sendiri. Untuk method, pakai bentuk `hello() { }`.
+
+Untuk callback **di dalam** method, arrow justru tepat, karena ikut `this` dari method-nya. Itu sebabnya `reduce` di atas bekerja.
 
 ## Mengulang isi object
 
 <TryIt>
+
 ```js
-const prices = { kopi: 8000, teh: 5000, susu: 7000 };
+const stock = { donat: 10, bolu: 0, nastar: 3 };
 
-console.log(Object.keys(prices));     // ["kopi", "teh", "susu"]
-console.log(Object.values(prices));   // [8000, 5000, 7000]
-console.log(Object.entries(prices));  // [["kopi", 8000], ...]
+console.log(Object.keys(stock));
+console.log(Object.values(stock));
 
-for (const [name, price] of Object.entries(prices)) {
-  console.log(name + ": Rp" + price);
-}
-
-for (const key in prices) {
-  console.log(key);
+for (const [name, qty] of Object.entries(stock)) {
+  if (qty === 0) console.log(`${name} habis`);
 }
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="list" title="Object.keys">Daftar semua kunci</FlowStep>
-<FlowStep icon="bag" title="Object.values">Daftar semua nilai</FlowStep>
-<FlowStep icon="puzzle" title="Object.entries">Daftar pasangan kunci dan nilai</FlowStep>
-</Flow>
+| Ditulis | Menyerahkan |
+|---|---|
+| `Object.keys(o)` | Daftar kunci |
+| `Object.values(o)` | Daftar nilai |
+| `Object.entries(o)` | Daftar pasangan `[kunci, nilai]` |
 
-## Contoh: total harga menu
+Setelah menjadi daftar, `map`, `filter`, dan `reduce` bisa dipakai.
 
-<TryIt>
-```js
-const menu = { kopi: 8000, teh: 5000, susu: 7000 };
-
-const total = Object.values(menu).reduce((sum, p) => sum + p, 0);
-console.log("Total semua menu: Rp" + total);
-
-// copy an object and change one price
-const sale = { ...menu, kopi: 6000 };
-console.log(sale.kopi, menu.kopi);
-```
-</TryIt>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Tulis method dengan `nama() { ... }` di dalam object.
-2. Pakai `this.properti` untuk membaca data milik object itu.
-3. Ubah object menjadi array dengan `Object.keys`, `values`, atau `entries`.
-4. Lalu olah dengan `for...of`, `map`, atau `reduce`.
+1. Buat object `cart` seperti di atas, dengan tambahan method `count()`.
+2. Buat object `stock`, lalu tampilkan nama kue yang stoknya di bawah 5.
 
 </Steps>
 
-## Kesalahan umum
+## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `greet: () => this.name` di dalam object: `this` bukan object itu.
-- `const fn = rani.greet; fn()`: `this` hilang.
-- Memanggil `Object.keys(prices).length()` dengan kurung. `length` bukan function.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `greet() { return this.name; }`.
-- Panggil langsung lewat pemiliknya: `rani.greet()`.
-- `Object.keys(prices).length` tanpa kurung.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot read properties of undefined` di method | Method-nya arrow function | Tulis `total() { }` |
+| Sama, setelah `const add = cart.add` | `this` hilang tanpa titik | Panggil `cart.add(...)` |
+| `is not iterable` | Object langsung di `for...of` | `Object.entries(...)` |
 
 ## Ringkasan
 
 <Recap>
 
-- Function di dalam object disebut method.
-- `this` di method menunjuk object yang memanggilnya.
-- Jangan pakai arrow function untuk method yang butuh `this`.
-- `Object.keys`, `values`, dan `entries` mengubah object menjadi array.
+- Method adalah function di dalam object.
+- `this` adalah object di depan titik.
+- `Object.entries()` untuk mengulang kunci dan nilai.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-method-01" />
-<Exercise id="javascript-method-02" />
-<Exercise id="javascript-method-03" />
+<Exercise id="javascript-method-05" />
+
+<Exercise id="javascript-method-06" />
+
+<Exercise id="javascript-method-07" />

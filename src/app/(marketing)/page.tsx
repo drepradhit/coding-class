@@ -2,20 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ExerciseView } from "@/components/exercise/ExerciseView";
 import { Buddy } from "@/components/illustrations/Buddy";
+import { CourseSelect } from "@/components/marketing/CourseSelect";
 import { Footer } from "@/components/marketing/Footer";
 import { HeroAnimation } from "@/components/marketing/HeroAnimation";
 import { LiveDemo } from "@/components/marketing/LiveDemo";
 import { MarketingNav } from "@/components/marketing/MarketingNav";
 import { buttonClasses } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { TrackTile } from "@/components/ui/TrackTile";
 import { allTracks, lessonUrl, trackLessons } from "@/lib/content";
-import { getExercise } from "@/lib/exercises";
+import { allExercises, getExercise } from "@/lib/exercises";
 import { getLocale, getMessages } from "@/lib/i18n/server";
-import { CATEGORIES, trackMeta } from "@/lib/tracks";
+import { trackMeta, type Category, type TrackSlug } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
-const FEATURED_PER_CATEGORY = 4;
+// 3 + 8 + 1 and 10 + 1 + 1 courses: two full rows of twelve on a wide screen.
+const SELECT_ORDER: Category[] = ["basics", "web", "data", "languages", "design", "cyber"];
 
 export async function generateMetadata(): Promise<Metadata> {
   const m = await getMessages();
@@ -31,10 +31,21 @@ export default async function LandingPage() {
   const firstHref = first ? lessonUrl(first) : "/belajar";
   const demoExercise = getExercise("mulai-ngoding-programming-01", locale);
 
-  const sections = CATEGORIES.map((cat) => {
-    const inCat = tracks.filter((tr) => trackMeta(tr.slug).category === cat);
-    return { cat, shown: inCat.slice(0, FEATURED_PER_CATEGORY), extra: Math.max(0, inCat.length - FEATURED_PER_CATEGORY) };
-  }).filter((s) => s.shown.length);
+  const exercises = allExercises(locale);
+  const groups = SELECT_ORDER.map((category) => ({
+    category,
+    courses: tracks
+      .filter((tr) => trackMeta(tr.slug).category === category && tr.lessons.length)
+      .map((tr) => ({
+        slug: tr.slug as TrackSlug,
+        title: tr.title,
+        description: tr.description,
+        category,
+        levels: tr.lessons.length,
+        exercises: exercises.filter((e) => e.track === tr.slug).length,
+        firstHref: lessonUrl(tr.lessons[0]!),
+      })),
+  }));
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 sm:px-5 lg:px-10">
@@ -70,53 +81,18 @@ export default async function LandingPage() {
             </Link>
           </div>
 
-          <div className="flex flex-col gap-8">
-            {sections.map(({ cat, shown, extra }) => (
-              <div key={cat} className="flex flex-col gap-4">
-                <h3 className="flex w-fit items-center gap-2 bg-ink py-1 pr-4 pl-3 font-pixel text-body-lg text-on-dark [clip-path:polygon(0_0,100%_0,calc(100%-8px)_50%,100%_100%,0_100%)]">
-                  {m.learn.categories[cat]}
-                </h3>
-                <ol className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-                  {shown.map((tr) => (
-                    <li key={tr.slug} className="grid">
-                      <Card tone={trackMeta(tr.slug).tone} hover className="flex flex-col items-start gap-3 p-3 sm:flex-row sm:items-center sm:p-5">
-                        <TrackTile track={tr.slug} size={44} className="pixel shrink-0" />
-                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                          <Link href={`/belajar/${tr.slug}`} className="font-pixel text-body-lg leading-tight font-bold [overflow-wrap:anywhere] after:absolute after:inset-0">
-                            {tr.title}
-                          </Link>
-                          <span className="font-pixel text-small text-secondary">
-                            {tr.lessons.length ? t.levels(tr.lessons.length) : t.soon}
-                          </span>
-                        </span>
-                      </Card>
-                    </li>
-                  ))}
-                  {extra > 0 && (
-                    <li className="grid">
-                      <Link
-                        href="/belajar"
-                        className="pixel flex min-h-12 items-center justify-center gap-2 bg-surface-muted px-3 text-center font-pixel text-body-lg text-ink transition-colors hover:bg-sun-50"
-                      >
-                        {t.more(extra)}
-                      </Link>
-                    </li>
-                  )}
-                </ol>
-              </div>
-            ))}
-          </div>
+          <CourseSelect groups={groups} />
         </section>
 
-        <section aria-labelledby="coba" className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="flex flex-col gap-4">
-            <h2 id="coba" className="text-h1">
-              {t.arenaTitle}
-            </h2>
-            <p className="text-secondary">
-              {t.arenaBody}
-            </p>
-            <Link href="/playground" className={cn(buttonClasses("secondary"), "w-fit")}>
+        <section aria-labelledby="coba" className="flex flex-col gap-8 sm:gap-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex max-w-[56ch] flex-col gap-2">
+              <h2 id="coba" className="text-h1 text-balance">
+                {t.arenaTitle}
+              </h2>
+              <p className="text-secondary">{t.arenaBody}</p>
+            </div>
+            <Link href="/playground" className={buttonClasses("secondary")}>
               {t.openPlayground}
             </Link>
           </div>

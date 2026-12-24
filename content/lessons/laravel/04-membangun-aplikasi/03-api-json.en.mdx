@@ -1,118 +1,179 @@
 ---
-title: Building a JSON API
-description: Set up API routes, return models as JSON, use the right status codes, and shape output with API Resources.
+title: "Building a JSON API"
+description: "Give phone apps and other websites access to the menu, as data."
 track: laravel
 module: Building an App
 order: 3
-duration: 10
 level: menengah
-exercises: [laravel-api-01, laravel-api-02]
 tags: [api, json, routes/api.php, status code, resource, sanctum]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [laravel-api-04, laravel-api-05, laravel-api-06, laravel-api-07]
+updatedAt: 2026-12-24
 ---
 
-## Data for other apps
+## Goal
 
-<Scene action="carry" say="A JSON delivery for the mobile app!">
-A mobile app or a React frontend doesn't need HTML. It needs raw data as JSON. Laravel can serve both from the same models.
-</Scene>
+The address `/api/cakes` answers with data about the cakes, as JSON.
+
+## Before you start
+
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
+
+## Data, not a page
+
+A phone app does not need HTML. It only needs the data and draws the screen itself. An address that answers with data is called an **API**, and its most common form is **JSON**.
+
+## 1. Set up the API
 
 ```bash
 php artisan install:api
 ```
 
-This creates `routes/api.php` and installs Sanctum for API tokens. Every route in that file automatically starts with `/api`.
+This downloads one package, creates `routes/api.php` and asks whether it may run migrations. Answer **yes**. Every address in that file starts with `/api`.
 
-```php
-// routes/api.php
-use App\Http\Controllers\Api\PostController;
+## 2. Decide what the data looks like
 
-Route::get('/posts', [PostController::class, 'index']);
-Route::get('/posts/{post}', [PostController::class, 'show']);
-Route::post('/posts', [PostController::class, 'store'])->middleware('auth:sanctum');
-```
-
-## Models become JSON on their own
-
-```php
-public function index()
-{
-    return Post::latest()->take(2)->get(['id', 'title']);
-}
-```
-
-Opening `GET /api/posts`:
-
-```json
-[
-  { "id": 7, "title": "Learning Eloquent" },
-  { "id": 6, "title": "Hello Laravel" }
-]
-```
-
-Eloquent models and collections turn into JSON automatically when returned from a route or controller.
-
-## Status codes matter
-
-```php
-public function store(Request $request)
-{
-    $data = $request->validate(['title' => 'required|max:100', 'body' => 'required']);
-    $post = $request->user()->posts()->create($data);
-
-    return response()->json($post, 201);
-}
-```
-
-<Flow>
-<FlowStep icon="check" title="200 OK">Read succeeded</FlowStep>
-<FlowStep icon="idea" title="201 Created">A new record was made</FlowStep>
-<FlowStep icon="bug" title="422">Validation failed, with a list of errors</FlowStep>
-<FlowStep icon="search" title="404">Record not found</FlowStep>
-</Flow>
-
-<Callout type="tip">
-On API routes, failed validation doesn't redirect. Laravel replies with JSON and status 422, listing the errors for each field.
-</Callout>
-
-## Shape the JSON with a Resource
-
-Returning a raw model sends every column. An API Resource picks and tidies the fields.
+If you simply send a model, **all** columns go out, including those someone adds next month. A **resource** picks what leaves:
 
 ```bash
-php artisan make:resource PostResource
+php artisan make:resource CakeResource
 ```
 
+Replace the contents of `app/Http/Resources/CakeResource.php`:
+
 ```php
-// app/Http/Resources/PostResource.php
-public function toArray(Request $request): array
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class CakeResource extends JsonResource
 {
-    return [
-        'id'        => $this->id,
-        'title'     => $this->title,
-        'excerpt'   => Str::limit($this->body, 80),
-        'author'    => $this->user->name,
-        'published' => $this->created_at->toDateString(),
-    ];
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'price' => $this->price,
+            'sold_out' => $this->stock === 0,
+            'category' => $this->category?->name,
+        ];
+    }
 }
 ```
 
-```php
-return PostResource::collection(Post::with('user')->latest()->paginate(10));
+`sold_out` is not in the table. An API may give an answer that is more useful than what the database holds.
+
+## 3. A controller for the API
+
+```bash
+php artisan make:controller Api/CakeController
 ```
+
+Replace the contents of `app/Http/Controllers/Api/CakeController.php`:
+
+```php
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\CakeResource;
+use App\Models\Cake;
+
+class CakeController extends Controller
+{
+    public function index()
+    {
+        return CakeResource::collection(Cake::with('category')->orderBy('name')->paginate(2));
+    }
+
+    public function show(Cake $cake)
+    {
+        return new CakeResource($cake);
+    }
+}
+```
+
+And `routes/api.php`:
+
+```php
+<?php
+
+use App\Http\Controllers\Api\CakeController;
+use Illuminate\Support\Facades\Route;
+
+Route::apiResource('cakes', CakeController::class)->only(['index', 'show'])->names('api.cakes');
+```
+
+`names('api.cakes')` gives them other names. Without it, they would take the name `cakes.index` from your web pages.
+
+## 4. Try it
+
+Open [localhost:8000/api/cakes/2](http://localhost:8000/api/cakes/2), or in the terminal:
+
+```bash
+curl http://localhost:8000/api/cakes/2
+```
+
+<Output>
+&#123;"data":&#123;"id":2,"name":"Layer cake","price":15000,"sold_out":true,"category":"Sweet"&#125;&#125;
+</Output>
+
+`/api/cakes` shows two cakes. `links` and `meta` below them say how many pages there are. Add `?page=2` for the next one.
+
+## The status code speaks first
+
+Programs read the code before the contents:
+
+| Code | Meaning |
+|---|---|
+| 200 | It worked |
+| 201 | It was created |
+| 401 | Not logged in |
+| 403 | Logged in, but not allowed |
+| 404 | Does not exist |
+| 422 | The input is wrong, with a list of messages |
+
+Laravel takes care of most of them. Try a cake that does not exist:
+
+```bash
+curl -i -H "Accept: application/json" http://localhost:8000/api/cakes/99
+```
+
+The first line says `404 Not Found`, and the contents are JSON. The long `trace` part only shows while `.env` has `APP_DEBUG=true`. On a server it must be `false`.
+
+## When the API can change data
+
+This example only reads, so it may be open. To change data, add `->middleware('auth:sanctum')`. Each app then sends a **token**, a key you can take back at any time.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `/api/cakes` gives a 404 | You have not run `install:api` | Run it, then `php artisan route:list` |
+| Links on your web pages go to `/api/...` | The routes have the same name | `->names('api.cakes')` |
+| Errors show as HTML | No `Accept` header was sent | `-H "Accept: application/json"` |
+| Secret columns go out too | You send the model itself | Use a resource |
 
 ## Summary
 
 <Recap>
 
-- `php artisan install:api` sets up `routes/api.php` (prefixed `/api`) and Sanctum.
-- Returning a model or collection = automatic JSON.
-- `response()->json($data, 201)` for the right status code; failed validation → 422.
-- API Resources choose which fields go out, so secrets don't leak.
+- `install:api` sets up `routes/api.php`, and every address in it starts with `/api`.
+- A resource picks what goes out.
+- The status code tells the result before anyone reads the contents.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-api-01" />
-<Exercise id="laravel-api-02" />
+<Exercise id="laravel-api-04" />
+
+<Exercise id="laravel-api-05" />
+
+<Exercise id="laravel-api-06" />
+
+<Exercise id="laravel-api-07" />

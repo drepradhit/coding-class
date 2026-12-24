@@ -1,130 +1,194 @@
 ---
-title: Conditions and Loops
-description: Make decisions with if, elseif, and match, then repeat code with for, while, and foreach.
+title: "Conditions and Loops"
+description: "Give a discount, list the menu, and use a fallback value."
 track: php
 module: PHP Basics
 order: 3
-duration: 10
 level: pemula
-exercises: [php-kondisi-01, php-kondisi-02, php-kondisi-03]
 tags: [if, elseif, match, for, while, foreach, ??]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [php-kondisi-04, php-kondisi-05, php-kondisi-06, php-kondisi-07]
+updatedAt: 2026-12-24
 ---
 
-## if, elseif, else
+## Goal
+
+You can make a page that shows all the cakes, with "Sold out" where the stock is 0.
+
+## Before you start
+
+PHP is installed and the folder `learn-php` is open in VS Code. Not yet? Follow [Install PHP](/belajar/php/dasar-php/halo-php). Save each example as a file and run it with `php file-name.php`.
+
+## `if`, `elseif`, `else`
 
 ```php
-$score = 82;
+<?php
+$total = 120000;
 
-if ($score >= 90) {
-    $grade = "A";
-} elseif ($score >= 75) {
-    $grade = "B";
+if ($total >= 200000) {
+    $discount = 20;
+} elseif ($total >= 100000) {
+    $discount = 10;
 } else {
-    $grade = "C";
+    $discount = 0;
 }
-echo "Your grade: $grade";
+
+echo "Discount $discount%\n";
 ```
 
 <Output>
-Your grade: B
+Discount 10%
 </Output>
 
-Note that PHP writes `elseif` as one word.
+PHP checks from the top. The first true one is used, the rest is skipped.
 
-## match: tidy choices
+| Sign | Meaning |
+|---|---|
+| `===` `!==` | Equal, not equal |
+| `>=` `<=` | At least, at most |
+| `&&` | And |
+| `!` | Not |
+
+For "or", write two vertical bars: `$a || $b`.
+
+## `match`: choose from several values
 
 ```php
-$day = "saturday";
+<?php
+$status = "paid";
 
-$info = match ($day) {
-    "saturday", "sunday" => "Weekend, open until late",
-    "friday"             => "Opens after Friday prayers",
-    default              => "Open 08:00 - 21:00",
+$label = match ($status) {
+    "new" => "Waiting for payment",
+    "paid", "packed" => "Being prepared",
+    "sent" => "On its way",
+    default => "Unknown",
 };
-echo $info;
+
+echo $label, "\n";
 ```
 
 <Output>
-Weekend, open until late
+Being prepared
 </Output>
 
-<Compare>
-<Side title="match" tone="teal" good>
+`match` compares with `===` and gives back a value. Do not forget the semicolon after `}`.
 
-Returns a value, compares with `===`, needs no `break`.
-
-</Side>
-<Side title="switch" tone="sky">
-
-The older style: compares with `==` and needs `break` in every `case`.
-
-</Side>
-</Compare>
-
-## Fallback values with ??
+## A fallback: `??`
 
 ```php
-$name = $_GET['name'] ?? 'Guest';
-echo "Hi, $name";
+<?php
+$user = ["name" => "Budi"];
+
+echo $user["name"] ?? "Guest", "\n";
+echo $user["city"] ?? "No city yet", "\n";
 ```
 
-`??` uses the right value when the left one is missing or `null`. You'll use it all the time with form input.
+<Output>
+Budi
+No city yet
+</Output>
 
-## Loops
+`??` uses the right side when the left side does not exist or is `null`. You will use it often with form input.
+
+## Repeating
 
 ```php
+<?php
 for ($i = 1; $i <= 3; $i++) {
-    echo "Queue number $i\n";
+    echo "Number $i\n";
 }
 
-$stock = 3;
+$stock = 5;
 while ($stock > 0) {
-    echo "Stock left: $stock\n";
-    $stock--;
+    $stock -= 2;
+    echo "Left $stock\n";
 }
 ```
 
 <Output>
-Queue number 1
-Queue number 2
-Queue number 3
-Stock left: 3
-Stock left: 2
-Stock left: 1
+Number 1
+Number 2
+Number 3
+Left 3
+Left 1
+Left -1
 </Output>
 
-## foreach: an array's best friend
+Minus one left? `while` checks **before** each round, and 1 is still more than 0. Change the condition to `$stock >= 2`.
+
+## `foreach`: one by one
 
 ```php
-$menu = ["Coffee" => 18000, "Tea" => 12000, "Bread" => 15000];
+<?php
+$menu = ["Donut" => 7000, "Layer cake" => 15000];
 
 foreach ($menu as $name => $price) {
-    if ($price > 16000) continue;   // skip the pricey ones
     echo "$name: Rp$price\n";
 }
 ```
 
 <Output>
-Tea: Rp12000
-Bread: Rp15000
+Donut: Rp7000
+Layer cake: Rp15000
 </Output>
 
-`continue` jumps to the next round; `break` stops the loop completely.
+## Inside HTML
+
+Create `menu.php`. Inside HTML, the form with a colon is easier to read: you see `endforeach`, not a `}` that could belong to anything.
+
+```php
+<?php
+$menu = [
+    ["name" => "Donut", "price" => 7000, "stock" => 12],
+    ["name" => "Layer cake", "price" => 15000, "stock" => 0],
+];
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Menu</title></head>
+<body>
+  <h1>Menu</h1>
+  <ul>
+    <?php foreach ($menu as $cake): ?>
+      <li>
+        <?= $cake["name"] ?>: Rp<?= $cake["price"] ?>
+        <?php if ($cake["stock"] === 0): ?>
+          <strong>Sold out</strong>
+        <?php endif; ?>
+      </li>
+    <?php endforeach; ?>
+  </ul>
+</body>
+</html>
+```
+
+Run `php -S localhost:8000` and open [http://localhost:8000/menu.php](http://localhost:8000/menu.php). Add a cake to the array, save and reload.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| The `if` always runs | `=` stores a value, it does not compare | `===` |
+| `Unhandled match case` | None of the choices fits | Add `default` |
+| The page never finishes | The `while` condition never becomes false | Change the value inside the loop |
+| `Undefined array key "stok"` | The key has another name | Use the same name, or `??` |
 
 ## Summary
 
 <Recap>
 
-- `if / elseif / else` for layered decisions.
-- `match` returns a value and compares strictly.
-- `??` supplies a fallback when data is missing.
-- `for`, `while`, and `foreach ($arr as $key => $value)` repeat code.
+- `if` is for conditions, `match` for choosing from several values.
+- `foreach ($array as $key => $value)` reads an array.
+- `??` gives a fallback value.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-kondisi-01" />
-<Exercise id="php-kondisi-02" />
-<Exercise id="php-kondisi-03" />
+<Exercise id="php-kondisi-04" />
+
+<Exercise id="php-kondisi-05" />
+
+<Exercise id="php-kondisi-06" />
+
+<Exercise id="php-kondisi-07" />

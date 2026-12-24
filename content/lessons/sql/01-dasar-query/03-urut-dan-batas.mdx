@@ -1,85 +1,140 @@
 ---
-title: ORDER BY, LIMIT, DISTINCT
-description: Urutkan hasil, ambil beberapa baris teratas, dan buang nilai yang kembar.
+title: "ORDER BY, LIMIT, DISTINCT"
+description: "Urutkan hasilnya, ambil beberapa teratas, dan buang yang dobel."
 track: sql
 module: Dasar Query
 order: 3
-duration: 6
 level: pemula
-exercises: [sql-order-01, sql-order-02]
 tags: [order by, limit, distinct, urut]
-updatedAt: 2026-12-06
+duration: 10
+exercises: [sql-order-04, sql-order-05, sql-order-06, sql-order-07]
+updatedAt: 2026-12-24
 ---
 
-## Urutkan hasilnya
+## Tujuan
+
+Kamu bisa membuat daftar "3 produk termahal" dan daftar kota tanpa yang dobel.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Urutkan
+
+Tanpa `ORDER BY`, database boleh mengembalikan baris dalam urutan apa pun.
 
 <TryIt>
+
 ```sql
-SELECT name, price FROM products ORDER BY price;
+SELECT name, price
+FROM products
+ORDER BY price;
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="ASC" tone="sky" good>
+| Tulisan | Urutannya |
+|---|---|
+| `ORDER BY price` | Terkecil dulu (`ASC`, bawaan) |
+| `ORDER BY price DESC` | Terbesar dulu |
+| `ORDER BY name` | Menurut abjad |
 
-Kecil ke besar, A ke Z. Ini bawaannya.
+`DESC` singkatan dari *descending*, menurun.
 
-</Side>
-<Side title="DESC" tone="sun" good>
-
-Besar ke kecil, Z ke A.
-
-</Side>
-</Compare>
-
-## Top 3 termahal
-
-<Scene action="victory" say="Juara 1: Martabak!">
-Gabungkan `ORDER BY ... DESC` dengan `LIMIT` untuk membuat papan peringkat.
-</Scene>
+## Urutan kedua untuk yang seri
 
 <TryIt>
+
+```sql
+SELECT name, category, price
+FROM products
+ORDER BY category, price DESC;
+```
+
+</TryIt>
+
+Kategorinya diurutkan dulu. Di dalam kategori yang sama, yang termahal di atas. `DESC` hanya berlaku untuk kolom tepat di depannya.
+
+## Ambil beberapa teratas
+
+<TryIt>
+
 ```sql
 SELECT name, price
 FROM products
 ORDER BY price DESC
 LIMIT 3;
 ```
+
 </TryIt>
 
-Urutan penulisan klausa itu tetap:
+`LIMIT 3` mengambil tiga baris pertama **setelah** diurutkan. Tanpa `ORDER BY`, "tiga pertama" tidak punya arti.
 
-<Flow>
-<FlowStep icon="list" title="SELECT … FROM">Ambil</FlowStep>
-<FlowStep icon="search" title="WHERE">Saring</FlowStep>
-<FlowStep icon="fix" title="ORDER BY">Urutkan</FlowStep>
-<FlowStep icon="check" title="LIMIT">Batasi</FlowStep>
-</Flow>
+## Halaman berikutnya
 
-## Tanpa kembar: DISTINCT
-
-<Chat>
-<Say who="kamu">Pelanggan kita dari kota mana saja?</Say>
-<Say who="bit">`SELECT city` akan menampilkan Jakarta dua kali. Pakai `DISTINCT` supaya setiap kota muncul sekali.</Say>
-</Chat>
+`OFFSET` melompati beberapa baris dulu. Begini cara halaman 2 dibuat di toko online:
 
 <TryIt>
+
 ```sql
-SELECT DISTINCT city FROM customers ORDER BY city;
+SELECT name, price
+FROM products
+ORDER BY price DESC
+LIMIT 3 OFFSET 3;
 ```
+
 </TryIt>
+
+## Buang yang dobel
+
+<TryIt>
+
+```sql
+SELECT DISTINCT city
+FROM customers
+ORDER BY city;
+```
+
+</TryIt>
+
+Dari 8 pelanggan, ada 5 kota yang berbeda dan satu `NULL`. Di SQLite, `NULL` diurutkan paling awal.
+
+## Urutan menulis
+
+```text
+SELECT   kolom apa?
+FROM     dari tabel mana?
+WHERE    baris yang mana?
+ORDER BY urut menurut apa?
+LIMIT    berapa banyak?
+```
+
+Yang tidak perlu boleh dilewati, tapi urutannya tidak boleh ditukar.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `near "WHERE": syntax error` | `WHERE` ditulis setelah `ORDER BY` | Ikuti urutan di atas |
+| Bukan tiga yang termahal | Lupa `DESC` | `ORDER BY price DESC` |
+| Masih ada kota yang dobel | `DISTINCT` melihat **semua** kolom yang dipilih | Pilih hanya kolom `city` |
 
 ## Ringkasan
 
 <Recap>
 
-- `ORDER BY kolom` mengurutkan; tambah `DESC` untuk urutan terbalik.
-- `LIMIT n` mengambil n baris pertama.
-- `DISTINCT` membuang baris yang kembar.
+- `ORDER BY kolom` mengurutkan, `DESC` membaliknya.
+- `LIMIT` mengambil beberapa pertama, `OFFSET` melompati.
+- `DISTINCT` membuang baris yang sama persis.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-order-01" />
-<Exercise id="sql-order-02" />
+<Exercise id="sql-order-04" />
+
+<Exercise id="sql-order-05" />
+
+<Exercise id="sql-order-06" />
+
+<Exercise id="sql-order-07" />

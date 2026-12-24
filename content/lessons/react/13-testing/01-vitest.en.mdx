@@ -1,164 +1,129 @@
 ---
-title: Testing with Vitest
-description: Writing unit tests for JavaScript functions and logic in a React application using Vitest.
+title: "Test Logic with Vitest"
+description: "Let the computer check your sums each time you save."
 track: react
 module: Testing React
 order: 1
-duration: 13
 level: menengah
-exercises: [react-vitest-01, react-vitest-02, react-vitest-03]
 tags: [Vitest, unit test, describe, it, expect, test]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-vitest-04, react-vitest-05, react-vitest-06]
+updatedAt: 2026-12-24
 ---
 
-## Why write tests?
+## Goal
 
-<Chat>
-<Say who="kamu">If my program works, why write tests? Isn't it a waste of time?</Say>
-<Say who="bit">Imagine changing one function and unknowingly breaking 10 other features. Tests are a safety net: you can make changes confidently because the tests will shout if something breaks.</Say>
-</Chat>
+You have tests that run by themselves when you save a file.
 
-**Vitest** is a test runner built for Vite. Its syntax is similar to Jest but it's faster and integrates directly with Vite projects.
+## Before you start
 
-## Installation
+Do this in the project `shop-react` on your laptop. No project yet? Follow [Create a React Project](/belajar/react/pengenalan/setup-vite).
+
+## 1. Install it
 
 ```bash
 npm install -D vitest
+npm pkg set scripts.test=vitest
 ```
+
+The second command adds `"test": "vitest"` to `package.json`.
+
+## 2. Write a function to test
+
+Create `src/cart.js`:
 
 ```js
-// vite.config.js — add the test section
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+export function total(items) {
+  return items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+}
 
-export default defineConfig({
-  plugins: [react()],
-  test: {
-    environment: "jsdom",
-  },
-});
-```
-
-```json
-// package.json
-{
-  "scripts": {
-    "test": "vitest"
-  }
+export function discount(amount) {
+  if (amount < 0) throw new Error("The total cannot be negative");
+  return amount >= 50000 ? amount * 0.1 : 0;
 }
 ```
 
-## Your first unit test
+Sums that are separate from your components are far easier to test.
+
+## 3. Write the tests
+
+Create `src/cart.test.js`. Vitest finds it by the ending `.test.js`:
 
 ```js
-// src/utils/price.js
-export function calculateDiscount(price, percent) {
-  if (percent < 0 || percent > 100) throw new Error("Invalid discount");
-  return price - (price * percent) / 100;
-}
+import { describe, expect, test } from "vitest";
+import { discount, total } from "./cart.js";
 
-export function formatRupiah(amount) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(amount);
-}
-```
-
-```js
-// src/utils/price.test.js
-import { describe, it, expect } from "vitest";
-import { calculateDiscount, formatRupiah } from "./price";
-
-describe("calculateDiscount", () => {
-  it("calculates a 20% discount correctly", () => {
-    expect(calculateDiscount(100000, 20)).toBe(80000);
+describe("total", () => {
+  test("an empty cart is worth 0", () => {
+    expect(total([])).toBe(0);
   });
 
-  it("0% discount doesn't change the price", () => {
-    expect(calculateDiscount(50000, 0)).toBe(50000);
-  });
-
-  it("throws an error for an invalid discount", () => {
-    expect(() => calculateDiscount(100000, 150)).toThrow("Invalid discount");
+  test("adds price times quantity", () => {
+    const items = [
+      { price: 7000, quantity: 2 },
+      { price: 12000, quantity: 1 },
+    ];
+    expect(total(items)).toBe(26000);
   });
 });
 
-describe("formatRupiah", () => {
-  it("formats a number as rupiah", () => {
-    expect(formatRupiah(60000)).toContain("60.000");
+describe("discount", () => {
+  test("starts at 50000", () => {
+    expect(discount(49999)).toBe(0);
+    expect(discount(50000)).toBe(5000);
+  });
+
+  test("refuses a negative number", () => {
+    expect(() => discount(-1)).toThrow();
   });
 });
 ```
 
-## Run the tests
+## 4. Run them
 
 ```bash
 npm test
 ```
 
-```text
-✓ src/utils/price.test.js (4)
-  ✓ calculateDiscount (3)
-    ✓ calculates a 20% discount correctly
-    ✓ 0% discount doesn't change the price
-    ✓ throws an error for an invalid discount
-  ✓ formatRupiah (1)
-    ✓ formats a number as rupiah
+You see `4 passed`. Vitest stays on and repeats the tests each time you save. Press `q` to stop. For a single run: `npx vitest run`.
 
-Test Files  1 passed
-Tests       4 passed
-```
+## 5. Break it on purpose
 
-## Commonly used matchers
+Change `>= 50000` to `> 50000` and save. Vitest shows the test that failed, the value it expected and the value it got. Change it back once you have seen it.
 
-```js
-expect(value).toBe(2);              // strictly equal (===)
-expect(obj).toEqual({ a: 1 });      // same value (deep equal)
-expect(str).toContain("hello");     // contains substring
-expect(arr).toHaveLength(3);        // array length
-expect(fn).toThrow("message");      // throws an error
-expect(value).toBeTruthy();         // truthy
-expect(value).toBeFalsy();          // falsy
-expect(value).toBeNull();           // null
-expect(value).toBeGreaterThan(5);   // > 5
-```
+A test you have never seen fail proves nothing yet.
 
-## Testing custom hooks
+## Checks you will use often
 
-```js
-import { renderHook, act } from "@testing-library/react";
-import useCounter from "./hooks/useCounter";
+| Check | For |
+|---|---|
+| `toBe(5)` | Numbers, text, true or false |
+| `toEqual({ a: 1 })` | What is in an object or array |
+| `toContain("Donut")` | Something in an array or text |
+| `toThrow()` | A function that has to throw an error |
 
-it("counts correctly", () => {
-  const { result } = renderHook(() => useCounter(0));
+## Common mistakes
 
-  act(() => result.current.increment());
-  expect(result.current.count).toBe(1);
-
-  act(() => result.current.decrement());
-  expect(result.current.count).toBe(0);
-});
-```
-
-<Callout type="tip">
-Start by testing pure functions (input → output) without components. That's the easiest and gives the most benefit. Components are tested with React Testing Library.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| `No test files found` | The file name has no `.test.` | `cart.test.js` |
+| `toBe` fails for objects with the same contents | `toBe` checks whether it is the very same object | `toEqual` |
+| The error shows although you wrote `toThrow` | `expect(discount(-1))` | `expect(() => discount(-1))` |
 
 ## Summary
 
 <Recap>
 
-- Vitest is a test runner for Vite with Jest-like syntax.
-- Structure: `describe` (group) → `it`/`test` (one case) → `expect` (assertion).
-- Use `.toBe` for primitive comparisons, `.toEqual` for objects and arrays.
-- Test pure functions first, then components with React Testing Library.
+- `test("name", () => { expect(result).toBe(value) })`.
+- `npm test` repeats the tests each time you save.
+- Check right at the limit: 49999 and 50000.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-vitest-01" />
-<Exercise id="react-vitest-02" />
-<Exercise id="react-vitest-03" />
+<Exercise id="react-vitest-04" />
+
+<Exercise id="react-vitest-05" />
+
+<Exercise id="react-vitest-06" />

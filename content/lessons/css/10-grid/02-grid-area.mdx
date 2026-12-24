@@ -1,170 +1,128 @@
 ---
-title: Grid Area dan Auto-fit
-description: Tempatkan item di area bernama dan buat kolom yang otomatis menyesuaikan lebar layar.
+title: "Grid area"
+description: "Gambar tata letak halaman dengan kata-kata."
 track: css
 module: CSS Grid
 order: 2
-duration: 15
 level: pemula
-exercises: [css-gridarea-01, css-gridarea-02, css-gridarea-03]
 tags: [grid, grid-area, grid-template-areas, auto-fit, minmax, grid-column]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-gridarea-05, css-gridarea-06, css-gridarea-07]
+updatedAt: 2026-12-24
 ---
 
-## Menggambar layout dengan kata-kata
+## Tujuan
 
-<Chat>
-<Say who="kamu">Layout blog aku: header di atas, sidebar kiri, konten kanan, footer di bawah. Bisa ditulis di CSS tanpa nulis banyak angka?</Say>
-<Say who="bit">Bisa! `grid-template-areas` membuatmu **menggambar** layout dengan kata-kata. Seperti menulis denah rumah di CSS.</Say>
-</Chat>
+Kamu bisa menyusun halaman dengan samping dan isi utama, dan melebarkan sebuah kartu ke dua kolom.
 
-## grid-template-areas: denah layout
+## Sebelum mulai
+
+Buka `halaman/resep-donat.html` dari course HTML. Isinya `<header>`, `<main>` dengan `<article>` dan `<aside>`, lalu `<footer>`. Belum ada? Contoh di bawah cukup untuk belajar.
+
+## Beri nama setiap bagian
 
 <TryIt>
+
 ```html
 <style>
-  .halaman {
+  .page {
     display: grid;
-    grid-template-columns: 180px 1fr;
-    grid-template-rows: 50px 1fr 40px;
+    grid-template-columns: 2fr 1fr;
     grid-template-areas:
-      "header  header"
-      "sidebar konten"
-      "footer  footer";
+      "top  top"
+      "main side"
+      "foot foot";
     gap: 8px;
-    height: 300px;
   }
-  .header  { grid-area: header;  background: #bfdbfe; padding: 8px; border-radius: 4px; }
-  .sidebar { grid-area: sidebar; background: #ede9fe; padding: 8px; border-radius: 4px; }
-  .konten  { grid-area: konten;  background: #d1fae5; padding: 8px; border-radius: 4px; }
-  .footer  { grid-area: footer;  background: #fef9c3; padding: 8px; border-radius: 4px; }
+  .page > * { background: gold; padding: 12px; }
+  .top { grid-area: top; }
+  .main { grid-area: main; }
+  .side { grid-area: side; }
+  .foot { grid-area: foot; }
 </style>
 
-<div class="halaman">
-  <header class="header">Header</header>
-  <aside class="sidebar">Sidebar</aside>
-  <main class="konten">Konten utama</main>
-  <footer class="footer">Footer</footer>
+<div class="page">
+  <div class="top">Toko Kue Rani</div>
+  <div class="main">Resep donat</div>
+  <div class="side">Tips</div>
+  <div class="foot">© 2026</div>
 </div>
 ```
+
 </TryIt>
 
-Setiap nama di `grid-template-areas` harus muncul di elemen yang sesuai sebagai `grid-area: nama`. Nama yang sama di baris yang berdampingan berarti elemen itu memanjang.
+Setiap baris dalam tanda kutip adalah satu baris grid. Nama yang sama bersebelahan digabung menjadi satu area. Lihat bentuk tulisannya: itu gambar halamanmu.
 
-<Callout type="tip">
-Gunakan titik (`.`) untuk sel kosong: `"header . sidebar"` meninggalkan kolom tengah kosong.
-</Callout>
+Tukar `"main side"` menjadi `"side main"`, lalu jalankan. Tata letaknya pindah tanpa menyentuh HTML.
 
-## grid-column dan grid-row: rentang manual
+## Aturannya
 
-Kalau tidak pakai area bernama, kamu bisa menempatkan item dengan nomor garis:
+- Setiap baris harus punya jumlah kata yang sama.
+- Setiap area harus berbentuk kotak, bukan huruf L.
+- Titik `.` berarti tempat kosong.
 
-```css
-.banner { grid-column: 1 / 3; }   /* dari garis 1 sampai 3 (melebar 2 kolom) */
-.banner { grid-column: 1 / span 2; } /* sama, tapi lebih terbaca */
-.foto   { grid-row: 2 / 4; }      /* dari baris 2 sampai 4 */
-```
+## Melebar ke beberapa kolom
+
+Untuk satu isi yang istimewa, tidak perlu nama:
 
 <TryIt>
+
 ```html
 <style>
-  .kolase {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .item { background: #fed7aa; padding: 8px; border-radius: 4px; text-align: center; }
-  .lebar { grid-column: 1 / span 2; background: #fb923c; color: white; }
-  .tinggi { grid-row: 1 / span 2; background: #c084fc; color: white; }
+  .list { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .list div { background: gold; padding: 16px; }
+  .list .promo { grid-column: span 2; background: firebrick; color: white; }
 </style>
 
-<div class="kolase">
-  <div class="item lebar">Lebar 2 kolom</div>
-  <div class="item tinggi">Tinggi 2 baris</div>
-  <div class="item">Normal</div>
-  <div class="item">Normal</div>
-  <div class="item">Normal</div>
+<div class="list">
+  <div class="promo">Promo nastar</div>
+  <div>Donat</div>
+  <div>Bolu</div>
+  <div>Risoles</div>
+  <div>Pai</div>
 </div>
 ```
+
 </TryIt>
 
-## auto-fit + minmax: kolom responsif otomatis
+| Ditulis | Artinya |
+|---|---|
+| `span 2` | Selebar dua kolom |
+| `1 / 3` | Dari garis 1 sampai garis 3, jadi dua kolom |
+| `1 / -1` | Dari garis pertama sampai terakhir, selebar grid |
 
-Ini fitur Grid yang paling ampuh untuk galeri dan kartu produk:
-
-<KeyTerm term="auto-fit">Kata kunci yang membuat Grid mengisi sebanyak mungkin kolom dalam baris, lalu menyesuaikan jumlahnya saat lebar berubah.</KeyTerm>
-
-<KeyTerm term="minmax(min, max)">Fungsi yang menetapkan ukuran minimum dan maksimum kolom. `minmax(200px, 1fr)` artinya minimal 200px tapi boleh tumbuh sampai 1fr.</KeyTerm>
-
-<TryIt>
-```html
-<style>
-  .menu {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 12px;
-  }
-  .item {
-    background: #d1fae5;
-    padding: 12px;
-    border-radius: 8px;
-    text-align: center;
-    font-size: 14px;
-  }
-</style>
-
-<div class="menu">
-  <div class="item">Nasi Goreng<br>Rp 20.000</div>
-  <div class="item">Mie Ayam<br>Rp 18.000</div>
-  <div class="item">Soto Betawi<br>Rp 22.000</div>
-  <div class="item">Gado-gado<br>Rp 16.000</div>
-  <div class="item">Rendang<br>Rp 35.000</div>
-</div>
-```
-</TryIt>
-
-Perkecil jendela preview — kolom akan berkurang otomatis tanpa media query sama sekali!
-
-<Compare>
-<Side title="Grid tetap" tone="coral">
-
-```css
-grid-template-columns: repeat(3, 1fr);
-```
-
-Selalu 3 kolom. Di HP, kartu jadi terlalu sempit.
-
-</Side>
-<Side title="Grid adaptif" tone="teal" good>
-
-```css
-grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-```
-
-Muat 3 kolom di desktop, 2 di tablet, 1 di HP. Otomatis!
-
-</Side>
-</Compare>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Pakai `grid-template-areas` untuk layout kompleks yang perlu dibaca dengan mudah.
-2. Pakai `grid-column: 1 / span N` untuk membentangkan item beberapa kolom.
-3. Pakai `repeat(auto-fit, minmax(min, 1fr))` untuk galeri yang otomatis responsif.
+1. Di halaman resep, jadikan `<main>` grid dengan kolom `2fr 1fr`: resep di kiri, tips di kanan.
+2. Di beranda, buat kartu promo melebar dengan `grid-column: span 2`.
+3. Lihat di HP. Kolomnya masih dua dan sempit. Itu diperbaiki di materi berikutnya.
 
 </Steps>
 
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Seluruh susunan area diabaikan | Jumlah katanya berbeda di satu baris | Samakan |
+| Isi muncul di tempat aneh | `grid-area` salah eja | Samakan dengan namanya |
+| `span 2` membuat kolom baru di HP | Grid-nya hanya satu kolom | Pasang di layar lebar saja |
+
+## Ringkasan
+
 <Recap>
 
-- `grid-template-areas` mengizinkanmu "menggambar" layout dengan nama area di CSS.
-- Setiap elemen memakai `grid-area: nama` untuk duduk di area yang sudah digambar.
-- `grid-column: 1 / span 2` membentangkan item selama 2 kolom.
-- `repeat(auto-fit, minmax(160px, 1fr))` membuat kolom responsif tanpa media query.
+- `grid-template-areas` menggambar halaman dengan nama.
+- `grid-column: span 2` melebarkan satu isi.
+- Setiap area harus berbentuk kotak.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-gridarea-01" />
-<Exercise id="css-gridarea-02" />
-<Exercise id="css-gridarea-03" />
+<Exercise id="css-gridarea-05" />
+
+<Exercise id="css-gridarea-06" />
+
+<Exercise id="css-gridarea-07" />

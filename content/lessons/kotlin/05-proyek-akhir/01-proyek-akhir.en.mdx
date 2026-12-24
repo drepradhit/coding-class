@@ -1,0 +1,220 @@
+---
+title: "Final Project: Rani's Till"
+description: "A till with several files, tests and a record of the income."
+track: kotlin
+module: Final Project
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [kotlin-proyek-01, kotlin-proyek-02, kotlin-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You build a complete till, from an empty folder to a finished program.
+
+## Before you start
+
+The Kotlin compiler from the [first lesson](/belajar/kotlin/dasar-kotlin/halo-kotlin), and the folder `learn-kotlin` open in VS Code together with its terminal.
+
+## 1. A new folder
+
+```bash
+mkdir till
+cd till
+```
+
+Open that folder in VS Code. You create three files:
+
+| File | What is in it |
+|---|---|
+| `Shop.kt` | The shop's rules |
+| `ShopTest.kt` | Proof that the rules are right |
+| `Main.kt` | The menu and the questions |
+
+## 2. The shop's rules: `Shop.kt`
+
+```kotlin
+class Refused(message: String) : Exception(message)
+
+class Cake(val name: String, val price: Int, stock: Int) {
+    var stock = stock
+        private set
+
+    fun take(quantity: Int) {
+        if (quantity !in 1..stock) throw Refused("The quantity has to be 1 to $stock")
+        stock -= quantity
+    }
+}
+
+class Shop(val cakes: List<Cake>) {
+    var income = 0
+        private set
+
+    fun sell(number: Int, quantity: Int): Int {
+        val cake = cakes.getOrNull(number - 1) ?: throw Refused("There is no cake number $number")
+        cake.take(quantity)
+
+        val total = cake.price * quantity
+        income += total
+        return total
+    }
+}
+```
+
+`Refused` is an error of your own, so it is easy to tell from other errors. `getOrNull` and `?:` refuse a number that is not there in one line.
+
+## 3. Test first: `ShopTest.kt`
+
+```kotlin
+fun check(name: String, ok: Boolean) {
+    if (!ok) error("FAILED: $name")
+    println("ok: $name")
+}
+
+fun refused(action: () -> Unit): Boolean =
+    try {
+        action()
+        false
+    } catch (e: Refused) {
+        true
+    }
+
+fun main() {
+    val shop = Shop(listOf(Cake("Donut", 7000, 3)))
+
+    check("right total", shop.sell(1, 2) == 14000)
+    check("stock goes down", shop.cakes[0].stock == 1)
+    check("too many is refused", refused { shop.sell(1, 2) })
+    check("wrong number is refused", refused { shop.sell(9, 1) })
+    check("below zero is refused", refused { shop.sell(1, -5) })
+    check("right income", shop.income == 14000)
+}
+```
+
+```bash
+kotlinc Shop.kt ShopTest.kt -include-runtime -d test.jar
+```
+
+```bash
+java -jar test.jar
+```
+
+<Output>
+ok: right total
+ok: stock goes down
+ok: too many is refused
+ok: wrong number is refused
+ok: below zero is refused
+ok: right income
+</Output>
+
+Change `14000` to `1`, compile and run. The message names the test that failed. Then change it back.
+
+## 4. The menu: `Main.kt`
+
+```kotlin
+import java.io.File
+
+fun readNumber(question: String): Int {
+    print(question)
+    while (true) {
+        val line = readlnOrNull() ?: return 0
+        line.trim().toIntOrNull()?.let { return it }
+        print("Type a number: ")
+    }
+}
+
+fun main() {
+    val shop = Shop(listOf(Cake("Donut", 7000, 10), Cake("Pie", 12000, 4), Cake("Tart", 15000, 2)))
+
+    while (true) {
+        shop.cakes.forEachIndexed { index, cake ->
+            println("${index + 1}. ${cake.name} Rp${cake.price} (stock ${cake.stock})")
+        }
+
+        val number = readNumber("Cake number, 0 to finish: ")
+        if (number == 0) break
+
+        val quantity = readNumber("Quantity: ")
+        try {
+            println("Rp${shop.sell(number, quantity)}\n")
+        } catch (e: Refused) {
+            println("Not possible: ${e.message}\n")
+        }
+    }
+
+    println("Today's income: Rp${shop.income}")
+    File("income.txt").appendText("${shop.income}\n")
+}
+```
+
+```bash
+kotlinc Shop.kt Main.kt -include-runtime -d cashier.jar
+```
+
+```bash
+java -jar cashier.jar
+```
+
+<Output>
+1. Donut Rp7000 (stock 10)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 1
+Quantity: 2
+Rp14000
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 3
+Quantity: 5
+Not possible: The quantity has to be 1 to 2
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: abc
+Type a number: 0
+Today's income: Rp14000
+</Output>
+
+The income is added to `income.txt`, one line each time the program finishes.
+
+## 5. Make it your own
+
+Choose one or more:
+
+- Show the best seller with `groupBy` or a `Map`.
+- Read the cakes from a file with `File("cakes.txt").readLines()`.
+- Give 10% off above Rp50,000. Write the test **first**.
+- Install Android Studio, create an **Empty Activity** project and copy `Shop.kt` into it. The same rules run on a phone.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Unresolved reference 'Shop'` | `Shop.kt` is not in the command | Write both files |
+| `Conflicting overloads: fun main()` | You compiled `Main.kt` and `ShopTest.kt` together | Compile them apart, as above |
+| There is no `income.txt` | You ran it from another folder | Run it from inside the project folder |
+
+## Summary
+
+<Recap>
+
+- The rules are in `Shop.kt`, the menu in `Main.kt`.
+- An error of your own makes the message to a customer clear.
+- The tests use the same rules as the program.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="kotlin-proyek-01" />
+
+<Exercise id="kotlin-proyek-02" />
+
+<Exercise id="kotlin-proyek-03" />

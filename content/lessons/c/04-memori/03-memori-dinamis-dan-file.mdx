@@ -1,107 +1,169 @@
 ---
-title: Memori Dinamis dan File
-description: Minta memori saat program berjalan dengan malloc, kembalikan dengan free, dan baca tulis file.
+title: "Memori dinamis dan file"
+description: "Buat daftar yang bisa bertambah, simpan ke file, dan selesaikan proyek kasirmu."
 track: c
 module: Memori dan Struktur Data
 order: 3
-duration: 9
 level: menengah
-exercises: [c-memori-01, c-memori-02]
 tags: [malloc, free, memory leak, fopen, file]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [c-memori-03, c-memori-04, c-memori-05]
+updatedAt: 2026-12-24
 ---
 
-## Ukuran belum tahu saat menulis kode
+## Tujuan
 
-<Chat>
-<Say who="kamu">Jumlah siswa baru diketahui saat program jalan. Array-nya ukuran berapa?</Say>
-<Say who="bit">Minta memori ke sistem saat itu juga dengan `malloc`, lalu kembalikan dengan `free` kalau sudah selesai.</Say>
-</Chat>
+Kamu bisa meminta memori saat program berjalan, mengembalikannya, dan menyimpan data ke file.
 
-<Flow>
-<FlowStep icon="bag" title="malloc">Pinjam memori</FlowStep>
-<FlowStep icon="search" title="cek NULL">Pinjamannya berhasil?</FlowStep>
-<FlowStep icon="code" title="pakai">Seperti array biasa</FlowStep>
-<FlowStep icon="check" title="free">Kembalikan</FlowStep>
-</Flow>
+## Sebelum mulai
+
+Buat file `catat.c`. Ini materi terakhir. Di akhirnya, kamu membuat kasir utuh.
+
+## Kenapa memori dinamis?
+
+`int harga[3]` ukurannya tetap. Kalau kamu baru tahu jumlahnya saat program berjalan, minta memorinya dengan `malloc`.
+
+| Fungsi | Gunanya |
+|---|---|
+| `malloc(ukuran)` | Meminta memori. Hasilnya `NULL` kalau gagal |
+| `realloc(p, ukuran)` | Mengubah ukurannya, isinya tetap |
+| `free(p)` | Mengembalikan memori |
+
+Aturannya satu: setiap `malloc` harus punya **satu** `free`.
 
 ```c
 #include <stdio.h>
 #include <stdlib.h>
 
 int main(void) {
-    int n = 4;
-    int *scores = malloc(n * sizeof(int));
-    if (scores == NULL) {
-        printf("Memori tidak cukup\n");
-        return 1;
-    }
+    int n;
+    printf("Berapa barang? ");
+    if (scanf("%d", &n) != 1 || n <= 0 || n > 1000) return 1;
 
+    int *harga = malloc(n * sizeof *harga);
+    if (harga == NULL) return 1;
+
+    int total = 0;
     for (int i = 0; i < n; i++) {
-        scores[i] = (i + 1) * 10;
+        printf("Harga %d: ", i + 1);
+        if (scanf("%d", &harga[i]) != 1) {
+            free(harga);
+            return 1;
+        }
+        total += harga[i];
     }
-    printf("%d %d\n", scores[0], scores[n - 1]);
 
-    free(scores);
-    scores = NULL;
+    printf("Total: %d\n", total);
+    free(harga);
     return 0;
 }
 ```
 
 <Output>
-10 40
+Berapa barang? 3
+Harga 1: 15000
+Harga 2: 8000
+Harga 3: 12000
+Total: 35000
 </Output>
 
-<Compare>
-<Side title="Lupa free" tone="coral" good={false}>
+`n * sizeof *harga` berarti `n` kali ukuran satu `int`. Kalau ditulis `malloc(n)` saja, tempatnya terlalu kecil.
 
-**Memory leak**: memori terus dipinjam. Program yang lama berjalan makin boros.
-
-</Side>
-<Side title="free lalu NULL" tone="teal" good>
-
-Memori kembali, dan pointer tidak lagi menunjuk ke tempat yang sudah dikembalikan.
-
-</Side>
-</Compare>
-
-## Menulis dan membaca file
+## Menyimpan ke file
 
 ```c
-FILE *f = fopen("notes.txt", "w");
-if (f == NULL) return 1;
-fprintf(f, "Hari %d: belajar C\n", 1);
-fclose(f);
+#include <stdio.h>
 
-char line[100];
-f = fopen("notes.txt", "r");
-while (fgets(line, sizeof line, f) != NULL) {
-    printf("%s", line);
+int main(void) {
+    FILE *f = fopen("jualan.txt", "w");
+    if (f == NULL) {
+        perror("jualan.txt");
+        return 1;
+    }
+    fprintf(f, "Kopi 2\n");
+    fprintf(f, "Teh 1\n");
+    fclose(f);
+
+    f = fopen("jualan.txt", "r");
+    if (f == NULL) return 1;
+    char nama[20];
+    int jumlah;
+    while (fscanf(f, "%19s %d", nama, &jumlah) == 2) {
+        printf("%s terjual %d\n", nama, jumlah);
+    }
+    fclose(f);
+    return 0;
 }
-fclose(f);
 ```
 
 <Output>
-Hari 1: belajar C
+Kopi terjual 2
+Teh terjual 1
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="fopen">Buka: "r" baca, "w" tulis ulang, "a" tambah</FlowStep>
-<FlowStep icon="code" title="fprintf / fgets">Tulis atau baca</FlowStep>
-<FlowStep icon="check" title="fclose">Tutup</FlowStep>
-</Flow>
+Setelah dijalankan, buka `jualan.txt` di VS Code. Isinya dua baris tadi.
+
+| Mode | Artinya |
+|---|---|
+| `"r"` | Baca. Gagal kalau file tidak ada |
+| `"w"` | Tulis dari awal. **Isi lama dihapus** |
+| `"a"` | Tambah di akhir |
+
+## Mencari kebocoran memori
+
+Di macOS dan Linux, compiler bisa menunjukkan pemakaian memori yang salah:
+
+```bash
+gcc -Wall -g -fsanitize=address catat.c -o catat
+./catat
+```
+
+Kalau kamu membaca di luar array atau memakai memori yang sudah di-`free`, program berhenti dan menyebut nomor barisnya.
+
+## Proyek akhir: kasir warung
+
+Gabungkan semuanya dalam `warung.c`:
+
+<Steps>
+
+1. Buat struct `Barang` berisi nama, harga, dan stok, lalu isi tiga barang.
+2. Tampilkan menu: 1 jual, 2 lihat stok, 0 keluar. Pakai `while` dan `switch`.
+3. Saat menjual, minta nomor barang dan jumlah. Tolak nomor yang tidak ada dan jumlah yang melebihi stok.
+4. Kurangi stok lewat fungsi yang menerima pointer.
+5. Tambahkan setiap penjualan ke `penjualan.txt` dengan mode `"a"`.
+6. Saat keluar, tampilkan total penjualan hari ini.
+
+</Steps>
+
+Cek hasilnya:
+
+- Mengetik huruf di menu tidak membuat program berputar tanpa henti.
+- Stok tidak pernah minus.
+- Setelah dijalankan dua kali, `penjualan.txt` berisi penjualan dari keduanya.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `heap-buffer-overflow` | Lupa dikali `sizeof` | `malloc(n * sizeof *harga)` |
+| `heap-use-after-free` | Membaca setelah `free` | `free` adalah hal terakhir. Lalu isi pointernya dengan `NULL` |
+| Isi file hilang setiap program dijalankan | Memakai mode `"w"` | Pakai `"a"` untuk menambah |
+| File tidak ditemukan | Program mencari di folder tempat ia dijalankan | Cek dengan `ls`, dan lihat pesan `perror` |
 
 ## Ringkasan
 
 <Recap>
 
-- `malloc(n * sizeof(tipe))` meminjam memori; cek hasilnya tidak `NULL`.
-- Setiap `malloc` harus diakhiri `free`; lupa = memory leak.
-- File: `fopen` → `fprintf`/`fgets` → `fclose`.
+- Setiap `malloc` diperiksa, dan punya satu `free`.
+- Ukurannya selalu jumlah dikali `sizeof`.
+- `"w"` menghapus isi lama, `"a"` menambah di akhir.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-memori-01" />
-<Exercise id="c-memori-02" />
+<Exercise id="c-memori-03" />
+
+<Exercise id="c-memori-04" />
+
+<Exercise id="c-memori-05" />

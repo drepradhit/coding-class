@@ -1,96 +1,139 @@
 ---
-title: Conditions and Loops
-description: Pick a path with if and switch, then repeat work with for, while, and for-each.
+title: "Conditions and Loops"
+description: "Choose with if and switch, repeat with for and while."
 track: java
 module: Program Flow
 order: 1
-duration: 7
 level: pemula
-exercises: [java-alur-01, java-alur-02]
 tags: [if, else, switch, for, while, for-each, break]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [java-alur-03, java-alur-04, java-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if and else
+## Goal
+
+Your program can choose, count and show a menu that keeps asking.
+
+## Before you start
+
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
+
+## Choose and repeat
+
+Create `Stock.java`:
 
 ```java
-int score = 78;
+public class Stock {
+    public static void main(String[] args) {
+        int stock = 4;
 
-if (score >= 85) {
-    System.out.println("A");
-} else if (score >= 70) {
-    System.out.println("B");
-} else {
-    System.out.println("Try again");
+        if (stock == 0) {
+            System.out.println("Sold out");
+        } else if (stock < 5) {
+            System.out.println("Only " + stock);
+        } else {
+            System.out.println("Plenty");
+        }
+
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Customer " + i);
+        }
+
+        String day = "Sunday";
+        String hours = switch (day) {
+            case "Saturday", "Sunday" -> "10-15";
+            default -> "8-17";
+        };
+        System.out.println(day + ": " + hours);
+    }
 }
 ```
 
-<Output>
-B
-</Output>
-
-Combine conditions with `&&` (and), `||` (or), and `!` (not): `if (age >= 17 && hasId)`.
-
-## The modern switch
-
-Since Java 14, `switch` can produce a value directly with the `->` arrow, with no `break`:
-
-```java
-int day = 6;
-String type = switch (day) {
-    case 6, 7 -> "Weekend";
-    default -> "Weekday";
-};
-System.out.println(type);
+```bash
+java Stock.java
 ```
 
 <Output>
-Weekend
+Only 4
+Customer 1
+Customer 2
+Customer 3
+Sunday: 10-15
 </Output>
 
-## Repeating
+| Form | Use it when |
+|---|---|
+| `if`, `else if`, `else` | The conditions differ |
+| `switch` with `->` | One value with several options. It can give a result right away |
+| `for (int i = 1; ...)` | You know how many times |
+| `while (...)` | You do not know when it ends |
 
-<Flow>
-<FlowStep icon="list" title="for">You know how many rounds.</FlowStep>
-<FlowStep icon="search" title="while">Repeat as long as a condition holds.</FlowStep>
-<FlowStep icon="check" title="for-each">Take every item of an array or collection.</FlowStep>
-</Flow>
+Combine conditions with `&&` (and), `||` (or) and `!` (not).
+
+## Compare text with `equals`
+
+Create `Menu.java`:
 
 ```java
-for (int i = 3; i >= 1; i--) {
-    System.out.print(i + " ");
-}
-System.out.println("Go!");
+import java.util.Scanner;
 
-int[] prices = {5000, 12000, 3000};
-int total = 0;
-for (int p : prices) {
-    total += p;
+public class Menu {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            System.out.print("o = order, x = quit: ");
+            String choice = scanner.nextLine();
+
+            if (choice.equals("x")) break;
+            if (choice.equals("o")) {
+                System.out.println("One donut noted");
+            } else {
+                System.out.println("Not on the menu");
+            }
+        }
+        System.out.println("See you");
+    }
 }
-System.out.println(total);
+```
+
+```bash
+java Menu.java
 ```
 
 <Output>
-3 2 1 Go!
-20000
+o = order, x = quit: o
+One donut noted
+o = order, x = quit: z
+Not on the menu
+o = order, x = quit: x
+See you
 </Output>
 
-<Callout type="tip">
-`break` stops the loop right away. `continue` skips the rest of this round and moves to the next one.
-</Callout>
+With text, `==` asks "is this the same object?", not "are these the same letters?". For something a user typed, the answer is nearly always no. Use `equals`.
+
+<Exercise id="java-alur-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `if (text == "x")` is never true | `==` with text | `text.equals("x")` |
+| `incompatible types: int cannot be converted to boolean` | `=` instead of `==` | `=` sets, `==` compares numbers |
+| The program does not stop | The condition never changes | Press **Ctrl + C** and check the way out |
 
 ## Summary
 
 <Recap>
 
-- `if` / `else if` / `else` picks one branch.
-- `switch` with `->` can produce a value, no `break` needed.
-- `for` for counting, `while` for "as long as", for-each for every item.
-- `break` leaves the loop, `continue` jumps to the next round.
+- A `switch` with `->` needs no `break`.
+- Text with `equals`, numbers with `==`.
+- Every `while` needs a way out.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="java-alur-01" />
-<Exercise id="java-alur-02" />
+<Exercise id="java-alur-04" />
+
+<Exercise id="java-alur-05" />

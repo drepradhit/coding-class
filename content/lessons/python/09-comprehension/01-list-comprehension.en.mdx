@@ -1,133 +1,123 @@
 ---
-title: List Comprehension
-description: Build a new list from another one in a single line, with an if filter, plus the dictionary and set versions.
+title: "List Comprehension"
+description: "Write \"change\" and \"filter\" in one readable line."
 track: python
 module: Comprehension
 order: 1
-duration: 14
 level: menengah
-exercises: [python-comp-01, python-comp-02, python-comp-03]
 tags: [comprehension, list, filter, dictionary]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [python-comp-05, python-comp-06, python-comp-08, python-comp-07]
+updatedAt: 2026-12-24
 ---
 
-## One line, one new list
+## Goal
 
-<Chat>
-<Say who="kamu">I often write a long loop just to build a new list from an old one. Is there a shorter way?</Say>
-<Say who="bit">Yes: a list comprehension. It does the same as a `for` loop plus `append`, squeezed into one readable line.</Say>
-</Chat>
+You can make a new list from an old one in one line.
 
-Picture a grinder at a food stall. You drop in many ingredients, the machine processes each with the same rule, and new results come out. A comprehension works exactly like that.
+## Before you start
 
-<Flow>
-<FlowStep icon="list" title="Ingredients">An old list, like `[1, 2, 3]`.</FlowStep>
-<FlowStep icon="cpu" title="Rule">An expression for each item, like `n * 2`.</FlowStep>
-<FlowStep icon="check" title="Result">A new list `[2, 4, 6]`.</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## From a loop to a comprehension
+## From four lines to one
 
 <TryIt>
-```python
-nums = [1, 2, 3, 4]
 
-# the long way
+```py
+prices = [4000, 15000, 38000]
+
 doubled = []
-for n in nums:
-    doubled.append(n * 2)
+for p in prices:
+    doubled.append(p * 2)
 print(doubled)
 
-# the short way
-doubled2 = [n * 2 for n in nums]
-print(doubled2)
+print([p * 2 for p in prices])
 ```
+
 </TryIt>
 
-The general shape is `[expression for item in source]`. The expression goes in front, right before `for`.
+Read it from the left: "`p * 2`, for every `p` in `prices`".
 
-<MemorySteps code={`nums = [1, 2, 3]\nsquares = [n * n for n in nums]\nprint(squares)`} steps={[{ line: 1, vars: { nums: "[1, 2, 3]" }, note: "The source list is ready." }, { line: 2, vars: { n: "1", squares: "[1]" }, note: "n = 1, the result 1 * 1 goes into the new list." }, { line: 2, vars: { n: "2", squares: "[1, 4]" } }, { line: 2, vars: { n: "3", squares: "[1, 4, 9]" }, note: "Every item has been processed." }, { line: 3, out: "[1, 4, 9]" }]} />
-
-## Filtering with if
-
-Add an `if` at the end to keep only the items that pass the test.
+## Filtering
 
 <TryIt>
-```python
-scores = [45, 80, 62, 90, 30]
-passed = [s for s in scores if s >= 60]
-print(passed)
 
-words = ["kopi", "teh", "susu", "jus"]
-short = [w.upper() for w in words if len(w) <= 3]
-print(short)
+```py
+prices = [4000, 15000, 38000]
+print([p for p in prices if p <= 15000])
+print([p * 2 for p in prices if p <= 15000])
 ```
+
 </TryIt>
 
-## Dictionary and set comprehensions
+An `if` at the back picks who joins. The result can be shorter than the original.
 
-Curly braces make a dictionary or a set with the same pattern.
+## Choosing a value
 
 <TryIt>
-```python
-names = ["Rani", "Budi", "Sari"]
-lengths = {name: len(name) for name in names}
-print(lengths)
 
-letters = {ch for ch in "kopi kopi"}
-print(sorted(letters))
+```py
+stocks = [5, 0, 2]
+print(["in stock" if s > 0 else "sold out" for s in stocks])
 ```
+
 </TryIt>
 
-<Callout type="tip">
-If a comprehension gets too long or has many conditions, rewrite it as a normal loop. Readable code matters more than the shortest code.
-</Callout>
+| Where the `if` is | Means | Length of the result |
+|---|---|---|
+| At the back | Who joins | Can shrink |
+| At the front, with `else` | What it holds | The same |
+
+## Dictionaries and sets
+
+<TryIt>
+
+```py
+names = ["Donut", "Pie", "Pie"]
+print({name: len(name) for name in names})
+print({name.lower() for name in ["Pie", "PIE"]})
+```
+
+</TryIt>
+
+## When not to
+
+If you need more than one `if` or one `for`, write an ordinary loop. One line you must read three times is not shorter.
+
+## Do it in your project
 
 <Steps>
 
-1. Write `[` and then the result expression for each item.
-2. Add `for item in source`.
-3. To filter, add `if condition`.
-4. Close with `]`.
+1. Open the "cakes of 20,000 or less" part of `menu.py`.
+2. Replace it with `[name for name, price in menu.items() if price <= 20000]`.
+3. Check it against the old version, then delete the old one.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `expected 'else' after 'if' expression` | An `if` at the front without `else` | Move it to the back, or add `else` |
+| It shows `<generator object ...>` | You used `( )` | Use `[ ]` |
+| A list full of `None` | `[print(x) for x in ...]` | Use an ordinary `for` to show things |
 
-```python
-doubled = [for n in nums n * 2]
-```
-
-The expression must come before `for`, not after.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-doubled = [n * 2 for n in nums]
-```
-
-The order is: result, then `for`, then the condition.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `[expression for item in source]` builds a new list.
-- A trailing `if` filters items.
-- Curly braces with `key: value` make a dictionary, without pairs they make a set.
-- Use a normal loop when a comprehension becomes hard to read.
+- `[result for x in items]` changes.
+- `[x for x in items if condition]` filters.
+- If it is hard to read, use an ordinary `for`.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-comp-01" />
-<Exercise id="python-comp-02" />
-<Exercise id="python-comp-03" />
+<Exercise id="python-comp-05" />
+
+<Exercise id="python-comp-06" />
+
+<Exercise id="python-comp-08" />
+
+<Exercise id="python-comp-07" />

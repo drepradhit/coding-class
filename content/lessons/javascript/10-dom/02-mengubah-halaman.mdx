@@ -1,136 +1,144 @@
 ---
-title: Mengubah Teks, Atribut, dan Gaya
-description: Mengubah isi, atribut, class, dan gaya elemen lewat JavaScript dengan textContent, setAttribute, classList, dan style.
+title: "Mengubah halaman"
+description: "Ganti teks, tambah kartu, dan nyalakan class dari JavaScript."
 track: javascript
 module: DOM
 order: 2
-duration: 15
 level: pemula
-exercises: [javascript-ubah-01, javascript-ubah-02, javascript-ubah-03]
 tags: [textContent, classList, style, setAttribute]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-ubah-05, javascript-ubah-06, javascript-ubah-07]
+updatedAt: 2026-12-24
 ---
 
-## Mengecat ulang halaman
+## Tujuan
 
-<Chat>
-<Say who="kamu">Sudah bisa memilih elemen. Sekarang mengubahnya bagaimana?</Say>
-<Say who="bit">Setiap elemen punya properti yang bisa kamu **baca** dan **tulis**: teks, atribut, class, dan gaya. Mengubahnya langsung terlihat di layar.</Say>
-</Chat>
+Kamu bisa mengubah isi halaman dan membuat elemen baru dari data.
 
-## Mengubah teks
+## Sebelum mulai
 
-<TryIt>
-```html
-<h1 id="title">Judul lama</h1>
-<p id="info">Isi <b>asli</b></p>
+Kamu sudah bisa memilih elemen dari materi [Memilih elemen](/belajar/javascript/dom/memilih-elemen).
 
-<script>
-  const title = document.getElementById("title");
-  const info = document.getElementById("info");
-
-  title.textContent = "Warung Rani";             // plain text
-  info.innerHTML = "Isi <em>baru</em>";          // parses HTML tags
-  console.log(title.textContent);
-</script>
-```
-</TryIt>
-
-<Callout type="warning">
-`textContent` selalu aman karena memperlakukan semuanya sebagai teks. Jangan memasukkan teks dari pengguna ke `innerHTML`, karena tag di dalamnya akan dijalankan.
-</Callout>
-
-## Mengubah atribut
+## Teks, atribut, dan class
 
 <TryIt>
-```html
-<img id="pic" src="https://picsum.photos/id/10/200/120" alt="Hutan">
-<a id="link" href="#">Link</a>
 
-<script>
-  const pic = document.getElementById("pic");
-  pic.src = "https://picsum.photos/id/20/200/120";
-  pic.setAttribute("alt", "Meja kerja");
-
-  const link = document.getElementById("link");
-  link.setAttribute("href", "https://example.com");
-  console.log(link.getAttribute("href"));
-</script>
-```
-</TryIt>
-
-## Mengubah class dan gaya
-
-<TryIt>
 ```html
 <style>
-  .box { padding: 16px; border-radius: 12px; background: #eee; }
-  .active { background: #ffd6a5; font-weight: bold; }
+  .sold-out { color: gray; text-decoration: line-through; }
 </style>
 
-<div id="box" class="box">Kotak</div>
+<h2>Donat</h2>
+<button>Pesan</button>
 
 <script>
-  const box = document.getElementById("box");
+  const title = document.querySelector("h2");
+  const button = document.querySelector("button");
 
-  box.classList.add("active");        // add a class
-  box.classList.toggle("active");     // flip it: removed again
-  box.classList.toggle("active");     // flipped back: added
-  console.log(box.classList.contains("active"));
-
-  box.style.color = "teal";           // inline style, camelCase names
-  box.style.borderRadius = "24px";
+  title.textContent = "Donat Gula";
+  title.classList.add("sold-out");
+  button.disabled = true;
 </script>
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="home" title="textContent">Mengganti teks di dalam elemen</FlowStep>
-<FlowStep icon="puzzle" title="setAttribute">Mengganti atribut seperti `src` atau `href`</FlowStep>
-<FlowStep icon="idea" title="classList">Menambah, membuang, dan membalik class</FlowStep>
-</Flow>
+| Ditulis | Gunanya |
+|---|---|
+| `el.textContent = "..."` | Mengganti teks |
+| `el.classList.add("x")` | Menambah class |
+| `el.classList.remove("x")` | Menghapus class |
+| `el.classList.toggle("x")` | Pasang kalau tidak ada, lepas kalau ada |
+| `el.src = "..."`, `el.disabled = true` | Mengubah atribut |
+
+Untuk tampilan, ubah **class**-nya dan biarkan CSS mengatur gayanya. `el.style.color = "red"` bekerja, tapi gayanya menjadi tersebar di dua tempat.
+
+## Membuat elemen dari data
+
+<TryIt>
+
+```html
+<ul id="menu"></ul>
+
+<script>
+  const cakes = [
+    { name: "Donat", price: 4000 },
+    { name: "Bolu", price: 38000 },
+  ];
+  const menu = document.querySelector("#menu");
+
+  for (const cake of cakes) {
+    const item = document.createElement("li");
+    item.textContent = `${cake.name}: Rp${cake.price}`;
+    menu.append(item);
+  }
+</script>
+```
+
+</TryIt>
+
+1. `createElement` membuat elemen yang belum ada di halaman.
+2. Isi teksnya.
+3. `append` memasangnya di akhir.
+
+`el.remove()` menghapusnya. `menu.replaceChildren()` mengosongkan seluruh isinya.
+
+## Bahaya `innerHTML`
+
+`innerHTML` membaca teks sebagai HTML. Kalau teksnya dari pengguna, orang bisa menyelipkan kodenya sendiri:
+
+<TryIt>
+
+```html
+<p id="safe"></p>
+<p id="danger"></p>
+
+<script>
+  const typed = `<img src="x" onerror="document.body.style.background='tomato'">`;
+
+  document.querySelector("#safe").textContent = typed;
+  document.querySelector("#danger").innerHTML = typed;
+</script>
+```
+
+</TryIt>
+
+Latar halaman menjadi merah: kode dari pengguna ikut jalan. Ini disebut XSS. Dengan `textContent`, tulisannya hanya tampil sebagai teks.
+
+**Aturannya: data dari luar selalu lewat `textContent`.**
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Pilih elemennya dan simpan di variabel.
-2. Ubah teks dengan `textContent`.
-3. Ubah atribut dengan `setAttribute(nama, nilai)` atau langsung seperti `img.src`.
-4. Atur tampilan dengan `classList.add`, `remove`, `toggle`. Pakai `style` hanya untuk perubahan kecil.
+1. Buat `<ul id="menu"></ul>` kosong di HTML.
+2. Isi dari daftar `cakes` di `script.js`.
+3. Beri class `sold-out` pada kue yang stoknya 0.
 
 </Steps>
 
-## Kesalahan umum
+## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `box.style.background-color = "red"`: tanda minus bukan bagian nama properti.
-- `box.className = "active"` yang menimpa semua class lain.
-- `title.textContent()` dengan kurung.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `box.style.backgroundColor = "red"` (camelCase).
-- `box.classList.add("active")`.
-- `title.textContent = "..."`, ini properti, bukan function.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Elemen baru tidak muncul | `append` lupa | Pasang ke induknya |
+| Daftarnya dobel setelah diperbarui | Yang lama belum dihapus | `replaceChildren()` dulu |
+| Tag tampil sebagai tulisan | Memakai `textContent` untuk HTML | Buat dengan `createElement` |
 
 ## Ringkasan
 
 <Recap>
 
-- `textContent` mengubah teks, `innerHTML` mengubah isi HTML (hati-hati).
-- Atribut diubah dengan `setAttribute` atau properti langsung.
-- `classList.add`, `remove`, `toggle`, `contains` mengelola class.
-- `element.style.namaCamelCase` mengubah gaya langsung.
+- `textContent` untuk teks, `classList` untuk tampilan.
+- `createElement`, isi, lalu `append`.
+- Jangan memasukkan data pengguna ke `innerHTML`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-ubah-01" />
-<Exercise id="javascript-ubah-02" />
-<Exercise id="javascript-ubah-03" />
+<Exercise id="javascript-ubah-05" />
+
+<Exercise id="javascript-ubah-06" />
+
+<Exercise id="javascript-ubah-07" />

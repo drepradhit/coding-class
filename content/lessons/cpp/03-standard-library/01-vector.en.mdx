@@ -1,88 +1,130 @@
 ---
-title: vector, the Array That Grows
-description: Store lists with std::vector, whose size can grow and shrink.
+title: "Vectors"
+description: "A list that grows by itself."
 track: cpp
 module: Standard Library
 order: 1
-duration: 7
 level: pemula
-exercises: [cpp-vector-01, cpp-vector-02]
 tags: [vector, push_back, size, STL]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [cpp-vector-03, cpp-vector-04, cpp-vector-05]
+updatedAt: 2026-12-24
 ---
 
-## The trouble with plain arrays
+## Goal
 
-<Chat>
-<Say who="kamu">I made `int items[5]`, and then the player picks up a 6th item. Now what?</Say>
-<Say who="bit">Plain arrays have a fixed size. Use `std::vector`, which grows by itself.</Say>
-</Chat>
+You can keep a list, add to it, remove from it and go through it.
+
+## Before you start
+
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
+
+## A list of cakes
+
+Create `menu.cpp`:
 
 ```cpp
 #include <iostream>
+#include <string>
 #include <vector>
 
 int main() {
-    std::vector<std::string> bag = {"sword", "bread"};
-    bag.push_back("key");
+    std::vector<std::string> cakes = {"Donut", "Pie"};
+    cakes.push_back("Tart");
 
-    std::cout << bag.size() << "\n";
-    std::cout << bag[0] << "\n";
-    std::cout << bag.back() << "\n";
+    std::cout << "First: " << cakes[0] << ", count: " << cakes.size() << "\n";
 
-    bag.pop_back();
-    for (const auto& item : bag) {
-        std::cout << "- " << item << "\n";
+    for (const auto& cake : cakes) {
+        std::cout << "- " << cake << "\n";
+    }
+
+    cakes.pop_back();
+    cakes.erase(cakes.begin());
+    std::cout << "Left: " << cakes[0] << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall menu.cpp -o menu
+```
+
+```bash
+./menu
+```
+
+<Output>
+First: Donut, count: 3
+- Donut
+- Pie
+- Tart
+Left: Pie
+</Output>
+
+| Code | What it does |
+|---|---|
+| `push_back(x)` | Adds at the end |
+| `pop_back()` | Removes the last one |
+| `erase(cakes.begin() + i)` | Removes number `i` |
+| `size()` | How many there are |
+| `empty()` | Whether it is empty |
+
+Counting starts at **0**. `std::vector<int>` means it may only hold `int`s.
+
+## Out of bounds
+
+`cakes[5]` on a list of 2 gives no error. The program reads memory that is not its own, and anything can come out. `at` checks first. Create `outside.cpp`:
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int main() {
+    std::vector<int> prices = {7000, 12000};
+    try {
+        std::cout << prices.at(5) << "\n";
+    } catch (const std::out_of_range&) {
+        std::cout << "There is no cake number 5\n";
     }
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall outside.cpp -o outside
+```
+
+```bash
+./outside
+```
+
 <Output>
-3
-sword
-key
-- sword
-- bread
+There is no cake number 5
 </Output>
 
-<Flow>
-<FlowStep icon="bag" title="push_back">Add at the end</FlowStep>
-<FlowStep icon="search" title="[i] / at(i)">Get item i</FlowStep>
-<FlowStep icon="list" title="size()">Count items</FlowStep>
-<FlowStep icon="fix" title="pop_back">Drop the last one</FlowStep>
-</Flow>
+Use `at` when the number comes from a user.
 
-## The item type goes inside < >
+<Exercise id="cpp-vector-03" />
 
-`std::vector<int>` means "a vector of ints". The `< >` is a **template**: one container works for any type.
+## Common mistakes
 
-## [ ] or at()
-
-<Compare>
-<Side title="v[10]" tone="coral" good={false}>
-
-Fast, but an out-of-range index can read random memory with no warning.
-
-</Side>
-<Side title="v.at(10)" tone="teal" good>
-
-A bit slower, but throws a clear `out_of_range` error right away.
-
-</Side>
-</Compare>
+| What you see | Why | What to do |
+|---|---|---|
+| `Segmentation fault`, or a strange number | A number past the end | `at(i)`, and `i < cakes.size()` |
+| A loop goes one too far | `i <= cakes.size()` | Use `<` |
+| Changing `cake` in a range-`for` does nothing | It is a copy | `for (auto& cake : cakes)` |
 
 ## Summary
 
 <Recap>
 
-- `#include <vector>`, then `std::vector<type> name;`.
-- `push_back` adds, `pop_back` drops the last item.
-- `size()` counts, `back()` gets the last item.
-- `at(i)` is safer than `[i]` while learning.
+- `std::vector<type>` for a list.
+- `const auto&` to read, `auto&` to change.
+- `at` checks the bounds, `[]` does not.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-vector-01" />
-<Exercise id="cpp-vector-02" />
+<Exercise id="cpp-vector-04" />
+
+<Exercise id="cpp-vector-05" />

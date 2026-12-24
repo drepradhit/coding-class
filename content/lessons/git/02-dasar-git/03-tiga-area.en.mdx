@@ -1,155 +1,79 @@
 ---
-title: Git's Three Areas
-description: Understanding the working directory, the staging area and the repository, the three places every change passes through.
+title: "Three Places in Git"
+description: "Know exactly where your change is: folder, staging or history."
 track: git
 module: First Steps
 order: 3
-duration: 12
 level: pemula
-exercises: [git-area-01, git-area-02, git-area-03]
 tags: [git, "working directory", staging, repository]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [git-area-04, git-area-05, git-area-06]
+updatedAt: 2026-12-24
 ---
 
-## The map that makes Git make sense
+## Goal
 
-<Chat>
-<Say who="kamu">I can `add` and `commit` now, but I'm still confused about where my files actually go.</Say>
-<Say who="bit">That's exactly the right question! Every change in Git passes through **three areas**. Once you understand them, almost every Git command makes sense.</Say>
-</Chat>
+You can point at where a change is and move it on.
 
-## Analogy: kitchen, tray and the customer's table
+## Before you start
 
-<Scene action="carry" say="Cook in the kitchen, load the tray, serve!">
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-Bu Siti prepares an order at her food stall:
+## Three places
 
-1. **Kitchen**: where the cooking happens. Messy, and you can taste and change things any time.
-2. **Tray**: finished dishes go on the tray. Bu Siti can still swap what's on it.
-3. **Customer's table**: the tray is delivered and served. The order goes on the receipt and can't be quietly taken back.
+| Place | What is in it | You get there with |
+|---|---|---|
+| **Working folder** | The files you change in your editor | Saving the file |
+| **Staging** | What you chose for the next commit | `git add` |
+| **History** | All commits | `git commit` |
 
-</Scene>
+`git add` copies the file **as it is at that moment**. Later changes are not in it.
 
-In Git, they're called:
+## One file in two places
 
-<Flow>
-<FlowStep icon="code" title="Working directory">The kitchen: the files you're editing in the project folder</FlowStep>
-<FlowStep icon="bag" title="Staging area">The tray: changes chosen for the next commit</FlowStep>
-<FlowStep icon="database" title="Repository">The table: commits stored permanently in `.git`</FlowStep>
-</Flow>
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\""} cmd={"echo \"Pie 15000\" >> menu.txt\ngit add menu.txt\necho \"Tart 90000\" >> menu.txt\ngit status -s"} />
 
-<KeyTerm term="Working directory">Your project folder as you see it in VS Code. All editing happens here.</KeyTerm>
+`git status -s` is the short form. Two letters go before the file name:
 
-<KeyTerm term="Staging area">The list of changes that will go into the next commit. Also called the index.</KeyTerm>
+| Column | Means |
+|---|---|
+| Left `M` | A change is in staging |
+| Right `M` | There is another change in the folder, not chosen yet |
+| `??` | A new file, never recorded |
 
-<KeyTerm term="Repository">The collection of all commits, stored in the `.git` folder.</KeyTerm>
+So `MM` means: Pie is chosen, Tart is not.
 
-## Commands that move changes
+## Look inside
 
-```text
- working directory        staging area          repository
- ┌───────────────┐       ┌──────────────┐      ┌──────────────┐
- │  (kitchen)    │       │   (tray)     │      │   (table)    │
- │               │ ────▶ │              │ ───▶ │  ● ● ● ●     │
- │ index.html ✎  │  git  │ index.html   │ git  │  commits     │
- │               │  add  │              │commit│              │
- └───────────────┘       └──────────────┘      └──────────────┘
-         ◀──────────── git restore ────────────
-```
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit add menu.txt\necho \"Tart 90000\" >> menu.txt"} cmd={"git diff\ngit diff --staged"} />
 
-- `git add` moves changes from the working directory to the staging area.
-- `git commit` moves everything in the staging area into the repository as one new commit.
-- `git restore` (next module) can move changes back the other way.
+`git diff` compares the folder with staging, so it shows Tart. `git diff --staged` compares staging with the last commit, so it shows Pie. The second one is what the next commit will hold.
 
-## Seeing all three in git status
+## Practice
 
-Rani edited two files: `index.html` and `style.css`. She has only added `index.html` to staging:
+Press **Open terminal** and work through the steps one at a time.
 
-```bash
-git add index.html
-git status
-```
-
-```text
-On branch main
-Changes to be committed:
-  (use "git restore --staged <file>..." to unstage)
-        modified:   index.html          ← on the tray (green)
-
-Changes not staged for commit:
-  (use "git add <file>..." to update what will be committed)
-        modified:   style.css           ← still in the kitchen (red)
-```
-
-If Rani runs `git commit` now, **only** `index.html` goes in. `style.css` stays in the kitchen, waiting its turn.
-
-## Why have a tray at all?
-
-The staging area keeps your commits **tidy and meaningful**. Say that one afternoon Rani:
-
-- fixes a typo on the recipe page, and
-- starts a contact page that isn't finished yet.
-
-With the staging area she can make a commit "Fix typo in recipe" that contains only the typo fix. The half-built contact page doesn't get mixed in.
-
-## One file, two states
-
-This one confuses people. Follow the steps:
-
-<Steps>
-
-1. Rani changes the heading in `index.html`, then runs `git add index.html`. The new heading is on the tray.
-2. She edits `index.html` again, this time the text color.
-3. She runs `git status`.
-
-</Steps>
-
-```text
-Changes to be committed:
-        modified:   index.html     ← the version with the new heading
-Changes not staged for commit:
-        modified:   index.html     ← the color change, not on the tray yet
-```
-
-The same file shows up twice! The staging area stores **the file's content at the moment you ran `git add`**, not the file name. Later edits have to be added again.
-
-<Callout type="tip">
-Remember: `git add` is like taking a photo of the file's content right then and putting the photo on the tray. If you keep editing, the photo doesn't change.
-</Callout>
+<Exercise id="git-area-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Misunderstandings" tone="coral" good={false}>
-
-- "`git add` saved my work." Not yet, it's only on the tray.
-- "A file I added automatically includes its latest edits."
-- "A commit saves every changed file." Only what's staged.
-
-</Side>
-<Side title="What's true" tone="teal" good>
-
-- Your work is safe only after `git commit`.
-- Edited again after `add`? Run `git add` again.
-- A commit contains exactly what's in the staging area.
-
-</Side>
-</Compare>
+| What you see | Why | Fix |
+|---|---|---|
+| `git diff` is empty though you changed things | Everything is in staging | `git diff --staged` |
+| The commit holds only part of it | You changed the file again after `git add` | Look at `git status -s` before you commit |
 
 ## Summary
 
 <Recap>
 
-- Working directory: the files you're editing (the kitchen).
-- Staging area: changes chosen for the next commit (the tray).
-- Repository: commits stored permanently in `.git` (the table).
-- `git add` moves changes to staging, `git commit` moves them into the repository.
-- Staging holds a file's content as of `add`. Later edits need another `add`.
+- Folder, staging, history: three places, two steps.
+- `git add` copies things as they are at that moment.
+- `git diff --staged` shows what the next commit will hold.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-area-01" />
-<Exercise id="git-area-02" />
-<Exercise id="git-area-03" />
+<Exercise id="git-area-05" />
+
+<Exercise id="git-area-06" />

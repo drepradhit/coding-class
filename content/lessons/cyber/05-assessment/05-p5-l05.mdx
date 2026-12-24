@@ -1,33 +1,82 @@
 ---
 title: "Automation dan retest"
-description: "Periksa apakah aturan baru tetap mengizinkan penggunaan yang sah."
+description: "Ubah temuan menjadi uji yang bisa dijalankan ulang, dan pahami batas alat otomatis."
 track: cyber
 module: "Penilaian dan laporan"
 order: 5
-duration: 10
-level: menengah
-exercises: [cyber-p5-l05-01]
+duration: 20
+level: pemula
+exercises: [cyber-p5-l05-02, cyber-p5-l05-03]
 tags: [cyber, assessment]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Periksa apakah aturan baru tetap mengizinkan penggunaan yang sah.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa membuktikan bahwa perbaikan berhasil, dan membuat ujinya berjalan otomatis.
 
-<CyberScene id="cyber-p5-l05-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah bisa merangkum kode status dengan `curl -w`.
 
-<Exercise id="cyber-p5-l05-01" />
+## Uji ulang punya dua sisi
+
+1. Request yang dulu berhasil menembus **harus ditolak**.
+2. Pemakaian normal **harus tetap berhasil**.
+
+Kalau hanya sisi pertama yang diuji, bisa jadi fiturnya rusak untuk semua orang. Setelah itu, cek juga jalan lain menuju data yang sama, misalnya API-nya.
+
+## Jadikan skrip
+
+Simpan uji itu supaya bisa dijalankan setiap ada perubahan. Di laptopmu, buat file `uji-pesanan.sh`:
+
+```bash
+#!/usr/bin/env bash
+kode() { curl -s -o /dev/null -w "%{http_code}" -b "sesi=$SESI_BUDI" "$1"; }
+
+[ "$(kode "$WEB/pesanan/1001")" = 200 ] || { echo "GAGAL: pesanan sendiri tidak terbuka"; exit 1; }
+[ "$(kode "$WEB/pesanan/1002")" = 404 ] || { echo "GAGAL: pesanan orang lain terbuka"; exit 1; }
+echo "LULUS"
+```
+
+`$WEB` dan `$SESI_BUDI` diisi dari luar, jadi tidak ada rahasia yang tertulis di file. `exit 1` memberi tahu sistem lain bahwa ujinya gagal.
+
+## Alat otomatis
+
+| Alat | Bagus untuk | Tidak bisa |
+|---|---|---|
+| `npm audit` | Pustaka dengan celah yang sudah dikenal | Celah di kodemu sendiri |
+| ZAP | Header dan pola umum di halaman | Memahami siapa boleh melihat apa |
+| Uji buatanmu | Temuan yang sudah pernah terjadi | Menemukan yang belum terpikir |
+
+Setiap hasil alat dibuktikan dulu sebelum masuk laporan. Jalankan hanya ke aplikasi milikmu atau yang diizinkan.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p5-l05-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menandai selesai karena developer bilang selesai | Jalankan request yang sama lagi |
+| Menyimpan token di skrip | Isi dari luar, jangan di file |
+| Hasil bersih dianggap aman | Tulis apa yang diperiksa alatnya |
 
 ## Ringkasan
 
 <Recap>
 
-- Retest memiliki batas kesimpulan.
-- Semua request ditolak bukan perbaikan yang baik.
+- Uji ulang: serangan ditolak, pemakaian normal tetap jalan.
+- Simpan sebagai skrip supaya celah lama tidak kembali.
+- Alat membantu, tapi tidak memahami aturan bisnismu.
 
 </Recap>
 
-<CyberNotes area="assessment" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p5-l05-03" />

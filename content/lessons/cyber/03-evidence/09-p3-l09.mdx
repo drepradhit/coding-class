@@ -1,33 +1,80 @@
 ---
 title: "Status layanan lokal"
-description: "Tafsirkan status layanan lokal dari catatan pengelola."
+description: "Cari tahu program apa yang mendengarkan di komputermu, dan siapa yang bisa menjangkaunya."
 track: cyber
 module: "Membaca bukti"
 order: 9
-duration: 12
-level: menengah
-exercises: [cyber-p3-l09-01]
+duration: 15
+level: pemula
+exercises: [cyber-p3-l09-02, cyber-p3-l09-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Tafsirkan status layanan lokal dari catatan pengelola.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa melihat layanan yang hidup di komputer sendiri dan mencocokkannya dengan yang seharusnya.
 
-<CyberScene id="cyber-p3-l09-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah mengenal port dari [TCP, UDP dan port](/belajar/cyber/foundation/p1-l07).
 
-<Exercise id="cyber-p3-l09-01" />
+## Listener
+
+Program yang menunggu sambungan di sebuah port disebut **listener**. Juice Shop di laptopmu adalah listener di port 3000.
+
+Alamat tempat ia menunggu menentukan siapa yang bisa masuk:
+
+| Alamat | Siapa yang bisa menyambung |
+|---|---|
+| `127.0.0.1:3000` | Hanya komputer ini |
+| `0.0.0.0:3000` | Semua jaringan yang tersambung, termasuk Wi-Fi |
+
+## Melihat listener di laptopmu
+
+Pilih sesuai sistemmu:
+
+| Sistem | Perintah untuk port 3000 |
+|---|---|
+| macOS dan Linux | `lsof -i :3000` |
+| Windows | `netstat -ano` lalu cari `:3000` |
+
+Di macOS, kolom pertama adalah nama programnya dan `PID` adalah nomornya. Di Windows, angka di kolom terakhir adalah PID. Cocokkan dengan Task Manager di tab **Details**.
+
+## Mengecek dari luar
+
+`nmap` bisa mengecek port tertentu saja:
+
+<Run cmd={"nmap -p 80,22 aman.lab"} />
+
+`closed` artinya komputernya menjawab, tapi tidak ada layanan. Kalau kamu melihat `filtered` di alat asli, artinya tidak ada jawaban sama sekali, biasanya karena firewall.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l09-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Mematikan program yang tidak dikenal | Cari tahu namanya dulu. Banyak yang bagian dari sistem |
+| Menganggap semua port terbuka berbahaya | Tanya: apakah seharusnya hidup, dan siapa yang bisa menjangkaunya? |
+| Menjalankan aplikasi latihan di `0.0.0.0` | Pakai `127.0.0.1` |
 
 ## Ringkasan
 
 <Recap>
 
-- Status open hanya menunjukkan layanan menerima koneksi.
-- Keterjangkauan bukan bukti kelemahan.
+- Listener adalah program yang menunggu di sebuah port.
+- `127.0.0.1` hanya untuk komputer ini, `0.0.0.0` untuk semua jaringan.
+- Bandingkan yang hidup dengan catatan. Bedanya ditanyakan, bukan ditebak.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l09-03" />

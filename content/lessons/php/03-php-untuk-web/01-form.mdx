@@ -1,112 +1,203 @@
 ---
-title: Menerima Form
-description: Baca data dari $_GET dan $_POST, validasi input, tampilkan pesan error, dan cegah XSS dengan htmlspecialchars.
+title: "Menerima Form"
+description: "Terima pesanan dari form, periksa isinya, dan tampilkan dengan aman."
 track: php
 module: PHP untuk Web
 order: 1
-duration: 10
 level: pemula
-exercises: [php-form-01, php-form-02]
 tags: [form, $_GET, $_POST, validasi, htmlspecialchars, xss]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [php-form-04, php-form-05, php-form-06, php-form-07]
+updatedAt: 2026-12-24
 ---
+
+## Tujuan
+
+Kamu punya form pesanan yang menolak isian salah, menjelaskan masalahnya, dan tidak bisa disisipi kode jahat.
+
+## Sebelum mulai
+
+Buka folder `belajar-php` di VS Code. Jalankan `php -S localhost:8000` di satu terminal dan biarkan menyala.
 
 ## Dari form ke PHP
 
-<Compare>
-<Side title="GET" tone="sky">
+| Form | Datanya ada di | Dipakai untuk |
+|---|---|---|
+| `method="get"` | Alamat: `?q=donat`, dibaca dengan `$_GET` | Mencari, menyaring |
+| `method="post"` | Isi permintaan, dibaca dengan `$_POST` | Menyimpan, login |
 
-Data menempel di URL: `cari.php?q=kopi`. Cocok untuk pencarian dan filter. Dibaca dengan `$_GET['q']`.
+`name` di HTML menjadi kunci di PHP: `<input name="city">` menjadi `$_POST["city"]`.
 
-</Side>
-<Side title="POST" tone="coral">
+## 1. Kotak pencarian
 
-Data dikirim di badan permintaan, tidak terlihat di URL. Cocok untuk login dan pendaftaran. Dibaca dengan `$_POST['email']`.
-
-</Side>
-</Compare>
-
-## Form pendaftaran lengkap
+Buat `search.php`:
 
 ```php
 <?php
+$menu = ["Donat", "Donat Cokelat", "Lapis", "Pai Apel"];
+
+$q = trim($_GET["q"] ?? "");
+$found = array_filter($menu, fn ($name) => $q === "" || stripos($name, $q) !== false);
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Cari kue</title></head>
+<body>
+  <form method="get">
+    <label>Cari: <input name="q" value="<?= htmlspecialchars($q) ?>"></label>
+    <button>Cari</button>
+  </form>
+
+  <p><?= count($found) ?> kue ditemukan</p>
+  <ul>
+    <?php foreach ($found as $name): ?>
+      <li><?= htmlspecialchars($name) ?></li>
+    <?php endforeach; ?>
+  </ul>
+</body>
+</html>
+```
+
+Buka [http://localhost:8000/search.php](http://localhost:8000/search.php) dan cari `donat`. Lihat alamatnya: `search.php?q=donat`. Alamat itu bisa disimpan atau dikirim ke teman.
+
+- `$_GET["q"] ?? ""` mencegah peringatan saat halaman dibuka pertama kali.
+- `trim` membuang spasi di depan dan belakang.
+- `stripos` mencari tanpa membedakan huruf besar. Bandingkan dengan `!== false`, karena posisi 0 juga berarti ketemu.
+
+## 2. Kenapa `htmlspecialchars`?
+
+Seseorang mengetik ini di kotak pencarian:
+
+```html
+<script>alert("diretas")</script>
+```
+
+Tanpa pengaman, browser menjalankannya sebagai kode. Ini disebut **XSS**. `htmlspecialchars` mengubah `<` menjadi `&lt;`, jadi tampil sebagai teks biasa.
+
+<Steps>
+
+1. Ketik kode itu di kotak pencarian. Yang tampil hanya teksnya. Aman.
+2. Hapus `htmlspecialchars` dari baris `value`, simpan, lalu cari `"><b>halo</b>`. Tulisannya menjadi tebal: isianmu sudah menjadi bagian dari halaman.
+3. Kembalikan `htmlspecialchars`.
+
+</Steps>
+
+**Aturannya:** setiap nilai yang datang dari luar dibungkus `htmlspecialchars` saat ditampilkan.
+
+## 3. Form pesanan
+
+Buat `order.php`. Halaman ini mengerjakan dua hal: menampilkan form, dan menerima isinya.
+
+```php
+<?php
+$menu = ["Donat" => 7000, "Lapis" => 15000];
+
+$name = trim($_POST["name"] ?? "");
+$cake = $_POST["cake"] ?? "";
+$quantity = $_POST["quantity"] ?? "1";
 $errors = [];
-$name = '';
-$email = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name  = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-
-    if ($name === '') {
-        $errors['name'] = 'Nama wajib diisi';
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    if ($name === "") {
+        $errors[] = "Nama belum diisi.";
     }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors['email'] = 'Format email tidak valid';
+    if (!isset($menu[$cake])) {
+        $errors[] = "Pilih kue dari daftar.";
+    }
+    $count = filter_var($quantity, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1, "max_range" => 20]]);
+    if ($count === false) {
+        $errors[] = "Jumlah harus 1 sampai 20.";
     }
 
-    if (!$errors) {
-        // simpan ke database di sini, lalu pindah halaman
-        header('Location: terima-kasih.php');
+    if ($errors === []) {
+        $line = date("Y-m-d H:i") . " | $name | $cake | $count\n";
+        file_put_contents(__DIR__ . "/orders.txt", $line, FILE_APPEND);
+        header("Location: order.php?ok=1");
         exit;
     }
 }
 ?>
-<form method="POST">
-  <label>Nama <input name="name" value="<?= htmlspecialchars($name) ?>"></label>
-  <?php if (isset($errors['name'])): ?>
-    <p class="error"><?= $errors['name'] ?></p>
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Pesan</title></head>
+<body>
+  <h1>Pesan kue</h1>
+
+  <?php if (isset($_GET["ok"])): ?>
+    <p>Pesanan diterima. Terima kasih!</p>
   <?php endif; ?>
 
-  <label>Email <input name="email" value="<?= htmlspecialchars($email) ?>"></label>
-  <?php if (isset($errors['email'])): ?>
-    <p class="error"><?= $errors['email'] ?></p>
-  <?php endif; ?>
+  <?php foreach ($errors as $error): ?>
+    <p style="color: crimson"><?= htmlspecialchars($error) ?></p>
+  <?php endforeach; ?>
 
-  <button>Daftar</button>
-</form>
+  <form method="post" action="order.php">
+    <p><label>Nama: <input name="name" value="<?= htmlspecialchars($name) ?>"></label></p>
+    <p>
+      <label>Kue:
+        <select name="cake">
+          <?php foreach ($menu as $item => $price): ?>
+            <option value="<?= $item ?>" <?= $item === $cake ? "selected" : "" ?>><?= $item ?> (Rp<?= $price ?>)</option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+    </p>
+    <p><label>Jumlah: <input name="quantity" value="<?= htmlspecialchars($quantity) ?>"></label></p>
+    <button>Pesan</button>
+  </form>
+</body>
+</html>
 ```
 
-<Flow>
-<FlowStep icon="search" title="Cek method">Hanya proses saat POST</FlowStep>
-<FlowStep icon="list" title="Ambil + rapikan">`?? ''` lalu `trim`</FlowStep>
-<FlowStep icon="bug" title="Validasi">Kumpulkan error per field</FlowStep>
-<FlowStep icon="walk" title="Redirect">Kalau aman, pindah halaman</FlowStep>
-</Flow>
+Buka [http://localhost:8000/order.php](http://localhost:8000/order.php) dan coba tiga hal:
 
-## Jangan pernah percaya input
+<Steps>
 
-<Callout type="warning">
-Apa pun dari `$_GET`, `$_POST`, dan cookie bisa diisi sembarangan oleh siapa saja. Selalu validasi sebelum dipakai, dan selalu `htmlspecialchars()` sebelum dicetak ke HTML.
-</Callout>
+1. Kosongkan nama dan isi jumlah `100`. Dua pesan muncul, dan isianmu tidak hilang.
+2. Isi dengan benar. "Pesanan diterima" muncul.
+3. Buka `orders.txt` di VS Code. Pesananmu ada di sana.
 
-```php
-$comment = '<script>alert("hack")</script>';
-echo htmlspecialchars($comment);
+</Steps>
+
+## Kenapa pindah halaman setelah berhasil?
+
+`header("Location: ...")` menyuruh browser membuka alamat baru. Tanpa itu, memuat ulang halaman mengirim form **sekali lagi**, dan Rani membuat dua kue. `exit` wajib ditulis setelahnya, karena kode di bawahnya masih akan berjalan.
+
+## Jangan percaya browser
+
+`required` di HTML dan `<select>` hanya membantu orang jujur. Siapa pun bisa mengirim data tanpa membuka halamanmu:
+
+```bash
+curl -d "name=Budi&cake=Emas&quantity=1" http://localhost:8000/order.php
 ```
 
-```text
-&lt;script&gt;alert(&quot;hack&quot;)&lt;/script&gt;
-```
+Jawabannya berisi "Pilih kue dari daftar". Pemeriksaan di PHP adalah satu-satunya yang tidak bisa dilewati.
 
-Browser menampilkan teks itu apa adanya, jadi skripnya tidak pernah jalan. Serangan ini disebut **XSS**.
+## Kesalahan yang sering terjadi
 
-## Kenapa redirect setelah POST?
-
-Kalau halaman hasil POST di-refresh, browser mengirim ulang form (pesanan dobel!). Dengan `header('Location: ...')` lalu `exit`, pengguna berpindah ke halaman GET biasa yang aman di-refresh.
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Undefined array key "name"` | Halaman dibuka tanpa mengirim form | `$_POST["name"] ?? ""` |
+| `$_POST` selalu kosong | Lupa `method="post"`, atau input tanpa `name` | Tambahkan keduanya |
+| `Cannot modify header information` | Ada teks atau spasi yang tampil sebelum `header()` | Taruh semua pemeriksaan di atas `<!DOCTYPE html>` |
+| Pesanan dobel | Tidak ada redirect setelah berhasil | `header("Location: ...")` lalu `exit;` |
 
 ## Ringkasan
 
 <Recap>
 
-- `$_GET` untuk data di URL, `$_POST` untuk data form tersembunyi.
-- Pakai `?? ''` dan `trim()` saat membaca input.
-- Validasi dengan `filter_var` dan aturanmu sendiri; kumpulkan error per field.
-- `htmlspecialchars()` sebelum mencetak; redirect + `exit` setelah POST berhasil.
+- `$_GET` untuk mencari, `$_POST` untuk menyimpan. Selalu dengan `?? ""`.
+- Periksa semuanya di PHP, tampilkan kembali isian dan pesannya.
+- `htmlspecialchars` saat menampilkan, redirect dan `exit` setelah berhasil.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="php-form-01" />
-<Exercise id="php-form-02" />
+<Exercise id="php-form-04" />
+
+<Exercise id="php-form-05" />
+
+<Exercise id="php-form-06" />
+
+<Exercise id="php-form-07" />

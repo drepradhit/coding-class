@@ -1,92 +1,132 @@
 ---
-title: Filtering with WHERE
-description: Get only the rows that meet a condition with WHERE, AND, OR and NOT.
+title: "Filtering with WHERE"
+description: "Get only the rows you need by giving a condition."
 track: sql
 module: Query Basics
 order: 2
-duration: 6
 level: pemula
-exercises: [sql-where-01, sql-where-02]
 tags: [where, and, or, not, filter]
-updatedAt: 2026-12-06
+duration: 11
+exercises: [sql-where-04, sql-where-05, sql-where-06, sql-where-07]
+updatedAt: 2026-12-24
 ---
 
-## A filter for data
+## Goal
 
-<Chat>
-<Say who="kamu">I only want customers from Jakarta.</Say>
-<Say who="bit">Add `WHERE`. The database only returns rows where the condition is true.</Say>
-</Chat>
+You can show only the rows that meet a condition, also with several conditions at once.
+
+## Before you start
+
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## One condition
 
 <TryIt>
+
+```sql
+SELECT name, price
+FROM products
+WHERE price < 10000;
+```
+
+</TryIt>
+
+The database checks each row: "Is the price below 10000?" It shows only the rows where that is true.
+
+## Comparison signs
+
+| Sign | Meaning |
+|---|---|
+| `=` | Equal to (one sign, not two) |
+| `<>` | Not equal to. `!=` works too |
+| `<` `>` | Less than, more than |
+| `<=` `>=` | At most, at least |
+
+## Text goes in single quotes
+
+<TryIt>
+
 ```sql
 SELECT name, city
 FROM customers
 WHERE city = 'Jakarta';
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="database" title="FROM">Take the table</FlowStep>
-<FlowStep icon="search" title="WHERE">Filter the rows</FlowStep>
-<FlowStep icon="list" title="SELECT">Show the columns</FlowStep>
-</Flow>
+Write numbers without quotes, and text and dates with quotes. Capitals must match: `'jakarta'` finds nothing. Try it.
 
-## Comparison operators
+Dates are written `'year-month-day'`, so you can compare them like numbers:
 
 <TryIt>
+
 ```sql
-SELECT name, price FROM products WHERE price >= 20000;
+SELECT id, order_date
+FROM orders
+WHERE order_date >= '2024-08-10';
 ```
+
 </TryIt>
 
-`=` equal, `<>` or `!=` not equal, `>` `<` `>=` `<=` for numbers and dates.
+## `AND`, `OR`, `NOT`
 
-## Combining conditions
-
-<Compare>
-<Side title="AND" tone="teal" good>
-
-Every condition must be true.
-
-</Side>
-<Side title="OR" tone="sky" good>
-
-One true condition is enough.
-
-</Side>
-</Compare>
+| Word | The row is shown if |
+|---|---|
+| `AND` | Both conditions are true |
+| `OR` | At least one is true |
+| `NOT` | The condition is false |
 
 <TryIt>
+
 ```sql
 SELECT name, category, price
 FROM products
-WHERE category = 'Minuman' AND price < 10000;
-
-SELECT name FROM customers
-WHERE city = 'Bandung' OR city = 'Medan';
-
-SELECT name, stock FROM products WHERE NOT stock > 0;
+WHERE category = 'Makanan' AND price <= 25000;
 ```
+
 </TryIt>
 
-One run can hold several queries; each result shows up as its own table.
+## Use brackets when you mix them
 
-<Callout type="warning">
-Text uses single quotes: `'Jakarta'`. Without them, the database thinks `Jakarta` is a column name.
-</Callout>
+Rani wants snacks (`Camilan`) **or** drinks (`Minuman`), below 15000.
+
+<TryIt>
+
+```sql
+SELECT name, category, price
+FROM products
+WHERE (category = 'Camilan' OR category = 'Minuman')
+  AND price < 15000;
+```
+
+</TryIt>
+
+Remove the brackets and run it again. A Martabak of 35000 appears! `AND` is worked out before `OR`, like times before plus. Without brackets it means: "all snacks, **or** drinks below 15000".
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `no such column: Jakarta` | Text without quotes is taken for a column name | `'Jakarta'` |
+| The result is empty | Capitals or spelling differ | First look with `SELECT city FROM customers;` |
+| Too many rows | You mixed `AND` and `OR` without brackets | Add brackets |
 
 ## Summary
 
 <Recap>
 
-- `WHERE condition` filters rows before they're shown.
-- Comparisons: `= <> > < >= <=`.
-- Combine with `AND`, `OR`, and flip with `NOT`.
+- `WHERE` filters rows and comes after `FROM`.
+- Text and dates go in single quotes, numbers do not.
+- Mixing `AND` and `OR`? Use brackets.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-where-01" />
-<Exercise id="sql-where-02" />
+<Exercise id="sql-where-04" />
+
+<Exercise id="sql-where-05" />
+
+<Exercise id="sql-where-06" />
+
+<Exercise id="sql-where-07" />

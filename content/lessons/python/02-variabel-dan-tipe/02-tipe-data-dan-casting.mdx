@@ -1,167 +1,135 @@
 ---
-title: Tipe Data dan Casting
-description: Mengenal tipe data dasar Python (int, float, str, bool, None), memeriksanya dengan type(), dan mengubah satu tipe ke tipe lain.
+title: "Tipe Data dan Mengubahnya"
+description: "Kenali teks, angka, dan benar-salah, lalu ubah satu ke yang lain."
 track: python
 module: Variabel & Tipe Data
 order: 2
-duration: 14
 level: pemula
-exercises: [python-tipe-01, python-tipe-02, python-tipe-03]
 tags: [tipe data, int, float, str, bool, casting]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [python-tipe-05, python-tipe-06, python-tipe-07]
+updatedAt: 2026-12-24
 ---
 
-## Setiap nilai punya jenis
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kenapa `"20" + 1` error, padahal `20 + 1` jalan?</Say>
-<Say who="bit">Karena `"20"` itu **teks**, sedangkan `20` itu **angka**. Python peduli pada jenis nilai, yang disebut **tipe data**. Jenis yang berbeda punya aturan yang berbeda.</Say>
-</Chat>
+Kamu tahu tipe sebuah nilai, dan bisa mengubahnya kalau hasilnya aneh.
 
-Di dapur, tepung dan air sama-sama bahan, tapi cara memperlakukannya beda. Tepung ditakar dengan sendok, air dengan gelas ukur. Python juga begitu: angka bisa dijumlah dan dikali, teks bisa disambung dan dipotong.
+## Sebelum mulai
 
-## Lima tipe dasar
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-```text
-int     bilangan bulat         17, -3, 2026
-float   bilangan desimal       3.14, 15000.5, -0.5
-str     teks (string)          "Rani", 'warung', "20"
-bool    benar atau salah       True, False
-None    "tidak ada nilai"      None
-```
+## Lima tipe yang paling sering
 
-<TryIt>
-```python
-age = 17
-height = 162.5
-name = "Rani"
-is_student = True
-nickname = None
-
-print(type(age))
-print(type(height))
-print(type(name))
-print(type(is_student))
-print(type(nickname))
-```
-</TryIt>
-
-`type()` memberi tahu tipe sebuah nilai. Ini alat yang sangat berguna saat kamu bingung kenapa sebuah kode error.
-
-<MemorySteps code={`age = 17\nheight = 162.5\nname = "Rani"\nis_student = True\nnickname = None`} steps={[{ line: 1, vars: { age: "17" }, note: "int: bilangan bulat, tanpa titik." }, { line: 2, vars: { height: "162.5" }, note: "float: ada titik desimal. Python memakai titik, bukan koma." }, { line: 3, vars: { name: "'Rani'" }, note: "str: teks selalu diapit kutip." }, { line: 4, vars: { is_student: "True" }, note: "bool: hanya True atau False, huruf depan besar." }, { line: 5, vars: { nickname: "None" }, note: "None: kotaknya ada, tapi sengaja dibiarkan kosong." }]} />
-
-<Callout type="important">
-Angka desimal di Python memakai **titik**: `2.5`, bukan `2,5`. Kalau kamu menulis `2,5`, Python mengira itu dua nilai terpisah, 2 dan 5.
-</Callout>
-
-## Teks yang terlihat seperti angka
-
-`"20"` dan `20` terlihat mirip, tapi berbeda tipe. Lihat apa yang terjadi saat keduanya dikali 3:
+| Tipe | Isinya | Contoh |
+|---|---|---|
+| `str` | Teks | `"Donat"` |
+| `int` | Bilangan bulat | `4000` |
+| `float` | Angka dengan koma | `2.5` |
+| `bool` | Benar atau salah | `True`, `False` |
+| `NoneType` | Belum ada isinya | `None` |
 
 <TryIt>
-```python
-print(20 * 3)
-print("20" * 3)
-print(type(20), type("20"))
+
+```py
+print(type("4000"))
+print(type(4000))
+print(type(2.5))
+print(type(4000 > 3000))
 ```
+
 </TryIt>
 
-Angka dikali 3 menjadi 60. Teks dikali 3 justru **diulang** tiga kali menjadi `202020`.
+`type(...)` menyebut tipenya. Pakai ini setiap kali hasil hitungan terlihat aneh.
 
-## Casting: mengubah tipe
-
-**Casting** berarti mengubah nilai dari satu tipe ke tipe lain. Nama fungsinya sama dengan nama tipenya:
+## Tanda yang sama, hasil berbeda
 
 <TryIt>
-```python
-print(int("42") + 8)      # text to int
-print(float("3.5") * 2)   # text to float
-print(str(2026) + "!")    # int to text
-print(int(9.99))          # float to int: the decimal part is cut off
-print(float(7))           # int to float
+
+```py
+print("5" + "5")
+print(5 + 5)
+print("5" * 3)
+print("5" + 5)
 ```
+
 </TryIt>
 
-<MemorySteps code={`price_text = "15000"\nprice = int(price_text)\ntotal = price * 2\nlabel = "Total: " + str(total)\nprint(label)`} steps={[{ line: 1, vars: { price_text: "'15000'" }, note: "Masih teks, misalnya dari input()." }, { line: 2, vars: { price: "15000" }, note: "Casting ke int. Sekarang bisa dihitung." }, { line: 3, vars: { total: "30000" } }, { line: 4, vars: { label: "'Total: 30000'" }, note: "Angka dicasting kembali ke str supaya bisa disambung dengan teks." }, { line: 5, out: "Total: 30000" }]} />
+Dengan teks, `+` menyambung. Dengan angka, `+` menjumlahkan. Mencampur keduanya menghasilkan `TypeError`: Python tidak menebak maksudmu.
 
-Perhatikan `int(9.99)` menghasilkan `9`, bukan `10`. `int()` **memotong** bagian desimal, tidak membulatkan. Untuk membulatkan, ada `round()` yang akan kamu pelajari di modul Angka.
-
-## Casting ke bool
-
-Setiap nilai bisa diubah menjadi `True` atau `False`. Aturannya sederhana: nilai yang "kosong" menjadi `False`, sisanya `True`.
+## Mengubah tipe
 
 <TryIt>
-```python
-print(bool(0), bool(15))
-print(bool(""), bool("Budi"))
-print(bool(None))
+
+```py
+print(int("12") + 1)
+print(float("2.5") * 2)
+print("Total: " + str(24000))
+print(int(3.9))
+print(round(3.9))
 ```
+
 </TryIt>
 
-Ini akan sangat berguna saat belajar `if` nanti.
+`int(3.9)` menghasilkan 3: bagian di belakang koma dibuang, bukan dibulatkan. Untuk membulatkan, pakai `round`.
 
-## Casting yang gagal
+## Yang gagal
 
-Tidak semua teks bisa jadi angka. Python akan melapor `ValueError`:
+| Kode | Hasil |
+|---|---|
+| `int("dua")` | `ValueError` |
+| `int("2.5")` | `ValueError`; pakai `float("2.5")` dulu |
+| `int("4.000")` | `ValueError`; hapus titiknya dulu |
+| `int(" 12 ")` | `12`; spasi di tepi tidak masalah |
+
+## Apa yang dianggap kosong?
 
 <TryIt>
-```python
-print(int("dua puluh"))
+
+```py
+print(bool(0), bool(""), bool(None))
+print(bool(5), bool("0"), bool(" "))
 ```
+
 </TryIt>
+
+Hanya 0, teks kosong, `None`, dan kumpulan kosong yang dianggap `False`. Teks `"0"` tetap `True`, karena ada isinya.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Ragu dengan tipe sebuah nilai? Cetak `type(nilai)`.
-2. Mau menghitung teks berisi angka? Casting dengan `int()` atau `float()`.
-3. Mau menyambung angka dengan teks? Casting angkanya dengan `str()`.
-4. Teks berisi desimal seperti `"2.5"` pakai `float()`, bukan `int()`.
+1. Buka `kasir.py` dari materi `input()`.
+2. Hapus `int(...)` di jumlahnya, jalankan, lalu lihat hasil `qty * 4000`.
+3. Tambahkan `print(type(qty))` untuk melihat sebabnya.
+4. Kembalikan `int(...)`-nya.
 
 </Steps>
 
+Hati-hati dengan langkah 2: teks dikali 4000 menampilkan angka yang sangat panjang, tanpa error.
+
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-total = 30000
-print("Total: " + total)
-x = int("2.5")
-```
-
-- Teks + angka memunculkan `TypeError`.
-- `int("2.5")` memunculkan `ValueError`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-total = 30000
-print("Total: " + str(total))
-x = float("2.5")
-```
-
-- Angka dicasting ke teks sebelum disambung.
-- Teks desimal memakai `float()`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `can only concatenate str (not "int") to str` | Teks disambung angka | `str(angka)`, atau koma di `print` |
+| `unsupported operand type(s)` | Angka ditambah teks | `int(teks)` |
+| Hasil berulang seperti `666` | Teks dikalikan | Ubah dengan `int()` |
 
 ## Ringkasan
 
 <Recap>
 
-- Tipe dasar: `int`, `float`, `str`, `bool`, dan `None`.
-- `type()` memberi tahu tipe sebuah nilai.
-- `"20"` (teks) berbeda dengan `20` (angka).
-- Casting memakai `int()`, `float()`, `str()`, dan `bool()`.
-- `int()` memotong desimal, dan casting teks yang bukan angka memunculkan `ValueError`.
+- `type()` menyebut tipe sebuah nilai.
+- `int()`, `float()`, dan `str()` mengubah tipe.
+- `int()` membuang bagian di belakang koma, `round()` membulatkan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-tipe-01" />
-<Exercise id="python-tipe-02" />
-<Exercise id="python-tipe-03" />
+<Exercise id="python-tipe-05" />
+
+<Exercise id="python-tipe-06" />
+
+<Exercise id="python-tipe-07" />

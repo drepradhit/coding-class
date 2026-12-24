@@ -1,96 +1,104 @@
 ---
-title: Fungsi
-description: Tulis fungsi Swift dengan label argumen, nilai default, dan beberapa nilai kembali lewat tuple.
+title: "Fungsi"
+description: "Fungsi yang pemanggilannya terbaca seperti kalimat."
 track: swift
 module: Alur dan Fungsi
 order: 2
-duration: 7
 level: pemula
-exercises: [swift-fungsi-01, swift-fungsi-02]
 tags: [func, argument label, default, tuple, inout]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [swift-fungsi-03, swift-fungsi-04, swift-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Fungsi dibaca seperti kalimat
+## Tujuan
+
+Kamu bisa membuat fungsi dengan label, nilai bawaan, dan lebih dari satu hasil.
+
+## Sebelum mulai
+
+Swift dari [materi pertama](/belajar/swift/dasar-swift/halo-swift), dan folder `belajar-swift` terbuka di VS Code bersama terminalnya.
+
+## Tiga fungsi
+
+Buat `total.swift`:
 
 ```swift
-func greet(person: String) -> String {
-    return "Halo, \(person)!"
+func total(price: Int, quantity: Int = 1) -> Int {
+    price * quantity
 }
 
-func move(from start: Int, to end: Int) -> Int {
-    end - start
+func sell(_ quantity: Int, from stock: inout Int) -> Bool {
+    if quantity > stock { return false }
+    stock -= quantity
+    return true
 }
 
-print(greet(person: "Bimo"))
-print(move(from: 3, to: 10))
+func cheapest(of prices: [Int]) -> (price: Int, position: Int)? {
+    guard let price = prices.min(), let position = prices.firstIndex(of: price) else { return nil }
+    return (price, position)
+}
+
+print(total(price: 7000))
+print(total(price: 12000, quantity: 2))
+
+var stock = 5
+print(sell(2, from: &stock), stock)
+print(sell(9, from: &stock), stock)
+
+if let result = cheapest(of: [12000, 7000, 15000]) {
+    print("Termurah: \(result.price), nomor \(result.position)")
+}
+```
+
+```bash
+swift total.swift
 ```
 
 <Output>
-Halo, Bimo!
-7
+7000
+24000
+true 3
+false 3
+Termurah: 7000, nomor 1
 </Output>
 
-<Flow>
-<FlowStep icon="code" title="from">Label: dipakai saat memanggil</FlowStep>
-<FlowStep icon="list" title="start">Nama: dipakai di dalam fungsi</FlowStep>
-<FlowStep icon="check" title="-> Int">Tipe hasil</FlowStep>
-</Flow>
+| Tulisan | Artinya |
+|---|---|
+| `price: Int` | Dipanggil dengan nama: `total(price: 7000)` |
+| `quantity: Int = 1` | Boleh dilewati |
+| `_ quantity: Int` | Dipanggil tanpa nama: `sell(2, ...)` |
+| `from stock: ...` | Di luar bernama `from`, di dalam bernama `stock` |
+| `-> Int` | Tipe hasilnya |
+| `inout` dan `&` | Fungsi boleh mengubah variabel aslinya |
+| `(price: Int, position: Int)` | Dua hasil sekaligus, disebut **tuple** |
 
-<Chat>
-<Say who="kamu">Kenapa ada dua nama, `from` dan `start`?</Say>
-<Say who="bit">Supaya pemanggilannya terbaca seperti bahasa biasa: `move(from: 3, to: 10)`. Kalau badan fungsi hanya satu ekspresi, `return` boleh dihilangkan.</Say>
-</Chat>
+`sell(2, from: &stock)` terbaca seperti kalimat. Tanda `&` memperingatkan pembaca bahwa `stock` bisa berubah.
 
-## Tanpa label dan nilai default
+Kalau isinya hanya satu baris, `return` boleh dilewati. `min()` memberi `nil` untuk daftar kosong, karena itu hasil `cheapest` diberi `?`.
 
-```swift
-func square(_ x: Int) -> Int { x * x }
+<Exercise id="swift-fungsi-03" />
 
-func order(_ item: String, qty: Int = 1) -> String {
-    "\(qty)x \(item)"
-}
+## Kesalahan yang sering terjadi
 
-print(square(9))
-print(order("es teh"))
-print(order("bakso", qty: 2))
-```
-
-<Output>
-81
-1x es teh
-2x bakso
-</Output>
-
-`_` sebagai label artinya argumen itu dipanggil tanpa label.
-
-## Beberapa hasil sekaligus
-
-```swift
-func minMax(_ xs: [Int]) -> (min: Int, max: Int) {
-    (xs.min()!, xs.max()!)
-}
-
-let r = minMax([7, 2, 9, 4])
-print("Terkecil \(r.min), terbesar \(r.max)")
-```
-
-<Output>
-Terkecil 2, terbesar 9
-</Output>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `missing argument label 'price:' in call` | Labelnya kurang | `total(price: 7000)` |
+| `cannot assign to value: 'stock' is a 'let' constant` di dalam fungsi | Masukan tidak bisa diubah | `inout`, atau kembalikan nilai baru |
+| `result of call to 'sell' is unused` | Hasilnya diabaikan | Pakai hasilnya, atau tulis `_ = sell(...)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `func nama(label nama: Tipe) -> Hasil`.
-- Label membuat pemanggilan mudah dibaca; `_` menghilangkan label.
-- Parameter bisa punya nilai default.
-- Tuple bernama bisa mengembalikan beberapa nilai.
+- Label membuat pemanggilan mudah dibaca, `_` menghilangkannya.
+- `inout` dengan `&` mengubah yang asli.
+- Tuple memberi beberapa hasil.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="swift-fungsi-01" />
-<Exercise id="swift-fungsi-02" />
+<Exercise id="swift-fungsi-04" />
+
+<Exercise id="swift-fungsi-05" />

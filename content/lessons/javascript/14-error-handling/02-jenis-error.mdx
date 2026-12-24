@@ -1,143 +1,112 @@
 ---
-title: Jenis Error dan Debugging
-description: Mengenal TypeError, ReferenceError, SyntaxError, dan RangeError, serta cara men-debug dengan DevTools browser.
+title: "Jenis error dan debugging"
+description: "Baca error, lalu hentikan program di baris yang salah."
 track: javascript
 module: Error Handling
 order: 2
-duration: 12
 level: pemula
-exercises: [javascript-errortype-01, javascript-errortype-02, javascript-errortype-03]
 tags: [TypeError, ReferenceError, SyntaxError, RangeError, debugging, DevTools]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-errortype-05, javascript-errortype-06, javascript-errortype-07]
+updatedAt: 2026-12-24
 ---
 
-## Kenali musuhmu
+## Tujuan
 
-<Chat>
-<Say who="kamu">Console penuh pesan merah. Saya bingung harus mulai dari mana.</Say>
-<Say who="bit">Pesan error itu temanmu! Setiap error punya **nama** dan **pesan** yang menunjukkan persis di mana masalahnya. Pelajari polanya dan kamu bisa debug lebih cepat.</Say>
-</Chat>
+Kamu bisa menebak sebab dari nama error-nya, dan mencari kesalahan dengan breakpoint.
 
-Jenis error yang paling sering ditemui:
+## Sebelum mulai
 
-## TypeError
+Kamu butuh browser dengan DevTools, dan proyek `toko-rani` dengan `script.js`.
 
-Terjadi saat kamu melakukan operasi pada tipe yang salah — seperti memanggil method pada `null` atau `undefined`.
+## Nama error adalah petunjuk
 
-<TryIt>
-```js
-// null tidak punya method
-try {
-  null.toString();
-} catch (err) {
-  console.log(err instanceof TypeError); // true
-  console.log(err.message);
-}
-
-// memanggil bukan-fungsi
-try {
-  const x = 5;
-  x();
-} catch (err) {
-  console.log(err.message); // x is not a function
-}
-```
-</TryIt>
-
-## ReferenceError
-
-Terjadi saat variabel atau nama yang disebutkan tidak ada di scope saat ini.
+| Nama | Artinya | Sebab yang biasa |
+|---|---|---|
+| `SyntaxError` | Kodenya tidak bisa dibaca | Kurung, kutip, atau koma hilang |
+| `ReferenceError` | Namanya tidak dikenal | Salah eja, atau dibuat di ruangan lain |
+| `TypeError` | Dipakai dengan cara yang salah | Nilainya `null` atau `undefined` |
+| `RangeError` | Angkanya di luar batas | Function memanggil dirinya tanpa akhir |
 
 <TryIt>
+
 ```js
+const order = { items: [] };
+
 try {
-  console.log(variabelTidakAda);
-} catch (err) {
-  console.log(err instanceof ReferenceError); // true
-  console.log(err.message);
+  console.log(order.item.length);
+} catch (error) {
+  console.log(error.name);
+  console.log(error.message);
 }
 ```
+
 </TryIt>
 
-## RangeError dan SyntaxError
+`Cannot read properties of undefined (reading 'length')` dibaca dari belakang: kamu meminta `length` dari sesuatu yang `undefined`. Jadi `order.item` tidak ada. Harusnya `order.items`.
 
-`RangeError` muncul untuk nilai di luar jangkauan. `SyntaxError` terjadi kalau kode tidak bisa diparsing sama sekali (tidak bisa ditangkap dengan try/catch karena terjadi sebelum kode berjalan).
+## Error yang tidak bersuara
 
-<TryIt>
-```js
-// RangeError: array terlalu panjang
-try {
-  new Array(-1);
-} catch (err) {
-  console.log(err instanceof RangeError); // true
-  console.log(err.message);
-}
-```
-</TryIt>
+Error yang paling sulit tidak punya pesan: programnya jalan, tapi hasilnya salah. Untuk itu ada breakpoint.
 
-```js
-// SyntaxError: tidak bisa dijalankan sama sekali
-// const a = {;  ← parser langsung gagal
-```
-
-## Membedakan error dengan instanceof
-
-<TryIt>
-```js
-function prosesInput(nilai) {
-  try {
-    if (nilai === null) throw new TypeError("Null tidak diterima");
-    if (nilai < 0) throw new RangeError("Nilai harus positif");
-    return Math.sqrt(nilai);
-  } catch (err) {
-    if (err instanceof TypeError) {
-      return "Tipe salah: " + err.message;
-    }
-    if (err instanceof RangeError) {
-      return "Jangkauan salah: " + err.message;
-    }
-    throw err; // lempar ulang error yang tidak dikenal
-  }
-}
-
-console.log(prosesInput(9));    // 3
-console.log(prosesInput(null)); // Tipe salah...
-console.log(prosesInput(-1));   // Jangkauan salah...
-```
-</TryIt>
-
-## Debugging dengan DevTools
-
-Langkah debug di browser:
+## Hentikan program di tengah jalan
 
 <Steps>
 
-1. Buka DevTools dengan `F12` atau `Ctrl+Shift+I` (Windows) / `Cmd+Option+I` (Mac).
-2. Buka tab **Console** untuk melihat error dan log.
-3. Klik nama file di sebelah kanan pesan error untuk pergi ke baris yang error.
-4. Buka tab **Sources**, klik nomor baris untuk pasang **breakpoint** (titik henti).
-5. Reload halaman — kode berhenti di breakpoint, kamu bisa lihat nilai variabel.
-6. Pakai `console.log()`, `console.warn()`, `console.table()` untuk mencetak data.
+1. Tulis ini di `script.js`, lalu buka halamannya:
+
+```js
+function getTotal(items) {
+  let total = 0;
+  for (const item of items) {
+    total = item.price * item.qty;
+  }
+  return total;
+}
+console.log(getTotal([{ price: 4000, qty: 6 }, { price: 38000, qty: 2 }]));
+```
+
+2. Hasilnya `76000`, padahal harusnya `100000`.
+3. Buka DevTools, tab **Sources**, lalu pilih `script.js`.
+4. Klik nomor baris `total = item.price * item.qty;`. Muncul tanda biru: itu **breakpoint**.
+5. Muat ulang. Program berhenti tepat di sana.
+6. Lihat **Scope** di samping. `total` masih `0`.
+7. Tekan tombol **Step over** (`F10`) beberapa kali. Pada putaran kedua, `total` berubah dari `24000` menjadi `76000`: yang lama ditimpa.
+8. Betulkan menjadi `total +=`, simpan, hapus breakpoint-nya, dan muat ulang.
 
 </Steps>
 
-<Callout type="tip">
-`console.table(array)` menampilkan array objek sebagai tabel yang sangat mudah dibaca di DevTools.
-</Callout>
+## Urutan mencari kesalahan
+
+1. Baca pesan dan nomor barisnya.
+2. Tebak satu sebab.
+3. Periksa dengan `console.log` atau breakpoint.
+4. Ubah **satu** hal, lalu coba lagi.
+
+Mengubah lima hal sekaligus membuatmu tidak tahu mana yang memperbaikinya.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Breakpoint tidak berhenti | Barisnya tidak pernah jalan | Pasang lebih awal |
+| Kode di Sources masih yang lama | Browser menyimpan versi lama | Centang **Disable cache** di tab Network |
+| Error di file yang bukan milikmu | Kamu mengirim data yang salah ke sana | Lihat **Call stack**, cari filemu |
+
+## Ringkasan
 
 <Recap>
 
-- **TypeError**: operasi pada tipe yang salah (null, undefined, bukan-fungsi).
-- **ReferenceError**: variabel tidak ditemukan di scope.
-- **RangeError**: nilai di luar batas yang diizinkan.
-- **SyntaxError**: kode tidak bisa diparsing, tidak bisa ditangkap.
-- Gunakan `instanceof` untuk menangani jenis error berbeda secara berbeda.
-- DevTools console + breakpoint adalah alat debug utama.
+- `ReferenceError` soal nama, `TypeError` soal nilainya.
+- Breakpoint memperlihatkan isi variabel di tengah jalan.
+- Satu tebakan, satu perubahan, coba lagi.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-errortype-01" />
-<Exercise id="javascript-errortype-02" />
-<Exercise id="javascript-errortype-03" />
+<Exercise id="javascript-errortype-05" />
+
+<Exercise id="javascript-errortype-06" />
+
+<Exercise id="javascript-errortype-07" />

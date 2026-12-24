@@ -1,33 +1,80 @@
 ---
 title: "HTTP methods"
-description: "Bandingkan isi produk setelah dibaca, diubah sebagian, atau diganti."
+description: "GET, POST, PUT, PATCH, dan DELETE lewat satu produk yang kamu ubah sendiri."
 track: cyber
 module: "Cara kerja web"
 order: 3
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p2-l03-01]
+exercises: [cyber-p2-l03-02, cyber-p2-l03-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bandingkan isi produk setelah dibaca, diubah sebagian, atau diganti.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa memilih method yang tepat dan memperkirakan apa yang terjadi pada datanya.
 
-<CyberScene id="cyber-p2-l03-01" />
+## Sebelum mulai
 
-## Latihan
+Di latihan ini kamu berperan sebagai pengelola toko. Sertakan `-b lab=1` di setiap perubahan. Anggap itu kunci latihan. Cara kerja login yang sebenarnya dibahas di materi 7 sampai 9.
 
-<Exercise id="cyber-p2-l03-01" />
+## Lima method
+
+| Method | Artinya | Contoh di toko |
+|---|---|---|
+| `GET` | Baca | Lihat produk 1 |
+| `POST` | Kirim data untuk diproses | Login, buat pesanan |
+| `PUT` | Ganti seluruhnya | Tulis ulang data produk |
+| `PATCH` | Ubah sebagian | Ganti harganya saja |
+| `DELETE` | Hapus | Hapus produk |
+
+`GET` seharusnya tidak mengubah apa pun. Browser dan mesin pencari bebas mengulang `GET`, jadi toko yang menghapus produk lewat `GET` bisa kehilangan data tanpa sengaja.
+
+## PATCH dan PUT
+
+Ini yang paling sering tertukar. Lihat produk 2 sebelum dan sesudah `PATCH`:
+
+<Run cmd={"curl http://aman.lab/produk/2\ncurl -X PATCH -b lab=1 -d '{\"harga\":40000}' http://aman.lab/produk/2"} />
+
+Namanya tetap, hanya harga yang berubah. Kalau perintah yang sama memakai `PUT`, nama yang tidak kamu sebut akan hilang.
+
+- `-X` menentukan method.
+- `-d` mengisi body.
+- JSON dibungkus kutip satu, karena di dalamnya sudah ada kutip dua.
+
+## DELETE
+
+<Run cmd={"curl -i -X DELETE -b lab=1 http://aman.lab/produk/3"} />
+
+`204 No Content` artinya berhasil dan tidak ada yang perlu ditampilkan. Di toko latihan ini, produknya tidak benar-benar dihapus supaya kamu bisa mencoba berkali-kali.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l03-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Memakai `PUT` untuk mengubah satu kolom | Pakai `PATCH`, atau kirim semua kolom |
+| `403` saat mengubah produk | Kunci latihan `-b lab=1` belum disertakan |
+| `400` dengan pesan "Body harus JSON" | Cek kutipnya: kutip satu di luar, kutip dua di dalam |
 
 ## Ringkasan
 
 <Recap>
 
-- GET mengambil representasi, POST meminta pemrosesan, PUT mengganti representasi, PATCH perubahan parsial, DELETE meminta penghapusan.
-- GET meminta representasi tanpa maksud mengubah resource.
+- `GET` membaca dan tidak boleh mengubah data.
+- `PATCH` mengubah yang disebut, `PUT` mengganti semuanya.
+- `-X` untuk method, `-d` untuk body.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l03-03" />

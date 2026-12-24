@@ -1,114 +1,254 @@
 ---
-title: Relasi Antar Tabel
-description: Hubungkan user dan tulisan dengan hasMany dan belongsTo, pakai foreign key, dan hindari masalah query N+1.
+title: "Relasi Antar Tabel"
+description: "Kelompokkan kue dalam kategori, dan ambil keduanya tanpa membuat halaman lambat."
 track: laravel
 module: Database dan Eloquent
 order: 3
-duration: 10
 level: menengah
-exercises: [laravel-relasi-01, laravel-relasi-02]
 tags: [relasi, hasMany, belongsTo, foreign key, eager loading, n+1]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [laravel-relasi-04, laravel-relasi-05, laravel-relasi-06, laravel-relasi-07]
+updatedAt: 2026-12-24
 ---
 
-## Siapa menulis apa?
+## Tujuan
 
-<Chat>
-<Say who="kamu">Bagaimana caranya tahu tulisan ini milik siapa?</Say>
-<Say who="bit">Tabel `posts` menyimpan kolom `user_id`. Lalu kita beri tahu Eloquent hubungannya, dan dia yang mengurus query-nya.</Say>
-</Chat>
+Setiap kue punya kategori, dan halaman menu menampilkannya dengan dua query saja.
 
-```php
-// migration: tambahkan pemilik ke posts
-$table->foreignId('user_id')->constrained()->cascadeOnDelete();
+## Sebelum mulai
+
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
+
+## Satu ke banyak
+
+Satu kategori punya **banyak** kue. Satu kue milik **satu** kategori. Kuncinya disimpan di sisi "banyak": tabel `cakes` mendapat kolom `category_id`.
+
+```text
+categories            cakes
+id | name             id | name  | category_id
+1  | Manis   ←──────  1  | Donat | 1
+2  | Gurih   ←──┐     2  | Lapis | 1
+                └───  3  | Pai   | 2
 ```
 
-`constrained()` menunjuk ke tabel `users`, dan `cascadeOnDelete()` ikut menghapus tulisan kalau user-nya dihapus.
+## 1. Tabel kategori
 
-## Dua sisi hubungan
+```bash
+php artisan make:model Category -m
+```
 
-<Compare>
-<Side title="User: hasMany" tone="sky">
+Ganti isi migration `..._create_categories_table.php`:
 
 ```php
-public function posts()
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
 {
-    return $this->hasMany(Post::class);
+    public function up(): void
+    {
+        Schema::create('categories', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->timestamps();
+        });
+
+        Schema::table('cakes', function (Blueprint $table) {
+            $table->foreignId('category_id')->nullable()->constrained()->nullOnDelete();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('cakes', function (Blueprint $table) {
+            $table->dropConstrainedForeignId('category_id');
+        });
+
+        Schema::dropIfExists('categories');
+    }
+};
+```
+
+| Tulisan | Artinya |
+|---|---|
+| `foreignId('category_id')` | Kolom yang menunjuk ke `categories` |
+| `->constrained()` | Database menolak nomor kategori yang tidak ada |
+| `->nullOnDelete()` | Kategori dihapus? Kuenya tetap ada, tanpa kategori |
+
+## 2. Tulis hubungannya di kedua model
+
+`app/Models/Category.php`:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Category extends Model
+{
+    protected $fillable = ['name'];
+
+    public function cakes(): HasMany
+    {
+        return $this->hasMany(Cake::class);
+    }
 }
 ```
 
-Satu user punya banyak tulisan.
-
-</Side>
-<Side title="Post: belongsTo" tone="teal">
+`app/Models/Cake.php`:
 
 ```php
-public function user()
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Cake extends Model
 {
-    return $this->belongsTo(User::class);
+    protected $fillable = ['name', 'description', 'price', 'stock', 'category_id'];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
 }
 ```
 
-Setiap tulisan milik satu user.
+`hasMany` di sisi satu, `belongsTo` di sisi yang menyimpan `category_id`.
 
-</Side>
-</Compare>
+## 3. Data contoh yang baru
 
-Aturan mudahnya: model yang **menyimpan** foreign key (`user_id`) memakai `belongsTo`.
-
-## Memakai relasi
+Ganti isi `database/seeders/DatabaseSeeder.php`:
 
 ```php
-$user = User::find(1);
+<?php
 
-$user->posts;                      // koleksi semua tulisan user 1
-$user->posts()->where('published', true)->count();
+namespace Database\Seeders;
 
-$post = Post::find(10);
-echo $post->user->name;            // nama penulis
+use App\Models\Category;
+use Illuminate\Database\Seeder;
 
-$user->posts()->create([           // user_id terisi otomatis
-    'title' => 'Catatan baru',
-    'slug'  => 'catatan-baru',
-    'body'  => '...',
-]);
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $sweet = Category::create(['name' => 'Manis']);
+        $sweet->cakes()->create(['name' => 'Donat', 'price' => 7000, 'stock' => 12]);
+        $sweet->cakes()->create(['name' => 'Lapis', 'price' => 15000, 'stock' => 0]);
+
+        $savory = Category::create(['name' => 'Gurih']);
+        $savory->cakes()->create(['name' => 'Pai', 'price' => 12000, 'stock' => 4]);
+    }
+}
 ```
 
-<Callout type="info">
-`$user->posts` (tanpa kurung) langsung mengambil datanya. `$user->posts()` (pakai kurung) memberi query builder, jadi kamu bisa menambah `where` sebelum `get` atau `count`.
-</Callout>
+`$sweet->cakes()->create(...)` mengisi `category_id` sendiri. Bangun ulang:
 
-## Jebakan N+1
-
-```blade
-@foreach ($posts as $post)
-  <p>{{ $post->title }} oleh {{ $post->user->name }}</p>
-@endforeach
+```bash
+php artisan migrate:fresh --seed
 ```
 
-Kalau ada 50 tulisan, kode ini menjalankan 1 query untuk tulisan + 50 query untuk penulis. Solusinya **eager loading**:
+## 4. Tampilkan di menu
+
+Di `CakeController`, ganti method `index`:
 
 ```php
-$posts = Post::with('user')->latest()->get();   // cukup 2 query
+public function index()
+{
+    $cakes = Cake::with('category')->orderBy('name')->get();
+
+    return view('cakes.index', ['cakes' => $cakes]);
+}
 ```
 
-<Flow>
-<FlowStep icon="bug" title="Tanpa with">1 + N query, makin lambat</FlowStep>
-<FlowStep icon="check" title="with('user')">Selalu 2 query</FlowStep>
-</Flow>
+Lalu ganti `resources/views/cakes/index.blade.php`:
+
+```html
+<x-layout title="Menu">
+    <ul>
+        @forelse ($cakes as $cake)
+            <li>
+                <a href="{{ route('cakes.show', $cake) }}">{{ $cake->name }}</a>
+                ({{ $cake->category?->name ?? 'Lainnya' }}):
+                <x-price :amount="$cake->price" />
+
+                @if ($cake->stock === 0)
+                    <strong>Habis</strong>
+                @endif
+            </li>
+        @empty
+            <li>Belum ada kue.</li>
+        @endforelse
+    </ul>
+</x-layout>
+```
+
+Muat ulang [localhost:8000/cakes](http://localhost:8000/cakes). Setiap kue menampilkan kategorinya.
+
+`?->` dan `??` menjaga kue yang tidak punya kategori.
+
+## Kenapa `with('category')`?
+
+Tanpa itu, Laravel mengambil kategori **satu per satu** saat halaman memintanya:
+
+| Cara | Query untuk 100 kue |
+|---|---|
+| `Cake::get()` | 1 untuk kue, ditambah 100 untuk kategori |
+| `Cake::with('category')->get()` | 2 |
+
+Ini disebut masalah **N+1**. Di laptop dengan tiga kue kamu tidak merasakannya. Di server dengan ribuan kue, halamannya lambat.
+
+Biar Laravel yang mengingatkanmu. Di `app/Providers/AppServiceProvider.php`, isi `boot()`:
+
+```php
+public function boot(): void
+{
+    \Illuminate\Database\Eloquent\Model::preventLazyLoading(! app()->isProduction());
+}
+```
+
+Hapus `with('category')` sebentar dan muat ulang. Muncul `Attempted to lazy load [category]`. Kembalikan.
+
+## Dengan atau tanpa kurung
+
+| Tulisan | Hasilnya |
+|---|---|
+| `$category->cakes` | Daftar kuenya |
+| `$category->cakes()` | Query yang bisa dilanjutkan: `->where('stock', '>', 0)->get()` |
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `no such column: cakes.category_id` | Migration belum jalan | `php artisan migrate` |
+| `FOREIGN KEY constraint failed` | Nomor kategorinya tidak ada | Buat kategorinya dulu |
+| `Attempt to read property "name" on null` | Kue tanpa kategori | `$cake->category?->name` |
+| `Attempted to lazy load [category]` | `with` lupa ditulis | `Cake::with('category')` |
 
 ## Ringkasan
 
 <Recap>
 
-- Foreign key: `$table->foreignId('user_id')->constrained()`.
-- `hasMany` di sisi "punya banyak", `belongsTo` di sisi yang menyimpan foreign key.
-- `$model->relasi` mengambil data; `$model->relasi()` memberi query builder.
-- `with('relasi')` mencegah masalah N+1.
+- Kunci disimpan di sisi "banyak", yang memakai `belongsTo`.
+- `with()` mengambil relasi sekaligus dan mencegah N+1.
+- `preventLazyLoading` memberi tahu saat kamu lupa.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-relasi-01" />
-<Exercise id="laravel-relasi-02" />
+<Exercise id="laravel-relasi-04" />
+
+<Exercise id="laravel-relasi-05" />
+
+<Exercise id="laravel-relasi-06" />
+
+<Exercise id="laravel-relasi-07" />

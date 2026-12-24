@@ -1,107 +1,169 @@
 ---
-title: Dynamic Memory and Files
-description: Ask for memory while the program runs with malloc, give it back with free, and read and write files.
+title: "Dynamic memory and files"
+description: "Make a list that can grow, save it to a file and finish your cash register project."
 track: c
 module: Memory and Data Structures
 order: 3
-duration: 9
 level: menengah
-exercises: [c-memori-01, c-memori-02]
 tags: [malloc, free, memory leak, fopen, files]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [c-memori-03, c-memori-04, c-memori-05]
+updatedAt: 2026-12-24
 ---
 
-## When you don't know the size in advance
+## Goal
 
-<Chat>
-<Say who="kamu">I only know how many students there are once the program runs. How big is the array?</Say>
-<Say who="bit">Ask the system for memory right then with `malloc`, and give it back with `free` when you're done.</Say>
-</Chat>
+You can ask for memory while the program runs, give it back and save data to a file.
 
-<Flow>
-<FlowStep icon="bag" title="malloc">Borrow memory</FlowStep>
-<FlowStep icon="search" title="check NULL">Did it work?</FlowStep>
-<FlowStep icon="code" title="use it">Like a normal array</FlowStep>
-<FlowStep icon="check" title="free">Give it back</FlowStep>
-</Flow>
+## Before you start
+
+Create a file `notes.c`. This is the last lesson. At the end you build a complete cash register.
+
+## Why dynamic memory?
+
+`int prices[3]` has a fixed size. If you only learn the size while the program runs, ask for memory with `malloc`.
+
+| Function | What it does |
+|---|---|
+| `malloc(size)` | Asks for memory. Gives `NULL` if it fails |
+| `realloc(p, size)` | Changes the size and keeps the content |
+| `free(p)` | Gives the memory back |
+
+There is one rule: every `malloc` needs exactly **one** `free`.
 
 ```c
 #include <stdio.h>
 #include <stdlib.h>
 
 int main(void) {
-    int n = 4;
-    int *scores = malloc(n * sizeof(int));
-    if (scores == NULL) {
-        printf("Out of memory\n");
-        return 1;
-    }
+    int n;
+    printf("How many items? ");
+    if (scanf("%d", &n) != 1 || n <= 0 || n > 1000) return 1;
 
+    int *prices = malloc(n * sizeof *prices);
+    if (prices == NULL) return 1;
+
+    int total = 0;
     for (int i = 0; i < n; i++) {
-        scores[i] = (i + 1) * 10;
+        printf("Price %d: ", i + 1);
+        if (scanf("%d", &prices[i]) != 1) {
+            free(prices);
+            return 1;
+        }
+        total += prices[i];
     }
-    printf("%d %d\n", scores[0], scores[n - 1]);
 
-    free(scores);
-    scores = NULL;
+    printf("Total: %d\n", total);
+    free(prices);
     return 0;
 }
 ```
 
 <Output>
-10 40
+How many items? 3
+Price 1: 15
+Price 2: 8
+Price 3: 12
+Total: 35
 </Output>
 
-<Compare>
-<Side title="Forgot free" tone="coral" good={false}>
+`n * sizeof *prices` means `n` times the size of one `int`. Plain `malloc(n)` would be too small.
 
-A **memory leak**: memory stays borrowed. Long-running programs get greedier and greedier.
-
-</Side>
-<Side title="free, then NULL" tone="teal" good>
-
-The memory goes back, and the pointer no longer points at returned memory.
-
-</Side>
-</Compare>
-
-## Writing and reading files
+## Saving to a file
 
 ```c
-FILE *f = fopen("notes.txt", "w");
-if (f == NULL) return 1;
-fprintf(f, "Day %d: learning C\n", 1);
-fclose(f);
+#include <stdio.h>
 
-char line[100];
-f = fopen("notes.txt", "r");
-while (fgets(line, sizeof line, f) != NULL) {
-    printf("%s", line);
+int main(void) {
+    FILE *f = fopen("sales.txt", "w");
+    if (f == NULL) {
+        perror("sales.txt");
+        return 1;
+    }
+    fprintf(f, "Coffee 2\n");
+    fprintf(f, "Tea 1\n");
+    fclose(f);
+
+    f = fopen("sales.txt", "r");
+    if (f == NULL) return 1;
+    char name[20];
+    int amount;
+    while (fscanf(f, "%19s %d", name, &amount) == 2) {
+        printf("%s sold %d\n", name, amount);
+    }
+    fclose(f);
+    return 0;
 }
-fclose(f);
 ```
 
 <Output>
-Day 1: learning C
+Coffee sold 2
+Tea sold 1
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="fopen">Open: "r" read, "w" overwrite, "a" append</FlowStep>
-<FlowStep icon="code" title="fprintf / fgets">Write or read</FlowStep>
-<FlowStep icon="check" title="fclose">Close</FlowStep>
-</Flow>
+After running it, open `sales.txt` in VS Code. It holds those two lines.
+
+| Mode | Meaning |
+|---|---|
+| `"r"` | Read. Fails if the file does not exist |
+| `"w"` | Write from the start. **Old content is erased** |
+| `"a"` | Add to the end |
+
+## Finding memory mistakes
+
+On macOS and Linux the compiler can point out bad memory use:
+
+```bash
+gcc -Wall -g -fsanitize=address notes.c -o notes
+./notes
+```
+
+If you read outside an array or use memory after `free`, the program stops and names the line.
+
+## Final project: shop register
+
+Put everything together in `shop.c`:
+
+<Steps>
+
+1. Create a struct `Item` with a name, price and stock, and fill in three items.
+2. Show a menu: 1 sell, 2 show stock, 0 quit. Use `while` and `switch`.
+3. When selling, ask for the item number and amount. Reject numbers that do not exist and amounts above the stock.
+4. Lower the stock through a function that takes a pointer.
+5. Add every sale to `sales.txt` with mode `"a"`.
+6. On quit, print the day's total sales.
+
+</Steps>
+
+Check your result:
+
+- Typing a letter in the menu does not make the program loop forever.
+- The stock never drops below zero.
+- After running it twice, `sales.txt` holds the sales of both runs.
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `heap-buffer-overflow` | You forgot to multiply by `sizeof` | `malloc(n * sizeof *prices)` |
+| `heap-use-after-free` | Reading after `free` | Make `free` the last thing, then set the pointer to `NULL` |
+| The file is emptied on every run | Mode `"w"` | Use `"a"` to add |
+| The file is not found | The program looks in the folder it was started from | Check with `ls` and read the `perror` message |
 
 ## Summary
 
 <Recap>
 
-- `malloc(n * sizeof(type))` borrows memory; check it isn't `NULL`.
-- Every `malloc` needs a `free`; forgetting it is a memory leak.
-- Files: `fopen` → `fprintf`/`fgets` → `fclose`.
+- Check every `malloc`, and give it one `free`.
+- The size is always the count times `sizeof`.
+- `"w"` erases old content, `"a"` adds to the end.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-memori-01" />
-<Exercise id="c-memori-02" />
+<Exercise id="c-memori-03" />
+
+<Exercise id="c-memori-04" />
+
+<Exercise id="c-memori-05" />

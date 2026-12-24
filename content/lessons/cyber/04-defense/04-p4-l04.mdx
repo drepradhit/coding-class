@@ -1,33 +1,85 @@
 ---
 title: "CSRF dan CORS"
-description: "Pisahkan keputusan server untuk menerima perubahan dari izin browser membaca respons."
+description: "Bedakan request yang dititipkan web lain dari izin membaca jawaban."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 4
-duration: 10
-level: menengah
-exercises: [cyber-p4-l04-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l04-02, cyber-p4-l04-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Pisahkan keputusan server untuk menerima perubahan dari izin browser membaca respons.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji apakah web lain bisa mengubah data pengguna yang sedang login, dan membaca aturan CORS.
 
-<CyberScene id="cyber-p4-l04-01" />
+## Sebelum mulai
 
-## Latihan
+Ingat dari [Cookie](/belajar/cyber/web/p2-l04): browser mengirim cookie secara otomatis.
 
-<Exercise id="cyber-p4-l04-01" />
+## CSRF: request titipan
+
+1. Budi login di toko.
+2. Budi membuka `jahat.lab` di tab lain.
+3. Halaman itu berisi formulir tersembunyi yang mengirim perubahan email ke toko.
+4. Browser Budi mengirimnya **bersama cookie Budi**.
+
+Bagi toko, request itu terlihat seperti dari Budi.
+
+## CORS: siapa yang boleh membaca
+
+Secara bawaan, JavaScript di `jahat.lab` tidak boleh membaca jawaban dari toko. **CORS** adalah cara toko memberi pengecualian lewat header `Access-Control-Allow-Origin`.
+
+| | CSRF | CORS yang terlalu longgar |
+|---|---|---|
+| Masalahnya | Web lain bisa **mengirim** perubahan | Web lain bisa **membaca** data |
+| Perbaikannya | Token CSRF, cookie SameSite | Daftar origin yang diizinkan |
+
+Mematikan CORS tidak menghentikan CSRF. Itu dua masalah berbeda.
+
+## Perbaikannya di kode
+
+Untuk CSRF, server membuat kode rahasia, menaruhnya di formulir, dan memeriksanya saat formulir dikirim. Web lain tidak bisa membacanya.
+
+```js
+if (body.csrf !== sesi.csrf) return res.status(403).end();
+```
+
+Untuk CORS, jangan memantulkan origin apa pun yang datang:
+
+```js
+const boleh = ["https://app.toko.id"];
+if (boleh.includes(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
+```
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l04-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Mengubah data lewat GET | Pakai POST, PATCH, atau DELETE |
+| Mengandalkan `SameSite` saja | Tambahkan token untuk aksi penting |
+| Memantulkan `Origin` apa adanya | Cocokkan dengan daftar yang diizinkan |
 
 ## Ringkasan
 
 <Recap>
 
-- CORS dan CSRF adalah kontrol berbeda.
-- CORS bukan pengganti perlindungan CSRF.
+- CSRF: web lain mengirim, cookie ikut terkirim.
+- CORS: izin membaca jawaban, bukan pelindung dari CSRF.
+- Token rahasia di formulir menghentikan CSRF.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l04-03" />

@@ -1,177 +1,118 @@
 ---
-title: Combinator dan Selektor Atribut
-description: Memilih elemen berdasarkan hubungan keluarganya di pohon HTML dan berdasarkan atributnya.
+title: "Memilih lewat hubungan"
+description: "Pilih anak langsung, tetangga, dan elemen dengan atribut tertentu."
 track: css
 module: Selektor
 order: 2
-duration: 15
 level: pemula
-exercises: [css-combinator-01, css-combinator-02, css-combinator-03]
 tags: [combinator, descendant, child, sibling, atribut]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-combinator-05, css-combinator-06, css-combinator-07]
+updatedAt: 2026-12-24
 ---
 
-## Memilih lewat silsilah keluarga
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau link di menu navigasi berwarna putih, tapi link di artikel tetap biru. Haruskah aku kasih class ke setiap link?</Say>
-<Say who="bit">Nggak perlu! Kamu bisa bilang "link yang ada **di dalam** nav". Itu namanya **combinator**: selektor yang memilih berdasarkan hubungan keluarga antarelemen.</Say>
-</Chat>
+Kamu bisa memilih elemen dari letaknya di HTML, tanpa menambah class.
 
-Ingat, HTML membentuk pohon. Setiap elemen punya induk (*parent*), anak (*child*), dan saudara (*sibling*). Klik kotak-kotak di pohon ini untuk melihat hubungannya:
+## Sebelum mulai
 
-<DomTree html={`<nav><ul><li><a href="#">Beranda</a></li><li><a href="#">Menu</a></li></ul></nav><article><h2>Resep</h2><p>Baca <a href="#">resep lengkap</a></p><p>Selamat mencoba</p></article>`} />
+Kamu sudah mengenal selektor tag, class, dan "di dalam" dari materi [Selektor dasar](/belajar/css/selektor/selektor-dasar).
 
-- `ul` adalah **anak langsung** `nav`. `a` adalah **keturunan** `nav`, tapi bukan anak langsungnya.
-- `h2` dan kedua `p` adalah **saudara**, karena induknya sama: `article`.
+## Empat hubungan
 
-## 1. Descendant: spasi
-
-`nav a` artinya "setiap `a` yang ada **di dalam** `nav`, sedalam apa pun". Penulisannya cukup spasi.
-
-<TryIt>
-```html
-<style>
-  nav { background: #264653; padding: 8px; }
-  nav a { color: white; margin-right: 12px; }
-</style>
-
-<nav>
-  <a href="#">Beranda</a>
-  <a href="#">Menu</a>
-</nav>
-<p>Baca <a href="#">resep lengkap</a> di sini.</p>
-```
-</TryIt>
-
-Link di paragraf tidak ikut putih, karena ia bukan keturunan `nav`.
-
-## 2. Child: tanda lebih besar
-
-`ul > li` artinya "`li` yang merupakan **anak langsung** dari `ul`". Cucu tidak ikut.
+| Ditulis | Memilih |
+|---|---|
+| `nav a` | Semua `a` di dalam `nav`, sedalam apa pun |
+| `nav > a` | Hanya `a` yang menjadi anak **langsung** |
+| `h2 + p` | `p` yang **tepat** setelah `h2` |
+| `h2 ~ p` | Semua `p` setelah `h2`, di induk yang sama |
 
 <TryIt>
+
 ```html
 <style>
-  .menu > li { font-weight: bold; color: darkred; }
+  .menu > li { font-weight: bold; }
+  h2 + p { color: firebrick; }
 </style>
+
+<h2>Menu</h2>
+<p>Dibuat setiap pagi.</p>
+<p>Tersedia sampai habis.</p>
 
 <ul class="menu">
-  <li>Makanan
+  <li>Donat
     <ul>
-      <li>Nasi goreng</li>
-      <li>Mi ayam</li>
+      <li>Gula</li>
     </ul>
   </li>
-  <li>Minuman</li>
 </ul>
 ```
+
 </TryIt>
 
-Hanya "Makanan" dan "Minuman" yang tebal dan merah. "Nasi goreng" adalah cucu, jadi tidak terpilih. Coba ganti `>` dengan spasi dan lihat bedanya.
+Hanya paragraf pertama yang merah. "Gula" ikut tebal, padahal bukan anak langsung `.menu`. Kenapa? `font-weight` **diwariskan** dari "Donat" di atasnya. Ganti dengan `border: 1px solid` dan lihat bedanya: garis tidak diwariskan. Warisan dibahas di materi [Pewarisan](/belajar/css/cascade/pewarisan).
 
-## 3. Sibling: plus dan tilde
+## Lewat atribut
 
-- `h2 + p` memilih `p` yang **tepat setelah** `h2` (saudara persis di sebelahnya).
-- `h2 ~ p` memilih **semua** `p` saudara yang ada setelah `h2`.
+| Ditulis | Memilih |
+|---|---|
+| `[required]` | Yang punya atribut `required` |
+| `[type="tel"]` | Yang nilainya tepat `tel` |
+| `[href^="https"]` | Yang nilainya **diawali** `https` |
+| `[href$=".pdf"]` | Yang nilainya **diakhiri** `.pdf` |
 
 <TryIt>
+
 ```html
 <style>
-  h2 + p { font-size: 20px; color: teal; }
-  h3 ~ p { color: gray; }
+  a[href^="tel:"] { color: seagreen; }
+  a[href$=".pdf"] { color: firebrick; }
 </style>
 
-<h2>Kue Lapis</h2>
-<p>Paragraf pembuka, tepat setelah h2.</p>
-<p>Paragraf kedua, biasa saja.</p>
-<h3>Catatan</h3>
-<p>Abu-abu.</p>
-<p>Abu-abu juga.</p>
+<p><a href="#menu">Menu</a></p>
+<p><a href="tel:+6281200000000">Telepon Rani</a></p>
+<p><a href="menu.pdf">Unduh menu</a></p>
 ```
+
 </TryIt>
 
-<Scene action="think" say="Plus = tetangga persis. Tilde = semua tetangga setelahnya.">
+## Jangan terlalu panjang
 
-Bayangkan antrean di warung. `+` memanggil orang yang berdiri **persis** di belakang Budi. `~` memanggil **semua** orang yang antre di belakang Budi.
+`main > section > div > ul > li > a` rusak begitu satu pembungkus ditambah. Beri class pada elemennya kalau selektormu lebih dari tiga bagian.
 
-</Scene>
-
-## 4. Selektor atribut
-
-Kurung siku memilih elemen berdasarkan atributnya. Ini sangat berguna untuk form dan link.
-
-```text
-[required]          punya atribut required
-[type="email"]      atribut type persis "email"
-[href^="https"]     href diawali "https"
-[href$=".pdf"]      href diakhiri ".pdf"
-[class*="kartu"]    class mengandung "kartu"
-```
-
-<TryIt>
-```html
-<style>
-  input[required] { border: 2px solid crimson; }
-  input[type="email"] { background: #eef6ff; }
-  a[href$=".pdf"] { color: darkred; font-weight: bold; }
-  a[href^="https"]::after { content: " ↗"; }
-</style>
-
-<input placeholder="Nama (wajib)" required>
-<input type="email" placeholder="Email">
-<p><a href="menu.pdf">Unduh menu (PDF)</a></p>
-<p><a href="https://contoh.id">Situs luar</a></p>
-```
-</TryIt>
-
-## Cara membaca selektor panjang
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Baca dari **kanan ke kiri**. Bagian paling kanan adalah elemen yang akhirnya diberi gaya.
-2. `.kartu > h3 + p` dibaca: "sebuah `p`, yang tepat setelah `h3`, dan `h3` itu anak langsung `.kartu`".
-3. Kalau selektornya lebih dari tiga bagian, pertimbangkan memberi class saja. Selektor pendek lebih mudah dirawat.
+1. Hilangkan titik di menu atas saja: `nav ul { list-style: none; padding: 0; }`. Daftar lain tetap bertitik.
+2. Beri paragraf pertama setelah setiap `h2` warna abu-abu dengan `h2 + p`.
+3. Beri link telepon warna sendiri dengan `[href^="tel:"]`.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Kurang tepat" tone="coral" good={false}>
-
-```css
-body div ul li a span { color: red; }
-```
-
-Terlalu panjang dan rapuh. Pindahkan satu tag saja di HTML, gayanya langsung hilang.
-
-</Side>
-<Side title="Lebih baik" tone="teal" good>
-
-```css
-.menu a { color: red; }
-```
-
-Pendek, jelas maksudnya, dan tetap bekerja walau struktur di dalam `.menu` berubah.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `h2 + p` tidak bekerja | Ada elemen lain di antaranya | Pakai `~`, atau beri class |
+| `nav > a` tidak bekerja | `a` ada di dalam `li` | Pakai `nav a` |
+| Aturan mengenai terlalu banyak | Spasi mengenai semua keturunan | Pakai `>` |
 
 ## Ringkasan
 
 <Recap>
 
-- Spasi (`nav a`): keturunan, sedalam apa pun.
-- `>` (`ul > li`): anak langsung saja.
-- `+` (`h2 + p`): saudara tepat setelahnya. `~`: semua saudara setelahnya.
-- Kurung siku memilih berdasarkan atribut: `[type="email"]`, `[href$=".pdf"]`.
-- Baca selektor dari kanan ke kiri, dan jaga tetap pendek.
+- Spasi untuk semua di dalam, `>` untuk anak langsung.
+- `+` untuk tetangga berikutnya, `~` untuk semua setelahnya.
+- `[atribut]` memilih dari isi HTML-nya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-combinator-01" />
-<Exercise id="css-combinator-02" />
-<Exercise id="css-combinator-03" />
+<Exercise id="css-combinator-05" />
+
+<Exercise id="css-combinator-06" />
+
+<Exercise id="css-combinator-07" />

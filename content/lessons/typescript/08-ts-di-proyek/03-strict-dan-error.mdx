@@ -1,152 +1,119 @@
 ---
-title: Mode Strict dan Membaca Pesan Error
-description: Apa yang dinyalakan strict, cara membaca pesan error TypeScript dari bawah ke atas, dan kebiasaan memperbaikinya tanpa any.
+title: "Membaca Pesan Error"
+description: "Uraikan pesan yang panjang, dan perbaiki tanpa menutup alarmnya."
 track: typescript
 module: TypeScript di Proyek
 order: 3
-duration: 14
 level: menengah
-exercises: [typescript-strict-01, typescript-strict-02, typescript-strict-03]
 tags: [strict, tsconfig, error, "null", "noImplicitAny"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-strict-04, typescript-strict-05, typescript-strict-06]
+updatedAt: 2026-12-24
 ---
 
-## Pemeriksa yang ketat itu teman
+## Tujuan
 
-<Chat>
-<Say who="kamu">Pesan error TypeScript panjang dan bahasanya aneh. Boleh kumatikan saja `strict`-nya?</Say>
-<Say who="bit">Jangan. `strict` justru yang menangkap bug paling mahal: `null` dan `undefined`. Pesan error itu bisa dibaca, ada polanya. Mari kita pelajari.</Say>
-</Chat>
+Kamu tidak panik melihat pesan error, dan tahu mana perbaikan yang sungguhan.
 
-Mode strict seperti inspektur kualitas di pabrik: awalnya terasa rewel, tapi barang cacat berhenti sampai ke pelanggan.
+## Sebelum mulai
 
-## Isi strict
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
 
-```json
-{ "compilerOptions": { "strict": true } }
-```
-
-Satu baris ini menyalakan sekelompok pemeriksaan, di antaranya:
-
-<Flow>
-<FlowStep icon="bug" title="strictNullChecks">`null` dan `undefined` tidak lagi diam-diam masuk ke tipe lain</FlowStep>
-<FlowStep icon="search" title="noImplicitAny">parameter tanpa tipe tidak otomatis menjadi `any`</FlowStep>
-<FlowStep icon="puzzle" title="strictFunctionTypes">parameter callback dicek lebih teliti</FlowStep>
-<FlowStep icon="check" title="strictPropertyInitialization">properti class harus punya nilai awal</FlowStep>
-</Flow>
-
-Proyek baru sebaiknya langsung memakai `"strict": true`.
-
-## Membaca pesan error
-
-Format umumnya: kode, lalu kalimat. Contoh:
+## Baca dari kiri ke kanan
 
 ```ts
-const price: number = "8000";
+type Customer = { name: string; phone?: string };
+type Order = { customer: Customer; total: number };
+
+const order: Order = { customer: { name: "Budi", phone: 812 }, total: 14000 };
 ```
 
 <Output>
-error TS2322: Type 'string' is not assignable to type 'number'.
+src/main.ts:4:50 - error TS2322: Type 'number' is not assignable to type 'string'.
 </Output>
 
-- `TS2322` adalah nomor error; berguna untuk dicari.
-- "Type X is not assignable to type Y" berarti: kamu menaruh X di tempat yang menuntut Y.
+| Bagian | Artinya |
+|---|---|
+| `src/main.ts:4:50` | File, baris, dan huruf. Mulai dari sini |
+| `TS2322` | Nomor masalah. Bagus untuk dicari di internet |
+| `Type 'number' is not assignable to type 'string'` | "Kamu memberi angka, yang diminta teks" |
 
-Pesan yang panjang dibaca dari **baris terakhir**, karena di sanalah penyebab sebenarnya:
+Pesan yang panjang berisi beberapa baris yang makin menjorok. Baca baris **terakhir** dulu. Di situ biasanya letak bedanya.
 
-<Output>
-error TS2345: Argument of type '...' is not assignable to parameter of type 'Menu'.
-  Property 'price' is missing in type '...' but required in type 'Menu'.
-</Output>
+Kalau ada puluhan error, perbaiki yang **pertama**, lalu jalankan `npx tsc` lagi. Sisanya sering ikut hilang.
 
-Artinya: objek yang kamu kirim kurang properti `price`.
+## Perbaiki, jangan ditutup
 
-## Contoh pesan lain
+Tiga tulisan ini membuat errornya hilang tanpa memperbaiki apa pun:
 
-<Output>
-error TS7006: Parameter 'x' implicitly has an 'any' type.
-error TS18048: 'user.email' is possibly 'undefined'.
-error TS2339: Property 'nama' does not exist on type 'User'.
-</Output>
+| Tulisan | Yang terjadi |
+|---|---|
+| `phone!` | "Percayalah, ini tidak kosong." Kalau salah, program berhenti |
+| `data as Order` | "Anggap saja ini Order." Tidak diperiksa |
+| `// @ts-ignore` | Semua masalah di baris berikutnya disembunyikan |
 
-- TS7006: beri tipe pada parameter.
-- TS18048: tangani kemungkinan kosong.
-- TS2339: periksa ejaan, mungkin typo `nama` vs `name`.
-
-## Menangani null dengan benar
+Perbaikan sungguhan menjawab pertanyaannya: apa yang terjadi kalau memang kosong?
 
 ```ts
-function len(text: string | null): number {
-  return text?.length ?? 0;
+type Customer = { name: string; phone?: string };
+
+function call(customer: Customer) {
+  const { phone } = customer;
+  if (phone === undefined) return `${customer.name}: tidak ada nomor`;
+  return `${customer.name}: ${phone.replace(/^0/, "+62")}`;
+}
+
+console.log(call({ name: "Budi", phone: "0812" }));
+console.log(call({ name: "Sari" }));
+```
+
+<Output>
+Budi: +62812
+Sari: tidak ada nomor
+</Output>
+
+## `catch` memberi `unknown`
+
+Apa pun bisa dilempar, jadi periksa dulu:
+
+```ts
+try {
+  JSON.parse("bukan json");
+} catch (error) {
+  console.log(error instanceof Error ? error.name : String(error));
 }
 ```
 
-- `?.` berhenti dan menghasilkan `undefined` bila nilainya `null` atau `undefined`.
-- `??` memberi nilai cadangan bila sisi kirinya `null` atau `undefined`.
+<Output>
+SyntaxError
+</Output>
 
-<TryIt>
-```js
-function len(text) {
-  return text?.length ?? 0;
-}
-console.log(len("kopi"));
-console.log(len(null));
-console.log(len(""));
-```
-</TryIt>
+## Apa isi `strict`?
 
-Perhatikan `len("")` menghasilkan 0 karena panjang string kosong memang 0, bukan karena `??`. Bandingkan dengan `||` yang menganggap 0 dan teks kosong sebagai "kosong".
+`strict: true` menyalakan sekelompok pemeriksaan. Dua yang paling terasa: `null` dan `undefined` harus ditangani, dan parameter tanpa tipe ditolak. Memindahkan proyek JavaScript lama? Nyalakan `strict` sejak awal, lalu pindahkan file satu per satu.
 
-<Callout type="warning">
-Jangan menyelesaikan error dengan `any` atau `as`. Itu seperti mematikan alarm kebakaran. Perbaiki tipenya, atau periksa nilainya.
-</Callout>
+<Exercise id="typescript-strict-04" />
 
-## Kesalahan umum
+## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-function show(x) { ... }
-const el = document.querySelector("a") as any;
-// @ts-ignore
-broken();
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-function show(x: string) { ... }
-const el = document.querySelector("a");
-if (el) el.click();
-```
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Baca kode error dan kalimat terakhir.
-2. Cari baris yang ditandai, lihat tipe yang diharapkan dan yang diberikan.
-3. Perbaiki tipe atau nilainya.
-4. Bila tidak paham, cari kode `TS....` di dokumentasi.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Editor tidak menunjukkan error, `npx tsc` iya | File-nya dibuka tanpa folder proyeknya | **File → Open Folder** di folder yang berisi `tsconfig.json` |
+| Error lama masih tampil di VS Code | Servernya belum memuat ulang | Buka Command Palette, lalu pilih **TypeScript: Restart TS Server** |
+| Kode penuh `!` | Setiap `null` ditutup, bukan ditangani | Periksa sekali di awal, lalu `return` |
 
 ## Ringkasan
 
 <Recap>
 
-- `"strict": true` menyalakan sekelompok pemeriksaan ketat, termasuk null dan any implisit.
-- Pesan error: kode, kalimat, dan sebab sebenarnya biasanya di baris terakhir.
-- `?.` dan `??` menangani nilai kosong dengan aman.
-- Hindari `any`, `as`, dan `@ts-ignore` sebagai jalan pintas.
+- Baca file dan baris dulu, lalu "diberi apa, diminta apa".
+- Perbaiki error pertama, lalu periksa ulang.
+- `!`, `as`, dan `@ts-ignore` menutup alarm. Pakai hanya kalau kamu bisa menjelaskan alasannya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-strict-01" />
-<Exercise id="typescript-strict-02" />
-<Exercise id="typescript-strict-03" />
+<Exercise id="typescript-strict-05" />
+
+<Exercise id="typescript-strict-06" />

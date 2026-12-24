@@ -1,167 +1,133 @@
 ---
-title: Inheritance — Pewarisan Class
-description: Membuat class anak yang mewarisi properti dan method dari class induk dengan extends, memanggil constructor induk dengan super, dan meng-override method.
+title: "Inheritance"
+description: "Buat class baru dari class yang sudah ada."
 track: javascript
 module: OOP
 order: 3
-duration: 14
 level: menengah
-exercises: [javascript-inherit-01, javascript-inherit-02, javascript-inherit-03]
 tags: [inheritance, extends, super, override, OOP]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [javascript-inherit-05, javascript-inherit-06, javascript-inherit-07]
+updatedAt: 2026-12-24
 ---
 
-## Warisan sifat
+## Tujuan
 
-<Chat>
-<Say who="kamu">Saya punya class Hewan dengan nama dan umur. Lalu saya butuh class Kucing dengan semua itu plus suaranya. Harus tulis ulang semuanya?</Say>
-<Say who="bit">Tidak! Gunakan **inheritance**. Class Kucing bisa *mewarisi* semua dari Hewan, lalu menambahkan atau mengubah apa yang perlu. Kamu tidak perlu menulis ulang.</Say>
-</Chat>
+Kamu bisa memperluas sebuah class dan memilih kapan sebaiknya tidak melakukannya.
 
-Pewarisan seperti anak yang mewarisi sifat orang tua. Anak Rani mewarisi nama keluarga dan keahlian memasak, lalu menambahkan keahlian sendiri—bermain gitar. `extends` membuat pewarisan ini terjadi di JavaScript.
+## Sebelum mulai
 
-## Sintaks extends dan super
+Kamu sudah bisa membuat class dari dua materi sebelumnya.
 
-<TryIt>
-```js
-class Hewan {
-  constructor(nama, umur) {
-    this.nama = nama;
-    this.umur = umur;
-  }
-
-  perkenalan() {
-    return `${this.nama} berusia ${this.umur} tahun`;
-  }
-
-  suara() {
-    return "...";
-  }
-}
-
-class Kucing extends Hewan {
-  constructor(nama, umur, warna) {
-    super(nama, umur); // panggil constructor Hewan dulu!
-    this.warna = warna;
-  }
-
-  suara() {         // override method induk
-    return "Meow";
-  }
-
-  info() {
-    return `${super.perkenalan()}, berwarna ${this.warna}`;
-  }
-}
-
-const mochi = new Kucing("Mochi", 2, "oranye");
-console.log(mochi.perkenalan()); // dari Hewan
-console.log(mochi.suara());      // override: Meow
-console.log(mochi.info());
-```
-</TryIt>
-
-Aturan `super`:
-
-- Di constructor subclass, **harus** panggil `super(...)` sebelum mengakses `this`.
-- Di method, `super.metodInduk()` memanggil versi induk tanpa menimpa override.
-
-## Hierarki class
+## `extends` dan `super`
 
 <TryIt>
+
 ```js
-class Kendaraan {
-  constructor(merk, kecepatan) {
-    this.merk = merk;
-    this.kecepatan = kecepatan;
+class Cake {
+  constructor(name, price) {
+    this.name = name;
+    this.price = price;
   }
 
-  deskripsi() {
-    return `${this.merk} - ${this.kecepatan} km/h`;
-  }
-}
-
-class Mobil extends Kendaraan {
-  constructor(merk, kecepatan, pintu) {
-    super(merk, kecepatan);
-    this.pintu = pintu;
-  }
-
-  deskripsi() {
-    return super.deskripsi() + ` (${this.pintu} pintu)`;
+  label() {
+    return `${this.name}, Rp${this.price}`;
   }
 }
 
-class MobilListrik extends Mobil {
-  constructor(merk, kecepatan, pintu, baterai) {
-    super(merk, kecepatan, pintu);
-    this.baterai = baterai; // kapasitas kWh
+class BirthdayCake extends Cake {
+  constructor(name, price, message) {
+    super(name, price);
+    this.message = message;
   }
 
-  deskripsi() {
-    return super.deskripsi() + ` [${this.baterai} kWh]`;
+  label() {
+    return `${super.label()}, tulisan "${this.message}"`;
   }
 }
 
-const tesla = new MobilListrik("Tesla", 250, 4, 100);
-console.log(tesla.deskripsi());
-console.log(tesla instanceof Mobil);     // true
-console.log(tesla instanceof Kendaraan); // true
+const cake = new BirthdayCake("Bolu", 38000, "Selamat, Budi");
+console.log(cake.label());
+console.log(cake instanceof Cake);
 ```
+
 </TryIt>
 
-## instanceof memeriksa jenis
+- `extends Cake`: semua milik `Cake` juga ada di sini.
+- `super(name, price)`: jalankan `constructor` induknya. Harus **sebelum** memakai `this`.
+- `super.label()`: pakai method induknya, lalu tambahkan.
+- Method dengan nama yang sama mengganti milik induknya.
 
-`instanceof` mengembalikan `true` jika objek adalah instance dari class itu atau turunannya:
+## Banyak bentuk, satu cara memanggil
 
-```js
-console.log(mochi instanceof Kucing);  // true
-console.log(mochi instanceof Hewan);   // true (karena inheritance)
-console.log(mochi instanceof Array);   // false
-```
-
-<Compare>
-<Side title="Duplikasi kode (tanpa extends)" tone="coral" good={false}>
+<TryIt>
 
 ```js
-class Kucing {
-  constructor(nama, umur, warna) {
-    this.nama = nama;      // duplikat dari Hewan
-    this.umur = umur;      // duplikat dari Hewan
-    this.warna = warna;
+class Payment {
+  pay(total) {
+    return `Bayar Rp${total}`;
   }
-  perkenalan() { ... }     // duplikat dari Hewan
+}
+class Cash extends Payment {}
+class Card extends Payment {
+  pay(total) {
+    return `Kartu: Rp${total + 2500}`;
+  }
+}
+
+for (const payment of [new Cash(), new Card()]) {
+  console.log(payment.pay(50000));
 }
 ```
 
-</Side>
-<Side title="Inheritance (dengan extends)" tone="teal" good>
+</TryIt>
+
+Perulangannya tidak perlu tahu jenis pembayarannya. Ini disebut *polymorphism*.
+
+## Error buatan sendiri
+
+Pemakaian yang paling sering kamu temui:
 
 ```js
-class Kucing extends Hewan {
-  constructor(nama, umur, warna) {
-    super(nama, umur); // delegasi ke Hewan
-    this.warna = warna;
+class StockError extends Error {
+  constructor(cake, left) {
+    super(`${cake} tersisa ${left}`);
+    this.name = "StockError";
+    this.left = left;
   }
-  // perkenalan() diwarisi otomatis
 }
 ```
 
-</Side>
-</Compare>
+Di `catch`, `error instanceof StockError` membedakannya dari kegagalan lain.
+
+## "Adalah" atau "punya"?
+
+Pakai `extends` hanya kalau kalimat "X **adalah** Y" benar. Kue ulang tahun adalah kue. Keranjang **punya** kue, tapi bukan kue: simpan kuenya di dalam daftar.
+
+Lebih dari dua tingkat biasanya menyulitkan. Satu perubahan di atas mengubah semua yang di bawahnya.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Must call super constructor` | `this` dipakai sebelum `super()` | Pindahkan `super()` ke baris pertama |
+| Namanya `undefined` | Argumen tidak diteruskan ke `super` | `super(name, price)` |
+| Method memanggil dirinya terus | `this.label()` di dalam `label()` | `super.label()` |
+
+## Ringkasan
 
 <Recap>
 
-- `extends` membuat subclass yang mewarisi properti dan method dari parent.
-- `super(...)` di constructor memanggil constructor parent — wajib sebelum `this`.
-- `super.method()` di method memanggil versi parent dari method tersebut.
-- Subclass bisa **override** method dengan mendefinisikan method yang sama.
-- `instanceof` cek apakah objek adalah instance dari class atau parent-nya.
+- `extends` mewarisi, `super` memanggil induknya.
+- Method dengan nama yang sama menggantikan.
+- Pakai hanya untuk hubungan "adalah".
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-inherit-01" />
-<Exercise id="javascript-inherit-02" />
-<Exercise id="javascript-inherit-03" />
+<Exercise id="javascript-inherit-05" />
+
+<Exercise id="javascript-inherit-06" />
+
+<Exercise id="javascript-inherit-07" />

@@ -1,163 +1,126 @@
 ---
-title: Pengantar HTML API
-description: Kemampuan tambahan dari browser, seperti menyimpan data, mengetahui lokasi, dan seret-lalu-lepas, sebagai jembatan menuju JavaScript.
+title: "Kemampuan browser"
+description: "Simpan catatan pengunjung dan minta lokasi dengan izin."
 track: html
 module: HTML Lanjutan
 order: 5
-duration: 12
 level: menengah
-exercises: [html-api-01, html-api-02, html-api-03]
 tags: [api, localstorage, geolocation, "drag and drop", draggable]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [html-api-05, html-api-06, html-api-07]
+updatedAt: 2026-12-24
 ---
 
-## Browser punya banyak kemampuan tersembunyi
+## Tujuan
 
-<Chat>
-<Say who="kamu">Website bisa tahu lokasiku, mengingat tema gelap pilihanku, bahkan mengakses kamera. Itu fitur HTML?</Say>
-<Say who="bit">Itu **Web API**: kemampuan yang disediakan browser dan dipanggil lewat JavaScript. HTML menyediakan panggungnya, JavaScript yang memanggilnya. Materi ini adalah jembatan kecil sebelum kamu belajar JavaScript.</Say>
-</Chat>
+Kamu tahu apa saja yang bisa dilakukan browser, dan bisa menyimpan data kecil di laptop pengunjung.
 
-**API** (*Application Programming Interface*) itu seperti **menu di restoran**. Kamu tidak perlu tahu cara dapur memasak. Cukup pesan dari menu, dan hidangannya datang. Browser punya "menu" berisi ratusan kemampuan siap pakai.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="database" title="Web Storage">Menyimpan data kecil di browser</FlowStep>
-<FlowStep icon="globe" title="Geolocation">Mengetahui lokasi pengguna, dengan izin</FlowStep>
-<FlowStep icon="puzzle" title="Drag and Drop">Menyeret dan melepas elemen</FlowStep>
-<FlowStep icon="hp" title="Dan lainnya">Kamera, notifikasi, getar, clipboard</FlowStep>
-</Flow>
+Materi ini memakai sedikit JavaScript. Kamu belum perlu memahami setiap barisnya. Yang penting, kamu tahu kemampuannya ada.
 
-## Web Storage: browser yang bisa mengingat
+## Yang bisa diminta ke browser
 
-`localStorage` adalah laci kecil di browser pengguna. Isinya tetap ada walaupun browser ditutup.
+Browser menyediakan kemampuan yang dipanggil lewat JavaScript. Namanya **Web API**.
+
+| Kemampuan | Nama | Perlu izin? |
+|---|---|---|
+| Menyimpan data kecil | `localStorage` | Tidak |
+| Mengetahui lokasi | `navigator.geolocation` | Ya |
+| Menyalin teks | `navigator.clipboard` | Kadang |
+| Membuka menu bagikan di HP | `navigator.share` | Tidak |
+| Kamera dan mikrofon | `navigator.mediaDevices` | Ya |
+
+## `localStorage`: ingat setelah ditutup
 
 ```js
-// Menyimpan: nama laci dan isinya, selalu berupa teks
-localStorage.setItem("tema", "gelap");
-
-// Mengambil
-const tema = localStorage.getItem("tema"); // "gelap"
-
-// Menghapus
-localStorage.removeItem("tema");
+localStorage.setItem("buyer", "Budi");
+const buyer = localStorage.getItem("buyer");
+localStorage.removeItem("buyer");
 ```
 
-Coding Class sendiri memakai cara ini untuk menyimpan progres belajarmu: level yang sudah selesai, XP, dan streak. Coba buka DevTools, tab **Application**, lalu **Local Storage**.
+| Baris | Hasilnya |
+|---|---|
+| `setItem(nama, isi)` | Menyimpan |
+| `getItem(nama)` | Mengambil. `null` kalau belum ada |
+| `removeItem(nama)` | Menghapus |
 
-<Compare>
-<Side title="localStorage" tone="teal">
+Isinya selalu **teks**. Angka `6` yang disimpan kembali sebagai `"6"`. Untuk daftar atau object, ubah dulu:
 
-- Tetap tersimpan sampai dihapus.
-- Contoh: tema pilihan, progres, draf tulisan.
+<TryIt>
 
-</Side>
-<Side title="sessionStorage" tone="sky">
+```js
+const order = { cake: "Donat", amount: 6 };
 
-- Hilang saat tab ditutup.
-- Contoh: isian form sementara di satu tab.
+const text = JSON.stringify(order);
+console.log(text);
 
-</Side>
-</Compare>
+const back = JSON.parse(text);
+console.log(back.amount + 1);
+```
 
-<Callout type="warning">
-Jangan simpan password atau data rahasia di Web Storage. Siapa pun yang memakai komputer itu, atau script jahat di halamanmu, bisa membacanya.
-</Callout>
+</TryIt>
 
-<Callout type="info">
-Contoh di atas tidak memakai tombol Coba Sendiri. Kotak Coba Sendiri dikurung dengan `sandbox` demi keamanan, dan salah satu yang dikunci justru akses penyimpanan. Coba kodenya di Console DevTools browsermu.
-</Callout>
+Jangan menyimpan password atau data rahasia di sana. Setiap skrip di halamanmu bisa membacanya.
 
-## Geolocation: di mana pengguna berada?
+## Meminta lokasi
 
 ```js
 navigator.geolocation.getCurrentPosition(
-  (posisi) => {
-    console.log("Lintang:", posisi.coords.latitude);
-    console.log("Bujur:", posisi.coords.longitude);
-  },
-  () => console.log("Pengguna menolak memberi lokasi"),
+  (place) => console.log(place.coords.latitude, place.coords.longitude),
+  (problem) => console.log("Tidak diizinkan:", problem.message),
 );
 ```
 
-<Scene action="think" say="Boleh aku tahu lokasimu? Kamu yang memutuskan.">
+Ada dua fungsi: satu kalau diizinkan, satu kalau ditolak. Selalu siapkan yang kedua. Mintalah lokasi hanya **setelah** pengunjung menekan tombol yang menjelaskan alasannya, bukan begitu halaman dibuka.
 
-Browser **selalu meminta izin** dulu sebelum memberikan lokasi. Pengguna bisa menolak, dan kodemu harus siap menghadapi penolakan itu. Geolocation juga hanya bekerja di halaman `https://`.
+Lokasi dan kamera hanya bekerja di `https://` atau `localhost`.
 
-</Scene>
-
-Contoh pemakaian: mencari toko terdekat, mengisi alamat otomatis, atau menampilkan cuaca setempat.
-
-## Drag and Drop: seret lalu lepas
-
-Atribut HTML `draggable="true"` membuat elemen bisa diseret. JavaScript lalu menentukan apa yang terjadi saat elemen dilepas.
-
-<TryIt>
-```html
-<style>
-  .kotak { display: flex; gap: 12px; }
-  .zona { flex: 1; min-height: 120px; border: 3px dashed #888; padding: 8px; }
-  .zona.siap { background: #fff3b0; }
-  .kartu { padding: 8px; margin: 4px 0; background: gold; border: 2px solid #333; cursor: grab; }
-</style>
-
-<div class="kotak">
-  <div class="zona" id="belum"><strong>Belum</strong>
-    <p class="kartu" draggable="true" id="t1">Belajar HTML</p>
-    <p class="kartu" draggable="true" id="t2">Belajar CSS</p>
-  </div>
-  <div class="zona" id="selesai"><strong>Selesai</strong></div>
-</div>
-
-<script>
-  document.querySelectorAll(".kartu").forEach((kartu) => {
-    kartu.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", kartu.id));
-  });
-
-  document.querySelectorAll(".zona").forEach((zona) => {
-    zona.addEventListener("dragover", (e) => { e.preventDefault(); zona.classList.add("siap"); });
-    zona.addEventListener("dragleave", () => zona.classList.remove("siap"));
-    zona.addEventListener("drop", (e) => {
-      e.preventDefault();
-      zona.classList.remove("siap");
-      zona.append(document.getElementById(e.dataTransfer.getData("text/plain")));
-    });
-  });
-</script>
-```
-</TryIt>
-
-Seret kartu "Belajar HTML" ke kolom Selesai. Papan tugas seperti ini dipakai di banyak aplikasi kerja tim.
-
-<Callout type="important">
-Drag and drop sulit dipakai dengan keyboard dan di sebagian HP. Selalu sediakan cara lain untuk hasil yang sama, misalnya tombol "Pindahkan ke Selesai". Latihan susun kode di Coding Class juga menyediakan tombol panah untuk alasan ini.
-</Callout>
-
-## Pola yang selalu sama
-
-Hampir semua Web API dipakai dengan pola yang mirip. Kamu akan melihatnya terus saat belajar JavaScript:
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. **Ambil** sesuatu: elemen, atau objek seperti `navigator.geolocation`.
-2. **Panggil** kemampuannya: `getCurrentPosition()`, `setItem()`.
-3. **Tanggapi** hasilnya: lewat fungsi yang dijalankan saat data siap atau saat sesuatu terjadi.
+1. Buka `halaman/pesan.html` dengan Live Server. Pastikan `script.js` sudah terhubung.
+2. Tulis di `script.js`:
+
+```js
+const field = document.querySelector("#buyer");
+
+if (field) {
+  field.value = localStorage.getItem("buyer") ?? "";
+  field.addEventListener("input", () => localStorage.setItem("buyer", field.value));
+}
+```
+
+3. Ketik namamu, tutup tab-nya, lalu buka lagi. Namamu masih ada.
+4. Lihat isinya di DevTools: tab **Application** (Chrome) atau **Storage** (Firefox dan Safari), lalu **Local Storage**.
 
 </Steps>
+
+`if (field)` mencegah error di halaman yang tidak punya kolom itu, karena `script.js` dipakai semua halaman.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `6 + 1` menjadi `61` | Yang diambil adalah teks | Ubah dengan `Number(...)` |
+| Tersimpan `[object Object]` | Object disimpan langsung | Pakai `JSON.stringify` |
+| Lokasi langsung ditolak | Dibuka sebagai file atau `http://` | Pakai Live Server atau `https://` |
 
 ## Ringkasan
 
 <Recap>
 
-- Web API adalah kemampuan bawaan browser yang dipanggil lewat JavaScript, seperti memesan dari menu restoran.
-- `localStorage` menyimpan data kecil secara permanen, `sessionStorage` hanya selama tab terbuka. Jangan simpan data rahasia.
-- Geolocation selalu meminta izin pengguna dan hanya bekerja di `https://`.
-- `draggable="true"` membuat elemen bisa diseret, JavaScript menangani saat dilepas. Sediakan juga cara tanpa seret.
-- Polanya: ambil, panggil, tanggapi.
+- Web API adalah kemampuan browser yang dipanggil lewat JavaScript.
+- `localStorage` menyimpan teks di laptop pengunjung.
+- Minta izin setelah tombol ditekan, dan siapkan jawaban kalau ditolak.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-api-01" />
-<Exercise id="html-api-02" />
-<Exercise id="html-api-03" />
+<Exercise id="html-api-05" />
+
+<Exercise id="html-api-06" />
+
+<Exercise id="html-api-07" />

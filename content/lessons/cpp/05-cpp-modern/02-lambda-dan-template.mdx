@@ -1,97 +1,138 @@
 ---
-title: Lambda dan Template
-description: Tulis fungsi kecil di tempat dengan lambda, dan tulis satu fungsi untuk banyak tipe dengan template.
+title: "Lambda dan Template"
+description: "Fungsi kecil di tempat, dan fungsi yang bisa untuk semua tipe."
 track: cpp
 module: C++ Modern
 order: 2
-duration: 8
 level: lanjut
-exercises: [cpp-lambda-01, cpp-lambda-02]
 tags: [lambda, capture, template, generic]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-lambda-03, cpp-lambda-04, cpp-lambda-05]
+updatedAt: 2026-12-24
 ---
+
+## Tujuan
+
+Kamu bisa memberi aturan urut sendiri, dan menulis satu fungsi untuk banyak tipe.
+
+## Sebelum mulai
+
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
 
 ## Lambda: fungsi tanpa nama
 
-<Chat>
-<Say who="kamu">Aku mau sort pemain dari skor terbesar. Harus bikin fungsi terpisah?</Say>
-<Say who="bit">Tidak perlu. Tulis fungsi kecilnya langsung di tempat dengan **lambda**.</Say>
-</Chat>
+Buat `filter.cpp`:
 
 ```cpp
-std::vector<int> scores = {70, 95, 80};
-std::sort(scores.begin(), scores.end(), [](int a, int b) {
-    return a > b;
-});
-// 95 80 70
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <vector>
+
+struct Cake {
+    std::string name;
+    int price;
+};
+
+int main() {
+    std::vector<Cake> menu = {{"Tart", 15000}, {"Donat", 7000}, {"Pai", 12000}};
+
+    std::sort(menu.begin(), menu.end(), [](const Cake& a, const Cake& b) { return a.price < b.price; });
+    for (const auto& cake : menu) std::cout << cake.name << " ";
+    std::cout << "\n";
+
+    int budget = 12000;
+    auto affordable = std::count_if(menu.begin(), menu.end(), [budget](const Cake& cake) { return cake.price <= budget; });
+    std::cout << "Terjangkau: " << affordable << "\n";
+}
 ```
 
-<Flow>
-<FlowStep icon="bag" title="[ ]">Capture: ambil variabel dari luar</FlowStep>
-<FlowStep icon="list" title="( )">Parameter</FlowStep>
-<FlowStep icon="code" title="{ }">Badan fungsi</FlowStep>
-</Flow>
+```bash
+g++ -std=c++20 -Wall filter.cpp -o filter
+```
 
-## Capture: membawa variabel dari luar
-
-```cpp
-int bonus = 10;
-auto addBonus = [bonus](int s) { return s + bonus; };
-std::cout << addBonus(50) << "\n";
-
-int count = 0;
-auto tick = [&count]() { count++; };
-tick();
-tick();
-std::cout << count << "\n";
+```bash
+./filter
 ```
 
 <Output>
-60
-2
+Donat Pai Tart 
+Terjangkau: 2
 </Output>
 
-<Compare>
-<Side title="[bonus]" tone="sky">
+```text
+[budget] (const Cake& cake) { return cake.price <= budget; }
+   │              │                       │
+ dibawa       parameter                  isi
+```
 
-Menyalin nilainya saat lambda dibuat.
-
-</Side>
-<Side title="[&count]" tone="teal">
-
-Memakai variabel aslinya, jadi perubahannya terasa di luar.
-
-</Side>
-</Compare>
+| Kurung siku | Yang dibawa dari luar |
+|---|---|
+| `[]` | Tidak ada |
+| `[budget]` | Salinan `budget` |
+| `[&budget]` | `budget` yang asli, bisa diubah |
 
 ## Template: satu fungsi, banyak tipe
 
+Buat `largest.cpp`:
+
 ```cpp
+#include <iostream>
+#include <string>
+#include <vector>
+
 template <typename T>
-T biggest(T a, T b) {
-    return a > b ? a : b;
+T largest(const std::vector<T>& items) {
+    T best = items.at(0);
+    for (const auto& item : items) {
+        if (item > best) best = item;
+    }
+    return best;
 }
 
-biggest(3, 9);                                       // 9
-biggest(2.5, 1.5);                                   // 2.5
-biggest(std::string("apel"), std::string("jeruk"));  // jeruk
+int main() {
+    std::cout << largest<int>({7000, 15000, 12000}) << "\n";
+    std::cout << largest<std::string>({"Budi", "Sari", "Dewi"}) << "\n";
+}
 ```
 
-<Scene action="happy" say="Satu cetakan, compiler yang memperbanyak!">
-`T` adalah tempat kosong untuk tipe. Saat kamu memanggil `biggest(3, 9)`, compiler membuatkan versi `int` secara otomatis. `std::vector<T>` juga dibuat dengan cara yang sama.
-</Scene>
+```bash
+g++ -std=c++20 -Wall largest.cpp -o largest
+```
+
+```bash
+./largest
+```
+
+<Output>
+15000
+Sari
+</Output>
+
+`T` diganti dengan tipe yang kamu pakai. Compiler membuat satu versi untuk `int` dan satu untuk `std::string`. `std::vector<int>` juga dibuat dengan cara ini.
+
+<Exercise id="cpp-lambda-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `variable 'budget' cannot be implicitly captured` | Kurung sikunya kosong | `[budget]` |
+| Angka aneh dari lambda yang jalan belakangan | `[&]` membawa variabel yang sudah tidak ada | Bawa salinannya |
+| Error template yang sangat panjang | Tipenya tidak punya operasi yang dipakai, misalnya `>` | Baca baris yang menyebut **file-mu** |
 
 ## Ringkasan
 
 <Recap>
 
-- Lambda: `[capture](parameter) { badan }`.
-- `[x]` menyalin, `[&x]` memakai variabel aslinya.
-- `template <typename T>` membuat fungsi atau class untuk tipe apa pun.
+- `[bawaan](parameter) { isi }`.
+- Lambda cocok untuk `sort`, `count_if`, dan `find_if`.
+- `template <typename T>` untuk semua tipe.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-lambda-01" />
-<Exercise id="cpp-lambda-02" />
+<Exercise id="cpp-lambda-04" />
+
+<Exercise id="cpp-lambda-05" />

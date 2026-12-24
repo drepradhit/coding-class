@@ -1,103 +1,151 @@
 ---
-title: If dan Switch
-description: Ambil keputusan dengan if, else if, else, operator ternary, dan switch.
+title: "Mengambil keputusan dengan if dan switch"
+description: "Beri diskon, tolak uang yang kurang, dan buat menu pilihan."
 track: c
 module: Alur Program
 order: 1
-duration: 7
 level: pemula
-exercises: [c-if-01, c-if-02]
 tags: [if, else, switch, ternary]
-updatedAt: 2026-12-06
+duration: 17
+exercises: [c-if-03, c-if-04, c-if-05]
+updatedAt: 2026-12-24
 ---
 
-## if, else if, else
+## Tujuan
+
+Kamu bisa membuat program memilih jalan yang berbeda berdasarkan sebuah syarat.
+
+## Sebelum mulai
+
+Lanjutkan dari `kasir.c`, atau buat file baru `diskon.c`.
+
+## Bentuk if
 
 ```c
-int score = 78;
-
-if (score >= 80) {
-    printf("Lulus dengan baik\n");
-} else if (score >= 60) {
-    printf("Lulus\n");
+if (syarat) {
+    // dijalankan kalau benar
+} else if (syarat_lain) {
+    // dicek hanya kalau yang pertama salah
 } else {
-    printf("Remedial\n");
+    // dijalankan kalau semuanya salah
+}
+```
+
+| Tulisan | Arti |
+|---|---|
+| `a == b` | Sama dengan |
+| `a != b` | Tidak sama dengan |
+| `a < b`, `a >= b` | Kurang dari, lebih dari atau sama dengan |
+| `a && b` | Keduanya benar |
+| `a \|\| b` | Salah satu benar |
+
+`=` mengisi variabel, `==` membandingkan. Dua hal yang sangat berbeda.
+
+## Diskon dan uang kurang
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int total, bayar;
+    printf("Total: ");
+    if (scanf("%d", &total) != 1) return 1;
+
+    if (total >= 200000) {
+        total = total - total * 20 / 100;
+    } else if (total >= 100000) {
+        total = total - total * 10 / 100;
+    }
+    printf("Setelah diskon: %d\n", total);
+
+    printf("Bayar: ");
+    if (scanf("%d", &bayar) != 1) return 1;
+    if (bayar < total) {
+        printf("Uang kurang %d\n", total - bayar);
+    } else {
+        printf("Kembalian %d\n", bayar - total);
+    }
+    return 0;
+}
+```
+
+Ketik `120000`, lalu `100000`:
+
+<Output>
+Total: 120000
+Setelah diskon: 108000
+Bayar: 100000
+Uang kurang 8000
+</Output>
+
+Urutan syaratnya penting. Kalau `>= 100000` ditulis lebih dulu, belanja 250000 berhenti di sana dan hanya mendapat 10%.
+
+## switch untuk pilihan tetap
+
+`switch` cocok kalau kamu membandingkan satu nilai dengan beberapa pilihan pasti:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int menu;
+    printf("1. Kopi  2. Teh : ");
+    if (scanf("%d", &menu) != 1) return 1;
+
+    switch (menu) {
+        case 1:
+            printf("Kopi 15000\n");
+            break;
+        case 2:
+            printf("Teh 8000\n");
+            break;
+        default:
+            printf("Menu tidak ada\n");
+    }
+    return 0;
 }
 ```
 
 <Output>
-Lulus
+1. Kopi  2. Teh : 2
+Teh 8000
 </Output>
 
-<Compare>
-<Side title="Python" tone="sky" good>
+`break` menghentikan `switch`. Tanpa itu, program terus menjalankan pilihan di bawahnya.
 
-`if score >= 80:` lalu indentasi.
+## Coba ubah
 
-</Side>
-<Side title="C" tone="sun" good>
+<Steps>
 
-Kondisi dalam kurung `( )`, isi dalam kurung kurawal.
+1. Tambahkan pilihan 3, Roti 12000.
+2. Hapus `break` pertama, compile, lalu pilih `1`. Lihat apa yang ikut tampil, lalu kembalikan.
+3. Buat pembeli yang membayar pas mendapat tulisan "Uang pas".
 
-</Side>
-</Compare>
+</Steps>
 
-<Callout type="warning">
-`if (x = 5)` mengisi x dengan 5, lalu selalu dianggap benar. Untuk membandingkan, pakai `==`.
-</Callout>
+## Kesalahan yang sering terjadi
 
-## Ternary: if-else satu baris
-
-```c
-int age = 16;
-printf("%s\n", age >= 17 ? "boleh" : "belum boleh");
-```
-
-<Output>
-belum boleh
-</Output>
-
-## switch: banyak pilihan pasti
-
-<Scene action="think" say="Menu nomor 2... Teh!">
-Kalau pilihannya berupa nilai pasti (1, 2, 3 atau 'a', 'b'), `switch` lebih rapi daripada deretan `else if`.
-</Scene>
-
-```c
-int menu = 2;
-
-switch (menu) {
-    case 1:
-        printf("Kopi\n");
-        break;
-    case 2:
-        printf("Teh\n");
-        break;
-    default:
-        printf("Menu tidak ada\n");
-}
-```
-
-<Output>
-Teh
-</Output>
-
-<Chat>
-<Say who="kamu">Kalau `break` lupa ditulis?</Say>
-<Say who="bit">Eksekusi "jatuh" ke `case` berikutnya dan ikut menjalankannya. Hampir selalu itu bug, jadi tulis `break` di setiap case.</Say>
-</Chat>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Syarat selalu benar | Menulis `if (menu = 1)` | Pakai `==`. `-Wall` akan memperingatkanmu |
+| Isi `if` selalu jalan | Ada titik koma: `if (a > b);` | Hapus titik koma setelah kurung |
+| Dua menu tampil sekaligus | Lupa `break` | Akhiri setiap `case` dengan `break;` |
+| Diskon terbesar tidak pernah tercapai | Syarat yang lebih longgar ditulis dulu | Mulai dari syarat yang paling ketat |
 
 ## Ringkasan
 
 <Recap>
 
-- `if (kondisi) { ... } else if (...) { ... } else { ... }`.
-- `kondisi ? a : b` untuk pilihan singkat.
-- `switch` untuk nilai pasti; akhiri setiap `case` dengan `break`, dan `default` untuk sisanya.
+- `if` memeriksa syarat, `else` menangani sisanya.
+- `==` membandingkan, `=` mengisi.
+- `switch` untuk pilihan yang pasti, dan setiap `case` butuh `break`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-if-01" />
-<Exercise id="c-if-02" />
+<Exercise id="c-if-03" />
+
+<Exercise id="c-if-04" />
+
+<Exercise id="c-if-05" />

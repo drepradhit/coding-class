@@ -1,107 +1,158 @@
 ---
-title: Recursion Basics
-description: A function that calls itself, with a base case and a recursive case.
+title: "Recursion Basics"
+description: "A function that calls itself, with a problem that keeps getting smaller."
 track: dsa
 module: Recursion
 order: 1
-duration: 14
 level: pemula
-exercises: [dsa-rec-01, dsa-rec-02, dsa-rec-03]
 tags: [recursion, "base case", factorial]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [dsa-rec-04, dsa-rec-05, dsa-rec-06, dsa-rec-07]
+updatedAt: 2026-12-24
 ---
 
-## Matryoshka dolls
+## Goal
 
-<Chat>
-<Say who="kamu">A function calling itself? Won't it loop forever?</Say>
-<Say who="bit">It can, if there's no stopping point. Think of matryoshka dolls: open one, a smaller doll is inside, and so on until the smallest solid doll. That's the stopping point.</Say>
-</Chat>
+You can write a recursive function with two parts: when to stop, and how to make the problem smaller.
 
-<Scene action="think" say="Big problem = a smaller similar problem">
+## Before you start
 
-Recursion splits a problem into a smaller version of the same problem, until it's so small that the answer is known right away.
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
-</Scene>
+## Boxes inside boxes
 
-<KeyTerm term="Base case">The simplest condition, answered directly without calling itself. It stops the recursion.</KeyTerm>
+Rani gets a present: a box with another box inside, with another box inside that. To count them: "Open one, then **do the same** with what is inside, until it is empty."
 
-<KeyTerm term="Recursive case">The part that calls the function itself with a smaller problem.</KeyTerm>
+Every recursive function has two parts:
 
-## Countdown
+1. **Base case:** the smallest situation, which you answer at once. This is where the function stops.
+2. **Recursive step:** do a little, then call yourself with a **smaller** problem.
+
+## A countdown
 
 <TryIt>
+
 ```js
 function countdown(n) {
-  if (n === 0) {          // base case
-    console.log("Selesai!");
+  if (n === 0) {               // base case
+    console.log("Go!");
     return;
   }
   console.log(n);
-  countdown(n - 1);       // recursive case: smaller problem
+  countdown(n - 1);            // a smaller problem
 }
 
 countdown(3);
 ```
+
 </TryIt>
 
-## Factorial
+Every call gets closer to 0. That is why it always stops.
 
-`5! = 5 x 4 x 3 x 2 x 1`. Notice: `5! = 5 x 4!`. A big problem is made of a smaller one of the same kind.
+## Giving an answer back
 
-```text
-fact(4) = 4 * fact(3)
-fact(3) = 3 * fact(2)
-fact(2) = 2 * fact(1)
-fact(1) = 1              <- base case
-```
+`3!` (factorial) means `3 × 2 × 1`. Notice that `3!` is the same as `3 × 2!`. The same problem, one smaller.
 
 <TryIt>
+
 ```js
-function fact(n) {
-  if (n <= 1) return 1;     // base case
-  return n * fact(n - 1);   // recursive case
+function factorial(n) {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
 }
 
-console.log(fact(1), fact(4), fact(5));
+console.log(factorial(3));
+console.log(factorial(5));
 ```
+
 </TryIt>
 
-<MemorySteps code={`function sumTo(n) {\n  if (n === 0) return 0;\n  return n + sumTo(n - 1);\n}\nsumTo(3);`} steps={[{ line: 5, vars: { n: "3" }, note: "Call sumTo(3)." }, { line: 3, vars: { n: "3" }, note: "3 + sumTo(2): wait for sumTo(2)." }, { line: 3, vars: { n: "2" }, note: "2 + sumTo(1): wait again." }, { line: 3, vars: { n: "1" }, note: "1 + sumTo(0): wait again." }, { line: 2, vars: { n: "0" }, note: "Base case: return 0." }, { line: 3, vars: { n: "1" }, note: "1 + 0 = 1, back up." }, { line: 3, vars: { n: "2" }, note: "2 + 1 = 3." }, { line: 3, vars: { n: "3" }, note: "3 + 3 = 6. Final result." }]} />
+```text
+factorial(3)
+= 3 * factorial(2)
+= 3 * (2 * factorial(1))
+= 3 * (2 * 1)
+= 6
+```
+
+## Trust the call
+
+Do not follow every call in your head. Just answer three questions:
 
 <Steps>
 
-1. Write the base case first: when do we stop?
-2. Write the recursive case: split into a smaller problem.
-3. Make sure every call **gets closer** to the base case.
+1. What is the smallest problem, and what is its answer?
+2. **Assume** that the call with the smaller problem is right.
+3. How do you use that answer for this problem?
 
 </Steps>
 
+For example, adding up a list of prices.
+
+<TryIt>
+
+```js
+function sum(prices) {
+  if (prices.length === 0) return 0;          // 1. empty: 0
+  const [first, ...rest] = prices;
+  return first + sum(rest);                   // 2 and 3
+}
+
+console.log(sum([4000, 15000, 90000]));
+```
+
+</TryIt>
+
+## When does recursion fit?
+
+When the data itself is nested: folders in folders, replies in comments, or categories in categories.
+
+<TryIt>
+
+```js
+const shop = {
+  name: "shop",
+  children: [
+    { name: "cakes", children: [{ name: "donut", children: [] }, { name: "pie", children: [] }] },
+    { name: "drinks", children: [] },
+  ],
+};
+
+function show(item, depth = 0) {
+  console.log("  ".repeat(depth) + item.name);
+  for (const child of item.children) show(child, depth + 1);
+}
+show(shop);
+```
+
+</TryIt>
+
+The base case is hidden here: empty `children` call nothing. To count straight from 1 to 10, a plain `for` is simpler.
+
 ## Common mistakes
 
-<Compare>
-<Side title="No base case" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `Maximum call stack size exceeded` | There is no base case, or you never reach it | Make sure every call gets closer to it |
+| The result is `undefined` or `NaN` | You forgot `return` before the call | `return n * factorial(n - 1)` |
+| It does not stop for `-1` | The base case is only `n === 0` | Use `n <= 0` |
 
-`function f(n) { return f(n - 1); }` never stops, eventually a "Maximum call stack" error.
-
-</Side>
-<Side title="With a base case" tone="teal" good>
-
-`if (n === 0) return 0;` stops the chain of calls.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- Recursion: a function calls itself with a smaller problem.
-- A base case is required.
-- Every call must move toward the base case.
+- The base case stops, the recursive step makes it smaller.
+- Assume the smaller call is right, then use its answer.
+- Recursion fits nested data.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-rec-01" />
-<Exercise id="dsa-rec-02" />
-<Exercise id="dsa-rec-03" />
+<Exercise id="dsa-rec-04" />
+
+<Exercise id="dsa-rec-05" />
+
+<Exercise id="dsa-rec-06" />
+
+<Exercise id="dsa-rec-07" />

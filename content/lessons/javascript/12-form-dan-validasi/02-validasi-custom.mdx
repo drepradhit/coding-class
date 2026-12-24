@@ -1,159 +1,135 @@
 ---
-title: Validasi Form Custom
-description: Memvalidasi input sebelum submit, menampilkan pesan error yang aksesibel, dan memberikan umpan balik visual kepada pengguna.
+title: "Validasi form"
+description: "Beri tahu kolom mana yang salah dan cara membetulkannya."
 track: javascript
 module: Form dan Validasi
 order: 2
-duration: 14
 level: pemula
-exercises: [javascript-validasi-01, javascript-validasi-02, javascript-validasi-03]
 tags: [validasi, form, error, "pesan error", aksesibel]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-validasi-05, javascript-validasi-06, javascript-validasi-07]
+updatedAt: 2026-12-24
 ---
 
-## Validasi yang ramah
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau form saya salah diisi, gimana caranya kasih tahu pengguna tanpa pakai alert yang mengganggu?</Say>
-<Say who="bit">Tampilkan pesan error **di dekat** input yang bermasalah, dalam elemen khusus. Lebih jelas, lebih aksesibel, dan tidak memutus alur pengguna.</Say>
-</Chat>
+Form pesananmu menolak isian yang salah dengan pesan yang jelas di sebelah kolomnya.
 
-Validasi HTML bawaan (`required`, `type="email"`) bagus untuk kasus sederhana. Tapi untuk pesan dalam bahasa Indonesia, aturan khusus (panjang minimal, format nama, dll.), kamu butuh validasi JavaScript.
+## Sebelum mulai
 
-## Pola dasar
+Kamu sudah bisa membaca form dari materi [Membaca form](/belajar/javascript/form-dan-validasi/membaca-input).
 
-Setiap input punya span pesan di bawahnya. Saat ada kesalahan, kita tampilkan span itu. Saat benar, kita sembunyikan.
+## Mulai dari HTML
+
+`required`, `type="email"`, `min`, dan `maxlength` sudah memeriksa banyak hal tanpa JavaScript. Pakai JavaScript hanya untuk aturan yang tidak bisa ditulis di HTML, misalnya "jumlah tidak boleh lebih dari stok".
+
+## Pisahkan aturan dari tampilan
 
 <TryIt>
-```html
-<style>
-  .field { margin-bottom: 12px; }
-  .error-msg { color: #dc2626; font-size: 0.85em; display: none; }
-  input.error { border: 2px solid #dc2626; }
-</style>
 
-<form id="daftar">
-  <div class="field">
-    <label>Nama:<br />
-      <input id="nama" type="text" />
-    </label>
-    <span class="error-msg" id="err-nama">Nama minimal 2 karakter.</span>
-  </div>
-  <div class="field">
-    <label>Email:<br />
-      <input id="email" type="email" />
-    </label>
-    <span class="error-msg" id="err-email">Email tidak valid.</span>
-  </div>
-  <button type="submit">Daftar</button>
+```js
+function checkOrder({ name, phone, qty }) {
+  const errors = {};
+
+  if (name.trim() === "") errors.name = "Isi namamu.";
+  if (!/^08\d{8,11}$/.test(phone)) errors.phone = "Tulis nomor seperti 081234567890.";
+  if (!Number.isInteger(qty) || qty < 1) errors.qty = "Pesan minimal 1.";
+  else if (qty > 20) errors.qty = "Paling banyak 20 per pesanan.";
+
+  return errors;
+}
+
+console.log(checkOrder({ name: "", phone: "123", qty: 50 }));
+console.log(checkOrder({ name: "Budi", phone: "081234567890", qty: 6 }));
+```
+
+</TryIt>
+
+Function ini tidak menyentuh halaman, jadi mudah dicoba. Object kosong berarti semuanya benar.
+
+`/^08\d{8,11}$/` adalah pola: diawali `08`, lalu 8 sampai 11 angka. Pola dibahas di modul 19.
+
+## Tampilkan di sebelah kolomnya
+
+<TryIt>
+
+```html
+<form id="order" novalidate>
+  <label for="qty">Jumlah</label>
+  <input id="qty" name="qty" type="number" aria-describedby="qty-error" />
+  <p id="qty-error" style="color: firebrick"></p>
+  <button>Pesan</button>
 </form>
-<p id="ok"></p>
 
 <script>
-  function showError(inputId, errId) {
-    document.getElementById(inputId).classList.add("error");
-    document.getElementById(errId).style.display = "block";
-  }
+  const form = document.querySelector("#order");
+  const input = document.querySelector("#qty");
+  const error = document.querySelector("#qty-error");
 
-  function clearError(inputId, errId) {
-    document.getElementById(inputId).classList.remove("error");
-    document.getElementById(errId).style.display = "none";
-  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const qty = Number(input.value);
+    const message = qty >= 1 && qty <= 20 ? "" : "Isi 1 sampai 20.";
 
-  document.getElementById("daftar").addEventListener("submit", (e) => {
-    e.preventDefault();
-    let valid = true;
-
-    const nama = document.getElementById("nama").value.trim();
-    if (nama.length < 2) {
-      showError("nama", "err-nama");
-      valid = false;
-    } else {
-      clearError("nama", "err-nama");
-    }
-
-    const email = document.getElementById("email").value;
-    if (!email.includes("@") || !email.includes(".")) {
-      showError("email", "err-email");
-      valid = false;
-    } else {
-      clearError("email", "err-email");
-    }
-
-    if (valid) {
-      document.getElementById("ok").textContent = "Berhasil mendaftar!";
-    }
+    error.textContent = message;
+    input.setAttribute("aria-invalid", String(message !== ""));
+    if (message) input.focus();
+    else console.log("Pesanan diterima:", qty);
   });
 </script>
 ```
+
 </TryIt>
 
-## Validasi real-time
+- `novalidate` mematikan pesan bawaan browser, karena kamu membuat sendiri.
+- `aria-describedby` menghubungkan pesan dengan kolomnya untuk pembaca layar.
+- Kosongkan pesannya saat sudah benar.
+- `focus()` membawa orang langsung ke kolom yang salah.
 
-Tampilkan error **saat pengguna meninggalkan** field (blur), bukan hanya saat submit:
+## Pesan yang baik
 
-<TryIt>
-```html
-<input id="pw" type="password" placeholder="Kata sandi (min. 8 karakter)" />
-<span id="err-pw" style="color:red;font-size:.85em"></span>
+| Buruk | Baik |
+|---|---|
+| "Input tidak valid" | "Tulis nomor seperti 081234567890" |
+| "Error!" | "Paling banyak 20 per pesanan" |
 
-<script>
-  document.getElementById("pw").addEventListener("blur", (e) => {
-    const err = document.getElementById("err-pw");
-    if (e.target.value.length < 8) {
-      err.textContent = "Kata sandi terlalu pendek.";
-    } else {
-      err.textContent = "";
-    }
-  });
-</script>
-```
-</TryIt>
+Katakan apa yang harus dilakukan, dan jangan menghapus yang sudah diketik orang.
+
+## Bukan untuk keamanan
+
+Siapa pun bisa mematikan JavaScript atau mengirim data langsung ke server. Pemeriksaan di browser untuk kenyamanan. Server harus memeriksa lagi.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Siapkan `<span>` kosong di bawah setiap input.
-2. Validasi di handler submit (dan/atau blur untuk real-time).
-3. Jika salah: tambahkan class `error` ke input, tampilkan span pesan.
-4. Jika benar: hapus class `error`, kosongkan span.
-5. Hanya lanjutkan jika semua field valid (`valid === true`).
+1. Tambahkan pemeriksaan jumlah dan nomor WhatsApp di form pesananmu.
+2. Coba kosong, `0`, `abc`, dan yang benar.
 
 </Steps>
 
-## Aturan validasi umum
+## Kesalahan yang sering terjadi
 
-```js
-// Tidak boleh kosong
-if (!value.trim()) return "Wajib diisi.";
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Kolom kosong dianggap 0 | `Number("")` adalah 0 | Periksa minimalnya |
+| Pesannya tetap ada setelah dibetulkan | Tidak dikosongkan | Selalu isi `textContent`, juga dengan `""` |
+| Spasi dianggap nama | `" "` bukan `""` | `trim()` dulu |
 
-// Panjang minimal
-if (value.length < 8) return "Minimal 8 karakter.";
-
-// Format email sederhana
-if (!value.includes("@")) return "Email tidak valid.";
-
-// Hanya angka
-if (!/^\d+$/.test(value)) return "Hanya angka.";
-
-// Konfirmasi password
-if (pw1 !== pw2) return "Kata sandi tidak cocok.";
-```
-
-<Callout type="tip">
-Untuk aksesibilitas, tambahkan `aria-describedby="id-span-error"` di input sehingga pembaca layar mengumumkan pesan error ketika input difokuskan.
-</Callout>
+## Ringkasan
 
 <Recap>
 
-- Siapkan elemen pesan error di HTML, sembunyikan dengan CSS.
-- Tampilkan saat validasi gagal, sembunyikan saat benar.
-- Validasi di `submit` untuk final check, di `blur` untuk umpan balik cepat.
-- Gunakan flag `valid` untuk memastikan semua field benar sebelum lanjut.
+- Aturan di satu function, tampilan di tempat lain.
+- Pesan di sebelah kolomnya, berisi cara membetulkannya.
+- Server tetap harus memeriksa lagi.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-validasi-01" />
-<Exercise id="javascript-validasi-02" />
-<Exercise id="javascript-validasi-03" />
+<Exercise id="javascript-validasi-05" />
+
+<Exercise id="javascript-validasi-06" />
+
+<Exercise id="javascript-validasi-07" />

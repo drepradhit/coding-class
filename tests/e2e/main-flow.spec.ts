@@ -9,20 +9,19 @@ test("landing → HTML track → TryIt → exercise → progress on dashboard", 
   await page.getByRole("link", { name: "Lihat semua course" }).click();
   await expect(page).toHaveURL(/\/belajar$/);
   await page.locator('a[href="/belajar/html/pengenalan/apa-itu-html"]', { hasText: "Mulai" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Apa Itu HTML?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Apa itu HTML?" })).toBeVisible();
 
   await page.getByRole("button", { name: "Coba Sendiri" }).first().click();
   await expect(page.locator(".cm-editor").first()).toBeVisible();
 
-  const blank = page.getByRole("region", { name: "Lengkapi judul paling besar" });
-  await blank.getByLabel("Bagian kosong 1").fill("h1");
-  await blank.getByLabel("Bagian kosong 2").fill("h1");
-  await blank.getByRole("button", { name: "Cek Jawaban" }).click();
+  const quiz = page.getByRole("region", { name: "Tugas HTML" });
+  await quiz.getByText("HTML hanya memberi arti").click();
+  await quiz.getByRole("button", { name: "Cek Jawaban" }).click();
   await expect(page.getByRole("status").filter({ hasText: "+20 XP" })).toBeVisible();
 
   await page.getByRole("link", { name: "Coding Class, ke beranda" }).filter({ visible: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Halo, Pelajar!" })).toBeVisible();
-  await expect(page.getByText("Apa Itu HTML?")).toBeVisible();
+  await expect(page.getByText("Apa itu HTML?")).toBeVisible();
   await expect(page.getByRole("link", { name: "Lanjutkan" })).toHaveAttribute("href", "/belajar/html/pengenalan/apa-itu-html");
   await page.getByRole("link", { name: "Profil dan pengaturan" }).click();
   await expect(page.getByRole("main").getByText("20", { exact: true })).toBeVisible();

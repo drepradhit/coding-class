@@ -1,163 +1,80 @@
 ---
-title: Domains, DNS, and Hosting
-description: How a site's name becomes a server address, and where a website actually "lives".
+title: "Domains, DNS and hosting"
+description: "Look up a domain's real address and see what a site needs to go online."
 track: mulai-ngoding
 module: How the Web Works
 order: 4
-duration: 14
 level: pemula
-exercises: [mulai-ngoding-domain-01, mulai-ngoding-domain-02, mulai-ngoding-domain-03]
 tags: [domain, dns, "ip address", hosting, deploy]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [mulai-ngoding-domain-04, mulai-ngoding-domain-05, mulai-ngoding-domain-06]
+updatedAt: 2026-12-24
 ---
 
-When you type a site's name, the browser somehow knows which server to contact. In this lesson you'll learn how, and meet three terms that always come up when building a website: domain, DNS, and hosting.
+## Goal
 
-## House, address, and phone book
+You can look up the IP address of a domain and know what you need before others can open your site.
 
-<Chat>
-<Say who="kamu">If I want my own website, what do I need?</Say>
-<Say who="bit">Three things. A house to keep the files in, an address that's easy to remember, and a phone book so people can find your house from that address.</Say>
-</Chat>
+## Before you start
 
-<Flow>
-<FlowStep icon="home" title="Hosting = the house">The server where the site's files are stored</FlowStep>
-<FlowStep icon="user" title="Domain = the name">An easy name, like `budishop.id`</FlowStep>
-<FlowStep icon="search" title="DNS = the phone book">Turns the name into a numeric address</FlowStep>
-</Flow>
+The practice uses the terminal on this page. You do not need to buy a domain to learn this.
 
-## IP addresses: a computer's real address
+## Things people mix up
 
-Every device on the internet has an **IP address**, a string of numbers like `104.18.12.33`. That's the real address used to deliver data packets, like a full street address with house number and postcode.
+| Word | Meaning | Like |
+|---|---|---|
+| **Domain** | A site's name, such as `ranicakes.com` | The shop's name |
+| **IP address** | A computer's number address, such as `10.10.0.5` | Its map coordinates |
+| **DNS** | The service that turns a name into a number | A phone book |
+| **Hosting** | The computer that stores the site and is always on | The shop building |
 
-The problem: numbers like that are hard to remember. Nobody wants to type `104.18.12.33` every time they visit an online shop. It's like a friend's phone number: you save it in your contacts under a name instead of memorizing the digits.
+People remember names, computers need numbers. DNS connects the two.
 
-## Domains: names that are easy to remember
+## Watch DNS work
 
-A **domain** is a name for a site. Domains are read right to left, from most general to most specific:
+<Run cmd={"dig +short toko.lab"} />
 
-```text
-blog.budishop.co.id
- │      │     └─┴── TLD and second level: .co.id (businesses in Indonesia)
- │      └────────── the name you register: budishop
- └───────────────── subdomain: blog
-```
+`dig` asks DNS: "What is the address of `toko.lab`?" Your browser does the same each time you open a site.
 
-- The **TLD** (*top-level domain*) is the rightmost part: `.com`, `.org`, `.id`. The `.id` domain is for Indonesia.
-- The **domain name** is the part you register, like `budishop`.
-- A **subdomain** is the part in front, like `www.` or `blog.`. The domain owner can create these freely.
+## Practice
 
-Domains are rented yearly through a domain provider. As long as you keep renewing, the name is yours.
+Press **Open terminal** and work through the steps one at a time.
 
-## DNS: the internet's phone book
+<Exercise id="mulai-ngoding-domain-04" />
 
-**DNS** (*Domain Name System*) translates domains into IP addresses.
+## Putting your own site online
 
 <Steps>
 
-1. You type `budishop.id` into the browser.
-2. The browser asks a DNS server: "What's the IP address of `budishop.id`?"
-3. The DNS server answers: "`104.18.12.33`."
-4. The browser sends an HTTP request to that IP address.
-5. The server at that address sends back the page.
+1. **Prepare the files.** At least one `index.html`.
+2. **Choose hosting.** For a simple page, GitHub Pages is free. We cover it in the [Git](/belajar/git) course.
+3. **Use the free address first.** It looks like `rani.github.io`.
+4. **Buy a domain if you need one.** You rent it per year, then point its DNS at your hosting.
 
 </Steps>
 
-<Scene action="think" say="budishop.id... what's its number again?">
-DNS answers are usually stored for a while (**cached**) on your device, so the next visit doesn't need to ask again. That's why domain setting changes sometimes take hours to show up: many devices still hold the old answer.
-</Scene>
+For learning, steps 1 to 3 are enough and cost nothing.
 
-Simulate DNS with a small program. It keeps a "phone book" and looks up the address for a domain:
+## Common mistakes
 
-<TryIt>
-```js
-// A tiny pretend DNS: domain name → IP address
-const phoneBook = {
-  "budishop.id": "104.18.12.33",
-  "sitistall.com": "172.67.1.10",
-};
-
-function lookup(domain) {
-  const ip = phoneBook[domain];
-  if (ip) return domain + " → " + ip;
-  return domain + " → not found";
-}
-
-console.log(lookup("budishop.id"));
-console.log(lookup("sitistall.com"));
-console.log(lookup("typo-shop.id"));
-```
-</TryIt>
-
-If the domain is mistyped, DNS can't find an address and the browser shows a message like "this site can't be reached".
-
-## Hosting: a home for your website
-
-**Hosting** is a service that provides a server to store and run your website so it's reachable 24 hours a day. If the domain is the name on the gate, hosting is the house.
-
-```text
-Static hosting  → for finished HTML, CSS, JS files. Many are free:
-                  GitHub Pages, Vercel, Netlify
-Shared hosting  → small sites sharing one server with many others
-VPS / cloud     → your own server, full control, needs more skill
-```
-
-<Compare>
-<Side title="Shared hosting" tone="sky">
-
-- Like a boarding house: one building, many tenants
-- Cheap and convenient
-- If the neighbors get busy, you feel it too
-
-</Side>
-<Side title="VPS / cloud" tone="sun">
-
-- Like owning a house
-- Set up anything you like
-- You maintain it yourself
-
-</Side>
-</Compare>
-
-For learning and portfolios, free static hosting is usually more than enough. Uploading a website to hosting is called **deploying**.
-
-<Callout type="tip">
-No domain of your own? No problem. Free static hosting usually gives you a subdomain, like `yourname.github.io` or `yourproject.vercel.app`. You'll try this in the Git and GitHub module.
-</Callout>
-
-## Common misunderstandings
-
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- "Buying a domain automatically gives me somewhere to store my site."
-- "A domain is bought once, forever."
-- "The website on my laptop can already be opened by everyone."
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Domains and hosting are separate things, even if often sold together.
-- Domains are rented and must be renewed, usually yearly.
-- A site has to be deployed to hosting before others can reach it.
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| A new domain does not open yet | DNS changes take time, from minutes up to about two days | Wait, then check with `dig` |
+| The site is gone after a year | The domain was not renewed | Turn on automatic renewal |
+| You own a domain but there is no site | A domain is only a name | You also need hosting, free or paid |
 
 ## Summary
 
 <Recap>
 
-- An IP address is every device's real, numeric address on the internet.
-- A domain is an easy-to-remember name made of a subdomain, a name, and a TLD.
-- DNS translates domains into IP addresses, and answers are cached for a while.
-- Hosting is the server where a website is stored. Uploading it is called deploying.
-- For learning, free static hosting like GitHub Pages or Vercel is enough.
+- DNS turns a domain name into an IP address.
+- A domain is the name, hosting is where the files live.
+- While learning, use free hosting and a free address.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-domain-01" />
-<Exercise id="mulai-ngoding-domain-02" />
-<Exercise id="mulai-ngoding-domain-03" />
+<Exercise id="mulai-ngoding-domain-05" />
+
+<Exercise id="mulai-ngoding-domain-06" />

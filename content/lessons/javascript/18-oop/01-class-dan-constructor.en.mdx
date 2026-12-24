@@ -1,130 +1,118 @@
 ---
-title: Class and Constructor
-description: Creating object blueprints with class, initializing properties with constructor, writing methods, and creating many instances from one class.
+title: "Classes"
+description: "Make a mould for many objects of the same shape."
 track: javascript
 module: OOP
 order: 1
-duration: 15
 level: menengah
-exercises: [javascript-class-01, javascript-class-02, javascript-class-03]
 tags: [class, constructor, method, instance, OOP, "object-oriented"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-class-05, javascript-class-06, javascript-class-07]
+updatedAt: 2026-12-24
 ---
 
-## A blueprint for many objects
+## Goal
 
-<Chat>
-<Say who="kamu">I need to create many product objects with the same structure. Do I have to do them one by one?</Say>
-<Say who="bit">No! Use a **class** as a mold (blueprint). Define it once, create as many as you need with the `new` keyword.</Say>
-</Chat>
+You can write a class, make objects from it and know when you need one.
 
-Think of a cookie cutter. The cutter is the `class` — the shape is the same but the filling differs. Each cookie cut out is an **instance**: one real object from that mold.
+## Before you start
 
-## Basic class syntax
+You know methods and `this` from [Methods and this](/belajar/javascript/object/method-dan-this).
+
+## A cake mould
+
+One mould, many cakes. The class is the mould, the objects are the cakes:
 
 <TryIt>
+
 ```js
-class Product {
+class Cake {
   constructor(name, price) {
     this.name = name;
     this.price = price;
-    this.stock = 0; // default value
+    this.stock = 0;
   }
 
-  info() {
-    return `${this.name} - Rp${this.price.toLocaleString("id-ID")}`;
+  bake(qty) {
+    this.stock += qty;
   }
 
-  addStock(amount) {
-    this.stock += amount;
-    return this;  // for method chaining
+  label() {
+    return `${this.name}: ${this.stock} left`;
   }
 }
 
-const coffee = new Product("Arabica Coffee", 45000);
-const tea = new Product("Green Tea", 25000);
+const donut = new Cake("Donut", 4000);
+const sponge = new Cake("Sponge", 38000);
 
-console.log(coffee.info());
-coffee.addStock(50);
-console.log("Coffee stock:", coffee.stock);
-console.log("Tea stock:", tea.stock); // separate from coffee
+donut.bake(12);
+console.log(donut.label());
+console.log(sponge.label());
 ```
+
 </TryIt>
 
-Key points:
+- `constructor` runs once, when you write `new Cake(...)`. It sets the starting content.
+- `this` is the object being made or used.
+- Each object has its own content. Baking donuts does not change the sponge.
+- Class names start with a capital. There are no commas between methods.
 
-- `constructor` is called automatically at `new`.
-- `this` inside a class refers to the created instance.
-- Every instance has its **own copy of properties** but **shares methods**.
+## A class or a plain object?
 
-## Methods work like functions
+| Situation | Use |
+|---|---|
+| Only data | A plain object: `{ name, price }` |
+| Just one, with a few abilities | An object with methods |
+| Many, each with data and abilities | A class |
+
+Many good JavaScript programs have no classes at all. Do not make one just to look tidy.
+
+## Refuse wrong data early
 
 <TryIt>
+
 ```js
-class Cart {
-  constructor() {
-    this.items = [];
-    this.discount = 0;
-  }
-
-  add(item, price) {
-    this.items.push({ item, price });
-  }
-
-  total() {
-    const subtotal = this.items.reduce((sum, i) => sum + i.price, 0);
-    return subtotal * (1 - this.discount);
-  }
-
-  setDiscount(percent) {
-    this.discount = percent / 100;
+class Cake {
+  constructor(name, price) {
+    if (price <= 0) throw new Error("The price must be above 0");
+    this.name = name;
+    this.price = price;
   }
 }
 
-const cart = new Cart();
-cart.add("Coffee", 15000);
-cart.add("Bread", 8000);
-cart.setDiscount(10);
-console.log("Total:", cart.total()); // 20700
+try {
+  new Cake("Donut", -5);
+} catch (error) {
+  console.log(error.message);
+}
 ```
+
 </TryIt>
 
-<MemorySteps code={`class Product {\n  constructor(name, price) {\n    this.name = name;\n    this.price = price;\n  }\n}\nconst coffee = new Product("Coffee", 15000);\nconst tea    = new Product("Tea",    8000);`} steps={[{ line: 1, vars: {}, note: "Class Product is defined" }, { line: 7, vars: { coffee: "Product {name:'Coffee',price:15000}" }, note: "new Product(...) creates the first instance" }, { line: 8, vars: { tea: "Product {name:'Tea',price:8000}" }, note: "Second instance, separate from coffee" }]} />
+That way, a `Cake` with a negative price never exists.
 
-## Class vs object literal
+## Common mistakes
 
-```js
-// Object literal: one object, one-off
-const coffee = { name: "Coffee", price: 15000 };
+| What you see | Cause | Fix |
+|---|---|---|
+| `Class constructor Cake cannot be invoked without 'new'` | `new` is missing | `new Cake(...)` |
+| `name is not defined` in a method | `this.` is missing | `this.name` |
+| `Unexpected token ','` | There is a comma between methods | Remove it |
 
-// Class: create many with new
-class Product { ... }
-const coffee = new Product("Coffee", 15000);
-const tea    = new Product("Tea", 8000);
-```
-
-<Steps>
-
-1. Define a class with `class ClassName { }`.
-2. Add `constructor(params)` to store initial data.
-3. Use `this.property = value` inside the constructor.
-4. Add methods (functions inside the class) for behavior.
-5. Create instances with `const obj = new ClassName(args)`.
-
-</Steps>
+## Summary
 
 <Recap>
 
-- `class` is a mold for creating many similar objects.
-- `constructor(...)` runs automatically at `new`, stores initial data.
-- `this` inside a class refers to the instance being created/used.
-- Methods are functions inside the class that can be called on each instance.
-- Each instance has its own properties; methods are shared among instances.
+- A class is a mould, `new` makes an object from it.
+- `constructor` sets the first data through `this`.
+- If it is only data, a plain object is enough.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-class-01" />
-<Exercise id="javascript-class-02" />
-<Exercise id="javascript-class-03" />
+<Exercise id="javascript-class-05" />
+
+<Exercise id="javascript-class-06" />
+
+<Exercise id="javascript-class-07" />

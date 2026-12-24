@@ -1,97 +1,164 @@
 ---
-title: Menangani Error dengan Exception
-description: Tangkap error dengan try dan catch supaya program tidak berhenti mendadak, dan lempar error sendiri dengan throw.
+title: "Exception"
+description: "Tangani kegagalan tanpa membuat program berhenti."
 track: java
 module: Java Lanjut
 order: 1
-duration: 7
 level: menengah
-exercises: [java-exception-01, java-exception-02]
 tags: [exception, try, catch, finally, throw]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-exception-03, java-exception-04, java-exception-05]
+updatedAt: 2026-12-24
 ---
 
-## Saat sesuatu salah
+## Tujuan
 
-<Chat>
-<Say who="kamu">Pengguna ngetik "abc" padahal aku minta angka.</Say>
-<Say who="komputer">`Exception in thread "main" java.lang.NumberFormatException: For input string: "abc"`</Say>
-<Say who="bit">Program langsung berhenti. Kita bisa **menangkap** error itu dan menanganinya dengan sopan.</Say>
-</Chat>
+Kamu bisa menangkap error, melempar error sendiri, dan membaca pesannya.
 
-```java
-String input = "abc";
-try {
-    int n = Integer.parseInt(input);
-    System.out.println("Angkamu " + n);
-} catch (NumberFormatException e) {
-    System.out.println("Itu bukan angka, coba lagi.");
-} finally {
-    System.out.println("Selesai memeriksa.");
-}
-```
+## Sebelum mulai
 
-<Output>
-Itu bukan angka, coba lagi.
-Selesai memeriksa.
-</Output>
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
 
-<Flow>
-<FlowStep icon="code" title="try">Coba jalankan</FlowStep>
-<FlowStep icon="bug" title="catch">Kalau error jenis ini, lakukan ini</FlowStep>
-<FlowStep icon="check" title="finally">Selalu jalan, error atau tidak</FlowStep>
-</Flow>
+## Tangkap dan lempar
 
-## Melempar error sendiri
+Buat `Parse.java`:
 
 ```java
-static void setAge(int age) {
-    if (age < 0) {
-        throw new IllegalArgumentException("Umur tidak boleh negatif");
+public class Parse {
+    static int readQuantity(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Bukan angka: " + text);
+            return 0;
+        }
     }
-    System.out.println("Umur disimpan: " + age);
-}
 
-try {
-    setAge(-3);
-} catch (IllegalArgumentException e) {
-    System.out.println("Gagal: " + e.getMessage());
+    static int sell(int stock, int quantity) {
+        if (quantity > stock) {
+            throw new IllegalArgumentException("Stok tinggal " + stock);
+        }
+        return stock - quantity;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(readQuantity(" 3 "));
+        System.out.println(readQuantity("tiga"));
+
+        try {
+            sell(4, 10);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ditolak: " + e.getMessage());
+        } finally {
+            System.out.println("Kasir siap lagi");
+        }
+    }
 }
 ```
 
+```bash
+java Parse.java
+```
+
 <Output>
-Gagal: Umur tidak boleh negatif
+3
+Bukan angka: tiga
+0
+Ditolak: Stok tinggal 4
+Kasir siap lagi
 </Output>
 
-<Compare>
-<Side title="Unchecked" tone="sky">
+| Kata | Artinya |
+|---|---|
+| `try` | Coba ini |
+| `catch (Jenis e)` | Kalau gagal dengan jenis ini, lakukan itu |
+| `finally` | Jalan bagaimanapun hasilnya |
+| `throw` | Laporkan masalah, dan berhenti di sini |
 
-Turunan `RuntimeException`, misalnya `NullPointerException`. Tidak wajib ditangkap, biasanya tanda bug.
+Tangkap jenis yang **kamu tahu cara menanganinya**. `catch (Exception e) {}` yang kosong menyembunyikan semua masalah, termasuk salah ketikmu sendiri.
 
-</Side>
-<Side title="Checked" tone="sun">
+## Yang wajib ditangani
 
-Misalnya `IOException` saat membaca file. Compiler **mewajibkan** kamu menangkapnya atau menulis `throws`.
+Membaca file bisa gagal karena hal di luar programmu. Java memaksa kamu memikirkannya. Buat `Unchecked.java`:
 
-</Side>
-</Compare>
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-<Callout type="warning">
-Jangan menulis `catch (Exception e) { }` yang kosong. Error jadi tersembunyi dan bug sulit dicari.
-</Callout>
+public class Unchecked {
+    public static void main(String[] args) {
+        Files.readString(Path.of("orders.txt"));
+    }
+}
+```
+
+```bash
+javac Unchecked.java
+```
+
+<Output>
+Unchecked.java:6: error: unreported exception IOException; must be caught or declared to be thrown
+        Files.readString(Path.of("orders.txt"));
+                        ^
+</Output>
+
+Buat `Notes.java`, yang menanganinya:
+
+```java
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class Notes {
+    public static void main(String[] args) {
+        Path file = Path.of("orders.txt");
+        try {
+            Files.writeString(file, "Sari\nBudi\n");
+            System.out.println(Files.readAllLines(file).size() + " baris");
+            Files.readString(Path.of("missing.txt"));
+        } catch (IOException e) {
+            System.out.println("Gagal membaca: " + e.getMessage());
+        }
+    }
+}
+```
+
+```bash
+java Notes.java
+```
+
+<Output>
+2 baris
+Gagal membaca: missing.txt
+</Output>
+
+| Jenis | Contoh | Wajib ditangani? |
+|---|---|---|
+| Checked | `IOException` | Ya. `try`, atau tulis `throws IOException` di method-nya |
+| Unchecked | `IllegalArgumentException`, `NullPointerException` | Tidak. Biasanya kesalahan di kode |
+
+<Exercise id="java-exception-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `unreported exception IOException; must be caught or declared to be thrown` | Checked exception belum ditangani | `try` atau `throws` |
+| Program diam saja padahal gagal | `catch` kosong | Tampilkan `e.getMessage()` |
+| File tetap terbuka | Tidak ditutup saat gagal | `try (var reader = Files.newBufferedReader(file)) { ... }` menutupnya sendiri |
 
 ## Ringkasan
 
 <Recap>
 
-- `try` berisi kode yang mungkin gagal, `catch` menangani jenis error tertentu.
-- `finally` selalu dijalankan.
-- `throw new ...Exception("pesan")` melempar error sendiri.
-- Checked exception wajib ditangani; unchecked biasanya tanda bug.
+- Tangkap jenis yang spesifik.
+- `throw new IllegalArgumentException(pesan)` untuk masukan yang salah.
+- `IOException` wajib ditangani.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-exception-01" />
-<Exercise id="java-exception-02" />
+<Exercise id="java-exception-04" />
+
+<Exercise id="java-exception-05" />

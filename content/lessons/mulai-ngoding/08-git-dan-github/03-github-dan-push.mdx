@@ -1,102 +1,100 @@
 ---
-title: GitHub, Push, dan Clone
-description: Menyimpan repositori di GitHub dengan push, dan mengunduh proyek orang lain dengan clone.
+title: "GitHub dan push"
+description: "Buat akun, buat repo kosong, lalu kirim proyekmu dari laptop."
 track: mulai-ngoding
 module: Git dan GitHub
 order: 3
-duration: 12
 level: pemula
-exercises: [mulai-ngoding-github-01, mulai-ngoding-github-02, mulai-ngoding-github-03]
 tags: [github, push, pull, clone, remote]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [mulai-ngoding-github-04, mulai-ngoding-github-05, mulai-ngoding-github-06]
+updatedAt: 2026-12-24
 ---
 
-Sejauh ini riwayat proyekmu hanya ada di satu laptop. Kalau laptopnya rusak, semuanya hilang. GitHub menyimpannya di internet, dan sekaligus menjadi portofolio yang bisa dilihat orang.
+## Tujuan
 
-<Chat>
-<Say who="kamu">Jadi GitHub itu seperti Google Drive untuk kode?</Say>
-<Say who="bit">Mirip, tapi lebih pintar. Dia paham riwayat commit, jadi beberapa orang bisa bekerja di proyek yang sama tanpa saling menimpa.</Say>
-</Chat>
+Kamu bisa mengirim proyek ke GitHub, mengirim perubahan berikutnya, dan mengambil proyek dengan `git clone`.
 
-## Alur dari laptop ke GitHub
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="user" title="Buat akun">Daftar gratis di github.com</FlowStep>
-<FlowStep icon="home" title="Buat repo kosong">Tombol New repository</FlowStep>
-<FlowStep icon="terminal" title="Hubungkan dan kirim">`remote add`, lalu `push`</FlowStep>
-</Flow>
+Kamu sudah bisa `git add` dan `git commit`. Di terminal halaman ini, repo GitHub-nya hanya tiruan, jadi kamu bisa berlatih sebelum punya akun.
 
-## Mengirim proyek ke GitHub
+## Kenapa GitHub?
 
-Setelah membuat repositori kosong di GitHub, salin alamatnya, lalu jalankan di terminal proyekmu:
+- Kalau laptopmu rusak, kodenya tetap ada.
+- Orang lain bisa melihat dan membantu.
+- Calon pemberi kerja bisa melihat hasil belajarmu.
 
-```bash
-git init
-git add .
-git commit -m "First commit"
-git branch -M main
-git remote add origin https://github.com/rani/toko-kue.git
-git push -u origin main
-```
+## Alurnya
+
+| Urutan | Yang dilakukan | Di mana |
+|---|---|---|
+| 1 | Membuat repo kosong | Web GitHub |
+| 2 | `git remote add origin <alamat>` | Terminal, satu kali |
+| 3 | `git push -u origin main` | Terminal, pertama kali |
+| 4 | `git push` | Terminal, setiap ada commit baru |
+
+- **Remote** adalah alamat repo di internet. Namanya biasanya `origin`.
+- **Push** berarti mengirim commit dari laptop ke remote.
+
+<Run before={"git init --bare https://github.com/budi/resep.git\ngit config --global user.name \"Budi\"\ngit config --global user.email \"budi@contoh.com\"\nmkdir resep\ncd resep\ngit init\necho \"Donat 5000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah menu donat\""} cmd={"git remote add origin https://github.com/budi/resep.git\ngit push -u origin main"} />
+
+`-u` membuat Git mengingat tujuannya. Setelah itu cukup `git push`.
+
+## Praktik
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
+
+<Exercise id="mulai-ngoding-github-04" />
+
+## Lakukan di GitHub asli
 
 <Steps>
 
-1. `git remote add origin ...` memberi nama `origin` pada alamat repositori di GitHub.
-2. `git push` mengirim commit dari laptop ke `origin`.
-3. Opsi `-u` mengingat tujuannya, jadi lain kali cukup `git push`.
+1. Buka [github.com](https://github.com), tekan **Sign up**, lalu ikuti langkahnya sampai email-mu terverifikasi.
+2. Tekan tanda **+** di kanan atas, lalu **New repository**.
+3. Isi **Repository name**, misalnya `belajar-web`.
+4. Pilih **Public**. **Jangan** centang apa pun yang lain, supaya repo-nya benar-benar kosong.
+5. Tekan **Create repository**, lalu salin alamat yang berakhiran `.git`.
+6. Di terminal laptopmu, masuk ke folder proyek dan jalankan `git remote add origin` dan `git push -u origin main` seperti di atas, dengan alamatmu sendiri.
+7. Refresh halaman GitHub. File-mu muncul di sana.
 
 </Steps>
 
-<Callout type="info">
-GitHub meminta autentikasi saat push pertama. Ikuti petunjuk di layar, biasanya lewat browser atau token akses pribadi. Jangan pernah membagikan token itu.
-</Callout>
+Saat `push` pertama, Git meminta kamu masuk. Di Windows, jendela browser terbuka otomatis. Di macOS dan Linux, cara termudah adalah memasang [GitHub CLI](https://cli.github.com), lalu menjalankan `gh auth login`. Password akun GitHub tidak bisa dipakai di terminal.
 
-## Mengunduh proyek: clone dan pull
-
-<Compare>
-<Side title="git clone" tone="sky">
-
-- Menyalin repositori yang belum ada di komputermu
-- Dilakukan satu kali di awal
-
-</Side>
-<Side title="git pull" tone="sun">
-
-- Mengambil commit terbaru ke repo yang sudah ada
-- Dilakukan setiap mau melanjutkan pekerjaan
-
-</Side>
-</Compare>
+## Mengambil proyek yang sudah ada
 
 ```bash
-git clone https://github.com/rani/toko-kue.git
-cd toko-kue
-git pull
+git clone https://github.com/budi/resep.git
 ```
 
-## Jangan unggah yang rahasia
+`clone` menyalin seluruh repo beserta riwayatnya. Pakai sekali per proyek. Setelah itu, `git pull` mengambil commit terbaru.
 
-Repositori publik bisa dilihat siapa saja. Jangan commit kata sandi, kunci API, atau file `.env`. Daftarkan file yang ingin diabaikan di file bernama `.gitignore`:
+<Callout type="warning">
+Repo **Public** bisa dibaca siapa pun. Jangan pernah commit password, kunci API, atau data pribadi.
+</Callout>
 
-```text
-.env
-node_modules/
-.DS_Store
-```
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `remote origin already exists` | Remote sudah pernah dibuat | Cek dengan `git remote -v`, atau ganti dengan `git remote set-url origin <alamat>` |
+| `src refspec main does not match any` | Belum ada commit, atau nama branch-nya `master` | Commit dulu, atau `git branch -M main` |
+| `rejected` saat push | GitHub punya commit yang belum ada di laptop | `git pull`, lalu `git push` |
 
 ## Ringkasan
 
 <Recap>
 
-- GitHub menyimpan repositori di internet dan menjadi portofolio.
-- `git remote add origin` menghubungkan, `git push` mengirim.
-- `git clone` menyalin repo baru, `git pull` mengambil pembaruan.
-- Jangan commit data rahasia. Pakai `.gitignore`.
+- Commit tersimpan di laptop, push mengirimnya ke GitHub.
+- Pertama kali `git push -u origin main`, berikutnya `git push`.
+- `clone` sekali di awal, `pull` setiap mau melanjutkan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="mulai-ngoding-github-01" />
-<Exercise id="mulai-ngoding-github-02" />
-<Exercise id="mulai-ngoding-github-03" />
+<Exercise id="mulai-ngoding-github-05" />
+
+<Exercise id="mulai-ngoding-github-06" />

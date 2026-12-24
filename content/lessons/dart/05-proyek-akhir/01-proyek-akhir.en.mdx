@@ -1,0 +1,234 @@
+---
+title: "Final Project: Rani's Till"
+description: "A till in a tidy Dart project, with tests and a record of the income."
+track: dart
+module: Final Project
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [dart-proyek-01, dart-proyek-02, dart-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You build a complete till, from an empty folder to a finished program.
+
+## Before you start
+
+The Dart SDK from the [first lesson](/belajar/dart/dasar-dart/halo-dart), and the folder `learn-dart` open in VS Code together with its terminal.
+
+## 1. Create the project
+
+```bash
+dart create cashier
+cd cashier
+```
+
+Open the folder `cashier` in VS Code. You use three places:
+
+| Folder | What goes in |
+|---|---|
+| `lib/` | The shop's rules |
+| `bin/` | The program you run |
+| `test/` | Proof that the rules are right |
+
+Delete `lib/cashier.dart` and `test/cashier_test.dart`. They are only examples.
+
+## 2. The shop's rules: `lib/shop.dart`
+
+```dart
+class Refused implements Exception {
+  final String message;
+  Refused(this.message);
+}
+
+class Cake {
+  final String name;
+  final int price;
+  int _stock;
+
+  Cake(this.name, this.price, this._stock);
+
+  int get stock => _stock;
+
+  void _take(int quantity) {
+    if (quantity < 1 || quantity > _stock) {
+      throw Refused('The quantity has to be 1 to $_stock');
+    }
+    _stock -= quantity;
+  }
+}
+
+class Shop {
+  final List<Cake> cakes;
+  int _income = 0;
+
+  Shop(List<Cake> cakes) : cakes = List.unmodifiable(cakes);
+
+  int get income => _income;
+
+  int sell(int number, int quantity) {
+    if (number < 1 || number > cakes.length) {
+      throw Refused('There is no cake number $number');
+    }
+    final cake = cakes[number - 1];
+    cake._take(quantity);
+
+    final total = cake.price * quantity;
+    _income += total;
+    return total;
+  }
+}
+```
+
+`_take` and `_income` start with an underscore, so the menu cannot get around the checks. `Refused` is an error of your own, so it is easy to tell from other errors.
+
+## 3. Test first: `test/shop_test.dart`
+
+```dart
+import 'package:cashier/shop.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late Shop shop;
+  setUp(() => shop = Shop([Cake('Donut', 7000, 3)]));
+
+  test('works out the total and the stock', () {
+    expect(shop.sell(1, 2), 14000);
+    expect(shop.cakes.first.stock, 1);
+    expect(shop.income, 14000);
+  });
+
+  test('refuses wrong orders', () {
+    expect(() => shop.sell(1, 4), throwsA(isA<Refused>()));
+    expect(() => shop.sell(9, 1), throwsA(isA<Refused>()));
+    expect(() => shop.sell(1, -5), throwsA(isA<Refused>()));
+    expect(shop.income, 0);
+  });
+}
+```
+
+Run it:
+
+```bash
+dart test
+```
+
+The last line has to be `All tests passed!`. Change `14000` to `1`, look at the message, then change it back.
+
+## 4. The menu: `bin/cashier.dart`
+
+Replace everything in it:
+
+```dart
+import 'dart:io';
+
+import 'package:cashier/shop.dart';
+
+int readNumber(String question) {
+  stdout.write(question);
+  while (true) {
+    final line = stdin.readLineSync();
+    if (line == null) return 0;
+    final number = int.tryParse(line.trim());
+    if (number != null) return number;
+    stdout.write('Type a number: ');
+  }
+}
+
+void main() {
+  final shop = Shop([Cake('Donut', 7000, 10), Cake('Pie', 12000, 4), Cake('Tart', 15000, 2)]);
+
+  while (true) {
+    for (final (index, cake) in shop.cakes.indexed) {
+      print('${index + 1}. ${cake.name} Rp${cake.price} (stock ${cake.stock})');
+    }
+
+    final choice = readNumber('Cake number, 0 to finish: ');
+    if (choice == 0) break;
+
+    final quantity = readNumber('Quantity: ');
+    try {
+      print('Rp${shop.sell(choice, quantity)}\n');
+    } on Refused catch (error) {
+      print('Not possible: ${error.message}\n');
+    }
+  }
+
+  print('Today\'s income: Rp${shop.income}');
+  File('income.txt').writeAsStringSync('${shop.income}\n', mode: FileMode.append);
+}
+```
+
+```bash
+dart run bin/cashier.dart
+```
+
+<Output>
+1. Donut Rp7000 (stock 10)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 1
+Quantity: 2
+Rp14000
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 3
+Quantity: 5
+Not possible: The quantity has to be 1 to 2
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: abc
+Type a number: 0
+Today's income: Rp14000
+</Output>
+
+The income is added to `income.txt`, one line each time the program finishes.
+
+## 5. Turn it into a program
+
+```bash
+dart compile exe bin/cashier.dart -o cashier.exe
+```
+
+`cashier.exe` runs on any laptop with the same system, without installing Dart.
+
+## 6. Make it your own
+
+Choose one or more:
+
+- Show the best seller with a `Map`.
+- Read the cakes from a file with `File('cakes.txt').readAsLinesSync()`.
+- Give 10% off above Rp50,000. Write the test **first**.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Couldn't resolve the package 'cashier'` | The name in `pubspec.yaml` differs | Match it with the name in the `import` |
+| `Couldn't resolve the package 'test'` | The package was not downloaded yet | `dart pub get` |
+| There is no `income.txt` | You ran it from another folder | Run it from inside `cashier` |
+
+## Summary
+
+<Recap>
+
+- `lib` for the rules, `bin` for the program, `test` for the proof.
+- An error of your own makes the message to a customer clear.
+- `dart test` before you change anything.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dart-proyek-01" />
+
+<Exercise id="dart-proyek-02" />
+
+<Exercise id="dart-proyek-03" />

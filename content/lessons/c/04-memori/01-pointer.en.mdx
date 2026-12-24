@@ -1,105 +1,138 @@
 ---
-title: Pointers
-description: Understand memory addresses, pointers, and how a function can change its caller's variables.
+title: "Pointers"
+description: "Understand memory addresses, then write a function that changes the original variable."
 track: c
 module: Memory and Data Structures
 order: 1
-duration: 9
 level: menengah
-exercises: [c-pointer-01, c-pointer-02]
 tags: [pointers, address, dereference, memory]
-updatedAt: 2026-12-06
+duration: 21
+exercises: [c-pointer-03, c-pointer-04, c-pointer-05]
+updatedAt: 2026-12-24
 ---
+
+## Goal
+
+You can read the `&` and `*` signs and write a function that changes a variable in `main`.
+
+## Before you start
+
+Create a file `pointer.c`. Remember the `add_stock` example that failed in [Functions](/belajar/c/array-dan-fungsi/fungsi). Now we fix it.
 
 ## Every variable has an address
 
-<Scene action="carry" say="House number 0x7ffd... holds 25.">
-Memory is like a street of numbered houses. A variable lives in one of them. A **pointer** is a variable that holds the house number (address) of another variable.
-</Scene>
+Picture memory as a row of numbered lockers. A variable is what is inside a locker, and its address is the locker's number.
 
-<Flow>
-<FlowStep icon="home" title="int age = 25">What's inside: 25</FlowStep>
-<FlowStep icon="search" title="&age">Its house number</FlowStep>
-<FlowStep icon="puzzle" title="int *p = &age">p stores the house number</FlowStep>
-<FlowStep icon="check" title="*p">Open the house: 25</FlowStep>
-</Flow>
+```text
+address  content
+1000     5        ← stock
+1008     1000     ← p (holds the address of stock)
+```
+
+A **pointer** is a variable that holds an address.
+
+| Written as | Read it as |
+|---|---|
+| `int stock = 5;` | `stock` holds 5 |
+| `&stock` | The address of `stock` |
+| `int *p = &stock;` | `p` stores the address of an `int` |
+| `*p` | What is at the address stored in `p` |
+
+The `*` sign has two jobs. When you create a variable it means "this is a pointer". After that it means "open it".
 
 ```c
-int age = 25;
-int *p = &age;     // p points to age
+#include <stdio.h>
 
-printf("%d\n", age);
-printf("%p\n", (void *)p);   // an address, differs every run
-printf("%d\n", *p);          // read through the pointer
+int main(void) {
+    int stock = 5;
+    int *p = &stock;
 
-*p = 26;                     // change age through p
-printf("%d\n", age);
+    printf("%d\n", *p);
+    *p = 8;
+    printf("%d\n", stock);
+    return 0;
+}
 ```
 
 <Output>
-25
-0x7ffd5e8c3a4c
-25
-26
+5
+8
 </Output>
 
-<Compare>
-<Side title="&" tone="sky" good>
+`stock` changed although its name was not used, because `*p` opens the same locker.
 
-"Address of". `&age` = where age lives.
-
-</Side>
-<Side title="*" tone="sun" good>
-
-In a declaration: "pointer to". In use: "what's at that address".
-
-</Side>
-</Compare>
-
-## Why pointers?
-
-<Chat>
-<Say who="kamu">My function should swap two numbers, but nothing changes.</Say>
-<Say who="bit">C passes a **copy** of each value. Pass the addresses so the function can change the originals.</Say>
-</Chat>
+## A function that changes the original
 
 ```c
-void swap(int *a, int *b) {
-    int tmp = *a;
-    *a = *b;
-    *b = tmp;
+#include <stdio.h>
+#include <stdbool.h>
+
+bool take_stock(int *stock, int amount) {
+    if (amount <= 0 || amount > *stock) return false;
+    *stock -= amount;
+    return true;
 }
 
-int x = 1, y = 2;
-swap(&x, &y);
-printf("%d %d\n", x, y);
+int main(void) {
+    int coffee = 12;
+
+    if (take_stock(&coffee, 5)) printf("Sold. %d left\n", coffee);
+    if (!take_stock(&coffee, 20)) printf("Not enough. %d left\n", coffee);
+    return 0;
+}
 ```
 
 <Output>
-2 1
+Sold. 7 left
+Not enough. 7 left
 </Output>
 
-That's why `scanf("%d", &age)` uses `&`: scanf needs the address to fill your variable.
+You send the address, `&coffee`. The function opens it with `*stock`. Now it is clear why `scanf` needs `&`: it has to write into your variable.
 
-## Pointers and arrays
+## NULL: a pointer to nowhere
 
-An array's name is really the address of its first element, so `arr[i]` is the same as `*(arr + i)`.
+Use `NULL` when there is no address yet, and check before you open it:
 
-<Callout type="warning">
-An uninitialized pointer points anywhere. Set it to `NULL` until it has an address, and check before using it.
-</Callout>
+```c
+int *p = NULL;
+if (p != NULL) printf("%d\n", *p);
+```
+
+Opening `NULL` stops the program with a **segmentation fault**.
+
+## Change it
+
+<Steps>
+
+1. Write `add_stock(int *stock, int amount)` and make sure the stock changes.
+2. Write a function `swap(int *a, int *b)`. You need one temporary variable.
+3. Print the address: `printf("%p\n", (void *)&stock);`. The number differs on every run, and that is normal.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `segmentation fault` | Opening a pointer that is `NULL` or was never set | Give it a value when you create it, and check for `NULL` |
+| `incompatible integer to pointer conversion` | You sent `coffee`, not `&coffee` | Add the `&` |
+| The value does not change | `stock -= amount` without the `*` | Write `*stock -= amount` |
+| `*stock++` does something odd | `++` applies to the pointer | Write `(*stock)++` |
 
 ## Summary
 
 <Recap>
 
-- `&x` gives x's address; `int *p` is a pointer to int; `*p` reads or changes what it points to.
-- Pass addresses to functions so they can change the original variables.
-- An array's name is the address of its first element. Empty pointers get `NULL`.
+- `&x` is the address of `x`, `*p` is what is at address `p`.
+- Send an address when a function must change the original variable.
+- Never open a pointer that is `NULL` or was never set.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-pointer-01" />
-<Exercise id="c-pointer-02" />
+<Exercise id="c-pointer-03" />
+
+<Exercise id="c-pointer-04" />
+
+<Exercise id="c-pointer-05" />

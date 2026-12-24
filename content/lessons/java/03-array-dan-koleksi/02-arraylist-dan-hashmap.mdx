@@ -1,105 +1,133 @@
 ---
-title: ArrayList dan HashMap
-description: Pakai ArrayList untuk daftar yang bisa tumbuh dan HashMap untuk mencari nilai lewat kunci.
+title: "ArrayList dan HashMap"
+description: "Daftar yang bisa bertambah, dan harga yang dicari lewat nama."
 track: java
 module: Array dan Koleksi
 order: 2
-duration: 8
 level: pemula
-exercises: [java-koleksi-01, java-koleksi-02]
 tags: [ArrayList, HashMap, generics, wrapper]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-koleksi-03, java-koleksi-04, java-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## ArrayList: daftar yang bisa tumbuh
+## Tujuan
+
+Kamu bisa memilih koleksi yang tepat untuk setiap kebutuhan.
+
+## Sebelum mulai
+
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
+
+## Daftar yang bertambah
+
+Buat `Cakes.java`:
 
 ```java
 import java.util.ArrayList;
+import java.util.List;
 
-ArrayList<String> todo = new ArrayList<>();
-todo.add("Belajar Java");
-todo.add("Makan siang");
-todo.add(0, "Bangun");
+public class Cakes {
+    public static void main(String[] args) {
+        List<String> cakes = new ArrayList<>(List.of("Donat", "Pai"));
+        cakes.add("Tart");
+        cakes.remove("Pai");
 
-System.out.println(todo);
-System.out.println(todo.get(1));
-System.out.println(todo.size());
-
-todo.remove("Makan siang");
-System.out.println(todo.contains("Makan siang"));
-```
-
-<Output>
-[Bangun, Belajar Java, Makan siang]
-Belajar Java
-3
-false
-</Output>
-
-<Flow>
-<FlowStep icon="bag" title="add">Tambah</FlowStep>
-<FlowStep icon="search" title="get(i)">Ambil ke-i</FlowStep>
-<FlowStep icon="fix" title="set(i, x)">Ganti ke-i</FlowStep>
-<FlowStep icon="bug" title="remove">Buang</FlowStep>
-</Flow>
-
-## Tipe di dalam < > harus objek
-
-<Compare>
-<Side title="ArrayList<int>" tone="coral" good={false}>
-
-Ditolak. Koleksi hanya bisa menyimpan objek, bukan tipe primitif.
-
-</Side>
-<Side title="ArrayList<Integer>" tone="teal" good>
-
-Pakai **wrapper class**: `Integer`, `Double`, `Boolean`, `Character`. Java mengubah bolak-balik secara otomatis.
-
-</Side>
-</Compare>
-
-## HashMap: cari lewat kunci
-
-```java
-import java.util.HashMap;
-
-HashMap<String, Integer> stock = new HashMap<>();
-stock.put("apel", 12);
-stock.put("jeruk", 5);
-stock.put("apel", 10);   // kunci sama = nilai diganti
-
-System.out.println(stock.get("apel"));
-System.out.println(stock.getOrDefault("mangga", 0));
-System.out.println(stock.containsKey("jeruk"));
-
-for (String fruit : stock.keySet()) {
-    System.out.println(fruit + " = " + stock.get(fruit));
+        System.out.println(cakes);
+        System.out.println(cakes.get(0) + ", " + cakes.size());
+        System.out.println(cakes.contains("Bolu"));
+    }
 }
 ```
 
+```bash
+java Cakes.java
+```
+
 <Output>
-10
-0
-true
-apel = 10
-jeruk = 5
+[Donat, Tart]
+Donat, 2
+false
 </Output>
 
-<Callout type="info">
-`HashMap` tidak menjamin urutan. Kalau butuh urut berdasarkan kunci, pakai `TreeMap` dengan cara pakai yang sama.
-</Callout>
+`List<String>` berarti isinya hanya boleh `String`. `List.of(...)` sendiri **tidak bisa diubah**, karena itu dibungkus `new ArrayList<>(...)`.
+
+## Cari lewat nama
+
+Buat `Prices.java`:
+
+```java
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+public class Prices {
+    public static void main(String[] args) {
+        Map<String, Integer> prices = new TreeMap<>();
+        prices.put("Pai", 12000);
+        prices.put("Donat", 7000);
+
+        for (Map.Entry<String, Integer> entry : prices.entrySet()) {
+            System.out.println(entry.getKey() + " = " + entry.getValue());
+        }
+        System.out.println(prices.get("Bolu"));
+        System.out.println(prices.getOrDefault("Bolu", 0));
+
+        Set<String> customers = new HashSet<>();
+        for (String name : new String[] {"Sari", "Budi", "Sari"}) {
+            if (!customers.add(name)) System.out.println(name + " datang lagi");
+        }
+    }
+}
+```
+
+```bash
+java Prices.java
+```
+
+<Output>
+Donat = 7000
+Pai = 12000
+null
+0
+Sari datang lagi
+</Output>
+
+| Butuh | Pakai |
+|---|---|
+| Daftar yang bisa bertambah | `ArrayList` |
+| Mencari lewat kunci, urutannya bebas | `HashMap` |
+| Mencari lewat kunci, selalu urut | `TreeMap` |
+| Hanya yang berbeda | `HashSet` |
+
+Kunci yang tidak ada memberi `null`. Mengubah `null` menjadi `int` menghentikan program, jadi pakai `getOrDefault`.
+
+Di antara `<` dan `>` tidak boleh ada `int`. Tulis `Integer`, `Double`, atau `Boolean`.
+
+<Exercise id="java-koleksi-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `unexpected type ... required: reference, found: int` | `List<int>` | `List<Integer>` |
+| `UnsupportedOperationException` saat `add` | Daftarnya dari `List.of` | `new ArrayList<>(...)` |
+| `ConcurrentModificationException` | Menghapus di dalam range-`for` | `cakes.removeIf(cake -> ...)` |
+| `NullPointerException` dari `prices.get(...)` | Kuncinya tidak ada | `getOrDefault` |
 
 ## Ringkasan
 
 <Recap>
 
-- `ArrayList<T>`: `add`, `get`, `set`, `remove`, `size`, `contains`.
-- Koleksi memakai wrapper: `Integer`, bukan `int`.
-- `HashMap<K, V>`: `put`, `get`, `getOrDefault`, `containsKey`, `keySet`.
+- `add`, `get`, `remove`, `size`, dan `contains` untuk daftar.
+- `put`, `get`, dan `getOrDefault` untuk map.
+- Pakai `Integer` di antara `<` dan `>`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-koleksi-01" />
-<Exercise id="java-koleksi-02" />
+<Exercise id="java-koleksi-04" />
+
+<Exercise id="java-koleksi-05" />

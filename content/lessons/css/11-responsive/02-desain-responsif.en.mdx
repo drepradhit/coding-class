@@ -1,161 +1,134 @@
 ---
-title: Responsive Design Techniques
-description: Responsive images, fluid typography, and container queries for truly portable components.
+title: "Pages that fit every screen"
+description: "Find and fix what overflows on a 320-pixel screen."
 track: css
 module: Responsive Design
 order: 2
-duration: 14
 level: menengah
-exercises: [css-resp-01, css-resp-02, css-resp-03]
 tags: [responsive, responsive-images, fluid-typography, container-query, clamp]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-resp-05, css-resp-06, css-resp-07]
+updatedAt: 2026-12-24
 ---
 
-## More than just media queries
+## Goal
 
-<Chat>
-<Say who="kamu">I understand media queries now. Is there anything else I need for responsive design?</Say>
-<Say who="bit">Still more! Images that don't overflow, text sizes that flow smoothly, and — the newest tool — **container queries** so components respond to their parent rather than just the screen.</Say>
-</Chat>
+Your shop's site works on a 320-pixel screen without scrolling sideways.
 
-## Responsive images
+## Before you start
 
-Images have a natural pixel size. Without rules, a 1200px-wide image will overflow its container on a phone:
+Open `index.html` in the browser. Open DevTools, the phone view, choose **Responsive** and set the width to `320`.
 
-<Compare>
-<Side title="Overflows" tone="coral" good={false}>
-
-```css
-/* no rule */
-```
-
-A 1200px image stays 1200px on a phone.
-
-</Side>
-<Side title="Responsive" tone="teal" good>
-
-```css
-img { max-width: 100%; height: auto; }
-```
-
-The image is never wider than its container.
-
-</Side>
-</Compare>
-
-<TryIt>
-```html
-<style>
-  .box { width: 300px; border: 2px solid #94a3b8; padding: 8px; }
-  img { max-width: 100%; height: auto; border-radius: 6px; }
-</style>
-
-<div class="box">
-  <img src="https://picsum.photos/id/1015/800/400" alt="Landscape">
-  <p>This image always fits inside the box.</p>
-</div>
-```
-</TryIt>
-
-## Fluid typography with clamp()
-
-Text sizes that jump suddenly at a breakpoint feel jarring. `clamp(min, ideal, max)` makes them flow smoothly:
-
-<KeyTerm term="clamp(min, ideal, max)">A CSS function that constrains a value between a minimum and maximum, using an ideal value in between. Great for responsive text sizes and spacing.</KeyTerm>
-
-```css
-h1 {
-  font-size: clamp(1.5rem, 4vw, 3rem);
-  /* at least 1.5rem, ideally 4% of viewport width, at most 3rem */
-}
-```
-
-<TryIt>
-```html
-<style>
-  body { padding: 16px; font-family: sans-serif; }
-  h1 {
-    font-size: clamp(1.4rem, 5vw, 3rem);
-    margin: 0 0 8px;
-    color: #0f172a;
-  }
-  p {
-    font-size: clamp(0.9rem, 2vw, 1.1rem);
-    color: #475569;
-    max-width: 60ch;
-  }
-</style>
-
-<h1>Warung Koding Nusantara</h1>
-<p>A free coding learning platform for everyone. Resize the page — the text adjusts smoothly without any jumps.</p>
-```
-</TryIt>
-
-Widen and narrow the preview — the text size changes smoothly without jumping.
-
-## Container queries: respond to the parent
-
-Media queries respond to the **viewport** (screen) width. Container queries respond to the **container's** own width:
-
-<TryIt>
-```html
-<style>
-  .wrapper {
-    container-type: inline-size;
-    border: 2px solid #cbd5e1;
-    border-radius: 8px;
-    padding: 12px;
-    resize: horizontal;
-    overflow: auto;
-    width: 350px;
-    max-width: 100%;
-  }
-
-  .card { display: flex; flex-direction: column; gap: 8px; }
-  .card img { width: 100%; height: 80px; object-fit: cover; border-radius: 4px; }
-
-  @container (min-width: 400px) {
-    .card { flex-direction: row; }
-    .card img { width: 120px; height: auto; }
-  }
-</style>
-
-<div class="wrapper">
-  <div class="card">
-    <img src="https://picsum.photos/id/292/400/200" alt="Product">
-    <div>
-      <strong>Sumatran Coffee</strong>
-      <p style="margin:4px 0 0;font-size:13px">Arabica select from the highlands.</p>
-    </div>
-  </div>
-</div>
-```
-</TryIt>
-
-Drag the container's bottom-right corner to widen it — the card layout switches from vertical to horizontal when the container passes 400px, not the screen.
-
-<Callout type="tip">
-Container queries are most useful for **components used in multiple places** — the same component can look different in a narrow sidebar vs a wide content area, without writing duplicate CSS.
-</Callout>
+## Find what overflows
 
 <Steps>
 
-1. Always give images `max-width: 100%; height: auto`.
-2. Use `clamp(min, ideal, max)` for typography that flows smoothly at every size.
-3. Add `container-type: inline-size` to the parent and `@container (min-width: N)` for adaptive components.
+1. Try to move the page sideways. If you can, something is too wide.
+2. Open the **Console**, paste this and press `Enter`:
+
+```js
+[...document.querySelectorAll("*")].filter((el) => el.getBoundingClientRect().right > innerWidth + 1);
+```
+
+3. What appears are the elements that leave the screen. Fix the innermost one first.
 
 </Steps>
 
+## The usual causes
+
+| Cause | Fix |
+|---|---|
+| `width: 600px` | `max-width: 600px` or `width: min(100%, 600px)` |
+| A large image | `max-width: 100%; height: auto` |
+| A wide table | `overflow-x: auto` on its wrapper |
+| A long word or address | `overflow-wrap: anywhere` |
+| Flexbox on one line | `flex-wrap: wrap` |
+
+<TryIt>
+
+```html
+<style>
+  .bad { width: 600px; background: tomato; }
+  .good { width: min(100%, 600px); background: lightgreen; }
+</style>
+
+<p class="bad">I am always 600px wide.</p>
+<p class="good">I am 600px wide at most.</p>
+```
+
+</TryIt>
+
+## Photos that are not squashed
+
+<TryIt>
+
+```html
+<style>
+  img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+</style>
+
+<img
+  alt="A brown circle"
+  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Crect width='300' height='300' fill='%23fde68a'/%3E%3Ccircle cx='150' cy='150' r='90' fill='%23b45309'/%3E%3C/svg%3E"
+/>
+```
+
+</TryIt>
+
+`aspect-ratio` sets the shape of the box. `object-fit: cover` crops the photo to fit. Change `cover` to `fill` and the circle becomes an oval.
+
+## Cards that adapt to their place
+
+A media query looks at the **screen**. A container query looks at the **box** something is in:
+
+```css
+.menu-list { container-type: inline-size; }
+
+@container (min-width: 400px) {
+  .card { display: flex; gap: 1rem; }
+}
+```
+
+The same card can be long in the main part and stacked in a narrow sidebar.
+
+## Fingers are bigger than mice
+
+- Buttons and menu links should be at least 44px tall.
+- Leave space between buttons that are close together.
+- Text in fields should be at least 16px. Below that, an iPhone zooms the page by itself.
+
+## Do it in your project
+
+<Steps>
+
+1. Run the finder above on every page, at a width of 320.
+2. Fix things until the list is empty.
+3. Give card photos an `aspect-ratio` and `object-fit: cover`.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| The page moves but nothing seems too wide | A wide element is empty | Use the finder in the Console |
+| `overflow-x: hidden` on `body` | It only hides the problem | Fix the element |
+| Photos are squashed | There is no `object-fit` | `object-fit: cover` |
+
+## Summary
+
 <Recap>
 
-- `max-width: 100%; height: auto` prevents images from overflowing their containers.
-- `clamp(1.5rem, 4vw, 3rem)` makes text size flow smoothly between a minimum and maximum.
-- Container queries (`@container`) respond to the container width, not the viewport — ideal for reusable components.
+- Try every page at 320 pixels.
+- Use `max-width`, not `width`.
+- `aspect-ratio` and `object-fit` protect a photo's shape.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-resp-01" />
-<Exercise id="css-resp-02" />
-<Exercise id="css-resp-03" />
+<Exercise id="css-resp-05" />
+
+<Exercise id="css-resp-06" />
+
+<Exercise id="css-resp-07" />

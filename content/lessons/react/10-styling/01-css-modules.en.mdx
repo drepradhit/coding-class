@@ -1,166 +1,96 @@
 ---
-title: CSS Modules
-description: Writing component-scoped CSS with CSS Modules so there are no class name conflicts.
+title: "CSS Modules"
+description: "Classes that only apply to one component."
 track: react
 module: Styling in React
 order: 1
-duration: 11
 level: pemula
-exercises: [react-css-modules-01, react-css-modules-02, react-css-modules-03]
 tags: [CSS Modules, styling, scoped CSS, className]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-css-modules-04, react-css-modules-05, react-css-modules-06]
+updatedAt: 2026-12-24
 ---
 
-## CSS that doesn't leak
+## Goal
 
-<Chat>
-<Say who="kamu">My project has two components both using a `.title` class that look different. They keep overriding each other. How do I prevent that?</Say>
-<Say who="bit">Use CSS Modules. Think of each component having its own uniform with the name printed on the inside, not the outside. No two uniforms can get mixed up.</Say>
-</Chat>
+You can style one component without breaking another.
 
-**CSS Modules** is a way to write CSS that automatically makes class names unique per file. It's available in Vite out of the box with no extra configuration.
+## Before you start
 
-## How to use it
+Do this in the project `shop-react` on your laptop. Vite already understands CSS Modules, so there is nothing to install.
 
-Name the CSS file with `.module.css`:
+## The trouble with ordinary CSS
+
+`.card` in `App.css` applies to the **whole** page. Two components that both use `.card` overwrite each other.
+
+## One file for one component
+
+Create `src/Cake.module.css`:
 
 ```css
-/* Card.module.css */
 .card {
-  background: white;
-  border: 1px solid #ddd;
+  border: 2px solid #1f2544;
   border-radius: 8px;
   padding: 16px;
 }
 
-.title {
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: #333;
-}
-
-.price {
-  color: green;
-  font-size: 1.1rem;
+.soldOut {
+  opacity: 0.5;
 }
 ```
 
-```jsx
-// Card.jsx
-import styles from "./Card.module.css";
+Create `src/Cake.jsx`:
 
-function Card({ name, price }) {
+```jsx
+import styles from "./Cake.module.css";
+
+export default function Cake({ name, stock }) {
+  const className = stock === 0 ? `${styles.card} ${styles.soldOut}` : styles.card;
+
   return (
-    <div className={styles.card}>
-      <h3 className={styles.title}>{name}</h3>
-      <p className={styles.price}>Rp {price}</p>
-    </div>
+    <article className={className}>
+      <h2>{name}</h2>
+      <p>{stock === 0 ? "Sold out" : `Left: ${stock}`}</p>
+    </article>
   );
 }
 ```
 
-<Output>
-Generated HTML:
-div.Card_card__xK3f2
-  h3.Card_title__mN8p1  → "Premium Rice"
-  p.Card_price__qP7r4   → "Rp 60,000"
+The ending `.module.css` makes Vite give it a unique name. In DevTools you see something like `_card_1x2y3_1`.
 
-Class names are auto-randomized — they'll never clash with other classes!
-</Output>
+| You write | Meaning |
+|---|---|
+| `styles.card` | The unique name for `.card` in this file |
+| `` `${styles.card} ${styles.soldOut}` `` | Two classes at once |
 
-## Multiple classes at once
+Keep `src/index.css` for what applies everywhere: the font, basic colors, page spacing.
 
-```jsx
-import styles from "./Button.module.css";
+## Change it yourself
 
-function Button({ variant = "primary", disabled, children }) {
-  return (
-    <button
-      className={`${styles.button} ${styles[variant]} ${disabled ? styles.disabled : ""}`}
-      disabled={disabled}
-    >
-      {children}
-    </button>
-  );
-}
-```
+Show `<Cake name="Pie" stock={0} />` and `<Cake name="Donut" stock={5} />` in `App.jsx`.
 
-Or use the `clsx` library for cleaner class combinations:
+<Exercise id="react-css-modules-04" />
 
-```jsx
-import clsx from "clsx";
-import styles from "./Button.module.css";
+## Common mistakes
 
-function Button({ variant = "primary", disabled, children }) {
-  return (
-    <button
-      className={clsx(styles.button, styles[variant], disabled && styles.disabled)}
-      disabled={disabled}
-    >
-      {children}
-    </button>
-  );
-}
-```
-
-## Global styles in CSS Modules
-
-Sometimes you need a global class (not scoped). Use `:global`:
-
-```css
-/* Layout.module.css */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-:global(.text-muted) {
-  color: #666;  /* this class is not scoped — it's global */
-}
-```
-
-<Compare>
-<Side title="Plain CSS (can conflict)" tone="coral" good={false}>
-
-```css
-/* a.css */
-.title { color: blue; }
-
-/* b.css */
-.title { color: red; }  /* overrides! */
-```
-
-Any component can override `.title` from another file.
-
-</Side>
-<Side title="CSS Modules (isolated)" tone="teal" good>
-
-```css
-/* A.module.css */
-.title { color: blue; }  /* becomes A_title__abc */
-
-/* B.module.css */
-.title { color: red; }   /* becomes B_title__xyz */
-```
-
-They never clash.
-
-</Side>
-</Compare>
+| What you see | Why | What to do |
+|---|---|---|
+| The style is not applied | `className="card"` | `className={styles.card}` |
+| `styles.card` is `undefined` | The file is called `Cake.css` | Rename it to `Cake.module.css` |
+| `styles.sold-out` gives an error | The minus sign is read as subtraction | Use `soldOut` |
 
 ## Summary
 
 <Recap>
 
-- CSS Modules automatically makes class names unique per file, preventing conflicts.
-- Name the file `.module.css`, import it as an object, use `styles.className`.
-- Combine multiple classes with a template literal or the `clsx` library.
-- Use `:global()` for classes intentionally meant to apply across the whole app.
+- `Name.module.css`, then `import styles`.
+- `className={styles.card}`.
+- General styles stay in `index.css`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-css-modules-01" />
-<Exercise id="react-css-modules-02" />
-<Exercise id="react-css-modules-03" />
+<Exercise id="react-css-modules-05" />
+
+<Exercise id="react-css-modules-06" />

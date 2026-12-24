@@ -1,97 +1,152 @@
 ---
-title: Classes and Data Classes
-description: Build a class with a primary constructor, properties, and validation, then meet data classes for holding data.
+title: "Classes and Data Classes"
+description: "Keep data together with its rules, so the stock never drops below zero."
 track: kotlin
 module: Object-Oriented Programming
 order: 1
-duration: 8
 level: menengah
-exercises: [kotlin-class-01, kotlin-class-02]
 tags: [class, constructor, property, init, private set, data class, copy]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-class-03, kotlin-class-04, kotlin-class-05]
+updatedAt: 2026-12-24
 ---
 
-## A compact class
+## Goal
+
+You can write a class that looks after its data, and know when a data class is enough.
+
+## Before you start
+
+The Kotlin compiler from the [first lesson](/belajar/kotlin/dasar-kotlin/halo-kotlin), and the folder `learn-kotlin` open in VS Code together with its terminal.
+
+## A cake that guards its stock
+
+Create `cake.kt`:
 
 ```kotlin
-class Account(val owner: String, balance: Int = 0) {
-    var balance = balance
+class Cake(val name: String, val price: Int, stock: Int) {
+    var stock = stock
         private set
 
     init {
-        require(balance >= 0) { "Starting balance can't be negative" }
+        require(price > 0) { "The price has to be above 0" }
     }
 
-    fun deposit(amount: Int) {
-        if (amount > 0) balance += amount
+    fun sell(quantity: Int): Boolean {
+        if (quantity !in 1..stock) return false
+        stock -= quantity
+        return true
     }
 }
 
-val acc = Account("Rani", 50_000)
-acc.deposit(20_000)
-println("${acc.owner}: ${acc.balance}")
-// acc.balance = 999   // error: setter is private
+fun main() {
+    val donut = Cake("Donut", 7000, 5)
+    println("Sell 2: ${donut.sell(2)}")
+    println("Sell 9: ${donut.sell(9)}")
+    println("${donut.name}: ${donut.stock}")
+}
+```
+
+```bash
+kotlinc cake.kt -include-runtime -d cake.jar
+```
+
+```bash
+java -jar cake.jar
 ```
 
 <Output>
-Rani: 70000
+Sell 2: true
+Sell 9: false
+Donut: 3
 </Output>
 
-<Flow>
-<FlowStep icon="user" title="(val owner ...)">Primary constructor + property in one</FlowStep>
-<FlowStep icon="check" title="init">Runs when the object is created</FlowStep>
-<FlowStep icon="fix" title="private set">Readable outside, changeable only inside</FlowStep>
-</Flow>
+| Part | Meaning |
+|---|---|
+| `class Cake(val name: String, ...)` | The **constructor** and what the object holds, in one line |
+| `var stock = stock` then `private set` | Others may read it, only the inside may change it |
+| `init { ... }` | Runs each time an object is created |
+| `require(...)` | Refuse when it is not true, with a message |
+| `!in 1..stock` | Outside 1 to `stock` |
 
-<Callout type="info">
-Kotlin doesn't use `new`. Just write `Account("Rani")`.
-</Callout>
-
-## data class
+Create `cheat.kt`:
 
 ```kotlin
-data class Item(val name: String, val price: Int)
+fun cheat(donut: Cake) {
+    donut.stock = 999
+}
+```
 
-val a = Item("Potion", 50)
-val b = Item("Potion", 50)
-val c = a.copy(price = 40)
-
-println(a)
-println(a == b)
-println(c)
+```bash
+kotlinc cake.kt cheat.kt -include-runtime -d cheat.jar
 ```
 
 <Output>
-Item(name=Potion, price=50)
-true
-Item(name=Potion, price=40)
+cheat.kt:2:11: error: cannot access 'stock': it is private in 'Cake'.
+    donut.stock = 999
+          ^^^^^
 </Output>
 
-<Compare>
-<Side title="Plain class" tone="sky">
+## A data class is only data
 
-`println` shows a strange address; `==` compares objects.
+Create `receipt.kt`:
 
-</Side>
-<Side title="data class" tone="teal" good>
+```kotlin
+data class Line(val cake: String, val quantity: Int)
+class Plain(val cake: String, val quantity: Int)
 
-Comes with `toString`, `==` by contents, and `copy()`.
+fun main() {
+    val line = Line("Donut", 2)
+    println(line)
+    println(line == Line("Donut", 2))
+    println(Plain("Donut", 2) == Plain("Donut", 2))
 
-</Side>
-</Compare>
+    println(line.copy(quantity = 5))
+    val (cake, quantity) = line
+    println("$quantity x $cake")
+}
+```
+
+```bash
+kotlinc receipt.kt -include-runtime -d receipt.jar
+```
+
+```bash
+java -jar receipt.jar
+```
+
+<Output>
+Line(cake=Donut, quantity=2)
+true
+false
+Line(cake=Donut, quantity=5)
+2 x Donut
+</Output>
+
+A `data class` gives you four things for free: a tidy text, comparing contents with `==`, `copy`, and unpacking into variables. An ordinary class sees two objects as different even when they hold the same.
+
+<Exercise id="kotlin-class-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Cannot access 'stock': it is private in 'Cake'` | Setting it is closed off | Go through a function such as `sell` |
+| `Unresolved reference 'name'` inside a function | A missing `val` in the constructor | `class Cake(val name: String)` |
+| It shows `Cake@6d06d69c` | An ordinary class | A `data class`, or write `toString` |
 
 ## Summary
 
 <Recap>
 
-- `class Name(val a: Type)` makes the constructor and property at once.
-- `init` runs at creation; `require` checks conditions.
-- `private set` lets a property change only from inside the class.
-- `data class` for data: `toString`, `==` by contents, and `copy`.
+- A `val` in the constructor makes it part of the object.
+- `private set` guards changes.
+- A `data class` for things that only hold data.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="kotlin-class-01" />
-<Exercise id="kotlin-class-02" />
+<Exercise id="kotlin-class-04" />
+
+<Exercise id="kotlin-class-05" />

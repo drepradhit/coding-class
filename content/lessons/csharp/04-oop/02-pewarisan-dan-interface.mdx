@@ -1,116 +1,132 @@
 ---
-title: Pewarisan, Interface, dan Enum
-description: Turunkan class dengan virtual dan override, buat kontrak dengan interface, dan beri nama pada pilihan dengan enum.
+title: "Interface, Pewarisan, dan Enum"
+description: "Satu daftar untuk benda berbeda, dan pilihan yang punya nama."
 track: csharp
 module: Pemrograman Berorientasi Objek
 order: 2
-duration: 9
 level: menengah
-exercises: [csharp-warisan-01, csharp-warisan-02]
 tags: [inheritance, virtual, override, abstract, interface, enum, polymorphism]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-warisan-03, csharp-warisan-04, csharp-warisan-05]
+updatedAt: 2026-12-24
 ---
 
-## Pewarisan dengan virtual dan override
+## Tujuan
+
+Kamu bisa menyimpan benda berbeda dalam satu daftar, dan memberi nama pada pilihan.
+
+## Sebelum mulai
+
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
+
+## Satu daftar, banyak jenis
+
+Buat `shapes.cs`:
 
 ```csharp
-abstract class Shape
+IProduct[] order = [new PlainCake(), new BirthdayCake(), new GiftBox(4)];
+foreach (IProduct product in order)
 {
-    public abstract double Area();
-    public virtual string Describe() => $"Bangun dengan luas {Area():0.##}";
+    Console.WriteLine($"{product.Label}: {product.Price}");
 }
 
-class Rect : Shape
+interface IProduct
 {
-    public double W { get; init; }
-    public double H { get; init; }
-    public override double Area() => W * H;
+    int Price { get; }
+    string Label { get; }
 }
 
-class Circle : Shape
+class PlainCake : IProduct
 {
-    public double R { get; init; }
-    public override double Area() => Math.PI * R * R;
-    public override string Describe() => "Lingkaran, " + base.Describe();
+    public virtual int Price => 7000;
+    public string Label => "Kue";
 }
 
-Shape[] shapes = { new Rect { W = 3, H = 4 }, new Circle { R = 1 } };
-foreach (var s in shapes)
-    Console.WriteLine(s.Describe());
+class BirthdayCake : PlainCake
+{
+    public override int Price => 70000;
+}
+
+class GiftBox(int cakes) : IProduct
+{
+    public int Price => cakes * 7000 + 5000;
+    public string Label => "Paket";
+}
+```
+
+```bash
+dotnet run shapes.cs
 ```
 
 <Output>
-Bangun dengan luas 12
-Lingkaran, Bangun dengan luas 3.14
+Kue: 7000
+Kue: 70000
+Paket: 33000
 </Output>
 
-<Flow>
-<FlowStep icon="puzzle" title="abstract">Wajib diisi turunan</FlowStep>
-<FlowStep icon="fix" title="virtual">Boleh diganti turunan</FlowStep>
-<FlowStep icon="code" title="override">Versi milik turunan</FlowStep>
-<FlowStep icon="home" title="base.">Panggil versi induk</FlowStep>
-</Flow>
+| Tulisan | Artinya |
+|---|---|
+| `interface IProduct` | Janji: setiap produk punya harga dan label. Namanya diawali `I` |
+| `: IProduct` | Class ini memenuhi janjinya |
+| `virtual` | Boleh diganti oleh class turunannya |
+| `: PlainCake` | Mewarisi semua isinya |
+| `override` | Mengganti isi yang diwarisi |
 
-## interface: kontrak kemampuan
+Perulangannya tidak tahu mana kue dan mana paket. Yang jalan adalah milik objeknya sendiri.
 
-```csharp
-interface IDamageable
-{
-    int Hp { get; }
-    void TakeHit(int amount);
-}
+## Enum: pilihan dengan nama
 
-class Crate : IDamageable
-{
-    public int Hp { get; private set; } = 30;
-    public void TakeHit(int amount) => Hp = Math.Max(0, Hp - amount);
-}
-```
-
-<Compare>
-<Side title="Class induk" tone="sky">
-
-Hanya **satu**. Membawa data dan perilaku bersama.
-
-</Side>
-<Side title="Interface" tone="teal">
-
-Boleh **banyak**: `class Player : Character, IDamageable, ISaveable`. Nama interface diawali `I`.
-
-</Side>
-</Compare>
-
-## enum: pilihan bernama
+Buat `payment.cs`:
 
 ```csharp
-enum Weather { Sunny, Rainy, Stormy }
-
-Weather today = Weather.Rainy;
-string advice = today switch
+string Describe(Payment payment) => payment switch
 {
-    Weather.Sunny => "Bawa topi",
-    Weather.Rainy => "Bawa payung",
-    _ => "Di rumah saja",
+    Payment.Cash => "Tunai",
+    Payment.Transfer => "Transfer",
+    _ => throw new ArgumentOutOfRangeException(nameof(payment)),
 };
-Console.WriteLine(advice);
+
+Console.WriteLine(Describe(Payment.Cash));
+Console.WriteLine(Payment.Transfer);
+Console.WriteLine((int)Payment.Transfer);
+
+enum Payment { Cash, Transfer }
+```
+
+```bash
+dotnet run payment.cs
 ```
 
 <Output>
-Bawa payung
+Tunai
+Transfer
+1
 </Output>
+
+Tanpa enum, orang menulis `"cash"`, `"Cash"`, dan `"tunai"` untuk hal yang sama. Dengan enum, salah ketik langsung ditolak. Di dalamnya, enum adalah angka mulai dari 0. Karena itu `_` tetap ditulis, untuk angka yang tidak punya nama.
+
+<Exercise id="csharp-warisan-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `CS0535: 'Candle' does not implement interface member 'IProduct.Price'` | Janjinya belum dipenuhi | Tulis `public int Price` |
+| `CS0506: cannot override inherited member ... because it is not marked virtual` | Induknya tidak mengizinkan | Tambahkan `virtual` di induk |
+| Versi induknya yang jalan | `override` kurang | Tulis `override` |
 
 ## Ringkasan
 
 <Recap>
 
-- `class B : A` mewarisi A. `virtual` boleh diganti, `abstract` wajib diganti, keduanya dengan `override`.
-- `base.Method()` memanggil versi induk.
-- Interface (`IName`) adalah kontrak; satu class bisa memenuhi banyak interface.
-- `enum` memberi nama pada sekumpulan pilihan tetap.
+- Interface berisi janji, class memenuhinya.
+- `virtual` mengizinkan, `override` mengganti.
+- Enum memberi nama pada pilihan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-warisan-01" />
-<Exercise id="csharp-warisan-02" />
+<Exercise id="csharp-warisan-04" />
+
+<Exercise id="csharp-warisan-05" />

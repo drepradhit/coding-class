@@ -1,108 +1,138 @@
 ---
-title: Lists, Sets, and Maps
-description: Store data with List, Set, and Map, process it with where and map, and build lists with spread and collection if.
+title: "Lists, Sets and Maps"
+description: "Keep a list of cakes, look up prices, then filter and sort."
 track: dart
 module: Null and Collections
 order: 2
-duration: 8
 level: menengah
-exercises: [dart-koleksi-01, dart-koleksi-02]
 tags: [List, Set, Map, where, map, spread, collection if]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [dart-koleksi-03, dart-koleksi-04, dart-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## List
+## Goal
+
+You can pick the right collection and work on it without long loops.
+
+## Before you start
+
+The Dart SDK from the [first lesson](/belajar/dart/dasar-dart/halo-dart), and the folder `learn-dart` open in VS Code together with its terminal.
+
+## Three collections
+
+Create `cakes.dart`:
 
 ```dart
-var bag = <String>['bread', 'map'];
-bag.add('key');
-bag.remove('bread');
-print('$bag ${bag.length} ${bag.first}');
-print(bag.contains('map'));
+void main() {
+  final cakes = ['Donut', 'Pie'];
+  cakes.add('Tart');
+  cakes.remove('Pie');
+  print(cakes);
+  print('${cakes.first}, ${cakes.length}');
+
+  final prices = {'Donut': 7000, 'Tart': 15000};
+  prices['Pie'] = 12000;
+  print(prices['Sponge']);
+  for (final MapEntry(:key, :value) in prices.entries) {
+    print('$key = $value');
+  }
+
+  final customers = {'Sari', 'Budi', 'Sari'};
+  print(customers.length);
+}
+```
+
+```bash
+dart run cakes.dart
 ```
 
 <Output>
-[map, key] 2 map
-true
+[Donut, Tart]
+Donut, 2
+null
+Donut = 7000
+Tart = 15000
+Pie = 12000
+2
 </Output>
 
-## Set and Map
+| Collection | Form | For |
+|---|---|---|
+| `List` | `['a', 'b']` | A sequence, counting from 0 |
+| `Map` | `{'a': 1}` | Looking up a value by key |
+| `Set` | `{'a', 'b'}` | Only the different ones |
+
+A key that is not there gives `null`, not an error.
+
+## Filter, change, sort
+
+Create `chain.dart`:
 
 ```dart
-var tags = <String>{'flutter', 'dart', 'flutter'};
-print(tags);
+void main() {
+  final prices = {'Tart': 15000, 'Donut': 7000, 'Pie': 12000};
 
-var stock = <String, int>{'coffee': 10, 'tea': 4};
-stock['milk'] = 6;
-stock.update('tea', (v) => v - 1);
-print(stock);
-print(stock['bread'] ?? 0);
-stock.forEach((k, v) => print('$k: $v'));
+  final cheap = prices.entries
+      .where((cake) => cake.value <= 12000)
+      .map((cake) => cake.key)
+      .toList();
+  print(cheap);
+
+  final total = prices.values.fold(0, (sum, price) => sum + price);
+  print('Total: $total');
+
+  final sorted = prices.keys.toList()..sort((a, b) => prices[a]!.compareTo(prices[b]!));
+  print(sorted);
+
+  final extra = true;
+  print(['Donut', if (extra) 'Tea', for (final n in [1, 2]) 'Candle $n']);
+}
+```
+
+```bash
+dart run chain.dart
 ```
 
 <Output>
-\{flutter, dart\}
-\{coffee: 10, tea: 3, milk: 6\}
-0
-coffee: 10
-tea: 3
-milk: 6
+[Donut, Pie]
+Total: 34000
+[Donut, Pie, Tart]
+[Donut, Tea, Candle 1, Candle 2]
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="List [ ]">Ordered, duplicates allowed</FlowStep>
-<FlowStep icon="check" title="Set">Unique, no duplicates</FlowStep>
-<FlowStep icon="search" title="Map">Key → value</FlowStep>
-</Flow>
+| Step | What it does |
+|---|---|
+| `where(test)` | Keeps what passes |
+| `map(change)` | Changes every item |
+| `toList()` | Makes it a list again |
+| `fold(start, combine)` | Combines everything into one value |
+| `..sort(...)` | Sorts, then gives the list itself |
 
-## where and map
+You may write `if` and `for` right inside a list. Flutter apps use this to show a button only when it is needed.
 
-```dart
-var prices = [12000, 3000, 45000, 8000];
-var cheap = prices.where((p) => p < 10000).toList();
-var labels = cheap.map((p) => 'Rp$p').toList();
-var total = prices.reduce((a, b) => a + b);
-print('$labels $total');
-```
+<Exercise id="dart-koleksi-03" />
 
-<Output>
-[Rp3000, Rp8000] 68000
-</Output>
+## Common mistakes
 
-<Callout type="info">
-`where` and `map` produce a lazy **Iterable** (worked out when needed). Add `.toList()` when you need a List.
-</Callout>
-
-## Spread and collection if
-
-Flutter uses this pattern a lot to build lists of widgets:
-
-```dart
-var isAdmin = true;
-var base = ['Home', 'Profile'];
-var menu = [
-  ...base,
-  if (isAdmin) 'Admin Panel',
-  for (var i = 1; i <= 2; i++) 'Note $i',
-];
-print(menu);
-```
-
-<Output>
-[Home, Profile, Admin Panel, Note 1, Note 2]
-</Output>
+| What you see | Why | What to do |
+|---|---|---|
+| `RangeError (length): Invalid value` | A number past the end | Check `length` first |
+| The result of `where` shows round brackets `( )` | It is not a list yet | `.toList()` |
+| `The argument type 'int?' can't be assigned` | A value from a map may be missing | `prices[name] ?? 0` |
 
 ## Summary
 
 <Recap>
 
-- `List`, `Set`, and `Map`, with types inside angle brackets.
-- `where` filters, `map` transforms, `reduce` combines; `toList()` for a List result.
-- `...list` spreads items; `if` and `for` work inside a list.
+- A `List` has an order, a `Map` has keys, a `Set` has no doubles.
+- `where`, `map`, then `toList`.
+- `map[key]` may be `null`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dart-koleksi-01" />
-<Exercise id="dart-koleksi-02" />
+<Exercise id="dart-koleksi-04" />
+
+<Exercise id="dart-koleksi-05" />

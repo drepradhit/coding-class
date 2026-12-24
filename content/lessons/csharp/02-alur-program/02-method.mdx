@@ -1,88 +1,103 @@
 ---
-title: Method
-description: Buat method dengan parameter, nilai default, argumen bernama, dan versi singkat memakai panah.
+title: "Method"
+description: "Nilai bawaan, masukan bernama, dan lebih dari satu hasil."
 track: csharp
 module: Alur Program
 order: 2
-duration: 7
 level: pemula
-exercises: [csharp-method-01, csharp-method-02]
 tags: [method, parameter, return, optional, named argument, expression-bodied]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [csharp-method-03, csharp-method-04, csharp-method-05]
+updatedAt: 2026-12-24
 ---
 
-## Method dasar
+## Tujuan
+
+Kamu bisa membuat method yang mudah dibaca, dan memberi beberapa hasil sekaligus.
+
+## Sebelum mulai
+
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
+
+## Empat method
+
+Buat `total.cs`:
 
 ```csharp
-static int Damage(int attack, int defense)
+int Total(int price, int quantity = 1) => price * quantity;
+
+void PrintOrder(string customer, string cake = "donat", int quantity = 1)
 {
-    return Math.Max(0, attack - defense);
+    Console.WriteLine($"{customer}: {quantity} {cake}");
 }
 
-Console.WriteLine(Damage(40, 15));
-Console.WriteLine(Damage(10, 30));
+bool TrySell(int stock, int quantity, out int left)
+{
+    left = stock - quantity;
+    return left >= 0;
+}
+
+(int Cheapest, int Dearest) Range(int[] prices) => (prices.Min(), prices.Max());
+
+Console.WriteLine(Total(7000));
+Console.WriteLine(Total(12000, 2));
+PrintOrder("Sari", quantity: 3);
+
+if (TrySell(5, 2, out int rest))
+{
+    Console.WriteLine($"Sisa: {rest}");
+}
+
+var range = Range([12000, 7000, 15000]);
+Console.WriteLine($"{range.Cheapest} sampai {range.Dearest}");
+```
+
+```bash
+dotnet run total.cs
 ```
 
 <Output>
-25
-0
+7000
+24000
+Sari: 3 donat
+Sisa: 3
+7000 sampai 15000
 </Output>
 
-<Callout type="info">
-Di C#, nama method ditulis dengan **PascalCase**: `Damage`, `GetScore`, `SaveFile`. Variabel memakai camelCase: `attack`, `totalScore`.
-</Callout>
+| Tulisan | Artinya |
+|---|---|
+| `int Total(...)` | Method yang memberi `int` |
+| `void PrintOrder(...)` | Method tanpa hasil |
+| `=> price * quantity` | Singkatan dari `{ return ...; }` |
+| `int quantity = 1` | Boleh dilewati |
+| `quantity: 3` | Isi dengan nama, jadi yang di tengah bisa dilewati |
+| `out int left` | Hasil tambahan lewat masukan |
+| `(int Cheapest, int Dearest)` | Dua hasil sekaligus, disebut **tuple** |
 
-## Versi singkat dengan =>
+Nama method di C# diawali huruf besar. `TrySell` memakai kebiasaan C#: nama yang diawali `Try` memberi `true` atau `false`, dan tidak pernah menghentikan program.
 
-Kalau badan method hanya satu ekspresi, pakai panah:
+<Exercise id="csharp-method-03" />
 
-```csharp
-static int Square(int x) => x * x;
-static bool IsEven(int n) => n % 2 == 0;
-```
+## Kesalahan yang sering terjadi
 
-## Parameter default dan argumen bernama
-
-```csharp
-static void Order(string item, int qty = 1, bool takeAway = false)
-{
-    Console.WriteLine($"{qty}x {item} {(takeAway ? "dibungkus" : "makan sini")}");
-}
-
-Order("Nasi goreng");
-Order("Es teh", 2);
-Order("Martabak", takeAway: true);
-```
-
-<Output>
-1x Nasi goreng makan sini
-2x Es teh makan sini
-1x Martabak dibungkus
-</Output>
-
-<Chat>
-<Say who="kamu">`takeAway: true` itu apa?</Say>
-<Say who="bit">**Argumen bernama**. Kamu bisa melompati `qty` yang sudah punya default dan langsung mengisi `takeAway`. Kodenya juga lebih mudah dibaca.</Say>
-</Chat>
-
-<Flow>
-<FlowStep icon="list" title="Wajib">item</FlowStep>
-<FlowStep icon="check" title="Default">qty = 1, takeAway = false</FlowStep>
-<FlowStep icon="search" title="Bernama">takeAway: true</FlowStep>
-</Flow>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `CS0161: not all code paths return a value` | Ada jalan tanpa `return` | Tambahkan `return` di akhir |
+| `CS7036: There is no argument given that corresponds to the required parameter 'price'` | Masukan wajib belum diisi | Isi, atau beri nilai bawaan |
+| `CS1503: cannot convert from 'string' to 'int'` | Urutan masukan tertukar | Tukar urutannya, atau pakai nama |
 
 ## Ringkasan
 
 <Recap>
 
-- Method: tipe hasil, nama PascalCase, parameter, `return`.
-- `=> ekspresi` untuk method satu baris.
-- Parameter bisa punya nilai default.
-- Argumen bernama (`nama: nilai`) bisa melompati parameter default.
+- `=>` untuk method satu baris.
+- Masukan bernama membuat pemanggilan jelas.
+- `out` dan tuple memberi lebih dari satu hasil.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-method-01" />
-<Exercise id="csharp-method-02" />
+<Exercise id="csharp-method-04" />
+
+<Exercise id="csharp-method-05" />

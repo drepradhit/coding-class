@@ -1,128 +1,124 @@
 ---
-title: DOM dan Memilih Elemen
-description: Memahami DOM sebagai pohon elemen halaman, lalu memilih elemen dengan getElementById, querySelector, dan querySelectorAll.
+title: "Memilih elemen"
+description: "Ambil sebuah elemen dari halaman supaya JavaScript bisa mengubahnya."
 track: javascript
 module: DOM
 order: 1
-duration: 15
 level: pemula
-exercises: [javascript-pilih-01, javascript-pilih-02, javascript-pilih-03]
 tags: [DOM, querySelector, getElementById]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-pilih-05, javascript-pilih-06, javascript-pilih-07]
+updatedAt: 2026-12-24
 ---
 
-## Halaman yang bisa disentuh
+## Tujuan
 
-<Chat>
-<Say who="kamu">Bagaimana JavaScript mengubah judul di halaman web?</Say>
-<Say who="bit">Browser mengubah HTML-mu menjadi **DOM**, yaitu pohon objek yang bisa dibaca dan diubah JavaScript. Langkah pertama: **pilih** dulu elemen yang mau disentuh.</Say>
-</Chat>
+Kamu bisa mengambil satu atau banyak elemen dari halaman dan membaca isinya.
 
-<Scene action="think" say="Pohon keluarga halaman">
+## Sebelum mulai
 
-DOM seperti pohon keluarga. `html` adalah kakek, `body` adalah anak, dan elemen di dalamnya adalah cucu. Klik node di bawah untuk melihat detailnya.
+Kamu butuh selektor CSS (`.class`, `#id`) dari course [CSS](/belajar/css/selektor/selektor-dasar). Buka `index.html` dan `script.js` di `toko-rani`. Pastikan `<script src="script.js" defer>` ada di `<head>`.
 
-</Scene>
+## DOM adalah halaman yang hidup
 
-<DomTree html={`<body><h1 id="title">Warung Rani</h1><ul class="menu"><li>Kopi</li><li>Teh</li></ul></body>`} />
+Browser membaca HTML-mu dan membuat pohon object darinya, namanya **DOM**. JavaScript mengubah DOM, dan layarnya ikut berubah. File HTML-mu sendiri tidak disentuh.
 
-<KeyTerm term="DOM">Document Object Model: representasi halaman sebagai pohon objek yang bisa dibaca dan diubah lewat JavaScript, lewat object `document`.</KeyTerm>
-
-## Memilih satu elemen
+## Ambil satu
 
 <TryIt>
+
 ```html
-<h1 id="title">Warung Rani</h1>
-<p class="note">Buka jam 8 pagi.</p>
-<p class="note">Tutup jam 9 malam.</p>
+<h1 id="title">Toko Kue Rani</h1>
+<p class="price">4000</p>
+<p class="price">38000</p>
 
 <script>
-  // by id
-  const title = document.getElementById("title");
+  const title = document.querySelector("#title");
+  const price = document.querySelector(".price");
+
   console.log(title.textContent);
-
-  // by CSS selector: first match only
-  const firstNote = document.querySelector(".note");
-  console.log(firstNote.textContent);
-
-  // nothing matches: null
-  console.log(document.querySelector(".nope"));
+  console.log(price.textContent);
 </script>
 ```
+
 </TryIt>
 
-`querySelector` memakai selector CSS yang sama dengan yang kamu kenal: `#id`, `.kelas`, `tag`, atau gabungan seperti `ul li`. Console tampil di bawah hasil.
+`querySelector` menerima selektor CSS dan menyerahkan elemen **pertama** yang cocok. `.textContent` adalah teks di dalamnya.
 
-## Memilih banyak elemen
+## Ambil semua
 
 <TryIt>
+
 ```html
-<ul>
-  <li class="item">Kopi</li>
-  <li class="item">Teh</li>
-  <li class="item">Susu</li>
-</ul>
+<p class="price">4000</p>
+<p class="price">38000</p>
+<p class="price">50000</p>
 
 <script>
-  const items = document.querySelectorAll(".item");
-  console.log(items.length);          // 3
+  const prices = document.querySelectorAll(".price");
+  let total = 0;
 
-  items.forEach((li, i) => {
-    li.textContent = i + 1 + ". " + li.textContent;
-  });
+  for (const price of prices) {
+    total += Number(price.textContent);
+  }
+
+  console.log(prices.length, total);
 </script>
 ```
+
 </TryIt>
 
-`querySelectorAll` mengembalikan daftar semua yang cocok (NodeList), bisa di-`forEach` atau diubah ke array dengan `[...items]`.
+Hasilnya daftar, jadi bisa dipakai di `for...of`. `textContent` selalu teks, karena itu ada `Number(...)`.
 
-<Flow>
-<FlowStep icon="search" title="Pilih">`document.querySelector("#title")`</FlowStep>
-<FlowStep icon="code" title="Simpan">Taruh di variabel, misalnya `title`</FlowStep>
-<FlowStep icon="fix" title="Ubah">`title.textContent = "..."`</FlowStep>
-</Flow>
+Untuk `map` dan `filter`, ubah dulu menjadi array: `[...prices]`.
+
+## Kalau tidak ditemukan
+
+`querySelector` menyerahkan `null`. Memakainya memunculkan error yang paling sering dilihat pemula: `Cannot read properties of null`.
 
 <Steps>
 
-1. Beri elemen `id` atau `class` di HTML.
-2. Pilih dengan `getElementById("id")` atau `querySelector("selector")`.
-3. Untuk banyak elemen, pakai `querySelectorAll` lalu lakukan loop.
-4. Pastikan `script` ada **setelah** elemennya, atau di akhir `body`.
+1. Periksa ejaannya. Class butuh titik, id butuh pagar.
+2. Ketik `document.querySelector("#title")` di Console. Muncul `null`? Selektornya tidak cocok.
+3. Cocok di Console, tapi error saat halaman dibuka? `script.js` jalan sebelum elemennya ada. Tambahkan `defer`.
 
 </Steps>
 
-## Kesalahan umum
+## Cari di dalam elemen lain
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
+`card.querySelector(".price")` hanya mencari di dalam `card`. Dari dalam ke luar, `button.closest(".card")` mencari induk terdekat yang cocok.
 
-- `getElementById("#title")`: tidak boleh pakai tanda `#`.
-- `querySelector("note")` untuk class: tanpa titik, itu dianggap tag `note`.
-- Memanggil script sebelum elemennya ada, hasilnya `null`.
+## Kerjakan di proyekmu
 
-</Side>
-<Side title="Benar" tone="teal" good>
+<Steps>
 
-- `getElementById("title")` atau `querySelector("#title")`.
-- `querySelector(".note")`.
-- Taruh `script` di akhir `body`.
+1. Ambil `<h1>` dan tampilkan teksnya di Console.
+2. Ambil semua `.card`, lalu tampilkan jumlahnya.
 
-</Side>
-</Compare>
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot read properties of null` | Elemennya tidak ditemukan | Periksa selektor dan `defer` |
+| `textContent` dari `querySelectorAll` `undefined` | Itu daftar, bukan satu elemen | Pakai perulangan |
+| Jumlahnya menyambung, `040005000` | `textContent` adalah teks | `Number(...)` |
 
 ## Ringkasan
 
 <Recap>
 
-- DOM adalah pohon objek dari halaman, diakses lewat `document`.
-- `getElementById` dan `querySelector` memilih satu elemen, atau `null` kalau tidak ketemu.
-- `querySelectorAll` memilih semua yang cocok.
-- Script harus berjalan setelah elemen dibuat.
+- `querySelector` memberi yang pertama atau `null`.
+- `querySelectorAll` memberi daftar.
+- `null` berarti selektornya salah, atau skripnya terlalu cepat.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-pilih-01" />
-<Exercise id="javascript-pilih-02" />
-<Exercise id="javascript-pilih-03" />
+<Exercise id="javascript-pilih-05" />
+
+<Exercise id="javascript-pilih-06" />
+
+<Exercise id="javascript-pilih-07" />

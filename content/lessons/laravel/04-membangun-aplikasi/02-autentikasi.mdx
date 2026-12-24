@@ -1,116 +1,263 @@
 ---
-title: Login dan Hak Akses
-description: Pasang login dengan starter kit, lindungi route dengan middleware auth, kenali pengguna yang login, dan batasi siapa yang boleh mengedit.
+title: "Login dan Hak Akses"
+description: "Hanya Rani yang bisa mengubah menu. Orang lain cuma bisa melihat."
 track: laravel
 module: Membangun Aplikasi
 order: 2
-duration: 10
 level: menengah
-exercises: [laravel-auth-01, laravel-auth-02]
 tags: [auth, login, middleware, starter kit, authorization, policy]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [laravel-auth-04, laravel-auth-05, laravel-auth-06, laravel-auth-07]
+updatedAt: 2026-12-24
 ---
 
-## Login tanpa menulis dari nol
+## Tujuan
 
-<Chat>
-<Say who="kamu">Bikin halaman login, register, dan lupa password sendiri itu repot dan rawan salah, kan?</Say>
-<Say who="bit">Makanya Laravel punya starter kit. Saat menjalankan `laravel new`, pilih salah satu starter kit dan semua halaman itu langsung jadi, lengkap dengan hash password yang aman.</Say>
-</Chat>
+Pengunjung melihat menu. Tombol dan halaman untuk mengubahnya hanya ada setelah login.
 
-Setelah itu, jalankan `php artisan migrate` dan buka `/register`. Akunmu tersimpan di tabel `users`.
+## Sebelum mulai
 
-## Mengunci route
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
 
-```php
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('posts', PostController::class)->except(['index', 'show']);
-});
+## Dua pertanyaan berbeda
 
-Route::resource('posts', PostController::class)->only(['index', 'show']);
-```
+| Pertanyaan | Namanya | Contoh |
+|---|---|---|
+| Siapa kamu? | Autentikasi | Login dengan email dan kata sandi |
+| Kamu boleh apa? | Otorisasi | Hanya Rani yang boleh menghapus |
 
-<Flow>
-<FlowStep icon="user" title="Tamu membuka /dashboard">Belum login</FlowStep>
-<FlowStep icon="search" title="Middleware auth">Memeriksa sesi</FlowStep>
-<FlowStep icon="walk" title="Redirect">Diarahkan ke /login</FlowStep>
-</Flow>
+Tabel `users` dan model `User` sudah ada sejak proyek dibuat. Kata sandi otomatis di-hash saat disimpan.
 
-Siapa pun boleh membaca tulisan, tapi hanya pengguna yang login yang bisa membuat, mengubah, dan menghapus.
-
-## Siapa yang sedang login?
-
-```php
-use Illuminate\Support\Facades\Auth;
-
-Auth::check();          // true kalau sudah login
-Auth::user();           // model User yang login
-auth()->id();           // id-nya saja
-$request->user();       // sama, dari objek Request
-```
-
-```blade
-@auth
-  <p>Halo, {{ auth()->user()->name }}!</p>
-  <form method="POST" action="{{ route('logout') }}">
-    @csrf
-    <button>Keluar</button>
-  </form>
-@endauth
-
-@guest
-  <a href="{{ route('login') }}">Masuk</a>
-@endguest
-```
-
-## Hanya pemilik yang boleh mengedit
-
-Login saja belum cukup. Pengguna A tidak boleh mengedit tulisan pengguna B.
+## 1. Buat akun Rani
 
 ```bash
-php artisan make:policy PostPolicy --model=Post
+php artisan tinker
 ```
 
 ```php
-// app/Policies/PostPolicy.php
-public function update(User $user, Post $post): bool
-{
-    return $user->id === $post->user_id;
-}
+App\Models\User::create(['name' => 'Rani', 'email' => 'rani@example.com', 'password' => 'rahasia123']);
 ```
+
+Ketik `exit`. Ini kata sandi untuk belajar. Di situs sungguhan pakai yang panjang dan tidak dipakai di tempat lain.
+
+## 2. Controller login
+
+```bash
+php artisan make:controller LoginController
+```
+
+Ganti isinya:
 
 ```php
-// controller
-public function edit(Post $post)
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class LoginController extends Controller
 {
-    Gate::authorize('update', $post);   // 403 kalau bukan pemilik
-    return view('posts.edit', compact('post'));
+    public function create()
+    {
+        return view('login');
+    }
+
+    public function store(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        if (! Auth::attempt($credentials)) {
+            return back()->withErrors(['email' => 'Email atau kata sandi salah.'])->onlyInput('email');
+        }
+
+        $request->session()->regenerate();
+
+        return redirect()->intended(route('cakes.index'));
+    }
+
+    public function destroy(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('cakes.index');
+    }
 }
 ```
 
-```blade
-@can('update', $post)
-  <a href="{{ route('posts.edit', $post) }}">Edit</a>
-@endcan
+| Bagian | Artinya |
+|---|---|
+| `Auth::attempt($credentials)` | Cari emailnya, cocokkan hash-nya, lalu buka session |
+| Pesan yang sama untuk email dan kata sandi salah | Orang lain tidak bisa menebak email mana yang terdaftar |
+| `session()->regenerate()` | Nomor session baru, supaya nomor lama yang dicuri tidak berguna |
+| `intended(...)` | Kembali ke halaman yang tadi ingin dibuka |
+
+## 3. Halaman login
+
+Buat `resources/views/login.blade.php`:
+
+```html
+<x-layout title="Login">
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
+        <p><label>Email: <input type="email" name="email" value="{{ old('email') }}" autocomplete="username"></label></p>
+        <p><label>Kata sandi: <input type="password" name="password" autocomplete="current-password"></label></p>
+        @error('email') <p><strong>{{ $message }}</strong></p> @enderror
+        <button>Masuk</button>
+    </form>
+</x-layout>
 ```
+
+## 4. Kunci route-nya
+
+Ganti isi `routes/web.php`:
+
+```php
+<?php
+
+use App\Http\Controllers\CakeController;
+use App\Http\Controllers\LoginController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/cakes');
+
+Route::get('/login', [LoginController::class, 'create'])->middleware('guest')->name('login');
+Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:5,1']);
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::resource('cakes', CakeController::class)->except(['index', 'show'])->middleware('auth');
+Route::resource('cakes', CakeController::class)->only(['index', 'show']);
+```
+
+**Middleware** adalah penjaga yang memeriksa permintaan sebelum sampai ke controller.
+
+| Middleware | Tugasnya |
+|---|---|
+| `auth` | Belum login? Pindah ke route bernama `login` |
+| `guest` | Sudah login? Tidak perlu melihat halaman ini |
+| `throttle:5,1` | Paling banyak 5 percobaan per menit, supaya kata sandi tidak bisa ditebak terus |
+
+Baris dengan `except` ditulis lebih dulu, supaya `/cakes/create` tidak dianggap sebagai nama kue.
+
+## 5. Sembunyikan tombolnya
+
+`resources/views/components/layout.blade.php`:
+
+```html
+@props(['title'])
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | Toko Rani</title>
+</head>
+<body>
+    <nav>
+        <a href="{{ route('cakes.index') }}">Menu</a>
+        @auth
+            <a href="{{ route('cakes.create') }}">Kue baru</a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button>Keluar ({{ auth()->user()->name }})</button>
+            </form>
+        @else
+            <a href="{{ route('login') }}">Login</a>
+        @endauth
+    </nav>
+
+    @if (session('status'))
+        <p role="status">{{ session('status') }}</p>
+    @endif
+
+    <h1>{{ $title }}</h1>
+
+    {{ $slot }}
+</body>
+</html>
+```
+
+`resources/views/cakes/show.blade.php`:
+
+```html
+<x-layout :title="$cake->name">
+    <p><x-price :amount="$cake->price" /></p>
+    <p>Stok: {{ $cake->stock }}</p>
+    <p>{{ $cake->description }}</p>
+
+    @auth
+        <a href="{{ route('cakes.edit', $cake) }}">Ubah</a>
+        <form method="POST" action="{{ route('cakes.destroy', $cake) }}">
+            @csrf
+            @method('DELETE')
+            <button>Hapus</button>
+        </form>
+    @endauth
+</x-layout>
+```
+
+## 6. Coba sebagai dua orang
+
+<Steps>
+
+1. Tanpa login, buka satu kue. Tombol ubah dan hapus tidak ada.
+2. Buka [localhost:8000/cakes/create](http://localhost:8000/cakes/create). Kamu pindah ke halaman login.
+3. Masuk dengan kata sandi yang salah, lalu yang benar. Kamu langsung sampai di form kue baru.
+4. Klik **Keluar**. Tombolnya hilang lagi.
+
+</Steps>
 
 <Callout type="warning">
-Menyembunyikan tombol dengan `@can` atau `@auth` hanya soal tampilan. Pemeriksaan sungguhan harus ada di server: middleware untuk route dan policy untuk data.
+
+Menyembunyikan tombol dengan `@auth` bukan pengaman. Siapa pun bisa mengetik alamatnya atau mengirim form sendiri. Yang menghentikan mereka adalah `middleware('auth')`.
+
 </Callout>
+
+## Kalau penggunanya banyak
+
+Login saja tidak cukup kalau setiap orang punya data sendiri. Periksa juga pemiliknya:
+
+```php
+abort_unless($order->user_id === $request->user()->id, 403);
+```
+
+Tanpa baris itu, siapa pun yang login bisa membuka pesanan orang lain dengan mengganti angka di alamat. Untuk aturan yang lebih banyak, Laravel punya **policy**: `php artisan make:policy OrderPolicy`.
+
+## Butuh daftar akun dan lupa kata sandi?
+
+Kamu baru saja membuat login sendiri supaya paham cara kerjanya. Untuk proyek dengan pendaftaran, verifikasi email, dan reset kata sandi, jawab **Yes** saat `laravel new` bertanya soal starter kit.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Route [login] not defined` | Route login belum diberi nama | `->name('login')` |
+| Kata sandi benar tapi ditolak | Di-hash dua kali, dengan `Hash::make` lalu oleh model | Kirim kata sandi biasa ke `User::create` |
+| `429 Too Many Requests` | Lebih dari 5 percobaan | Tunggu satu menit |
+| Akun hilang | `migrate:fresh` menghapus semua tabel | Buat lagi, atau tambahkan di seeder |
 
 ## Ringkasan
 
 <Recap>
 
-- Starter kit dari `laravel new` menyiapkan login, register, dan reset password.
-- `->middleware('auth')` mengunci route untuk pengguna yang sudah login.
-- `Auth::user()`, `auth()->id()`, `@auth`, `@guest` untuk mengenali pengguna.
-- Policy + `Gate::authorize` + `@can` membatasi siapa yang boleh mengubah data.
+- `Auth::attempt` untuk masuk, `regenerate` sesudahnya.
+- `middleware('auth')` mengunci, `@auth` hanya merapikan tampilan.
+- Periksa juga siapa pemilik datanya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-auth-01" />
-<Exercise id="laravel-auth-02" />
+<Exercise id="laravel-auth-04" />
+
+<Exercise id="laravel-auth-05" />
+
+<Exercise id="laravel-auth-06" />
+
+<Exercise id="laravel-auth-07" />

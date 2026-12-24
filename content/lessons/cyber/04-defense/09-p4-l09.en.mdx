@@ -1,0 +1,77 @@
+---
+title: "SSRF and XXE"
+description: "Test features that make the server fetch addresses or read files for you."
+track: cyber
+module: "Application defense"
+order: 9
+duration: 20
+level: pemula
+exercises: [cyber-p4-l09-02, cyber-p4-l09-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can recognise features that borrow the server's position and limit what they can reach.
+
+## Before you start
+
+Remember that `127.0.0.1` means "this computer". When the server opens it, that is the server itself.
+
+## SSRF: a server that opens addresses
+
+Many features ask the server to fetch something: link previews, importing an image from a URL, webhooks.
+
+<Run cmd={"curl http://toko.lab:9000/"} />
+
+From outside that panel cannot be reached. The server can open it, because it is on the inside. If you choose the address, you borrow that position.
+
+**The fix:**
+
+- Keep a list of hosts that may be reached.
+- After the name is translated to an IP address, refuse internal addresses.
+- Do not follow redirects to hosts outside the list.
+
+## XXE: XML that opens files
+
+XML has an old feature called an **entity**, a kind of abbreviation. It can be filled from a file:
+
+```xml
+<!DOCTYPE p [<!ENTITY x SYSTEM "file:///rahasia/config.txt">]>
+<pesanan><catatan>&x;</catatan></pesanan>
+```
+
+A weak XML reader replaces `&x;` with the file's content, and the server shows it.
+
+**The fix:** turn off DOCTYPE and external entities in the XML reader. Many modern libraries already do, but check the documentation. If you can choose, use JSON.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l09-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Blocking the word `localhost` | `127.0.0.1` and other forms still pass. Use an allow list |
+| Checking a URL only once | Check again after a redirect |
+| Exploring the internal network as proof | One agreed address is enough |
+
+## Summary
+
+<Recap>
+
+- SSRF: the server opens an address the user chose.
+- XXE: the XML reader opens a file the user chose.
+- Limit destinations with a list and turn off unused features.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l09-03" />

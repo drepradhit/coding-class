@@ -1,103 +1,132 @@
 ---
-title: Dynamic Arrays
-description: How JavaScript arrays grow automatically, and why push is still considered cheap.
+title: "Arrays That Grow"
+description: "Build an array that doubles its own shelf, and see why push stays fast."
 track: dsa
 module: Array
 order: 2
-duration: 13
 level: pemula
-exercises: [dsa-dynarr-01, dsa-dynarr-02, dsa-dynarr-03]
 tags: [dynamic array, capacity, amortized]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [dsa-dynarr-04, dsa-dynarr-05, dsa-dynarr-06]
+updatedAt: 2026-12-24
 ---
 
-## A full set of lockers
+## Goal
 
-<Chat>
-<Say who="kamu">If an array sits side by side in memory, how can `push` keep adding items forever?</Say>
-<Say who="bit">A dynamic array keeps spare **capacity**. When it's full, it moves to a shelf twice as big, copies everything over, then carries on.</Say>
-</Chat>
+You can explain why `push` stays fast, even though sometimes everything has to be copied.
 
-<Flow>
-<FlowStep icon="bag" title="Capacity 4">4 items inside, full</FlowStep>
-<FlowStep icon="walk" title="Move">Make a capacity-8 array, copy 4 items</FlowStep>
-<FlowStep icon="check" title="Continue">4 free slots for the next pushes</FlowStep>
-</Flow>
+## Before you start
 
-<KeyTerm term="Dynamic array">An array whose capacity grows automatically by copying its contents into a bigger space.</KeyTerm>
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
-## A simple simulation
+## A full shelf
+
+A shelf in memory has a fixed size. Still, you can `push` to a JavaScript array forever. When the shelf is full, the computer prepares one **twice as big**, copies the items and carries on.
+
+- **Size** (`size`): how many boxes are filled.
+- **Capacity** (`capacity`): how many boxes there are.
+
+```text
+capacity 4, full : [donut][pie][tart][bread]
+push "roll"      : [donut][pie][tart][bread][roll][    ][    ][    ]
+                    a new shelf, capacity 8, 4 items copied
+```
+
+## Build one yourself
 
 <TryIt>
+
 ```js
-class DynamicArray {
+class GrowingArray {
   constructor() {
     this.capacity = 2;
-    this.length = 0;
-    this.data = new Array(this.capacity);
+    this.size = 0;
+    this.shelf = new Array(this.capacity);
+    this.copies = 0;
   }
-  push(value) {
-    if (this.length === this.capacity) {
-      this.capacity *= 2; // double the room
-      const bigger = new Array(this.capacity);
-      for (let i = 0; i < this.length; i++) bigger[i] = this.data[i]; // copy: O(n)
-      this.data = bigger;
-      console.log("grow to", this.capacity);
+  push(item) {
+    if (this.size === this.capacity) this.grow();
+    this.shelf[this.size] = item;
+    this.size++;
+  }
+  grow() {
+    this.capacity *= 2;
+    const bigger = new Array(this.capacity);
+    for (let i = 0; i < this.size; i++) {
+      bigger[i] = this.shelf[i];
+      this.copies++;
     }
-    this.data[this.length++] = value;
+    this.shelf = bigger;
   }
 }
 
-const list = new DynamicArray();
-for (let i = 1; i <= 5; i++) list.push(i * 100);
-console.log(list.length, list.capacity);
+const list = new GrowingArray();
+for (let i = 1; i <= 9; i++) {
+  list.push(i);
+  console.log("size", list.size, "capacity", list.capacity, "copies", list.copies);
+}
 ```
+
 </TryIt>
 
-<MemorySteps code={`push(1) // cap 2\npush(2) // cap 2\npush(3) // full! grow\npush(4)\npush(5) // full! grow`} steps={[{ line: 1, vars: { items: "[1, _]", capacity: "2" } }, { line: 2, vars: { items: "[1, 2]" }, note: "Exactly full now." }, { line: 3, vars: { items: "[1, 2, 3, _]", capacity: "4" }, note: "Copy 2 items into a 4-slot array, then store 3." }, { line: 4, vars: { items: "[1, 2, 3, 4]" } }, { line: 5, vars: { items: "[1..5, _, _, _]", capacity: "8" }, note: "Full again, capacity becomes 8." }]} />
+Watch `copies`: it only goes up at push 3, 5 and 9.
 
-## Why is push still cheap?
+## Why double it?
 
-Copying is expensive (`O(n)`) but rare: every time capacity doubles, you gain lots of free slots. Averaged per `push`, the cost is constant. This is called **amortized O(1)**.
+Compare two ways to make the shelf bigger over 1,000 `push` calls:
 
-<Callout type="info">
-Doubling the capacity (not adding 1) is the key. Adding 1 slot each time would mean copying constantly.
-</Callout>
+<TryIt>
+
+```js
+function copies(total, grow) {
+  let capacity = 1, count = 0;
+  for (let size = 0; size < total; size++) {
+    if (size === capacity) {
+      count += size;
+      capacity = grow(capacity);
+    }
+  }
+  return count;
+}
+
+console.log("add 1  :", copies(1000, (c) => c + 1));
+console.log("double :", copies(1000, (c) => c * 2));
+```
+
+</TryIt>
+
+Adding one box each time makes almost 500,000 copies. Doubling makes about 1,000, so on average one copy per `push`.
+
+That is why `push` is called `O(1)` **on average** (*amortized*). Now and then one is slow, but its cost is shared by many fast ones.
+
+## What it means for you
+
+- Use `push` without worry, even for thousands of items.
+- Other languages work the same way: `list` in Python, `ArrayList` in Java, `vector` in C++.
+- In C++ and Java you can reserve capacity up front if you know the amount.
 
 ## Common mistakes
 
-<Compare>
-<Side title="Assuming push is always purely O(1)" tone="coral" good={false}>
+| Mix-up | What is true |
+|---|---|
+| "Every `push` copies everything" | Only when the shelf is full |
+| "Size and capacity are the same" | Capacity counts the empty boxes too |
+| "`O(1)` on average means always fast" | One particular `push` can be `O(n)` |
 
-Once in a while a single `push` is expensive when the array grows.
-
-</Side>
-<Side title="Amortized O(1)" tone="teal" good>
-
-On average each `push` is cheap, even with occasional copying.
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Add an item at the end: cheap.
-2. If full, create an array 2x bigger.
-3. Copy the old contents, carry on.
-
-</Steps>
+## Summary
 
 <Recap>
 
-- A dynamic array keeps spare capacity.
-- When full: capacity doubles and contents are copied (`O(n)`).
-- `push` is `O(1)` on average (amortized).
-- JavaScript arrays already do this for you.
+- When it is full, the shelf doubles and the items are copied.
+- Doubling makes copying rare, so `push` is `O(1)` on average.
+- Size is what is filled, capacity is what there is.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-dynarr-01" />
-<Exercise id="dsa-dynarr-02" />
-<Exercise id="dsa-dynarr-03" />
+<Exercise id="dsa-dynarr-04" />
+
+<Exercise id="dsa-dynarr-05" />
+
+<Exercise id="dsa-dynarr-06" />

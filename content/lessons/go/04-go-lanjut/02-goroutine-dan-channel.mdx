@@ -1,118 +1,184 @@
 ---
-title: Goroutine dan Channel
-description: Jalankan banyak tugas bersamaan dengan goroutine, kirim hasilnya lewat channel, dan tunggu semuanya dengan WaitGroup.
+title: "Goroutine dan Channel"
+description: "Kerjakan beberapa hal sekaligus, lalu kumpulkan hasilnya."
 track: go
 module: Go Lanjut
 order: 2
-duration: 9
 level: lanjut
-exercises: [go-goroutine-01, go-goroutine-02]
 tags: [goroutine, go, channel, WaitGroup, concurrency]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [go-goroutine-03, go-goroutine-04, go-goroutine-05]
+updatedAt: 2026-12-24
 ---
 
-## goroutine: cukup tambah kata go
+## Tujuan
+
+Kamu bisa menjalankan pekerjaan bersamaan, menunggu semuanya, dan mengumpulkan hasilnya dengan aman.
+
+## Sebelum mulai
+
+Go dari [materi pertama](/belajar/go/dasar-go/halo-go), dan folder `belajar-go` terbuka di VS Code bersama terminalnya.
+
+## Tiga kue sekaligus
+
+Buat `bake/main.go`:
 
 ```go
-func cook(dish string) {
-    time.Sleep(time.Second)
-    fmt.Println(dish, "siap")
+package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+func bake(cake string, duration time.Duration) string {
+	time.Sleep(duration)
+	return cake + " matang"
 }
 
 func main() {
-    go cook("nasi")
-    go cook("ayam")
-    go cook("sambal")
-    time.Sleep(1500 * time.Millisecond)
-    fmt.Println("Makan!")
+	results := make(chan string)
+	var group sync.WaitGroup
+
+	orders := map[string]time.Duration{
+		"Donat": 100 * time.Millisecond,
+		"Pai":   200 * time.Millisecond,
+		"Tart":  300 * time.Millisecond,
+	}
+	for cake, duration := range orders {
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			results <- bake(cake, duration)
+		}()
+	}
+	go func() {
+		group.Wait()
+		close(results)
+	}()
+
+	for result := range results {
+		fmt.Println(result)
+	}
 }
 ```
 
+```bash
+go run ./bake
+```
+
 <Output>
-sambal siap
-nasi siap
-ayam siap
-Makan!
+Donat matang
+Pai matang
+Tart matang
 </Output>
 
-<Scene action="happy" say="Tiga kompor nyala bareng!">
-Tiga masakan dimasak bersamaan, jadi selesai dalam sekitar 1 detik, bukan 3. Urutan "siap"-nya bisa berbeda setiap dijalankan.
-</Scene>
+Ketiganya selesai dalam sekitar 300 milidetik, bukan 600.
 
-<Callout type="warning">
-`time.Sleep` di `main` hanya untuk contoh. Kalau `main` selesai, semua goroutine ikut berhenti. Cara yang benar ada di bawah.
-</Callout>
+| Tulisan | Artinya |
+|---|---|
+| `go func() { ... }()` | Jalankan ini bersamaan. Namanya **goroutine** |
+| `make(chan string)` | **Channel**, pipa untuk mengirim teks |
+| `results <- nilai` | Kirim |
+| `range results` | Terima satu per satu, sampai channel ditutup |
+| `group.Add(1)`, `Done()`, `Wait()` | Hitung yang belum selesai, lalu tunggu |
+| `defer` | Jalankan saat fungsi ini selesai |
 
-## channel: pipa antar goroutine
+`close(results)` memberi tahu penerima bahwa tidak ada lagi yang datang. Tanpa itu, `range` menunggu selamanya.
+
+## Satu angka, seribu goroutine
+
+Kalau banyak goroutine mengubah angka yang sama, sebagian perubahan bisa hilang. Kunci dulu dengan `Mutex`. Buat `counter/main.go`:
 
 ```go
-func square(n int, out chan int) {
-    out <- n * n          // kirim ke channel
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+type Counter struct {
+	mu    sync.Mutex
+	value int
+}
+
+func (c *Counter) Add() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.value++
 }
 
 func main() {
-    results := make(chan int)
-    for _, n := range []int{2, 3, 4} {
-        go square(n, results)
-    }
-    sum := 0
-    for i := 0; i < 3; i++ {
-        sum += <-results  // terima dari channel (menunggu kalau belum ada)
-    }
-    fmt.Println(sum)
+	var counter Counter
+	var group sync.WaitGroup
+	for range 1000 {
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			counter.Add()
+		}()
+	}
+	group.Wait()
+	fmt.Println(counter.value)
 }
+```
+
+```bash
+go run ./counter
 ```
 
 <Output>
-29
+1000
 </Output>
 
-<Flow>
-<FlowStep icon="cpu" title="go square(...)">Tiga pekerja jalan bersamaan</FlowStep>
-<FlowStep icon="walk" title="out <- n*n">Kirim hasil ke pipa</FlowStep>
-<FlowStep icon="bag" title="<-results">main menerima satu per satu</FlowStep>
-</Flow>
+Tanpa kunci, hasilnya bisa kurang dari 1000 dan berubah-ubah. Go bisa mencarinya untukmu: `go run -race ./counter`.
 
-## WaitGroup: tunggu sampai semua selesai
+## Menunggu selamanya
+
+Buat `stuck/main.go`:
 
 ```go
-var wg sync.WaitGroup
-for _, f := range []string{"a.txt", "b.txt"} {
-    wg.Add(1)
-    go func(name string) {
-        defer wg.Done()
-        fmt.Println("memproses", name)
-    }(f)
+package main
+
+import "fmt"
+
+func main() {
+	results := make(chan string)
+	results <- "Tart"
+	fmt.Println(<-results)
 }
-wg.Wait()
-fmt.Println("semua beres")
 ```
 
-<Compare>
-<Side title="channel" tone="teal">
+```bash
+go run ./stuck
+```
 
-Saat kamu butuh **hasil** dari goroutine.
+Go berhenti dengan `fatal error: all goroutines are asleep - deadlock!`. Mengirim ke channel menunggu sampai ada yang menerima, dan di sini penerimanya baru ada di baris berikutnya.
 
-</Side>
-<Side title="WaitGroup" tone="sky">
+<Exercise id="go-goroutine-03" />
 
-Saat kamu hanya perlu **menunggu** semuanya selesai.
+## Kesalahan yang sering terjadi
 
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Program selesai tanpa hasil | `main` tidak menunggu goroutine | `WaitGroup`, atau terima dari channel |
+| `all goroutines are asleep - deadlock!` | Semua saling menunggu | Kirim dari goroutine lain, dan `close` setelah selesai |
+| `DATA RACE` | Dua goroutine mengubah nilai yang sama | `Mutex`, atau kirim lewat channel |
 
 ## Ringkasan
 
 <Recap>
 
-- `go f()` menjalankan f sebagai goroutine yang berjalan bersamaan.
-- `ch := make(chan T)`; kirim `ch <- v`, terima `v := <-ch`.
-- Menerima dari channel menunggu sampai ada data.
-- `sync.WaitGroup`: `Add`, `Done`, `Wait` untuk menunggu semua goroutine.
+- `go` menjalankan bersamaan, `WaitGroup` menunggu.
+- Channel mengirim hasil dengan aman.
+- `go run -race` menemukan perebutan data.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="go-goroutine-01" />
-<Exercise id="go-goroutine-02" />
+<Exercise id="go-goroutine-04" />
+
+<Exercise id="go-goroutine-05" />

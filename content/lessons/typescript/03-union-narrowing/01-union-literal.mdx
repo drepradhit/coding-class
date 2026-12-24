@@ -1,204 +1,106 @@
 ---
-title: Union dan Literal Type
-description: Tipe "ini atau itu" dengan tanda |, tipe yang hanya menerima nilai tertentu, dan apa yang boleh dilakukan pada sebuah union.
+title: "Union dan Literal"
+description: "Batasi nilai ke beberapa pilihan, supaya \"XL\" yang tidak ada langsung ditolak."
 track: typescript
 module: Union dan Narrowing
 order: 1
-duration: 14
 level: pemula
-exercises: [typescript-pilihan-01, typescript-pilihan-02, typescript-pilihan-03]
 tags: [union, "literal type", "string literal", pilihan]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-pilihan-04, typescript-pilihan-05, typescript-pilihan-06]
+updatedAt: 2026-12-24
 ---
+
+## Tujuan
+
+Kamu bisa menulis tipe yang hanya menerima pilihan tertentu.
+
+## Sebelum mulai
+
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
 
 ## Pilihan yang terbatas
 
-<Chat>
-<Say who="kamu">Status pesanan di aplikasiku cuma "baru", "dimasak", atau "selesai". Tapi tipenya string, jadi temanku pernah menulis "seleseai" dan nggak ada yang sadar.</Say>
-<Say who="bit">Itu pas sekali untuk **literal type**. Kamu bisa bilang ke TypeScript: "status hanya boleh salah satu dari tiga teks ini". Salah ketik satu huruf pun langsung merah.</Say>
-</Chat>
-
-## Union: ini **atau** itu
-
-Tanda `|` dibaca "atau". Tipe yang dibentuk dengannya disebut **union**:
+Teks juga bisa menjadi tipe. `"S" | "M" | "L"` berarti salah satu dari tiga teks itu:
 
 ```ts
-let id: string | number;
-id = 101;        // boleh
-id = "A-101";    // boleh
-id = true;
-```
-
-<Output>
-error TS2322: Type 'boolean' is not assignable to type 'string | number'.
-</Output>
-
-Kamu sudah melihat union sebelumnya: `string | null` untuk nilai yang boleh kosong, dan `number | undefined` dari hasil `find`.
-
-## Literal type: nilai yang persis
-
-Sebuah teks atau angka tertentu juga bisa menjadi tipe. Gabungkan beberapa dengan `|`, maka kamu punya daftar pilihan:
-
-```ts
-type OrderStatus = "baru" | "dimasak" | "selesai";
-
-let status: OrderStatus = "baru";
-status = "dimasak";    // boleh
-status = "seleseai";
-```
-
-<Output>
-error TS2322: Type '"seleseai"' is not assignable to type 'OrderStatus'.
-</Output>
-
-<Compare>
-<Side title="string biasa" tone="coral" good={false}>
-
-Kotak saran: siapa pun boleh memasukkan tulisan apa saja, termasuk yang salah ketik.
-
-</Side>
-<Side title="literal union" tone="teal" good>
-
-Tombol pilihan di mesin minuman: hanya ada tiga tombol, dan tidak bisa menekan yang tidak ada.
-
-</Side>
-</Compare>
-
-Bonus besar di editor: saat kamu mengetik `status = "`, VS Code langsung menawarkan tiga pilihan yang sah.
-
-Angka dan boolean juga bisa:
-
-```ts
-type Dice = 1 | 2 | 3 | 4 | 5 | 6;
-type Rating = 1 | 2 | 3 | 4 | 5;
 type Size = "S" | "M" | "L";
-```
 
-## Literal dalam objek dan parameter
-
-Literal type paling berguna di parameter fungsi dan properti objek:
-
-```ts
-type Drink = {
-  name: string;
-  size: "S" | "M" | "L";
-  sugar: "normal" | "kurang" | "tanpa";
-};
-
-function sizePrice(size: "S" | "M" | "L"): number {
-  if (size === "S") return 15000;
-  if (size === "M") return 18000;
-  return 22000;
+function price(size: Size) {
+  return size === "S" ? 5000 : size === "M" ? 7000 : 9000;
 }
 
-sizePrice("M");    // 18000
-sizePrice("XL");
+console.log(price("M"));
+console.log(price("XL"));
 ```
 
 <Output>
-error TS2345: Argument of type '"XL"' is not assignable to parameter of type '"S" | "M" | "L"'.
+src/main.ts:8:19 - error TS2345: Argument of type '"XL"' is not assignable to parameter of type 'Size'.
 </Output>
 
-TypeScript juga menangkap perbandingan yang mustahil benar:
+VS Code juga menampilkan ketiga pilihan itu saat kamu mengetik tanda kutip.
+
+## Ini atau itu
+
+Union bisa menggabungkan jenis yang berbeda. Kamu hanya boleh memakai apa yang dimiliki **semuanya**:
 
 ```ts
-if (status === "lunas") { ... }
-```
-
-<Output>
-error TS2367: This comparison appears to be unintentional because the types 'OrderStatus' and '"lunas"' have no overlap.
-</Output>
-
-Di JavaScript biasa, `if` itu diam-diam selalu salah, dan bug-nya baru ketahuan berminggu-minggu kemudian.
-
-## Apa yang boleh dilakukan pada union?
-
-Ini bagian yang sering membingungkan. Pada nilai bertipe `string | number`, kamu hanya boleh memakai hal yang dimiliki **semua** anggota union:
-
-```ts
-function show(value: string | number) {
-  console.log(value.toString());     // boleh: string dan number punya toString
-  console.log(value.toUpperCase());
+function show(id: string | number) {
+  console.log(id.toUpperCase());
 }
 ```
 
 <Output>
-error TS2339: Property 'toUpperCase' does not exist on type 'string | number'.
-  Property 'toUpperCase' does not exist on type 'number'.
+src/main.ts:2:18 - error TS2339: Property 'toUpperCase' does not exist on type 'string | number'.
 </Output>
 
-Masuk akal: kalau yang dikirim angka, `toUpperCase` tidak ada. Coba buktikan di JavaScript:
+Angka tidak punya `toUpperCase`. Di materi berikutnya kamu memeriksa jenisnya dulu.
 
-<TryIt>
-```js
-function show(value) {
-  console.log(value.toString());
-  console.log(value.toUpperCase());
+## Kenapa `order.size` ditolak?
+
+```ts
+const order = { size: "M" };
+
+function price(size: "S" | "M") {
+  return size === "S" ? 5000 : 7000;
 }
 
-show("kopi");  // aman
-show(18000);   // baris kedua gagal
+price(order.size);
 ```
-</TryIt>
 
-Untuk memakai method khusus string, kamu harus memastikan dulu bahwa nilainya memang string. Proses ini disebut **narrowing**, materi berikutnya.
+<Output>
+src/main.ts:7:7 - error TS2345: Argument of type 'string' is not assignable to parameter of type '"S" | "M"'.
+</Output>
 
-## Union dari banyak bentuk
-
-Anggota union boleh berupa tipe apa pun, termasuk objek:
+`order.size` bisa diubah kapan saja, jadi TypeScript menebaknya sebagai `string`. Beri tahu tipenya sejak awal:
 
 ```ts
-type Payment = { method: "tunai"; paid: number } | { method: "qris"; code: string };
+type Order = { size: "S" | "M" };
+const order: Order = { size: "M" };
 ```
 
-Pola ini sangat kuat dan akan kamu pelajari khusus di materi Discriminated Union.
+<Exercise id="typescript-pilihan-04" />
 
-## Kesalahan umum
+## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-type Size = "S" || "M" || "L";
-let status: string = "baru";   // bisa diisi apa saja
-type Size = ["S", "M", "L"];   // ini tuple!
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-type Size = "S" | "M" | "L";
-let status: OrderStatus = "baru";
-type Size = "S" | "M" | "L";
-```
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Temukan data yang nilainya hanya boleh dari daftar tertentu.
-2. Buat literal union: `type Status = "a" | "b" | "c"`.
-3. Pakai tipe itu di variabel, properti, dan parameter.
-4. Ingat: pada union, hanya yang dimiliki semua anggota yang boleh dipakai.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Argument of type 'string' is not assignable to parameter of type '"S" \| "M"'` | Nilainya ditebak sebagai `string` | Beri tipe pada objek atau variabelnya |
+| `Property 'toUpperCase' does not exist on type 'string \| number'` | Hanya salah satu pilihan yang punya itu | Periksa jenisnya dulu |
+| Nilai dari `<select>` ditolak | Isian form selalu `string` | Bandingkan dulu dengan pilihan yang ada |
 
 ## Ringkasan
 
 <Recap>
 
-- `A | B` artinya nilai boleh bertipe A atau B.
-- Literal type adalah nilai persis, seperti `"baru"` atau `6`.
-- Literal union membatasi pilihan dan menangkap salah ketik.
-- TypeScript menegur perbandingan dengan nilai yang tidak mungkin.
-- Pada union, hanya properti milik semua anggota yang boleh dipakai sebelum narrowing.
+- `|` berarti "atau". `"S" | "M"` membatasi ke teks yang persis.
+- Pada union, hanya yang dimiliki semua pilihan yang boleh dipakai.
+- Beri tipe pada objeknya supaya literalnya tidak melebar menjadi `string`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-pilihan-01" />
-<Exercise id="typescript-pilihan-02" />
-<Exercise id="typescript-pilihan-03" />
+<Exercise id="typescript-pilihan-05" />
+
+<Exercise id="typescript-pilihan-06" />

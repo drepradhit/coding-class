@@ -1,0 +1,373 @@
+---
+title: "Proyek Akhir: Pesanan dan Tes"
+description: "Pelanggan memesan, stok berkurang dengan aman, dan tes membuktikan semuanya benar."
+track: laravel
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, transaction, test, order]
+duration: 45
+exercises: [laravel-proyek-04, laravel-proyek-05, laravel-proyek-06, laravel-proyek-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Tokomu menerima pesanan. Dua orang tidak bisa membeli kue terakhir yang sama, dan tiga tes memeriksanya setiap kali kamu mengubah kode.
+
+## Sebelum mulai
+
+Kamu memakai proyek `toko-kue` dari semua materi sebelumnya, sampai [Login](/belajar/laravel/membangun-aplikasi/autentikasi). Akun Rani sudah ada. Simpan dulu keadaan sekarang:
+
+```bash
+git add .
+git commit -m "Sebelum pesanan"
+```
+
+## 1. Rencanakan dulu
+
+| Pertanyaan | Jawaban |
+|---|---|
+| Siapa yang memesan? | Siapa saja, tanpa login |
+| Apa yang disimpan? | Kue, nama, jumlah, total |
+| Siapa yang melihat pesanan? | Hanya Rani |
+| Apa yang bisa salah? | Jumlah aneh, stok kurang, dua orang bersamaan |
+
+`total` disimpan saat memesan. Kalau dihitung belakangan, pesanan lama ikut berubah begitu Rani menaikkan harga.
+
+## 2. Tabel pesanan
+
+```bash
+php artisan make:model Order -mc
+```
+
+`-mc` membuat migration dan controller sekaligus. Isi migration `..._create_orders_table.php`:
+
+```php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('orders', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('cake_id')->constrained()->restrictOnDelete();
+            $table->string('customer');
+            $table->unsignedInteger('quantity');
+            $table->unsignedInteger('total');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('orders');
+    }
+};
+```
+
+`restrictOnDelete()` mencegah kue yang sudah pernah dipesan dihapus, supaya riwayatnya tidak rusak.
+
+Isi `app/Models/Order.php`:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Order extends Model
+{
+    protected $fillable = ['cake_id', 'customer', 'quantity', 'total'];
+
+    public function cake(): BelongsTo
+    {
+        return $this->belongsTo(Cake::class);
+    }
+}
+```
+
+```bash
+php artisan migrate
+```
+
+## 3. Terima pesanan
+
+Isi `app/Http/Controllers/OrderController.php`:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cake;
+use App\Models\Order;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class OrderController extends Controller
+{
+    public function index()
+    {
+        return view('orders.index', ['orders' => Order::with('cake')->latest()->paginate(20)]);
+    }
+
+    public function store(Request $request, Cake $cake)
+    {
+        $data = $request->validate([
+            'customer' => ['required', 'string', 'max:100'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:50'],
+        ]);
+
+        DB::transaction(function () use ($cake, $data) {
+            $taken = Cake::whereKey($cake->id)
+                ->where('stock', '>=', $data['quantity'])
+                ->decrement('stock', $data['quantity']);
+
+            if ($taken === 0) {
+                throw ValidationException::withMessages(['quantity' => 'Stoknya tidak cukup.']);
+            }
+
+            Order::create([...$data, 'cake_id' => $cake->id, 'total' => $cake->price * $data['quantity']]);
+        });
+
+        return redirect()->route('cakes.show', $cake)->with('status', 'Pesanan diterima. Terima kasih!');
+    }
+}
+```
+
+Baca bagian stoknya pelan-pelan:
+
+| Langkah | Kenapa |
+|---|---|
+| `DB::transaction` | Stok berkurang dan pesanan tersimpan bersama, atau tidak sama sekali |
+| `where('stock', '>=', ...)` lalu `decrement` | Memeriksa dan mengurangi dalam **satu** perintah |
+| `$taken === 0` | Tidak ada baris yang berubah, jadi stoknya kurang |
+| `throw` | Membatalkan transaksi dan kembali ke form dengan pesan |
+
+Kalau stok dibaca dulu lalu dikurangi, dua orang bisa sama-sama membaca angka 1.
+
+## 4. Route
+
+Ganti isi `routes/web.php`:
+
+```php
+<?php
+
+use App\Http\Controllers\CakeController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\OrderController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/cakes');
+
+Route::get('/login', [LoginController::class, 'create'])->middleware('guest')->name('login');
+Route::post('/login', [LoginController::class, 'store'])->middleware(['guest', 'throttle:5,1']);
+Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::resource('cakes', CakeController::class)->except(['index', 'show'])->middleware('auth');
+Route::resource('cakes', CakeController::class)->only(['index', 'show']);
+
+Route::post('/cakes/{cake}/orders', [OrderController::class, 'store'])->name('orders.store');
+Route::get('/orders', [OrderController::class, 'index'])->middleware('auth')->name('orders.index');
+```
+
+## 5. Halaman
+
+Form pesanan di `resources/views/cakes/show.blade.php`:
+
+```html
+<x-layout :title="$cake->name">
+    <p><x-price :amount="$cake->price" /></p>
+    <p>Stok: {{ $cake->stock }}</p>
+    <p>{{ $cake->description }}</p>
+
+    @if ($cake->stock > 0)
+        <form method="POST" action="{{ route('orders.store', $cake) }}">
+            @csrf
+            <p>
+                <label>Nama: <input name="customer" value="{{ old('customer') }}"></label>
+                @error('customer') <strong>{{ $message }}</strong> @enderror
+            </p>
+            <p>
+                <label>Jumlah: <input name="quantity" type="number" value="{{ old('quantity', 1) }}"></label>
+                @error('quantity') <strong>{{ $message }}</strong> @enderror
+            </p>
+            <button>Pesan</button>
+        </form>
+    @else
+        <p>Habis</p>
+    @endif
+
+    @auth
+        <a href="{{ route('cakes.edit', $cake) }}">Ubah</a>
+        <form method="POST" action="{{ route('cakes.destroy', $cake) }}">
+            @csrf
+            @method('DELETE')
+            <button>Hapus</button>
+        </form>
+    @endauth
+</x-layout>
+```
+
+Buat folder `resources/views/orders` dan file `index.blade.php`:
+
+```html
+<x-layout title="Pesanan">
+    <table>
+        <tr><th>Pelanggan</th><th>Kue</th><th>Jumlah</th><th>Total</th></tr>
+        @foreach ($orders as $order)
+            <tr>
+                <td>{{ $order->customer }}</td>
+                <td>{{ $order->cake->name }}</td>
+                <td>{{ $order->quantity }}</td>
+                <td><x-price :amount="$order->total" /></td>
+            </tr>
+        @endforeach
+    </table>
+
+    {{ $orders->links() }}
+</x-layout>
+```
+
+Terakhir, di `layout.blade.php`, tambahkan link ini tepat di bawah `@auth`:
+
+```html
+<a href="{{ route('orders.index') }}">Pesanan</a>
+```
+
+## 6. Coba sebagai pelanggan
+
+<Steps>
+
+1. Keluar dari akun Rani, lalu buka Pai. Stoknya 4.
+2. Pesan 9. Muncul "Stoknya tidak cukup."
+3. Pesan 4. Muncul "Pesanan diterima", dan form-nya berganti menjadi **Habis**.
+4. Login sebagai Rani dan buka **Pesanan**. Totalnya Rp48.000.
+
+</Steps>
+
+## 7. Biarkan komputer yang memeriksa
+
+Mengulang semua itu setiap kali mengubah kode melelahkan. **Tes** mengerjakannya dalam satu detik.
+
+```bash
+php artisan make:test OrderTest
+```
+
+Ganti isi `tests/Feature/OrderTest.php`:
+
+```php
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Cake;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class OrderTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_an_order_lowers_the_stock(): void
+    {
+        $cake = Cake::create(['name' => 'Donut', 'price' => 7000, 'stock' => 5]);
+
+        $this->post("/cakes/{$cake->id}/orders", ['customer' => 'Budi', 'quantity' => 2])
+            ->assertRedirect("/cakes/{$cake->id}");
+
+        $this->assertSame(3, $cake->fresh()->stock);
+        $this->assertDatabaseHas('orders', ['customer' => 'Budi', 'total' => 14000]);
+    }
+
+    public function test_you_cannot_order_more_than_there_is(): void
+    {
+        $cake = Cake::create(['name' => 'Donut', 'price' => 7000, 'stock' => 1]);
+
+        $this->post("/cakes/{$cake->id}/orders", ['customer' => 'Budi', 'quantity' => 2])
+            ->assertSessionHasErrors('quantity');
+
+        $this->assertSame(1, $cake->fresh()->stock);
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_only_rani_sees_the_orders(): void
+    {
+        $this->get('/orders')->assertRedirect('/login');
+    }
+}
+```
+
+Jalankan:
+
+```bash
+php artisan test --filter=OrderTest
+```
+
+Tiga tes hijau. `RefreshDatabase` memakai database sementara di memori, jadi data tokomu tidak tersentuh.
+
+Sekarang buktikan bahwa tesnya berguna:
+
+<Steps>
+
+1. Di `OrderController`, hapus baris `->where('stock', '>=', $data['quantity'])`.
+2. Jalankan tesnya lagi. Salah satunya merah, dan menunjukkan apa yang salah.
+3. Kembalikan barisnya. Hijau lagi.
+
+</Steps>
+
+Tes bawaan `ExampleTest` membuka `/` dan mengharapkan 200, sementara tokomu mengalihkan ke `/cakes`. Hapus file `tests/Feature/ExampleTest.php`, lalu `php artisan test` hijau semua.
+
+## 8. Sebelum dipakai orang
+
+| Periksa | Kenapa |
+|---|---|
+| `APP_DEBUG=false` dan `APP_ENV=production` di `.env` server | Halaman error tidak membocorkan kode dan pengaturan |
+| `.env` tidak ada di Git | `git ls-files .env` tidak menampilkan apa pun |
+| HTTPS menyala | Kata sandi tidak lewat dalam bentuk terbuka |
+| `php artisan migrate --force` di server, bukan `migrate:fresh` | `fresh` menghapus semua pesanan |
+| Cadangan database | Laptop dan server bisa rusak |
+
+## Tantangan
+
+1. Tambahkan kolom `status` (`new`, `sent`) dan tombol **Sudah dikirim** untuk Rani.
+2. Tampilkan total pemasukan hari ini di halaman pesanan.
+3. Tulis tes: jumlah 0 ditolak.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `no such table: orders` | Migration belum jalan | `php artisan migrate` |
+| Kue tidak bisa dihapus, `FOREIGN KEY constraint failed` | Kuenya punya pesanan | Memang begitu. Isi stok 0 supaya tidak dijual |
+| Tes gagal dengan `419` | `.env` atau `phpunit.xml` diubah | `APP_ENV` di `phpunit.xml` harus `testing` |
+| Stok berkurang tapi pesanan tidak ada | Tidak memakai transaksi | Bungkus dengan `DB::transaction` |
+
+## Ringkasan
+
+<Recap>
+
+- Periksa dan ubah stok dalam satu perintah, di dalam transaksi.
+- Simpan total saat memesan.
+- Tes membuktikan bahwa perubahan berikutnya tidak merusak yang sudah jalan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="laravel-proyek-04" />
+
+<Exercise id="laravel-proyek-05" />
+
+<Exercise id="laravel-proyek-06" />
+
+<Exercise id="laravel-proyek-07" />

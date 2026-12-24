@@ -1,216 +1,145 @@
 ---
-title: Reading and Writing Files (fs)
-description: Use the fs module to read, write, append to and check files on your computer.
+title: "Reading and Writing Files"
+description: "Store orders in a file, and read them again after the program stops."
 track: node
 module: Built-in Modules
 order: 1
-duration: 16
 level: pemula
-exercises: [node-fs-01, node-fs-02, node-fs-03]
 tags: [fs, file, readFile, writeFile, json]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [node-fs-04, node-fs-05, node-fs-06]
+updatedAt: 2026-12-24
 ---
 
-## Finally opening the cabinet
+## Goal
 
-<Chat>
-<Say who="kamu">In the browser I can't just open files on the computer. Can I in Node?</Say>
-<Say who="bit">You can, with a built-in module called **fs** (file system). You can read notes, write reports, or save order data to a file. Great power, so use it carefully.</Say>
-</Chat>
+You can store data in a file, and handle a file that is not there yet.
 
-## Analogy: a filing cabinet
+## Before you start
 
-<Flow>
-<FlowStep icon="search" title="readFile">Take a folder out of the cabinet and read it</FlowStep>
-<FlowStep icon="code" title="writeFile">Write a new sheet. If the folder exists, its contents are replaced</FlowStep>
-<FlowStep icon="list" title="appendFile">Add one line at the bottom of an existing sheet</FlowStep>
-<FlowStep icon="check" title="existsSync">Check whether the folder is in the cabinet</FlowStep>
-</Flow>
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-## Reading a file
+## Write, add, read
 
-Say there's a file called `menu.txt` containing:
-
-```text
-Fried rice
-Chicken noodles
-Iced tea
-```
-
-The modern way is the Promise version of fs, `node:fs/promises`, together with `await`:
+Create `write.js`:
 
 ```js
-// read-menu.js
-import { readFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 
-const text = await readFile("menu.txt", "utf8");
-const items = text.trim().split("\n");
+await mkdir("data", { recursive: true });
+await writeFile("data/orders.txt", "Sari: 2 donuts\n");
+await appendFile("data/orders.txt", "Budi: 1 pie\n");
 
-console.log(`There are ${items.length} dishes:`);
-items.forEach((item, i) => console.log(`${i + 1}. ${item}`));
+const text = await readFile("data/orders.txt", "utf8");
+console.log(text.trim());
+console.log("Lines:", text.trim().split("\n").length);
+```
+
+```bash
+node write.js
 ```
 
 <Output>
-There are 3 dishes:
-1. Fried rice
-2. Chicken noodles
-3. Iced tea
+Sari: 2 donuts
+Budi: 1 pie
+Lines: 2
 </Output>
 
-<Callout type="important">
-Don't forget the `"utf8"` argument. Without it, `readFile` returns a **Buffer**, a sequence of raw bytes like `<Buffer 46 72 69 65 ...>`, not readable text.
-</Callout>
+| Function | What it does |
+|---|---|
+| `mkdir(..., { recursive: true })` | Creates a folder, and says nothing if it exists |
+| `writeFile` | Writes a new file, or **overwrites** the old one |
+| `appendFile` | Adds at the end |
+| `readFile(..., "utf8")` | Reads it as text |
 
-The `node:` prefix marks it as a Node built-in, not an npm package. It works without the prefix too, but the prefix makes code clearer.
+Without `"utf8"` you get a `Buffer`, a row of raw numbers. That is useful for pictures, not for text.
 
-Everything after reading the file is plain JavaScript, so you can try it here:
+## Store data as JSON
 
-<TryIt>
-```js
-// pretend this string came from readFile("menu.txt", "utf8")
-const text = "Fried rice\nChicken noodles\nIced tea\n";
-
-const items = text.trim().split("\n");
-console.log(items);
-console.log(`There are ${items.length} dishes`);
-```
-</TryIt>
-
-## Writing and appending
-
-```js
-import { writeFile, appendFile } from "node:fs/promises";
-
-await writeFile("report.txt", "Bu Siti's Warung Report\n");
-await appendFile("report.txt", "Monday: Rp450.000\n");
-await appendFile("report.txt", "Tuesday: Rp520.000\n");
-
-console.log("Report saved");
-```
-
-`report.txt` now contains:
-
-```text
-Bu Siti's Warung Report
-Monday: Rp450.000
-Tuesday: Rp520.000
-```
-
-<Compare>
-<Side title="writeFile" tone="coral">
-
-Overwrites. If the file exists, its old contents are **gone**, replaced by the new ones. If it doesn't exist, it's created.
-
-</Side>
-<Side title="appendFile" tone="teal">
-
-Appends. Old contents stay, new contents go at the end. Great for daily notes or logs.
-
-</Side>
-</Compare>
-
-## Saving data as JSON
-
-Text files can only hold strings. To save an array or an object, turn it into JSON text first:
-
-<Flow>
-<FlowStep icon="list" title="Data in memory">An array of order objects</FlowStep>
-<FlowStep icon="code" title="JSON.stringify">Turned into text</FlowStep>
-<FlowStep icon="database" title="writeFile">Saved to `orders.json`</FlowStep>
-<FlowStep icon="search" title="readFile + JSON.parse">Read back and turned into data again</FlowStep>
-</Flow>
+Create `menu.js`. Run it twice:
 
 ```js
 import { readFile, writeFile } from "node:fs/promises";
 
-const orders = [{ menu: "Bakso", qty: 2 }];
-await writeFile("orders.json", JSON.stringify(orders, null, 2));
+async function loadMenu() {
+  try {
+    return JSON.parse(await readFile("menu.json", "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+}
 
-const saved = JSON.parse(await readFile("orders.json", "utf8"));
-console.log(saved[0].menu);
+const menu = await loadMenu();
+menu.push({ id: menu.length + 1, name: "Donut", price: 7000 });
+await writeFile("menu.json", JSON.stringify(menu, null, 2));
+console.log("Cakes on the menu now:", menu.length);
+```
+
+```bash
+node menu.js
 ```
 
 <Output>
-Bakso
+Cakes on the menu now: 1
 </Output>
 
-You can try the JSON round trip here:
-
-<TryIt>
-```js
-const orders = [{ menu: "Bakso", qty: 2 }, { menu: "Orange juice", qty: 1 }];
-
-const asText = JSON.stringify(orders, null, 2);
-console.log(asText);
-
-const back = JSON.parse(asText);
-back.push({ menu: "Crackers", qty: 3 });
-console.log(back.length);
+```bash
+node menu.js
 ```
-</TryIt>
 
-## Handling missing files
+<Output>
+Cakes on the menu now: 2
+</Output>
 
-Reading a file that doesn't exist throws an error with the code `ENOENT` ("error, no entry"). Catch it with `try...catch`:
+Variables are gone when the program ends. The file stays, so the number goes up.
+
+The first time, `menu.json` does not exist. `ENOENT` means the file was not found, and here that is normal. Any other error is thrown again, so a real problem does not stay hidden.
+
+## When there is no file
 
 ```js
 import { readFile } from "node:fs/promises";
 
-try {
-  const text = await readFile("missing.txt", "utf8");
-  console.log(text);
-} catch (err) {
-  if (err.code === "ENOENT") console.log("No file yet, using empty data");
-  else throw err;
-}
+await readFile("nothing.txt", "utf8");
+```
+
+```bash
+node nofile.js
 ```
 
 <Output>
-No file yet, using empty data
+[Error: ENOENT: no such file or directory, open 'nothing.txt'] &#123;
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'nothing.txt'
+&#125;
 </Output>
 
-## Sync versions: when are they okay?
-
-Every fs function has a twin ending in `Sync`, like `readFileSync`. That version makes the whole program **stop and wait** until the file is read.
-
-- Fine: small scripts, or reading config once when the program starts.
-- Not fine: inside a server serving many people, because every visitor has to wait too.
-
-The reason will become clear in the Async module.
+<Exercise id="node-fs-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| The old contents are gone | `writeFile` overwrites | `appendFile`, or read first and write it all |
+| `<Buffer 44 6f ...>` | `"utf8"` is missing | Add it |
+| `Unexpected end of JSON input` | The JSON file is empty or cut off | Open the file and check |
+| Data is lost when two requests write at once | A file is no database | Use [SQLite](/belajar/node/data-dan-konfigurasi/sqlite) |
 
-- Forgetting `"utf8"`, so a Buffer gets printed
-- Using `writeFile` for a daily log, so yesterday's data disappears
-- Saving an object directly without `JSON.stringify`, giving `[object Object]`
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `readFile("menu.txt", "utf8")`
-- `appendFile` to add, `writeFile` to replace
-- `JSON.stringify` when saving, `JSON.parse` when reading
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- The `node:fs/promises` module reads and writes files with `await`.
-- `readFile` needs `"utf8"` to return text.
-- `writeFile` replaces contents, `appendFile` adds to the end.
-- Save data with `JSON.stringify` and read it with `JSON.parse`.
-- A missing file raises an `ENOENT` error; catch it with `try...catch`.
+- `readFile`, `writeFile` and `appendFile` from `node:fs/promises`.
+- `JSON.stringify` to write, `JSON.parse` to read.
+- `ENOENT` means there is no such file.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-fs-01" />
-<Exercise id="node-fs-02" />
-<Exercise id="node-fs-03" />
+<Exercise id="node-fs-05" />
+
+<Exercise id="node-fs-06" />

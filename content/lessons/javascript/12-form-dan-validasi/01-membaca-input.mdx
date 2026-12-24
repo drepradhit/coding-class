@@ -1,144 +1,124 @@
 ---
-title: Membaca Nilai Form
-description: Mengambil nilai input teks, angka, checkbox, radio, dan select dengan JavaScript, serta menangani submit form tanpa reload halaman.
+title: "Membaca form"
+description: "Ambil isi form pesanan tanpa memuat ulang halaman."
 track: javascript
 module: Form dan Validasi
 order: 1
-duration: 13
 level: pemula
-exercises: [javascript-form-01, javascript-form-02, javascript-form-03]
 tags: [form, input, value, submit, checkbox, select]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-form-05, javascript-form-06, javascript-form-07]
+updatedAt: 2026-12-24
 ---
 
-## Form yang hidup
+## Tujuan
 
-<Chat>
-<Say who="kamu">Saya buat form HTML, tapi gimana cara JavaScript membaca apa yang diketik pengguna?</Say>
-<Say who="bit">Setiap elemen input punya properti `.value`. Kamu tinggal pilih elemennya, tangkap event submit, lalu baca `.value`-nya.</Say>
-</Chat>
+Kamu bisa menangkap pengiriman form dan membaca semua isinya.
 
-Bayangkan form seperti meja kasir. Pembeli mengisi data, lalu kasir (JavaScript) membacanya ketika tombol bayar ditekan. Tanpa reload halaman, pengalaman terasa lebih mulus.
+## Sebelum mulai
 
-## Membaca nilai input teks
+Kamu sudah bisa membuat form dari course [HTML](/belajar/html/form/dasar-form), dan memasang listener.
+
+## Tangkap `submit`
 
 <TryIt>
+
 ```html
-<form id="f">
-  <label>Nama: <input id="nama" type="text" /></label><br />
-  <label>Usia: <input id="usia" type="number" /></label><br />
-  <button type="submit">Kirim</button>
+<form id="order">
+  <label>Nama <input name="name" required /></label>
+  <label>Jumlah <input name="qty" type="number" min="1" value="1" /></label>
+  <button>Pesan</button>
 </form>
-<p id="hasil"></p>
+<p id="result"></p>
 
 <script>
-  document.getElementById("f").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const nama = document.getElementById("nama").value;
-    const usia = Number(document.getElementById("usia").value);
-    document.getElementById("hasil").textContent =
-      `Halo ${nama}, kamu berusia ${usia} tahun.`;
+  const form = document.querySelector("#order");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const data = new FormData(form);
+    const name = data.get("name").trim();
+    const qty = Number(data.get("qty"));
+
+    document.querySelector("#result").textContent =
+      `${name} memesan ${qty} donat, total Rp${qty * 4000}`;
+    form.reset();
   });
 </script>
 ```
+
 </TryIt>
 
-<Callout type="tip">
-`.value` selalu mengembalikan **string**, bahkan untuk `type="number"`. Gunakan `Number(...)` atau `parseInt(...)` kalau butuh angka untuk dihitung.
-</Callout>
+1. Dengarkan `submit` di **form**, bukan `click` di tombol. Dengan begitu `Enter` juga bekerja.
+2. `preventDefault()` mencegah halaman dimuat ulang.
+3. `new FormData(form)` mengumpulkan semua kolom yang punya `name`.
+4. `data.get("qty")` selalu **teks**. Ubah dengan `Number(...)`.
 
-## Checkbox dan radio
+## Semua sekaligus
+
+`Object.fromEntries(new FormData(form))` membuat object dengan semua isinya: `{ name: "Budi", qty: "6" }`.
+
+## Kotak centang dan pilihan
 
 <TryIt>
+
 ```html
-<form id="g">
-  <label><input type="checkbox" id="setuju" /> Saya setuju</label><br />
-  <fieldset>
-    <legend>Metode bayar</legend>
-    <label><input type="radio" name="bayar" value="transfer" /> Transfer</label>
-    <label><input type="radio" name="bayar" value="tunai" checked /> Tunai</label>
-  </fieldset>
-  <button type="submit">Lanjut</button>
+<form id="order">
+  <label><input type="checkbox" name="topping" value="keju" /> Keju</label>
+  <label><input type="checkbox" name="topping" value="cokelat" /> Cokelat</label>
+  <label><input type="checkbox" name="gift" /> Bungkus kado</label>
+  <button>Lihat</button>
 </form>
-<p id="info"></p>
 
 <script>
-  document.getElementById("g").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const setuju = document.getElementById("setuju").checked;
-    const bayar = document.querySelector('[name="bayar"]:checked').value;
-    document.getElementById("info").textContent =
-      `Setuju: ${setuju}, Bayar: ${bayar}`;
+  document.querySelector("#order").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+
+    console.log(data.getAll("topping"));
+    console.log(data.has("gift"));
   });
 </script>
 ```
+
 </TryIt>
 
-Properti untuk tiap tipe input:
+- `getAll` memberi semua yang dicentang dengan nama yang sama.
+- Kotak yang **tidak** dicentang tidak ikut terkirim. Periksa dengan `has`.
 
-- `input[type="text/number/email"]` → `.value` (string)
-- `input[type="checkbox"]` → `.checked` (boolean)
-- `input[type="radio"]` → pilih yang `.checked` dengan `querySelector`
-- `select` → `.value` (nilai option yang terpilih)
-
-## Select dan multiple value
-
-<TryIt>
-```html
-<select id="kota">
-  <option value="jkt">Jakarta</option>
-  <option value="bdg">Bandung</option>
-  <option value="sby">Surabaya</option>
-</select>
-<button id="cek">Cek</button>
-<p id="out"></p>
-
-<script>
-  document.getElementById("cek").addEventListener("click", () => {
-    const kota = document.getElementById("kota").value;
-    document.getElementById("out").textContent = "Kota: " + kota;
-  });
-</script>
-```
-</TryIt>
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Tangkap event `submit` pada `<form>` dan panggil `e.preventDefault()`.
-2. Gunakan `.value` untuk text, number, email, select.
-3. Gunakan `.checked` untuk checkbox dan radio.
-4. Konversi string ke number dengan `Number()` sebelum berhitung.
+1. Buka `halaman/pesan.html`. Hubungkan `script.js` dengan `../script.js`, atau buat `pesan.js` sendiri.
+2. Tangkap `submit`-nya, lalu tampilkan ringkasan pesanan di bawah form.
+3. Kirim dengan `Enter`. Halamannya tidak boleh dimuat ulang.
 
 </Steps>
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
+## Kesalahan yang sering terjadi
 
-- `input.textContent` — untuk input pakai `.value`.
-- Lupa `e.preventDefault()` — halaman reload dan data hilang.
-- `Number(input.value)` lupa — operasi matematika jadi string concatenation.
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Halaman berkedip, hasilnya hilang | `preventDefault()` lupa | Tulis di baris pertama |
+| `get(...)` `null` | Kolomnya tidak punya `name` | `id` saja tidak cukup |
+| Totalnya menyambung | Nilainya teks | `Number(...)` |
 
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `input.value` untuk semua input teks.
-- `e.preventDefault()` selalu di handler submit.
-- `Number(input.value)` untuk perhitungan angka.
-
-</Side>
-</Compare>
+## Ringkasan
 
 <Recap>
 
-- `.value` membaca nilai input teks, angka, email, dan select.
-- `.checked` membaca status checkbox dan radio button.
-- Tangkap `submit` di `<form>`, bukan `click` di tombol, agar Enter pun bekerja.
-- Konversi string ke number dengan `Number()` sebelum dihitung.
+- Dengarkan `submit` di form, lalu `preventDefault()`.
+- `FormData` membaca kolom dari `name`-nya.
+- Semua nilainya teks.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-form-01" />
-<Exercise id="javascript-form-02" />
-<Exercise id="javascript-form-03" />
+<Exercise id="javascript-form-05" />
+
+<Exercise id="javascript-form-06" />
+
+<Exercise id="javascript-form-07" />

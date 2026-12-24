@@ -1,101 +1,162 @@
 ---
-title: Slice dan Map
-description: Simpan daftar yang bisa tumbuh dengan slice, dan pasangan kunci-nilai dengan map.
+title: "Slice dan Map"
+description: "Simpan daftar kue yang bisa bertambah, dan cari harganya."
 track: go
 module: Data
 order: 1
-duration: 8
 level: pemula
-exercises: [go-slice-01, go-slice-02]
 tags: [array, slice, append, len, map, delete]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-slice-03, go-slice-04, go-slice-05]
+updatedAt: 2026-12-24
 ---
 
-## Array dan slice
+## Tujuan
 
-<Compare>
-<Side title="Array: [3]int" tone="sky">
+Kamu bisa menyimpan banyak data, mencarinya, dan tahu kapan sebuah daftar dipakai bersama.
 
-Ukuran bagian dari tipenya dan tidak bisa berubah. Jarang dipakai langsung.
+## Sebelum mulai
 
-</Side>
-<Side title="Slice: []int" tone="teal" good>
+Go dari [materi pertama](/belajar/go/dasar-go/halo-go), dan folder `belajar-go` terbuka di VS Code bersama terminalnya.
 
-Jendela ke sebuah array yang bisa tumbuh. Inilah yang dipakai sehari-hari.
+## Daftar dan harga
 
-</Side>
-</Compare>
+Buat `cakes/main.go`:
 
 ```go
-scores := []int{70, 85}
-scores = append(scores, 90, 60)
+package main
 
-fmt.Println(scores, len(scores))
-fmt.Println(scores[1:3])
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
 
-top := scores[:2]
-fmt.Println(top)
-```
+func main() {
+	cakes := []string{"Donat", "Pai"}
+	cakes = append(cakes, "Tart")
+	fmt.Println(cakes, len(cakes))
+	fmt.Println(cakes[0], cakes[1:])
 
-<Output>
-[70 85 90 60] 4
-[85 90]
-[70 85]
-</Output>
+	prices := map[string]int{"Donat": 7000, "Tart": 15000}
+	prices["Pai"] = 12000
+	fmt.Println(prices["Bolu"])
 
-<Flow>
-<FlowStep icon="bag" title="append">Kembalikan slice baru yang lebih panjang</FlowStep>
-<FlowStep icon="list" title="len">Jumlah isi</FlowStep>
-<FlowStep icon="search" title="xs[a:b]">Potong dari a sampai sebelum b</FlowStep>
-</Flow>
+	if price, ok := prices["Tart"]; ok {
+		fmt.Println("Tart:", price)
+	}
 
-<Callout type="warning">
-`append` **mengembalikan** slice hasil. Selalu simpan lagi: `xs = append(xs, x)`. Menulis `append(xs, x)` saja tidak mengubah apa-apa.
-</Callout>
-
-## Map
-
-```go
-stock := map[string]int{
-    "kopi": 12,
-    "teh":  5,
+	for _, name := range slices.Sorted(maps.Keys(prices)) {
+		fmt.Println(name, "=", prices[name])
+	}
 }
-stock["susu"] = 8
-stock["teh"] -= 2
-delete(stock, "kopi")
+```
 
-fmt.Println(stock["teh"], len(stock))
-
-qty, ok := stock["roti"]
-fmt.Println(qty, ok)
+```bash
+go run ./cakes
 ```
 
 <Output>
-3 2
-0 false
+[Donat Pai Tart] 3
+Donat [Pai Tart]
+0
+Tart: 15000
+Donat = 7000
+Pai = 12000
+Tart = 15000
 </Output>
 
-<Chat>
-<Say who="kamu">Kunci yang tidak ada malah dapat 0?</Say>
-<Say who="bit">Iya, zero value dari tipenya. Kalau kamu perlu tahu kuncinya benar-benar ada, ambil nilai kedua: `qty, ok := stock["roti"]`. `ok` bernilai `false` kalau tidak ada.</Say>
-</Chat>
+| Tulisan | Artinya |
+|---|---|
+| `[]string{...}` | **Slice**, daftar yang bisa bertambah |
+| `cakes = append(cakes, x)` | Tambah satu. Hasilnya harus disimpan lagi |
+| `cakes[1:]` | Dari nomor 1 sampai akhir |
+| `map[string]int` | Kunci teks, nilai angka |
+| `price, ok := prices["Tart"]` | `ok` memberi tahu apakah kuncinya ada |
+| `delete(prices, "Tart")` | Hapus satu |
 
-<Callout type="info">
-Urutan `for k, v := range peta` di Go sengaja diacak. Jangan bergantung pada urutannya.
-</Callout>
+Kunci yang tidak ada memberi `0`, bukan error. Karena itu ada bentuk dengan `ok`. Urutan map acak, jadi kuncinya diurutkan dulu.
+
+## Satu daftar, dua nama
+
+Buat `share/main.go`:
+
+```go
+package main
+
+import (
+	"fmt"
+	"slices"
+)
+
+func main() {
+	today := []string{"Donat", "Pai"}
+
+	tomorrow := today
+	tomorrow[0] = "Tart"
+	fmt.Println(today)
+
+	copied := slices.Clone(today)
+	copied[0] = "Bolu"
+	fmt.Println(today)
+}
+```
+
+```bash
+go run ./share
+```
+
+<Output>
+[Tart Pai]
+[Tart Pai]
+</Output>
+
+`tomorrow := today` **tidak** menyalin isinya. Keduanya melihat daftar yang sama, jadi `today` ikut berubah. `slices.Clone` membuat salinan sungguhan.
+
+## Nomor di luar daftar
+
+Buat `oob/main.go`:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	cakes := []string{"donut", "pie", "tart"}
+	last := len(cakes)
+	fmt.Println(cakes[last])
+}
+```
+
+```bash
+go run ./oob
+```
+
+Program berhenti dengan `panic: runtime error: index out of range [3] with length 3`. Nomor terakhir adalah `len(cakes) - 1`.
+
+<Exercise id="go-slice-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `append(cakes, "Pai") (value of type []string) is not used` | Hasilnya tidak disimpan | `cakes = append(cakes, "Pai")` |
+| `panic: assignment to entry in nil map` | `var prices map[string]int` belum dibuat | `prices := map[string]int{}` |
+| `index out of range` | Nomor di luar isi | Periksa `len` dulu |
 
 ## Ringkasan
 
 <Recap>
 
-- Slice `[]T` adalah daftar yang bisa tumbuh; tambah dengan `xs = append(xs, x)`.
-- `len(xs)` menghitung isi, `xs[a:b]` memotong.
-- `map[K]V` menyimpan kunci-nilai; hapus dengan `delete`.
-- `v, ok := m[k]` mengecek apakah kunci ada.
+- `append` memberi slice baru, simpan kembali.
+- `nilai, ok :=` untuk map.
+- Slice dipakai bersama, `slices.Clone` menyalin.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="go-slice-01" />
-<Exercise id="go-slice-02" />
+<Exercise id="go-slice-04" />
+
+<Exercise id="go-slice-05" />

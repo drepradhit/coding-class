@@ -1,185 +1,121 @@
 ---
-title: Flex Items
-description: Control how each item grows, shrinks and sets its base size with flex-grow, flex-shrink, flex-basis and order.
+title: "Flex items"
+description: "Decide who grows, and push a button to the bottom of a card."
 track: css
 module: Flexbox
 order: 3
-duration: 14
 level: pemula
-exercises: [css-flexitem-01, css-flexitem-02, css-flexitem-03]
 tags: [flexbox, flex-grow, flex-shrink, flex-basis, order, flex]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-flexitem-05, css-flexitem-06, css-flexitem-07]
+updatedAt: 2026-12-24
 ---
 
-## Who gets the extra space?
+## Goal
 
-<Chat>
-<Say who="kamu">I have a left sidebar and a right content area. I want the sidebar to stay 200px and the content to fill the rest. How?</Say>
-<Say who="bit">That's what `flex-grow`, `flex-shrink` and `flex-basis` are for. Put simply, you set each item's **share** of the available space.</Say>
-</Chat>
+You can decide which item takes the leftover space and line up the buttons on all cards.
 
-## Three properties, one shorthand
+## Before you start
 
-<KeyTerm term="flex-grow">The share of leftover space this item receives. `0` = don't grow. `1` = take an equal share. `2` = take twice the share.</KeyTerm>
+You can line items up from [Aligning and wrapping](/belajar/css/flexbox/flex-align).
 
-<KeyTerm term="flex-shrink">How fast this item shrinks when space is tight. `0` = never shrink. Default `1`.</KeyTerm>
-
-<KeyTerm term="flex-basis">The base size of an item before leftover space is distributed. Can be `auto`, a px value, or `%`.</KeyTerm>
-
-All three can be written as a shorthand: `flex: grow shrink basis`.
-
-```css
-.item { flex: 1; }         /* grow:1 shrink:1 basis:0 */
-.item { flex: 0 0 200px; } /* no grow, no shrink, 200px */
-```
-
-## flex-grow: dividing leftover space
+## Who grows?
 
 <TryIt>
+
 ```html
 <style>
-  .row { display: flex; gap: 8px; background: #f0fdf4; padding: 8px; }
-  .a { flex: 1; background: #bbf7d0; padding: 10px; }
-  .b { flex: 2; background: #4ade80; padding: 10px; }
-  .c { flex: 1; background: #bbf7d0; padding: 10px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; }
 </style>
 
-<div class="row">
-  <div class="a">flex: 1</div>
-  <div class="b">flex: 2</div>
-  <div class="c">flex: 1</div>
-</div>
+<form>
+  <input placeholder="Search cakes" aria-label="Search cakes" />
+  <button>Search</button>
+</form>
 ```
+
 </TryIt>
 
-The leftover space is split 4 ways (1+2+1). `.b` gets 2 shares, `.a` and `.c` each get 1.
+`flex: 1` means "take all the space that is left". The button stays as big as its text. If two items use `flex: 1`, they are equally wide. `flex: 2` gets twice the share.
 
-## Sidebar + content layout
+`flex` is short for three properties:
 
-The most common layout pattern in real apps:
+| Property | The question |
+|---|---|
+| `flex-grow` | May it grow if there is space? |
+| `flex-shrink` | May it shrink if there is not enough? |
+| `flex-basis` | What size does it start at? |
 
-<TryIt>
-```html
-<style>
-  .layout {
-    display: flex;
-    gap: 16px;
-  }
-  .sidebar {
-    flex: 0 0 180px;   /* no grow, no shrink, 180px */
-    background: #ede9fe;
-    padding: 12px;
-    border-radius: 6px;
-  }
-  .content {
-    flex: 1;           /* take all the rest */
-    background: #f8fafc;
-    padding: 12px;
-    border-radius: 6px;
-  }
-</style>
+Read `flex: 1 1 200px` as: start at 200px, may grow, may shrink.
 
-<div class="layout">
-  <aside class="sidebar">
-    <p><b>Menu</b></p>
-    <p>Home</p>
-    <p>Products</p>
-    <p>Contact</p>
-  </aside>
-  <main class="content">
-    <h2>Welcome to Warung Koding!</h2>
-    <p>The main content fills all remaining space here.</p>
-  </main>
-</div>
-```
-</TryIt>
+Do not let icons or photos shrink: `flex-shrink: 0`.
 
-## order: change display order without touching HTML
-
-<KeyTerm term="order">The display order of an item. All items default to `0`. Items with a smaller value appear first. Negative values are allowed.</KeyTerm>
+## Cards with buttons in line
 
 <TryIt>
+
 ```html
 <style>
-  .shelf { display: flex; gap: 8px; }
-  .item { background: #fde68a; padding: 8px 14px; border-radius: 4px; }
-  .featured { order: -1; background: #fbbf24; font-weight: bold; }
-</style>
-
-<div class="shelf">
-  <div class="item">One</div>
-  <div class="item">Two</div>
-  <div class="item featured">Promo!</div>
-  <div class="item">Three</div>
-</div>
-```
-</TryIt>
-
-"Promo!" is third in the HTML, but `order: -1` makes it appear first visually.
-
-<Callout type="warning">
-`order` only changes the visual order, not the DOM order. Screen readers and keyboard navigation still follow the HTML order. Don't use `order` for content where sequence matters semantically.
-</Callout>
-
-## Making cards the same height
-
-A common problem: cards have different heights. Flexbox + `flex-grow` on the card's inner content solves it:
-
-<TryIt>
-```html
-<style>
-  .list { display: flex; gap: 12px; align-items: stretch; }
-  .card {
-    display: flex;
-    flex-direction: column;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 12px;
-    width: 140px;
-  }
-  .card h3 { margin: 0 0 8px; font-size: 14px; }
-  .card p  { margin: 0; font-size: 12px; flex: 1; } /* fills the rest */
-  .card a  { background: #0d9488; color: white; text-decoration: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; text-align: center; margin-top: 8px; }
+  .list { display: flex; gap: 12px; }
+  .card { flex: 1; display: flex; flex-direction: column; border: 1px solid gray; padding: 12px; }
+  .card button { margin-top: auto; }
 </style>
 
 <div class="list">
   <div class="card">
-    <h3>Black Coffee</h3>
-    <p>Select Robusta.</p>
-    <a href="#">Order</a>
+    <h3>Donuts</h3>
+    <p>Warm.</p>
+    <button>Order</button>
   </div>
   <div class="card">
-    <h3>Pulled Tea</h3>
-    <p>Fresh milk blended with fragrant Malay-style tea, served warm.</p>
-    <a href="#">Order</a>
+    <h3>Pineapple tarts</h3>
+    <p>Filled with pineapple jam, keep for two weeks in a closed jar.</p>
+    <button>Order</button>
   </div>
 </div>
 ```
+
 </TryIt>
 
-`flex: 1` on `<p>` makes the description fill the leftover space, so the button is always at the bottom.
+`margin-top: auto` takes all the leftover space above the button, so it is pushed down. In the same way, `margin-left: auto` pushes to the right.
+
+## Do not reorder carelessly
+
+`order` changes the order on screen but not for `Tab` and screen readers. Change the order in the HTML.
+
+## Do it in your project
 
 <Steps>
 
-1. Use `flex: 0 0 <size>` for items that must stay a fixed size.
-2. Use `flex: 1` for items that should fill the remaining space.
-3. Use `order` to change display order without changing HTML.
-4. Make equal-height cards with `align-items: stretch` on the container and `flex: 1` on the inner content.
+1. Turn each card into a flex column and give its button `margin-top: auto`.
+2. Write descriptions of different lengths and see the buttons stay in line.
+3. Wrap the cards in `<div class="menu-list">`: `display: flex`, `flex-wrap: wrap`, and cards with `flex: 1 1 200px`.
 
 </Steps>
 
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `flex: 1` does nothing | The parent is not flex | `display: flex` on the parent |
+| A photo becomes narrow | It may shrink | `flex-shrink: 0` |
+| Long text leaves the card | A flex item refuses to be smaller than its content | `min-width: 0` on that item |
+
+## Summary
+
 <Recap>
 
-- `flex-grow` sets the share of leftover space; `flex-shrink` controls shrinking; `flex-basis` is the starting size.
-- The shorthand `flex: 1` means grow=1 shrink=1 basis=0.
-- `flex: 0 0 200px` locks an item to 200px.
-- `order` changes the visual order without touching HTML — but don't use it for semantically ordered content.
+- `flex: 1` takes the leftover space.
+- `flex: 1 1 200px` for cards that adapt.
+- `margin-top: auto` pushes down.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-flexitem-01" />
-<Exercise id="css-flexitem-02" />
-<Exercise id="css-flexitem-03" />
+<Exercise id="css-flexitem-05" />
+
+<Exercise id="css-flexitem-06" />
+
+<Exercise id="css-flexitem-07" />

@@ -1,166 +1,82 @@
 ---
-title: .gitignore
-description: Telling Git which files it must not record, such as passwords, dependency folders and system junk.
+title: ".gitignore"
+description: "Decide which files must never be stored, above all the secret ones."
 track: git
 module: Turning Back Time
 order: 3
-duration: 12
 level: pemula
-exercises: [git-ignore-01, git-ignore-02, git-ignore-03]
 tags: [git, gitignore, secrets, env]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [git-ignore-04, git-ignore-05, git-ignore-06]
+updatedAt: 2026-12-24
 ---
 
-## Not every file deserves saving
+## Goal
 
-<Chat>
-<Say who="kamu">Every `git status` shows `.DS_Store` and a `node_modules` folder with thousands of files. It's overwhelming.</Say>
-<Say who="bit">Time for a **blocklist**. A file named `.gitignore` tells Git: "Pretend you don't see these files." Your status is clean again, and secrets like passwords won't leak.</Say>
-</Chat>
+You can make Git ignore files that are not needed or are secret.
 
-<Scene action="idle" say="This one doesn't go in the album.">
+## Before you start
 
-When you put together a holiday photo album, you leave out the blurry shots, the screenshot of your ATM receipt and the photo of your ID card. `.gitignore` is your project's "keep out of the album" list.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## What not to record
 
-## Which files are usually ignored?
+| Kind | Example | Why |
+|---|---|---|
+| Secrets | `.env` | Anyone can read passwords and keys in a public repo |
+| Can be made again | `node_modules/`, `.venv/` | Large, and one command installs them again |
+| Belongs to your system | `.DS_Store`, `Thumbs.db` | Useless to others |
 
-<Flow>
-<FlowStep icon="bug" title="System junk">`.DS_Store` (macOS), `Thumbs.db` (Windows)</FlowStep>
-<FlowStep icon="bag" title="Downloads">`node_modules/`, `vendor/`: can be downloaded again any time</FlowStep>
-<FlowStep icon="cpu" title="Build output">`dist/`, `build/`, `.next/`: generated from your code</FlowStep>
-<FlowStep icon="money" title="Secrets">`.env` with passwords and API keys</FlowStep>
-</Flow>
+## How it works
 
-The principle: keep **the code you write**, ignore files that are **generated** or **secret**.
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\""} cmd={"echo \"PASSWORD=donut\" > .env\ngit status -s\necho \".env\" > .gitignore\ngit status -s"} />
 
-## Creating .gitignore
+`.env` is off the list. What appears is `.gitignore` itself, and that file **must** be committed so the rules count for everyone.
 
-Create a file named exactly `.gitignore` (starting with a dot, no extension) in the project's root folder:
+| Write | What is ignored |
+|---|---|
+| `.env` | A file called `.env` in any folder |
+| `node_modules/` | That folder and all that is in it |
+| `*.log` | Every file that ends in `.log` |
+| `!important.log` | Except this one |
 
-```bash
-touch .gitignore
-```
+## Already committed?
 
-It contains a list of patterns, one per line:
+`.gitignore` only works for files that are **not recorded yet**. For the others:
 
-```text
-# Operating system junk
-.DS_Store
-Thumbs.db
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"PASSWORD=1\" > .env\ngit add .env\ngit commit -m \"Oops\""} cmd={"echo \".env\" > .gitignore\ngit rm --cached .env\ngit add .gitignore\ngit commit -m \"Stop recording .env\"\nls -a"} />
 
-# Dependency folders and build output
-node_modules/
-dist/
-
-# Secrets: never commit these
-.env
-
-# All log files
-*.log
-```
-
-Lines starting with `#` are comments. Now check the status:
-
-```bash
-git status -s
-```
-
-<Output>
-?? .gitignore
-?? index.html
-</Output>
-
-`.DS_Store`, `node_modules/` and `.env` no longer show up. The `.gitignore` file itself **should be committed**, so everyone on the team uses the same rules.
-
-```bash
-git add .gitignore
-git commit -m "Add gitignore"
-```
-
-## Writing patterns
-
-```text
-.env            a file named .env in any folder
-node_modules/   a folder named node_modules (trailing slash = folder)
-*.log           every file ending in .log
-/todo.txt       only todo.txt in the root, not in subfolders
-images/*.psd    .psd files inside the images folder
-!important.log  exception: keep tracking this file
-```
-
-`*` means "anything". A leading `!` means "except this one".
-
-## A secret that was already committed
-
-This is a big trap. `.gitignore` only applies to files that are **not yet** tracked. If `.env` was committed before, adding it to `.gitignore` doesn't remove it from history.
-
-<Steps>
-
-1. Add `.env` to `.gitignore`.
-2. Remove the file from Git's records without deleting it from your laptop: `git rm --cached .env`.
-3. Commit the change.
-4. **Change the leaked password or API key.** The file is still in old commits, and anyone with a copy of the repo can see it.
-
-</Steps>
-
-```bash
-git rm --cached .env
-git commit -m "Stop tracking the env file"
-```
-
-<Output>
-[main 4f8a1c2] Stop tracking the env file
- 1 file changed, 2 deletions(-)
- delete mode 100644 .env
-</Output>
+`--cached` takes it out of Git but leaves the file in your folder.
 
 <Callout type="warning">
-Once a secret is pushed to a public GitHub repo, assume it has been stolen. Bots scan GitHub constantly looking for API keys. Replacing the key is the only safe fix.
+Treat a password you once pushed as **leaked**, even after deleting the file: it is still in the older commit. Change the password or key right away.
 </Callout>
 
-## Ready-made templates
+## Practice
 
-You don't have to write it from scratch. When you create a repo on GitHub there's an **Add .gitignore** option with templates for Node, Python, Laravel and more. They already cover almost everything that should be ignored.
+Press **Open terminal** and work through the steps one at a time.
 
-Empty folders aren't tracked either. Git only records files, so a new folder shows up in the repo once it has something in it.
+<Exercise id="git-ignore-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Leaks or doesn't work" tone="coral" good={false}>
-
-- Naming the file `gitignore.txt` or `.gitignore.txt`
-- Writing `.gitignore` after `.env` was committed and assuming you're safe
-- Committing `node_modules` until the repo is hundreds of MB
-- Not committing `.gitignore` itself
-
-</Side>
-<Side title="Correct" tone="teal" good>
-
-- The file is named exactly `.gitignore`
-- Create `.gitignore` at the start, before the first commit
-- `git rm --cached`, then replace the leaked secret
-- Commit `.gitignore` so the team shares the same rules
-
-</Side>
-</Compare>
+| What you see | Why | Fix |
+|---|---|---|
+| The file still shows in the status | It was recorded before | `git rm --cached filename`, then commit |
+| The rules do nothing | The file is called `.gitignore.txt` | Rename it to exactly `.gitignore` |
 
 ## Summary
 
 <Recap>
 
-- `.gitignore` lists patterns for files and folders Git won't record.
-- Ignore system junk, dependencies, build output and secrets like `.env`.
-- `*` means anything, a trailing `/` means a folder, `!` means an exception.
-- `.gitignore` doesn't affect files already tracked. Use `git rm --cached`.
-- A secret that was pushed must be replaced.
+- Write `.gitignore` at the start of a project and commit it.
+- `git rm --cached` for what was already recorded.
+- A secret you pushed must be replaced, not just deleted.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-ignore-01" />
-<Exercise id="git-ignore-02" />
-<Exercise id="git-ignore-03" />
+<Exercise id="git-ignore-05" />
+
+<Exercise id="git-ignore-06" />

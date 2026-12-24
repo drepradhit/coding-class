@@ -1,128 +1,86 @@
 ---
-title: Pull Request
-description: Mengusulkan perubahan dari sebuah branch agar ditinjau tim sebelum digabung ke main.
+title: "Pull Request"
+description: "Minta perubahanmu diperiksa sebelum masuk ke main."
 track: git
 module: Kolaborasi
 order: 1
-duration: 14
 level: menengah
-exercises: [git-pr-01, git-pr-02, git-pr-03]
 tags: [github, pull request, kolaborasi, branch]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-pr-04, git-pr-05, git-pr-06]
+updatedAt: 2026-12-24
 ---
 
-## Mengetuk pintu sebelum masuk
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau aku sudah selesai di branch fitur, kenapa tidak langsung `git merge` saja ke main?</Say>
-<Say who="bit">Bisa, tetapi di tim biasanya ada satu langkah di tengah: **pull request** (PR). Kamu mengajukan "tolong gabungkan branch ini ke main", lalu teman membaca perubahanmu dulu.</Say>
-</Chat>
+Kamu bisa mengirim branch dan membuka pull request yang mudah diperiksa.
 
-<Scene action="ready" say="Bos akan melihat dulu sebelum aku masuk.">
+## Sebelum mulai
 
-Di game, kamu tidak boleh masuk ruang bos begitu saja. Kamu mendaftar di meja penjaga, penjaga memeriksa perlengkapanmu, baru pintu dibuka. Pull request adalah meja penjaga itu untuk `main`.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Apa itu pull request?
 
-## Alurnya
+**Pull request** (PR) adalah halaman di GitHub yang berkata: "Ini perubahanku di branch `tambah-tart`. Boleh digabung ke `main`?" Di sana orang bisa melihat bedanya, bertanya, dan menyetujui.
 
-<Flow>
-<FlowStep icon="code" title="Branch">Kerjakan fitur di branch sendiri</FlowStep>
-<FlowStep icon="globe" title="Push">Kirim branch itu ke GitHub</FlowStep>
-<FlowStep icon="list" title="Buka PR">Beri judul dan penjelasan</FlowStep>
-<FlowStep icon="check" title="Merge">Setelah ditinjau, gabungkan ke main</FlowStep>
-</Flow>
+PR adalah fitur GitHub, bukan perintah Git. Bagianmu di terminal hanya mengirim branch-nya.
 
-<KeyTerm term="Pull request">Usulan di GitHub agar perubahan di satu branch digabung ke branch lain, lengkap dengan diskusi dan tinjauan.</KeyTerm>
+## Kirim branch
 
-## Menyiapkan branch
+<Run before={"git init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit remote add origin https://github.com/rani/toko.git\ngit push -u origin main\ngit switch -c tambah-tart\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Tambah tart\""} cmd={"git log --oneline main..tambah-tart\ngit push -u origin tambah-tart"} />
 
-```bash
-git switch main
-git pull
-git switch -c fitur-promo
-```
+Baris pertama menampilkan commit yang akan masuk PR: yang ada di branch-mu tapi tidak di `main`.
 
-Edit `promo.html`, lalu simpan pekerjaanmu:
-
-```bash
-git add promo.html
-git commit -m "Tambah halaman promo akhir pekan"
-git push -u origin fitur-promo
-```
-
-<Output>
-remote: Create a pull request for 'fitur-promo' on GitHub by visiting:
-remote:   https://github.com/rani/warung/pull/new/fitur-promo
-To https://github.com/rani/warung.git
- * [new branch]      fitur-promo -> fitur-promo
-branch 'fitur-promo' set up to track 'origin/fitur-promo'.
-</Output>
-
-## Membuka PR di GitHub
+## Buka PR di GitHub
 
 <Steps>
 
-1. Buka repo di GitHub. Akan muncul banner kuning **Compare & pull request**. Klik.
-2. Pastikan `base: main` dan `compare: fitur-promo`. Artinya fitur-promo akan digabung ke main.
-3. Tulis judul singkat, misalnya "Tambah halaman promo akhir pekan".
-4. Isi deskripsi: apa yang berubah dan kenapa.
-5. Klik **Create pull request**.
+1. Buka repo-mu di GitHub. Muncul pita kuning dengan tombol **Compare & pull request**. Tidak ada? Buka tab **Pull requests → New pull request**.
+2. Pastikan arahnya **base: main ← compare: tambah-tart**.
+3. Tulis judul yang menyebutkan hasilnya: `Tambah tart ke menu`.
+4. Isi keterangannya, lalu tekan **Create pull request**.
+5. Buka tab **Files changed** dan baca perubahanmu sendiri sebelum orang lain.
 
 </Steps>
 
-Deskripsi yang baik tidak panjang, tetapi jelas:
+Keterangan yang membantu:
 
 ```text
-Apa: menambah promo.html dengan tiga paket hemat.
-Kenapa: warung mau promo mulai Sabtu.
-Cara cek: buka promo.html, harga harus tampil dalam Rp.
+Apa: menambah Tart 90000 ke menu.txt.
+Kenapa: banyak yang memesan untuk ulang tahun.
+Cara memeriksa: buka menu.txt, baris terakhir.
 ```
 
-## Tab di halaman PR
+## Memperbaiki PR
 
-```text
-Conversation   komentar dan diskusi
-Commits        daftar commit di branch ini
-Files changed  baris yang berubah (hijau = tambah, merah = hapus)
-```
+Tidak perlu PR baru. Commit di branch yang sama, lalu `git push`. PR-nya ikut diperbarui.
 
-<Callout type="tip">
-Satu PR sebaiknya membahas satu hal saja. PR kecil lebih cepat ditinjau dan jarang menimbulkan konflik.
-</Callout>
+## Praktik
 
-## Kesalahan umum
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-<Compare>
-<Side title="Bikin repot" tone="coral" good={false}>
+<Exercise id="git-pr-04" />
 
-- Membuat PR dari branch yang berisi banyak urusan berbeda
-- Judul "update" tanpa deskripsi
-- Lupa pull main sebelum membuat branch
+## Kesalahan yang sering terjadi
 
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- Satu branch, satu tujuan
-- Judul spesifik dan deskripsi singkat
-- `git switch main` dan `git pull` sebelum `git switch -c`
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `There isn't anything to compare` | Commit-nya belum di-push, atau ada di `main` | `git push`, dan periksa branch-nya |
+| PR berisi perubahan yang tidak berhubungan | Branch dibuat dari branch lain | Buat branch baru dari `main` yang terbaru |
+| PR terlalu besar untuk dibaca | Banyak hal sekaligus | Pecah: satu PR untuk satu hal |
 
 ## Ringkasan
 
 <Recap>
 
-- Pull request adalah usulan penggabungan yang ditinjau dulu.
-- Alur: branch, commit, push, buka PR, merge.
-- Cek `base` dan `compare` sebelum membuat PR.
-- Tulis judul dan deskripsi yang jelas. Satu PR satu tujuan.
+- Branch, commit, push, lalu buka PR.
+- Judul menyebutkan hasil, keterangan menjelaskan kenapa.
+- Commit baru di branch yang sama memperbarui PR-nya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-pr-01" />
-<Exercise id="git-pr-02" />
-<Exercise id="git-pr-03" />
+<Exercise id="git-pr-05" />
+
+<Exercise id="git-pr-06" />

@@ -1,118 +1,179 @@
 ---
-title: Membuat API JSON
-description: Siapkan route API, kembalikan model sebagai JSON, pakai kode status yang tepat, dan bentuk output dengan API Resource.
+title: "Membuat API JSON"
+description: "Beri aplikasi HP dan website lain akses ke menu, dalam bentuk data."
 track: laravel
 module: Membangun Aplikasi
 order: 3
-duration: 10
 level: menengah
-exercises: [laravel-api-01, laravel-api-02]
 tags: [api, json, routes/api.php, status code, resource, sanctum]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [laravel-api-04, laravel-api-05, laravel-api-06, laravel-api-07]
+updatedAt: 2026-12-24
 ---
 
-## Data untuk aplikasi lain
+## Tujuan
 
-<Scene action="carry" say="Kiriman JSON untuk aplikasi mobile!">
-Aplikasi mobile atau frontend React tidak butuh HTML. Mereka butuh data mentah dalam format JSON. Laravel bisa melayani keduanya dari model yang sama.
-</Scene>
+Alamat `/api/cakes` menjawab dengan data kue dalam bentuk JSON.
+
+## Sebelum mulai
+
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
+
+## Data, bukan halaman
+
+Aplikasi HP tidak butuh HTML. Dia butuh datanya saja, lalu menggambar tampilannya sendiri. Alamat yang menjawab dengan data disebut **API**, dan bentuk yang paling umum adalah **JSON**.
+
+## 1. Siapkan API
 
 ```bash
 php artisan install:api
 ```
 
-Perintah ini membuat `routes/api.php` dan memasang Sanctum untuk token API. Semua route di file itu otomatis berawalan `/api`.
+Perintah ini mengunduh satu paket, membuat `routes/api.php`, dan bertanya apakah migration boleh dijalankan. Jawab **yes**. Semua alamat di file itu otomatis diawali `/api`.
 
-```php
-// routes/api.php
-use App\Http\Controllers\Api\PostController;
+## 2. Tentukan bentuk datanya
 
-Route::get('/posts', [PostController::class, 'index']);
-Route::get('/posts/{post}', [PostController::class, 'show']);
-Route::post('/posts', [PostController::class, 'store'])->middleware('auth:sanctum');
-```
-
-## Model langsung jadi JSON
-
-```php
-public function index()
-{
-    return Post::latest()->take(2)->get(['id', 'title']);
-}
-```
-
-Membuka `GET /api/posts`:
-
-```json
-[
-  { "id": 7, "title": "Belajar Eloquent" },
-  { "id": 6, "title": "Halo Laravel" }
-]
-```
-
-Model dan koleksi Eloquent otomatis diubah ke JSON saat dikembalikan dari route atau controller.
-
-## Kode status itu penting
-
-```php
-public function store(Request $request)
-{
-    $data = $request->validate(['title' => 'required|max:100', 'body' => 'required']);
-    $post = $request->user()->posts()->create($data);
-
-    return response()->json($post, 201);
-}
-```
-
-<Flow>
-<FlowStep icon="check" title="200 OK">Berhasil membaca</FlowStep>
-<FlowStep icon="idea" title="201 Created">Data baru dibuat</FlowStep>
-<FlowStep icon="bug" title="422">Validasi gagal, berisi daftar error</FlowStep>
-<FlowStep icon="search" title="404">Data tidak ditemukan</FlowStep>
-</Flow>
-
-<Callout type="tip">
-Di route API, validasi yang gagal tidak me-redirect. Laravel langsung membalas JSON berkode 422 berisi pesan error setiap field.
-</Callout>
-
-## Atur bentuk JSON dengan Resource
-
-Mengembalikan model mentah berarti semua kolom ikut terkirim. API Resource memilih dan merapikan field-nya.
+Kalau kamu mengirim model begitu saja, **semua** kolom ikut terkirim, termasuk yang ditambahkan orang lain bulan depan. **Resource** memilih apa yang keluar:
 
 ```bash
-php artisan make:resource PostResource
+php artisan make:resource CakeResource
 ```
 
+Ganti isi `app/Http/Resources/CakeResource.php`:
+
 ```php
-// app/Http/Resources/PostResource.php
-public function toArray(Request $request): array
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class CakeResource extends JsonResource
 {
-    return [
-        'id'        => $this->id,
-        'title'     => $this->title,
-        'excerpt'   => Str::limit($this->body, 80),
-        'author'    => $this->user->name,
-        'published' => $this->created_at->toDateString(),
-    ];
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'price' => $this->price,
+            'sold_out' => $this->stock === 0,
+            'category' => $this->category?->name,
+        ];
+    }
 }
 ```
 
-```php
-return PostResource::collection(Post::with('user')->latest()->paginate(10));
+`sold_out` tidak ada di tabel. API boleh memberi jawaban yang lebih berguna daripada isi database.
+
+## 3. Controller untuk API
+
+```bash
+php artisan make:controller Api/CakeController
 ```
+
+Ganti isi `app/Http/Controllers/Api/CakeController.php`:
+
+```php
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\CakeResource;
+use App\Models\Cake;
+
+class CakeController extends Controller
+{
+    public function index()
+    {
+        return CakeResource::collection(Cake::with('category')->orderBy('name')->paginate(2));
+    }
+
+    public function show(Cake $cake)
+    {
+        return new CakeResource($cake);
+    }
+}
+```
+
+Isi `routes/api.php`:
+
+```php
+<?php
+
+use App\Http\Controllers\Api\CakeController;
+use Illuminate\Support\Facades\Route;
+
+Route::apiResource('cakes', CakeController::class)->only(['index', 'show'])->names('api.cakes');
+```
+
+`names('api.cakes')` memberi nama yang berbeda. Tanpa itu, `cakes.index` milik halaman web tertimpa.
+
+## 4. Coba
+
+Buka [localhost:8000/api/cakes/2](http://localhost:8000/api/cakes/2), atau di terminal:
+
+```bash
+curl http://localhost:8000/api/cakes/2
+```
+
+<Output>
+&#123;"data":&#123;"id":2,"name":"Lapis","price":15000,"sold_out":true,"category":"Manis"&#125;&#125;
+</Output>
+
+`/api/cakes` menampilkan dua kue. `links` dan `meta` di bawahnya memberi tahu ada berapa halaman. Tambahkan `?page=2` untuk yang berikutnya.
+
+## Kode status bicara lebih dulu
+
+Program membaca kodenya sebelum isinya:
+
+| Kode | Artinya |
+|---|---|
+| 200 | Berhasil |
+| 201 | Berhasil dibuat |
+| 401 | Belum login |
+| 403 | Login, tapi tidak boleh |
+| 404 | Tidak ada |
+| 422 | Isian salah, dengan daftar pesannya |
+
+Kebanyakan sudah diurus Laravel. Coba kue yang tidak ada:
+
+```bash
+curl -i -H "Accept: application/json" http://localhost:8000/api/cakes/99
+```
+
+Baris pertama berisi `404 Not Found`, dan isinya JSON. Bagian `trace` yang panjang hanya muncul selama `APP_DEBUG=true` di `.env`. Di server, nilainya harus `false`.
+
+## Kalau API-nya bisa mengubah data
+
+Contoh ini hanya membaca, jadi boleh terbuka. Untuk mengubah data, pasang `->middleware('auth:sanctum')`. Setiap aplikasi lalu mengirim **token**, kunci yang bisa kamu cabut kapan saja.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `/api/cakes` memberi 404 | `install:api` belum dijalankan | Jalankan, lalu `php artisan route:list` |
+| Link di halaman web pindah ke `/api/...` | Nama route-nya sama | `->names('api.cakes')` |
+| Error tampil sebagai HTML | Header `Accept` tidak dikirim | `-H "Accept: application/json"` |
+| Kolom rahasia ikut terkirim | Mengirim model langsung | Pakai Resource |
 
 ## Ringkasan
 
 <Recap>
 
-- `php artisan install:api` menyiapkan `routes/api.php` (berawalan `/api`) dan Sanctum.
-- Mengembalikan model atau koleksi = otomatis JSON.
-- `response()->json($data, 201)` untuk kode status yang tepat; validasi gagal → 422.
-- API Resource memilih field yang dikirim, jadi data rahasia tidak bocor.
+- `install:api` menyiapkan `routes/api.php`, semua alamatnya diawali `/api`.
+- Resource memilih apa yang keluar.
+- Kode status memberi tahu hasilnya sebelum isinya dibaca.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-api-01" />
-<Exercise id="laravel-api-02" />
+<Exercise id="laravel-api-04" />
+
+<Exercise id="laravel-api-05" />
+
+<Exercise id="laravel-api-06" />
+
+<Exercise id="laravel-api-07" />

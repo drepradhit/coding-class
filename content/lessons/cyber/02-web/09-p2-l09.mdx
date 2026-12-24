@@ -1,33 +1,73 @@
 ---
 title: "Authentication dan authorization"
-description: "Bedakan pemeriksaan identitas dari izin untuk membuka halaman."
+description: "Siapa kamu, dan apa yang boleh kamu lakukan. Dua pemeriksaan yang berbeda."
 track: cyber
 module: "Cara kerja web"
 order: 9
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p2-l09-01]
+exercises: [cyber-p2-l09-02, cyber-p2-l09-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bedakan pemeriksaan identitas dari izin untuk membuka halaman.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menguji satu halaman dari tiga sudut pandang: tamu, pelanggan, dan admin.
 
-<CyberScene id="cyber-p2-l09-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu perlu bisa login dan menyimpan cookie dengan `-c` dan `-b`. Kalau lupa, lihat [materi cookie](/belajar/cyber/web/p2-l07).
 
-<Exercise id="cyber-p2-l09-01" />
+## Seperti masuk kantor
+
+- **Authentication**: satpam mengecek kartu identitasmu. Kamu benar Budi?
+- **Authorization**: pintu ruang server mengecek apakah Budi boleh masuk.
+
+Lolos pemeriksaan pertama tidak otomatis lolos yang kedua.
+
+| Keadaan | Kode yang tepat |
+|---|---|
+| Belum login | `401` |
+| Sudah login, tidak punya hak | `403` |
+| Sudah login dan berhak | `200` |
+
+## Contoh: Siti membuka pesanan Budi
+
+<Run before={"curl -c siti.txt -d \"user=siti&password=siti456\" http://aman.lab/login"} cmd={"curl -i -b siti.txt http://aman.lab/pesanan/1001"} />
+
+Siti login dengan sah, tapi pesanan 1001 milik Budi. Toko yang benar menolak. Di sini jawabannya `404`, supaya Siti bahkan tidak tahu pesanan itu ada.
+
+## Jangan percaya peran dari client
+
+Pemeriksaan harus dilakukan di server, berdasarkan data server. Kalau server percaya pada tulisan `peran=admin` yang dikirim browser, siapa pun bisa menjadi admin. Menyembunyikan tombol "Hapus" di halaman juga bukan perlindungan, karena request-nya tetap bisa dikirim dengan `curl`.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l09-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Hanya menguji sebagai admin | Uji tiap halaman sebagai tamu, pelanggan, dan admin |
+| Menganggap tombol yang disembunyikan sudah aman | Kirim request-nya langsung |
+| Memakai file cookie yang sama untuk dua akun | Beri nama berbeda: `budi.txt`, `admin.txt` |
 
 ## Ringkasan
 
 <Recap>
 
-- Authentication memeriksa identitas. Authorization memeriksa izin.
-- Identitas dan izin adalah keputusan berbeda.
+- Authentication = siapa. Authorization = boleh apa.
+- `401` belum dikenal, `403` dikenal tapi tidak berhak.
+- Hak diperiksa di server, di setiap request.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l09-03" />

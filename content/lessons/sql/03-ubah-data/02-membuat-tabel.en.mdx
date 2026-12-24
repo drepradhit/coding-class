@@ -1,23 +1,30 @@
 ---
-title: Creating Tables
-description: Design your own tables with CREATE TABLE, data types and constraints.
+title: "Creating Tables"
+description: "Design your own table, with rules that refuse bad data."
 track: sql
 module: Changing Data
 order: 2
-duration: 7
 level: menengah
-exercises: [sql-tabel-01, sql-tabel-02]
 tags: [create table, primary key, constraints, alter, drop]
-updatedAt: 2026-12-06
+duration: 14
+exercises: [sql-tabel-04, sql-tabel-05, sql-tabel-06, sql-tabel-07]
+updatedAt: 2026-12-24
 ---
 
-## Design the container first
+## Goal
 
-<Scene action="carry" say="New table: the staff list.">
-Before storing data, the table must exist: column names, their data types, and the rules they must follow.
-</Scene>
+You can design a `staff` table that refuses an empty name, a duplicate email and a negative salary.
+
+## Before you start
+
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## From a sentence to a table
+
+"Store the name, email and salary of each employee." One employee becomes one row. Each fact becomes one column.
 
 <TryIt>
+
 ```sql
 CREATE TABLE staff (
   id INTEGER PRIMARY KEY,
@@ -27,70 +34,116 @@ CREATE TABLE staff (
   active INTEGER DEFAULT 1
 );
 
-INSERT INTO staff (name, email, salary) VALUES ('Lina', 'lina@warung.id', 3500000);
+INSERT INTO staff (name, email, salary)
+VALUES ('Lina', 'lina@example.com', 3500000);
+
 SELECT * FROM staff;
 ```
+
 </TryIt>
 
-## Constraints are the house rules
+Each line inside the brackets has a column name, a type, then its rules. There is no comma after the last one.
 
-<Flow>
-<FlowStep icon="check" title="PRIMARY KEY">Unique tag for each row</FlowStep>
-<FlowStep icon="fix" title="NOT NULL">Must be filled</FlowStep>
-<FlowStep icon="search" title="UNIQUE">No duplicates</FlowStep>
-<FlowStep icon="idea" title="CHECK / DEFAULT">Conditions and defaults</FlowStep>
-</Flow>
+## Data types
+
+| Type | For | Example |
+|---|---|---|
+| `INTEGER` | Whole numbers, money, yes/no (1/0) | `18000` |
+| `REAL` | Numbers with decimals | `4.5` |
+| `TEXT` | Text and dates | `'2024-08-01'` |
+
+Store money as `INTEGER`. `REAL` can be slightly off when you add it up. Other databases have more types, such as `VARCHAR(100)` and `DATE`.
+
+## The rules
+
+| Rule | Meaning |
+|---|---|
+| `PRIMARY KEY` | Identifies each row. Never a duplicate |
+| `NOT NULL` | Must have a value |
+| `UNIQUE` | May not equal another row |
+| `CHECK (...)` | The condition must be true |
+| `DEFAULT 1` | The value when you give none |
+
+Try to break a rule:
 
 <TryIt>
+
 ```sql
 CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+
 INSERT INTO staff (name) VALUES (NULL);
 ```
+
 </TryIt>
 
-<Chat>
-<Say who="komputer">`NOT NULL constraint failed: staff.name`</Say>
-<Say who="bit">Good! The database refuses data that breaks the rules, so your data stays clean.</Say>
-</Chat>
+This error is **good**. Bad data is refused at the door, not discovered a month later.
 
-## Foreign keys: pointers to other tables
+## Pointing to another table
 
-The `customer_id` column in `orders` points to `customers(id)`. That's a **foreign key**, and it's what `JOIN` uses.
-
-## Changing and removing tables
-
-<Compare>
-<Side title="ALTER TABLE" tone="sky" good>
-
-Add a column to an existing table.
-
-</Side>
-<Side title="DROP TABLE" tone="coral" good={false}>
-
-Delete the table and all its data. No undo.
-
-</Side>
-</Compare>
+One employee has many shifts. The shifts get their own table, with a `staff_id` that points to the employee. This is called a **foreign key**.
 
 <TryIt>
+
+```sql
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE shifts (
+  id INTEGER PRIMARY KEY,
+  staff_id INTEGER NOT NULL REFERENCES staff(id),
+  day TEXT NOT NULL
+);
+
+INSERT INTO staff (name) VALUES ('Lina');
+INSERT INTO shifts (staff_id, day) VALUES (1, 'Monday'), (1, 'Wednesday');
+
+SELECT s.name, h.day FROM shifts h JOIN staff s ON s.id = h.staff_id;
+```
+
+</TryIt>
+
+Change one `1` to `99` and run it. There is no employee 99, so the shift is refused. In SQLite this check only works after `PRAGMA foreign_keys = ON`. PostgreSQL and MySQL always check.
+
+## Change or drop a table
+
+<TryIt>
+
 ```sql
 ALTER TABLE customers ADD COLUMN phone TEXT;
+
 UPDATE customers SET phone = '0812-000' WHERE id = 1;
+
 SELECT name, phone FROM customers LIMIT 2;
 ```
+
 </TryIt>
+
+`DROP TABLE name;` deletes the table **and everything in it**. There is no undo button.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `near ")": syntax error` | There is a comma after the last column | Remove that comma |
+| `table products already exists` | The name is taken | Use another name |
+| Columns like `phone1`, `phone2`, `phone3` | Several things in one row | Make a separate table with a foreign key |
 
 ## Summary
 
 <Recap>
 
-- `CREATE TABLE` sets columns, data types (`INTEGER`, `TEXT`, `REAL`) and constraints.
-- Constraints: `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`, `DEFAULT`, `REFERENCES` (foreign key).
-- `ALTER TABLE` changes a table; `DROP TABLE` deletes it.
+- `CREATE TABLE name (column TYPE RULE, ...);`
+- Rules refuse bad data: `NOT NULL`, `UNIQUE`, `CHECK`.
+- More than one? A separate table, with `REFERENCES`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-tabel-01" />
-<Exercise id="sql-tabel-02" />
+<Exercise id="sql-tabel-04" />
+
+<Exercise id="sql-tabel-05" />
+
+<Exercise id="sql-tabel-06" />
+
+<Exercise id="sql-tabel-07" />

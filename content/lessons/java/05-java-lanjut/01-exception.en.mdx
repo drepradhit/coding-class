@@ -1,97 +1,164 @@
 ---
-title: Handling Errors with Exceptions
-description: Catch errors with try and catch so the program doesn't stop suddenly, and throw your own with throw.
+title: "Exceptions"
+description: "Deal with failure without stopping the program."
 track: java
 module: Advanced Java
 order: 1
-duration: 7
 level: menengah
-exercises: [java-exception-01, java-exception-02]
 tags: [exception, try, catch, finally, throw]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-exception-03, java-exception-04, java-exception-05]
+updatedAt: 2026-12-24
 ---
 
-## When something goes wrong
+## Goal
 
-<Chat>
-<Say who="kamu">The user typed "abc" when I asked for a number.</Say>
-<Say who="komputer">`Exception in thread "main" java.lang.NumberFormatException: For input string: "abc"`</Say>
-<Say who="bit">The program stops on the spot. We can **catch** that error and handle it politely.</Say>
-</Chat>
+You can catch an error, throw your own and read its message.
 
-```java
-String input = "abc";
-try {
-    int n = Integer.parseInt(input);
-    System.out.println("Your number is " + n);
-} catch (NumberFormatException e) {
-    System.out.println("That's not a number, try again.");
-} finally {
-    System.out.println("Done checking.");
-}
-```
+## Before you start
 
-<Output>
-That's not a number, try again.
-Done checking.
-</Output>
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
 
-<Flow>
-<FlowStep icon="code" title="try">Try to run it</FlowStep>
-<FlowStep icon="bug" title="catch">If this kind of error, do this</FlowStep>
-<FlowStep icon="check" title="finally">Always runs, error or not</FlowStep>
-</Flow>
+## Catch and throw
 
-## Throwing your own error
+Create `Parse.java`:
 
 ```java
-static void setAge(int age) {
-    if (age < 0) {
-        throw new IllegalArgumentException("Age can't be negative");
+public class Parse {
+    static int readQuantity(String text) {
+        try {
+            return Integer.parseInt(text.trim());
+        } catch (NumberFormatException e) {
+            System.out.println("Not a number: " + text);
+            return 0;
+        }
     }
-    System.out.println("Age saved: " + age);
-}
 
-try {
-    setAge(-3);
-} catch (IllegalArgumentException e) {
-    System.out.println("Failed: " + e.getMessage());
+    static int sell(int stock, int quantity) {
+        if (quantity > stock) {
+            throw new IllegalArgumentException("Only in stock: " + stock);
+        }
+        return stock - quantity;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(readQuantity(" 3 "));
+        System.out.println(readQuantity("three"));
+
+        try {
+            sell(4, 10);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Refused: " + e.getMessage());
+        } finally {
+            System.out.println("The till is ready again");
+        }
+    }
 }
 ```
 
+```bash
+java Parse.java
+```
+
 <Output>
-Failed: Age can't be negative
+3
+Not a number: three
+0
+Refused: Only in stock: 4
+The till is ready again
 </Output>
 
-<Compare>
-<Side title="Unchecked" tone="sky">
+| Word | Meaning |
+|---|---|
+| `try` | Try this |
+| `catch (Type e)` | If it fails in this way, do that |
+| `finally` | Runs whatever happens |
+| `throw` | Report a problem and stop here |
 
-Subclasses of `RuntimeException`, such as `NullPointerException`. Catching them is optional; they usually signal a bug.
+Catch the kinds you **know how to handle**. An empty `catch (Exception e) {}` hides every problem, your own typing mistakes included.
 
-</Side>
-<Side title="Checked" tone="sun">
+## The ones you have to handle
 
-Such as `IOException` when reading a file. The compiler **requires** you to catch it or declare `throws`.
+Reading a file can fail for reasons outside your program. Java makes you think about it. Create `Unchecked.java`:
 
-</Side>
-</Compare>
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-<Callout type="warning">
-Don't write an empty `catch (Exception e) { }`. The error gets hidden and bugs become hard to find.
-</Callout>
+public class Unchecked {
+    public static void main(String[] args) {
+        Files.readString(Path.of("orders.txt"));
+    }
+}
+```
+
+```bash
+javac Unchecked.java
+```
+
+<Output>
+Unchecked.java:6: error: unreported exception IOException; must be caught or declared to be thrown
+        Files.readString(Path.of("orders.txt"));
+                        ^
+</Output>
+
+Create `Notes.java`, which handles it:
+
+```java
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+public class Notes {
+    public static void main(String[] args) {
+        Path file = Path.of("orders.txt");
+        try {
+            Files.writeString(file, "Sari\nBudi\n");
+            System.out.println(Files.readAllLines(file).size() + " lines");
+            Files.readString(Path.of("missing.txt"));
+        } catch (IOException e) {
+            System.out.println("Could not read: " + e.getMessage());
+        }
+    }
+}
+```
+
+```bash
+java Notes.java
+```
+
+<Output>
+2 lines
+Could not read: missing.txt
+</Output>
+
+| Kind | Example | Do you have to handle it? |
+|---|---|---|
+| Checked | `IOException` | Yes. Use `try`, or write `throws IOException` on the method |
+| Unchecked | `IllegalArgumentException`, `NullPointerException` | No. Usually a mistake in the code |
+
+<Exercise id="java-exception-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `unreported exception IOException; must be caught or declared to be thrown` | A checked exception is not handled | `try` or `throws` |
+| The program says nothing although it failed | An empty `catch` | Show `e.getMessage()` |
+| A file stays open | It was not closed after a failure | `try (var reader = Files.newBufferedReader(file)) { ... }` closes it by itself |
 
 ## Summary
 
 <Recap>
 
-- `try` holds code that may fail, `catch` handles a specific kind of error.
-- `finally` always runs.
-- `throw new ...Exception("message")` throws your own error.
-- Checked exceptions must be handled; unchecked ones usually mean a bug.
+- Catch a specific kind.
+- `throw new IllegalArgumentException(message)` for wrong input.
+- You have to handle `IOException`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="java-exception-01" />
-<Exercise id="java-exception-02" />
+<Exercise id="java-exception-04" />
+
+<Exercise id="java-exception-05" />

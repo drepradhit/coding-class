@@ -1,95 +1,181 @@
 ---
-title: Halo, PHP
-description: Cara PHP bekerja di server, tag PHP, echo, menyisipkan PHP ke HTML, dan menjalankan file dengan server bawaan.
+title: "Pasang PHP dan Buat Halaman Pertama"
+description: "Dari laptop kosong sampai halaman web pertamamu dibuat oleh PHP."
 track: php
 module: Dasar PHP
 order: 1
-duration: 8
 level: pemula
-exercises: [php-halo-01, php-halo-02]
 tags: [php, echo, server, tag php, php -S]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [php-halo-04, php-halo-05, php-halo-06, php-halo-07]
+updatedAt: 2026-12-24
 ---
 
-## Bahasa yang bekerja di dapur
+## Tujuan
 
-<Scene action="wave" say="Aku kerja di belakang layar!">
-Pengunjung hanya melihat hidangan (HTML). PHP adalah koki di dapur server: dia memasak halaman sesuai pesanan, lalu menyajikan hasilnya.
-</Scene>
+Laptopmu bisa menjalankan PHP, dan kamu melihat halaman buatanmu sendiri di browser.
 
-<Flow>
-<FlowStep icon="desktop" title="Browser">Minta `/index.php`</FlowStep>
-<FlowStep icon="cpu" title="Server">Menjalankan kode PHP</FlowStep>
-<FlowStep icon="code" title="Hasil">HTML biasa</FlowStep>
-<FlowStep icon="desktop" title="Browser">Menampilkan halaman</FlowStep>
-</Flow>
+## Sebelum mulai
 
-## Program pertama
+- Laptop dengan Windows, macOS, atau Linux.
+- [VS Code](https://code.visualstudio.com) untuk menulis kode.
+- Bisa membuka terminal dan memakai `cd`. Belum? Kerjakan dulu [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+- HTML dasar dari course [HTML](/belajar/html).
+
+## Apa yang dikerjakan PHP?
+
+HTML selalu sama untuk semua orang. PHP **membuat** HTML yang berbeda untuk setiap orang: namamu, isi keranjangmu, pesananmu.
+
+```text
+browser  →  minta halaman  →  server menjalankan PHP
+browser  ←  HTML jadi      ←  server
+```
+
+Browser tidak pernah melihat kode PHP-mu, hanya hasilnya. Itu sebabnya halaman PHP harus lewat server, dan tidak bisa dibuka dengan klik dua kali.
+
+## 1. Pasang PHP
+
+Ini cara yang disarankan oleh pembuat Laravel. PHP dan Composer terpasang sekaligus. Ikuti bagian untuk sistemmu.
+
+### Windows
+
+<Steps>
+
+1. Buka menu Start, ketik **PowerShell**, klik kanan, lalu pilih **Run as administrator**.
+2. Tempel perintah ini, lalu tekan Enter:
+
+   ```powershell
+   Set-ExecutionPolicy Bypass -Scope Process -Force; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows'))
+   ```
+
+3. Tunggu sampai selesai. Lalu tutup PowerShell.
+
+</Steps>
+
+### macOS
+
+```bash
+/bin/bash -c "$(curl -fsSL https://php.new/install/mac)"
+```
+
+### Linux
+
+```bash
+/bin/bash -c "$(curl -fsSL https://php.new/install/linux)"
+```
+
+## 2. Pastikan sudah terpasang
+
+Tutup semua terminal dan VS Code, lalu buka lagi. Ketik:
+
+```bash
+php --version
+```
+
+Muncul `PHP 8.` diikuti angka lain? PHP siap. Course ini butuh versi 8.3 atau lebih baru.
+
+## 3. Program pertama
+
+<Steps>
+
+1. Buat folder `belajar-php` di Documents.
+2. Di VS Code pilih **File → Open Folder**, lalu buka folder itu.
+3. Buat file `halo.php`, isi dengan kode di bawah, dan simpan.
+
+</Steps>
 
 ```php
 <?php
-echo "Halo, dunia!";
-echo "<br>";
-echo "PHP versi " . PHP_VERSION;
+echo "Halo, PHP!\n";
+echo "Toko kue Rani buka.\n";
+```
+
+| Tulisan | Artinya |
+|---|---|
+| `<?php` | Mulai dari sini, ini kode PHP |
+| `echo` | Kirim teks ini sebagai hasil |
+| `\n` | Pindah baris, di terminal |
+| `;` | Akhir perintah. Wajib |
+
+Di VS Code buka **Terminal → New Terminal**, lalu jalankan:
+
+```bash
+php halo.php
 ```
 
 <Output>
-Halo, dunia!
-PHP versi 8.3.14
+Halo, PHP!
+Toko kue Rani buka.
 </Output>
 
-Kode PHP berada di antara `<?php` dan `?>`. Setiap perintah diakhiri titik koma. Kalau file hanya berisi PHP, tag penutup `?>` boleh (dan sebaiknya) tidak ditulis.
+## 4. Halaman web pertama
 
-## PHP di dalam HTML
+Buat file `index.php` di folder yang sama:
 
 ```php
 <!DOCTYPE html>
-<html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Toko Rani</title>
+</head>
 <body>
-  <h1>Toko Kopi Senja</h1>
-  <p>Jam sekarang: <?= date('H:i') ?></p>
-  <?php if (date('H') < 12): ?>
-    <p>Selamat pagi, sarapan dulu!</p>
-  <?php endif; ?>
+  <h1>Toko Kue Rani</h1>
+  <p>Hari ini tanggal <?= date("d-m-Y") ?>.</p>
+  <p>3 donat: Rp<?= 3 * 7000 ?></p>
 </body>
 </html>
 ```
 
-`<?= ... ?>` adalah cara singkat untuk mencetak satu nilai, sama dengan `<?php echo ... ?>`.
+`<?= ... ?>` adalah singkatan dari `<?php echo ... ?>`. Semua yang di luar tanda itu dikirim apa adanya.
 
-## Menjalankan PHP di komputermu
+Nyalakan server bawaan PHP:
 
 ```bash
-php -v                     # cek PHP sudah terpasang
-php halo.php               # jalankan di terminal
-php -S localhost:8000      # server bawaan, buka di browser
+php -S localhost:8000
 ```
 
-<Callout type="tip">
-Server bawaan `php -S` cukup untuk belajar. Untuk proyek sungguhan biasanya dipakai Apache atau Nginx, atau paket praktis seperti Laragon dan XAMPP.
-</Callout>
+Buka [http://localhost:8000](http://localhost:8000) di browser. Kamu melihat tanggal hari ini dan `Rp21000`.
 
-## Komentar
+Klik kanan halaman itu, lalu pilih **View page source**. Tidak ada PHP di sana, hanya hasilnya.
 
-```php
-// komentar satu baris
-# ini juga satu baris
-/* komentar
-   beberapa baris */
+Terminalnya sekarang dipakai server. Tekan `Ctrl` + `C` untuk menghentikannya, atau buka terminal kedua untuk perintah lain. Setelah mengubah kode, cukup simpan dan muat ulang halamannya.
+
+## 5. Rusak dengan sengaja
+
+Hapus titik koma di baris 2 `halo.php`, simpan, lalu jalankan `php halo.php`:
+
+```text
+Parse error: syntax error, unexpected token "echo", expecting "," or ";" in halo.php on line 3
 ```
+
+PHP berhenti di **baris 3**, saat bertemu `echo` yang tidak diduga. Yang salah ada tepat sebelumnya, di akhir baris 2. Kembalikan titik komanya.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `php` is not recognized, atau `command not found` | Terminal belum dibuka ulang | Tutup semua jendela terminal dan VS Code, buka lagi |
+| Kodenya sendiri yang tampil di browser | File dibuka langsung (`file://`) | Pakai alamat `http://localhost:8000` |
+| `Could not open input file: halo.php` | Terminal ada di folder lain | Ketik `ls`. `halo.php` harus terlihat |
+| `Address already in use` | Server lain memakai nomor 8000 | Pakai `php -S localhost:8001` |
 
 ## Ringkasan
 
 <Recap>
 
-- PHP berjalan di server dan mengirim HTML ke browser.
-- Kode ditulis di antara `<?php` dan `?>`; perintah diakhiri `;`.
-- `echo` mencetak; `<?= $x ?>` mencetak di tengah HTML.
-- `php -S localhost:8000` menyalakan server untuk belajar.
+- PHP berjalan di server dan mengirim HTML. Browser hanya melihat hasilnya.
+- `php file.php` untuk terminal, `php -S localhost:8000` untuk browser.
+- Kode dimulai dengan `<?php`. `<?= ... ?>` menampilkan satu nilai di dalam HTML.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="php-halo-01" />
-<Exercise id="php-halo-02" />
+<Exercise id="php-halo-04" />
+
+<Exercise id="php-halo-05" />
+
+<Exercise id="php-halo-06" />
+
+<Exercise id="php-halo-07" />

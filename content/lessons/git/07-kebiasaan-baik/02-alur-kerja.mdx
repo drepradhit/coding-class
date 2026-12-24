@@ -1,120 +1,77 @@
 ---
-title: Alur Kerja Tim
-description: Alur feature branch yang dipakai banyak tim, dari main yang bersih sampai fitur digabung.
+title: "Alur Kerja Sehari-hari"
+description: "Satu putaran yang sama untuk setiap pekerjaan, sendiri atau bersama tim."
 track: git
 module: Kebiasaan Baik
 order: 2
-duration: 12
 level: menengah
-exercises: [git-flow-01, git-flow-02, git-flow-03]
 tags: [workflow, feature branch, tim, main]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-flow-04, git-flow-05, git-flow-06]
+updatedAt: 2026-12-24
 ---
 
-## Main harus selalu sehat
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau sendirian, boleh kan commit langsung di main?</Say>
-<Say who="bit">Boleh. Tetapi membiasakan feature branch sejak awal membuatmu siap bekerja di tim, dan `main` tetap berisi versi yang pasti berjalan.</Say>
-</Chat>
+Kamu punya urutan tetap dari mulai bekerja sampai perubahanmu masuk `main`.
 
-<Scene action="ready" say="Main itu panggung utama, latihan di ruang belakang.">
+## Sebelum mulai
 
-Band tidak latihan di atas panggung saat konser. Mereka latihan di ruang belakang, dan hanya lagu yang sudah mantap naik ke panggung. `main` adalah panggung, branch fitur adalah ruang latihan.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Satu putaran
 
-## Alur feature branch
+| Urutan | Perintah | Kenapa |
+|---|---|---|
+| 1 | `git switch main`, `git pull` | Mulai dari yang terbaru |
+| 2 | `git switch -c tambah-tart` | `main` tetap aman |
+| 3 | Kerjakan, lalu `git add` dan `git commit` | Satu commit satu hal |
+| 4 | `git push -u origin tambah-tart` | Cadangan, dan siap untuk PR |
+| 5 | PR di GitHub, diperiksa, digabung | Ada yang melihat |
+| 6 | Kembali ke langkah 1 | |
 
-<Flow>
-<FlowStep icon="home" title="Mulai dari main">`switch main`, lalu `pull`</FlowStep>
-<FlowStep icon="code" title="Branch fitur">`switch -c nama-fitur`</FlowStep>
-<FlowStep icon="fix" title="Kerja dan commit">Commit kecil, sering</FlowStep>
-<FlowStep icon="globe" title="Push dan PR">Kirim dan minta ditinjau</FlowStep>
-<FlowStep icon="check" title="Merge">Gabung ke main, hapus branch</FlowStep>
-</Flow>
+<Run before={"git init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit remote add origin https://github.com/rani/toko.git\ngit push -u origin main\ncd ..\ngit clone -q https://github.com/rani/toko.git budi\ncd budi\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Tambah tart\"\ngit push -q\ncd ../toko"} cmd={"git switch main\ngit pull\ngit switch -c tambah-roti\necho \"Roti 12000\" >> menu.txt\ngit commit -am \"Tambah roti\"\ngit push -u origin tambah-roti"} />
 
-```bash
-git switch main
-git pull
-git switch -c fitur-keranjang
-# work, then
-git add .
-git commit -m "Tambah tombol keranjang"
-git push -u origin fitur-keranjang
-```
+## main bergerak saat kamu bekerja
 
-Setelah PR digabung, ulangi dari `git switch main` dan `git pull` untuk fitur berikutnya.
-
-## Menggambar alurnya
-
-```text
-main      o───o───────────o───────o
-               \         /       /
-fitur-a         o───o───o       /
-                                /
-fitur-b                 o───o──
-```
-
-Tiap fitur hidup di jalurnya sendiri, lalu bergabung kembali ke main ketika sudah selesai.
-
-## Memberi nama branch
-
-```text
-fitur-halaman-kontak      menambah sesuatu
-perbaiki-harga-promo      memperbaiki bug
-dokumen-readme            dokumentasi
-```
-
-Pakai huruf kecil dan tanda hubung, tanpa spasi. Nama menjelaskan tujuan, bukan nama orang atau "baru2".
-
-## Sering menyamakan diri
-
-Kalau branch fiturmu berumur beberapa hari, ambil perubahan terbaru dari main supaya konflik ketahuan lebih awal:
+Kalau branch-mu berumur beberapa hari, bawa perubahan `main` ke dalamnya **sebelum** PR digabung. Konflik kecil sekarang lebih mudah daripada konflik besar nanti:
 
 ```bash
-git switch fitur-keranjang
-git merge main
+git fetch
+git merge origin/main
 ```
 
-<Output>
-Already up to date.
-</Output>
+## Aturan yang menghemat waktu
 
-Kalau ada konflik, selesaikan seperti di materi konflik. Konflik kecil sekarang jauh lebih mudah daripada konflik besar di hari terakhir.
+- `main` harus selalu bisa dijalankan.
+- Umur branch: hari, bukan minggu.
+- Push sebelum pulang. Laptop bisa rusak.
 
-## Kesalahan umum
+## Praktik
 
-<Compare>
-<Side title="Bikin repot" tone="coral" good={false}>
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-- Branch fitur hidup berminggu-minggu tanpa disamakan
-- Satu branch untuk semua pekerjaan
-- Nama branch seperti `branch1` atau `coba`
+<Exercise id="git-flow-04" />
 
-</Side>
-<Side title="Benar" tone="teal" good>
+## Kesalahan yang sering terjadi
 
-- Branch pendek umur dan sering merge main
-- Satu branch satu fitur
-- Nama yang menjelaskan tujuan
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Terlanjur commit di `main`, belum push | Lupa langkah 2 | `git switch -c nama`, lalu `git branch -f main origin/main` |
+| Konflik besar di akhir | Branch terlalu lama terpisah | Gabungkan `origin/main` lebih sering |
 
 ## Ringkasan
 
 <Recap>
 
-- `main` selalu dijaga sehat. Pekerjaan baru di feature branch.
-- Alur: pull main, buat branch, commit, push, PR, merge, ulangi.
-- Beri nama branch sesuai tujuan, huruf kecil dengan tanda hubung.
-- Merge main ke branch fitur secara berkala agar konflik cepat terlihat.
+- Ambil, branch, commit, push, PR, ulangi.
+- `main` selalu dalam keadaan jalan.
+- Branch pendek berarti konflik kecil.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-flow-01" />
-<Exercise id="git-flow-02" />
-<Exercise id="git-flow-03" />
+<Exercise id="git-flow-05" />
+
+<Exercise id="git-flow-06" />

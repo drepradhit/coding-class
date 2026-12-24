@@ -1,112 +1,140 @@
 ---
-title: Enums, Option, and match
-description: Make types with several possibilities using enums, handle maybe-empty values with Option, and check them all with match.
+title: "Enums, Match and Option"
+description: "Choices that carry data, and values that may be missing."
 track: rust
 module: Structs and Enums
 order: 2
-duration: 8
 level: menengah
-exercises: [rust-enum-01, rust-enum-02]
 tags: [enum, match, Option, Some, None, if let]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-enum-03, rust-enum-04, rust-enum-05]
+updatedAt: 2026-12-24
 ---
 
-## Enums can carry data
+## Goal
+
+You can make choices that carry their own data and work without `null`.
+
+## Before you start
+
+Rust from the [first lesson](/belajar/rust/dasar-rust/halo-rust), and the folder `learn-rust` open in VS Code together with its terminal.
+
+## Every choice carries its data
+
+Create `src/bin/payment.rs`:
 
 ```rust
-enum Action {
-    Move { x: i32, y: i32 },
-    Say(String),
-    Quit,
+enum Payment {
+    Cash { paid: u32 },
+    Transfer(String),
+    Free,
 }
 
-fn run(a: Action) {
-    match a {
-        Action::Move { x, y } => println!("Walk to {x},{y}"),
-        Action::Say(text) => println!("Say: {text}"),
-        Action::Quit => println!("Quit"),
+fn describe(payment: &Payment, total: u32) -> String {
+    match payment {
+        Payment::Cash { paid } if *paid < total => format!("Short by {}", total - paid),
+        Payment::Cash { paid } => format!("Change {}", paid - total),
+        Payment::Transfer(bank) => format!("Transfer {bank}"),
+        Payment::Free => String::from("Free"),
     }
 }
 
-run(Action::Move { x: 2, y: 5 });
-run(Action::Say(String::from("hello")));
+fn main() {
+    let payments = [
+        Payment::Cash { paid: 20000 },
+        Payment::Cash { paid: 5000 },
+        Payment::Transfer(String::from("Bank A")),
+        Payment::Free,
+    ];
+    for payment in &payments {
+        println!("{}", describe(payment, 14000));
+    }
+}
+```
+
+```bash
+cargo run -q --bin payment
 ```
 
 <Output>
-Walk to 2,5
-Say: hello
+Change 6000
+Short by 9000
+Transfer Bank A
+Free
 </Output>
 
-<Callout type="important">
-`match` must handle **every** possibility. Add a new variant to the enum and forget to handle it, and the compiler tells you right away.
-</Callout>
+`Cash` carries the money, `Transfer` the name of a bank, and `Free` carries nothing. The `match` takes that data out, and checks from top to bottom.
 
-## Option: Rust has no null
+Remove the line `Payment::Free => ...` and run it again. Rust refuses: `error[E0004]: non-exhaustive patterns: &Payment::Free not covered`. When you add a way to pay later, Rust shows you every place to update.
 
-<Compare>
-<Side title="Some(value)" tone="teal">
+## Option means there or not there
 
-There's something inside.
-
-</Side>
-<Side title="None" tone="sky">
-
-There's nothing inside. You're **forced** to handle this case.
-
-</Side>
-</Compare>
+Rust has no `null`. A value that may be missing is an ordinary enum called `Option`: it holds `Some(value)` or `None`. Create `src/bin/find.rs`:
 
 ```rust
-fn find_item(bag: &[&str], name: &str) -> Option<usize> {
-    bag.iter().position(|item| *item == name)
+fn find_price(name: &str) -> Option<u32> {
+    match name {
+        "donut" => Some(7000),
+        "tart" => Some(15000),
+        _ => None,
+    }
 }
 
-let bag = ["bread", "key"];
+fn main() {
+    if let Some(price) = find_price("tart") {
+        println!("Tart: {price}");
+    }
+    println!("{}", find_price("pie").unwrap_or(0));
+    println!("{:?}", find_price("donut").map(|price| price * 2));
 
-match find_item(&bag, "key") {
-    Some(i) => println!("Key in slot {i}"),
-    None => println!("Not found"),
+    let Some(price) = find_price("pie") else {
+        println!("Not for sale");
+        return;
+    };
+    println!("{price}");
 }
+```
 
-if let Some(i) = find_item(&bag, "map") {
-    println!("Map in slot {i}");
-} else {
-    println!("No map yet");
-}
+```bash
+cargo run -q --bin find
 ```
 
 <Output>
-Key in slot 1
-No map yet
+Tart: 15000
+0
+Some(14000)
+Not for sale
 </Output>
 
-<Scene action="happy" say="No more surprise nulls!">
-In many languages, forgetting a null check crashes the program. In Rust, `Option` puts the "empty" case in the type, so you can't forget it.
-</Scene>
+| You write | Use it when |
+|---|---|
+| `if let Some(x) = ...` | You only act when it is there |
+| `unwrap_or(0)` | There is a value to fall back on |
+| `map(...)` | You change what is inside, if anything |
+| `let Some(x) = ... else { return; }` | You stop early when it is missing |
 
-## match works on numbers too
+<Exercise id="rust-enum-03" />
 
-```rust
-let n = 7;
-let label = match n {
-    0 => "zero",
-    1..=5 => "a few",
-    _ => "lots",
-};
-```
+## Common mistakes
+
+| Message | Why | What to do |
+|---|---|---|
+| `E0004: non-exhaustive patterns` | A choice is not handled | Add that choice |
+| `E0369: cannot multiply Option<u32> by integer` | You have not taken the value out | `map`, `if let` or `unwrap_or` |
+| `called Option::unwrap() on a None value` | An `unwrap()` on a `None` | Handle the `None` |
 
 ## Summary
 
 <Recap>
 
-- `enum` lists possibilities; each variant can carry data.
-- `match` must handle every case; `_` covers the rest.
-- `Option<T>` = `Some(T)` or `None`, Rust's replacement for null.
-- `if let Some(x) = ...` handles just one case.
+- A choice in an enum can carry data.
+- A `match` has to be complete, and that protects you.
+- `Option` takes the place of `null`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="rust-enum-01" />
-<Exercise id="rust-enum-02" />
+<Exercise id="rust-enum-04" />
+
+<Exercise id="rust-enum-05" />

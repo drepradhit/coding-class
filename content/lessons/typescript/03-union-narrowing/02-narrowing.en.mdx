@@ -1,204 +1,149 @@
 ---
-title: Narrowing
-description: Narrowing unions with typeof, empty checks, comparisons, in, instanceof, and your own type guard functions.
+title: "Narrowing"
+description: "Check the kind first, then TypeScript lets you use it."
 track: typescript
 module: Unions and Narrowing
 order: 2
-duration: 16
 level: menengah
-exercises: [typescript-union-01, typescript-narrow-02, typescript-narrow-03]
 tags: [narrowing, typeof, instanceof, in, "type guard"]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-narrow-04, typescript-narrow-05, typescript-narrow-06]
+updatedAt: 2026-12-24
 ---
 
-## Check first, then use
+## Goal
 
-<Chat>
-<Say who="kamu">If a value is `string | number`, I can't call `toUpperCase`. So what do I do?</Say>
-<Say who="bit">Check it with an `if`! As soon as you write `if (typeof value === "string")`, TypeScript reads your check and knows that **inside that block** the value is definitely a string. This is called **narrowing**.</Say>
-</Chat>
+You can handle a value that may be of several kinds without forcing anything.
 
-## Analogy: a guard at the door
+## Before you start
 
-<Flow>
-<FlowStep icon="user" title="A guest arrives">Could be a string, could be a number</FlowStep>
-<FlowStep icon="search" title="The guard checks">typeof guest === "string"?</FlowStep>
-<FlowStep icon="check" title="String room">Every guest here is a string</FlowStep>
-<FlowStep icon="list" title="Other room">The rest are numbers</FlowStep>
-</Flow>
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
-TypeScript follows your code's flow like a guard noting who went into which room. You don't write new types, just ordinary JavaScript checks.
+## Every `if` leaves fewer possibilities
 
-## 1. typeof
-
-For primitives, use `typeof`:
+TypeScript follows your code. Once `null` and text are handled, only a number is left:
 
 ```ts
-function format(value: string | number): string {
-  if (typeof value === "string") {
-    return value.toUpperCase();      // here value: string
+function label(price: number | string | null) {
+  if (price === null) {
+    return "Free";
   }
-  return "Rp" + value.toFixed(0);    // here value: number
-}
-```
-
-Look at the part after the `if`: since the string branch already returns, TypeScript knows the rest must be a number. No `else` needed.
-
-Follow the flow:
-
-<MemorySteps code={`function format(value) {\n  if (typeof value === "string") {\n    return value.toUpperCase();\n  }\n  return "Rp" + value.toFixed(0);\n}\nconsole.log(format("kopi"));\nconsole.log(format(18000));`} steps={[{ line: 7, vars: { value: "'kopi'" }, note: "The first call passes a string." }, { line: 2, note: "typeof 'kopi' is 'string', so we enter the if block." }, { line: 3, out: "KOPI", note: "In this block TypeScript knows value is a string." }, { line: 8, vars: { value: "18000" }, note: "The second call passes a number." }, { line: 2, note: "typeof 18000 is 'number', so the if block is skipped." }, { line: 5, out: "Rp18000", note: "What's left must be a number, so toFixed is allowed." }]} />
-
-The `typeof` values you can check: `"string"`, `"number"`, `"boolean"`, `"undefined"`, `"object"`, `"function"`, `"bigint"`, `"symbol"`.
-
-<Callout type="warning">
-`typeof null` gives `"object"`. It's an old JavaScript quirk. So `typeof x === "object"` doesn't yet guarantee `x` isn't null.
-</Callout>
-
-## 2. Empty checks (truthiness) and comparisons
-
-To rule out `null` and `undefined`, a plain `if (value)` is enough:
-
-```ts
-function greet(name: string | null) {
-  if (name) {
-    return "Halo, " + name.trim();   // name: string
+  if (typeof price === "string") {
+    return price.trim(); // string
   }
-  return "Halo, tamu";
+  return `Rp${price.toFixed(0)}`; // number
 }
+
+console.log(label(null), label(" Ask "), label(7000));
 ```
 
-Careful: `if (x)` also rules out `""` and `0`. If 0 is a valid value (stock sold out, say), compare directly:
+<Output>
+Free Ask Rp7000
+</Output>
+
+Move the mouse over `price` on each line: its type changes.
+
+| Check | For |
+|---|---|
+| `=== null`, `=== undefined` | Empty |
+| `typeof x === "string"` | Text, numbers, booleans, functions |
+| `Array.isArray(x)` | Arrays |
+| `"slices" in x` | Objects that have a certain part |
+| `x instanceof Date` | Made from a class |
+
+## Tell two shapes apart
 
 ```ts
-function stockLabel(stock: number | null) {
-  if (stock === null) return "belum dicek";
-  return stock + " porsi";   // stock: number, including 0
-}
-```
+type Cake = { name: string; slices: number };
+type Drink = { name: string; ice: boolean };
 
-`===` comparisons narrow literal unions too: after `if (size === "S")`, what's left is `"M" | "L"`.
-
-## 3. in: checking for a property
-
-For objects of different shapes, ask "does this property exist?":
-
-```ts
-type Cash = { paid: number };
-type Qris = { code: string };
-
-function receipt(p: Cash | Qris) {
-  if ("paid" in p) {
-    return "Dibayar tunai Rp" + p.paid;   // p: Cash
+function describe(item: Cake | Drink) {
+  if ("slices" in item) {
+    return `${item.name}: ${item.slices} slices`;
   }
-  return "QRIS kode " + p.code;            // p: Qris
+  return `${item.name}: ${item.ice ? "cold" : "warm"}`;
 }
+
+console.log(describe({ name: "Pie", slices: 8 }));
+console.log(describe({ name: "Tea", ice: false }));
 ```
 
-## 4. instanceof and Array.isArray
+<Output>
+Pie: 8 slices
+Tea: warm
+</Output>
 
-For objects made from a class (like `Date` or `Error`), use `instanceof`. For arrays, use `Array.isArray`:
+`typeof` does not help here, because both are `"object"`.
+
+## The zero trap
 
 ```ts
-function toText(value: Date | string[] | string) {
-  if (value instanceof Date) return value.toLocaleDateString("id-ID");
-  if (Array.isArray(value)) return value.join(", ");
-  return value;
-}
-```
-
-All of these checks are ordinary JavaScript that remains after compiling. That's why narrowing is **genuinely safe** at runtime. Run it:
-
-<TryIt>
-```js
-function toText(value) {
-  if (value instanceof Date) return value.toLocaleDateString("id-ID");
-  if (Array.isArray(value)) return value.join(", ");
-  return value;
+function show(stock: number | undefined) {
+  if (!stock) {
+    return "Unknown";
+  }
+  return `Left: ${stock}`;
 }
 
-console.log(toText(new Date(2026, 11, 7)));
-console.log(toText(["kopi", "teh", "susu"]));
-console.log(toText("es jeruk"));
+console.log(show(undefined), show(5), show(0));
 ```
-</TryIt>
 
-## 5. Your own type guards
+<Output>
+Unknown Left: 5 Unknown
+</Output>
 
-Sometimes a check is long and used in many places. Wrap it in a function whose return type is `value is Type`:
+A stock of 0 counts as "unknown", because `!0` is true. TypeScript does not see this problem. For numbers and text, write `stock === undefined`.
+
+## A check of your own
+
+For data from outside, write a function with the result `value is Cake`:
 
 ```ts
-type User = { name: string; email: string };
+type Cake = { name: string; price: number };
 
-function isUser(value: unknown): value is User {
+function isCake(value: unknown): value is Cake {
   return (
-    typeof value === "object" &&
-    value !== null &&
-    "name" in value &&
-    "email" in value
+    typeof value === "object" && value !== null &&
+    "name" in value && typeof value.name === "string" &&
+    "price" in value && typeof value.price === "number"
   );
 }
 
-const data: unknown = JSON.parse(text);
-if (isUser(data)) {
-  console.log(data.email);   // data: User
+const data: unknown = JSON.parse('{ "name": "Donut", "price": 7000 }');
+
+if (isCake(data)) {
+  console.log(data.name, data.price * 2);
 }
 ```
 
-`value is User` is a promise to TypeScript: "if this function returns true, treat value as a User". It's the tidiest way to check `unknown` outside data.
+<Output>
+Donut 14000
+</Output>
 
-<Callout type="important">
-TypeScript **trusts** your promise. If the body of `isUser` is wrong, say it forgets to check email, TypeScript won't know. Write the check carefully.
-</Callout>
+Inside the `if`, `data` is a `Cake`. TypeScript trusts your function, so make sure it checks everything.
+
+<Exercise id="typescript-narrow-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| A stock of 0 counts as empty | `!stock` is true for 0 too | `stock === undefined` |
+| `null` gets past `typeof x === "object"` | In JavaScript, `typeof null` is `"object"` | Add `x !== null` |
+| Inside a callback the type is wide again | A `let` may change before the callback runs | Store it in a `const` after the check |
 
-```ts
-if (typeof value == String) { ... }
-if (typeof user === "object") user.name;
-if (stock) return stock + " porsi";
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-if (typeof value === "string") { ... }
-if (user !== null && typeof user === "object") ...
-if (stock !== null) return stock + " porsi";
-```
-
-</Side>
-</Compare>
-
-`typeof` values are lowercase strings. Remember the `typeof null` trap, and don't use `if (stock)` when 0 is a valid value.
-
-<Steps>
-
-1. Primitives: `typeof x === "string"`.
-2. Empty: `if (x)` or `x !== null`.
-3. Objects of different shapes: `"prop" in x`.
-4. Class objects or arrays: `instanceof` and `Array.isArray`.
-5. Complex checks you reuse: an `x is Type` function.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Narrowing shrinks a union using ordinary JavaScript checks.
-- TypeScript follows `if`, `return` and `else` to know the type in each block.
-- The tools: `typeof`, truthiness, `===`, `in`, `instanceof`, `Array.isArray`.
-- A type guard `value is User` wraps a check in a function.
-- Because the checks stay in the JavaScript, narrowing is safe at runtime.
+- Check with `typeof`, `in`, `=== null` or `Array.isArray`.
+- `!value` also throws out `0` and `""`.
+- `value is Cake` is for a check you use often.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-union-01" />
-<Exercise id="typescript-narrow-02" />
-<Exercise id="typescript-narrow-03" />
+<Exercise id="typescript-narrow-05" />
+
+<Exercise id="typescript-narrow-06" />

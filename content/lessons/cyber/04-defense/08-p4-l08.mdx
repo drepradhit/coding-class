@@ -1,33 +1,82 @@
 ---
 title: "Command injection"
-description: "Pilih cara membaca ukuran file tanpa menafsirkan namanya sebagai perintah."
+description: "Lihat bagaimana input bisa menjadi perintah terminal di server."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 8
-duration: 10
-level: menengah
-exercises: [cyber-p4-l08-01]
+duration: 15
+level: pemula
+exercises: [cyber-p4-l08-02, cyber-p4-l08-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Pilih cara membaca ukuran file tanpa menafsirkan namanya sebagai perintah.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menunjukkan command injection dengan perintah yang tidak merusak, dan memperbaikinya.
 
-<CyberScene id="cyber-p4-l08-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah memakai `&&` untuk menjalankan dua perintah berurutan. Tanda `;` juga memisahkan perintah.
 
-<Exercise id="cyber-p4-l08-01" />
+## Dari mana celahnya?
+
+Sebuah halaman mengecek apakah server lain hidup. Di belakangnya ada kode seperti ini:
+
+```js
+exec("ping -c 1 " + host);
+```
+
+`exec` menyerahkan satu baris teks ke **shell**, program yang sama dengan yang kamu pakai di terminal. Kalau `host` berisi `toko.lab; id`, shell melihat dua perintah:
+
+```bash
+ping -c 1 toko.lab; id
+```
+
+Tanda yang punya arti khusus bagi shell antara lain `;`, `&&`, `|`, dan `$( )`.
+
+## Bukti yang tidak merusak
+
+Pakai `id` atau `whoami`. Keduanya hanya menampilkan nama pengguna. Jangan membaca file rahasia atau mengubah apa pun.
+
+## Perbaikannya di kode
+
+```js
+if (!/^[a-z0-9.-]+$/i.test(host) || host.startsWith("-")) return res.status(400).end();
+execFile("ping", ["-c", "1", host]);
+```
+
+- `execFile` tidak memakai shell. Argumennya dikirim terpisah.
+- Pemeriksaan bentuk menolak input yang bukan nama host. Awalan `-` ditolak supaya tidak dibaca sebagai pilihan perintah.
+
+Pilihan terbaik adalah tidak memakai perintah terminal sama sekali. Banyak pekerjaan punya pustakanya sendiri.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l08-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menghapus `;` dari input | Masih ada `&&`, `\|`, dan `$( )`. Jangan pakai shell |
+| Membungkus input dengan tanda kutip | Input bisa menutup kutipnya sendiri |
+| Menjalankan aplikasi sebagai admin | Beri hak sekecil mungkin supaya dampaknya terbatas |
 
 ## Ringkasan
 
 <Recap>
 
-- Hindari interpretasi input sebagai perintah.
-- Argumen terpisah tetap perlu validasi sesuai program.
+- Celahnya muncul saat input ditempel ke perintah shell.
+- Kirim argumen terpisah lewat `execFile`, dan validasi bentuknya.
+- Buktikan dengan `id`, bukan dengan perintah yang mengubah sesuatu.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l08-03" />

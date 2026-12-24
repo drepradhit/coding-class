@@ -1,185 +1,121 @@
 ---
-title: Flex Items
-description: Kendalikan bagaimana setiap item tumbuh, menyusut, dan menentukan ukuran dasarnya dengan flex-grow, flex-shrink, flex-basis, dan order.
+title: "Isi flexbox"
+description: "Atur siapa yang melebar dan dorong tombol ke bawah kartu."
 track: css
 module: Flexbox
 order: 3
-duration: 14
 level: pemula
-exercises: [css-flexitem-01, css-flexitem-02, css-flexitem-03]
 tags: [flexbox, flex-grow, flex-shrink, flex-basis, order, flex]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-flexitem-05, css-flexitem-06, css-flexitem-07]
+updatedAt: 2026-12-24
 ---
 
-## Siapa yang berhak dapat ruang lebih?
+## Tujuan
 
-<Chat>
-<Say who="kamu">Punya sidebar kiri dan area konten kanan. Mau sidebar tetap 200px dan konten mengisi sisanya. Gimana?</Say>
-<Say who="bit">Itulah gunanya `flex-grow`, `flex-shrink`, dan `flex-basis`. Singkatnya, kamu atur **jatah** tiap item dari ruang yang tersedia.</Say>
-</Chat>
+Kamu bisa menentukan isi mana yang mengambil sisa ruang, dan membuat tombol di semua kartu sejajar.
 
-## Tiga properti, satu singkatan
+## Sebelum mulai
 
-<KeyTerm term="flex-grow">Angka jatah ruang sisa yang didapat item ini. `0` = tidak tumbuh. `1` = ambil bagian rata. `2` = ambil dua kali jatah.</KeyTerm>
+Kamu sudah bisa meluruskan isi dari materi [Perataan dan pindah baris](/belajar/css/flexbox/flex-align).
 
-<KeyTerm term="flex-shrink">Seberapa cepat item ini menyusut saat ruang kurang. `0` = tidak menyusut sama sekali. Default `1`.</KeyTerm>
-
-<KeyTerm term="flex-basis">Ukuran dasar item sebelum ruang sisa dibagi-bagi. Bisa `auto`, nilai px, atau `%`.</KeyTerm>
-
-Ketiganya bisa ditulis singkat: `flex: grow shrink basis`.
-
-```css
-.item { flex: 1; }         /* grow:1 shrink:1 basis:0 */
-.item { flex: 0 0 200px; } /* tidak tumbuh, tidak susut, 200px */
-```
-
-## flex-grow: membagi ruang sisa
+## Siapa yang melebar?
 
 <TryIt>
+
 ```html
 <style>
-  .baris { display: flex; gap: 8px; background: #f0fdf4; padding: 8px; }
-  .a { flex: 1; background: #bbf7d0; padding: 10px; }
-  .b { flex: 2; background: #4ade80; padding: 10px; }
-  .c { flex: 1; background: #bbf7d0; padding: 10px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; }
 </style>
 
-<div class="baris">
-  <div class="a">flex: 1</div>
-  <div class="b">flex: 2</div>
-  <div class="c">flex: 1</div>
-</div>
+<form>
+  <input placeholder="Cari kue" aria-label="Cari kue" />
+  <button>Cari</button>
+</form>
 ```
+
 </TryIt>
 
-Ruang sisa dibagi 4 (1+2+1). `.b` mendapat 2 bagian, `.a` dan `.c` masing-masing 1 bagian.
+`flex: 1` berarti "ambil semua sisa ruang". Tombolnya tetap sebesar isinya. Kalau dua isi memakai `flex: 1`, keduanya sama lebar. `flex: 2` mendapat bagian dua kali lebih banyak.
 
-## Layout sidebar + konten
+`flex` adalah singkatan dari tiga properti:
 
-Ini pola yang paling sering dipakai di aplikasi nyata:
+| Properti | Pertanyaannya |
+|---|---|
+| `flex-grow` | Bolehkah melebar kalau ada sisa? |
+| `flex-shrink` | Bolehkah menyempit kalau kurang? |
+| `flex-basis` | Berapa ukuran awalnya? |
 
-<TryIt>
-```html
-<style>
-  .layout {
-    display: flex;
-    gap: 16px;
-  }
-  .sidebar {
-    flex: 0 0 180px;   /* tidak tumbuh, tidak susut, 180px */
-    background: #ede9fe;
-    padding: 12px;
-    border-radius: 6px;
-  }
-  .konten {
-    flex: 1;           /* ambil semua sisa */
-    background: #f8fafc;
-    padding: 12px;
-    border-radius: 6px;
-  }
-</style>
+`flex: 1 1 200px` dibaca: mulai dari 200px, boleh melebar, boleh menyempit.
 
-<div class="layout">
-  <aside class="sidebar">
-    <p><b>Menu</b></p>
-    <p>Beranda</p>
-    <p>Produk</p>
-    <p>Kontak</p>
-  </aside>
-  <main class="konten">
-    <h2>Selamat datang di Warung Koding!</h2>
-    <p>Konten utama di sini mengisi semua sisa ruang yang tersedia.</p>
-  </main>
-</div>
-```
-</TryIt>
+Jangan biarkan ikon atau foto menyempit: `flex-shrink: 0`.
 
-## order: ubah urutan tampilan tanpa ubah HTML
-
-<KeyTerm term="order">Urutan tampilan item. Default semua item bernilai `0`. Item dengan nilai lebih kecil tampil lebih dulu. Boleh negatif.</KeyTerm>
+## Kartu dengan tombol sejajar
 
 <TryIt>
+
 ```html
 <style>
-  .rak { display: flex; gap: 8px; }
-  .item { background: #fde68a; padding: 8px 14px; border-radius: 4px; }
-  .penting { order: -1; background: #fbbf24; font-weight: bold; }
+  .list { display: flex; gap: 12px; }
+  .card { flex: 1; display: flex; flex-direction: column; border: 1px solid gray; padding: 12px; }
+  .card button { margin-top: auto; }
 </style>
 
-<div class="rak">
-  <div class="item">Satu</div>
-  <div class="item">Dua</div>
-  <div class="item penting">Promo!</div>
-  <div class="item">Tiga</div>
-</div>
-```
-</TryIt>
-
-"Promo!" ada di posisi ketiga dalam HTML, tapi `order: -1` membuatnya tampil pertama.
-
-<Callout type="warning">
-`order` hanya mengubah tampilan visual, bukan urutan di DOM. Pembaca layar dan navigasi keyboard tetap mengikuti urutan HTML. Jangan pakai `order` untuk konten yang urutannya penting secara semantik.
-</Callout>
-
-## Membuat kartu sejajar
-
-Masalah umum: kartu-kartu punya tinggi berbeda-beda. Flexbox + `flex-grow` pada konten dalam kartu menyelesaikannya:
-
-<TryIt>
-```html
-<style>
-  .daftar { display: flex; gap: 12px; align-items: stretch; }
-  .kartu {
-    display: flex;
-    flex-direction: column;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 12px;
-    width: 140px;
-  }
-  .kartu h3 { margin: 0 0 8px; font-size: 14px; }
-  .kartu p  { margin: 0; font-size: 12px; flex: 1; } /* mengisi sisa */
-  .kartu a  { background: #0d9488; color: white; text-decoration: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; text-align: center; margin-top: 8px; }
-</style>
-
-<div class="daftar">
-  <div class="kartu">
-    <h3>Kopi Hitam</h3>
-    <p>Robusta pilihan.</p>
-    <a href="#">Pesan</a>
+<div class="list">
+  <div class="card">
+    <h3>Donat</h3>
+    <p>Hangat.</p>
+    <button>Pesan</button>
   </div>
-  <div class="kartu">
-    <h3>Teh Tarik</h3>
-    <p>Susu segar dicampur teh wangi khas Melayu, disajikan hangat.</p>
-    <a href="#">Pesan</a>
+  <div class="card">
+    <h3>Nastar</h3>
+    <p>Isi selai nanas, tahan dua minggu di toples tertutup.</p>
+    <button>Pesan</button>
   </div>
 </div>
 ```
+
 </TryIt>
 
-`flex: 1` pada `<p>` membuat deskripsi mengisi sisa ruang, sehingga tombol selalu di bawah.
+`margin-top: auto` mengambil semua sisa ruang di atas tombol, jadi tombolnya terdorong ke bawah. Dengan cara yang sama, `margin-left: auto` mendorong ke kanan.
+
+## Jangan mengubah urutan sembarangan
+
+`order` mengubah urutan di layar, tapi tidak bagi `Tab` dan pembaca layar. Ubah urutan di HTML-nya.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Pakai `flex: 0 0 <ukuran>` untuk item yang ukurannya harus tetap.
-2. Pakai `flex: 1` untuk item yang harus mengisi sisa ruang.
-3. Pakai `order` untuk mengubah urutan tampilan tanpa mengubah HTML.
-4. Buat kartu setinggi sama dengan `align-items: stretch` di container dan `flex: 1` pada konten dalam kartu.
+1. Buat setiap kartu menjadi kolom flex, lalu beri tombolnya `margin-top: auto`.
+2. Tulis penjelasan yang panjangnya berbeda, dan lihat tombolnya tetap sejajar.
+3. Bungkus kartunya dengan `<div class="menu-list">`: `display: flex`, `flex-wrap: wrap`, dan kartu `flex: 1 1 200px`.
 
 </Steps>
 
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `flex: 1` tidak berpengaruh | Induknya bukan flex | `display: flex` di induk |
+| Foto menjadi sempit | Boleh menyempit | `flex-shrink: 0` |
+| Teks panjang keluar dari kartu | Isi flex tidak mau lebih kecil dari isinya | `min-width: 0` di isi itu |
+
+## Ringkasan
+
 <Recap>
 
-- `flex-grow` menentukan jatah ruang sisa; `flex-shrink` mengatur penyusutan; `flex-basis` adalah ukuran awal.
-- Singkatan `flex: 1` berarti grow=1 shrink=1 basis=0.
-- `flex: 0 0 200px` mengunci ukuran item di 200px.
-- `order` mengubah urutan tampilan tanpa mengubah HTML — tapi jangan pakai untuk konten semantik.
+- `flex: 1` mengambil sisa ruang.
+- `flex: 1 1 200px` untuk kartu yang menyesuaikan.
+- `margin-top: auto` mendorong ke bawah.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-flexitem-01" />
-<Exercise id="css-flexitem-02" />
-<Exercise id="css-flexitem-03" />
+<Exercise id="css-flexitem-05" />
+
+<Exercise id="css-flexitem-06" />
+
+<Exercise id="css-flexitem-07" />

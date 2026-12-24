@@ -1,0 +1,160 @@
+---
+title: "Trees"
+description: "Walk through branching data, and build a search tree that is always in order."
+track: dsa
+module: Trees and Graphs
+order: 1
+level: menengah
+tags: [tree, binary search tree, recursion]
+duration: 13
+exercises: [dsa-pohon-04, dsa-pohon-05, dsa-pohon-06, dsa-pohon-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You can walk through a tree with recursion, and add and find data in a binary search tree.
+
+## Before you start
+
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
+
+## Data that branches
+
+The folders on your laptop, HTML elements and a shop's categories are all trees: one point at the top that branches downwards.
+
+```text
+        50          ← root
+       /  \
+     30    70       ← children of 50
+    /  \     \
+  20   40     90    ← leaf: has no children
+```
+
+| Term | Meaning |
+|---|---|
+| Root | The node at the top |
+| Child | A node directly below |
+| Leaf | A node without children |
+| Height | The number of levels, 3 here |
+
+A **binary tree** gives every node at most two children: `left` and `right`.
+
+## The height of a tree
+
+A tree is made of smaller trees. So recursion fits perfectly.
+
+<TryIt>
+
+```js
+const node = (value, left = null, right = null) => ({ value, left, right });
+const tree = node(50, node(30, node(20), node(40)), node(70, null, node(90)));
+
+function height(tree) {
+  if (tree === null) return 0;
+  return 1 + Math.max(height(tree.left), height(tree.right));
+}
+
+console.log(height(tree));
+```
+
+</TryIt>
+
+Read it as: "My height is 1, plus the height of my tallest child."
+
+## Binary search tree
+
+There is one rule: **smaller on the left**, **bigger on the right**. To find 40: smaller than 50, go left. Bigger than 30, go right. Found in 3 steps.
+
+<TryIt>
+
+```js
+const node = (value, left = null, right = null) => ({ value, left, right });
+
+function insert(tree, value) {
+  if (tree === null) return node(value);
+  if (value < tree.value) tree.left = insert(tree.left, value);
+  else if (value > tree.value) tree.right = insert(tree.right, value);
+  return tree;
+}
+
+function has(tree, value) {
+  while (tree !== null) {
+    if (value === tree.value) return true;
+    tree = value < tree.value ? tree.left : tree.right;
+  }
+  return false;
+}
+
+let tree = null;
+for (const value of [50, 30, 70, 20, 40, 90]) tree = insert(tree, value);
+
+console.log(has(tree, 40));
+console.log(has(tree, 60));
+```
+
+</TryIt>
+
+## Visit them all, in order
+
+Left first, then the node itself, then right. The result is always sorted.
+
+<TryIt>
+
+```js
+const node = (value, left = null, right = null) => ({ value, left, right });
+const tree = node(50, node(30, node(20), node(40)), node(70, null, node(90)));
+
+function inOrder(tree) {
+  if (tree === null) return [];
+  return [...inOrder(tree.left), tree.value, ...inOrder(tree.right)];
+}
+
+console.log(inOrder(tree));
+```
+
+</TryIt>
+
+## When the tree leans over
+
+Adding `10, 20, 30, 40` in that order puts everything on the right:
+
+```text
+10
+  \
+   20
+     \
+      30
+        \
+         40
+```
+
+That is no better than a linked list: `O(n)`. A balanced tree searches in `O(log n)`. Databases use trees that tidy themselves, and you will use them through `INDEX` in the [SQL](/belajar/sql) course.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `Cannot read properties of null (reading 'left')` | No base case for `null` | `if (tree === null) return ...` |
+| Data you added is gone | You did not store what `insert` returned | `tree.left = insert(tree.left, value)` |
+| Searching is slow | The tree leans over | Add in a random order, or use a balanced tree |
+
+## Summary
+
+<Recap>
+
+- A tree is made of smaller trees, so use recursion with `null` as the base case.
+- Binary search tree: small on the left, big on the right.
+- Left, itself, right gives you sorted order.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dsa-pohon-04" />
+
+<Exercise id="dsa-pohon-05" />
+
+<Exercise id="dsa-pohon-06" />
+
+<Exercise id="dsa-pohon-07" />

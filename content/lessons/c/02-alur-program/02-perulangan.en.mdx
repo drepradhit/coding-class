@@ -1,102 +1,144 @@
 ---
-title: Loops
-description: Repeat code with for, while and do-while, and steer it with break and continue.
+title: "Repeat with for and while"
+description: "Add up a basket without writing the same code again and again."
 track: c
 module: Program Flow
 order: 2
-duration: 7
 level: pemula
-exercises: [c-loop-01, c-loop-02]
 tags: [for, while, do while, break, continue]
-updatedAt: 2026-12-06
+duration: 17
+exercises: [c-loop-03, c-loop-04, c-loop-05]
+updatedAt: 2026-12-24
 ---
 
-## for: when you know how many rounds
+## Goal
+
+You can choose between `for` and `while` and stop a loop at the right moment.
+
+## Before you start
+
+Create a file `receipt.c` in your `learn-c` folder.
+
+## for: you know how many times
 
 ```c
-for (int i = 1; i <= 5; i++) {
-    printf("%d ", i * i);
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 3; i++) {
+        printf("Item %d\n", i);
+    }
+    return 0;
 }
 ```
 
 <Output>
-1 4 9 16 25
+Item 1
+Item 2
+Item 3
 </Output>
 
-<Flow>
-<FlowStep icon="home" title="int i = 1">Start</FlowStep>
-<FlowStep icon="search" title="i <= 5">Check before each round</FlowStep>
-<FlowStep icon="code" title="loop body">Run it</FlowStep>
-<FlowStep icon="fix" title="i++">Step up, check again</FlowStep>
-</Flow>
+| Part | When it runs |
+|---|---|
+| `int i = 1` | Once, at the start |
+| `i <= 3` | Before every round. When it is false, the loop stops |
+| `i++` | After every round, adding 1 to `i` |
 
-## while and do-while
+## while: stop when something happens
 
-<Compare>
-<Side title="while" tone="sky" good>
-
-Check first, then run. It may never run.
-
-</Side>
-<Side title="do-while" tone="sun" good>
-
-Run first, then check. Runs **at least once**.
-
-</Side>
-</Compare>
+A cashier does not know how many items there will be. They stop by typing `0`:
 
 ```c
-int coins = 3;
-while (coins > 0) {
-    printf("Coins: %d\n", coins);
-    coins--;
-}
+#include <stdio.h>
 
-int tries = 0;
-do {
-    tries++;
-    printf("Try #%d\n", tries);
-} while (tries < 2);
+int main(void) {
+    int total = 0, count = 0, price;
+
+    printf("Price (0 to finish): ");
+    while (scanf("%d", &price) == 1 && price != 0) {
+        total += price;
+        count++;
+        printf("Price (0 to finish): ");
+    }
+
+    printf("%d items, total %d\n", count, total);
+    return 0;
+}
 ```
 
+Type `15`, `8`, then `0`:
+
 <Output>
-Coins: 3
-Coins: 2
-Coins: 1
-Try #1
-Try #2
+Price (0 to finish): 15
+Price (0 to finish): 8
+Price (0 to finish): 0
+2 items, total 23
 </Output>
+
+`total += price` is the same as `total = total + price`. Follow the values:
+
+| Round | `price` | `total` | `count` |
+|---|---|---|---|
+| Start | nothing yet | 0 | 0 |
+| 1 | 15 | 15 | 1 |
+| 2 | 8 | 23 | 2 |
+| 3 | 0 | stops | stops |
 
 ## break and continue
 
+`break` leaves the loop. `continue` skips the rest of this round and goes on with the next one.
+
 ```c
-for (int n = 1; n <= 10; n++) {
-    if (n == 8) break;          // stop at 8
-    if (n % 3 == 0) continue;   // skip multiples of 3
-    printf("%d ", n);
+#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 5; i++) {
+        if (i == 2) continue;
+        if (i == 4) break;
+        printf("%d\n", i);
+    }
+    return 0;
 }
 ```
 
 <Output>
-1 2 4 5 7
+1
+3
 </Output>
 
-<Chat>
-<Say who="kamu">What if I write `while (1)`?</Say>
-<Say who="bit">That's an endless loop. It's sometimes on purpose, like a game loop, but it needs a `break` inside.</Say>
-</Chat>
+## Change it
+
+<Steps>
+
+1. Print the average price too. Remember the whole-number division trap, and do not divide while `count` is 0.
+2. Skip negative prices with `continue`.
+3. Write a program that prints 10 down to 1.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| The program never stops | The condition is always true | Press `Ctrl` + `C`, then check that the value changes inside the loop |
+| One round too many or too few | `<` mixed up with `<=` | Write the first and last value of `i` on paper |
+| The total is a strange number | `total` does not start at 0 | `int total = 0;` |
+| The loop body runs only once | A semicolon after `for (...)` | Delete the semicolon |
 
 ## Summary
 
 <Recap>
 
-- `for (start; condition; step)` when the number of rounds is clear.
-- `while` checks first; `do-while` runs at least once.
-- `break` leaves the loop; `continue` jumps to the next round.
+- `for` when you know how many times, `while` for "until something happens".
+- Start a sum at 0.
+- If a program will not stop, press `Ctrl` + `C`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-loop-01" />
-<Exercise id="c-loop-02" />
+<Exercise id="c-loop-03" />
+
+<Exercise id="c-loop-04" />
+
+<Exercise id="c-loop-05" />

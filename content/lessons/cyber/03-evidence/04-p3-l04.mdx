@@ -1,33 +1,82 @@
 ---
-title: "Baseline dan perubahan respons"
-description: "Bandingkan dua rekaman dengan keadaan awal yang sama."
+title: "Repeater dan baseline"
+description: "Kirim ulang satu request dengan perubahan kecil, dan bandingkan dengan hasil awalnya."
 track: cyber
 module: "Membaca bukti"
 order: 4
-duration: 12
-level: menengah
-exercises: [cyber-p3-l04-01]
+duration: 20
+level: pemula
+exercises: [cyber-p3-l04-02, cyber-p3-l04-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bandingkan dua rekaman dengan keadaan awal yang sama.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa memakai Burp Repeater untuk menguji satu perubahan dan membuktikan akibatnya.
 
-<CyberScene id="cyber-p3-l04-01" />
+## Sebelum mulai
 
-## Latihan
+Riwayat Juice Shop sudah ada di HTTP history, dan scope-nya sudah diatur.
 
-<Exercise id="cyber-p3-l04-01" />
+## Kenapa butuh baseline?
+
+**Baseline** adalah hasil normal sebelum kamu mengubah apa pun. Tanpa itu, kamu tidak tahu apakah response yang aneh memang karena perubahanmu.
+
+## Memakai Repeater
+
+Repeater menyimpan satu request dan membiarkanmu mengirimnya berulang kali.
+
+<Steps>
+
+1. Di **HTTP history**, cari request `GET /rest/products/search?q=`. Request ini dikirim Juice Shop saat memuat daftar produk.
+2. Klik kanan, pilih **Send to Repeater**.
+3. Buka tab **Repeater**. Request-nya sudah menunggu di sana.
+4. Kalau ada baris `If-None-Match:`, hapus. Baris itu membuat server menjawab `304` tanpa isi.
+5. Tekan **Send**. Response muncul di kanan. Catat status dan panjangnya. **Ini baseline-mu.**
+6. Ubah `q=` menjadi `q=apple`, lalu **Send** lagi.
+7. Pakai tanda panah di sebelah tombol Send untuk bolak-balik antara hasil pertama dan kedua.
+
+</Steps>
+
+**Berhasil kalau** hasil kedua hanya berisi produk apel, dan panjang response-nya lebih kecil dari baseline.
+
+## Satu perubahan setiap kali
+
+Kalau kamu mengganti tiga hal sekaligus dan hasilnya berubah, kamu tidak tahu mana penyebabnya. Ubah satu, kirim, catat, lalu kembalikan sebelum mencoba yang berikutnya.
+
+## Cara yang sama di terminal
+
+<Run before={"curl \"http://toko.lab/cari?q=bolu\" > awal.txt\ncurl \"http://toko.lab/cari?q=roti\" > ubah.txt"} cmd={"diff awal.txt ubah.txt"} />
+
+Baris 2 berubah karena teksnya dipantulkan. Baris 3 berubah karena hasil pencariannya memang berbeda.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l04-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Status `304` dan isinya kosong | Hapus header `If-None-Match` di Repeater, lalu kirim lagi |
+| Lupa menyimpan baseline | Kirim request asli dulu, sebelum mengubah apa pun |
+| Panjang response berbeda langsung disebut celah | Lihat isinya. Bisa jadi hanya jam atau nomor acak |
 
 ## Ringkasan
 
 <Recap>
 
-- Perbedaan harus ditafsirkan berdasarkan konteks.
-- Mengubah banyak hal sekaligus membuat penyebab hasil sulit dibedakan.
+- Kirim yang asli dulu sebagai baseline.
+- Ubah satu hal, kirim, bandingkan.
+- Repeater menyimpan riwayat pengirimanmu, pakai tanda panah untuk melihatnya.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l04-03" />

@@ -1,166 +1,96 @@
 ---
-title: CSS Modules
-description: Menulis CSS yang terisolasi per komponen dengan CSS Modules agar tidak ada konflik nama class.
+title: "CSS Modules"
+description: "Class yang hanya berlaku untuk satu komponen."
 track: react
 module: Styling di React
 order: 1
-duration: 11
 level: pemula
-exercises: [react-css-modules-01, react-css-modules-02, react-css-modules-03]
 tags: [CSS Modules, styling, scoped CSS, className]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-css-modules-04, react-css-modules-05, react-css-modules-06]
+updatedAt: 2026-12-24
 ---
 
-## CSS yang tidak bocor
+## Tujuan
 
-<Chat>
-<Say who="kamu">Di project-ku ada dua komponen dengan class `.judul` yang berbeda. Mereka saling menimpa style satu sama lain. Bagaimana cara mencegahnya?</Say>
-<Say who="bit">Pakai CSS Modules. Bayangkan setiap komponen punya seragam sendiri dengan nama yang dicetak di dalamnya, bukan di luar. Tidak ada dua seragam yang tertukar.</Say>
-</Chat>
+Kamu bisa memberi gaya pada satu komponen tanpa merusak yang lain.
 
-**CSS Modules** adalah cara menulis CSS yang otomatis membuat nama class menjadi unik per file. Tersedia langsung di Vite tanpa konfigurasi tambahan.
+## Sebelum mulai
 
-## Cara pakai
+Kerjakan di proyek `toko-react` di laptopmu. Vite sudah mengerti CSS Modules, jadi tidak ada yang dipasang.
 
-Beri nama file CSS dengan `.module.css`:
+## Masalah CSS biasa
+
+`.card` di `App.css` berlaku di **seluruh** halaman. Dua komponen yang sama-sama memakai `.card` akan saling menimpa.
+
+## Satu file untuk satu komponen
+
+Buat `src/Cake.module.css`:
 
 ```css
-/* Kartu.module.css */
-.kartu {
-  background: white;
-  border: 1px solid #ddd;
+.card {
+  border: 2px solid #1f2544;
   border-radius: 8px;
   padding: 16px;
 }
 
-.judul {
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: #333;
-}
-
-.harga {
-  color: green;
-  font-size: 1.1rem;
+.soldOut {
+  opacity: 0.5;
 }
 ```
 
-```jsx
-// Kartu.jsx
-import styles from "./Kartu.module.css";
+Buat `src/Cake.jsx`:
 
-function Kartu({ nama, harga }) {
+```jsx
+import styles from "./Cake.module.css";
+
+export default function Cake({ name, stock }) {
+  const className = stock === 0 ? `${styles.card} ${styles.soldOut}` : styles.card;
+
   return (
-    <div className={styles.kartu}>
-      <h3 className={styles.judul}>{nama}</h3>
-      <p className={styles.harga}>Rp {harga}</p>
-    </div>
+    <article className={className}>
+      <h2>{name}</h2>
+      <p>{stock === 0 ? "Habis" : `Sisa: ${stock}`}</p>
+    </article>
   );
 }
 ```
 
-<Output>
-HTML yang dihasilkan:
-div.Kartu_kartu__xK3f2
-  h3.Kartu_judul__mN8p1  → "Beras Premium"
-  p.Kartu_harga__qP7r4   → "Rp 60.000"
+Akhiran `.module.css` membuat Vite memberi nama unik. Di DevTools kamu melihat sesuatu seperti `_card_1x2y3_1`.
 
-Nama class diacak otomatis — tidak akan bertabrakan dengan class lain!
-</Output>
+| Tulisan | Artinya |
+|---|---|
+| `styles.card` | Nama unik untuk `.card` di file ini |
+| `` `${styles.card} ${styles.soldOut}` `` | Dua class sekaligus |
 
-## Beberapa class sekaligus
+Pakai `src/index.css` untuk yang memang berlaku di mana-mana: font, warna dasar, jarak halaman.
 
-```jsx
-import styles from "./Tombol.module.css";
+## Coba ubah
 
-function Tombol({ variant = "primer", disabled, children }) {
-  return (
-    <button
-      className={`${styles.tombol} ${styles[variant]} ${disabled ? styles.nonaktif : ""}`}
-      disabled={disabled}
-    >
-      {children}
-    </button>
-  );
-}
-```
+Tampilkan `<Cake name="Pai" stock={0} />` dan `<Cake name="Donat" stock={5} />` di `App.jsx`.
 
-Atau pakai library `clsx` untuk kombinasi class yang lebih rapi:
+<Exercise id="react-css-modules-04" />
 
-```jsx
-import clsx from "clsx";
-import styles from "./Tombol.module.css";
+## Kesalahan yang sering terjadi
 
-function Tombol({ variant = "primer", disabled, children }) {
-  return (
-    <button
-      className={clsx(styles.tombol, styles[variant], disabled && styles.nonaktif)}
-      disabled={disabled}
-    >
-      {children}
-    </button>
-  );
-}
-```
-
-## Style global di CSS Modules
-
-Kadang kamu perlu class global (tidak di-scope). Gunakan `:global`:
-
-```css
-/* Layout.module.css */
-.kontainer {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-:global(.teks-muted) {
-  color: #666;  /* class ini tidak di-scope, berlaku global */
-}
-```
-
-<Compare>
-<Side title="CSS biasa (bisa konflik)" tone="coral" good={false}>
-
-```css
-/* a.css */
-.judul { color: blue; }
-
-/* b.css */
-.judul { color: red; }  /* menimpa! */
-```
-
-Komponen mana pun bisa menimpa `.judul` dari file lain.
-
-</Side>
-<Side title="CSS Modules (terisolasi)" tone="teal" good>
-
-```css
-/* A.module.css */
-.judul { color: blue; }  /* jadi A_judul__abc */
-
-/* B.module.css */
-.judul { color: red; }   /* jadi B_judul__xyz */
-```
-
-Tidak pernah bertabrakan.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Gaya tidak terpasang | `className="card"` | `className={styles.card}` |
+| `styles.card` bernilai `undefined` | File-nya bernama `Cake.css` | Ganti menjadi `Cake.module.css` |
+| `styles.sold-out` error | Tanda minus dibaca sebagai pengurangan | Pakai `soldOut` |
 
 ## Ringkasan
 
 <Recap>
 
-- CSS Modules membuat nama class unik per file secara otomatis, mencegah konflik.
-- Beri nama file `.module.css`, import sebagai objek, pakai `styles.namaClass`.
-- Gabungkan beberapa class dengan template literal atau library `clsx`.
-- Gunakan `:global()` untuk class yang sengaja berlaku di seluruh aplikasi.
+- `Nama.module.css`, lalu `import styles`.
+- `className={styles.card}`.
+- Gaya umum tetap di `index.css`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-css-modules-01" />
-<Exercise id="react-css-modules-02" />
-<Exercise id="react-css-modules-03" />
+<Exercise id="react-css-modules-05" />
+
+<Exercise id="react-css-modules-06" />

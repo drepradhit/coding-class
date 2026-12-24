@@ -1,149 +1,110 @@
 ---
-title: Block dan Inline
-description: Kenapa sebagian elemen selalu mulai di baris baru sementara yang lain mengalir di dalam kalimat.
+title: "Block dan inline"
+description: "Pahami kenapa ada elemen yang pindah baris dan ada yang tidak."
 track: html
 module: Struktur dan Semantic
 order: 1
-duration: 10
 level: pemula
-exercises: [html-block-01, html-block-02, html-block-03]
 tags: [block, inline, display]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [html-block-05, html-block-06, html-block-07]
+updatedAt: 2026-12-24
 ---
 
-## Dua sifat elemen
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kenapa `<p>` selalu pindah baris, tapi `<strong>` tetap di tengah kalimat?</Say>
-<Say who="bit">Karena elemen HTML punya dua sifat dasar: **block** dan **inline**. Begitu kamu paham bedanya, banyak "misteri" tata letak langsung terjawab.</Say>
-</Chat>
+Kamu bisa menebak apakah sebuah elemen memakai baris baru, dan tahu mana yang boleh ditaruh di dalam mana.
 
-Bayangkan sebuah rak buku:
+## Sebelum mulai
 
-<Compare>
-<Side title="Block = papan rak" tone="teal">
+Cukup browser. Semua contoh ada di halaman ini.
 
-- Selalu mulai di **baris baru**.
-- Melebar **memenuhi seluruh lebar** wadahnya.
-- Elemen berikutnya terdorong ke bawah.
-- Contoh: `<p>`, `<h1>`, `<ul>`, `<li>`, `<div>`, `<table>`, `<form>`.
-
-</Side>
-<Side title="Inline = buku di atas rak" tone="sky">
-
-- Mengalir **di dalam baris**, seperti kata dalam kalimat.
-- Lebarnya **sebesar isinya** saja.
-- Elemen berikutnya tetap di sebelahnya.
-- Contoh: `<a>`, `<strong>`, `<em>`, `<span>`, `<img>`, `<code>`.
-
-</Side>
-</Compare>
-
-## Melihat kotaknya
-
-Biasanya batas elemen tidak terlihat. Di contoh ini, satu baris CSS memberi garis putus-putus pada setiap elemen, supaya kamu bisa melihat bentuk kotaknya:
+## Dua cara menempati tempat
 
 <TryIt>
+
 ```html
 <style>
-  * { outline: 2px dashed tomato; }
+  p, h2 { background: gold; }
+  a, strong { background: lightgreen; }
 </style>
 
-<h2>Menu Hari Ini</h2>
-<p>Nasi uduk dengan <strong>ayam goreng</strong> dan <a href="#">sambal kacang</a>.</p>
-<p>Harga <em>spesial</em> sampai jam 10 pagi.</p>
+<h2>Donat</h2>
+<p>Donat <strong>hangat</strong> dari <a href="#">dapur Rani</a>.</p>
 ```
+
 </TryIt>
 
-Perhatikan:
+Lihat warnanya:
 
-- Kotak `<h2>` dan `<p>` membentang dari kiri sampai kanan, walaupun tulisannya pendek. Itulah **block**.
-- Kotak `<strong>`, `<a>`, dan `<em>` hanya sebesar kata-katanya, dan tetap berada di dalam kalimat. Itulah **inline**.
+| Sifat | Tempatnya | Contoh |
+|---|---|---|
+| **Block** (kuning) | Selebar halaman, mulai di baris baru | `<h1>`, `<p>`, `<ul>`, `<div>`, `<table>` |
+| **Inline** (hijau) | Sepanjang isinya, ikut di dalam kalimat | `<a>`, `<strong>`, `<em>`, `<span>` |
 
-## Aturan bersarang
+`<img>` juga ikut di dalam kalimat, tapi ukurannya bisa diatur.
 
-Ada satu aturan sederhana yang perlu kamu ingat:
+## Apa boleh di dalam apa
 
-<Steps>
+| Aturan | Contoh |
+|---|---|
+| Block boleh berisi inline | `<p>` berisi `<strong>` |
+| `<p>` tidak boleh berisi block | `<p>` berisi `<ul>` salah |
+| Link boleh membungkus block | `<a>` berisi `<h3>` dan `<p>`, untuk kartu yang bisa ditekan |
 
-1. Elemen **block** boleh berisi elemen inline dan, umumnya, elemen block lain. Contoh: `<div>` berisi `<p>`.
-2. Elemen **inline** sebaiknya hanya berisi teks dan elemen inline lain. Contoh: `<strong>` berisi `<em>`.
-3. Pengecualian penting: `<p>` **tidak boleh** berisi elemen block seperti `<div>`, `<ul>`, atau `<h2>`.
+Apa yang terjadi kalau `<ul>` ditulis di dalam `<p>`? Browser menutup paragrafnya lebih awal:
 
-</Steps>
-
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
+<TryIt>
 
 ```html
-<p>Menu:
+<style>
+  p { background: gold; }
+</style>
+
+<p>Rasa donat:
   <ul>
-    <li>Soto</li>
+    <li>Gula</li>
+    <li>Cokelat</li>
   </ul>
 </p>
 ```
 
-Browser otomatis menutup `<p>` sebelum `<ul>`, sehingga muncul paragraf kosong yang aneh.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```html
-<p>Menu:</p>
-<ul>
-  <li>Soto</li>
-</ul>
-```
-
-Paragraf dan daftar bersaudara, bukan bersarang.
-
-</Side>
-</Compare>
-
-<Callout type="info">
-Elemen `<a>` adalah pengecualian yang menyenangkan: di HTML5, link boleh membungkus elemen block, misalnya satu kartu produk utuh, asalkan di dalamnya tidak ada link atau tombol lain.
-</Callout>
-
-## Sifat ini bisa diubah
-
-Block dan inline hanyalah **sifat bawaan**. Dengan CSS, kamu bisa mengubahnya kapan saja lewat properti `display`:
-
-<TryIt>
-```html
-<style>
-  li { display: inline; margin-right: 12px; }
-  a { display: block; background: gold; padding: 8px; }
-</style>
-
-<ul>
-  <li>Beranda</li>
-  <li>Menu</li>
-  <li>Kontak</li>
-</ul>
-<a href="#">Link ini jadi selebar kotak</a>
-```
 </TryIt>
 
-Butir daftar yang biasanya bersusun ke bawah kini berjajar ke samping, dan link yang biasanya kecil kini membentang selebar halaman. Kamu akan belajar `display` lebih dalam di course CSS.
+Daftarnya tidak ikut kuning. Di bawahnya bahkan ada paragraf kosong baru. Buka **Inspect** dan kamu melihat `<p>` yang sudah ditutup sebelum `<ul>`.
 
-<Callout type="tip">
-Karena tampilannya bisa diubah CSS, pilihlah elemen HTML berdasarkan **makna**, bukan sifat block atau inline-nya. Mau daftar yang berjajar ke samping? Tetap pakai `<ul>`, lalu ubah tampilannya dengan CSS.
-</Callout>
+## Kerjakan di proyekmu
+
+<Steps>
+
+1. Buka `index.html`, lalu cari `<p>` yang berisi `<ul>`, `<h2>`, atau `<table>`.
+2. Kalau ada, tutup `</p>` sebelum elemen itu.
+3. Buka DevTools, arahkan mouse ke `<h1>` dan ke sebuah link. Bandingkan lebar kotaknya.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Gaya paragraf tidak mengenai daftarnya | `<ul>` di dalam `<p>` | Tutup `<p>` dulu |
+| Dua link berdampingan, padahal ingin ke bawah | Link adalah inline | Taruh di dalam `<li>` atau `<p>` |
+| Judul memakai seluruh lebar | `<h1>` adalah block | Itu normal. Lebarnya diatur dengan CSS |
 
 ## Ringkasan
 
 <Recap>
 
-- Elemen **block** mulai di baris baru dan selebar wadahnya: `<p>`, `<h1>`, `<ul>`, `<div>`.
-- Elemen **inline** mengalir di dalam baris dan selebar isinya: `<a>`, `<strong>`, `<span>`, `<img>`.
-- Block boleh berisi inline. Inline sebaiknya hanya berisi inline.
-- `<p>` tidak boleh berisi elemen block seperti `<ul>` atau `<div>`.
-- CSS `display` bisa mengubah sifat ini, jadi pilih elemen berdasarkan maknanya.
+- Block mulai di baris baru, inline mengalir di dalam kalimat.
+- `<p>` hanya berisi teks dan elemen inline.
+- DevTools memperlihatkan perbaikan yang dibuat browser.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-block-01" />
-<Exercise id="html-block-02" />
-<Exercise id="html-block-03" />
+<Exercise id="html-block-05" />
+
+<Exercise id="html-block-06" />
+
+<Exercise id="html-block-07" />

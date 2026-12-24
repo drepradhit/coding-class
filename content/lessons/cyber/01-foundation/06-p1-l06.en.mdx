@@ -1,0 +1,84 @@
+---
+title: "IP and MAC addresses"
+description: "Two addresses with different jobs, and how to find them on a computer."
+track: cyber
+module: "Security foundations"
+order: 6
+duration: 15
+level: pemula
+exercises: [cyber-p1-l06-02, cyber-p1-l06-03]
+tags: [cyber, foundation]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can find a computer's IP and MAC address and explain which one changes as a packet moves between networks.
+
+## Before you start
+
+You know that routers forward packets. If not, read [How the internet works](/belajar/cyber/foundation/p1-l05).
+
+## A house address and a courier
+
+Imagine sending a cake from Bandung to Surabaya.
+
+- The **IP address** is the destination house. It stays the same for the whole trip.
+- The **MAC address** is whoever carries the parcel on each stretch of road. It changes at every handover.
+
+| | IP | MAC |
+|---|---|---|
+| Looks like | `10.10.0.20` | `02:42:0a:0a:00:14` |
+| Works across | Many networks | One local network only |
+| Given by | The network; can change | The network card; can be changed or randomised |
+
+Modern phones randomise their MAC per Wi-Fi network, so a MAC is not a person's permanent identity.
+
+## Seeing your computer's addresses
+
+On macOS and many Linux systems the command is `ifconfig`:
+
+<Run cmd={"ifconfig"} />
+
+- `lo0` with `127.0.0.1` means "this computer itself". It always exists.
+- `en0` is the real network card. The MAC follows `ether`, the IP follows `inet`.
+
+On Windows use `ipconfig /all`. The MAC is called *Physical Address*.
+
+## Seeing neighbours
+
+A computer keeps its neighbours' IP and MAC pairs in the **ARP** table.
+
+<Run cmd={"arp -a"} />
+
+When the destination is outside the network, the packet is handed to the **router's** MAC while the destination IP stays that distant server's address.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p1-l06-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Calling `127.0.0.1` the computer's network IP | That address means itself. Look under `en0` |
+| Looking for the MAC of a server on the internet | MACs are only visible on the same network |
+| Using a MAC to prove who someone is | MACs can be changed and randomised |
+
+## Summary
+
+<Recap>
+
+- IP works across networks, MAC only on one local network.
+- At each router, the sender and receiver MAC are rewritten.
+- `ifconfig` shows your own addresses, `arp -a` shows neighbours.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p1-l06-03" />

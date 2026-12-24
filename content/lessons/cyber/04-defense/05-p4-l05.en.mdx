@@ -1,0 +1,83 @@
+---
+title: "Authentication security"
+description: "Test logout, guess limits and what happens after a password change."
+track: cyber
+module: "Application defense"
+order: 5
+duration: 20
+level: pemula
+exercises: [cyber-p4-l05-02, cyber-p4-l05-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can test the parts of login that are often missed: logout, repeated guesses and account recovery.
+
+## Before you start
+
+You did [Sessions](/belajar/cyber/web/p2-l05). There a session began at login. Here we check whether it really ends.
+
+## Five things to test
+
+| Test | Correct behaviour |
+|---|---|
+| Failure message | Same for existing and unknown users |
+| Repeated guesses | Slowed down or refused with `429` |
+| Logout | The old session no longer works |
+| Password change | Other sessions end too |
+| Password reset | The link works once and expires quickly |
+
+## A fake logout
+
+A weak logout only deletes the cookie in the browser. The session on the server lives on. Anyone who copied that cookie still gets in.
+
+To test it: keep the cookie, log out, then use the same cookie.
+
+## Limiting guesses
+
+Limit by account **and** by sender address. With address alone, an attacker can switch addresses. With account alone, a prankster can lock other people out.
+
+Test with small numbers. Six tries show whether a limit exists.
+
+## The fix in code
+
+```js
+app.post("/logout", async (req, res) => {
+  await sessions.delete(req.sessionId);  // end it on the server
+  res.clearCookie("sesi").end();         // then clean up the browser
+});
+```
+
+Store passwords with a hash made for passwords, such as Argon2 or bcrypt, not plain SHA-256.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l05-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Testing logout only with the button | Use the old cookie again afterwards |
+| Trying thousands of passwords | Six attempts answer the question |
+| Locking an account forever | Slow down step by step and tell the owner |
+
+## Summary
+
+<Recap>
+
+- Logout must end the session on the server.
+- Limit guesses per account and per address.
+- After a password change, end other sessions.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l05-03" />

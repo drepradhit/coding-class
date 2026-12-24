@@ -1,0 +1,377 @@
+---
+title: "Proyek Akhir: Pesanan Toko Rani"
+description: "API, database, halaman, dan tes, dari folder kosong sampai jadi."
+track: node
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, api, sqlite, test]
+duration: 90
+exercises: [node-final-01, node-final-02, node-final-03, node-final-04]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Aplikasi pesanan yang lengkap: menu dari database, form, total yang dihitung server, dan tes.
+
+## Sebelum mulai
+
+- Node versi **22.13** atau lebih baru.
+- Semua materi sampai [Keamanan Dasar](/belajar/node/keamanan-dan-deploy/keamanan).
+
+## 1. Proyek baru
+
+```bash
+mkdir pesanan-rani
+cd pesanan-rani
+npm init -y
+npm pkg set type=module scripts.start="node server.js" scripts.dev="node --watch --env-file=.env server.js" scripts.test="node --test"
+npm install express
+```
+
+Buat `.gitignore`:
+
+```text
+node_modules
+.env
+data
+```
+
+Buat `.env`. Ganti kuncinya dengan teks acak yang panjang:
+
+```text
+PORT=3000
+STAFF_KEY=ganti-dengan-kunci-panjang
+```
+
+## 2. Database
+
+Buat `db.js`:
+
+```js
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+const file = process.env.DB_FILE ?? path.join(import.meta.dirname, "data", "shop.db");
+if (file !== ":memory:") mkdirSync(path.dirname(file), { recursive: true });
+
+export const db = new DatabaseSync(file);
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS cakes (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    price INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY,
+    customer TEXT NOT NULL,
+    cake_id INTEGER NOT NULL REFERENCES cakes (id),
+    quantity INTEGER NOT NULL,
+    total INTEGER NOT NULL
+  );
+`);
+
+const { count } = db.prepare("SELECT COUNT(*) AS count FROM cakes").get();
+if (count === 0) {
+  const insert = db.prepare("INSERT INTO cakes (name, price) VALUES (?, ?)");
+  insert.run("Donat", 7000);
+  insert.run("Pai apel", 12000);
+  insert.run("Tart stroberi", 15000);
+}
+```
+
+`DB_FILE` dipakai tes nanti, supaya tidak menyentuh data sungguhan.
+
+## 3. Periksa pesanan
+
+Buat `validate.js`:
+
+```js
+export function parseOrder(body) {
+  const errors = {};
+  const customer = typeof body?.customer === "string" ? body.customer.trim() : "";
+  const { cakeId, quantity } = body ?? {};
+
+  if (customer.length < 1 || customer.length > 60) errors.customer = "Isi 1 sampai 60 huruf";
+  if (!Number.isInteger(cakeId)) errors.cakeId = "Pilih kue";
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) errors.quantity = "Isi angka 1 sampai 50";
+
+  return Object.keys(errors).length ? { errors } : { order: { customer, cakeId, quantity } };
+}
+```
+
+## 4. API-nya
+
+Buat `app.js`:
+
+```js
+import path from "node:path";
+import express from "express";
+import { db } from "./db.js";
+import { parseOrder } from "./validate.js";
+
+export const app = express();
+
+app.use(express.json({ limit: "10kb" }));
+app.use(express.static(path.join(import.meta.dirname, "public")));
+
+app.get("/api/cakes", (req, res) => {
+  res.json(db.prepare("SELECT id, name, price FROM cakes ORDER BY id").all());
+});
+
+app.post("/api/orders", (req, res) => {
+  const { order, errors } = parseOrder(req.body);
+  if (errors) return res.status(400).json({ errors });
+
+  const cake = db.prepare("SELECT price FROM cakes WHERE id = ?").get(order.cakeId);
+  if (!cake) return res.status(400).json({ errors: { cakeId: "Kue ini tidak ada" } });
+
+  const total = cake.price * order.quantity;
+  const { lastInsertRowid } = db
+    .prepare("INSERT INTO orders (customer, cake_id, quantity, total) VALUES (?, ?, ?, ?)")
+    .run(order.customer, order.cakeId, order.quantity, total);
+  res.status(201).json({ id: Number(lastInsertRowid), total });
+});
+
+app.get("/api/orders", (req, res) => {
+  if (!process.env.STAFF_KEY || req.get("x-staff-key") !== process.env.STAFF_KEY) {
+    return res.status(401).json({ error: "Khusus karyawan" });
+  }
+  res.json(db.prepare("SELECT * FROM orders ORDER BY id DESC LIMIT 100").all());
+});
+
+app.get("/health", (req, res) => res.json({ ok: true }));
+
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: "Alamat tidak ada" });
+});
+
+app.use((error, req, res, next) => {
+  const status = error.status ?? 500;
+  if (status >= 500) console.error(error);
+  res.status(status).json({ error: status >= 500 ? "Ada masalah di server" : "Permintaan tidak bisa dibaca" });
+});
+```
+
+Totalnya dihitung dari harga di database. Kalau pengunjung mengirim `total: 1`, itu diabaikan.
+
+## 5. Nyalakan
+
+Buat `server.js`:
+
+```js
+import { app } from "./app.js";
+import { db } from "./db.js";
+
+const port = Number(process.env.PORT ?? 3000);
+const server = app.listen(port, () => console.log(`http://localhost:${port}`));
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    server.close(() => {
+      db.close();
+      process.exit(0);
+    });
+  });
+}
+```
+
+Kenapa dipisah dari `app.js`? Supaya tes bisa memakai aplikasinya tanpa menyalakan port 3000.
+
+```bash
+node server.js
+```
+
+Untuk seterusnya pakai `npm run dev`. Buka [http://localhost:3000/api/cakes](http://localhost:3000/api/cakes):
+
+<Output>
+[&#123;"id":1,"name":"Donat","price":7000&#125;,&#123;"id":2,"name":"Pai apel","price":12000&#125;,&#123;"id":3,"name":"Tart stroberi","price":15000&#125;]
+</Output>
+
+## 6. Tes
+
+Buat `app.test.js`:
+
+```js
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+
+process.env.DB_FILE = ":memory:";
+process.env.STAFF_KEY = "test-key";
+const { app } = await import("./app.js");
+
+let server;
+let api;
+
+before(async () => {
+  await new Promise((resolve) => (server = app.listen(0, resolve)));
+  api = `http://localhost:${server.address().port}/api`;
+});
+after(() => server.close());
+
+const order = (body) =>
+  fetch(`${api}/orders`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+test("menampilkan tiga kue", async () => {
+  const cakes = await (await fetch(`${api}/cakes`)).json();
+  assert.equal(cakes.length, 3);
+});
+
+test("server yang menghitung total", async () => {
+  const response = await order({ customer: "Sari", cakeId: 1, quantity: 2, total: 1 });
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).total, 14000);
+});
+
+test("menolak pesanan yang salah", async () => {
+  const response = await order({ customer: "", cakeId: 1, quantity: 0 });
+  assert.equal(response.status, 400);
+  assert.deepEqual(Object.keys((await response.json()).errors), ["customer", "quantity"]);
+});
+
+test("daftar pesanan butuh kunci", async () => {
+  assert.equal((await fetch(`${api}/orders`)).status, 401);
+  const response = await fetch(`${api}/orders`, { headers: { "x-staff-key": "test-key" } });
+  assert.equal((await response.json())[0].customer, "Sari");
+});
+```
+
+Di terminal kedua:
+
+```bash
+node --test
+```
+
+Cari `pass 4` dan `fail 0`. Tes memakai database di memori, jadi selalu mulai dari kosong.
+
+## 7. Halamannya
+
+Buat folder `public`, lalu `public/index.html`:
+
+```html
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Toko Rani</title>
+    <style>
+      body { max-width: 480px; margin: 0 auto; padding: 24px 16px; font-family: system-ui, sans-serif; line-height: 1.5; }
+      label { display: block; margin-top: 12px; }
+      input, select, button { width: 100%; padding: 10px; font: inherit; box-sizing: border-box; }
+      button { margin-top: 16px; color: white; background: #1f6f4a; border: 0; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <h1>Toko Rani</h1>
+    <form id="order">
+      <label>Nama <input name="customer" required maxlength="60" /></label>
+      <label>Kue <select name="cakeId" required></select></label>
+      <label>Jumlah <input name="quantity" type="number" min="1" max="50" value="1" required /></label>
+      <button>Pesan</button>
+    </form>
+    <p id="result" role="status"></p>
+    <script type="module" src="shop.js"></script>
+  </body>
+</html>
+```
+
+Dan `public/shop.js`:
+
+```js
+const form = document.querySelector("#order");
+const result = document.querySelector("#result");
+const select = form.elements.cakeId;
+
+try {
+  const response = await fetch("/api/cakes");
+  if (!response.ok) throw new Error();
+  for (const cake of await response.json()) {
+    select.add(new Option(`${cake.name} (Rp${cake.price})`, cake.id));
+  }
+} catch {
+  result.textContent = "Menu gagal dimuat. Muat ulang halaman ini.";
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        customer: form.elements.customer.value,
+        cakeId: Number(select.value),
+        quantity: Number(form.elements.quantity.value),
+      }),
+    });
+    const data = await response.json();
+    result.textContent = response.ok
+      ? `Pesanan #${data.id}: Rp${data.total}`
+      : Object.values(data.errors ?? { error: data.error }).join(", ");
+  } catch {
+    result.textContent = "Pesanan tidak terkirim. Periksa internetmu.";
+  }
+});
+```
+
+Buka [http://localhost:3000](http://localhost:3000), lalu kirim sebuah pesanan. Matikan server, nyalakan lagi, dan kirim satu lagi. Nomornya berlanjut.
+
+## 8. Lihat pesanan sebagai karyawan
+
+Buat `orders.js`:
+
+```js
+const response = await fetch("http://localhost:3000/api/orders", {
+  headers: { "x-staff-key": process.env.STAFF_KEY },
+});
+console.table(await response.json());
+```
+
+```bash
+node --env-file=.env orders.js
+```
+
+## 9. Periksa sendiri
+
+- Pesanan tanpa nama ditolak, juga lewat `fetch` tanpa form.
+- `/api/orders` tanpa kunci memberi 401.
+- `/api/abc` memberi 404 berupa JSON.
+- `git status` tidak menampilkan `.env` dan `data`.
+
+Mau memasangnya di internet? Ikuti [Pasang di Internet](/belajar/node/keamanan-dan-deploy/deploy), dan ingat soal disk gratis.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Pilihan kue kosong | `/api/cakes` gagal | Buka alamatnya langsung, baca terminal |
+| Tes menambah pesanan ke database sungguhan | `app.js` diimpor sebelum `DB_FILE` diisi | Pakai `await import(...)` setelahnya, seperti di contoh |
+| Selalu 401 | `.env` tidak dibaca | Nyalakan dengan `npm run dev` |
+
+## Ringkasan
+
+<Recap>
+
+- Database, pemeriksaan, API, tes, lalu halaman.
+- `app.js` untuk aplikasinya, `server.js` untuk menyalakan.
+- Server yang menghitung harga.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="node-final-01" />
+
+<Exercise id="node-final-02" />
+
+<Exercise id="node-final-03" />
+
+<Exercise id="node-final-04" />

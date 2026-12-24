@@ -1,205 +1,146 @@
 ---
-title: If, Elif and Else
-description: Make a program decide with if, choose among many options with elif, provide a fallback with else, and write nested conditions.
+title: "If, Elif, Else"
+description: "Run different code for different situations."
 track: python
 module: Conditionals
 order: 2
-duration: 15
 level: pemula
-exercises: [python-if-01, python-if-02, python-if-03]
 tags: [if, elif, else, conditions, branching]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [python-if-05, python-if-06, python-if-07]
+updatedAt: 2026-12-24
 ---
 
-## A fork in the road
+## Goal
 
-<Chat>
-<Say who="kamu">I want my program to say "Lulus" if the score is above 75, and "Remedial" otherwise. How?</Say>
-<Say who="bit">Use `if`. The program reaches a fork, checks a condition, then picks a path. If the condition is True, it takes the `if` block. If not, the `else` block.</Say>
-</Chat>
+Your program can choose: a discount or not, high or low delivery cost.
 
-Picture an ojek driver at a junction. If the main road is jammed, turn left. Otherwise, go straight. The driver takes **one** path, never both.
+## Before you start
 
-<Flow>
-<FlowStep icon="search" title="Check">`score >= 75`</FlowStep>
-<FlowStep icon="check" title="True">Run the `if` block</FlowStep>
-<FlowStep icon="fix" title="False">Run the `else` block</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## A simple if
+## If true, run it
 
 <TryIt>
-```python
-temperature = 34
-if temperature > 30:
-    print("Panas! Minum es teh dulu.")
-print("Program selesai.")
-```
-</TryIt>
 
-Change `temperature` to `25` and run again. The line inside the `if` is skipped, but `Program selesai.` still appears because it's outside the block.
-
-Three things are required:
-
-- The word `if`, then the condition.
-- A colon `:` at the end of the line.
-- The block's body indented 4 spaces.
-
-## If and else
-
-<TryIt>
-```python
-score = 68
-if score >= 75:
-    print("Lulus")
-else:
-    print("Remedial")
-```
-</TryIt>
-
-<MemorySteps code={`score = 68\nif score >= 75:\n    print("Lulus")\nelse:\n    print("Remedial")`} steps={[{ line: 1, vars: { score: "68" } }, { line: 2, note: "68 >= 75? False. The if block is skipped." }, { line: 4, note: "Since the condition is False, Python goes into else." }, { line: 5, out: "Remedial" }]} />
-
-## Many options: elif
-
-`elif` is short for *else if*. Python checks the conditions **from top to bottom** and stops at the first one that's True.
-
-<TryIt>
-```python
-score = 82
-if score >= 90:
-    grade = "A"
-elif score >= 80:
-    grade = "B"
-elif score >= 70:
-    grade = "C"
-else:
-    grade = "D"
-print(f"Nilai {score} mendapat {grade}")
-```
-</TryIt>
-
-<MemorySteps code={`score = 82\nif score >= 90:\n    grade = "A"\nelif score >= 80:\n    grade = "B"\nelif score >= 70:\n    grade = "C"\nprint(grade)`} steps={[{ line: 1, vars: { score: "82" } }, { line: 2, note: "82 >= 90? False. On to the next condition." }, { line: 4, note: "82 >= 80? True! In we go." }, { line: 5, vars: { grade: "'B'" }, note: "The remaining elif is never checked." }, { line: 8, out: "B" }]} />
-
-<Callout type="important">
-The order of conditions matters. If `score >= 70` came first, even 95 would get a C, because that condition is already True. Start with the strictest condition.
-</Callout>
-
-## Nested conditions
-
-An `if` can sit inside another `if`. Each level adds 4 spaces.
-
-<TryIt>
-```python
-has_ticket = True
-age = 12
-if has_ticket:
-    if age >= 13:
-        print("Silakan masuk.")
-    else:
-        print("Film ini untuk 13 tahun ke atas.")
-else:
-    print("Beli tiket dulu, ya.")
-```
-</TryIt>
-
-When nesting gets too deep, you can often flatten it with `and`:
-
-<TryIt>
-```python
-has_ticket = True
-age = 15
-if has_ticket and age >= 13:
-    print("Silakan masuk.")
-else:
-    print("Belum bisa masuk.")
-```
-</TryIt>
-
-## One-line if
-
-To pick one of two values, there's a short form called a *conditional expression*:
-
-<TryIt>
-```python
-stock = 0
-status = "Tersedia" if stock > 0 else "Habis"
-print(status)
-```
-</TryIt>
-
-## Example: delivery fee
-
-<TryIt>
-```python
+```py
 total = 120000
-distance_km = 8
+
+if total >= 100000:
+    print("You get a discount")
+    total = total - 10000
+
+print("To pay:", total)
+```
+
+</TryIt>
+
+Three things you must have:
+
+1. A colon `:` at the end of the `if` line.
+2. The content moved in by **4 spaces**. In VS Code, press `Tab`.
+3. A line back at the left edge is outside the `if`, so it always runs.
+
+Change `total` to 50000. Only the last line appears.
+
+## Otherwise
+
+<TryIt>
+
+```py
+stock = 0
+
+if stock > 0:
+    print("Available")
+else:
+    print("Sold out")
+```
+
+</TryIt>
+
+`else` has no condition: it is for everything that is left.
+
+## Several choices
+
+<TryIt>
+
+```py
+total = 60000
 
 if total >= 100000:
     shipping = 0
-elif distance_km <= 5:
-    shipping = 10000
+elif total >= 50000:
+    shipping = 5000
 else:
-    shipping = 18000
+    shipping = 10000
 
-print(f"Belanja Rp{total:,}, ongkir Rp{shipping:,}")
-print(f"Bayar Rp{total + shipping:,}")
+print("Delivery:", shipping)
 ```
+
 </TryIt>
+
+Python checks from the top and stops at the **first** true one. So start with the largest number. Swap the two conditions and try 120000: the delivery cost is now wrong.
+
+## Refuse wrong values first
+
+<TryIt input="0">
+
+```py
+qty = int(input("Amount: "))
+
+if qty < 1:
+    print("At least 1")
+elif qty > 20:
+    print("At most 20")
+else:
+    print("Total:", qty * 4000)
+```
+
+</TryIt>
+
+Try 0, 1, 20 and 21.
+
+## The one-line version
+
+```py
+label = "Sold out" if stock == 0 else "Available"
+```
+
+Use it only to pick one of two values.
+
+## Do it in your project
 
 <Steps>
 
-1. Work out every possible path.
-2. Write conditions from strictest to loosest.
-3. Finish with `else` to catch the rest.
-4. Test each path by changing the variables.
+1. In `till.py`, refuse amounts below 1 and above 20.
+2. Give 10% off when the total is 100,000 or more.
+3. Raise the limit to 50, then try 24, 25 and 26. A total of 100,000 (25 donuts) must get the discount.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `expected ':'` | You forgot the colon | Add it after `if`, `elif`, `else` |
+| `expected an indented block` | The content is not moved in | Press `Tab` |
+| `unindent does not match` | The spaces differ | Use 4 spaces on every line |
+| It always takes the first choice | The conditions are in the wrong order | Largest number on top |
 
-```python
-if score >= 70
-    print("C")
-else if score >= 60:
-    print("D")
-```
-
-- The colon after the condition is missing.
-- `else if` isn't Python; it's `elif`.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-if score >= 70:
-    print("C")
-elif score >= 60:
-    print("D")
-```
-
-- Every condition line ends with `:`.
-- Use `elif`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `if condition:` runs its block only when the condition is True.
-- `else:` runs its block when every condition above was False.
-- `elif` adds another condition. Python stops at the first True one.
-- Order conditions from strictest first.
-- `a if condition else b` picks one of two values in one line.
+- `if`, `elif`, `else` pick one way. The first true one wins.
+- A colon at the end, the content moved in by 4 spaces.
+- Check for wrong values first.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="python-if-01" />
-<Exercise id="python-if-02" />
-<Exercise id="python-if-03" />
+<Exercise id="python-if-05" />
+
+<Exercise id="python-if-06" />
+
+<Exercise id="python-if-07" />

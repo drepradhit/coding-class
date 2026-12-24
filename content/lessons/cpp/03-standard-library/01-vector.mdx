@@ -1,88 +1,130 @@
 ---
-title: vector, Array yang Bisa Tumbuh
-description: Simpan daftar data dengan std::vector yang ukurannya bisa bertambah dan berkurang.
+title: "Vector"
+description: "Daftar yang bisa bertambah panjang sendiri."
 track: cpp
 module: Standard Library
 order: 1
-duration: 7
 level: pemula
-exercises: [cpp-vector-01, cpp-vector-02]
 tags: [vector, push_back, size, STL]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [cpp-vector-03, cpp-vector-04, cpp-vector-05]
+updatedAt: 2026-12-24
 ---
 
-## Masalah array biasa
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku bikin `int items[5]`, terus pemainnya dapat barang ke-6. Gimana?</Say>
-<Say who="bit">Array biasa ukurannya tetap. Pakai `std::vector`, yang bisa memanjang sendiri.</Say>
-</Chat>
+Kamu bisa menyimpan daftar, menambah, menghapus, dan melewatinya satu per satu.
+
+## Sebelum mulai
+
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
+
+## Daftar kue
+
+Buat `menu.cpp`:
 
 ```cpp
 #include <iostream>
+#include <string>
 #include <vector>
 
 int main() {
-    std::vector<std::string> bag = {"pedang", "roti"};
-    bag.push_back("kunci");
+    std::vector<std::string> cakes = {"Donat", "Pai"};
+    cakes.push_back("Tart");
 
-    std::cout << bag.size() << "\n";
-    std::cout << bag[0] << "\n";
-    std::cout << bag.back() << "\n";
+    std::cout << "Pertama: " << cakes[0] << ", jumlah: " << cakes.size() << "\n";
 
-    bag.pop_back();
-    for (const auto& item : bag) {
-        std::cout << "- " << item << "\n";
+    for (const auto& cake : cakes) {
+        std::cout << "- " << cake << "\n";
+    }
+
+    cakes.pop_back();
+    cakes.erase(cakes.begin());
+    std::cout << "Tersisa: " << cakes[0] << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall menu.cpp -o menu
+```
+
+```bash
+./menu
+```
+
+<Output>
+Pertama: Donat, jumlah: 3
+- Donat
+- Pai
+- Tart
+Tersisa: Pai
+</Output>
+
+| Kode | Yang dilakukan |
+|---|---|
+| `push_back(x)` | Tambah di akhir |
+| `pop_back()` | Buang yang terakhir |
+| `erase(cakes.begin() + i)` | Buang nomor `i` |
+| `size()` | Berapa isinya |
+| `empty()` | Apakah kosong |
+
+Nomornya mulai dari **0**. `std::vector<int>` berarti isinya hanya boleh `int`.
+
+## Di luar batas
+
+`cakes[5]` pada daftar berisi 2 tidak memberi error. Program membaca memori yang bukan miliknya, dan hasilnya bisa apa saja. `at` memeriksa dulu. Buat `outside.cpp`:
+
+```cpp
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+
+int main() {
+    std::vector<int> prices = {7000, 12000};
+    try {
+        std::cout << prices.at(5) << "\n";
+    } catch (const std::out_of_range&) {
+        std::cout << "Tidak ada kue nomor 5\n";
     }
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall outside.cpp -o outside
+```
+
+```bash
+./outside
+```
+
 <Output>
-3
-pedang
-kunci
-- pedang
-- roti
+Tidak ada kue nomor 5
 </Output>
 
-<Flow>
-<FlowStep icon="bag" title="push_back">Tambah di belakang</FlowStep>
-<FlowStep icon="search" title="[i] / at(i)">Ambil isi ke-i</FlowStep>
-<FlowStep icon="list" title="size()">Hitung isi</FlowStep>
-<FlowStep icon="fix" title="pop_back">Buang yang terakhir</FlowStep>
-</Flow>
+Pakai `at` kalau nomornya datang dari pengguna.
 
-## Isi tipe ditulis di dalam < >
+<Exercise id="cpp-vector-03" />
 
-`std::vector<int>` artinya "vector berisi int". Tanda `< >` adalah **template**: satu wadah yang sama bisa dipakai untuk tipe apa pun.
+## Kesalahan yang sering terjadi
 
-## [ ] atau at()
-
-<Compare>
-<Side title="v[10]" tone="coral" good={false}>
-
-Cepat, tapi kalau indeks di luar batas, program bisa membaca memori sembarangan tanpa peringatan.
-
-</Side>
-<Side title="v.at(10)" tone="teal" good>
-
-Sedikit lebih lambat, tapi langsung melempar error `out_of_range` yang jelas.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Segmentation fault`, atau angka aneh | Nomor di luar isi | `at(i)`, dan `i < cakes.size()` |
+| Perulangan melewati satu terlalu banyak | `i <= cakes.size()` | Pakai `<` |
+| Mengubah `cake` di range-`for` tidak berpengaruh | Itu salinan | `for (auto& cake : cakes)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `#include <vector>`, lalu `std::vector<tipe> nama;`.
-- `push_back` menambah, `pop_back` membuang yang terakhir.
-- `size()` menghitung isi, `back()` mengambil yang terakhir.
-- `at(i)` lebih aman daripada `[i]` saat belajar.
+- `std::vector<tipe>` untuk daftar.
+- `const auto&` untuk membaca, `auto&` untuk mengubah.
+- `at` memeriksa batas, `[]` tidak.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-vector-01" />
-<Exercise id="cpp-vector-02" />
+<Exercise id="cpp-vector-04" />
+
+<Exercise id="cpp-vector-05" />

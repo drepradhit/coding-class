@@ -1,122 +1,182 @@
 ---
-title: Migration
-description: Rancang tabel dengan kode, jalankan dan batalkan migration, dan ubah struktur tabel tanpa merusak data.
+title: "Migration"
+description: "Buat tabel kue dengan kode, dan isi dengan data contoh."
 track: laravel
 module: Database dan Eloquent
 order: 1
-duration: 9
 level: menengah
-exercises: [laravel-migration-01, laravel-migration-02]
 tags: [migration, schema, blueprint, database, artisan migrate]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [laravel-migration-04, laravel-migration-05, laravel-migration-06, laravel-migration-07]
+updatedAt: 2026-12-24
 ---
+
+## Tujuan
+
+Database-mu punya tabel `cakes` berisi tiga kue, dan siapa pun bisa membuatnya ulang dengan satu perintah.
+
+## Sebelum mulai
+
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
 
 ## Tabel yang ditulis sebagai kode
 
-<Chat>
-<Say who="kamu">Kenapa tabel tidak dibuat langsung saja di phpMyAdmin?</Say>
-<Say who="bit">Karena timmu dan server juga butuh tabel yang sama. Migration adalah resep tabel yang tersimpan di kode, jadi siapa pun cukup menjalankan satu perintah.</Say>
-</Chat>
+Kalau kamu membuat tabel dengan mengetik SQL di laptopmu, temanmu dan server tidak punya tabel itu. **Migration** adalah file PHP yang menjelaskan perubahan tabel. File ini ikut masuk Git, jadi semua orang bisa menjalankannya.
+
+Database-nya sudah ada sejak `laravel new`: file `database/database.sqlite`.
+
+## 1. Buat model dan migration
 
 ```bash
-php artisan make:model Post -m
+php artisan make:model Cake -m
 ```
 
-Perintah itu membuat model `app/Models/Post.php` dan file migration di `database/migrations`.
+Dua file dibuat: `app/Models/Cake.php`, dan `database/migrations/..._create_cakes_table.php` dengan tanggal di depannya. Buka file migration itu dan ganti isinya:
 
 ```php
-// database/migrations/2026_12_06_000000_create_posts_table.php
-public function up(): void
-{
-    Schema::create('posts', function (Blueprint $table) {
-        $table->id();
-        $table->string('title');
-        $table->string('slug')->unique();
-        $table->text('body');
-        $table->boolean('published')->default(false);
-        $table->timestamps();
-    });
-}
+<?php
 
-public function down(): void
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
 {
-    Schema::dropIfExists('posts');
+    public function up(): void
+    {
+        Schema::create('cakes', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->text('description')->nullable();
+            $table->unsignedInteger('price');
+            $table->unsignedInteger('stock')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('cakes');
+    }
+};
+```
+
+| Tulisan | Artinya |
+|---|---|
+| `up()` | Apa yang dikerjakan |
+| `down()` | Cara membatalkannya |
+| `$table->id()` | Nomor unik otomatis |
+| `->unique()` | Tidak boleh ada dua yang sama |
+| `->nullable()` | Boleh kosong |
+| `->default(0)` | Nilai kalau tidak diisi |
+| `$table->timestamps()` | Kolom `created_at` dan `updated_at` |
+
+## 2. Jalankan
+
+```bash
+php artisan migrate
+php artisan migrate:status
+```
+
+Migration-mu tampil dengan tulisan **Ran**. Laravel mencatat mana yang sudah jalan, jadi menjalankannya lagi tidak mengulang apa pun.
+
+## 3. Izinkan kolomnya diisi
+
+Ganti isi `app/Models/Cake.php`:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Cake extends Model
+{
+    protected $fillable = ['name', 'description', 'price', 'stock'];
 }
 ```
 
-<Compare>
-<Side title="up()" tone="teal">
+`$fillable` adalah daftar kolom yang boleh diisi sekaligus. Alasannya ada di materi form.
 
-Apa yang dilakukan saat migration dijalankan: membuat atau mengubah tabel.
+## 4. Isi dengan data contoh
 
-</Side>
-<Side title="down()" tone="sky">
+**Seeder** mengisi tabel. Ganti isi `database/seeders/DatabaseSeeder.php`:
 
-Cara membatalkannya: kebalikan persis dari `up()`.
+```php
+<?php
 
-</Side>
-</Compare>
+namespace Database\Seeders;
 
-## Tipe kolom yang sering dipakai
+use App\Models\Cake;
+use Illuminate\Database\Seeder;
 
-- `id()`: kunci utama angka yang naik otomatis
-- `string('nama')`: teks pendek, maksimal 255 karakter
-- `text('nama')`: teks panjang seperti isi artikel
-- `integer`, `decimal('harga', 10, 2)`, `boolean`, `date`, `timestamp`
-- `foreignId('user_id')->constrained()`: penghubung ke tabel lain
-- `timestamps()`: `created_at` dan `updated_at`
-- Pengubah: `->nullable()`, `->default(...)`, `->unique()`
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Cake::create(['name' => 'Donat', 'price' => 7000, 'stock' => 12]);
+        Cake::create(['name' => 'Lapis', 'price' => 15000, 'stock' => 0]);
+        Cake::create(['name' => 'Pai', 'price' => 12000, 'stock' => 4]);
+    }
+}
+```
 
-## Menjalankan dan membatalkan
+Lalu bangun ulang semuanya:
 
 ```bash
-php artisan migrate            # jalankan migration yang belum pernah jalan
-php artisan migrate:rollback   # batalkan kelompok terakhir (memanggil down)
-php artisan migrate:fresh      # hapus SEMUA tabel lalu jalankan dari awal
+php artisan migrate:fresh --seed
 ```
 
 <Callout type="warning">
-`migrate:fresh` menghapus semua data. Aman di komputermu sendiri, berbahaya di server sungguhan.
+
+`migrate:fresh` menghapus **semua** tabel beserta isinya. Hanya untuk laptopmu, jangan pernah di server yang dipakai orang.
+
 </Callout>
 
-## Mengubah tabel yang sudah ada
-
-Laravel mencatat migration mana yang sudah jalan di tabel `migrations`. Mengedit file lama tidak berpengaruh, jadi buat migration baru:
+## 5. Lihat isinya
 
 ```bash
-php artisan make:migration add_cover_to_posts_table
+php artisan db:table cakes
 ```
 
-```php
-public function up(): void
-{
-    Schema::table('posts', function (Blueprint $table) {
-        $table->string('cover')->nullable()->after('title');
-    });
-}
+Semua kolom `cakes` tampil. Datanya kita baca di materi berikutnya.
 
-public function down(): void
-{
-    Schema::table('posts', function (Blueprint $table) {
-        $table->dropColumn('cover');
-    });
-}
-```
+## Kalau tabelnya perlu berubah
 
-`Schema::create` membuat tabel baru, `Schema::table` mengubah tabel yang sudah ada. Kolom baru di tabel yang sudah berisi data sebaiknya `nullable()` atau punya `default`.
+| Keadaan | Yang dilakukan |
+|---|---|
+| Hanya kamu yang memakainya | Ubah file lama, lalu `migrate:fresh --seed` |
+| Sudah dipakai teman atau server | Buat migration baru: `php artisan make:migration add_photo_to_cakes_table` |
+
+Mengubah file yang sudah jalan di tempat lain tidak ada gunanya: Laravel di sana mencatatnya sebagai selesai.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Nothing to migrate` | Sudah pernah jalan, lalu file-nya kamu ubah | `php artisan migrate:fresh --seed` di laptopmu |
+| `table "cakes" already exists` | Tabel dibuat di luar migration | `migrate:fresh` |
+| `no such table: cakes` | Migration belum dijalankan | `php artisan migrate` |
+| `UNIQUE constraint failed: cakes.name` | Seeder jalan dua kali | `php artisan migrate:fresh --seed` |
+| `Add [name] to fillable property` | Kolom belum ada di `$fillable` | Tambahkan di model |
 
 ## Ringkasan
 
 <Recap>
 
-- Migration = rancangan tabel dalam kode PHP, punya `up()` dan `down()`.
-- `php artisan make:model Post -m` membuat model sekaligus migration.
-- `migrate` menjalankan, `migrate:rollback` membatalkan.
-- Perubahan struktur selalu lewat migration baru, bukan mengedit yang lama.
+- Migration menyimpan bentuk tabel di Git.
+- `migrate` menjalankan yang baru, `migrate:fresh --seed` membangun ulang semuanya di laptop.
+- Sudah dipakai orang lain? Buat migration baru.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-migration-01" />
-<Exercise id="laravel-migration-02" />
+<Exercise id="laravel-migration-04" />
+
+<Exercise id="laravel-migration-05" />
+
+<Exercise id="laravel-migration-06" />
+
+<Exercise id="laravel-migration-07" />

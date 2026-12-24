@@ -1,97 +1,135 @@
 ---
-title: Null Safety
-description: Use nullable types, the ?., ??, and ! operators, and late so Dart apps don't crash on null.
+title: "Null Safety"
+description: "Dart makes you think about values that may be missing."
 track: dart
 module: Null and Collections
 order: 1
-duration: 7
 level: menengah
-exercises: [dart-null-01, dart-null-02]
 tags: ["null", nullable, "?.", "??", "!", late]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [dart-null-03, dart-null-04, dart-null-05]
+updatedAt: 2026-12-24
 ---
 
-## By default: never null
+## Goal
 
-<Compare>
-<Side title="String name" tone="teal">
+You can use values that may be missing without stopping the program.
 
-Always holds text. `name = null` is rejected.
+## Before you start
 
-</Side>
-<Side title="String? nickname" tone="sun">
+The Dart SDK from the [first lesson](/belajar/dart/dasar-dart/halo-dart), and the folder `learn-dart` open in VS Code together with its terminal.
 
-May be null. Dart won't allow `nickname.length` until you handle the null case.
+## What may be missing gets a `?`
 
-</Side>
-</Compare>
+Create `note.dart`:
 
 ```dart
-String name = 'Rani';
-String? nickname;            // null by default
+void main() {
+  String? note;
+  print(note.length);
+}
+```
 
-print(name.length);
-print(nickname?.length);
-print(nickname ?? 'no nickname');
-
-nickname ??= 'Ran';          // fill it if it's still null
-print(nickname);
+```bash
+dart run note.dart
 ```
 
 <Output>
-4
-null
-no nickname
-Ran
+note.dart:3:14: Error: Property 'length' cannot be accessed on 'String?' because it is potentially null.
+Try accessing using ?. instead.
+  print(note.length);
+             ^^^^^^
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="a?.b">If a is null, the result is null</FlowStep>
-<FlowStep icon="check" title="a ?? b">If a is null, use b</FlowStep>
-<FlowStep icon="fix" title="a ??= b">Set a to b if a is still null</FlowStep>
-<FlowStep icon="bug" title="a!">Force it; crashes on null</FlowStep>
-</Flow>
+`String?` means "text, or nothing". Dart refuses this **before** the program runs, because `null` has no `length`. A `String` without a `?` is never `null`.
 
-## A check "promotes" the type
+## Five ways to deal with it
+
+Create `safe.dart`:
 
 ```dart
-void greet(String? name) {
-  if (name == null) {
-    print('Hi, guest');
-    return;
-  }
-  print('Hi, ${name.toUpperCase()}');   // here name is definitely a String
+String greet(String? name) {
+  if (name == null) return 'Hello, customer';
+  return 'Hello, ${name.toUpperCase()}';
+}
+
+void main() {
+  String? note;
+  print(note?.length);
+  print(note ?? 'No note');
+
+  note ??= 'No sugar';
+  print(note);
+
+  print(greet(null));
+  print(greet('Sari'));
 }
 ```
 
-## late: filled in later
+```bash
+dart run safe.dart
+```
+
+<Output>
+null
+No note
+No sugar
+Hello, customer
+Hello, SARI
+</Output>
+
+| You write | Meaning |
+|---|---|
+| `note?.length` | If it is there, take its length. If not, `null` |
+| `note ?? 'replacement'` | Use the replacement when it is missing |
+| `note ??= 'value'` | Fill it only when it is still empty |
+| `if (name == null) return` | After this line, Dart knows `name` is there |
+| `note!` | "Trust me, this is there" |
+
+## Careful with `!`
+
+Create `bang.dart`:
 
 ```dart
-late String token;
-
-void login() {
-  token = 'abc123';
+void main() {
+  final prices = {'donut': 7000};
+  print(prices['pie']!);
 }
 ```
 
-`late` promises the variable will be set before it's read. Break that promise and the program errors at runtime.
+```bash
+dart run bang.dart
+```
 
-<Callout type="warning">
-`!` and `late` switch off null protection. Use them sparingly; prefer `?.`, `??`, and `if` checks.
-</Callout>
+<Output>
+Unhandled exception:
+Null check operator used on a null value
+</Output>
+
+The `!` turns Dart's check off. If you are wrong, the program stops. Try `??` or an `if` first.
+
+<Exercise id="dart-null-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `can't be unconditionally accessed because the receiver can be 'null'` | The value may be missing | `?.`, `??`, or check it with an `if` |
+| `Null check operator used on a null value` | `!` on a missing value | Give a replacement with `??` |
+| `Non-nullable variable must be assigned before it can be used` | The variable has no value yet | Give it a first value |
 
 ## Summary
 
 <Recap>
 
-- Types without `?` can't be null; `Type?` can.
-- `?.`, `??`, and `??=` handle null safely.
-- After `if (x != null)`, Dart knows x isn't null.
-- `!` and `late` are allowed but can cause crashes.
+- A `?` on a type means it may be missing.
+- `?.` and `??` for nearly every case.
+- `!` only when you are really sure.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dart-null-01" />
-<Exercise id="dart-null-02" />
+<Exercise id="dart-null-04" />
+
+<Exercise id="dart-null-05" />

@@ -1,123 +1,146 @@
 ---
-title: Conditions and Loops
-description: Make decisions with if and switch, then repeat work with for, while, and range-for.
+title: "Conditions and Loops"
+description: "Choose with if and switch, repeat with for and while."
 track: cpp
 module: Flow and Functions
 order: 1
-duration: 7
 level: pemula
-exercises: [cpp-alur-01, cpp-alur-02]
 tags: [if, else, switch, for, while, range-for]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [cpp-alur-03, cpp-alur-04, cpp-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## Picking a path
+## Goal
+
+Your program can choose, count and show a menu that keeps asking.
+
+## Before you start
+
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
+
+## Choose and repeat
+
+Create `stock.cpp`:
 
 ```cpp
-int hp = 35;
+#include <iostream>
+#include <string>
 
-if (hp > 70) {
-    std::cout << "Healthy\n";
-} else if (hp > 30) {
-    std::cout << "Careful\n";
-} else {
-    std::cout << "Find a potion!\n";
+int main() {
+    int stock = 4;
+
+    if (stock == 0) {
+        std::cout << "Sold out\n";
+    } else if (stock < 5) {
+        std::cout << "Only " << stock << "\n";
+    } else {
+        std::cout << "Plenty\n";
+    }
+
+    for (int i = 1; i <= 3; i++) {
+        std::cout << "Customer " << i << "\n";
+    }
+
+    for (char letter : std::string("Pai")) {
+        std::cout << letter << "-";
+    }
+    std::cout << "\n";
 }
+```
+
+```bash
+g++ -std=c++20 -Wall stock.cpp -o stock
+```
+
+```bash
+./stock
 ```
 
 <Output>
-Careful
+Only 4
+Customer 1
+Customer 2
+Customer 3
+P-a-i-
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="hp > 70?">No, move on</FlowStep>
-<FlowStep icon="search" title="hp > 30?">Yes!</FlowStep>
-<FlowStep icon="terminal" title="Careful">Other branches are skipped</FlowStep>
-</Flow>
+| Loop | Use it when |
+|---|---|
+| `for (int i = 1; i <= 3; i++)` | You know how many times |
+| `for (char letter : text)` | You want every item, without a number |
+| `while (...)` | You do not know when it ends |
 
-For many choices on one integer or char, `switch` is tidier:
+Combine conditions with `&&` (and), `||` (or) and `!` (not).
+
+## A menu that keeps asking
+
+Create `menu.cpp`:
 
 ```cpp
-char key = 'w';
-switch (key) {
-    case 'w': std::cout << "Forward\n"; break;
-    case 's': std::cout << "Back\n"; break;
-    default:  std::cout << "Stay\n";
+#include <iostream>
+
+int main() {
+    int choice = -1;
+    while (choice != 0) {
+        std::cout << "1 Order, 0 Quit: ";
+        if (!(std::cin >> choice)) break;
+
+        switch (choice) {
+            case 1:
+                std::cout << "One donut noted\n";
+                break;
+            case 0:
+                std::cout << "See you\n";
+                break;
+            default:
+                std::cout << "Not on the menu\n";
+        }
+    }
 }
 ```
 
-<Callout type="warning">
-Forget `break` and execution "falls through" into the next case.
-</Callout>
-
-## Repeating
-
-<Compare>
-<Side title="for" tone="teal">
-
-You know how many times: count 1 to 5.
-
-</Side>
-<Side title="while" tone="sky">
-
-Repeat while a condition holds: until HP runs out.
-
-</Side>
-</Compare>
-
-```cpp
-for (int i = 1; i <= 3; i++) {
-    std::cout << "Round " << i << "\n";
-}
-
-int stamina = 10;
-while (stamina > 0) {
-    stamina -= 4;
-}
-std::cout << stamina << "\n";
+```bash
+g++ -std=c++20 -Wall menu.cpp -o menu
 ```
 
-<Output>
-Round 1
-Round 2
-Round 3
--2
-</Output>
-
-## range-for: one item at a time
-
-Modern C++ has a short way to walk through a collection without an index:
-
-```cpp
-int scores[] = {80, 95, 70};
-int total = 0;
-for (int s : scores) {
-    total += s;
-}
-std::cout << total << "\n";
+```bash
+./menu
 ```
 
 <Output>
-245
+1 Order, 0 Quit: 1
+One donut noted
+1 Order, 0 Quit: 7
+Not on the menu
+1 Order, 0 Quit: 0
+See you
 </Output>
 
-<Chat>
-<Say who="kamu">How do I read that colon?</Say>
-<Say who="bit">"For each s **in** scores." Fewer chances to get an index wrong.</Say>
-</Chat>
+The line `if (!(std::cin >> choice)) break;` matters. Without it, typing a letter makes the menu spin forever.
+
+<Exercise id="cpp-alur-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| An `if` is always true | `=` instead of `==` | `=` sets, `==` compares |
+| The next `case` runs too | A missing `break` | End every `case` with `break;` |
+| The program does not stop | The condition never changes | Press **Ctrl + C** and check the loop's contents |
 
 ## Summary
 
 <Recap>
 
-- `if` / `else if` / `else` picks one branch, top to bottom.
-- `switch` suits many value choices; don't forget `break`.
-- `for` for counting, `while` for "as long as".
-- `for (auto x : collection)` visits every item without an index.
+- `if`, `else if` and `else` to choose. `switch` for one value with many options.
+- The range-`for` takes every item.
+- Every `while` needs a way out.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-alur-01" />
-<Exercise id="cpp-alur-02" />
+<Exercise id="cpp-alur-04" />
+
+<Exercise id="cpp-alur-05" />

@@ -10,9 +10,9 @@ import { CodeBlock } from "./CodeBlock";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Workspace } from "./Workspace";
 
-type TryItClientProps = { initial: Files; lang: string; runner: RunnerId; preview: string; children?: ReactNode };
+type TryItClientProps = { initial: Files; lang: string; runner: RunnerId; preview: string; answers?: string; children?: ReactNode };
 
-export function TryItClient({ initial, lang, runner, preview, children }: TryItClientProps) {
+export function TryItClient({ initial, lang, runner, preview, answers, children }: TryItClientProps) {
   const m = useMessages();
   const [open, setOpen] = useState(false);
   const [full, setFull] = useState(false);
@@ -27,7 +27,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-control bg-surface-sunken px-3 text-tiny text-primary transition-transform active:scale-[0.97]"
+            className="inline-flex h-7 max-md:h-11 cursor-pointer items-center gap-1.5 rounded-control bg-surface-sunken px-3 text-tiny text-primary transition-transform active:scale-[0.97]"
           >
             <Play weight="fill" size={12} aria-hidden="true" />
             {m.code.tryIt}
@@ -47,7 +47,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
 
   return (
     <div className="my-6 rounded-card bg-surface-muted p-3">
-      <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} extra={fullButton} devices={runner === "html"} />
+      <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} answers={answers} extra={fullButton} devices={runner === "html"} />
       <Dialog.Root open={full} onOpenChange={setFull}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-navy/40" />
@@ -61,7 +61,7 @@ export function TryItClient({ initial, lang, runner, preview, children }: TryItC
               </Dialog.Close>
             </div>
             <Dialog.Description className="sr-only">{m.code.fullscreenDesc}</Dialog.Description>
-            <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} layout="page" devices={runner === "html"} className="flex-1" />
+            <Workspace files={files} onFilesChange={setFiles} initial={initial} runner={runner} answers={answers} layout="page" devices={runner === "html"} className="flex-1" />
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

@@ -1,221 +1,202 @@
 ---
-title: "Mini Project: Aplikasi To-Do"
-description: Membangun aplikasi to-do lengkap yang menggabungkan useState, useReducer, useEffect, dan localStorage.
+title: "Proyek Kecil: Daftar Tugas"
+description: "Buat daftar tugas dapur yang bisa disaring dan tetap ada setelah dimuat ulang."
 track: react
 module: Mini Projects
 order: 1
-duration: 20
 level: menengah
-exercises: [react-todo-app-01, react-todo-app-02, react-todo-app-03]
 tags: [mini project, to-do, localStorage, useReducer, filter]
-updatedAt: 2026-12-07
+duration: 40
+exercises: [react-todo-app-04, react-todo-app-05, react-todo-app-06]
+updatedAt: 2026-12-24
 ---
 
-## Semua konsep bersatu
+## Tujuan
 
-<Chat>
-<Say who="kamu">Sudah belajar banyak hook dan konsep React. Bagaimana semuanya digabungkan dalam satu aplikasi nyata?</Say>
-<Say who="bit">Mari kita bangun to-do app! Ini proyek klasik yang menyentuh hampir semua konsep: state, event, useEffect, localStorage, filter, dan komponen terpisah.</Say>
-</Chat>
+Kamu membuat aplikasi utuh: tambah, centang, hapus, saring, dan simpan.
 
-Aplikasi to-do ini punya fitur:
-- Tambah tugas baru
-- Tandai tugas selesai
-- Hapus tugas
-- Filter: Semua / Aktif / Selesai
-- Simpan ke localStorage
+## Sebelum mulai
 
-## Struktur file
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
 
-```text
-src/
-  components/
-    TodoInput.jsx
-    TodoItem.jsx
-    TodoFilter.jsx
-    TodoList.jsx
-  hooks/
-    useTodos.js
-  App.jsx
-```
+## Pikirkan datanya dulu
 
-## State dengan useReducer
+Satu tugas: `{ id, text, done }`. State-nya:
 
-```js
-// src/hooks/useTodos.js
-import { useReducer, useEffect } from "react";
+| State | Isinya |
+|---|---|
+| `tasks` | Semua tugas |
+| `text` | Yang sedang diketik |
+| `filter` | `all`, `open`, atau `done` |
 
-const KUNCI = "todos";
+Jumlah yang tersisa **bukan** state, karena bisa dihitung dari `tasks`.
 
-function reducer(state, action) {
-  switch (action.type) {
-    case "TAMBAH":
-      return [...state, { id: Date.now(), teks: action.teks, selesai: false }];
-    case "TOGGLE":
-      return state.map((t) => t.id === action.id ? { ...t, selesai: !t.selesai } : t);
-    case "HAPUS":
-      return state.filter((t) => t.id !== action.id);
-    case "MUAT":
-      return action.todos;
-    default:
-      return state;
-  }
-}
+## Langkah 1: tambah tugas
 
-export function useTodos() {
-  const [todos, dispatch] = useReducer(reducer, []);
+Kerjakan versi kecilnya dulu, sampai benar-benar jalan:
 
-  // Muat dari localStorage saat pertama kali
-  useEffect(() => {
-    try {
-      const tersimpan = localStorage.getItem(KUNCI);
-      if (tersimpan) dispatch({ type: "MUAT", todos: JSON.parse(tersimpan) });
-    } catch {}
-  }, []);
-
-  // Simpan ke localStorage setiap kali berubah
-  useEffect(() => {
-    localStorage.setItem(KUNCI, JSON.stringify(todos));
-  }, [todos]);
-
-  return { todos, dispatch };
-}
-```
-
-## Komponen input
+<TryIt>
 
 ```jsx
-// src/components/TodoInput.jsx
 import { useState } from "react";
 
-export function TodoInput({ onTambah }) {
-  const [teks, setTeks] = useState("");
+export default function App() {
+  const [tasks, setTasks] = useState([]);
+  const [text, setText] = useState("");
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    if (!teks.trim()) return;
-    onTambah(teks.trim());
-    setTeks("");
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (text.trim() === "") return;
+    setTasks([...tasks, { id: Date.now(), text: text.trim(), done: false }]);
+    setText("");
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        value={teks}
-        onChange={(e) => setTeks(e.target.value)}
-        placeholder="Tambah tugas baru..."
-        aria-label="Tugas baru"
-      />
-      <button type="submit">Tambah</button>
-    </form>
+    <main>
+      <h1>Tugas dapur</h1>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="task">Tugas baru</label>
+        <input id="task" value={text} onChange={(event) => setText(event.target.value)} />
+        <button>Tambah</button>
+      </form>
+      <ul>
+        {tasks.map((task) => (
+          <li key={task.id}>{task.text}</li>
+        ))}
+      </ul>
+    </main>
   );
 }
 ```
 
-## Komponen item
+</TryIt>
+
+Coba juga menekan **Tambah** saat kotaknya kosong. Tidak ada tugas kosong yang masuk.
+
+## Langkah 2: centang, hapus, saring, simpan
+
+<TryIt>
 
 ```jsx
-// src/components/TodoItem.jsx
-export function TodoItem({ todo, onToggle, onHapus }) {
+import { useEffect, useState } from "react";
+
+const FILTERS = {
+  all: { label: "Semua", keep: () => true },
+  open: { label: "Belum", keep: (task) => !task.done },
+  done: { label: "Selesai", keep: (task) => task.done },
+};
+
+function TaskRow({ task, onToggle, onRemove }) {
   return (
     <li>
-      <input
-        type="checkbox"
-        checked={todo.selesai}
-        onChange={() => onToggle(todo.id)}
-        aria-label={`Tandai "${todo.teks}" selesai`}
-      />
-      <span style={{ textDecoration: todo.selesai ? "line-through" : "none" }}>
-        {todo.teks}
-      </span>
-      <button onClick={() => onHapus(todo.id)} aria-label={`Hapus "${todo.teks}"`}>
-        Hapus
+      <label>
+        <input type="checkbox" checked={task.done} onChange={() => onToggle(task.id)} />{" "}
+        <span style={{ textDecoration: task.done ? "line-through" : "none" }}>{task.text}</span>
+      </label>{" "}
+      <button aria-label={`Hapus ${task.text}`} onClick={() => onRemove(task.id)}>
+        ×
       </button>
     </li>
   );
 }
-```
-
-## Filter dan App
-
-```jsx
-// src/App.jsx
-import { useState } from "react";
-import { useTodos } from "./hooks/useTodos";
-import { TodoInput } from "./components/TodoInput";
-import { TodoItem } from "./components/TodoItem";
-
-const FILTER = ["Semua", "Aktif", "Selesai"];
 
 export default function App() {
-  const { todos, dispatch } = useTodos();
-  const [filter, setFilter] = useState("Semua");
+  const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem("tasks")) ?? []);
+  const [text, setText] = useState("");
+  const [filter, setFilter] = useState("all");
 
-  const tampil = todos.filter((t) => {
-    if (filter === "Aktif") return !t.selesai;
-    if (filter === "Selesai") return t.selesai;
-    return true;
-  });
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }, [tasks]);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (text.trim() === "") return;
+    setTasks([...tasks, { id: Date.now(), text: text.trim(), done: false }]);
+    setText("");
+  }
+  function toggle(id) {
+    setTasks(tasks.map((task) => (task.id === id ? { ...task, done: !task.done } : task)));
+  }
+  function remove(id) {
+    setTasks(tasks.filter((task) => task.id !== id));
+  }
+
+  const shown = tasks.filter(FILTERS[filter].keep);
+  const left = tasks.filter((task) => !task.done).length;
 
   return (
-    <div>
-      <h1>Daftar Tugas</h1>
-      <TodoInput onTambah={(teks) => dispatch({ type: "TAMBAH", teks })} />
-
-      <nav aria-label="Filter tugas">
-        {FILTER.map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            aria-pressed={filter === f}
-          >
-            {f}
+    <main>
+      <h1>Tugas dapur</h1>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="task">Tugas baru</label>
+        <input id="task" value={text} onChange={(event) => setText(event.target.value)} />
+        <button>Tambah</button>
+      </form>
+      <nav>
+        {Object.entries(FILTERS).map(([key, { label }]) => (
+          <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+            {label}
           </button>
         ))}
       </nav>
-
-      <ul>
-        {tampil.map((todo) => (
-          <TodoItem
-            key={todo.id}
-            todo={todo}
-            onToggle={(id) => dispatch({ type: "TOGGLE", id })}
-            onHapus={(id) => dispatch({ type: "HAPUS", id })}
-          />
-        ))}
-      </ul>
-
-      <p>{todos.filter((t) => !t.selesai).length} tugas tersisa</p>
-    </div>
+      {shown.length === 0 ? (
+        <p>Tidak ada tugas di sini.</p>
+      ) : (
+        <ul>
+          {shown.map((task) => (
+            <TaskRow key={task.id} task={task} onToggle={toggle} onRemove={remove} />
+          ))}
+        </ul>
+      )}
+      <p>Tersisa: {left}</p>
+    </main>
   );
 }
 ```
 
-<Output>
-[input: Tambah tugas baru...]  [Tambah]
-[Semua] [Aktif] [Selesai]
+</TryIt>
 
-☐ Beli beras          [Hapus]
-☑ Bayar listrik       [Hapus]
-☐ Hubungi pelanggan   [Hapus]
+Yang ditambahkan:
 
-2 tugas tersisa
-</Output>
+1. `toggle` memakai `map`, `remove` memakai `filter`. Array lama tidak diubah.
+2. `TaskRow` menampilkan satu baris, dan memberi tahu `App` lewat `onToggle` dan `onRemove`.
+3. `FILTERS` menyimpan nama dan aturan setiap saringan. Menambah saringan cukup satu baris.
+4. `useEffect` menyimpan ke `localStorage` setiap `tasks` berubah.
 
-## Konsep yang dipakai
+`aria-label` memberi nama pada tombol `×`, dan `aria-pressed` memberi tahu saringan mana yang aktif.
+
+## Periksa sendiri
+
+- Tugas kosong tidak bisa masuk.
+- Enter menambah tugas.
+- Jumlah tersisa ikut berubah saat dicentang.
+- Di proyekmu, muat ulang halaman. Tugasnya masih ada.
+
+## Coba ubah
+
+Tambahkan tombol **Hapus yang selesai**, yang hanya tampil kalau ada tugas selesai.
+
+<Exercise id="react-todo-app-04" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Semua tugas ikut tercentang | `map` tidak memeriksa `id` | `task.id === id ? ... : task` |
+| Tugas hilang setelah dimuat ulang | `useState([])` tidak membaca penyimpanan | `useState(() => JSON.parse(...) ?? [])` |
+
+## Ringkasan
 
 <Recap>
 
-- `useReducer` untuk state todos yang kompleks dengan banyak action.
-- `useEffect` dua kali: muat dari localStorage saat mount, simpan setiap perubahan.
-- Komponen kecil yang terfokus: `TodoInput`, `TodoItem`, `TodoFilter`.
-- Custom hook `useTodos` mengekstrak logika state dari komponen App.
-- `aria-label` dan `aria-pressed` untuk aksesibilitas.
+- Tentukan datanya, lalu kerjakan sedikit demi sedikit.
+- Yang bisa dihitung tidak disimpan di state.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-todo-app-01" />
-<Exercise id="react-todo-app-02" />
-<Exercise id="react-todo-app-03" />
+<Exercise id="react-todo-app-05" />
+
+<Exercise id="react-todo-app-06" />

@@ -1,132 +1,123 @@
 ---
-title: Map, Filter and forEach
-description: Process every item with forEach, build a new array with map, and keep matching items with filter.
+title: "map and filter"
+description: "Change every item in a list, or keep only the ones that fit."
 track: javascript
 module: Arrays
 order: 3
-duration: 16
 level: pemula
-exercises: [javascript-map-01, javascript-map-02, javascript-map-03]
 tags: [map, filter, forEach, callback]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-map-05, javascript-map-06, javascript-map-07]
+updatedAt: 2026-12-24
 ---
 
-## A factory and a sieve
+## Goal
 
-<Chat>
-<Say who="kamu">I have a list of prices and want to raise them all by 10 percent. Do I need a for loop?</Say>
-<Say who="bit">You could, but there is a tidier way: `map`. It takes a callback, applies it to every item, and returns a **new array**.</Say>
-</Chat>
+You can make a new list from an old one without writing a loop.
 
-<Flow>
-<FlowStep icon="list" title="Original array">Holds the raw material</FlowStep>
-<FlowStep icon="cpu" title="map or filter">The callback runs for each item</FlowStep>
-<FlowStep icon="check" title="New array">The original is untouched</FlowStep>
-</Flow>
+## Before you start
 
-## forEach: do something for each item
+You know callbacks from [Arrow functions and callbacks](/belajar/javascript/function/arrow-dan-callback).
+
+## Three methods, three purposes
+
+| Method | The question | Hands back |
+|---|---|---|
+| `map` | What does each item become? | A new list, **equally long** |
+| `filter` | Which items pass? | A new list, **as long or shorter** |
+| `forEach` | What to do with each item? | Nothing |
+
+## `map`: change them all
 
 <TryIt>
-```js
-const names = ["Rani", "Budi", "Sari"];
 
-names.forEach((name, index) => {
-  console.log(index + 1 + ". " + name);
-});
+```js
+const prices = [4000, 38000, 50000];
+const promo = prices.map((price) => price * 0.9);
+
+console.log(promo);
+console.log(prices);
 ```
+
 </TryIt>
 
-`forEach` just runs the callback and **returns nothing**. Good for printing or sending things out.
+The callback receives one item and hands back its replacement. The original list does not change.
 
-## map: turn each item into a new item
-
-<TryIt>
-```js
-const prices = [10000, 25000, 8000];
-
-const withTax = prices.map((p) => p * 1.1);
-console.log(withTax);
-console.log(prices);   // unchanged
-
-const labels = prices.map((p) => "Rp" + p);
-console.log(labels);
-```
-</TryIt>
-
-<MemorySteps code={`const nums = [1, 2, 3];\nconst doubled = nums.map((n) => n * 2);\nconsole.log(doubled);`} steps={[{ line: 1, vars: { nums: "[1, 2, 3]" } }, { line: 2, vars: { n: "1" }, note: "The callback gets 1 and gives 2." }, { line: 2, vars: { n: "2" }, note: "Then 2, giving 4." }, { line: 2, vars: { n: "3", doubled: "[2, 4, 6]" }, note: "Then 3, giving 6. All results are collected into a new array." }, { line: 3, out: "[ 2, 4, 6 ]" }]} />
-
-## filter: keep only what passes
+## `filter`: keep the ones that pass
 
 <TryIt>
+
 ```js
-const scores = [80, 45, 92, 60, 30];
-
-const passed = scores.filter((s) => s >= 60);
-console.log(passed);   // [80, 92, 60]
-
-const words = ["kopi", "teh", "susu"];
-console.log(words.filter((w) => w.length > 3));
-```
-</TryIt>
-
-The `filter` callback must return `true` or `false`. Items that give `true` stay, the rest are dropped.
-
-## Combining them
-
-<TryIt>
-```js
-const prices = [5000, 12000, 30000, 7000];
-
-// keep prices under 10000, then add "Rp"
-const cheap = prices
-  .filter((p) => p < 10000)
-  .map((p) => "Rp" + p);
+const prices = [4000, 38000, 50000, 5000];
+const cheap = prices.filter((price) => price < 10000);
 
 console.log(cheap);
 ```
+
 </TryIt>
+
+The callback hands back `true` for items to keep. If none pass, you get an empty list `[]`.
+
+## Chained
+
+<TryIt>
+
+```js
+const cakes = [
+  { name: "Donut", price: 4000, stock: 10 },
+  { name: "Sponge", price: 38000, stock: 0 },
+  { name: "Tart", price: 50000, stock: 3 },
+];
+
+const menu = cakes
+  .filter((cake) => cake.stock > 0)
+  .map((cake) => `${cake.name}: ${cake.price}`);
+
+console.log(menu);
+```
+
+</TryIt>
+
+Read it from top to bottom: keep what is in stock, then turn it into sentences. Filter first, so there is less to change.
+
+`cake.stock` reads the `stock` field of an object. Module 8 covers objects.
+
+## When to use `forEach`?
+
+When you only want to **do** something, such as show it. If you need a new list, use `map`. `forEach` hands back nothing.
+
+## Do it in your project
 
 <Steps>
 
-1. `forEach(callback)` to run something for each item.
-2. `map(callback)` to transform each item; the result has the same length.
-3. `filter(callback)` to select; the result can be shorter.
-4. Chain with dots: `filter(...).map(...)`.
+1. Turn your cake list into a list of objects with `name`, `price` and `stock`.
+2. Make a list of only the names with `map`.
+3. Make a list of cakes below 40,000 with `filter`.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| `[undefined, undefined]` | `return` is missing inside `{ }` | Add `return`, or drop the braces |
+| `map` is used to filter | It always keeps the same count | `filter` |
+| `forEach` gives `undefined` | It hands back nothing | `map` |
 
-- `const r = list.forEach((x) => x * 2)` and expecting results in `r`. It is `undefined`.
-- `list.map((x) => { x * 2 })` without `return`. Every item becomes `undefined`.
-- A `filter` callback that returns a number instead of a boolean.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `const r = list.map((x) => x * 2)`.
-- `list.map((x) => x * 2)` or use `return` inside the braces.
-- `filter((x) => x > 10)`, a callback that answers yes or no.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `forEach` runs a callback and gives nothing back.
-- `map` returns a new array with the same number of items.
-- `filter` returns a new array of the items that pass the test.
-- None of them change the original, and they can be chained.
+- `map` changes, `filter` keeps some, `forEach` does something.
+- The original list does not change.
+- Filter first, then change.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-map-01" />
-<Exercise id="javascript-map-02" />
-<Exercise id="javascript-map-03" />
+<Exercise id="javascript-map-05" />
+
+<Exercise id="javascript-map-06" />
+
+<Exercise id="javascript-map-07" />

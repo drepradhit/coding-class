@@ -1,119 +1,171 @@
 ---
-title: Arrays
-description: Indexed and associative arrays, nested arrays, adding and removing items, and the array functions you'll use most.
+title: "Arrays"
+description: "Store a list of cakes, then filter, count and sort it."
 track: php
 module: Functions and Arrays
 order: 2
-duration: 10
 level: pemula
-exercises: [php-array-01, php-array-02]
 tags: [array, associative, array_map, array_filter, explode, implode, sort]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [php-array-04, php-array-05, php-array-06, php-array-07]
+updatedAt: 2026-12-24
 ---
 
-## One type, two styles
+## Goal
 
-<Compare>
-<Side title="Indexed" tone="sky">
+You can store a cart, work out its total and sort the menu by price.
 
-```php
-$fruits = ["apple", "mango", "orange"];
-echo $fruits[1];   // mango
-```
+## Before you start
 
-Keys are 0, 1, 2, ... automatically.
+PHP is installed and the folder `learn-php` is open in VS Code. Not yet? Follow [Install PHP](/belajar/php/dasar-php/halo-php). Save each example as a file and run it with `php file-name.php`.
 
-</Side>
-<Side title="Associative" tone="teal">
+## Two styles in one type
 
 ```php
-$user = ["name" => "Rani", "city" => "Medan"];
-echo $user["city"];   // Medan
-```
+<?php
+$cakes = ["Donut", "Layer cake", "Pie"];
+$prices = ["Donut" => 7000, "Layer cake" => 15000];
 
-You choose the keys yourself.
-
-</Side>
-</Compare>
-
-In PHP both are the same type: `array`. The only difference is whether keys are numbers or text.
-
-## Adding, changing, removing
-
-```php
-$cart = ["coffee", "tea"];
-$cart[] = "bread";             // add to the end
-array_unshift($cart, "water"); // add to the start
-$cart[1] = "latte";            // change
-unset($cart[2]);               // remove tea
-
-echo count($cart), "\n";
-echo in_array("bread", $cart) ? "has bread" : "no bread";
+echo $cakes[0], "\n";
+echo $prices["Layer cake"], "\n";
+echo count($cakes), "\n";
 ```
 
 <Output>
+Donut
+15000
 3
-has bread
 </Output>
 
-## Arrays inside arrays
+A plain list uses numbers, starting at **0**. The second uses names as its keys. Both are the same type: `array`.
+
+## Add, change, remove
 
 ```php
-$products = [
-    ["name" => "Coffee", "price" => 18000, "stock" => 5],
-    ["name" => "Tea",    "price" => 12000, "stock" => 0],
-    ["name" => "Bread",  "price" => 15000, "stock" => 8],
+<?php
+$cart = ["Donut" => 2];
+
+$cart["Pie"] = 1;
+$cart["Donut"] += 3;
+unset($cart["Pie"]);
+
+print_r($cart);
+var_dump(isset($cart["Pie"]));
+```
+
+<Output>
+Array
+(
+    [Donut] => 5
+)
+bool(false)
+</Output>
+
+For a numbered list, `$cakes[] = "Sponge";` adds at the end. `print_r` shows an array neatly.
+
+## A list of records
+
+Data from a database usually looks like this: a list in which each item is one row.
+
+```php
+<?php
+$menu = [
+    ["name" => "Donut", "price" => 7000, "stock" => 12],
+    ["name" => "Layer cake", "price" => 15000, "stock" => 0],
+    ["name" => "Pie", "price" => 12000, "stock" => 4],
 ];
 
-foreach ($products as $p) {
-    $label = $p["stock"] > 0 ? "in stock" : "sold out";
-    echo "{$p['name']}: $label\n";
+$inStock = array_filter($menu, fn ($cake) => $cake["stock"] > 0);
+$names = array_map(fn ($cake) => $cake["name"], $inStock);
+$items = array_sum(array_column($menu, "stock"));
+
+echo implode(", ", $names), "\n";
+echo "Total stock: $items\n";
+```
+
+<Output>
+Donut, Pie
+Total stock: 16
+</Output>
+
+| Function | What it does |
+|---|---|
+| `array_filter($a, fn)` | Keep what meets the condition |
+| `array_map(fn, $a)` | Change each item |
+| `array_column($a, "stock")` | Take one column |
+| `array_sum($a)` | Add up |
+| `in_array($x, $a, true)` | Is it in there? |
+
+Note that `array_filter` and `array_map` take their parameters in opposite order. Everyone mixes them up.
+
+## Sort
+
+```php
+<?php
+$menu = [
+    ["name" => "Donut", "price" => 7000],
+    ["name" => "Layer cake", "price" => 15000],
+    ["name" => "Pie", "price" => 12000],
+];
+
+usort($menu, fn ($a, $b) => $b["price"] <=> $a["price"]);
+
+foreach ($menu as $cake) {
+    echo $cake["name"], "\n";
 }
 ```
 
 <Output>
-Coffee: in stock
-Tea: sold out
-Bread: in stock
+Layer cake
+Pie
+Donut
 </Output>
 
-The curly braces in `"{$p['name']}"` help PHP read an array key inside a string.
+`<=>` gives a negative number, 0 or a positive number. `$b` on the left means the largest first. `usort` changes the array itself.
 
-## Go-to array functions
-
-```php
-$names     = array_column($products, "name");                   // ["Coffee", "Tea", "Bread"]
-$available = array_filter($products, fn ($p) => $p["stock"] > 0);
-$prices    = array_map(fn ($p) => $p["price"], $products);
-$sum       = array_sum($prices);                                // 45000
-
-sort($prices);                  // sort the values
-echo implode(", ", $prices);    // 12000, 15000, 18000
-```
-
-<Callout type="warning">
-The argument orders differ: `array_map(function, array)` but `array_filter(array, function)`. People mix them up often, so check the docs when unsure.
-</Callout>
-
-## Text ↔ array
+## Text to array, and back
 
 ```php
-$tags = explode(",", "php,web,backend");   // ["php", "web", "backend"]
-echo implode(" #", $tags);                  // php #web #backend
+<?php
+$tags = explode(",", "sweet,soft,new");
+echo count($tags), "\n";
+echo implode(" | ", $tags), "\n";
 ```
+
+<Output>
+3
+sweet | soft | new
+</Output>
+
+## Try it yourself
+
+Create `cart.php` with `$cart = ["Donut" => 2, "Pie" => 1];` and a `$prices` like the one above. With `foreach`, show each line and the total: `Donut x 2 = 14000`, `Pie x 1 = 12000`, `Total 26000`.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `Undefined array key 3` | Three items have numbers 0, 1, 2 | Use `count($a) - 1` for the last one |
+| The numbers skip after `array_filter` | It keeps the original keys | `array_values(...)` |
+| `Array to string conversion` | You used `echo` on an array | `print_r` or `implode` |
+| The result of `sort` is `true` | `$a = sort($a)` | Just write `sort($a);` |
 
 ## Summary
 
 <Recap>
 
-- Indexed arrays use number keys; associative arrays use text keys.
-- `$arr[] = x` adds, `unset` removes, `count` counts.
-- `array_map`, `array_filter`, `array_column`, `array_sum`, `sort` process arrays.
-- `explode` splits text; `implode` joins it.
+- `[]` is a list, `["key" => value]` holds named data.
+- `array_filter`, `array_map` and `array_sum` work on the whole list.
+- `usort` with `<=>` sorts by anything.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-array-01" />
-<Exercise id="php-array-02" />
+<Exercise id="php-array-04" />
+
+<Exercise id="php-array-05" />
+
+<Exercise id="php-array-06" />
+
+<Exercise id="php-array-07" />

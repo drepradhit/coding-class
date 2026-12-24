@@ -1,154 +1,112 @@
 ---
-title: Mulai dengan Express
-description: Memasang Express dan membuat server dengan rute yang rapi memakai app.get dan app.listen.
+title: "Mulai dengan Express"
+description: "Server yang sama dengan jauh lebih sedikit kode."
 track: node
 module: Express
 order: 1
-duration: 13
 level: menengah
-exercises: [node-express-01, node-express-02, node-express-03]
 tags: [express, app.get, app.listen, res.send, res.json]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-express-04, node-express-05, node-express-06]
+updatedAt: 2026-12-24
 ---
 
-## Dari tumpukan if ke daftar rute
+## Tujuan
 
-<Chat>
-<Say who="kamu">Routing manual tadi lumayan melelahkan. Adakah cara yang lebih rapi?</Say>
-<Say who="bit">Ada: **Express**, framework paling populer untuk server Node. Kamu cukup bilang "kalau ada GET ke `/menu`, jalankan ini", dan Express yang mencocokkannya.</Say>
-</Chat>
+Kamu punya server Express dengan dua alamat.
 
-## Analogi: buku menu dan juru masak
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="list" title="Daftar rute">`app.get("/menu", ...)`, `app.post("/order", ...)`</FlowStep>
-<FlowStep icon="search" title="Express mencocokkan">Memilih rute dari method dan alamat</FlowStep>
-<FlowStep icon="code" title="Handler berjalan">Fungsi `(req, res) => ...` milik rute itu</FlowStep>
-<FlowStep icon="check" title="Jawaban dikirim">`res.send` atau `res.json`</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-<KeyTerm term="Express">Library di atas modul http Node yang menyediakan routing dan middleware supaya server lebih singkat dan rapi.</KeyTerm>
+## 1. Pasang
 
-## Memasang dan menjalankan
-
-Express dipasang lewat npm dan tercatat di `package.json`:
+Di folder `belajar-node`:
 
 ```bash
-npm init -y
 npm install express
 ```
 
-Agar bisa memakai `import`, tambahkan `"type": "module"` di `package.json`. Lalu buat `index.js`:
+## 2. Buat aplikasinya
+
+Buat `app.js`:
 
 ```js
 import express from "express";
 
 const app = express();
 
+const menu = [
+  { id: 1, name: "Donat", price: 7000 },
+  { id: 2, name: "Pai", price: 12000 },
+];
+
 app.get("/", (req, res) => {
-  res.send("Selamat datang di warung Rani!");
+  res.send("<h1>Toko Rani</h1>");
 });
 
 app.get("/menu", (req, res) => {
-  res.json([
-    { name: "Soto", price: 18000 },
-    { name: "Es Teh", price: 4000 },
-  ]);
+  res.json(menu);
 });
 
-app.listen(3000, () => {
-  console.log("Server jalan di port 3000");
-});
+app.listen(3000, () => console.log("http://localhost:3000"));
 ```
+
+```bash
+node app.js
+```
+
+Selama menulis kode, pakai `node --watch app.js` supaya server dinyalakan ulang otomatis.
+
+Buka [http://localhost:3000/menu](http://localhost:3000/menu):
 
 <Output>
-Server jalan di port 3000
+[&#123;"id":1,"name":"Donat","price":7000&#125;,&#123;"id":2,"name":"Pai","price":12000&#125;]
 </Output>
 
-## send dan json
+## Bandingkan
 
-- `res.send("teks")` mengirim teks atau HTML.
-- `res.json(object)` mengubah object menjadi JSON **dan** mengatur header `Content-Type` yang benar. Tidak perlu `JSON.stringify` lagi.
+| Dengan `http` | Dengan Express |
+|---|---|
+| `if (route === "GET /menu")` | `app.get("/menu", ...)` |
+| `writeHead` dan `JSON.stringify` | `res.json(menu)` |
+| 404 ditulis sendiri | Sudah ada |
 
-Bandingkan dengan lesson sebelumnya: tiga baris `writeHead`, `stringify`, dan `end` kini menjadi satu `res.json(...)`.
+Setiap `app.get`, `app.post`, `app.put`, dan `app.delete` memasangkan satu metode dan alamat dengan sebuah fungsi.
 
-## Satu rute per method
+## Cara menjawab
 
-Express punya method untuk tiap jenis HTTP:
+| Fungsi | Untuk |
+|---|---|
+| `res.json(data)` | Data |
+| `res.send("<h1>...</h1>")` | Teks atau HTML |
+| `res.status(404).json({...})` | Dengan kode status |
+| `res.redirect("/menu")` | Pindah ke alamat lain |
 
-```text
-app.get(path, handler)      read data
-app.post(path, handler)     create data
-app.put(path, handler)      replace data
-app.patch(path, handler)    change part of data
-app.delete(path, handler)   remove data
-```
+Untuk folder berisi HTML, CSS, dan gambar: `app.use(express.static("public"))`.
 
-Rute tak dikenal otomatis dijawab 404 oleh Express, jadi kamu tidak perlu menulisnya sendiri.
-
-## Memecah logika dari rute
-
-Handler sebaiknya tipis. Logika murni dipisah ke fungsi biasa supaya mudah dites. Contoh yang bisa dicoba:
-
-<TryIt>
-```js
-const menu = [
-  { name: "Soto", price: 18000 },
-  { name: "Es Teh", price: 4000 },
-  { name: "Bakso", price: 15000 },
-];
-
-function cheaperThan(limit) {
-  return menu.filter((m) => m.price < limit);
-}
-
-console.log(cheaperThan(16000).map((m) => m.name));
-```
-</TryIt>
-
-Handler `/menu` tinggal memanggil `res.json(cheaperThan(16000))`.
-
-<Steps>
-
-1. `npm install express` di folder proyek.
-2. `import express from "express"` lalu `const app = express()`.
-3. Daftarkan rute dengan `app.get`, `app.post`, dan kawan-kawan.
-4. Jalankan dengan `app.listen(port)`.
-
-</Steps>
+<Exercise id="node-express-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Lupa `npm install express`, lalu muncul `Cannot find package`
-- Mengirim dua respons dalam satu handler
-- Memakai `import` tanpa `"type": "module"`
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- Pasang dulu paketnya, cek `package.json`
-- Satu handler, satu respons, `return` kalau ada percabangan
-- Tambahkan `"type": "module"` atau pakai `require`
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot find package 'express'` | Belum dipasang di folder ini | `npm install express` |
+| `Cannot GET /Menu` | Alamatnya belum dibuat, atau servernya masih yang lama | Periksa `app.get`, lalu nyalakan ulang |
+| Browser berputar terus | Fungsinya tidak menjawab | Panggil `res.json` atau `res.send` |
 
 ## Ringkasan
 
 <Recap>
 
-- Express membuat routing rapi lewat `app.get`, `app.post`, dan sejenisnya.
-- `res.json` mengirim JSON lengkap dengan headernya.
-- Rute yang tidak ada otomatis dijawab 404.
-- Simpan logika murni di fungsi terpisah, biarkan handler tipis.
+- `const app = express()`, lalu `app.listen(3000)`.
+- `app.get(alamat, (req, res) => ...)`.
+- `res.json` untuk data.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-express-01" />
-<Exercise id="node-express-02" />
-<Exercise id="node-express-03" />
+<Exercise id="node-express-05" />
+
+<Exercise id="node-express-06" />

@@ -1,0 +1,317 @@
+---
+title: "Final Project: An Online Cake Shop"
+description: "Customers order through a form, and Rani logs in to see the orders. Everything comes from a database."
+track: php
+module: Final Project
+order: 1
+level: menengah
+tags: [project, pdo, session, csrf, login]
+duration: 40
+exercises: [php-proyek-04, php-proyek-05, php-proyek-06, php-proyek-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You have a working shop: a menu from a database, a safe order form and an admin page behind a login.
+
+## Before you start
+
+You have done [Forms](/belajar/php/php-untuk-web/form), [Sessions](/belajar/php/php-untuk-web/session-dan-cookie) and [PDO](/belajar/php/php-untuk-web/database-pdo). This project brings the three together.
+
+```text
+shop/
+├── app.php       connection, session and shared functions
+├── setup.php     creates the tables and Rani's account
+├── index.php     the menu and the order form
+├── login.php     Rani's front door
+└── orders.php    the list of orders, only for Rani
+```
+
+## 1. The shared part
+
+Make a new folder `shop`, open it in VS Code and create `app.php`:
+
+```php
+<?php
+session_start();
+
+$db = new PDO("sqlite:" . __DIR__ . "/shop.db");
+$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+$db->exec("PRAGMA foreign_keys = ON");
+
+$_SESSION["token"] ??= bin2hex(random_bytes(16));
+
+function e(string|int $value): string
+{
+    return htmlspecialchars((string) $value);
+}
+
+function rupiah(int $amount): string
+{
+    return "Rp" . number_format($amount, 0, ",", ".");
+}
+
+function redirect(string $to): never
+{
+    header("Location: $to");
+    exit;
+}
+
+function checkToken(): void
+{
+    if (!hash_equals($_SESSION["token"], $_POST["token"] ?? "")) {
+        http_response_code(403);
+        exit("This form has expired. Reload the page.");
+    }
+}
+```
+
+`$_SESSION["token"]` is a secret code that travels with every form. Another site does not know it, so it cannot send a form in your visitor's name. That attack is called **CSRF**. `??=` only fills in a value when there is none yet.
+
+## 2. The database
+
+Create `setup.php`:
+
+```php
+<?php
+$db = new PDO("sqlite:" . __DIR__ . "/shop.db");
+
+$db->exec("DROP TABLE IF EXISTS orders");
+$db->exec("DROP TABLE IF EXISTS cakes");
+$db->exec("DROP TABLE IF EXISTS users");
+
+$db->exec("CREATE TABLE cakes (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  price INTEGER NOT NULL,
+  stock INTEGER NOT NULL CHECK (stock >= 0)
+)");
+$db->exec("CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  customer TEXT NOT NULL,
+  cake_id INTEGER NOT NULL REFERENCES cakes(id),
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+)");
+$db->exec("CREATE TABLE users (name TEXT PRIMARY KEY, password TEXT NOT NULL)");
+
+$db->exec("INSERT INTO cakes (name, price, stock) VALUES ('Donut', 7000, 12), ('Layer cake', 15000, 4), ('Pie', 12000, 0)");
+
+$password = readline("Password for rani: ");
+$add = $db->prepare("INSERT INTO users VALUES ('rani', ?)");
+$add->execute([password_hash($password, PASSWORD_DEFAULT)]);
+
+echo "The database is ready\n";
+```
+
+```bash
+php setup.php
+```
+
+Type a password of your choice and press Enter. The password is never written in the code.
+
+## 3. The shop
+
+Create `index.php`:
+
+```php
+<?php
+require __DIR__ . "/app.php";
+
+$customer = trim($_POST["customer"] ?? "");
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    checkToken();
+    $cakeId = (int) ($_POST["cake_id"] ?? 0);
+    $quantity = (int) ($_POST["quantity"] ?? 0);
+
+    if ($customer === "" || $quantity < 1) {
+        $error = "Fill in a correct name and quantity.";
+    } else {
+        $db->beginTransaction();
+        $take = $db->prepare("UPDATE cakes SET stock = stock - ? WHERE id = ? AND stock >= ?");
+        $take->execute([$quantity, $cakeId, $quantity]);
+
+        if ($take->rowCount() === 1) {
+            $db->prepare("INSERT INTO orders (customer, cake_id, quantity) VALUES (?, ?, ?)")
+                ->execute([$customer, $cakeId, $quantity]);
+            $db->commit();
+            redirect("index.php?ok=1");
+        }
+        $db->rollBack();
+        $error = "There is not enough stock.";
+    }
+}
+
+$cakes = $db->query("SELECT * FROM cakes ORDER BY name")->fetchAll();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rani's Cake Shop</title>
+</head>
+<body>
+  <h1>Rani's Cake Shop</h1>
+  <?php if (isset($_GET["ok"])): ?><p>We got your order. Thank you!</p><?php endif; ?>
+  <?php if ($error): ?><p style="color: crimson"><?= e($error) ?></p><?php endif; ?>
+
+  <?php foreach ($cakes as $cake): ?>
+    <h2><?= e($cake["name"]) ?>, <?= rupiah($cake["price"]) ?></h2>
+    <?php if ($cake["stock"] === 0): ?>
+      <p>Sold out</p>
+    <?php else: ?>
+      <form method="post" action="index.php">
+        <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
+        <input type="hidden" name="cake_id" value="<?= $cake["id"] ?>">
+        <label>Name: <input name="customer" value="<?= e($customer) ?>" required></label>
+        <label>Quantity: <input name="quantity" type="number" min="1" max="<?= $cake["stock"] ?>" value="1"></label>
+        <button>Order</button>
+      </form>
+    <?php endif; ?>
+  <?php endforeach; ?>
+
+  <p><a href="orders.php">Rani's page</a></p>
+</body>
+</html>
+```
+
+Look at `UPDATE ... AND stock >= ?`. Checking and lowering the stock happen in one command. If two people order the last cake at the same moment, only one succeeds. `rowCount()` tells you whether a row changed.
+
+Start it and try an order:
+
+```bash
+php -S localhost:8000
+```
+
+## 4. Login and the list of orders
+
+Create `login.php`:
+
+```php
+<?php
+require __DIR__ . "/app.php";
+
+$error = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    checkToken();
+    $find = $db->prepare("SELECT password FROM users WHERE name = ?");
+    $find->execute([$_POST["name"] ?? ""]);
+    $hash = $find->fetchColumn();
+
+    if ($hash !== false && password_verify($_POST["password"] ?? "", $hash)) {
+        session_regenerate_id(true);
+        $_SESSION["user"] = $_POST["name"];
+        redirect("orders.php");
+    }
+    $error = "Wrong name or password.";
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Log in</title></head>
+<body>
+  <h1>Log in</h1>
+  <?php if ($error): ?><p style="color: crimson"><?= e($error) ?></p><?php endif; ?>
+  <form method="post">
+    <input type="hidden" name="token" value="<?= e($_SESSION["token"]) ?>">
+    <p><label>Name: <input name="name" autocomplete="username"></label></p>
+    <p><label>Password: <input type="password" name="password" autocomplete="current-password"></label></p>
+    <button>Log in</button>
+  </form>
+</body>
+</html>
+```
+
+Create `orders.php`:
+
+```php
+<?php
+require __DIR__ . "/app.php";
+
+if (!isset($_SESSION["user"])) {
+    redirect("login.php");
+}
+
+$orders = $db->query("
+  SELECT o.id, o.customer, c.name AS cake, o.quantity, o.quantity * c.price AS total
+  FROM orders o
+  JOIN cakes c ON c.id = o.cake_id
+  ORDER BY o.id DESC
+")->fetchAll();
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Orders</title></head>
+<body>
+  <h1>Orders</h1>
+  <table>
+    <tr><th>No</th><th>Customer</th><th>Cake</th><th>Quantity</th><th>Total</th></tr>
+    <?php foreach ($orders as $order): ?>
+      <tr>
+        <td><?= $order["id"] ?></td>
+        <td><?= e($order["customer"]) ?></td>
+        <td><?= e($order["cake"]) ?></td>
+        <td><?= $order["quantity"] ?></td>
+        <td><?= rupiah($order["total"]) ?></td>
+      </tr>
+    <?php endforeach; ?>
+  </table>
+  <p>Income: <?= rupiah(array_sum(array_column($orders, "total"))) ?></p>
+</body>
+</html>
+```
+
+## 5. Test it like a troublemaker
+
+<Steps>
+
+1. Open `orders.php` without logging in. You should be sent to `login.php`.
+2. Order 4 Layer cakes. Layer cake should turn into "Sold out".
+3. Order with the name `<b>Budi</b>`. In `orders.php` it should show as text, not in bold.
+4. Send the form without the secret code. The answer should be "This form has expired":
+
+   ```bash
+   curl -d "customer=X&cake_id=1&quantity=1" http://localhost:8000/index.php
+   ```
+
+</Steps>
+
+## Challenges
+
+- Add a **Log out** button, as in the lesson about sessions.
+- Add a form to `orders.php` that raises the stock.
+- Keep it in Git. Write `shop.db` in `.gitignore`, because it holds customer data.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `no such table: cakes` | You did not run `setup.php` in this folder | `php setup.php` |
+| Always "This form has expired" | The form has no `token` input | Add `<input type="hidden" name="token" ...>` |
+| `Call to undefined function readline()` | Your PHP lacks readline | Use `trim(fgets(STDIN))` |
+| The stock went down, but there is no order | You missed `commit()` or the `INSERT` | Both go between `beginTransaction()` and `commit()` |
+
+## Summary
+
+<Recap>
+
+- One shared file, and every page starts with `require`.
+- For each POST form: check the code, check the input, save, then redirect.
+- When two changes belong together, use a transaction.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="php-proyek-04" />
+
+<Exercise id="php-proyek-05" />
+
+<Exercise id="php-proyek-06" />
+
+<Exercise id="php-proyek-07" />

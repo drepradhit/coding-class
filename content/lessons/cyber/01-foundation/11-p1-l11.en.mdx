@@ -1,0 +1,78 @@
+---
+title: "Network diagnostic tools"
+description: "Tell name problems, network problems and web problems apart with three tools."
+track: cyber
+module: "Security foundations"
+order: 11
+duration: 15
+level: pemula
+exercises: [cyber-p1-l11-02, cyber-p1-l11-03]
+tags: [cyber, foundation]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can check a "the site is down" report layer by layer and say which part is at fault.
+
+## Before you start
+
+You tried `dig`, `ping` and `curl` in [How the internet works](/belajar/cyber/foundation/p1-l05).
+
+## Three layers, three tools
+
+| Layer | Question | Tool |
+|---|---|---|
+| Name | Is the name registered? | `dig +short name` |
+| Network | Does the computer answer ping? | `ping -c 2 name` |
+| Web | Is the page being served? | `curl -i http://name/` |
+
+Always start at the top. If the name is not found, the next two are bound to fail.
+
+## A failed ping does not mean the site is down
+
+Many servers deliberately ignore ping. A firewall blocks those packets while the site keeps running.
+
+The reverse happens too: the server answers ping but the application is broken.
+
+<Run cmd={"ping -c 1 toko.lab\ncurl -i http://toko.lab/rusak"} />
+
+Ping worked, but the site answers `500`. The problem is in the application, not the network.
+
+## Getting only the code
+
+For a report you often need just the result code:
+
+<Run cmd={"curl -s -o /dev/null -w \"%{http_code}\" http://toko.lab/"} />
+
+`-s` silences progress messages, `-o /dev/null` throws the page away, and `-w` prints the result code.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p1-l11-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| "No ping, so it is down" | Test the web layer with `curl` too |
+| "Code 500, so my internet is broken" | You got an answer, so the network works. The application failed |
+| Jumping to `curl` without checking the name | Read the message: `Could not resolve host` is a name problem |
+
+## Summary
+
+<Recap>
+
+- Check in order: name, network, web.
+- Ping only tests ping. An HTTP answer proves the site is up.
+- Write down the evidence for each layer, then the conclusion.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p1-l11-03" />

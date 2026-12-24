@@ -1,169 +1,142 @@
 ---
-title: Boolean dan Perbandingan
-description: Mengenal nilai True dan False, operator perbandingan, serta menggabungkan syarat dengan and, or, dan not.
+title: "Benar atau Salah"
+description: "Bandingkan nilai dan gabungkan syarat dengan and, or, dan not."
 track: python
 module: Kondisi
 order: 1
-duration: 12
 level: pemula
-exercises: [python-bool-01, python-bool-02, python-bool-03]
 tags: [boolean, perbandingan, and, or, not]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-bool-05, python-bool-06, python-bool-07]
+updatedAt: 2026-12-24
 ---
 
-## Pertanyaan ya atau tidak
+## Tujuan
 
-<Chat>
-<Say who="kamu">Gimana program tahu apakah umurku sudah cukup buat bikin KTP?</Say>
-<Say who="bit">Program bertanya dengan **perbandingan**, misalnya `age >= 17`. Jawabannya selalu salah satu dari dua: `True` (ya) atau `False` (tidak). Nilai ini disebut **boolean**.</Say>
-</Chat>
+Kamu bisa menulis pertanyaan yang jawabannya `True` atau `False`.
 
-Boolean seperti saklar lampu: hanya bisa nyala atau mati, tidak ada setengah nyala. Semua keputusan di program, sebesar apa pun, akhirnya dipecah menjadi saklar-saklar seperti ini.
+## Sebelum mulai
 
-## Operator perbandingan
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-```text
-==   sama dengan                5 == 5    → True
-!=   tidak sama dengan          5 != 3    → True
->    lebih besar                7 > 10    → False
-<    lebih kecil                7 < 10    → True
->=   lebih besar atau sama      17 >= 17  → True
-<=   lebih kecil atau sama      16 <= 15  → False
-```
+## Membandingkan
 
 <TryIt>
-```python
-age = 17
-print(age >= 17)
-print(age == 18)
-print(age != 18)
-print("kopi" == "Kopi")   # case matters
-print("apel" < "jeruk")   # alphabetical order
+
+```py
+total = 120000
+print(total > 100000)
+print(total == 100000)
+print("donat" == "Donat")
 ```
+
 </TryIt>
 
-<Callout type="warning">
-`=` dan `==` berbeda jauh. `=` **mengisi** variabel. `==` **bertanya** apakah dua nilai sama. Menulis `if age = 17` adalah `SyntaxError`.
-</Callout>
+| Tanda | Artinya |
+|---|---|
+| `==` | Sama dengan |
+| `!=` | Tidak sama dengan |
+| `>` dan `<` | Lebih dari, kurang dari |
+| `>=` dan `<=` | Termasuk angkanya |
 
-## Menyimpan hasil perbandingan
+Satu `=` menyimpan, dua `==` bertanya. Ini kesalahan yang paling sering terjadi.
 
-Hasil perbandingan adalah nilai biasa, jadi bisa disimpan di variabel. Beri nama yang terdengar seperti pertanyaan, misalnya `is_adult` atau `has_ticket`.
-
-<MemorySteps code={`age = 20\nbalance = 15000\nis_adult = age >= 17\ncan_buy = balance >= 20000\nprint(is_adult, can_buy)`} steps={[{ line: 1, vars: { age: "20" } }, { line: 2, vars: { balance: "15000" } }, { line: 3, vars: { is_adult: "True" }, note: "20 >= 17? Ya, jadi kotaknya berisi True." }, { line: 4, vars: { can_buy: "False" }, note: "15000 >= 20000? Tidak, jadi False." }, { line: 5, out: "True False" }]} />
-
-## Menggabung syarat: and, or, not
-
-<Flow>
-<FlowStep icon="check" title="and">Benar kalau **semua** syarat benar</FlowStep>
-<FlowStep icon="puzzle" title="or">Benar kalau **salah satu** benar</FlowStep>
-<FlowStep icon="fix" title="not">Membalik True jadi False</FlowStep>
-</Flow>
-
-Contoh dari bioskop: kamu boleh masuk kalau **punya tiket dan** umurmu cukup. Kamu dapat diskon kalau kamu **pelajar atau** lansia.
+## Menggabungkan syarat
 
 <TryIt>
-```python
-age = 15
-has_ticket = True
-is_student = True
-is_senior = False
 
-print(has_ticket and age >= 13)   # may enter
-print(is_student or is_senior)    # gets a discount
-print(not has_ticket)             # no ticket?
+```py
+total = 120000
+member = False
+
+print(total >= 100000 and member)
+print(total >= 100000 or member)
+print(not member)
 ```
+
 </TryIt>
 
-```text
-A      B      A and B   A or B
-True   True   True      True
-True   False  False     True
-False  True   False     True
-False  False  False     False
-```
+| Kata | Benar kalau |
+|---|---|
+| `and` | Keduanya benar |
+| `or` | Salah satu benar, atau keduanya |
+| `not` | Isinya salah |
 
-## Rentang nilai
+`and` dikerjakan sebelum `or`. Pakai kurung kalau memakai keduanya: `(a or b) and c`.
 
-Python mengizinkan perbandingan berantai yang mirip tulisan matematika:
+## Di antara dua angka
 
 <TryIt>
-```python
-score = 78
-print(70 <= score < 80)    # is it in the 70s?
-temp = 36.5
-print(36 <= temp <= 37.5)  # normal body temperature
+
+```py
+qty = 12
+print(1 <= qty <= 20)
 ```
+
 </TryIt>
 
-## Truthy dan falsy
+Python membacanya seperti di matematika: apakah `qty` di antara 1 dan 20, termasuk 1 dan 20?
 
-Kamu sudah melihat `bool()` di materi tipe data. Nilai kosong (`0`, `""`, `None`, list kosong) dianggap `False`. Nilai lain dianggap `True`. Ini berguna untuk mengecek apakah sesuatu sudah diisi:
+## Batasnya ikut atau tidak?
+
+"Diskon **mulai** 100.000" berarti `>=`. "Diskon **di atas** 100.000" berarti `>`. Selalu coba tepat di batasnya:
 
 <TryIt>
-```python
-name = ""
-print(bool(name))       # empty text is falsy
-print(not name)         # True means "still empty"
-name = "Budi"
-print(bool(name))
+
+```py
+print(100000 > 100000)
+print(100000 >= 100000)
 ```
+
 </TryIt>
+
+## Sebuah jebakan
+
+<TryIt>
+
+```py
+cake = "Pie"
+print(cake == "Donat" or "Brownies")
+print(cake == "Donat" or cake == "Brownies")
+print(cake in ["Donat", "Brownies"])
+```
+
+</TryIt>
+
+Baris pertama menampilkan `Brownies`, dan itu dianggap benar. Setiap sisi `or` harus menjadi pertanyaan yang lengkap. `in` lebih singkat.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Tulis pertanyaannya dengan operator perbandingan.
-2. Simpan hasilnya di variabel bernama `is_...` atau `has_...` kalau dipakai berulang.
-3. Gabung dengan `and` (semua harus benar) atau `or` (cukup satu).
-4. Pakai kurung kalau mencampur `and` dan `or`, supaya jelas.
+1. Buat `syarat.py` dengan `total = 80000` dan `member = True`.
+2. Simpan `gets_discount = total >= 100000 or member`, lalu tampilkan.
+3. Coba keempat kemungkinannya, dan tebak dulu sebelum menjalankan.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-print(age = 17)
-print(day == "Sabtu" or "Minggu")
-print(x > 5 and < 10)
-```
-
-- `=` bukan untuk bertanya.
-- `"Minggu"` sendirian selalu truthy, jadi hasilnya tidak pernah False.
-- Setiap sisi `and` harus perbandingan utuh.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-print(age == 17)
-print(day == "Sabtu" or day == "Minggu")
-print(5 < x < 10)
-```
-
-- `==` untuk bertanya.
-- Ulangi `day ==` di kedua sisi.
-- Atau pakai perbandingan berantai.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `invalid syntax. Maybe you meant '=='` | Satu `=` untuk bertanya | `==` |
+| Selalu benar | `x == 1 or 2` | `x in [1, 2]` |
+| `"6" == 6` menghasilkan `False` | Teks dibandingkan dengan angka | Ubah dengan `int()` |
 
 ## Ringkasan
 
 <Recap>
 
-- Boolean hanya punya dua nilai: `True` dan `False`.
-- Perbandingan: `==`, `!=`, `>`, `<`, `>=`, `<=`.
-- `=` mengisi, `==` bertanya.
-- `and` butuh semua benar, `or` cukup satu, `not` membalik.
-- `a < x < b` mengecek rentang. Nilai kosong dianggap False.
+- `==` bertanya, `=` menyimpan.
+- `and` butuh keduanya, `or` cukup salah satu.
+- Selalu coba nilai tepat di batasnya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-bool-01" />
-<Exercise id="python-bool-02" />
-<Exercise id="python-bool-03" />
+<Exercise id="python-bool-05" />
+
+<Exercise id="python-bool-06" />
+
+<Exercise id="python-bool-07" />

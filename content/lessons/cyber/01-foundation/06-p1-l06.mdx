@@ -1,33 +1,84 @@
 ---
 title: "IP dan MAC address"
-description: "Lacak alamat yang berubah saat paket berpindah jaringan."
+description: "Dua alamat dengan tugas berbeda, dan cara menemukannya di komputer."
 track: cyber
 module: "Fondasi keamanan"
 order: 6
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p1-l06-01]
+exercises: [cyber-p1-l06-02, cyber-p1-l06-03]
 tags: [cyber, foundation]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Lacak alamat yang berubah saat paket berpindah jaringan.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menemukan alamat IP dan MAC sebuah komputer, dan menjelaskan mana yang berubah saat paket berpindah jaringan.
 
-<CyberScene id="cyber-p1-l06-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah tahu bahwa paket diteruskan oleh router. Kalau belum, baca [Cara kerja internet](/belajar/cyber/foundation/p1-l05).
 
-<Exercise id="cyber-p1-l06-01" />
+## Alamat rumah dan nama kurir
+
+Bayangkan mengirim kue dari Bandung ke Surabaya.
+
+- **IP address** itu alamat rumah tujuan. Tidak berubah selama perjalanan.
+- **MAC address** itu siapa yang memegang paketnya di tiap ruas jalan. Berganti setiap kali paket dioper.
+
+| | IP | MAC |
+|---|---|---|
+| Bentuk | `10.10.0.20` | `02:42:0a:0a:00:14` |
+| Berlaku di | Antarjaringan | Satu jaringan lokal saja |
+| Diberikan oleh | Jaringan, bisa berganti | Kartu jaringan, bisa diubah atau diacak |
+
+HP modern mengacak MAC-nya di tiap Wi-Fi, jadi MAC bukan identitas tetap seseorang.
+
+## Melihat alamat komputermu
+
+Di macOS dan banyak Linux, perintahnya `ifconfig`:
+
+<Run cmd={"ifconfig"} />
+
+- `lo0` dengan `127.0.0.1` artinya "komputer ini sendiri". Alamat ini selalu ada.
+- `en0` adalah kartu jaringan sungguhan. Setelah `ether` ada MAC, setelah `inet` ada IP.
+
+Di Windows, perintahnya `ipconfig /all`. MAC disebut *Physical Address*.
+
+## Melihat tetangga
+
+Komputer mencatat pasangan IP dan MAC tetangganya dalam tabel **ARP**.
+
+<Run cmd={"arp -a"} />
+
+Saat tujuannya di luar jaringan, paket diserahkan ke MAC **router**, sementara IP tujuannya tetap alamat server yang jauh itu.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p1-l06-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menyebut `127.0.0.1` sebagai IP komputer di jaringan | Itu alamat untuk diri sendiri. Lihat bagian `en0` |
+| Mencari MAC sebuah server di internet | MAC hanya terlihat di jaringan yang sama |
+| Memakai MAC untuk memastikan identitas orang | MAC bisa diubah dan diacak |
 
 ## Ringkasan
 
 <Recap>
 
-- IP adalah alamat logis untuk routing. MAC adalah alamat antarmuka pada link lokal.
-- MAC berkaitan dengan link lokal. IP dengan pengalamatan jaringan.
+- IP dipakai antarjaringan, MAC hanya di satu jaringan lokal.
+- Setiap melewati router, MAC pengirim dan penerima ditulis ulang.
+- `ifconfig` menampilkan alamat sendiri, `arp -a` menampilkan tetangga.
 
 </Recap>
 
-<CyberNotes area="foundation" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p1-l06-03" />

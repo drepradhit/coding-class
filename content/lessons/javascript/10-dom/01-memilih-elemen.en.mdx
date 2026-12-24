@@ -1,128 +1,124 @@
 ---
-title: The DOM and Selecting Elements
-description: Understand the DOM as the page's tree of elements, then select elements with getElementById, querySelector and querySelectorAll.
+title: "Selecting elements"
+description: "Take an element from the page so JavaScript can change it."
 track: javascript
 module: DOM
 order: 1
-duration: 15
 level: pemula
-exercises: [javascript-pilih-01, javascript-pilih-02, javascript-pilih-03]
 tags: [DOM, querySelector, getElementById]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-pilih-05, javascript-pilih-06, javascript-pilih-07]
+updatedAt: 2026-12-24
 ---
 
-## A page you can touch
+## Goal
 
-<Chat>
-<Say who="kamu">How does JavaScript change the heading on a web page?</Say>
-<Say who="bit">The browser turns your HTML into the **DOM**, a tree of objects that JavaScript can read and change. Step one: **select** the element you want to touch.</Say>
-</Chat>
+You can take one or many elements from the page and read what they hold.
 
-<Scene action="think" say="The page's family tree">
+## Before you start
 
-The DOM is like a family tree. `html` is the grandparent, `body` is a child, and the elements inside are grandchildren. Click a node below to see its details.
+You need CSS selectors (`.class`, `#id`) from the [CSS](/belajar/css/selektor/selektor-dasar) course. Open `index.html` and `script.js` in `rani-shop`. Make sure `<script src="script.js" defer>` is in `<head>`.
 
-</Scene>
+## The DOM is the living page
 
-<DomTree html={`<body><h1 id="title">Warung Rani</h1><ul class="menu"><li>Kopi</li><li>Teh</li></ul></body>`} />
+The browser reads your HTML and builds a tree of objects from it, called the **DOM**. JavaScript changes the DOM and the screen follows. Your HTML file itself is not touched.
 
-<KeyTerm term="DOM">Document Object Model: the page represented as a tree of objects that JavaScript can read and change, through the `document` object.</KeyTerm>
-
-## Selecting one element
+## Take one
 
 <TryIt>
+
 ```html
-<h1 id="title">Warung Rani</h1>
-<p class="note">Open at 8 in the morning.</p>
-<p class="note">Closed at 9 at night.</p>
+<h1 id="title">Rani's Cake Shop</h1>
+<p class="price">4000</p>
+<p class="price">38000</p>
 
 <script>
-  // by id
-  const title = document.getElementById("title");
+  const title = document.querySelector("#title");
+  const price = document.querySelector(".price");
+
   console.log(title.textContent);
-
-  // by CSS selector: first match only
-  const firstNote = document.querySelector(".note");
-  console.log(firstNote.textContent);
-
-  // nothing matches: null
-  console.log(document.querySelector(".nope"));
+  console.log(price.textContent);
 </script>
 ```
+
 </TryIt>
 
-`querySelector` uses the same CSS selectors you already know: `#id`, `.class`, `tag`, or combos like `ul li`. The console shows under the result.
+`querySelector` takes a CSS selector and hands back the **first** match. `.textContent` is the text inside it.
 
-## Selecting many elements
+## Take them all
 
 <TryIt>
+
 ```html
-<ul>
-  <li class="item">Kopi</li>
-  <li class="item">Teh</li>
-  <li class="item">Susu</li>
-</ul>
+<p class="price">4000</p>
+<p class="price">38000</p>
+<p class="price">50000</p>
 
 <script>
-  const items = document.querySelectorAll(".item");
-  console.log(items.length);          // 3
+  const prices = document.querySelectorAll(".price");
+  let total = 0;
 
-  items.forEach((li, i) => {
-    li.textContent = i + 1 + ". " + li.textContent;
-  });
+  for (const price of prices) {
+    total += Number(price.textContent);
+  }
+
+  console.log(prices.length, total);
 </script>
 ```
+
 </TryIt>
 
-`querySelectorAll` returns a list of every match (a NodeList), which you can `forEach` over or turn into an array with `[...items]`.
+The result is a list, so you can use `for...of`. `textContent` is always text, hence the `Number(...)`.
 
-<Flow>
-<FlowStep icon="search" title="Select">`document.querySelector("#title")`</FlowStep>
-<FlowStep icon="code" title="Store">Put it in a variable, such as `title`</FlowStep>
-<FlowStep icon="fix" title="Change">`title.textContent = "..."`</FlowStep>
-</Flow>
+For `map` and `filter`, turn it into an array first: `[...prices]`.
+
+## When nothing is found
+
+`querySelector` hands back `null`. Using that causes the error beginners see most: `Cannot read properties of null`.
 
 <Steps>
 
-1. Give the element an `id` or `class` in HTML.
-2. Select with `getElementById("id")` or `querySelector("selector")`.
-3. For many elements, use `querySelectorAll` and loop.
-4. Make sure the `script` comes **after** the elements, or at the end of `body`.
+1. Check the spelling. A class needs a dot, an id needs a hash.
+2. Type `document.querySelector("#title")` in the Console. Does it say `null`? The selector does not match.
+3. It matches in the Console but fails when the page opens? `script.js` runs before the element exists. Add `defer`.
+
+</Steps>
+
+## Search inside another element
+
+`card.querySelector(".price")` searches only inside `card`. From the inside out, `button.closest(".card")` finds the nearest matching parent.
+
+## Do it in your project
+
+<Steps>
+
+1. Take the `<h1>` and show its text in the Console.
+2. Take every `.card` and show how many there are.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| `Cannot read properties of null` | The element was not found | Check the selector and `defer` |
+| `textContent` of `querySelectorAll` is `undefined` | That is a list, not one element | Use a loop |
+| The sum is joined, `040005000` | `textContent` is text | `Number(...)` |
 
-- `getElementById("#title")`: no `#` allowed.
-- `querySelector("note")` for a class: without the dot it means the tag `note`.
-- Running the script before the element exists gives `null`.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `getElementById("title")` or `querySelector("#title")`.
-- `querySelector(".note")`.
-- Put the `script` at the end of `body`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- The DOM is the page's tree of objects, reached through `document`.
-- `getElementById` and `querySelector` select one element, or `null` if none match.
-- `querySelectorAll` selects every match.
-- The script must run after the elements are created.
+- `querySelector` gives the first one or `null`.
+- `querySelectorAll` gives a list.
+- `null` means a wrong selector, or a script that ran too early.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-pilih-01" />
-<Exercise id="javascript-pilih-02" />
-<Exercise id="javascript-pilih-03" />
+<Exercise id="javascript-pilih-05" />
+
+<Exercise id="javascript-pilih-06" />
+
+<Exercise id="javascript-pilih-07" />

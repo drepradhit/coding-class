@@ -1,107 +1,164 @@
 ---
-title: Smart Pointers and RAII
-description: Let objects clean up after themselves with RAII, unique_ptr, and shared_ptr, with no manual new and delete.
+title: "Smart Pointers and RAII"
+description: "Memory that cleans up after itself."
 track: cpp
 module: Modern C++
 order: 1
-duration: 8
 level: lanjut
-exercises: [cpp-smart-01, cpp-smart-02]
 tags: [RAII, unique_ptr, shared_ptr, new, delete, destructor]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-smart-03, cpp-smart-04, cpp-smart-05]
+updatedAt: 2026-12-24
 ---
 
-## The trouble with new and delete
+## Goal
 
-<Compare>
-<Side title="Manual" tone="coral" good={false}>
+You can use memory without writing `new` and `delete`.
 
-```cpp
-Hero* h = new Hero("Bit", 100);
-// a return/error here?
-delete h; // skipped = leak
-```
+## Before you start
 
-</Side>
-<Side title="Smart pointer" tone="teal" good>
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
+
+## Done with it, cleaned up at once
+
+Create `owner.cpp`:
 
 ```cpp
-auto h = std::make_unique<Hero>(
-    "Bit", 100);
-// leave the block = cleaned up
-```
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
 
-</Side>
-</Compare>
+class Oven {
+public:
+    explicit Oven(std::string name) : name_(std::move(name)) { std::cout << name_ << " on\n"; }
+    ~Oven() { std::cout << name_ << " off\n"; }
 
-## RAII: borrow at birth, return at death
-
-<Flow>
-<FlowStep icon="bag" title="Constructor">Acquire the resource</FlowStep>
-<FlowStep icon="code" title="In use">While the object lives</FlowStep>
-<FlowStep icon="check" title="Destructor">Leaving the block releases it</FlowStep>
-</Flow>
-
-This principle is called **RAII** and it's everywhere: `std::vector` frees its memory, `std::ifstream` closes its file, all through destructors.
-
-```cpp
-struct Torch {
-    Torch()  { std::cout << "Torch lit\n"; }
-    ~Torch() { std::cout << "Torch out\n"; }
+private:
+    std::string name_;
 };
 
 int main() {
+    Oven big("Big oven");
     {
-        Torch t;
-        std::cout << "Exploring the cave\n";
+        auto small = std::make_unique<Oven>("Small oven");
+        std::cout << "Baking\n";
     }
-    std::cout << "Left the cave\n";
+    std::cout << "Done\n";
 }
 ```
 
-<Output>
-Torch lit
-Exploring the cave
-Torch out
-Left the cave
-</Output>
+```bash
+g++ -std=c++20 -Wall owner.cpp -o owner
+```
 
-## unique_ptr or shared_ptr
-
-<Compare>
-<Side title="unique_ptr" tone="teal">
-
-**One owner.** Can't be copied, only moved with `std::move`. The default choice.
-
-</Side>
-<Side title="shared_ptr" tone="sky">
-
-**Many owners.** Counts its owners; memory is freed when the last one goes away.
-
-</Side>
-</Compare>
-
-```cpp
-auto a = std::make_shared<Hero>("Rani", 80);
-auto b = a;                       // two owners
-std::cout << a.use_count() << "\n";
+```bash
+./owner
 ```
 
 <Output>
-2
+Big oven on
+Small oven on
+Baking
+Small oven off
+Done
+Big oven off
 </Output>
+
+`~Oven()` is the **destructor**. It runs by itself when the object leaves its `{ }`. The small oven goes off at the end of the inner block, the big one at the end of `main`.
+
+This habit is called **RAII**: whatever creates something also cleans it up. Files and `std::vector` work the same way, so you never have to close or free them yourself.
+
+## Who owns it?
+
+Create `move.cpp`:
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+#include <utility>
+
+int main() {
+    auto recipe = std::make_unique<std::string>("Donut recipe");
+    auto owner = std::move(recipe);
+    std::cout << *owner << "\n";
+    std::cout << (recipe ? "still has it" : "empty now") << "\n";
+
+    auto shared = std::make_shared<std::string>("Shopping list");
+    auto second = shared;
+    std::cout << "Owners: " << shared.use_count() << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall move.cpp -o move
+```
+
+```bash
+./move
+```
+
+<Output>
+Donut recipe
+empty now
+Owners: 2
+</Output>
+
+| Pointer | Owners | Use it when |
+|---|---|---|
+| `std::unique_ptr` | Exactly one | Nearly always |
+| `std::shared_ptr` | Several. Cleaned up when the last one leaves | It really is shared |
+
+You cannot copy a `unique_ptr`. Create `copy.cpp`:
+
+```cpp
+#include <memory>
+
+int main() {
+    auto recipe = std::make_unique<int>(1);
+    auto copy = recipe;
+}
+```
+
+```bash
+g++ -std=c++20 -Wall copy.cpp -o copy
+```
+
+<Output>
+copy.cpp:5:10: error: call to implicitly-deleted copy constructor of 'unique_ptr&lt;int>'
+    5 |     auto copy = recipe;
+      |          ^      ~~~~~~
+</Output>
+
+If you could, two owners would clean up the same thing. `std::move` hands the ownership over.
+
+## Do you need a pointer?
+
+Often not. A plain `Oven big("...")` is enough. Use a `unique_ptr` for polymorphism, or for an object that has to outlive its block.
+
+<Exercise id="cpp-smart-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| The program stops after a `std::move` | You used the old one again | It is empty once you have moved it |
+| The destructor never runs | `new` without `delete` | `std::make_unique` |
+| Two `shared_ptr`s hold each other and memory is never freed | They wait for each other | Make one of them a `std::weak_ptr` |
 
 ## Summary
 
 <Recap>
 
-- RAII: resources are acquired in the constructor and released in the destructor.
-- Avoid manual `new`/`delete`; use `std::make_unique` or `std::make_shared`.
-- `unique_ptr` for one owner (the default), `shared_ptr` for many owners.
+- An object is cleaned up at the end of its `{ }`.
+- `make_unique` first, `make_shared` only when you need it.
+- `std::move` hands over ownership.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-smart-01" />
-<Exercise id="cpp-smart-02" />
+<Exercise id="cpp-smart-04" />
+
+<Exercise id="cpp-smart-05" />

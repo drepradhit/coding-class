@@ -1,181 +1,114 @@
 ---
-title: Why TypeScript?
-description: The problem TypeScript solves, how it works (check types, then erase them), and when it catches your mistakes.
+title: "Why TypeScript?"
+description: "See two bugs that JavaScript lets through, and how TypeScript catches them."
 track: typescript
 module: Getting Started
 order: 1
-duration: 12
 level: pemula
-exercises: [typescript-kenalan-01, typescript-kenalan-02, typescript-kenalan-03]
 tags: [typescript, javascript, "type checking", compilation]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-kenalan-04, typescript-kenalan-05, typescript-kenalan-06]
+updatedAt: 2026-12-24
 ---
 
-## Bugs found on a customer's phone
+## Goal
 
-<Chat>
-<Say who="kamu">JavaScript already runs everywhere. Why do people bother with TypeScript?</Say>
-<Say who="bit">Because JavaScript only complains once the program is **already running**. Sometimes that's on a customer's phone at 2 a.m. TypeScript checks your code **before** it runs, right in the editor, with a red squiggle under the word that's wrong.</Say>
-</Chat>
+You know what TypeScript adds to JavaScript, and when that helps you.
 
-Imagine you're building a cashier app for Bu Sari's warung. There's a small function that computes a purchase total. Run the JavaScript version:
+## Before you start
 
-<TryIt>
+- Basic [JavaScript](/belajar/javascript): variables, functions, objects and arrays.
+- Nothing to install yet. That comes in the next lesson.
+
+## A bug nobody sees until a customer does
+
+This JavaScript code gives no error:
+
 ```js
-function total(price, qty) {
-  return price * qty;
+function total(price, quantity) {
+  return price * quantity;
 }
 
-console.log(total(5000, 3));      // normal
-console.log(total("5000", "3"));  // from a form input, so it's text
-console.log(total(5000));         // forgot to pass qty
+console.log(total(7000, "two"));
 ```
-</TryIt>
 
-The second line happens to work because JavaScript quietly turns the text into numbers. The third line gives `NaN`, and nobody tells you. Bu Sari's receipt will say "Total: NaN". Bugs like this slip through because JavaScript never asks "are you sure this is a number?"
+The result is `NaN`, and the customer sees "Total: RpNaN". JavaScript only shows the problem when someone uses the page.
 
-## Analogy: a recipe checker
+TypeScript is JavaScript plus **types**: notes that say what kind of value something is. `price: number` means that `price` must be a number.
 
-<Compare>
-<Side title="JavaScript alone" tone="coral" good={false}>
-
-You start cooking right away. You only notice the sugar and salt were swapped when a guest tastes the cake.
-
-</Side>
-<Side title="With TypeScript" tone="teal" good>
-
-Before you cook, an assistant reads the recipe and says: "It says 2 cups of salt here. Sure you don't mean sugar?"
-
-</Side>
-</Compare>
-
-TypeScript is that assistant. It doesn't cook (it doesn't run your code). It only reads your code and matches every value against the **type** it should have.
-
-## The TypeScript version
-
-Here's the same function with types. The `: number` parts are called **type annotations**:
+TypeScript objects before this code ever runs:
 
 ```ts
-function total(price: number, qty: number): number {
-  return price * qty;
+function total(price: number, quantity: number) {
+  return price * quantity;
 }
 
-total(5000, 3);      // fine
-total("5000", "3");
-total(5000);
+console.log(total(7000, "two"));
 ```
-
-TypeScript flags the last two lines straight away, even before you save the file:
 
 <Output>
-app.ts:6:7 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
-app.ts:7:1 - error TS2554: Expected 2 arguments, but got 1.
+src/main.ts:5:25 - error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
 </Output>
 
-How to read it: `app.ts:6:7` means file `app.ts`, line 6, column 7. `TS2345` is an error code you can search for online. The rest is a plain sentence: "an argument of type string can't be used for a parameter of type number".
+Read it from the left: the file, line 5, letter 25, then the problem. You cannot use text where a number is asked for.
 
-<KeyTerm term="Type">The kind of a value: text (`string`), a number (`number`), true/false (`boolean`), and so on. A type decides what you're allowed to do with that value.</KeyTerm>
+## It catches typing mistakes too
 
-## How TypeScript works
+```ts
+const cake = { name: "Donut", price: 7000 };
 
-<Flow>
-<FlowStep icon="code" title="Write app.ts">JavaScript code plus types</FlowStep>
-<FlowStep icon="search" title="Check types">Mistakes are flagged in the editor</FlowStep>
-<FlowStep icon="fix" title="Erase types">The result is plain app.js</FlowStep>
-<FlowStep icon="desktop" title="Run">In the browser or Node</FlowStep>
-</Flow>
-
-The most important point in this lesson: **browsers don't understand TypeScript**. Before running, every type is erased. This step is called **compiling** (or transpiling). The code above becomes:
-
-```js
-function total(price, qty) {
-  return price * qty;
-}
+console.log(cake.prise);
 ```
 
-Exactly plain JavaScript. That means TypeScript doesn't slow your program down at all, and all of its checking happens **before** the program runs.
+<Output>
+src/main.ts:3:18 - error TS2551: Property 'prise' does not exist on type '&#123; name: string; price: number; &#125;'. Did you mean 'price'?
+</Output>
 
-<Callout type="important">
-Because types are erased, TypeScript can't protect you from data that arrives **while the program runs**, such as form input or an API response. You still need to check that data with ordinary code. You'll learn how in the Narrowing module.
-</Callout>
+In JavaScript, `cake.prise` quietly becomes `undefined`. Here you get the right name at once.
 
-## TypeScript = JavaScript plus types
+## What happens to the types?
 
-<Compare>
-<Side title="What stays the same" tone="sky">
+```text
+main.ts  →  the types are checked  →  the types are removed  →  plain JavaScript runs
+```
 
-- All JavaScript syntax: `let`, `const`, functions, objects, arrays, `class`
-- All methods: `map`, `filter`, `fetch`
-- Valid JavaScript is valid TypeScript too
+Browsers and Node only run JavaScript. Types exist only while you write, so the program does not get slower.
 
-</Side>
-<Side title="What's added" tone="sun">
+| | JavaScript | TypeScript |
+|---|---|---|
+| You see a type mistake | When it runs | While you write |
+| The editor knows what is in an object | Sometimes | Always, and it completes the names for you |
+| Existing JavaScript code | Runs | Is still valid |
 
-- Type annotations: `: string`, `: number`
-- Ways to make your own types: `type`, `interface`
-- A checker that reads everything before the program runs
+## What TypeScript does not do
 
-</Side>
-</Compare>
+- It does not check your **logic**. `price + quantity` passes, even when you should multiply.
+- It does not check data from outside, such as a server's answer. The types are gone when the program runs.
 
-So learning TypeScript isn't learning a new language from scratch. If you know basic JavaScript, you only need to learn how to **describe** the shape of your data.
-
-## An often-forgotten bonus: a smarter editor
-
-Once the editor knows a value's type, it can help you:
-
-- **Autocomplete**: type `user.` and see a list of properties that really exist.
-- **Safe renames**: rename a property in one place and every use follows.
-- **Free documentation**: hover over a function to see its parameters and result.
-
-In a big team this matters a lot. You can open a teammate's code without guessing what an object contains.
-
-## Who uses TypeScript?
-
-TypeScript was made by Microsoft and released free as an open-source project. Today it's used in many large projects: VS Code is written in TypeScript, and frameworks like Angular, Next.js and Vite support it from the start. Frontend and Node.js job listings often ask for it too.
+For those two you still need tests and checks in your code.
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| You expect TypeScript to check data from a server | The types are gone when the data arrives | Check the data in your code |
+| `tsc` is silent, but the total is wrong | The types are right, the logic is not | Write a test for the result |
+| You put a `.ts` file in a `<script>` and the page stays empty | Browsers only understand JavaScript | Use a tool such as Vite. See [TypeScript on a Web Page](/belajar/typescript/ts-di-proyek/ts-dan-dom) |
 
-- "TypeScript makes programs faster."
-- "If it passes TypeScript, it has no bugs."
-- "Browsers can run `.ts` files directly."
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Same speed, because the output is plain JavaScript.
-- TypeScript catches **type** mistakes, not logic mistakes like a wrong discount formula.
-- A `.ts` file must be compiled to `.js` first.
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Write code in a `.ts` file.
-2. Add types in the important places, such as function parameters.
-3. Read the red squiggles and their messages, then fix them.
-4. Compile to `.js` and run it as usual.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- TypeScript is JavaScript plus types, checked **before** the program runs.
-- Mistakes like a wrong argument type or a missing argument are flagged in the editor.
-- Compiling erases every type, and the result is plain JavaScript.
-- TypeScript doesn't check data at runtime and doesn't catch logic errors.
-- Bonus: autocomplete, safe renames and documentation in the editor.
+- TypeScript = JavaScript + types.
+- Mistakes show up while you write, with the file and the line.
+- The types are removed before the program runs.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-kenalan-01" />
-<Exercise id="typescript-kenalan-02" />
-<Exercise id="typescript-kenalan-03" />
+<Exercise id="typescript-kenalan-04" />
+
+<Exercise id="typescript-kenalan-05" />
+
+<Exercise id="typescript-kenalan-06" />

@@ -1,111 +1,117 @@
 ---
-title: Variables and Data Types
-description: Declare variables with the right type and print them with format specifiers.
+title: "Variables and data types"
+description: "Store counts, prices and letters, then print them in the right format."
 track: c
 module: C Basics
 order: 2
-duration: 7
 level: pemula
-exercises: [c-variabel-01, c-variabel-02]
 tags: [variables, int, float, double, char, printf, const]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [c-variabel-03, c-variabel-04, c-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## The type comes first
+## Goal
 
-<Compare>
-<Side title="Python" tone="sky" good>
+You can choose the right type for a value and print it with `printf`.
 
-`age = 17`
+## Before you start
 
-The type is guessed for you.
+Your compiler is installed and `hello.c` runs. Open the `learn-c` folder and create a new file, `item.c`.
 
-</Side>
-<Side title="C" tone="sun" good>
+## You must name the type
 
-`int age = 17;`
+In C, every variable has a type that never changes. The type decides what fits in it and how much space it takes.
 
-The type **must** be written and can't change.
+| Type | For | Example | Marker in `printf` |
+|---|---|---|---|
+| `int` | Whole numbers | `int stock = 12;` | `%d` |
+| `double` | Decimal numbers | `double weight = 1.5;` | `%f` |
+| `char` | One letter | `char shelf = 'B';` | `%c` |
+| `char[]` | Text | `char name[] = "Coffee";` | `%s` |
 
-</Side>
-</Compare>
+One letter takes single quotes, text takes double quotes.
 
-<Flow>
-<FlowStep icon="puzzle" title="int">Whole: `42`</FlowStep>
-<FlowStep icon="cpu" title="float / double">Decimal: `3.14`</FlowStep>
-<FlowStep icon="list" title="char">One character: `'A'`</FlowStep>
-</Flow>
-
-## Printing with format specifiers
-
-<Chat>
-<Say who="kamu">How do I print a variable?</Say>
-<Say who="bit">`printf` needs a "seat" for each type: `%d` for int, `%f` for float, `%c` for char, `%s` for text.</Say>
-</Chat>
+## A complete example
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int age = 17;
-    float height = 165.5f;
-    double pi = 3.14159;
-    char grade = 'A';
+    char name[] = "Coffee";
+    int stock = 12;
+    double weight = 1.5;
+    char shelf = 'B';
 
-    printf("Age: %d years\n", age);
-    printf("Height: %.1f cm\n", height);
-    printf("Pi: %.2f\n", pi);
-    printf("Grade: %c\n", grade);
+    printf("Item: %s\n", name);
+    printf("Stock: %d\n", stock);
+    printf("Weight: %.1f kg\n", weight);
+    printf("Shelf: %c\n", shelf);
+
+    stock = stock - 2;
+    printf("Stock left: %d\n", stock);
     return 0;
 }
 ```
 
-<Output>
-Age: 17 years
-Height: 165.5 cm
-Pi: 3.14
-Grade: A
-</Output>
+Compile and run it:
 
-`%.2f` means show 2 digits after the decimal point.
-
-## Constants
-
-<Scene action="think" say="This value must never change.">
-Add `const` to lock a value. If any code tries to change it, the compiler refuses.
-</Scene>
-
-```c
-const int DAYS_IN_WEEK = 7;
-// DAYS_IN_WEEK = 8;  -> error: assignment of read-only variable
-```
-
-## Careful: whole-number division
-
-```c
-int a = 7, b = 2;
-printf("%d\n", a / b);           // int / int
-printf("%.1f\n", (float)a / b);  // cast first
+```bash
+gcc -Wall item.c -o item
+./item
 ```
 
 <Output>
-3
-3.5
+Item: Coffee
+Stock: 12
+Weight: 1.5 kg
+Shelf: B
+Stock left: 10
 </Output>
 
-Dividing two `int`s gives an `int`; the remainder is dropped. Turn one into a `float` (casting) to get a decimal.
+`%.1f` means one digit after the decimal point. The `=` sign does not mean "is equal to" but "store in": work out the right side first, then save it on the left.
+
+## Values that must not change
+
+Add `const` and the compiler rejects accidental changes:
+
+```c
+const int COFFEE_PRICE = 15;
+```
+
+## Change it
+
+<Steps>
+
+1. Add a variable `int price = 15;` and print it.
+2. Change `%.1f` to `%.3f`. What is different?
+3. Change `%d` on the stock line to `%s` and compile with `-Wall`. Read the warning, then change it back.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| A strange number such as `32767` | The variable was used before it had a value | Give it a value when you create it: `int stock = 0;` |
+| A `format specifies type` warning | The marker does not match the type | `int` with `%d`, `double` with `%f` |
+| `1.5` is stored as `1` | A decimal was saved in an `int` | Use `double` |
+| An error at `'Coffee'` | Text in single quotes | Use double quotes: `"Coffee"` |
 
 ## Summary
 
 <Recap>
 
-- A C variable is written `type name = value;`. Basic types: `int`, `float`, `double`, `char`.
-- `printf` uses `%d`, `%f`, `%c`, `%s`; `%.2f` sets the decimals.
-- `const` locks a value; `int / int` is always whole, so cast for decimals.
+- The type comes before the name: `int stock = 12;`.
+- Each type has its own marker in `printf`.
+- Always give a variable a value before you read it.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-variabel-01" />
-<Exercise id="c-variabel-02" />
+<Exercise id="c-variabel-03" />
+
+<Exercise id="c-variabel-04" />
+
+<Exercise id="c-variabel-05" />

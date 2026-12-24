@@ -32,23 +32,23 @@ export async function TrackCard({ world, slug, title, description, lessonIds, fi
     <article
       data-world={open ? slug : undefined}
       className={cn(
-        "pixel group relative flex h-full flex-col overflow-hidden bg-surface transition-transform duration-200 data-[picked=true]:-translate-y-2 data-[picked=true]:ring-4 data-[picked=true]:ring-sun-400 motion-safe:hover:-translate-y-1.5",
+        "pixel group relative flex h-full flex-col overflow-hidden max-sm:flex-row bg-surface transition-transform duration-200 data-[picked=true]:-translate-y-2 data-[picked=true]:ring-4 data-[picked=true]:ring-sun-400 motion-safe:hover:-translate-y-1.5",
         world % 2 ? "motion-safe:hover:rotate-[0.6deg]" : "motion-safe:hover:-rotate-[0.6deg]",
         !open && "opacity-80",
       )}
     >
-      <div aria-hidden="true" className="relative isolate h-24 overflow-hidden border-b-[3px] border-ink sm:h-32" style={{ backgroundColor: open ? `var(--${meta.tone}-50)` : "var(--surface-sunken)" }}>
+      <div aria-hidden="true" className="relative isolate shrink-0 overflow-hidden border-ink max-sm:w-22 max-sm:border-r-[3px] sm:h-32 sm:border-b-[3px]" style={{ backgroundColor: open ? `var(--${meta.tone}-50)` : "var(--surface-sunken)" }}>
         <PixelIcon name="cloud" size={44} className="absolute top-3 left-4 -z-10 opacity-90 transition-transform duration-700 motion-safe:group-hover:translate-x-3" />
         <PixelIcon name="cloud" size={28} className="absolute top-8 right-6 -z-10 opacity-70 transition-transform duration-700 motion-safe:group-hover:-translate-x-3" />
-        <span className="absolute top-3 right-3 bg-ink px-1.5 font-pixel text-small text-on-dark">{m.learn.world(world)}</span>
+        <span className="absolute top-3 right-3 bg-ink px-1.5 font-pixel max-sm:inset-x-0 max-sm:top-0 max-sm:text-center text-small text-on-dark">{m.learn.world(world)}</span>
         <span className={cn("absolute flex opacity-0 transition-[translate,scale,rotate,opacity] duration-300 group-hover:opacity-100", enter.at, enter.from, enter.to)}>
           <Buddy action={enter.pose} className={cn(enter.size ?? "h-11", enter.flip && "-scale-x-100")} />
         </span>
-        <TrackTile track={slug} size={64} className={cn("absolute bottom-5 left-1/2 origin-bottom -translate-x-1/2 transition-transform duration-300 max-sm:scale-80 sm:bottom-7", enter.logo)} />
+        <TrackTile track={slug} size={64} className={cn("absolute bottom-5 left-1/2 origin-bottom -translate-x-1/2 transition-transform duration-300 max-sm:bottom-[34%] sm:bottom-7", enter.logo)} />
 
         <span className="absolute inset-x-0 bottom-0 h-4 border-t-[3px] border-ink bg-dirt shadow-[inset_0_5px_0_var(--teal-400)] sm:h-6" />
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 max-sm:gap-2 max-sm:p-3">
         <div className="flex flex-col gap-1">
           <h3 className="text-h3">
             <Link href={`/belajar/${slug}`} className="after:absolute after:inset-0">
@@ -57,7 +57,7 @@ export async function TrackCard({ world, slug, title, description, lessonIds, fi
           </h3>
           <p className="line-clamp-2 text-small text-secondary">{description}</p>
         </div>
-        <div className="mt-auto flex flex-col gap-3">
+        <div className="mt-auto flex flex-col gap-3 max-sm:gap-2">
           {open ? (
             <>
               <TrackBar lessonIds={lessonIds} title={title} />

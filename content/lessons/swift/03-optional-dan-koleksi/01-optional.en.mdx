@@ -1,114 +1,129 @@
 ---
-title: Optionals
-description: Handle values that might be missing with optionals, if let, guard let, and the ?? operator.
+title: "Optionals"
+description: "Values that may be missing, and safe ways to open them."
 track: swift
 module: Optionals and Collections
 order: 1
-duration: 7
 level: menengah
-exercises: [swift-optional-01, swift-optional-02]
 tags: [optional, nil, if let, guard let, "??", optional chaining]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [swift-optional-03, swift-optional-04, swift-optional-05]
+updatedAt: 2026-12-24
 ---
 
-## A box that might be empty
+## Goal
 
-<Compare>
-<Side title="String" tone="teal">
+You can use values that may be missing without stopping the program.
 
-There's definitely something inside.
+## Before you start
 
-</Side>
-<Side title="String?" tone="sun">
+Swift from the [first lesson](/belajar/swift/dasar-swift/halo-swift), and the folder `learn-swift` open in VS Code together with its terminal.
 
-An **optional**: it can hold text, or `nil` (nothing). It must be opened before use.
+## A box that may be empty
 
-</Side>
-</Compare>
+Create `note.swift`:
 
 ```swift
-var nickname: String? = nil
-let age = Int("seventeen")   // Int?, the result is nil
+let note: String? = nil
+print(note.count)
+```
 
-print(nickname ?? "no nickname")
-print(age ?? 0)
+```bash
+swift note.swift
 ```
 
 <Output>
-no nickname
+note.swift:2:7: error: value of optional type 'String?' must be unwrapped to refer to member 'count' of wrapped base type 'String'
+1 | let note: String? = nil
+2 | print(note.count)
+  |       |- error: value of optional type 'String?' must be unwrapped to refer to member 'count' of wrapped base type 'String'
+  |       |- note: chain the optional using '?' to access member 'count' only for non-'nil' base values
+  |       `- note: force-unwrap using '!' to abort execution if the optional value contains 'nil'
+3 | 
+</Output>
+
+A `String?` is a box. It holds text, or `nil` (nothing). Swift asks you to open it first.
+
+## Four ways to open it
+
+Create `safe.swift`:
+
+```swift
+let prices = ["Donut": 7000]
+
+if let price = prices["Donut"] {
+    print("Donut: \(price)")
+}
+
+print(prices["Sponge"] ?? 0)
+
+func greet(_ name: String?) -> String {
+    guard let name else { return "Hello, customer" }
+    return "Hello, \(name)"
+}
+print(greet(nil))
+print(greet("Sari"))
+
+let note: String? = "No sugar"
+print(note?.uppercased() ?? "-")
+```
+
+```bash
+swift safe.swift
+```
+
+<Output>
+Donut: 7000
 0
+Hello, customer
+Hello, Sari
+NO SUGAR
 </Output>
 
-## Opening safely
+| Way | Use it when |
+|---|---|
+| `if let price = ...` | You need the contents inside the `{ }` |
+| `guard let name else { return }` | The rest of the function is useless without it |
+| `?? 0` | There is a sensible replacement |
+| `note?.uppercased()` | Go on only when it is there |
+
+## Careful with `!`
+
+Create `bang.swift`:
 
 ```swift
-let input = "25"
-
-if let n = Int(input) {
-    print("Next year \(n + 1)")
-} else {
-    print("Not a number")
-}
-
-func welcome(_ name: String?) {
-    guard let name else {
-        print("Name is empty")
-        return
-    }
-    print("Welcome, \(name)")
-}
-
-welcome(nil)
-welcome("Citra")
+let prices = ["donut": 7000]
+print(prices["pie"]!)
 ```
 
-<Output>
-Next year 26
-Name is empty
-Welcome, Citra
-</Output>
-
-<Flow>
-<FlowStep icon="search" title="if let">If there's a value, use it inside the block</FlowStep>
-<FlowStep icon="fix" title="guard let">If it's empty, leave early</FlowStep>
-<FlowStep icon="check" title="??">If it's empty, use a fallback</FlowStep>
-<FlowStep icon="bug" title="!">Force-open; crashes on nil</FlowStep>
-</Flow>
-
-## Optional chaining
-
-```swift
-struct Pet { var name: String }
-struct Owner { var pet: Pet? }
-
-let rani = Owner(pet: Pet(name: "Moci"))
-let bimo = Owner(pet: nil)
-
-print(rani.pet?.name ?? "-")
-print(bimo.pet?.name ?? "-")
+```bash
+swift bang.swift
 ```
 
-<Output>
-Moci
--
-</Output>
+The program stops with `Fatal error: Unexpectedly found nil while unwrapping an Optional value`. The `!` forces the box open. If it is empty, the program dies. Use one of the four ways above.
 
-<Callout type="warning">
-The `!` (force unwrap) crashes the app when the value is `nil`. Make `if let`, `guard let`, or `??` your habit.
-</Callout>
+<Exercise id="swift-optional-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `value of optional type 'Int?' must be unwrapped` | The box is still closed | `if let`, `guard let` or `??` |
+| `Unexpectedly found nil` | `!` on an empty box | Replace it with `??` |
+| It shows `Optional(7000)` | You printed the box, not its contents | Open it first |
 
 ## Summary
 
 <Recap>
 
-- `Type?` is an optional: a value or `nil`.
-- `if let` and `guard let` open optionals safely.
-- `a ?? b` uses b when a is empty.
-- `a?.b` stops with nil when a is empty.
+- A `?` on a type means it may be `nil`.
+- `if let` and `guard let` open it, `??` gives a replacement.
+- Avoid `!`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="swift-optional-01" />
-<Exercise id="swift-optional-02" />
+<Exercise id="swift-optional-04" />
+
+<Exercise id="swift-optional-05" />

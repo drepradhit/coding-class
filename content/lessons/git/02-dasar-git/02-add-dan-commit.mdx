@@ -1,178 +1,74 @@
 ---
-title: git add dan git commit
-description: Membuat save point pertamamu dengan memilih file lewat git add, lalu menyimpannya dengan git commit.
+title: "git add dan git commit"
+description: "Pilih perubahan yang sejenis, lalu simpan sebagai satu titik."
 track: git
 module: Langkah Pertama
 order: 2
-duration: 14
 level: pemula
-exercises: [git-commit-01, git-commit-02, git-commit-03]
 tags: [git, add, commit, "save point"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [git-commit-04, git-commit-05, git-commit-06]
+updatedAt: 2026-12-24
 ---
 
-## Dua langkah untuk satu save point
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kenapa harus `git add` dulu baru `git commit`? Di game, save cukup satu tombol.</Say>
-<Say who="bit">Karena Git memberimu kesempatan **memilih** apa yang masuk save point. Mungkin kamu mengubah tiga file, tapi baru dua yang siap. `git add` memilih, `git commit` menyimpan.</Say>
-</Chat>
+Kamu bisa memecah pekerjaanmu menjadi commit yang masing-masing berisi satu hal.
 
-## Analogi: foto bersama
+## Sebelum mulai
 
-<Scene action="wave" say="Yang mau ikut foto, maju ke depan!">
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-Bayangkan foto kelas. Fotografer tidak langsung memotret semua orang yang ada di halaman sekolah. Ia memanggil dulu siapa yang ikut foto ke **depan kamera** (`git add`). Setelah semua siap, baru tombol kamera ditekan (`git commit`). Hasilnya foto yang tersimpan selamanya di album.
+## Pilih, lalu simpan
 
-</Scene>
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init"} cmd={"echo \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\""} />
 
-<Flow>
-<FlowStep icon="code" title="Ubah file">Kamu menulis kode seperti biasa</FlowStep>
-<FlowStep icon="bag" title="git add">Pilih file yang mau ikut save point</FlowStep>
-<FlowStep icon="check" title="git commit">Simpan save point beserta pesannya</FlowStep>
-</Flow>
+`git add` memilih isi commit berikutnya. `git commit -m` menyimpannya dengan pesan. Jawabannya berisi nama branch, nomor commit, pesanmu, dan berapa baris yang berubah.
 
-## Commit pertamamu
+## Kenapa ada langkah memilih?
 
-Lanjut dari proyek `resep-rani`. Isi `index.html` dengan sesuatu, lalu:
+Rani menambah kue baru **dan** mengganti jam buka. Itu dua hal, jadi dua commit:
 
-```bash
-git add index.html
-git status
-```
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\""} cmd={"echo \"Pie 15000\" >> menu.txt\necho \"Buka 08.00\" > jam.txt\ngit add menu.txt\ngit status"} />
 
-```text
-On branch main
+Hanya `menu.txt` yang masuk commit berikutnya. `jam.txt` menunggu gilirannya. Nanti, kalau perubahan jam buka harus dibatalkan, menunya tidak ikut batal.
 
-No commits yet
+| Perintah | Yang dipilih |
+|---|---|
+| `git add menu.txt` | Satu file |
+| `git add foto/` | Semua di folder `foto` |
+| `git add .` | Semua yang berubah di folder ini. Lihat `git status` dulu |
 
-Changes to be committed:
-  (use "git rm --cached <file>..." to unstage)
-        new file:   index.html
-```
+## Jalan pintas
 
-`index.html` sekarang ada di bagian **Changes to be committed** dan biasanya berwarna **hijau**. File ini sudah dipilih dan siap disimpan. Sekarang tekan tombol kameranya:
+`git commit -am "pesan"` memilih semua file yang **sudah pernah dicatat**, lalu langsung menyimpannya. File baru tetap butuh `git add`.
 
-```bash
-git commit -m "Buat halaman awal resep"
-```
+## Praktik
 
-<Output>
-[main (root-commit) 8e02b1d] Buat halaman awal resep
- 1 file changed, 12 insertions(+)
- create mode 100644 index.html
-</Output>
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-Selamat, save point pertamamu sudah jadi! Mari baca hasilnya:
+<Exercise id="git-commit-04" />
 
-```text
-[main (root-commit) 8e02b1d] Buat halaman awal resep
- │     │             │        └─ pesan commit-mu
- │     │             └─ hash pendek: identitas commit ini
- │     └─ root-commit = commit paling pertama
- └─ branch tempat commit dibuat
-```
+## Kesalahan yang sering terjadi
 
-Opsi `-m` artinya *message*. Pesan ditulis di dalam tanda kutip.
-
-## Status setelah commit
-
-```bash
-git status
-```
-
-<Output>
-On branch main
-nothing to commit, working tree clean
-</Output>
-
-**Working tree clean** artinya semua perubahan sudah tersimpan di commit. Tidak ada pekerjaan yang menggantung.
-
-## Siklus yang akan kamu ulang ribuan kali
-
-<Steps>
-
-1. Ubah file di editor.
-2. `git status` untuk melihat apa yang berubah.
-3. `git add` file yang siap.
-4. `git commit -m "pesan yang jelas"`.
-5. Kembali ke langkah 1.
-
-</Steps>
-
-Contoh: Rani menambah file `style.css` dan mengubah `index.html`:
-
-```bash
-git status -s
-```
-
-<Output>
- M index.html
-?? style.css
-</Output>
-
-`M` berarti *modified* (diubah), `??` berarti file baru. Tambahkan keduanya sekaligus:
-
-```bash
-git add index.html style.css
-git commit -m "Tambah warna dan font halaman resep"
-```
-
-<Output>
-[main 3a7c210] Tambah warna dan font halaman resep
- 2 files changed, 25 insertions(+), 2 deletions(-)
- create mode 100644 style.css
-</Output>
-
-## Cara cepat menambah file
-
-```text
-git add index.html        satu file
-git add index.html a.css  beberapa file
-git add .                 semua perubahan di folder ini dan di dalamnya
-```
-
-`git add .` (titik berarti folder saat ini) sangat praktis. Tapi selalu cek `git status` dulu supaya tidak ada file yang tidak sengaja ikut, misalnya file berisi password.
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Bikin bingung" tone="coral" good={false}>
-
-- `git commit` tanpa `git add`, lalu heran "nothing added to commit"
-- `git commit` tanpa `-m`, lalu terjebak di editor
-- Pesan asal: `"update"`, `"asdf"`, `"fix"`
-- `git add .` tanpa melihat status dulu
-
-</Side>
-<Side title="Kebiasaan baik" tone="teal" good>
-
-- `add` dulu, baru `commit`
-- Selalu tulis `-m "pesan"`
-- Pesan menjelaskan apa yang berubah: `"Tambah resep rendang"`
-- `git status` sebelum `git add .`
-
-</Side>
-</Compare>
-
-<Callout type="info">
-Git menolak commit kalau belum tahu namamu. Kalau muncul pesan "Please tell me who you are", jalankan lagi perintah `git config --global user.name` dan `user.email` dari materi sebelumnya.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `nothing added to commit but untracked files present` | Lupa `git add` | Pilih filenya, ulangi commit |
+| Perubahan terakhir tidak ikut | Diubah setelah `git add` | `git add` lagi |
+| File baru tidak ikut dengan `-am` | `-a` hanya untuk file yang sudah dicatat | `git add namafile` |
 
 ## Ringkasan
 
 <Recap>
 
-- Membuat save point butuh dua langkah: `git add` memilih, `git commit` menyimpan.
-- `git commit -m "pesan"` membuat commit dengan pesan. Setiap commit punya hash unik.
-- "working tree clean" berarti tidak ada perubahan yang belum di-commit.
-- Di `git status -s`, `M` berarti diubah dan `??` berarti file baru.
-- `git add .` menambah semua perubahan. Cek `git status` dulu.
+- Satu commit untuk satu hal.
+- `git add` memilih, `git commit -m "..."` menyimpan.
+- Periksa `git status` sebelum `git add .`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-commit-01" />
-<Exercise id="git-commit-02" />
-<Exercise id="git-commit-03" />
+<Exercise id="git-commit-05" />
+
+<Exercise id="git-commit-06" />

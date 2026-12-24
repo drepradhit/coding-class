@@ -1,0 +1,82 @@
+---
+title: "Repeater and baselines"
+description: "Resend one request with a small change and compare it with the first result."
+track: cyber
+module: "Reading evidence"
+order: 4
+duration: 20
+level: pemula
+exercises: [cyber-p3-l04-02, cyber-p3-l04-03]
+tags: [cyber, evidence]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can use Burp Repeater to test one change and prove its effect.
+
+## Before you start
+
+HTTP history has some Juice Shop traffic and the scope is set.
+
+## Why a baseline?
+
+A **baseline** is the normal result before you change anything. Without it you cannot tell whether an odd response came from your change.
+
+## Using Repeater
+
+Repeater keeps one request and lets you send it as often as you like.
+
+<Steps>
+
+1. In **HTTP history**, find `GET /rest/products/search?q=`. Juice Shop sends it to load the product list.
+2. Right-click it and choose **Send to Repeater**.
+3. Open the **Repeater** tab. The request is waiting there.
+4. If there is an `If-None-Match:` line, delete it. It makes the server answer `304` with no content.
+5. Press **Send**. The response appears on the right. Note its status and length. **This is your baseline.**
+6. Change `q=` to `q=apple` and press **Send** again.
+7. Use the arrows next to Send to move between the first and second result.
+
+</Steps>
+
+**It worked if** the second result contains only apple products and is shorter than the baseline.
+
+## One change at a time
+
+If you change three things and the result differs, you do not know which one did it. Change one, send, write it down, then undo it before trying the next.
+
+## The same idea in the terminal
+
+<Run before={"curl \"http://toko.lab/cari?q=bolu\" > awal.txt\ncurl \"http://toko.lab/cari?q=roti\" > ubah.txt"} cmd={"diff awal.txt ubah.txt"} />
+
+Line 2 changed because the text is reflected. Line 3 changed because the search result really differs (*no matching products*).
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p3-l04-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Status `304` and no content | Remove the `If-None-Match` header in Repeater and send again |
+| Forgetting the baseline | Send the original request before changing anything |
+| Calling a different length a weakness | Read the content. It may only be a clock or random number |
+
+## Summary
+
+<Recap>
+
+- Send the original first as your baseline.
+- Change one thing, send, compare.
+- Repeater keeps what you sent; use the arrows to look back.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p3-l04-03" />

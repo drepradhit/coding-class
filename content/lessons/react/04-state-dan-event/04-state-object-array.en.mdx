@@ -1,237 +1,126 @@
 ---
-title: Objects and Arrays in State
-description: Update objects and arrays in state without changing the originals, using spread, map and filter.
+title: "Objects and Arrays in State"
+description: "Change a cart by making a copy instead of writing over the old one."
 track: react
 module: State and Events
 order: 4
-duration: 20
 level: menengah
-exercises: [react-immutable-01, react-immutable-02, react-immutable-03]
 tags: [state, immutable, spread, array, object]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-immutable-04, react-immutable-05, react-immutable-06]
+updatedAt: 2026-12-24
 ---
 
-## Scribbling in the order book
+## Goal
 
-<Chat>
-<Say who="kamu">I have an array of orders in state. I do `orders.push(newOne)` then `setOrders(orders)`. Why doesn't the screen change?</Say>
-<Say who="bit">Because you scribbled in the **same** order book. React compares the old book with the new one, and since it's the exact same book, React decides nothing changed. The rule: don't edit the old book. **Copy** it into a new book and write the change there.</Say>
-</Chat>
+You can add, change and remove items of a cart in state.
 
-## Why make a copy?
+## Before you start
 
-React decides whether to re-render by comparing the old and new values with `Object.is`, roughly like `===`. For objects and arrays, that compares their **address**, not their contents.
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
 
-<Compare>
-<Side title="Mutation: same address" tone="coral" good={false}>
-
-```jsx
-orders.push("Bakso");
-setOrders(orders);
-// old === new → React skips
-```
-
-</Side>
-<Side title="A new copy: different address" tone="teal" good>
-
-```jsx
-setOrders([...orders, "Bakso"]);
-// old !== new → React re-renders
-```
-
-</Side>
-</Compare>
-
-Data that's never changed in place, only replaced with a new copy, is called **immutable**.
-
-<KeyTerm term="Immutable">Not changed in place. To change it, make a new copy containing the change and give that copy to the setter.</KeyTerm>
-
-## Updating an object in state
-
-Use the `...` spread to copy every old property, then override the ones that change:
+## Objects: copy, then overwrite
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Profile() {
-    const [user, setUser] = useState({ name: "Rani", city: "Bandung", points: 10 });
-
-    function moveCity() {
-      setUser({ ...user, city: "Surabaya" });
-    }
-
-    function addPoints() {
-      setUser((u) => ({ ...u, points: u.points + 5 }));
-    }
-
-    return (
-      <>
-        <p>{user.name} from {user.city}, {user.points} points</p>
-        <button onClick={moveCity}>Move to Surabaya</button>
-        <button onClick={addPoints}>+5 points</button>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Profile />);
-</script>
-```
-</TryIt>
-
-`{ ...user, city: "Surabaya" }` means: make a new object, copy everything in `user`, then replace `city`. Forget `...user` and `name` and `points` disappear.
-
-### Nested objects
-
-Spread only copies one level. If there's an object inside an object, copy the level that changes too:
 
 ```jsx
-const [order, setOrder] = useState({
-  customer: "Budi",
-  address: { street: "Jl. Melati 5", city: "Depok" },
-});
+import { useState } from "react";
 
-setOrder({
-  ...order,
-  address: { ...order.address, city: "Bogor" },
-});
+export default function App() {
+  const [order, setOrder] = useState({ name: "Donut", quantity: 1 });
+
+  return (
+    <main>
+      <p>
+        {order.quantity} × {order.name}
+      </p>
+      <button onClick={() => setOrder({ ...order, quantity: order.quantity + 1 })}>Add</button>
+    </main>
+  );
+}
 ```
 
-## Updating an array in state
-
-Avoid methods that change the original array: `push`, `pop`, `splice`, `sort`, `reverse`, and assignments like `arr[i] = x`. Use versions that create a new array:
-
-```text
-Goal        Avoid (mutates)      Use (new array)
-add         push, unshift        [...arr, item]  /  [item, ...arr]
-remove      splice, pop          arr.filter(...)
-change      arr[i] = x           arr.map(...)
-sort        arr.sort()           [...arr].sort()  /  arr.toSorted()
-```
-
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<style>
-  body { font-family: sans-serif; }
-  li { margin: 4px 0; }
-  .done { text-decoration: line-through; color: gray; }
-</style>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-  let nextId = 4;
-
-  function Orders() {
-    const [orders, setOrders] = useState([
-      { id: 1, dish: "Chicken soto", done: false },
-      { id: 2, dish: "Nasi uduk", done: true },
-      { id: 3, dish: "Iced tea", done: false },
-    ]);
-
-    function addOrder() {
-      setOrders([...orders, { id: nextId++, dish: "Gado-gado", done: false }]);
-    }
-
-    function removeOrder(id) {
-      setOrders(orders.filter((o) => o.id !== id));
-    }
-
-    function toggleDone(id) {
-      setOrders(orders.map((o) => (o.id === id ? { ...o, done: !o.done } : o)));
-    }
-
-    return (
-      <>
-        <button onClick={addOrder}>+ Gado-gado</button>
-        <ul>
-          {orders.map((o) => (
-            <li key={o.id}>
-              <span className={o.done ? "done" : ""}>{o.dish}</span>{" "}
-              <button onClick={() => toggleDone(o.id)}>{o.done ? "Undo" : "Done"}</button>{" "}
-              <button onClick={() => removeOrder(o.id)}>Delete</button>
-            </li>
-          ))}
-        </ul>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Orders />);
-</script>
-```
 </TryIt>
 
-You'll use the three patterns from this example over and over:
+`{ ...order, quantity: 2 }` copies everything and then overwrites `quantity`.
 
-<Steps>
+Why not `order.quantity = 2`? React compares the old object with the new one. When it is the **same** object, React thinks nothing changed.
 
-1. **Add**: `[...orders, newItem]`. Copy everything, append at the end.
-2. **Remove**: `orders.filter((o) => o.id !== id)`. Keep everything except the one removed.
-3. **Change one**: `orders.map((o) => (o.id === id ? { ...o, done: !o.done } : o))`. The matching item is replaced by a new copy; the rest stay as they are.
+## Arrays: three patterns
 
-</Steps>
+<TryIt>
 
-<Flow>
-<FlowStep icon="database" title="Old array">Left intact, untouched</FlowStep>
-<FlowStep icon="cpu" title="filter / map / spread">Produces a new array</FlowStep>
-<FlowStep icon="fix" title="setOrders(new)">A different address from the old one</FlowStep>
-<FlowStep icon="desktop" title="Re-render">React sees the change</FlowStep>
-</Flow>
+```jsx
+import { useState } from "react";
 
-## Bonus: why is immutability good?
+let nextId = 1;
 
-- **Easy to compare.** React only checks the address instead of inspecting every item.
-- **Safe history.** Old versions stay intact, so features like "undo" become easy.
-- **No hidden side effects.** Other components holding the old data don't change behind your back.
+export default function App() {
+  const [items, setItems] = useState([]);
+
+  function add(name) {
+    setItems([...items, { id: nextId++, name, quantity: 1 }]);
+  }
+  function more(id) {
+    setItems(items.map((item) => (item.id === id ? { ...item, quantity: item.quantity + 1 } : item)));
+  }
+  function remove(id) {
+    setItems(items.filter((item) => item.id !== id));
+  }
+
+  return (
+    <main>
+      <button onClick={() => add("Donut")}>+ Donut</button>
+      <button onClick={() => add("Pie")}>+ Pie</button>
+      <ul>
+        {items.map((item) => (
+          <li key={item.id}>
+            {item.quantity} × {item.name} <button onClick={() => more(item.id)}>+1</button>
+            <button onClick={() => remove(item.id)}>Remove</button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+| You want to | Use | Avoid |
+|---|---|---|
+| Add | `[...items, added]` | `items.push(added)` |
+| Change one | `items.map(...)` | `items[0].quantity = 2` |
+| Remove | `items.filter(...)` | `items.splice(...)` |
+| Sort | `items.toSorted(...)` | `items.sort(...)` |
+
+`map`, `filter` and `toSorted` give a new array. The "Avoid" column changes the old one.
+
+## Change it yourself
+
+Add a **Clear** button that calls `setItems([])`.
+
+<Exercise id="react-immutable-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Mutation" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| A click changes nothing | `items.push(...)` and then `setItems(items)` | `setItems([...items, added])` |
+| The other parts are gone | `setOrder({ quantity: 2 })` | Copy first: `{ ...order, quantity: 2 }` |
+| Something deeper changed too | `...` only copies one layer | Copy the inner layer as well |
 
-- `user.city = "Bogor"; setUser(user);`
-- `orders.push(item); setOrders(orders);`
-- `orders[0].done = true;`
-- `setUser({ city: "Bogor" })`: the other properties vanish.
-
-</Side>
-<Side title="A fresh copy" tone="teal" good>
-
-- `setUser({ ...user, city: "Bogor" })`
-- `setOrders([...orders, item])`
-- `orders.map(...)` with `{ ...o, done: true }`
-- Always start with `...user`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- React compares objects and arrays by address. Mutations go unnoticed.
-- Objects: `{ ...old, key: newValue }`. Nested objects are copied level by level.
-- Add to an array: `[...arr, item]`. Remove: `filter`. Change one item: `map`.
-- Avoid `push`, `splice`, `sort` and `arr[i] = x` on state.
-- Immutable data makes changes easy to detect and keeps history safe.
+- Make a new object or array, do not change the old one.
+- `...` to add, `map` to change, `filter` to remove.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-immutable-01" />
-<Exercise id="react-immutable-02" />
-<Exercise id="react-immutable-03" />
+<Exercise id="react-immutable-05" />
+
+<Exercise id="react-immutable-06" />

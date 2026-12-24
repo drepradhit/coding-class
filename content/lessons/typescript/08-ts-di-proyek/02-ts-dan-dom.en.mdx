@@ -1,147 +1,149 @@
 ---
-title: TypeScript and the DOM
-description: Grabbing page elements safely, specific element types, null checks, and event types.
+title: "TypeScript on a Web Page"
+description: "Create a typed web project and handle elements that may be missing."
 track: typescript
 module: TypeScript in Projects
 order: 2
-duration: 14
 level: menengah
-exercises: [typescript-config-01, typescript-dom-02, typescript-dom-03]
 tags: [DOM, querySelector, HTMLInputElement, event, "null"]
-updatedAt: 2026-12-07
+duration: 25
+exercises: [typescript-dom-04, typescript-dom-05, typescript-dom-06]
+updatedAt: 2026-12-24
 ---
 
-## Web pages are full of "might not exist"
+## Goal
 
-<Chat>
-<Say who="kamu">I grab an input with `querySelector`, then set `input.value`, and TypeScript is angry. The input is clearly in my HTML!</Say>
-<Say who="bit">You know that, but TypeScript cannot read your HTML. To it, `querySelector` might find nothing, so the result may be `null`. And the element is only the generic `Element` type.</Say>
-</Chat>
+You have an order page written in TypeScript that runs in the browser.
 
-Like looking for goods in a warehouse by shelf number: the shelf could be empty, and you do not yet know what kind of item is on it.
+## Before you start
 
-## Two things to handle
+Browsers cannot run `.ts`. **Vite** converts it for you and reloads the page each time you save.
 
-```ts
-const input = document.querySelector("#qty");
-// type: Element | null
+## 1. Create a web project
 
-input.value = "3";
+```bash
+npm create vite@latest web-shop -- --template vanilla-ts
+cd web-shop
+npm install
+npm run dev
 ```
 
-<Output>
-error TS18047: 'input' is possibly 'null'.
-</Output>
+If it asks anything else, press Enter for the default. Open the address it shows, usually [http://localhost:5173](http://localhost:5173).
 
-1. Make sure the element **exists** (not null).
-2. Tell it the **kind of element** so its special properties are known.
+## 2. The page
 
-```ts
-const input = document.querySelector<HTMLInputElement>("#qty");
+In `index.html`, replace what is inside `<body>`:
 
-if (input !== null) {
-  input.value = "3";   // ok: HTMLInputElement
-}
+```html
+<form id="order">
+  <label>Cake <input name="name" required /></label>
+  <label>Quantity <input name="quantity" type="number" min="1" value="1" /></label>
+  <button>Add</button>
+</form>
+<ul id="list"></ul>
+<script type="module" src="/src/main.ts"></script>
 ```
 
-Besides `querySelector<T>`, you can write `as HTMLInputElement`, but that is only "trust me" to TypeScript, with no check. Use it only when you are sure.
+## 3. The code
 
-<DomTree html={`<form id="order"><input id="qty"><button>Pesan</button></form>`} />
-
-## Common element types
-
-<Flow>
-<FlowStep icon="code" title="HTMLInputElement">has `value`, `checked`</FlowStep>
-<FlowStep icon="puzzle" title="HTMLButtonElement">has `disabled`</FlowStep>
-<FlowStep icon="list" title="HTMLFormElement">has `elements`, `reset()`</FlowStep>
-<FlowStep icon="desktop" title="HTMLElement">the base of all HTML elements</FlowStep>
-</Flow>
-
-## Events
-
-When you add `addEventListener`, the event type is chosen from the event name:
+Replace everything in `src/main.ts`:
 
 ```ts
 const form = document.querySelector<HTMLFormElement>("#order");
+const list = document.querySelector<HTMLUListElement>("#list");
 
-form?.addEventListener("submit", (e) => {
-  e.preventDefault();          // e: SubmitEvent
-  console.log("Sent");
-});
+if (!form || !list) {
+  throw new Error("The form or the list is missing in the HTML");
+}
 
-const qty = document.querySelector<HTMLInputElement>("#qty");
-qty?.addEventListener("input", (e) => {
-  const target = e.target as HTMLInputElement;
-  console.log(target.value);
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = new FormData(form);
+  const name = String(data.get("name") ?? "").trim();
+  const quantity = Number(data.get("quantity"));
+  if (!name || !Number.isInteger(quantity) || quantity < 1) return;
+
+  const item = document.createElement("li");
+  item.textContent = `${quantity} × ${name}`;
+  list.append(item);
+  form.reset();
 });
 ```
 
-The `?.` skips the call if the element is `null`. The compiled result is plain JavaScript you can run here:
+Fill in the form and press **Add**. The order shows up in the list.
 
-<TryIt>
-```html
-<input id="qty" value="2">
-<button id="go">Calculate</button>
-<p id="out"></p>
-<script>
-  const input = document.querySelector("#qty");
-  const out = document.querySelector("#out");
-  document.querySelector("#go").addEventListener("click", () => {
-    if (input !== null && out !== null) {
-      out.textContent = "Total: Rp" + Number(input.value) * 8000;
-    }
-  });
-</script>
+## Two things TypeScript always asks
+
+**Is the element there?** `querySelector` may give `null`:
+
+```ts
+const input = document.querySelector("#name");
+
+console.log(input.value);
 ```
-</TryIt>
+
+<Output>
+src/main.ts:3:13 - error TS18047: 'input' is possibly 'null'.
+src/main.ts:3:19 - error TS2339: Property 'value' does not exist on type 'Element'.
+</Output>
+
+**What kind of element?** With `null` handled, one question is left:
+
+```ts
+const input = document.querySelector("#name");
+
+if (input) {
+  console.log(input.value);
+}
+```
+
+<Output>
+src/main.ts:4:21 - error TS2339: Property 'value' does not exist on type 'Element'.
+</Output>
+
+An `Element` has no `value`. Say which kind it is: `querySelector<HTMLInputElement>("#name")`. TypeScript trusts you, so make sure `#name` really is an input.
+
+| Element | Its type |
+|---|---|
+| `<input>` | `HTMLInputElement` |
+| `<button>` | `HTMLButtonElement` |
+| `<form>` | `HTMLFormElement` |
+| `<a>` | `HTMLAnchorElement` |
+
+## What was clicked?
+
+`event.target` can be any element. Check it with `instanceof`:
+
+```ts
+document.addEventListener("click", (event) => {
+  if (event.target instanceof HTMLButtonElement) {
+    console.log(event.target.value);
+  }
+});
+```
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `is possibly 'null'` | The element may be missing | Check once at the start, as in the example |
+| `Property 'value' does not exist on type 'Element'` | You did not say what kind of element | `querySelector<HTMLInputElement>` |
+| The page reloads when you send the form | `preventDefault` is missing | Call it on the first line |
 
-```ts
-const el = document.querySelector("#qty")!;
-el.value = "1";
-const n: number = input.value;
-```
+<Exercise id="typescript-dom-04" />
 
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-const el = document.querySelector<HTMLInputElement>("#qty");
-if (el) el.value = "1";
-const n: number = Number(input.value);
-```
-
-</Side>
-</Compare>
-
-The `!` silences TypeScript, and if the element truly is missing the program still fails at runtime. And `value` is always text.
-
-<Steps>
-
-1. Grab the element with `querySelector<ElementType>`.
-2. Check it is not `null` (`if`) or use `?.`.
-3. Remember `value` is a string; convert with `Number()`.
-4. The event type follows from the event name.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `querySelector` returns `Element | null`.
-- Give the element type through the generic: `querySelector<HTMLInputElement>`.
-- Check `null` before using, or use `?.`.
-- The event type is inferred from the event name.
+- Vite runs TypeScript in the browser.
+- Check for `null`, and say what kind of element it is.
+- For `event.target`, use `instanceof`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-config-01" />
-<Exercise id="typescript-dom-02" />
-<Exercise id="typescript-dom-03" />
+<Exercise id="typescript-dom-05" />
+
+<Exercise id="typescript-dom-06" />

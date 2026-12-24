@@ -1,9 +1,7 @@
-import { walkthrough } from "../../content/walkthroughs";
 import { exercises } from "#exercises";
 import type { Locale } from "./i18n/locale";
 import { answerBank } from "./answer-bank";
 import type { Exercise } from "./exercise";
-import { withSlots } from "./slots";
 
 export function localizeExercise<E extends Exercise>(e: E, locale: Locale): E {
   if (locale === "id" || !e.en) return e;
@@ -23,6 +21,15 @@ export function localizeExercise<E extends Exercise>(e: E, locale: Locale): E {
       text: t.options![i]!.text,
       explain: t.options![i]!.explain,
     }));
+  if (out.type === "terminal") {
+    out.goal = t.goal ?? out.goal;
+    out.steps = out.steps.map((s, i) => ({ ...s, ...t.steps?.[i] }));
+  }
+  if (out.type === "canvas") {
+    out.start = out.start.map((l, i) => ({ ...l, ...t.start?.[i] }));
+    out.target = out.target.map((l, i) => ({ ...l, ...t.target?.[i] }));
+    out.steps = out.steps.map((s, i) => ({ ...s, ...t.steps?.[i] }));
+  }
   if (out.type === "code-challenge" && t.tests)
     (out.tests as { name: string }[]) = out.tests.map((x, i) => ({
       ...x,
@@ -37,18 +44,6 @@ export const getExercise = (id: string, locale: Locale = "id") => {
   const e = exercises.find((x) => x.id === id);
   if (!e) return undefined;
   const bank = answerBank(e);
-  const out = { ...localizeExercise(e, locale) };
-  if (out.type !== "cyber") {
-    const w = walkthrough(id, locale);
-    out.walk = w;
-    if (!out.explain || out.explain === out.hint)
-      out.explain =
-        out.type === "code-challenge"
-          ? out.tests.map((t) => t.name).join(" · ")
-          : w.recap[0];
-  }
-  if (!bank) return out;
-  if (out.type !== "code-challenge") return { ...out, bank } as Exercise;
-  const { code, lines } = withSlots(out.starter, 1);
-  return { ...out, bank, starter: code, slots: lines } as Exercise;
+  const out = localizeExercise(e, locale);
+  return bank ? ({ ...out, bank } as Exercise) : out;
 };

@@ -1,33 +1,78 @@
 ---
-title: "Network diagnostic tools"
-description: "Pisahkan bukti dari DNS, ICMP, dan HTTP saat membaca gangguan layanan."
+title: "Alat diagnosa jaringan"
+description: "Bedakan masalah nama, masalah jaringan, dan masalah web dengan tiga alat."
 track: cyber
 module: "Fondasi keamanan"
 order: 11
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p1-l11-01]
+exercises: [cyber-p1-l11-02, cyber-p1-l11-03]
 tags: [cyber, foundation]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Pisahkan bukti dari DNS, ICMP, dan HTTP saat membaca gangguan layanan.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa memeriksa laporan "webnya mati" lapis demi lapis dan menyimpulkan bagian mana yang bermasalah.
 
-<CyberScene id="cyber-p1-l11-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah mencoba `dig`, `ping`, dan `curl` di [Cara kerja internet](/belajar/cyber/foundation/p1-l05).
 
-<Exercise id="cyber-p1-l11-01" />
+## Tiga lapis, tiga alat
+
+| Lapis | Pertanyaan | Alat |
+|---|---|---|
+| Nama | Apakah namanya terdaftar? | `dig +short nama` |
+| Jaringan | Apakah komputernya membalas ping? | `ping -c 2 nama` |
+| Web | Apakah halamannya dilayani? | `curl -i http://nama/` |
+
+Selalu mulai dari atas. Kalau namanya saja tidak ketemu, dua langkah berikutnya pasti gagal.
+
+## Ping gagal bukan berarti web mati
+
+Banyak server sengaja tidak membalas ping. Paketnya diblokir firewall, sementara web tetap berjalan.
+
+Kebalikannya juga bisa: server membalas ping, tapi aplikasinya rusak.
+
+<Run cmd={"ping -c 1 toko.lab\ncurl -i http://toko.lab/rusak"} />
+
+Ping sukses, tapi web menjawab `500`. Masalahnya di aplikasi, bukan di jaringan.
+
+## Mengambil kodenya saja
+
+Untuk laporan, sering kali kamu hanya butuh kode hasilnya:
+
+<Run cmd={"curl -s -o /dev/null -w \"%{http_code}\" http://toko.lab/"} />
+
+`-s` mendiamkan pesan proses, `-o /dev/null` membuang isi halaman, dan `-w` mencetak kode hasilnya.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p1-l11-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| "Tidak bisa di-ping, berarti mati" | Uji juga lapis web dengan `curl` |
+| "Kode 500, berarti internetku bermasalah" | Kamu menerima jawaban, jadi jaringannya jalan. Aplikasinya yang gagal |
+| Melompat ke `curl` tanpa mengecek nama | Baca pesannya: `Could not resolve host` berarti masalah nama |
 
 ## Ringkasan
 
 <Recap>
 
-- ping memeriksa respons ICMP. Dig memeriksa DNS. Curl memeriksa HTTP.
-- Satu hasil diagnostik tidak membuktikan semua lapisan sehat.
+- Periksa berurutan: nama, jaringan, web.
+- Ping hanya menguji ping. Yang membuktikan web hidup adalah jawaban HTTP.
+- Tulis bukti tiap lapis, baru kesimpulannya.
 
 </Recap>
 
-<CyberNotes area="foundation" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p1-l11-03" />

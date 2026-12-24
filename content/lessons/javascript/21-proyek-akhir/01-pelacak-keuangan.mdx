@@ -1,237 +1,249 @@
 ---
-title: "Proyek Akhir: Pelacak Keuangan Pribadi"
-description: Membangun aplikasi pelacak keuangan lengkap dengan tambah transaksi, ringkasan saldo, filter, dan persistensi localStorage — mengintegrasikan semua konsep JavaScript yang dipelajari.
+title: "Proyek akhir: catatan kas toko"
+description: "Bangun aplikasi lengkap dengan data, form, penyimpanan, dan ringkasan."
 track: javascript
 module: Proyek Akhir
 order: 1
-duration: 40
 level: menengah
-exercises: [javascript-final-01, javascript-final-02, javascript-final-03]
 tags: [proyek, keuangan, localStorage, DOM, filter, "final project"]
-updatedAt: 2026-12-07
+duration: 18
+exercises: [javascript-final-05, javascript-final-06, javascript-final-07, javascript-final-08]
+updatedAt: 2026-12-24
 ---
 
-## Puncak perjalanan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Saya sudah belajar semua konsep JavaScript. Apa proyek akhirnya?</Say>
-<Say who="bit">Kamu akan membangun **pelacak keuangan pribadi**: tambah pemasukan/pengeluaran, lihat saldo, filter berdasarkan tipe, dan data tersimpan di localStorage. Ini menggunakan hampir semua yang kamu pelajari!</Say>
-</Chat>
+Kamu membangun aplikasi pencatat uang masuk dan keluar untuk toko Rani, dari folder kosong sampai bisa dibagikan.
 
-Proyek ini menggabungkan:
+## Sebelum mulai
 
-- **DOM**: render daftar transaksi dan ringkasan
-- **Events**: submit form, klik hapus, klik filter
-- **Validasi form**: pastikan nominal > 0 dan keterangan tidak kosong
-- **Array method**: filter, reduce untuk menghitung saldo
-- **localStorage**: simpan dan muat data transaksi
-- **ES6+**: destructuring, spread, arrow function, template literal
+Kamu butuh VS Code, Live Server, dan yang dipelajari di course ini. Siapkan sekitar dua jam. Setiap tahap selesai dengan sesuatu yang bisa dilihat.
 
-## Desain data
+## Yang akan dibuat
+
+- Form: keterangan, jumlah, dan masuk atau keluar.
+- Daftar catatan, terbaru di atas, dengan tombol hapus.
+- Ringkasan: uang masuk, uang keluar, dan saldo.
+- Tetap ada setelah dimuat ulang.
+
+## Tahap 1: folder dan HTML
+
+<Steps>
+
+1. Buat folder `kas-toko` dengan `index.html`, `style.css`, `money.js`, dan `app.js`.
+2. Isi `index.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kas Toko Rani</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Kas Toko Rani</h1>
+      <dl>
+        <dt>Masuk</dt><dd id="income"></dd>
+        <dt>Keluar</dt><dd id="expense"></dd>
+        <dt>Saldo</dt><dd id="balance"></dd>
+      </dl>
+      <form id="entry">
+        <label>Keterangan <input name="note" required maxlength="60" /></label>
+        <label>Jumlah <input name="amount" type="number" min="1" step="1" required /></label>
+        <label>
+          Jenis
+          <select name="type">
+            <option value="in">Masuk</option>
+            <option value="out">Keluar</option>
+          </select>
+        </label>
+        <button>Catat</button>
+      </form>
+      <ul id="list"></ul>
+    </main>
+  </body>
+</html>
+```
+
+3. Buka dengan Live Server. Form-nya tampil, ringkasannya masih kosong.
+
+</Steps>
+
+## Tahap 2: hitungannya
+
+`money.js` tidak menyentuh halaman sama sekali:
 
 ```js
-// Satu transaksi
-const transaksi = {
-  id: 1703001234567,  // Date.now() — unik
-  tipe: "pemasukan",  // "pemasukan" | "pengeluaran"
-  jumlah: 500000,
-  keterangan: "Gaji freelance",
-  tanggal: "2026-12-07",
-};
+export function summarize(entries) {
+  let income = 0;
+  let expense = 0;
+
+  for (const entry of entries) {
+    if (entry.type === "in") income += entry.amount;
+    else expense += entry.amount;
+  }
+
+  return { income, expense, balance: income - expense };
+}
+
+export function formatPrice(number) {
+  return number.toLocaleString("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  });
+}
 ```
 
-## Aplikasi lengkap
+Jumlahnya selalu positif. Yang menentukan arahnya adalah `type`. Kalau minus dan jenis dicampur, `keluar -5000` menjadi membingungkan.
 
-<TryIt>
-```html
-<style>
-  * { box-sizing:border-box; }
-  body { font-family:sans-serif; margin:0; background:#f8fafc; }
-  #app { max-width:500px; margin:0 auto; padding:16px; }
-  h2 { margin:0 0 16px; }
-  .ringkasan { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:16px; }
-  .kartu { padding:12px; border-radius:10px; text-align:center; }
-  .kartu.saldo { background:#dbeafe; }
-  .kartu.masuk { background:#dcfce7; }
-  .kartu.keluar { background:#fee2e2; }
-  .kartu p { margin:0; font-size:.8rem; color:#555; }
-  .kartu strong { font-size:1rem; }
-  form { display:grid; gap:8px; margin-bottom:16px; }
-  form input, form select { padding:8px; border:1px solid #cbd5e1; border-radius:6px; }
-  .tombol-tambah { padding:10px; background:#3b82f6; color:white; border:none; border-radius:6px; cursor:pointer; }
-  .filter { display:flex; gap:8px; margin-bottom:12px; }
-  .filter button { padding:6px 12px; border:1px solid #cbd5e1; background:white; border-radius:999px; cursor:pointer; font-size:.85rem; }
-  .filter button.aktif { background:#3b82f6; color:white; border-color:#3b82f6; }
-  .item { display:flex; justify-content:space-between; align-items:center;
-    padding:10px 12px; background:white; border-radius:8px; margin-bottom:6px;
-    border-left:4px solid #ccc; }
-  .item.pemasukan { border-left-color:#22c55e; }
-  .item.pengeluaran { border-left-color:#ef4444; }
-  .item-info small { color:#888; font-size:.8rem; }
-  .item-jumlah { font-weight:bold; }
-  .item-jumlah.plus { color:#22c55e; }
-  .item-jumlah.minus { color:#ef4444; }
-  .tombol-hapus { background:none; border:none; cursor:pointer; color:#ef4444; font-size:1.1rem; }
-  .kosong { text-align:center; color:#94a3b8; padding:24px; }
-</style>
+<Steps>
 
-<div id="app">
-  <h2>Dompet Rani</h2>
+1. Isi `app.js` sementara:
 
-  <div class="ringkasan">
-    <div class="kartu saldo"><p>Saldo</p><strong id="saldo">Rp0</strong></div>
-    <div class="kartu masuk"><p>Masuk</p><strong id="totalMasuk">Rp0</strong></div>
-    <div class="kartu keluar"><p>Keluar</p><strong id="totalKeluar">Rp0</strong></div>
-  </div>
+```js
+import { summarize } from "./money.js";
 
-  <form id="formTambah">
-    <select id="tipe">
-      <option value="pemasukan">Pemasukan</option>
-      <option value="pengeluaran">Pengeluaran</option>
-    </select>
-    <input id="jumlah" type="number" min="1" placeholder="Nominal (Rp)" required />
-    <input id="keterangan" type="text" placeholder="Keterangan" required />
-    <button class="tombol-tambah" type="submit">+ Tambah Transaksi</button>
-  </form>
+console.log(summarize([
+  { amount: 50000, type: "in" },
+  { amount: 20000, type: "out" },
+]));
+```
 
-  <div class="filter">
-    <button class="aktif" data-filter="semua">Semua</button>
-    <button data-filter="pemasukan">Pemasukan</button>
-    <button data-filter="pengeluaran">Pengeluaran</button>
-  </div>
+2. Console harus menampilkan masuk 50000, keluar 20000, dan saldo 30000. Kalau belum, betulkan sekarang, sebelum ada halaman di sekitarnya.
 
-  <div id="daftar"></div>
-</div>
+</Steps>
 
-<script>
-  // shortcut: pakai array saja (di proyek nyata: JSON.parse(localStorage.getItem...) || [])
-  let transaksi = [];
-  let filterAktif = "semua";
+## Tahap 3: hubungkan ke halaman
 
-  function formatRupiah(n) {
-    return "Rp" + Math.abs(n).toLocaleString("id-ID");
+Ganti seluruh isi `app.js`:
+
+```js
+import { formatPrice, summarize } from "./money.js";
+
+const KEY = "kas-toko";
+const form = document.querySelector("#entry");
+const list = document.querySelector("#list");
+let entries = load();
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
   }
+}
 
-  function hitungRingkasan() {
-    const masuk = transaksi.filter(t => t.tipe === "pemasukan").reduce((s, t) => s + t.jumlah, 0);
-    const keluar = transaksi.filter(t => t.tipe === "pengeluaran").reduce((s, t) => s + t.jumlah, 0);
-    return { masuk, keluar, saldo: masuk - keluar };
-  }
-
-  function render() {
-    const { masuk, keluar, saldo } = hitungRingkasan();
-    document.getElementById("saldo").textContent = formatRupiah(saldo);
-    document.getElementById("totalMasuk").textContent = formatRupiah(masuk);
-    document.getElementById("totalKeluar").textContent = formatRupiah(keluar);
-
-    const tampil = filterAktif === "semua" ? transaksi
-      : transaksi.filter(t => t.tipe === filterAktif);
-
-    const daftar = document.getElementById("daftar");
-    if (tampil.length === 0) {
-      daftar.innerHTML = '<p class="kosong">Belum ada transaksi.</p>';
-      return;
-    }
-
-    daftar.innerHTML = "";
-    [...tampil].reverse().forEach(t => {
-      const div = document.createElement("div");
-      div.className = "item " + t.tipe;
-      div.innerHTML = `
-        <div class="item-info">
-          <div>${t.keterangan}</div>
-          <small>${t.tanggal}</small>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="item-jumlah ${t.tipe === 'pemasukan' ? 'plus' : 'minus'}">
-            ${t.tipe === 'pemasukan' ? '+' : '-'}${formatRupiah(t.jumlah)}
-          </span>
-          <button class="tombol-hapus" onclick="hapus(${t.id})">×</button>
-        </div>
-      `;
-      daftar.appendChild(div);
-    });
-  }
-
-  document.getElementById("formTambah").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const jumlah = Number(document.getElementById("jumlah").value);
-    const keterangan = document.getElementById("keterangan").value.trim();
-    if (jumlah <= 0 || !keterangan) return;
-
-    transaksi.push({
-      id: Date.now(),
-      tipe: document.getElementById("tipe").value,
-      jumlah,
-      keterangan,
-      tanggal: new Date().toLocaleDateString("id-ID"),
-    });
-
-    document.getElementById("jumlah").value = "";
-    document.getElementById("keterangan").value = "";
-    render();
-  });
-
-  function hapus(id) {
-    transaksi = transaksi.filter(t => t.id !== id);
-    render();
-  }
-
-  document.querySelector(".filter").addEventListener("click", (e) => {
-    if (!e.target.dataset.filter) return;
-    filterAktif = e.target.dataset.filter;
-    document.querySelectorAll(".filter button").forEach(btn => {
-      btn.classList.toggle("aktif", btn.dataset.filter === filterAktif);
-    });
-    render();
-  });
-
+function update(next) {
+  entries = next;
+  localStorage.setItem(KEY, JSON.stringify(entries));
   render();
-</script>
+}
+
+function render() {
+  const summary = summarize(entries);
+  for (const [id, amount] of Object.entries(summary)) {
+    document.querySelector(`#${id}`).textContent = formatPrice(amount);
+  }
+
+  list.replaceChildren(...entries.toReversed().map(createItem));
+}
+
+function createItem(entry) {
+  const item = document.createElement("li");
+  const text = document.createElement("span");
+  const button = document.createElement("button");
+  const sign = entry.type === "in" ? "+" : "-";
+
+  text.textContent = `${entry.note}: ${sign} ${formatPrice(entry.amount)}`;
+  button.textContent = "Hapus";
+  button.setAttribute("aria-label", `Hapus ${entry.note}`);
+  button.addEventListener("click", () => {
+    if (confirm(`Hapus "${entry.note}"?`)) {
+      update(entries.filter((other) => other.id !== entry.id));
+    }
+  });
+
+  item.append(text, " ", button);
+  return item;
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = new FormData(form);
+  const note = data.get("note").trim();
+  const amount = Number(data.get("amount"));
+  if (note === "" || !Number.isInteger(amount) || amount < 1) return;
+
+  update([...entries, { id: crypto.randomUUID(), note, amount, type: data.get("type") }]);
+  form.reset();
+  form.note.focus();
+});
+
+render();
 ```
-</TryIt>
 
-## Penjelasan arsitektur
+Ini pola yang sudah kamu kenal: data, `update`, `render`. Yang baru hanya `crypto.randomUUID()`, yang membuat `id` yang tidak mungkin sama.
 
-```text
-State:
-  transaksi[]    — array semua transaksi
-  filterAktif    — "semua" | "pemasukan" | "pengeluaran"
+## Tahap 4: coba sampai rusak
 
-Fungsi data:
-  hitungRingkasan()   — reduce ke masuk, keluar, saldo
+| Coba | Harusnya |
+|---|---|
+| Penjualan 50000 masuk, tepung 20000 keluar | Saldo Rp 30.000 |
+| Muat ulang | Semuanya masih ada |
+| Keterangan berisi spasi saja | Tidak dicatat |
+| Keterangan `<b>uji</b>` | Tag-nya tampil sebagai tulisan |
+| Hapus, lalu **Batal** | Tetap ada |
+| Isi `localStorage` diubah menjadi `abc` di DevTools, lalu muat ulang | Mulai dengan daftar kosong, tanpa error |
+| Hanya dengan keyboard | Semua bisa dicapai dengan `Tab` |
 
-Fungsi UI:
-  render()            — tulis ulang seluruh UI dari state
-  hapus(id)           — filter + render
+## Tahap 5: tampilan dan bagikan
 
-Event handler:
-  submit form         — validasi → push → render
-  klik filter         — ubah filterAktif → render
-  klik hapus          — hapus(id) via event delegation
-```
+<Steps>
 
-## Langkah selanjutnya
+1. Atur di `style.css`: lebar maksimal `main`, jarak antar bagian, dan ringkasan dalam tiga kolom dengan Grid.
+2. Periksa di 375 piksel dengan mode HP di DevTools.
+3. Unggah ke GitHub, lalu nyalakan **Pages** seperti di [proyek HTML](/belajar/html/proyek-akhir/portofolio).
 
-Setelah proyek ini berjalan, coba tambahkan:
+</Steps>
 
-1. **Persistensi**: simpan `transaksi` ke `localStorage` setiap kali berubah.
-2. **Kategori**: tambahkan field `kategori` (makanan, transportasi, hiburan).
-3. **Grafik**: tampilkan pie chart pengeluaran per kategori dengan Canvas API.
-4. **Export**: unduh data sebagai CSV.
+Catatannya tersimpan di browser masing-masing orang, bukan di server. Rani tidak melihatnya di HP lain. Untuk itu butuh server, yang dibahas di course [Node.js](/belajar/node).
+
+## Ide lanjutan
+
+- Tanggal di setiap catatan, dan saringan per bulan.
+- Kategori dengan `Object.groupBy`.
+- Unduh sebagai file CSV.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Halaman kosong, error `import` | `type="module"` atau Live Server lupa | Lihat [import dan export](/belajar/javascript/es-modules/import-export) |
+| Saldonya menyambung | `amount` masih teks | `Number(...)` saat dibaca |
+| `null` di `document.querySelector` | `id` di HTML berbeda dengan kunci ringkasan | Samakan `income`, `expense`, `balance` |
+
+## Ringkasan
 
 <Recap>
 
-- Proyek ini mengintegrasikan DOM, events, form, array method, dan localStorage.
-- Arsitektur: state → fungsi data → render. Pisahkan ketiganya.
-- Validasi input sebelum menambah data ke state.
-- Event delegation untuk tombol hapus di dalam daftar dinamis.
-- `Date.now()` sebagai ID unik yang sederhana.
+- Hitungan di file sendiri, dicoba sebelum ada halaman.
+- Satu `update` yang menyimpan dan menampilkan.
+- Coba kasus yang aneh, bukan hanya yang mudah.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-final-01" />
-<Exercise id="javascript-final-02" />
-<Exercise id="javascript-final-03" />
+<Exercise id="javascript-final-05" />
+
+<Exercise id="javascript-final-06" />
+
+<Exercise id="javascript-final-07" />
+
+<Exercise id="javascript-final-08" />

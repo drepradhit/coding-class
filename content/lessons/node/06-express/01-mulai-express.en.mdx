@@ -1,154 +1,112 @@
 ---
-title: Getting Started with Express
-description: Install Express and build a server with tidy routes using app.get and app.listen.
+title: "Getting Started with Express"
+description: "The same server with far less code."
 track: node
 module: Express
 order: 1
-duration: 13
 level: menengah
-exercises: [node-express-01, node-express-02, node-express-03]
 tags: [express, app.get, app.listen, res.send, res.json]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-express-04, node-express-05, node-express-06]
+updatedAt: 2026-12-24
 ---
 
-## From a pile of ifs to a list of routes
+## Goal
 
-<Chat>
-<Say who="kamu">The manual routing was pretty tiring. Is there a tidier way?</Say>
-<Say who="bit">Yes: **Express**, the most popular framework for Node servers. You just say "when there's a GET to `/menu`, run this", and Express does the matching.</Say>
-</Chat>
+You have an Express server with two addresses.
 
-## Analogy: the menu board and the cook
+## Before you start
 
-<Flow>
-<FlowStep icon="list" title="List of routes">`app.get("/menu", ...)`, `app.post("/order", ...)`</FlowStep>
-<FlowStep icon="search" title="Express matches">Picks the route from method and address</FlowStep>
-<FlowStep icon="code" title="The handler runs">That route's `(req, res) => ...` function</FlowStep>
-<FlowStep icon="check" title="The answer is sent">`res.send` or `res.json`</FlowStep>
-</Flow>
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-<KeyTerm term="Express">A library on top of Node's http module that provides routing and middleware so servers are shorter and tidier.</KeyTerm>
+## 1. Install it
 
-## Installing and running
-
-Express is installed through npm and recorded in `package.json`:
+In the folder `learn-node`:
 
 ```bash
-npm init -y
 npm install express
 ```
 
-To use `import`, add `"type": "module"` to `package.json`. Then create `index.js`:
+## 2. Create the app
+
+Create `app.js`:
 
 ```js
 import express from "express";
 
 const app = express();
 
+const menu = [
+  { id: 1, name: "Donut", price: 7000 },
+  { id: 2, name: "Pie", price: 12000 },
+];
+
 app.get("/", (req, res) => {
-  res.send("Welcome to Rani's warung!");
+  res.send("<h1>Rani's Shop</h1>");
 });
 
 app.get("/menu", (req, res) => {
-  res.json([
-    { name: "Soto", price: 18000 },
-    { name: "Es Teh", price: 4000 },
-  ]);
+  res.json(menu);
 });
 
-app.listen(3000, () => {
-  console.log("Server running on port 3000");
-});
+app.listen(3000, () => console.log("http://localhost:3000"));
 ```
+
+```bash
+node app.js
+```
+
+While you write code, use `node --watch app.js` so the server restarts by itself.
+
+Open [http://localhost:3000/menu](http://localhost:3000/menu):
 
 <Output>
-Server running on port 3000
+[&#123;"id":1,"name":"Donut","price":7000&#125;,&#123;"id":2,"name":"Pie","price":12000&#125;]
 </Output>
 
-## send and json
+## Compare
 
-- `res.send("text")` sends text or HTML.
-- `res.json(object)` turns the object into JSON **and** sets the right `Content-Type` header. No more `JSON.stringify`.
+| With `http` | With Express |
+|---|---|
+| `if (route === "GET /menu")` | `app.get("/menu", ...)` |
+| `writeHead` and `JSON.stringify` | `res.json(menu)` |
+| You write the 404 yourself | It is there already |
 
-Compare with the previous lesson: the three lines of `writeHead`, `stringify`, and `end` are now a single `res.json(...)`.
+Every `app.get`, `app.post`, `app.put` and `app.delete` pairs one method and address with a function.
 
-## One route per method
+## Ways to answer
 
-Express has a method for each kind of HTTP request:
+| Function | For |
+|---|---|
+| `res.json(data)` | Data |
+| `res.send("<h1>...</h1>")` | Text or HTML |
+| `res.status(404).json({...})` | With a status code |
+| `res.redirect("/menu")` | Send them to another address |
 
-```text
-app.get(path, handler)      read data
-app.post(path, handler)     create data
-app.put(path, handler)      replace data
-app.patch(path, handler)    change part of data
-app.delete(path, handler)   remove data
-```
+For a folder with HTML, CSS and pictures: `app.use(express.static("public"))`.
 
-Unknown routes are answered with 404 by Express automatically, so you don't write that yourself.
-
-## Separating logic from routes
-
-Handlers should be thin. Pure logic goes into ordinary functions so it's easy to test. An example you can try:
-
-<TryIt>
-```js
-const menu = [
-  { name: "Soto", price: 18000 },
-  { name: "Es Teh", price: 4000 },
-  { name: "Bakso", price: 15000 },
-];
-
-function cheaperThan(limit) {
-  return menu.filter((m) => m.price < limit);
-}
-
-console.log(cheaperThan(16000).map((m) => m.name));
-```
-</TryIt>
-
-The `/menu` handler then just calls `res.json(cheaperThan(16000))`.
-
-<Steps>
-
-1. `npm install express` in the project folder.
-2. `import express from "express"` then `const app = express()`.
-3. Register routes with `app.get`, `app.post`, and friends.
-4. Start with `app.listen(port)`.
-
-</Steps>
+<Exercise id="node-express-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Cannot find package 'express'` | It is not installed in this folder | `npm install express` |
+| `Cannot GET /Menu` | There is no such address, or the server is an old one | Check `app.get`, then restart |
+| The browser keeps loading | Your function gives no answer | Call `res.json` or `res.send` |
 
-- Forgetting `npm install express`, then seeing `Cannot find package`
-- Sending two responses in one handler
-- Using `import` without `"type": "module"`
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Install the package first, check `package.json`
-- One handler, one response, `return` when there are branches
-- Add `"type": "module"` or use `require`
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Express tidies routing through `app.get`, `app.post`, and similar.
-- `res.json` sends JSON along with its header.
-- Missing routes are answered with 404 automatically.
-- Keep pure logic in separate functions, and handlers thin.
+- `const app = express()`, then `app.listen(3000)`.
+- `app.get(address, (req, res) => ...)`.
+- `res.json` for data.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-express-01" />
-<Exercise id="node-express-02" />
-<Exercise id="node-express-03" />
+<Exercise id="node-express-05" />
+
+<Exercise id="node-express-06" />

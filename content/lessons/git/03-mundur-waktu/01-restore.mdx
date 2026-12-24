@@ -1,197 +1,73 @@
 ---
-title: Membatalkan Perubahan dengan restore
-description: Membuang editan yang belum di-commit dan mengeluarkan file dari staging area dengan git restore.
+title: "Membatalkan dengan restore"
+description: "Kembalikan file yang rusak, atau batalkan pilihan yang keliru."
 track: git
 module: Mundur Waktu
 order: 1
-duration: 13
 level: pemula
-exercises: [git-restore-01, git-restore-02, git-restore-03]
 tags: [git, restore, undo, staging]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [git-restore-04, git-restore-05, git-restore-06]
+updatedAt: 2026-12-24
 ---
 
-## Ups, aku merusak file
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mengedit `index.html` sejam dan sekarang tampilannya berantakan. Aku mau balik ke versi terakhir yang bagus!</Say>
-<Say who="bit">Tenang, kamu punya save point. Selama versi bagusnya sudah di-commit, `git restore` bisa mengembalikan file itu dalam satu detik.</Say>
-</Chat>
+Kamu bisa membatalkan perubahan yang **belum** di-commit.
 
-<Scene action="think" say="Load game dari save terakhir...">
+## Sebelum mulai
 
-Di game, kalau kamu salah langkah setelah save, kamu tinggal **load** save point terakhir. Semua yang terjadi setelah save itu hilang, dan karaktermu kembali seperti saat disimpan. `git restore` melakukan hal yang sama untuk satu file.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Kembalikan sebuah file
 
-## Dua jenis restore
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\""} cmd={"echo \"rusak\" > menu.txt\ncat menu.txt\ngit restore menu.txt\ncat menu.txt"} />
 
-Ingat tiga area dari modul sebelumnya. `git restore` bekerja ke arah sebaliknya dari `add`:
-
-```text
- working directory        staging area          repository
- ┌───────────────┐       ┌──────────────┐      ┌──────────────┐
- │   (dapur)     │       │  (nampan)    │      │ (meja tamu)  │
- └───────────────┘       └──────────────┘      └──────────────┘
-         ◀── git restore ───────────────────────────┘
-                           ◀── git restore --staged ─┘
-```
-
-<Compare>
-<Side title="git restore file" tone="coral">
-
-**Membuang editan** di working directory. File kembali seperti di commit terakhir (atau seperti di staging, kalau sudah di-add). Editanmu **hilang**.
-
-</Side>
-<Side title="git restore --staged file" tone="sky">
-
-**Menurunkan file dari nampan.** Perubahanmu tetap ada di file, hanya tidak lagi dipilih untuk commit berikutnya. Aman.
-
-</Side>
-</Compare>
-
-## Kasus 1: membuang editan yang kacau
-
-Rani mengacak-acak `index.html`. Ia belum menjalankan `git add`.
-
-```bash
-git status -s
-```
-
-<Output>
- M index.html
-</Output>
-
-Ia lihat dulu apa yang akan dibuang:
-
-```bash
-git diff index.html
-```
-
-Setelah yakin, kembalikan:
-
-```bash
-git restore index.html
-git status
-```
-
-<Output>
-On branch main
-nothing to commit, working tree clean
-</Output>
-
-File kembali persis seperti commit terakhir.
+`git restore` mengganti file dengan isi di staging. Kalau tidak ada yang di staging, itu sama dengan commit terakhir.
 
 <Callout type="warning">
-`git restore` tanpa `--staged` **membuang editanmu selamanya**. Editan yang belum pernah di-add atau di-commit tidak tersimpan di mana pun, jadi Git tidak bisa mengembalikannya. Selalu lihat `git diff` dulu.
+Perubahan yang dibuang `git restore` **tidak bisa kembali**, karena belum pernah disimpan Git. Lihat dulu dengan `git diff`.
 </Callout>
 
-## Kasus 2: salah memasukkan file ke nampan
+## Batalkan git add
 
-Budi menjalankan `git add .` dan ternyata file `catatan-pribadi.txt` ikut masuk staging:
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\""} cmd={"echo \"rahasia\" > kunci.txt\ngit add .\ngit status -s\ngit restore --staged kunci.txt\ngit status -s"} />
 
-```bash
-git status -s
-```
+`--staged` hanya mengeluarkan file dari staging. Isinya di folder tidak berubah.
 
-<Output>
-M  menu.html
-A  catatan-pribadi.txt
-</Output>
+## File yang terhapus
 
-Huruf `A` (added) di kolom kiri berarti file baru sudah ada di staging. Keluarkan file itu dari nampan:
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\""} cmd={"rm menu.txt\ngit status -s\ngit restore menu.txt\nls"} />
 
-```bash
-git restore --staged catatan-pribadi.txt
-git status -s
-```
+## Ambil versi dari commit lama
 
-<Output>
-M  menu.html
-?? catatan-pribadi.txt
-</Output>
+`git restore --source HEAD~1 menu.txt` mengambil isi file dari satu commit sebelumnya. Riwayatnya tidak berubah: file itu hanya tampak seperti baru kamu ubah.
 
-File catatan tetap utuh di folder, tapi kembali menjadi untracked dan tidak ikut commit. Supaya tidak terulang, nanti kita pakai `.gitignore`.
+## Praktik
 
-## Membaca dua kolom status singkat
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-`git status -s` sebenarnya punya **dua kolom**:
+<Exercise id="git-restore-04" />
 
-```text
- kolom kiri  = keadaan di staging area
- kolom kanan = keadaan di working directory
+## Kesalahan yang sering terjadi
 
- M  menu.html    sudah di-add, tidak ada editan baru
-  M menu.html    diubah, belum di-add
- MM menu.html    sebagian di-add, lalu diedit lagi
- A  baru.txt     file baru, sudah di-add
- ?? baru.txt     file baru, belum di-add
-```
-
-## Kasus 3: mengambil file dari commit lama
-
-Rani ingin `style.css` kembali seperti dua commit lalu, tanpa mengubah file lain:
-
-```bash
-git log --oneline
-```
-
-<Output>
-c41f9a2 (HEAD -> main) Ganti tema jadi gelap
-3a7c210 Tambah warna dan font halaman resep
-8e02b1d Buat halaman awal resep
-</Output>
-
-```bash
-git restore --source 3a7c210 style.css
-```
-
-`style.css` di folder sekarang sama seperti di commit `3a7c210`. Perubahan ini belum di-commit, jadi Rani bisa memeriksanya dulu, lalu `add` dan `commit` seperti biasa.
-
-## Langkah aman sebelum membatalkan
-
-<Steps>
-
-1. `git status` untuk melihat file mana yang berubah dan di area mana.
-2. `git diff` (atau `git diff --staged`) untuk melihat isinya.
-3. Pilih perintahnya: buang editan, atau hanya turunkan dari nampan.
-4. `git status` lagi untuk memastikan hasilnya.
-
-</Steps>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Berbahaya" tone="coral" good={false}>
-
-- `git restore .` tanpa melihat diff, lalu kehilangan pekerjaan berjam-jam
-- Memakai `git restore` padahal maksudnya `--staged`
-- Mengira Git bisa mengembalikan editan yang belum pernah di-commit
-
-</Side>
-<Side title="Aman" tone="teal" good>
-
-- Selalu `git diff` sebelum membuang
-- Mau batal add saja? Pakai `--staged`
-- Commit sering, supaya selalu ada save point untuk kembali
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `git restore` tidak mengubah apa-apa | Perubahannya sudah di staging | `git restore --staged` dulu, lalu `git restore` |
+| `pathspec ... did not match` | File itu belum pernah di-commit | Tidak ada versi lama untuk diambil |
 
 ## Ringkasan
 
 <Recap>
 
-- `git restore file` membuang editan di working directory. Editan itu hilang permanen.
-- `git restore --staged file` mengeluarkan file dari staging tanpa mengubah isinya.
-- `git restore --source hash file` mengambil isi file dari commit tertentu.
-- Di `git status -s`, kolom kiri adalah staging, kolom kanan adalah working directory.
-- Lihat `git diff` sebelum membuang apa pun.
+- `git restore file` membuang perubahan di folder.
+- `git restore --staged file` membatalkan `git add`.
+- Yang sudah di-commit selalu bisa diambil lagi.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-restore-01" />
-<Exercise id="git-restore-02" />
-<Exercise id="git-restore-03" />
+<Exercise id="git-restore-05" />
+
+<Exercise id="git-restore-06" />

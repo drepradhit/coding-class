@@ -1,100 +1,131 @@
 ---
-title: Operator dan Input
-description: Berhitung dengan operator C dan baca input dari keyboard dengan scanf.
+title: "Berhitung dan membaca input"
+description: "Buat kasir kecil yang menghitung total dan kembalian dari angka yang diketik."
 track: c
 module: Dasar C
 order: 3
-duration: 7
 level: pemula
-exercises: [c-input-01, c-input-02]
 tags: [operator, scanf, input, increment]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [c-input-03, c-input-04, c-input-05]
+updatedAt: 2026-12-24
 ---
 
-## Operator yang sering dipakai
+## Tujuan
 
-<Flow>
-<FlowStep icon="cpu" title="+ - * / %">Aritmetika</FlowStep>
-<FlowStep icon="search" title="== != > <">Perbandingan, hasilnya 1 atau 0</FlowStep>
-<FlowStep icon="puzzle" title="&& || !">Logika: dan, atau, bukan</FlowStep>
-<FlowStep icon="fix" title="++ -- +=">Tambah/kurang singkat</FlowStep>
-</Flow>
+Kamu bisa membaca angka dari keyboard dengan `scanf` dan menghindari jebakan pembagian bilangan bulat.
+
+## Sebelum mulai
+
+Buat file `kasir.c` di folder `belajar-c`.
+
+## Operator hitung
+
+| Operator | Arti | Contoh | Hasil |
+|---|---|---|---|
+| `+` `-` `*` | Tambah, kurang, kali | `3 * 4` | `12` |
+| `/` | Bagi | `7 / 2` | `3` |
+| `%` | Sisa bagi | `7 % 2` | `1` |
+
+Perhatikan `7 / 2` menghasilkan `3`, bukan `3.5`. Kalau kedua angkanya bulat, C membuang pecahannya. Tulis `7 / 2.0` kalau kamu butuh `3.5`.
+
+## Membaca angka
 
 ```c
-int score = 10;
-score += 5;   // score = score + 5
-score++;      // score = score + 1
-printf("%d\n", score);
-printf("%d\n", 17 % 5);
-printf("%d\n", score > 10 && score < 20);
+int jumlah;
+scanf("%d", &jumlah);
 ```
 
-<Output>
-16
-2
-1
-</Output>
+`&` berarti "alamat dari". `scanf` perlu tahu **di mana** angkanya harus disimpan. Kenapa begitu akan jelas di materi pointer. Untuk sekarang, ingat: `scanf` untuk angka selalu memakai `&`.
 
-<Chat>
-<Say who="kamu">Kok perbandingan hasilnya 1?</Say>
-<Say who="bit">C klasik tidak punya tipe boolean bawaan. Benar = `1`, salah = `0`. Sejak C99 ada `<stdbool.h>` dengan `true` dan `false`.</Say>
-</Chat>
-
-## Membaca input dengan scanf
+## Kasir kecil
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int age;
-    char name[30];
+    int jumlah, harga, bayar;
 
-    printf("Nama: ");
-    scanf("%29s", name);
-    printf("Umur: ");
-    scanf("%d", &age);
+    printf("Jumlah barang: ");
+    if (scanf("%d", &jumlah) != 1) return 1;
+    printf("Harga satuan: ");
+    if (scanf("%d", &harga) != 1) return 1;
 
-    printf("Halo %s, tahun depan kamu %d tahun\n", name, age + 1);
+    int total = jumlah * harga;
+    printf("Total: %d\n", total);
+
+    printf("Uang pembeli: ");
+    if (scanf("%d", &bayar) != 1) return 1;
+    printf("Kembalian: %d\n", bayar - total);
+    return 0;
+}
+```
+
+`scanf` memberi tahu berapa angka yang berhasil dibaca. `!= 1` berarti orangnya tidak mengetik angka, jadi program berhenti.
+
+Ketik `3`, `15000`, lalu `50000`:
+
+<Output>
+Jumlah barang: 3
+Harga satuan: 15000
+Total: 45000
+Uang pembeli: 50000
+Kembalian: 5000
+</Output>
+
+## Kembalian dalam lembaran
+
+`/` dan `%` berpasangan. Untuk kembalian 5000 dengan lembar 2000:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int kembalian = 5000;
+    printf("Lembar 2000: %d\n", kembalian / 2000);
+    printf("Sisa: %d\n", kembalian % 2000);
     return 0;
 }
 ```
 
 <Output>
-Nama: Rudi
-Umur: 18
-Halo Rudi, tahun depan kamu 19 tahun
+Lembar 2000: 2
+Sisa: 1000
 </Output>
 
-<Compare>
-<Side title="Angka" tone="sky" good>
+## Coba ubah
 
-`scanf("%d", &age);`
+<Steps>
 
-Pakai `&` (alamat variabel).
+1. Tambahkan ongkos bungkus 2000 ke total.
+2. Masukkan uang yang kurang, misalnya `10000`. Apa yang tampil? Kita perbaiki di materi berikutnya.
+3. Ketik `abc` sebagai jumlah. Program harus berhenti, bukan menghitung angka aneh.
 
-</Side>
-<Side title="Teks" tone="sun" good>
+</Steps>
 
-`scanf("%29s", name);`
+## Kesalahan yang sering terjadi
 
-Array teks tanpa `&`. Batasi panjangnya supaya tidak meluap.
-
-</Side>
-</Compare>
-
-`&` artinya "alamat memori". Kamu akan mengenalnya lebih dalam di materi pointer.
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Program berhenti mendadak setelah kamu mengetik angka | Lupa `&` di `scanf` | Tulis `&jumlah` |
+| Rata-rata selalu bulat | Bilangan bulat dibagi bilangan bulat | Bagi dengan `2.0`, atau pakai `double` |
+| Total salah: `2 + 3 * 4` menjadi 14 | Kali dihitung sebelum tambah | Pakai kurung: `(2 + 3) * 4` |
+| `%lf` dan `%f` tertukar | `scanf` untuk `double` butuh `%lf` | `scanf("%lf", &berat)`, lalu `printf("%f", berat)` |
 
 ## Ringkasan
 
 <Recap>
 
-- Operator: aritmetika, perbandingan (hasil 1/0), logika `&& || !`, dan singkatan `++ += -=`.
-- `scanf` membaca input; variabel angka diberi `&`, array teks tidak.
-- `%s` di `scanf` berhenti di spasi; batasi panjang seperti `%29s`.
+- Bulat dibagi bulat hasilnya bulat. Sisanya didapat dengan `%`.
+- `scanf` memakai `&` untuk tahu tempat menyimpan angka.
+- Cek hasil `scanf` supaya input yang salah tidak ikut dihitung.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-input-01" />
-<Exercise id="c-input-02" />
+<Exercise id="c-input-03" />
+
+<Exercise id="c-input-04" />
+
+<Exercise id="c-input-05" />

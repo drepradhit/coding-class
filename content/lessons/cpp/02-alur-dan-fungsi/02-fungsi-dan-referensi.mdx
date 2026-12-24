@@ -1,104 +1,131 @@
 ---
-title: Fungsi dan Referensi
-description: Bungkus langkah jadi fungsi, beri nilai default, buat overload, dan ubah variabel lewat referensi.
+title: "Fungsi dan Referensi"
+description: "Beri nama pada pekerjaan, dan tentukan apakah fungsi boleh mengubah aslinya."
 track: cpp
 module: Alur dan Fungsi
 order: 2
-duration: 8
 level: pemula
-exercises: [cpp-fungsi-01, cpp-fungsi-02]
 tags: [function, overloading, default argument, reference, const reference]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-fungsi-03, cpp-fungsi-04, cpp-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Fungsi = resep yang bisa dipanggil ulang
+## Tujuan
+
+Kamu bisa membuat fungsi, dan memilih antara salinan dan referensi.
+
+## Sebelum mulai
+
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
+
+## Buat fungsi
+
+Buat `total.cpp`:
 
 ```cpp
-int damage(int attack, int defense) {
-    return attack - defense;
+#include <iostream>
+#include <string>
+
+int total(int price, int quantity = 1) {
+    return price * quantity;
+}
+
+void printLine(const std::string& name, int amount) {
+    std::cout << name << ": Rp" << amount << "\n";
 }
 
 int main() {
-    std::cout << damage(50, 20) << "\n";
+    printLine("Donat", total(7000));
+    printLine("Pai", total(12000, 2));
 }
+```
+
+```bash
+g++ -std=c++20 -Wall total.cpp -o total
+```
+
+```bash
+./total
 ```
 
 <Output>
-30
+Donat: Rp7000
+Pai: Rp24000
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="Parameter">attack = 50, defense = 20</FlowStep>
-<FlowStep icon="cpu" title="Badan fungsi">50 - 20</FlowStep>
-<FlowStep icon="check" title="return">30 dikirim balik</FlowStep>
-</Flow>
+| Bagian | Artinya |
+|---|---|
+| `int total(...)` | Mengembalikan sebuah `int` |
+| `void` | Tidak mengembalikan apa-apa |
+| `int quantity = 1` | Nilai bawaan kalau tidak diisi |
 
-## Nilai default dan overloading
+Fungsi harus ditulis **di atas** tempat memakainya, karena compiler membaca dari atas.
 
-```cpp
-void greet(std::string name, std::string mark = "!") {
-    std::cout << "Halo " << name << mark << "\n";
-}
+## Salinan atau aslinya?
 
-int twice(int x)    { return x * 2; }
-double twice(double x) { return x * 2; }
-
-greet("Bit");          // Halo Bit!
-greet("Rani", "?");    // Halo Rani?
-twice(4);              // versi int: 8
-twice(1.5);            // versi double: 3
-```
-
-<Chat>
-<Say who="kamu">Dua fungsi namanya sama, nggak bentrok?</Say>
-<Say who="bit">Tidak, selama parameternya beda. Itu namanya **overloading**: compiler memilih versi yang cocok dengan argumennya.</Say>
-</Chat>
-
-## Referensi: kirim aslinya, bukan salinan
-
-<Compare>
-<Side title="By value: int x" tone="coral">
-
-Fungsi menerima **fotokopi**. Mengubahnya tidak mengubah aslinya.
-
-</Side>
-<Side title="By reference: int& x" tone="teal">
-
-Fungsi menerima **nama lain** untuk variabel aslinya. Ubah di sana, berubah di sini.
-
-</Side>
-</Compare>
+Buat `sell.cpp`:
 
 ```cpp
-void heal(int& hp) {
-    hp += 25;
-}
+#include <iostream>
+
+void sellCopy(int stock) { stock--; }
+void sell(int& stock) { stock--; }
 
 int main() {
-    int hp = 50;
-    heal(hp);
-    std::cout << hp << "\n";
+    int stock = 10;
+    sellCopy(stock);
+    std::cout << "Setelah salinan: " << stock << "\n";
+    sell(stock);
+    std::cout << "Setelah referensi: " << stock << "\n";
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall sell.cpp -o sell
+```
+
+```bash
+./sell
+```
+
 <Output>
-75
+Setelah salinan: 10
+Setelah referensi: 9
 </Output>
 
-Untuk data besar yang hanya dibaca, pakai `const std::string& text`: tidak disalin (cepat) dan tidak bisa diubah (aman).
+`int stock` adalah salinan. Mengubahnya tidak berpengaruh di luar. `int& stock` adalah **referensi**: nama lain untuk variabel yang sama.
+
+| Kamu mau | Tulis |
+|---|---|
+| Hanya membaca angka | `int price` |
+| Hanya membaca teks atau vector | `const std::string& name` |
+| Mengubah aslinya | `int& stock` |
+
+`const` dengan `&` tidak menyalin apa pun, dan berjanji tidak mengubah. Untuk vector berisi sejuta data, bedanya terasa.
+
+<Exercise id="cpp-fungsi-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Fungsinya tidak mengubah apa-apa | `&` kurang | `int& stock` |
+| `was not declared in this scope` | Fungsinya ada di bawah `main` | Pindahkan ke atas |
+| Hasil fungsi kacau, dan ada peringatan `non-void function does not return a value` | Ada jalan tanpa `return` | Pastikan setiap jalan mengembalikan nilai |
 
 ## Ringkasan
 
 <Recap>
 
-- Fungsi punya tipe kembali, nama, parameter, dan `return`.
-- Parameter bisa punya nilai default.
-- Overloading: nama sama, parameter beda.
-- `T&` mengubah variabel asli; `const T&` membaca tanpa menyalin.
+- Tipe hasil, nama, lalu parameter.
+- `&` memakai aslinya, tanpa `&` menyalin.
+- `const&` untuk data besar yang hanya dibaca.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-fungsi-01" />
-<Exercise id="cpp-fungsi-02" />
+<Exercise id="cpp-fungsi-04" />
+
+<Exercise id="cpp-fungsi-05" />

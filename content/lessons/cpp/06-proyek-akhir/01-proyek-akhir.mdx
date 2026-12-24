@@ -1,0 +1,248 @@
+---
+title: "Proyek Akhir: Kasir Toko Rani"
+description: "Program kasir dengan beberapa file, tes, dan catatan pemasukan."
+track: cpp
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [cpp-proyek-01, cpp-proyek-02, cpp-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu membuat program kasir yang lengkap, dari folder kosong sampai jadi.
+
+## Sebelum mulai
+
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
+
+## 1. Folder baru
+
+```bash
+mkdir kasir
+cd kasir
+```
+
+Buka folder itu di VS Code. Programnya dibagi menjadi empat file:
+
+| File | Isinya |
+|---|---|
+| `shop.hpp` | Apa yang bisa dilakukan toko |
+| `shop.cpp` | Cara melakukannya |
+| `main.cpp` | Menu dan pertanyaan |
+| `test.cpp` | Bukti bahwa tokonya benar |
+
+## 2. Rencananya: `shop.hpp`
+
+```cpp
+#pragma once
+
+#include <string>
+#include <vector>
+
+struct Cake {
+    std::string name;
+    int price;
+    int stock;
+};
+
+class Shop {
+public:
+    explicit Shop(std::vector<Cake> cakes);
+
+    const std::vector<Cake>& cakes() const { return cakes_; }
+    int income() const { return income_; }
+
+    // Memberi total harga, atau -1 kalau pesanannya tidak bisa dipenuhi.
+    int sell(std::size_t number, int quantity);
+
+private:
+    std::vector<Cake> cakes_;
+    int income_ = 0;
+};
+```
+
+File `.hpp` disebut **header**. File lain memakainya dengan `#include "shop.hpp"`. `#pragma once` mencegah isinya terbaca dua kali.
+
+## 3. Isinya: `shop.cpp`
+
+```cpp
+#include "shop.hpp"
+
+#include <utility>
+
+Shop::Shop(std::vector<Cake> cakes) : cakes_(std::move(cakes)) {}
+
+int Shop::sell(std::size_t number, int quantity) {
+    if (number < 1 || number > cakes_.size()) return -1;
+
+    Cake& cake = cakes_[number - 1];
+    if (quantity < 1 || quantity > cake.stock) return -1;
+
+    cake.stock -= quantity;
+    int total = cake.price * quantity;
+    income_ += total;
+    return total;
+}
+```
+
+`Shop::sell` berarti "`sell` milik `Shop`". Semua pemeriksaan ada di sini, jadi menu tidak bisa melewatinya.
+
+## 4. Tes dulu: `test.cpp`
+
+```cpp
+#include <cassert>
+#include <iostream>
+
+#include "shop.hpp"
+
+int main() {
+    Shop shop({{"Donut", 7000, 3}});
+
+    assert(shop.sell(1, 2) == 14000);
+    assert(shop.cakes()[0].stock == 1);
+    assert(shop.sell(1, 2) == -1);
+    assert(shop.sell(9, 1) == -1);
+    assert(shop.sell(1, -5) == -1);
+    assert(shop.income() == 14000);
+
+    std::cout << "Semua tes lulus\n";
+}
+```
+
+Compile dua file sekaligus:
+
+```bash
+g++ -std=c++20 -Wall test.cpp shop.cpp -o test
+```
+
+```bash
+./test
+```
+
+<Output>
+Semua tes lulus
+</Output>
+
+`assert` menghentikan program kalau isinya tidak benar, dan menyebut nomor barisnya. Coba ganti `14000` menjadi `1`, lalu lihat pesannya. Kembalikan setelah itu.
+
+## 5. Menunya: `main.cpp`
+
+```cpp
+#include <fstream>
+#include <iostream>
+#include <limits>
+#include <string>
+
+#include "shop.hpp"
+
+int readNumber(const std::string& question) {
+    int number;
+    std::cout << question;
+    while (!(std::cin >> number)) {
+        if (std::cin.eof()) return 0;
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Ketik angka: ";
+    }
+    return number;
+}
+
+int main() {
+    Shop shop({{"Donat", 7000, 10}, {"Pai", 12000, 4}, {"Tart", 15000, 2}});
+
+    while (true) {
+        int number = 0;
+        for (const auto& cake : shop.cakes()) {
+            std::cout << ++number << ". " << cake.name << " Rp" << cake.price << " (stok " << cake.stock << ")\n";
+        }
+
+        int choice = readNumber("Nomor kue, 0 untuk selesai: ");
+        if (choice <= 0) break;
+
+        int quantity = readNumber("Jumlah: ");
+        int total = shop.sell(choice, quantity);
+        if (total < 0) {
+            std::cout << "Tidak bisa. Periksa nomor dan stoknya.\n\n";
+        } else {
+            std::cout << "Rp" << total << "\n\n";
+        }
+    }
+
+    std::cout << "Pemasukan hari ini: Rp" << shop.income() << "\n";
+
+    std::ofstream file("income.txt", std::ios::app);
+    file << shop.income() << "\n";
+    if (!file) std::cerr << "Gagal menyimpan income.txt\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall main.cpp shop.cpp -o cashier
+```
+
+```bash
+./cashier
+```
+
+<Output>
+1. Donat Rp7000 (stok 10)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 1
+Jumlah: 2
+Rp14000
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 3
+Jumlah: 5
+Tidak bisa. Periksa nomor dan stoknya.
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: abc
+Ketik angka: 0
+Pemasukan hari ini: Rp14000
+</Output>
+
+`readNumber` membuang ketikan yang bukan angka, lalu bertanya lagi. Pemasukan ditambahkan ke `income.txt`, satu baris untuk setiap hari.
+
+## 6. Kembangkan sendiri
+
+Pilih satu atau lebih:
+
+- Tampilkan kue terlaris dengan `std::map`.
+- Baca daftar kue dari file dengan `std::ifstream`.
+- Beri diskon 10% untuk pembelian di atas Rp50.000. Tulis tesnya **dulu**.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `undefined reference to Shop::sell`, atau `Undefined symbols` | `shop.cpp` tidak ikut di-compile | Tulis kedua file di perintahnya |
+| `redefinition of 'Cake'` | `#pragma once` kurang | Tambahkan di baris pertama header |
+| `income.txt` tidak ada | Program dijalankan dari folder lain | Jalankan dari dalam `kasir` |
+
+## Ringkasan
+
+<Recap>
+
+- Header berisi rencana, `.cpp` berisi caranya.
+- Aturan toko ada di class, bukan di menu.
+- Tes kecil dengan `assert` sudah sangat membantu.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="cpp-proyek-01" />
+
+<Exercise id="cpp-proyek-02" />
+
+<Exercise id="cpp-proyek-03" />

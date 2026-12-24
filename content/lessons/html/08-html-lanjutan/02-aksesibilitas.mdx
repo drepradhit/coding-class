@@ -1,190 +1,126 @@
 ---
-title: Aksesibilitas
-description: Membuat halaman yang bisa dipakai semua orang, termasuk pengguna pembaca layar, keyboard, dan penglihatan terbatas.
+title: "Aksesibilitas"
+description: "Pakai webmu hanya dengan keyboard, lalu perbaiki yang tidak bisa dipakai."
 track: html
 module: HTML Lanjutan
 order: 2
-duration: 16
 level: menengah
-exercises: [html-a11y-01, html-a11y-02, html-a11y-03]
 tags: [aksesibilitas, a11y, aria, landmark, keyboard, "screen reader"]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [html-a11y-05, html-a11y-06, html-a11y-07]
+updatedAt: 2026-12-24
 ---
 
-## Web untuk semua orang
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aksesibilitas itu untuk tunanetra aja, kan? Penggunaku kayaknya nggak ada yang begitu.</Say>
-<Say who="bit">Lebih luas dari itu! Ada yang tangannya cedera dan hanya bisa pakai keyboard. Ada kakek yang butuh tulisan besar. Ada kamu sendiri yang membaca di bawah terik matahari. Aksesibilitas membuat web nyaman untuk **semua** orang.</Say>
-</Chat>
+Web Rani bisa dipakai dengan keyboard dan pembaca layar, dan kamu bisa mengujinya sendiri.
 
-Aksesibilitas sering disingkat **a11y**: huruf a, lalu 11 huruf, lalu y. Kabar baiknya, sebagian besar a11y didapat gratis dari HTML yang benar, yang sudah kamu pelajari selama ini.
+## Sebelum mulai
 
-## Siapa yang terbantu?
+Buka `index.html` dan `halaman/pesan.html` di browser. Singkirkan mouse selama beberapa menit.
 
-<Flow>
-<FlowStep icon="hp" title="Pembaca layar">Pengguna tunanetra mendengar halaman dibacakan</FlowStep>
-<FlowStep icon="desktop" title="Keyboard saja">Berpindah dengan Tab, menekan dengan Enter atau Spasi</FlowStep>
-<FlowStep icon="search" title="Penglihatan terbatas">Memperbesar tulisan, butuh kontras yang cukup</FlowStep>
-<FlowStep icon="user" title="Semua orang">Teks jelas, tombol besar, form yang mudah</FlowStep>
-</Flow>
+## Tes keyboard
 
-## 1. Elemen yang tepat = aksesibel gratis
+<Steps>
 
-Ini contoh klasik. Keduanya terlihat seperti tombol. Coba tekan `Tab` di jendela hasil untuk berpindah fokus, lalu tekan `Enter`:
+1. Tekan `Tab` berulang kali. Garis fokus harus berpindah ke setiap link, kolom, dan tombol, dari atas ke bawah.
+2. Tekan `Shift` + `Tab` untuk mundur.
+3. Tekan `Enter` di link, dan `Spasi` di tombol atau checkbox.
+4. Catat yang tidak bisa dicapai.
+
+</Steps>
+
+Di Safari, nyalakan dulu **Settings**, **Advanced**, **Press Tab to highlight each item on a webpage**.
+
+## Pakai elemen yang benar
 
 <TryIt>
-```html
-<style>
-  .tombol { display: inline-block; padding: 8px 14px; background: gold; border: 2px solid #333; cursor: pointer; }
-</style>
 
-<div class="tombol" onclick="alert('Div diklik')">Pesan (div)</div>
-<button class="tombol" onclick="alert('Button diklik')">Pesan (button)</button>
+```html
+<div onclick="console.log('div ditekan')">Pesan (div)</div>
+<button type="button" onclick="console.log('tombol ditekan')">Pesan (button)</button>
 ```
+
 </TryIt>
 
-`<div>` dilewati begitu saja oleh `Tab`, sehingga pengguna keyboard tidak bisa memesan. `<button>` langsung bisa difokus, ditekan dengan `Enter` atau `Spasi`, dan diumumkan pembaca layar sebagai "tombol".
+Keduanya bisa diklik. Coba dengan `Tab`: hanya `<button>` yang bisa dicapai. Pembaca layar juga membacakannya sebagai tombol, sedangkan `<div>` hanya teks.
 
-<Compare>
-<Side title="Kerja ekstra" tone="coral" good={false}>
+| Tugas | Elemen |
+|---|---|
+| Pindah halaman | `<a href>` |
+| Melakukan sesuatu di halaman ini | `<button>` |
 
-- `<div onclick>` sebagai tombol
-- `<span>` sebagai link
-- `<div class="judul">` sebagai heading
+## ARIA: hanya kalau HTML tidak cukup
 
-Harus menambal sendiri fokus, keyboard, dan perannya.
+Atribut `aria-*` memberi keterangan tambahan. Tombol yang hanya berisi ikon butuh nama:
 
-</Side>
-<Side title="Gratis dari HTML" tone="teal" good>
-
-- `<button>` untuk aksi
-- `<a href>` untuk pindah halaman
-- `<h1>` sampai `<h6>` untuk judul
-
-Fokus, keyboard, dan peran sudah ada sejak awal.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-Cara membedakan: kalau mengkliknya **pindah ke halaman lain**, pakai `<a>`. Kalau mengkliknya **melakukan sesuatu** di halaman ini (membuka menu, mengirim form, menambah ke keranjang), pakai `<button>`.
-</Callout>
-
-## 2. Landmark: peta untuk pembaca layar
-
-Elemen semantic yang kamu pelajari di modul Struktur ternyata adalah **landmark**. Pengguna pembaca layar bisa langsung melompat ke landmark tertentu, seperti memakai daftar isi:
-
-```text
-<header>  → banner
-<nav>     → navigation
-<main>    → main
-<aside>   → complementary
-<footer>  → contentinfo
-<form>    → form (kalau punya nama)
+```html
+<button type="button" aria-label="Tutup menu">
+  <span aria-hidden="true">×</span>
+</button>
 ```
 
-### Link "Langsung ke isi"
+| Atribut | Gunanya |
+|---|---|
+| `aria-label` | Nama untuk elemen tanpa teks |
+| `aria-hidden="true"` | Sembunyikan hiasan dari pembaca layar |
+| `aria-describedby="id"` | Hubungkan kolom dengan petunjuknya |
+| `aria-current="page"` | Tandai link halaman yang sedang dibuka |
 
-Bayangkan harus menekan `Tab` 30 kali melewati menu setiap kali membuka halaman baru. Link **skip** menyelesaikan masalah ini:
+ARIA tidak menambah kemampuan apa pun. `<div role="button">` tetap tidak bisa dicapai dengan `Tab`.
 
-<TryIt>
+## Link lompat ke isi
+
+Pengguna keyboard harus melewati seluruh menu di setiap halaman. Beri jalan pintas sebagai isi pertama `<body>`:
+
 ```html
-<style>
-  .skip { position: absolute; left: -9999px; }
-  .skip:focus { left: 8px; top: 8px; background: gold; padding: 8px; }
-</style>
-
-<a class="skip" href="#isi">Langsung ke isi</a>
-<nav>
-  <a href="#">Beranda</a> <a href="#">Menu</a> <a href="#">Promo</a> <a href="#">Kontak</a>
-</nav>
+<a href="#isi">Langsung ke isi</a>
+...
 <main id="isi">
-  <h1>Isi utama halaman</h1>
-</main>
 ```
-</TryIt>
 
-Klik di jendela hasil, lalu tekan `Tab` sekali. Link tersembunyi itu muncul. Coding Class juga punya link seperti ini di bagian paling atas.
+## Dengarkan halamanmu
 
-## 3. Gambar dan teks alternatif
+- **macOS:** tekan `Cmd` + `F5` untuk menyalakan **VoiceOver**, dan tekan lagi untuk mematikan.
+- **Windows:** tekan `Ctrl` + `Windows` + `Enter` untuk **Narrator**.
 
-Kamu sudah tahu aturannya dari materi Gambar. Ringkasnya:
+Dengarkan form pesananmu. Apakah setiap kolom disebut namanya?
 
-- Gambar bermakna: `alt` yang menjelaskan isinya.
-- Gambar hiasan: `alt=""` supaya dilewati.
-- Gambar berisi tulisan (misalnya poster): tulis ulang tulisannya di `alt`.
-- Ikon di dalam tombol tanpa teks: tombolnya butuh nama, lihat bagian ARIA di bawah.
-
-## 4. Form yang bisa dipahami
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Setiap kolom punya `<label>` yang terhubung.
-2. Sekelompok radio atau checkbox dibungkus `<fieldset>` dan `<legend>`.
-3. Pesan kesalahan ditulis jelas: bukan "Input tidak valid", tapi "Nomor HP harus diawali 08".
-4. Jangan hanya mengandalkan warna merah untuk kesalahan. Tambahkan teks atau ikon.
+1. Tambahkan link **Langsung ke isi** di setiap halaman.
+2. Tandai link halaman aktif di navigasi dengan `aria-current="page"`.
+3. Pastikan `<html lang="id">` ada di semua halaman, supaya dibacakan dengan logat yang benar.
+4. Buka DevTools, tab **Lighthouse**, pilih **Accessibility**, lalu perbaiki yang ditandai.
 
 </Steps>
 
-## 5. ARIA: tambalan kalau HTML tidak cukup
+Nilai 100 di Lighthouse belum berarti sempurna. Alat itu hanya menemukan sebagian masalah, jadi tes keyboard tetap perlu.
 
-**ARIA** adalah sekumpulan atribut tambahan untuk menjelaskan sesuatu kepada pembaca layar, saat HTML biasa tidak bisa. Tiga yang paling sering dipakai:
+## Kesalahan yang sering terjadi
 
-<TryIt>
-```html
-<!-- 1. aria-label: memberi nama pada tombol yang hanya berisi ikon -->
-<button aria-label="Tutup">✕</button>
-
-<!-- 2. aria-hidden: menyembunyikan hiasan dari pembaca layar -->
-<p><span aria-hidden="true">🔥</span> Promo spesial hari ini</p>
-
-<!-- 3. aria-live: mengumumkan perubahan isi secara otomatis -->
-<p aria-live="polite" id="status">Keranjang: 0 barang</p>
-<button onclick="document.querySelector('#status').textContent = 'Keranjang: 1 barang'">Tambah</button>
-```
-</TryIt>
-
-- Tanpa `aria-label`, pembaca layar hanya membacakan "tombol, kali" atau bahkan diam.
-- `aria-hidden="true"` mencegah emoji api dibacakan "api" di depan setiap kalimat.
-- `aria-live="polite"` membuat perubahan isi keranjang diumumkan tanpa pengguna harus mencarinya.
-
-<Callout type="important">
-Aturan pertama ARIA: **jangan pakai ARIA kalau ada elemen HTML yang bisa**. `<button>` jauh lebih baik daripada `<div role="button" tabindex="0">`. ARIA yang salah justru lebih merugikan daripada tanpa ARIA sama sekali.
-</Callout>
-
-## 6. Hal kecil yang berdampak besar
-
-- `<html lang="id">` supaya pembaca layar memakai logat yang benar.
-- Kontras warna yang cukup antara teks dan latar. Teks abu-abu muda di latar putih sulit dibaca.
-- Jangan pernah menghapus garis fokus (`outline`) tanpa menggantinya. Pengguna keyboard butuh tahu posisinya.
-- Ukuran tombol yang cukup besar untuk jari, minimal sekitar 44 × 44 piksel.
-
-## Uji sendiri dalam 2 menit
-
-<Steps>
-
-1. Cabut mouse-mu (atau jangan disentuh). Coba pakai halamanmu hanya dengan `Tab`, `Shift + Tab`, `Enter`, dan `Spasi`.
-2. Perbesar halaman sampai 200% dengan `Ctrl` dan `+`. Apakah masih bisa dibaca tanpa bertumpuk?
-3. Buka DevTools, tab **Lighthouse**, lalu jalankan audit **Accessibility**. Ia akan menunjukkan masalah yang bisa diperbaiki.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tombol tidak bisa dicapai dengan `Tab` | Dibuat dari `<div>` | Ganti menjadi `<button>` |
+| Urutan `Tab` melompat | `tabindex` diisi angka di atas 0 | Hapus, dan atur urutan di HTML-nya |
+| Garis fokus tidak terlihat | CSS `outline: none` | Hapus, atau beri tanda fokus lain |
 
 ## Ringkasan
 
 <Recap>
 
-- Aksesibilitas (a11y) membuat web nyaman untuk semua orang, bukan hanya tunanetra.
-- Elemen yang tepat (`<button>`, `<a>`, heading, `<label>`) memberi aksesibilitas gratis.
-- Elemen semantic adalah landmark. Link "Langsung ke isi" membantu pengguna keyboard.
-- `aria-label` memberi nama, `aria-hidden` menyembunyikan hiasan, `aria-live` mengumumkan perubahan.
-- Jangan pakai ARIA kalau elemen HTML bisa melakukannya.
-- Uji dengan keyboard, zoom 200%, dan Lighthouse.
+- Coba setiap halaman dengan `Tab`, `Enter`, dan `Spasi`.
+- `<a>` untuk pindah, `<button>` untuk melakukan sesuatu.
+- ARIA hanya menambah keterangan, bukan kemampuan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-a11y-01" />
-<Exercise id="html-a11y-02" />
-<Exercise id="html-a11y-03" />
+<Exercise id="html-a11y-05" />
+
+<Exercise id="html-a11y-06" />
+
+<Exercise id="html-a11y-07" />

@@ -1,167 +1,106 @@
 ---
-title: Modules, import type and Declaration Files
-description: Splitting code across files with export and import, import type, type guards, and .d.ts files for JavaScript libraries.
+title: "Modules and Types from Packages"
+description: "Split a project into files, and use packages with or without types."
 track: typescript
 module: TypeScript in Projects
 order: 1
-duration: 15
 level: menengah
-exercises: [typescript-modul-01, typescript-config-02, typescript-config-03]
 tags: [module, import, export, "d.ts", "type guard", tsconfig]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-modul-04, typescript-modul-05, typescript-modul-06]
+updatedAt: 2026-12-24
 ---
 
-## One project, many files
+## Goal
 
-<Chat>
-<Say who="kamu">My code is hundreds of lines in one file. How do I split it without losing the types?</Say>
-<Say who="bit">Use **modules**. Any file with an `export` or `import` is a module. Types can be exported and imported exactly like functions.</Say>
-</Chat>
+Your code is split over several files, and you know what to do when a package has no types.
 
-Picture a filing cabinet. Each drawer (file) holds similar documents, and you write a memo "take document X from drawer Y" (import).
+## Before you start
 
-## export and import
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
-```ts
-// types.ts
-export type Menu = { id: number; name: string; price: number };
-export const taxRate = 0.11;
+## 1. Export from one file
 
-// price.ts
-import { Menu, taxRate } from "./types";
-
-export function withTax(item: Menu): number {
-  return item.price * (1 + taxRate);
-}
-```
-
-There is also `export default`, imported without braces: `import withTax from "./price"`. Teams usually pick one style for consistency.
-
-## import type
-
-Types exist only at compile time. To make it obvious that an import will be erased entirely, write `import type`:
+Create `src/cart.ts`:
 
 ```ts
-import type { Menu } from "./types";
-import { taxRate } from "./types";
+export type Line = { name: string; price: number; quantity: number };
+
+export function total(lines: Line[]): number {
+  return lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+}
 ```
 
-The JavaScript output keeps only the `taxRate` import. The `import type` line vanishes without a trace.
+## 2. Import in another
 
-## Your own type guard
-
-A function that checks the shape of data and tells TypeScript the result is a type guard. The signature `value is User` is its promise:
+Create `src/main.ts`:
 
 ```ts
-type User = { name: string };
+import { total, type Line } from "./cart.ts";
 
-function isUser(value: unknown): value is User {
-  return typeof value === "object" && value !== null && "name" in value;
-}
+const lines: Line[] = [{ name: "Donut", price: 7000, quantity: 3 }];
 
-const data: unknown = JSON.parse('{"name":"Rani"}');
-if (isUser(data)) {
-  console.log(data.name);   // data: User here
-}
+console.log(total(lines));
 ```
 
-The JavaScript version runs in the browser:
+<Output>
+21000
+</Output>
 
-<TryIt>
-```js
-function isUser(value) {
-  return typeof value === "object" && value !== null && "name" in value;
-}
+Run `npx tsc`, then `node src/main.ts`. You have to write the `.ts` ending, because Node opens that very file.
 
-const data = JSON.parse('{"name":"Rani"}');
-if (isUser(data)) {
-  console.log("Hello,", data.name);
-}
-console.log(isUser(42));
-```
-</TryIt>
+## 3. Mark what is only a type
 
-## Declaration files (.d.ts)
-
-Old JavaScript libraries have no types. A `.d.ts` file holds only **declarations**: a description of the shape of code without running anything.
+`Line` does not exist when the program runs. The word `type` says that this part may be removed. Without it:
 
 ```ts
-// pricelib.d.ts
-declare module "pricelib" {
-  export function rupiah(n: number): string;
+import { Line } from "./cart.ts";
+```
+
+<Output>
+src/main.ts:1:10 - error TS1484: 'Line' is a type and must be imported using a type-only import when 'verbatimModuleSyntax' is enabled.
+</Output>
+
+## Packages from npm
+
+| Situation | What to do |
+|---|---|
+| The package has types | Nothing. Just use it |
+| `Could not find a declaration file for module 'x'` | `npm install --save-dev @types/x` |
+| There is no `@types/x` either | Write them yourself, only for what you use |
+
+For the last one, create `src/types.d.ts`:
+
+```ts
+declare module "tiny-rupiah" {
+  export function format(amount: number): string;
 }
 ```
 
-Many popular libraries already have a package under `@types/...`, for example `@types/node`. Install it and your editor understands the library at once.
-
-<Callout type="tip">
-Importing a `.js` file or an untyped library raises `Could not find a declaration file`. Look for an `@types/name` package or write a simple `.d.ts`.
-</Callout>
-
-## tsconfig.json
-
-This file configures the compiler for the whole project:
-
-```json
-{
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "strict": true,
-    "outDir": "dist"
-  },
-  "include": ["src"]
-}
-```
+A `.d.ts` file only holds types, without code that runs.
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Cannot find module './cart'` | The ending is missing | `./cart.ts` |
+| `Line is a type and must be imported using a type-only import` | The word `type` is missing | `import { type Line }` |
+| `does not provide an export named` | You forgot `export` | Add it in the file it comes from |
 
-```ts
-import { Menu } from "./types.ts";
-function isUser(v: unknown): boolean { ... }
-declare module pricelib;
-```
+<Exercise id="typescript-modul-04" />
 
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-import type { Menu } from "./types";
-function isUser(v: unknown): v is User { ... }
-declare module "pricelib";
-```
-
-</Side>
-</Compare>
-
-A `boolean` return type does not narrow the type in the caller; only `v is User` does.
-
-<Steps>
-
-1. Move types and functions into their own file, then `export`.
-2. Import with `import \{ ... \} from "./file"`.
-3. Import only a type with `import type`.
-4. Untyped library: install `@types/...` or write a `.d.ts`.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A file with `import` or `export` is a module.
-- `import type` is erased completely when compiled.
-- `value is User` creates your own type guard.
-- `.d.ts` describes types for JavaScript code.
-- `tsconfig.json` configures the project compiler.
+- `export` in one file, `import ... from "./file.ts"` in another.
+- `type` marks what is only a type.
+- A package without types: look for `@types/...` first.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-modul-01" />
-<Exercise id="typescript-config-02" />
-<Exercise id="typescript-config-03" />
+<Exercise id="typescript-modul-05" />
+
+<Exercise id="typescript-modul-06" />

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { confetti } from "@/components/exercise/feedback";
-import { Rich } from "@/components/exercise/Rich";
+import { plain, Rich } from "@/components/exercise/Rich";
 import { useMessages } from "@/components/i18n/I18nProvider";
 import { Buddy, type BuddyAction } from "@/components/illustrations/Buddy";
 import { snakeSlot, walkPath } from "@/components/map/AdventureMap";
@@ -79,7 +79,7 @@ function Dialog({ text, title, action, portrait = true, children }: { text: stri
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <p className="w-fit bg-ink px-2 font-pixel text-body-lg text-on-dark">{title}</p>
         <p role="status" className="min-h-14 text-body-lg">
-          <span className="sr-only">{text.replaceAll("`", "")}</span>
+          <span className="sr-only">{plain(text)}</span>
           <span aria-hidden="true">
             <Rich text={typed} />
             {!done && <span className="ml-0.5 inline-block animate-blink">▌</span>}

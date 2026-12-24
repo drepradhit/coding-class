@@ -1,245 +1,166 @@
 ---
-title: State dengan useState
-description: Memberi komponen ingatan dengan useState, dan memahami kenapa variabel biasa tidak cukup.
+title: "State dengan useState"
+description: "Data yang diingat komponen, dan yang membuat tampilannya berubah."
 track: react
 module: State dan Event
 order: 2
-duration: 18
 level: pemula
-exercises: [react-state-01, react-state-02, react-state-03]
 tags: [state, useState, hook, "render ulang"]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-state-04, react-state-05, react-state-06]
+updatedAt: 2026-12-24
 ---
 
-## Penghitung yang tidak mau berubah
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku bikin `let count = 0`, lalu tombolnya menambah `count`. Di console angkanya naik, tapi di layar tetap 0. Kenapa?</Say>
-<Say who="bit">Karena React tidak tahu bahwa ada yang berubah, jadi ia tidak menggambar ulang. Kamu butuh **state**: variabel khusus yang diingat React, dan setiap kali diubah, React otomatis menggambar ulang komponennya.</Say>
-</Chat>
+Kamu bisa membuat tampilan yang berubah saat dipakai.
 
-## Kenapa variabel biasa gagal?
+## Sebelum mulai
 
-Coba jalankan dan klik tombolnya beberapa kali, sambil melihat console:
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
 
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+## Variabel biasa tidak cukup
 
-<div id="root"></div>
-
-<script type="text/babel">
-  function Counter() {
-    let count = 0;
-
-    function handleClick() {
-      count = count + 1;
-      console.log("count is now", count);
-    }
-
-    return (
-      <>
-        <p>Porsi: {count}</p>
-        <button onClick={handleClick}>Tambah</button>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
-</script>
-```
-</TryIt>
-
-Ada dua masalah:
-
-<Steps>
-
-1. Mengubah variabel biasa **tidak memicu render ulang**. React tidak tahu harus menggambar lagi.
-2. Kalaupun komponen digambar ulang, `let count = 0` dijalankan lagi dari awal. Nilainya **lupa**.
-
-</Steps>
-
-`useState` menyelesaikan keduanya.
-
-## useState: ingatan sebuah komponen
+Klik beberapa kali. Console menghitung, tombolnya tidak:
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Counter() {
-    const [count, setCount] = useState(0);
-
-    return (
-      <>
-        <p>Porsi: {count}</p>
-        <button onClick={() => setCount(count + 1)}>Tambah</button>
-        <button onClick={() => setCount(0)}>Reset</button>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
-</script>
-```
-</TryIt>
-
-<Callout type="info">
-Di jendela latihan, kita mengambil `useState` dari variabel global dengan `const { useState } = React;`. Di proyek Vite, caranya `import { useState } from "react";`. Sisanya sama persis.
-</Callout>
-
-### Membedah satu baris ini
 
 ```jsx
-const [count, setCount] = useState(0);
-```
+export default function App() {
+  let count = 0;
 
-- `useState(0)`: minta React menyimpan satu nilai, dengan nilai awal `0`.
-- React mengembalikan array berisi dua hal, yang kita ambil dengan **destructuring array**:
-  - `count`: nilai saat ini.
-  - `setCount`: fungsi untuk mengubah nilai itu **dan** meminta render ulang.
-- Namanya bebas, tapi konvensinya `[sesuatu, setSesuatu]`.
-
-<KeyTerm term="State">Data milik komponen yang diingat React di antara render. Mengubahnya lewat fungsi setter membuat React menggambar ulang komponen.</KeyTerm>
-
-## Siklus state dan render
-
-<Flow>
-<FlowStep icon="desktop" title="Render pertama">`useState(0)` memberi `count = 0`, layar menampilkan 0</FlowStep>
-<FlowStep icon="user" title="Klik">`setCount(1)` dipanggil</FlowStep>
-<FlowStep icon="database" title="React menyimpan">Nilai baru 1 dicatat, render ulang dijadwalkan</FlowStep>
-<FlowStep icon="cpu" title="Fungsi jalan lagi">`useState(0)` kali ini memberi `count = 1`</FlowStep>
-<FlowStep icon="check" title="Layar berubah">Menampilkan 1</FlowStep>
-</Flow>
-
-Perhatikan langkah keempat. Nilai awal `0` **hanya dipakai di render pertama**. Di render berikutnya, React memberikan nilai yang sudah ia ingat.
-
-<MemorySteps code={`const [count, setCount] = useState(0);\n// user clicks "Tambah"\nsetCount(count + 1);\n// React re-renders Counter\nconst [count, setCount] = useState(0);`} steps={[{ line: 1, vars: { count: "0" }, note: "Render pertama: React memakai nilai awal 0" }, { line: 3, note: "setCount(1) menyimpan nilai baru di React, bukan di variabel count" }, { line: 5, vars: { count: "1" }, note: "Render ulang: useState mengembalikan nilai yang diingat, yaitu 1" }]} />
-
-## State bisa berisi apa saja
-
-Satu komponen boleh punya beberapa state. Tipenya bebas: angka, teks, boolean, array, object.
-
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<style>
-  body { font-family: sans-serif; }
-  .box { border: 2px solid #333; border-radius: 8px; padding: 10px; max-width: 280px; }
-</style>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function SpicyOrder() {
-    const [level, setLevel] = useState(0);
-    const [extraCrackers, setExtraCrackers] = useState(false);
-    const [showDetail, setShowDetail] = useState(true);
-
-    return (
-      <div className="box">
-        <h3>Seblak Bu Rina</h3>
-        <p>Level pedas: {"🌶️".repeat(level) || "tidak pedas"}</p>
-        <button onClick={() => setLevel(level + 1)} disabled={level === 5}>Pedas +</button>
-        <button onClick={() => setLevel(level - 1)} disabled={level === 0}>Pedas -</button>
-        <p>
-          <button onClick={() => setExtraCrackers(!extraCrackers)}>
-            {extraCrackers ? "Batal kerupuk" : "Tambah kerupuk"}
-          </button>
-        </p>
-        <button onClick={() => setShowDetail(!showDetail)}>Detail</button>
-        {showDetail && (
-          <p>Pesanan: level {level}{extraCrackers ? ", pakai kerupuk" : ""}</p>
-        )}
-      </div>
-    );
+  function handleClick() {
+    count = count + 1;
+    console.log(count);
   }
 
-  ReactDOM.createRoot(document.getElementById("root")).render(<SpicyOrder />);
-</script>
-```
-</TryIt>
-
-Pola `setX(!x)` sangat sering dipakai untuk **toggle**: buka-tutup, tampil-sembunyi, aktif-nonaktif.
-
-## Setiap komponen punya state sendiri
-
-State bersifat **lokal**. Kalau kamu memakai `<Counter />` dua kali, masing-masing punya `count` sendiri. Mengklik yang satu tidak mengubah yang lain. Seperti dua kasir dengan buku catatan masing-masing.
-
-```jsx
-function App() {
   return (
-    <>
-      <Counter />
-      <Counter />
-    </>
+    <button onClick={handleClick}>Donat: {count}</button>
   );
 }
 ```
 
+</TryIt>
+
+React tidak tahu bahwa `count` berubah, jadi tidak ada yang digambar ulang. Dan setiap kali `App` dijalankan lagi, `count` kembali ke 0.
+
+## `useState` mengingat dan memberi tahu
+
+<TryIt>
+
+```jsx
+import { useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button onClick={() => setCount(count + 1)}>Donat: {count}</button>
+  );
+}
+```
+
+</TryIt>
+
+`useState(0)` memberi dua hal:
+
+| Bagian | Gunanya |
+|---|---|
+| `count` | Nilai sekarang. Mulai dari 0 |
+| `setCount` | Menyimpan nilai baru **dan** meminta React menggambar ulang |
+
+## Isian yang diikuti state
+
+<TryIt>
+
+```jsx
+import { useState } from "react";
+
+export default function App() {
+  const [name, setName] = useState("");
+  const [gift, setGift] = useState(false);
+
+  return (
+    <main>
+      <label>
+        Nama <input value={name} onChange={(event) => setName(event.target.value)} />
+      </label>
+      <label>
+        <input type="checkbox" checked={gift} onChange={(event) => setGift(event.target.checked)} /> Kado
+      </label>
+      <p>
+        {name || "..."} {gift && "🎁"}
+      </p>
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+`value` menampilkan state, `onChange` memperbaruinya. Teks memakai `value`, kotak centang memakai `checked`.
+
+## Setiap komponen punya ingatannya sendiri
+
+<TryIt>
+
+```jsx
+import { useState } from "react";
+
+function Counter({ name }) {
+  const [count, setCount] = useState(0);
+  return (
+    <button onClick={() => setCount(count + 1)}>
+      {name}: {count}
+    </button>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <Counter name="Donat" />
+      <Counter name="Pai" />
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+Dua `Counter`, dua `count` yang terpisah. Butuh data yang sama di dua tempat? Simpan di komponen di atasnya, lalu kirim lewat props.
+
 ## Aturan hook
 
-`useState` adalah **hook**, fungsi khusus React yang namanya diawali `use`. Hook punya dua aturan:
+`useState` dan semua yang diawali `use` harus dipanggil di **bagian atas** komponen. Tidak di dalam `if`, `for`, atau fungsi lain.
 
-<Steps>
+## Coba ubah
 
-1. Panggil hook hanya di **tingkat paling atas** komponen. Jangan di dalam `if`, loop, atau fungsi lain.
-2. Panggil hook hanya dari **komponen React** atau custom hook, bukan dari fungsi JavaScript biasa.
+Tambahkan tombol **Kosongkan** yang memanggil `setCount(0)` di contoh kedua.
 
-</Steps>
-
-React mengenali setiap state dari **urutan** pemanggilan hook. Kalau hook dipanggil di dalam `if`, urutannya bisa berubah antar render, dan React jadi tertukar.
+<Exercise id="react-state-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- `count = count + 1`: mengubah langsung, tidak ada render ulang.
-- `count++`: sama saja, dan `count` adalah `const`.
-- `if (open) { const [x, setX] = useState(0); }`
-- `onClick={setCount(count + 1)}`: dipanggil saat render, menyebabkan loop tanpa akhir.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `setCount(count + 1)`
-- Selalu lewat fungsi setter.
-- Hook di baris paling atas komponen.
-- `onClick={() => setCount(count + 1)}`
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Nilainya berubah, tampilannya tidak | `count = count + 1` | `setCount(count + 1)` |
+| `Too many re-renders` | `onClick={setCount(1)}` | `onClick={() => setCount(1)}` |
+| `You provided a value prop to a form field without an onChange handler` | Isian terkunci | Tambahkan `onChange` |
+| `Rendered more hooks than during the previous render` | `useState` di dalam `if` | Pindahkan ke atas |
 
 ## Ringkasan
 
 <Recap>
 
-- Variabel biasa tidak diingat antar render dan tidak memicu render ulang.
-- `const [nilai, setNilai] = useState(awal)` memberi komponen ingatan.
-- Memanggil setter menyimpan nilai baru dan membuat React menggambar ulang.
-- Nilai awal hanya dipakai di render pertama.
-- Setiap pemakaian komponen punya state sendiri.
-- Hook hanya dipanggil di tingkat paling atas komponen.
+- `const [nilai, setNilai] = useState(awal)`.
+- Ubah lewat `setNilai`, jangan langsung.
+- Hook selalu di bagian atas komponen.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-state-01" />
-<Exercise id="react-state-02" />
-<Exercise id="react-state-03" />
+<Exercise id="react-state-05" />
+
+<Exercise id="react-state-06" />

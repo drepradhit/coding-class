@@ -1,128 +1,144 @@
 ---
-title: Double Recursion and Memoization
-description: Why recursive fibonacci is very slow, and how remembering results makes it fast.
+title: "Memoization"
+description: "Remember answers you worked out before and turn millions of steps into dozens."
 track: dsa
 module: Recursion
 order: 3
-duration: 15
 level: menengah
-exercises: [dsa-memo-01, dsa-memo-02, dsa-memo-03]
 tags: [fibonacci, memoization, cache]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [dsa-memo-04, dsa-memo-05, dsa-memo-06, dsa-memo-07]
+updatedAt: 2026-12-24
 ---
 
-## Computing the same thing again and again
+## Goal
 
-<Chat>
-<Say who="kamu">Recursive fibonacci looks elegant, but they say it's very slow. Why?</Say>
-<Say who="bit">Because it redoes the same work hundreds of times. Like Budi forgetting 12 x 12 and recalculating it every time he's asked.</Say>
-</Chat>
+You can spot work that is repeated and speed it up with a `Map`.
 
-Fibonacci: `fib(n) = fib(n-1) + fib(n-2)`, with `fib(0) = 0` and `fib(1) = 1`. The sequence is 0, 1, 1, 2, 3, 5, 8.
+## Before you start
 
-## The call tree of fib(5)
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
-```text
-                    fib(5)
-                  /        \
-             fib(4)        fib(3)
-            /     \        /    \
-        fib(3)  fib(2)  fib(2) fib(1)
-        /   \
-    fib(2) fib(1)
-```
+## Working out the same thing many times
 
-`fib(3)` is computed twice, `fib(2)` three times. For large n the number of calls explodes: `O(2^n)`.
+The Fibonacci numbers: each one is the sum of the two before it: `0, 1, 1, 2, 3, 5, 8, 13, ...`
 
 <TryIt>
+
 ```js
 let calls = 0;
+
 function fib(n) {
   calls++;
   if (n < 2) return n;
   return fib(n - 1) + fib(n - 2);
 }
 
-console.log(fib(15), "calls:", calls);
+for (const n of [5, 10, 20, 25]) {
+  calls = 0;
+  const answer = fib(n);
+  console.log(`fib(${n}) = ${answer}, calls: ${calls}`);
+}
 ```
+
 </TryIt>
 
-## Write results down: memoization
+Each time `n` grows by 5, there are about 11 times as many calls. `fib(50)` needs more than 40 billion.
 
-<KeyTerm term="Memoization">Storing a function call's result in a Map, so the same input isn't computed again.</KeyTerm>
+You can see why in `fib(5)`:
+
+```text
+fib(5)
+├─ fib(4)
+│  ├─ fib(3) ← worked out
+│  └─ fib(2)
+└─ fib(3)    ← worked out AGAIN from scratch
+```
+
+## Write it in a notebook
+
+Before you work something out, check your notes. Afterwards, write it down. This is called **memoization**.
 
 <TryIt>
+
 ```js
-let calls = 0;
 const memo = new Map();
+let calls = 0;
 
 function fib(n) {
   calls++;
   if (n < 2) return n;
-  if (memo.has(n)) return memo.get(n);   // already known
-  const result = fib(n - 1) + fib(n - 2);
-  memo.set(n, result);                   // remember it
-  return result;
+  if (memo.has(n)) return memo.get(n);       // 1. seen before?
+  const answer = fib(n - 1) + fib(n - 2);    // 2. work it out
+  memo.set(n, answer);                       // 3. write it down
+  return answer;
 }
 
-console.log(fib(40), "calls:", calls);
+console.log(fib(50));
+console.log("calls:", calls);
 ```
+
 </TryIt>
 
-<MemorySteps code={`fib(4)\n  fib(3)\n    fib(2) -> 1  save\n    fib(1) -> 1\n  fib(2) -> from memo\nresult 3`} steps={[{ line: 1, vars: { memo: "{}" }, note: "Start with an empty memo." }, { line: 3, vars: { memo: "{2: 1}" }, note: "fib(2) is computed and saved." }, { line: 4, vars: { memo: "{2: 1}" }, note: "fib(1) is a base case." }, { line: 2, vars: { memo: "{2: 1, 3: 2}" }, note: "fib(3) = 1 + 1 = 2, saved." }, { line: 5, vars: { memo: "{2: 1, 3: 2}" }, note: "fib(2) is read from the memo, no recomputing." }, { line: 6, vars: { result: "3" }, note: "fib(4) = 2 + 1 = 3." }]} />
+From tens of billions down to 99 calls. What you pay is memory for the notes, `O(n)`.
 
-Each n is computed once, so time drops from `O(2^n)` to `O(n)`. The price: `O(n)` memory for the memo.
+## Fill it from the bottom
 
-<Compare>
-<Side title="Without memo" tone="coral" good={false}>
+Another way: start with the small ones, without recursion.
 
-`fib(40)` needs about 300 million calls.
+<TryIt>
 
-</Side>
-<Side title="With memo" tone="teal" good>
+```js
+function fib(n) {
+  let previous = 0, current = 1;
+  for (let i = 0; i < n; i++) {
+    [previous, current] = [current, previous + current];
+  }
+  return previous;
+}
 
-`fib(40)` needs only about 79 calls.
+console.log(fib(50));
+```
 
-</Side>
-</Compare>
+</TryIt>
 
-<Callout type="tip">
-Memoization fits when there are many **overlapping subproblems** and the result depends only on the input. This is the foundation of dynamic programming, covered later.
-</Callout>
+You only need the last two numbers, so the memory is `O(1)`. Filling from the bottom like this is the basis of *dynamic programming*.
 
-<Steps>
+## When may you write it down?
 
-1. Create a `memo` Map.
-2. At the start of the function, check whether the input is in the memo.
-3. After computing, store it before returning.
+- The answer is **always the same** for the same input.
+- The same input **comes back often**.
 
-</Steps>
+Do not store `Math.random()` or the current time: those answers are meant to change.
+
+## Another example: climbing stairs
+
+You may take 1 or 2 stairs at a time. In how many ways can you reach stair `n`? Your last step comes from `n - 1` or `n - 2`, so `ways(n) = ways(n - 1) + ways(n - 2)`. The same problem in different clothes.
 
 ## Common mistakes
 
-<Compare>
-<Side title="Memo created inside the function" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| Still slow | The notes are made **inside** the function, so they are always empty | Make them outside, or pass them as a parameter |
+| An answer of `0` is worked out again and again | You check with `if (memo.get(n))` | Use `memo.has(n)` |
+| The answer is out of date | What you stored can change | Do not store it, or clear the notes |
 
-Every call makes a fresh empty Map, which is useless.
-
-</Side>
-<Side title="Memo outside" tone="teal" good>
-
-One Map is shared by all recursive calls.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- Double recursion can recompute the same subproblems.
-- Memoization stores results so each subproblem is computed once.
-- fib goes from `O(2^n)` to `O(n)` with `O(n)` memory.
+- Double recursion often works out the same thing many times.
+- Memoization: check the notes, work it out, write it down.
+- You trade memory for time.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-memo-01" />
-<Exercise id="dsa-memo-02" />
-<Exercise id="dsa-memo-03" />
+<Exercise id="dsa-memo-04" />
+
+<Exercise id="dsa-memo-05" />
+
+<Exercise id="dsa-memo-06" />
+
+<Exercise id="dsa-memo-07" />

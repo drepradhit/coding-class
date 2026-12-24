@@ -1,204 +1,135 @@
 ---
-title: Enums, as const and satisfies
-description: Three ways to store a fixed list of values, the pros and cons of enums, and checking an object without losing its type details.
+title: "as const and satisfies"
+description: "Write a list of choices once and let the type follow. Plus why not `enum`."
 track: typescript
 module: Unions and Narrowing
 order: 3
-duration: 15
 level: menengah
-exercises: [typescript-enum-01, typescript-literal-01, typescript-literal-02]
 tags: [enum, "as const", satisfies, constants]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-enum-04, typescript-enum-05, typescript-enum-06]
+updatedAt: 2026-12-24
 ---
 
-## A list of values that never changes
+## Goal
 
-<Chat>
-<Say who="kamu">I need a list of cup sizes I can loop over for buttons, but I also want the type `"S" | "M" | "L"`. Do I have to write it twice?</Say>
-<Say who="bit">No need. Write the list once with `as const`, then **derive** the type from it. But first, meet `enum`, because you'll definitely find it in other people's code.</Say>
-</Chat>
+You write the list of order statuses in one place, and the type always follows.
 
-## enum: a named list
+## Before you start
 
-`enum` is a TypeScript feature for a set of named constants:
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
+
+## Two lists that have to match
+
+You need the list of statuses to show **and** its type. If you write it twice, one day they differ.
+
+## `as const`: lock the list
+
+```ts
+const statuses = ["new", "paid", "sent"] as const;
+type Status = (typeof statuses)[number]; // "new" | "paid" | "sent"
+
+const current: Status = "paid";
+
+for (const status of statuses) {
+  console.log(status === current ? `> ${status}` : `  ${status}`);
+}
+```
+
+<Output>
+  new
+> paid
+  sent
+</Output>
+
+| Part | Meaning |
+|---|---|
+| `as const` | The contents stay the same, and the type is exactly those texts |
+| `typeof statuses` | The type of this variable |
+| `[number]` | The type of what is at any position |
+
+Add `"cancelled"` to the array, and `Status` grows with it.
+
+## With labels
+
+```ts
+const labels = {
+  new: "New",
+  paid: "Paid",
+  sent: "Sent",
+} as const;
+
+type Status = keyof typeof labels; // "new" | "paid" | "sent"
+
+function show(status: Status) {
+  return labels[status];
+}
+
+console.log(show("paid"));
+```
+
+<Output>
+Paid
+</Output>
+
+`keyof typeof labels` means "all key names in `labels`".
+
+## `satisfies`: make sure it is complete
+
+```ts
+type Status = "new" | "paid" | "sent";
+
+const colors = {
+  new: "gray",
+  paid: "green",
+} satisfies Record<Status, string>;
+```
+
+<Output>
+src/main.ts:6:3 - error TS1360: Type '&#123; new: string; paid: string; &#125;' does not satisfy the expected type 'Record&lt;Status, string>'.
+</Output>
+
+`satisfies` checks without changing the type. A new status without a color shows up at once.
+
+## What about `enum`?
+
+You will see `enum` in other projects. With our settings it is refused:
 
 ```ts
 enum Status {
-  Baru = "baru",
-  Dimasak = "dimasak",
-  Selesai = "selesai",
-}
-
-let s: Status = Status.Baru;
-s = Status.Selesai;
-s = "selesai";
-```
-
-<Output>
-error TS2322: Type '"selesai"' is not assignable to type 'Status'.
-</Output>
-
-Look at the last line: even with the same contents, a plain string isn't allowed. You **must** write `Status.Selesai`.
-
-If you leave out the values, an enum numbers them from 0:
-
-```ts
-enum Direction { Up, Down, Left, Right }   // 0, 1, 2, 3
-```
-
-### Enums aren't erased when compiling
-
-This is what sets enums apart from other types. An `enum` produces a real JavaScript object. The output looks roughly like this:
-
-<TryIt>
-```js
-// Roughly what enum Status compiles to
-var Status;
-(function (Status) {
-  Status["Baru"] = "baru";
-  Status["Dimasak"] = "dimasak";
-  Status["Selesai"] = "selesai";
-})(Status || (Status = {}));
-
-console.log(Status);
-console.log(Status.Dimasak);
-```
-</TryIt>
-
-Because of this, tools like `node app.ts` and tsx that only **strip** types can't handle enums as-is. Many modern teams choose a simpler path: literal unions or `as const`.
-
-## as const: locked tight
-
-Without `as const`, TypeScript infers the widest type it can:
-
-```ts
-const sizes = ["S", "M", "L"];            // string[]
-const sizes2 = ["S", "M", "L"] as const;  // readonly ["S", "M", "L"]
-```
-
-`as const` says "this value will never change, so use the narrowest type and make it readonly". Now we can derive a union from that list:
-
-```ts
-const SIZES = ["S", "M", "L"] as const;
-type Size = (typeof SIZES)[number];   // "S" | "M" | "L"
-
-for (const s of SIZES) {
-  console.log("Tombol ukuran " + s);   // used while the program runs
+  New,
+  Paid,
 }
 ```
 
-How to read `(typeof SIZES)[number]`: "take the type of the SIZES variable, then the type of an element at any numeric position". The list is written **once** and used both as a value and as a type.
-
-For objects the pattern is similar:
-
-```ts
-const STATUS = {
-  Baru: "baru",
-  Dimasak: "dimasak",
-  Selesai: "selesai",
-} as const;
-
-type Status = (typeof STATUS)[keyof typeof STATUS];   // "baru" | "dimasak" | "selesai"
-
-let s: Status = STATUS.Baru;   // allowed
-s = "selesai";                 // also allowed, unlike an enum
-```
-
-<Compare>
-<Side title="enum" tone="sun">
-
-- TypeScript-only syntax.
-- Produces a JavaScript object.
-- You must write `Status.Baru`; plain text is rejected.
-
-</Side>
-<Side title="as const + union" tone="teal" good>
-
-- Plain JavaScript plus types.
-- You write the object yourself, no surprises.
-- Plain `"baru"` and `STATUS.Baru` are both allowed.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-For new projects, start with a plain **literal union**. If you need the list at runtime (for a loop or a dropdown), use `as const`. Understand `enum` so you can read older code.
-</Callout>
-
-## satisfies: check without widening
-
-Sometimes you want TypeScript to check that an object fits a shape while keeping its original narrow type. See the problem first:
-
-```ts
-type Theme = "light" | "dark";
-type Config = { theme: Theme; fontSize: number };
-
-const a: Config = { theme: "dark", fontSize: 16 };
-// a.theme is typed Theme; the "dark" detail is lost
-
-const b = { theme: "dark", fontSize: 16 } satisfies Config;
-// b.theme stays typed "dark", and the shape is still checked
-```
-
-A typo is still caught by `satisfies`:
-
-```ts
-const c = { theme: "drak", fontSize: 16 } satisfies Config;
-```
-
 <Output>
-error TS2322: Type '"drak"' is not assignable to type 'Theme'.
+src/main.ts:1:6 - error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
 </Output>
 
-So: the annotation `: Config` means "treat this as a Config", while `satisfies Config` means "make sure this fits Config, but remember its original details".
+An `enum` is more than a type. It produces JavaScript code, so Node cannot run it directly. Unions and `as const` give you the same without that.
+
+<Exercise id="typescript-enum-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| The type is `string`, not the choices | `as const` is missing | Add it after the array or object |
+| `'statuses' refers to a value, but is being used as a type here` | `typeof` is missing | `(typeof statuses)[number]` |
+| `This syntax is not allowed when 'erasableSyntaxOnly' is enabled` | You used an `enum` | Use a union or `as const` |
 
-```ts
-const SIZES = ["S", "M", "L"];
-type Size = (typeof SIZES)[number];   // becomes string!
-let s: Status = "baru";   // with an enum: rejected
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-const SIZES = ["S", "M", "L"] as const;
-type Size = (typeof SIZES)[number];   // "S" | "M" | "L"
-let s: Status = Status.Baru;
-```
-
-</Side>
-</Compare>
-
-Forgetting `as const` is the most common mistake. Without it, the derived type widens to `string`.
-
-<Steps>
-
-1. Only need a type? Use a literal union: `type Size = "S" | "M" | "L"`.
-2. Need the list at runtime too? Write an array or object `as const`, then derive the type.
-3. Want to check a shape without losing detail? Use `satisfies`.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `enum` creates named constants and produces a real JavaScript object.
-- `as const` makes a value readonly with the narrowest literal types.
-- `(typeof ARR)[number]` derives a union from an `as const` array.
-- `satisfies` checks a shape but keeps the original type.
-- For new code, literal unions and `as const` are usually simpler than enums.
+- `as const` locks the contents, `(typeof list)[number]` takes its type.
+- `keyof typeof object` gives the key names.
+- `satisfies` makes sure nothing is left out.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-enum-01" />
-<Exercise id="typescript-literal-01" />
-<Exercise id="typescript-literal-02" />
+<Exercise id="typescript-enum-05" />
+
+<Exercise id="typescript-enum-06" />

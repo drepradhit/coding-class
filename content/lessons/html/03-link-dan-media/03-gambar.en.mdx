@@ -1,149 +1,115 @@
 ---
-title: Images
-description: Show images with img, write good alt text, pick a file format, and add captions with figure.
+title: "Images"
+description: "Add a donut photo with a size, alternative text and a caption."
 track: html
 module: Links and Media
 order: 3
-duration: 14
 level: pemula
-exercises: [html-gambar-01, html-gambar-02, html-gambar-03]
 tags: [img, alt, figure, figcaption, lazy]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [html-gambar-05, html-gambar-06, html-gambar-07]
+updatedAt: 2026-12-24
 ---
 
-## A page without images feels empty
+## Goal
 
-<Chat>
-<Say who="kamu">I want to put my cat's photo on the web.</Say>
-<Say who="bit">Easy, use `<img>`. But there's one attribute beginners often forget, and it really matters: `alt`. We'll cover it properly.</Say>
-</Chat>
+Your page shows a photo with useful alternative text, and nothing jumps while the photo loads.
 
-<TagAnatomy code='<img src="cat.jpg" alt="Orange cat asleep on the sofa" width="400" height="300">' />
+## Before you start
 
-`<img>` is a *void element*: no content and no closing tag. All its information lives in attributes.
+Get a food photo of your own. Save it in `rani-shop/images` as `donut.jpg`. Phone photos are usually huge. First make it about 1200 pixels wide:
+
+- **Windows:** open it in **Photos**, press the three dots, then **Resize image**.
+- **macOS:** open it in **Preview**, press **Tools**, then **Adjust Size**.
+
+## Four attributes
+
+```html
+<img src="images/donut.jpg" alt="Six sugar donuts on a white plate" width="600" height="400" />
+```
+
+| Attribute | What it does |
+|---|---|
+| `src` | The path to the photo |
+| `alt` | Alternative text, read by screen readers and shown when the photo fails to load |
+| `width`, `height` | The size in pixels, without writing `px` |
+
+With `width` and `height`, the browser reserves the space before the photo arrives. Without them, the text below jumps when it appears. Keep the same proportions as the real photo so it is not squashed.
+
+## Writing `alt`
+
+Imagine describing the photo over the phone.
+
+| Photo | Not useful | Useful |
+|---|---|---|
+| Donuts on a plate | `image` | `Six sugar donuts on a white plate` |
+| The shop | `IMG_2041` | `Rani's shop from the front, with a green door` |
+| A decorative line | `line` | `alt=""`, empty on purpose |
+
+Decoration uses `alt=""` so screen readers skip it. Do not remove the attribute, or the file name gets read out.
+
+## A photo with a caption
 
 <TryIt>
+
 ```html
-<img
-  src="https://picsum.photos/seed/kucing/400/300"
-  alt="A random scene from a sample photo service"
-  width="400"
-  height="300"
->
+<figure>
+  <img
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='%23fde68a'/%3E%3Ccircle cx='150' cy='100' r='60' fill='%23b45309'/%3E%3Ccircle cx='150' cy='100' r='22' fill='%23fde68a'/%3E%3C/svg%3E"
+    alt="One chocolate donut"
+    width="300"
+    height="200"
+  />
+  <figcaption>Chocolate donut, 5,000</figcaption>
+</figure>
 ```
+
 </TryIt>
 
-## Four attributes to remember
+`<figure>` keeps a photo together with its caption, `<figcaption>`. That long `src` is only a small picture made of code, so this example works without a file. In your project, use an ordinary path.
+
+## File formats
+
+| Format | Use it for |
+|---|---|
+| `.jpg` or `.webp` | Photos |
+| `.png` | Pictures with a see-through background |
+| `.svg` | Logos and icons |
+
+## Do it in your project
 
 <Steps>
 
-1. **`src`** (*source*): the image file's address. A relative path like `images/cat.jpg` or a full URL.
-2. **`alt`** (*alternative text*): the image described in words.
-3. **`width`**: the image width in pixels, written as a plain number without `px`.
-4. **`height`**: the image height in pixels.
+1. In the Menu part, add an `<img>` with `src="images/donut.jpg"`.
+2. Write an `alt` that describes your photo.
+3. Fill in `width` and `height` to match its proportions.
+4. Wrap it in `<figure>` and add a `<figcaption>`.
+5. Change the file name in `src` for a moment. Your `alt` text appears. Change it back.
 
 </Steps>
 
-### Why do `width` and `height` matter?
+## Common mistakes
 
-Images load more slowly than text. Without a size, the browser doesn't know how much room to save. When the image finally arrives, the text below suddenly **jumps** down. Ever tried to tap a button and it moved because an image popped in? That's what `width` and `height` prevent.
-
-## Writing good `alt` text
-
-`alt` is read aloud by screen readers for blind users, shown when the image fails to load, and used by Google to understand your image.
-
-<Scene action="think" say="If I couldn't see the picture, what would I need to know?">
-
-Imagine describing the picture to a friend over the phone. What would you say? That's good `alt` text.
-
-</Scene>
-
-<Compare>
-<Side title="Not great" tone="coral" good={false}>
-
-- `alt="image"` (everyone knows it's an image)
-- `alt="IMG_2041.jpg"`
-- `alt="cute cat funny cat orange cat sofa cat"` (keyword stuffing)
-- No `alt` at all.
-
-</Side>
-<Side title="Good" tone="teal" good>
-
-- `alt="Orange cat curled up asleep on a grey sofa"`
-- Short, specific, and describes the content.
-- No need to start with "Image of..." or "Photo of...".
-
-</Side>
-</Compare>
-
-One exception. If an image is **purely decorative** (say, an ornamental line), write an empty `alt=""`. Screen readers skip it. Empty isn't the same as missing: `alt=""` means "skip on purpose", while with no `alt` a screen reader may read out the file name.
-
-See what happens when an image fails to load:
-
-<TryIt>
-```html
-<img src="images/missing.jpg" alt="Fried rice with a fried egg and crackers" width="300" height="200">
-```
-</TryIt>
-
-## Choosing a file format
-
-```text
-JPG / JPEG  photos and images with many colors      small files
-PNG         images with transparent backgrounds, screenshots
-SVG         logos and icons, sharp at any size
-WebP / AVIF modern formats, smaller than JPG and PNG
-GIF         simple animation (a short video is usually better)
-```
-
-<Callout type="tip">
-A phone camera photo can be 5 MB. Before putting it on the web, shrink it with a free image compressor, ideally under 200 KB. Visitors on limited data will thank you.
-</Callout>
-
-## Images with captions: `<figure>`
-
-When an image needs a caption, like a newspaper photo, wrap it in `<figure>` and write the caption in `<figcaption>`:
-
-<TryIt>
-```html
-<figure>
-  <img src="https://picsum.photos/seed/pantai/360/220" alt="White sand beach with calm waves" width="360" height="220">
-  <figcaption>Our favorite beach on a family holiday, 2025.</figcaption>
-</figure>
-```
-</TryIt>
-
-<DomTree html={`<figure><img src="beach.jpg" alt="White sand beach"><figcaption>Our favorite beach, 2025.</figcaption></figure>`} />
-
-`alt` and `figcaption` have different jobs: `alt` **replaces** the image for people who can't see it, `figcaption` **adds** information for everyone.
-
-## Loading images later: `loading="lazy"`
-
-Long pages with many images can be slow. Add `loading="lazy"` to images far down the page. The browser only loads them as the visitor scrolls near.
-
-```html
-<img src="gallery-12.jpg" alt="Pineapple tarts in a glass jar" width="300" height="300" loading="lazy">
-```
-
-<Callout type="warning">
-Don't put `loading="lazy"` on the image at the very top that's visible right away, like a banner. That one should load as fast as possible.
-</Callout>
+| What you see | Cause | Fix |
+|---|---|---|
+| A broken image icon | The path or file name is wrong | Check the extension and upper and lower case |
+| A squashed photo | `width` and `height` are out of proportion | Match the proportions of the real photo |
+| A slow page | A 5 MB photo straight from a phone | Shrink it to under 300 KB |
 
 ## Summary
 
 <Recap>
 
-- `<img>` is a void element with `src`, `alt`, `width` and `height`.
-- `alt` describes the image briefly and specifically. Decorative images use `alt=""`.
-- `width` and `height` stop the page jumping as images load.
-- JPG for photos, PNG for transparency, SVG for logos, WebP for small files.
-- `<figure>` and `<figcaption>` for captioned images.
-- `loading="lazy"` for images far down the page.
+- `src` points at the file, `alt` describes it.
+- `width` and `height` stop the page from jumping.
+- `<figure>` and `<figcaption>` for a photo with a caption.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-gambar-01" />
-<Exercise id="html-gambar-02" />
-<Exercise id="html-gambar-03" />
+<Exercise id="html-gambar-05" />
+
+<Exercise id="html-gambar-06" />
+
+<Exercise id="html-gambar-07" />

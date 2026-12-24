@@ -1,113 +1,120 @@
 ---
-title: Flowcharts
-description: Draw an algorithm's flow with standard shapes so its logic is easy to see and check.
+title: "Flowcharts"
+description: "Draw the decisions in your program, then follow the path with your finger."
 track: mulai-ngoding
 module: Programming Logic
 order: 2
-duration: 8
 level: pemula
-exercises: [mulai-ngoding-flowchart-01, mulai-ngoding-flowchart-02, mulai-ngoding-flowchart-03]
 tags: [flowchart, diagram, logic, condition]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [mulai-ngoding-flowchart-04, mulai-ngoding-flowchart-05, mulai-ngoding-flowchart-06]
+updatedAt: 2026-12-24
 ---
 
-A long algorithm can be hard to follow as a plain list. A **flowchart** draws it as a diagram, so the flow and branches are visible at a glance.
+## Goal
 
-<Chat>
-<Say who="kamu">Why draw when I can just write the code?</Say>
-<Say who="bit">It's like a map before a trip. With a map you can spot a dead end before you leave.</Say>
-</Chat>
+You can read and draw a flowchart with one question, then find a path that was forgotten.
 
-## The basic shapes
+## Before you start
 
-Flowcharts use standard shapes so everyone reads them the same way:
+Get pen and paper. A drawing app is fine too, such as draw.io.
 
-- **Oval** (terminal): start or end.
-- **Rectangle** (process): one step or action.
-- **Diamond** (decision): a yes/no question, the flow branches.
-- **Parallelogram** (input/output): receive or show data.
-- **Arrow** (flow): shows the next step.
+## Four shapes
 
-## Example: crossing the road
+| Shape | Meaning | Example |
+|---|---|---|
+| Oval | Start and end | Start |
+| Slanted box | Input and output | Show the total |
+| Box | Process | total = price × amount |
+| Diamond | A question answered with yes or no | total ≥ 50000? |
 
-The crossing algorithm as a flowchart. Run it to see the diagram:
+Arrows show the next step. A diamond always has **two** arrows going out.
 
-<TryIt>
-```html
-<style>
-  body { font-family: system-ui, sans-serif; display: grid; justify-items: center; gap: 6px; padding: 16px; }
-  .oval { padding: 8px 24px; border-radius: 999px; background: #d9f4e6; }
-  .proses { padding: 10px 20px; background: #dce8fb; }
-  .keputusan { width: 110px; height: 110px; display: grid; place-items: center; text-align: center; font-size: 13px; background: #fff3d6; transform: rotate(45deg); }
-  .keputusan span { transform: rotate(-45deg); }
-  .panah { color: #71717a; }
-  .cabang { display: flex; gap: 24px; align-items: center; font-size: 13px; }
-</style>
-<div class="oval">Start</div>
-<div class="panah">↓</div>
-<div class="proses">Look right and left</div>
-<div class="panah">↓</div>
-<div class="keputusan"><span>Road clear?</span></div>
-<div class="cabang">
-  <span>No → wait, then look again</span>
-  <span>Yes ↓</span>
-</div>
-<div class="proses">Cross</div>
-<div class="panah">↓</div>
-<div class="oval">End</div>
+## Example: free delivery
+
+Rani gives free delivery on orders of at least 50,000. Otherwise delivery costs 10,000.
+
+```text
+        ( Start )
+            |
+      / read total /
+            |
+     < total >= 50000? >
+       |            |
+      yes           no
+       |            |
+ [delivery = 0] [delivery = 10000]
+       |            |
+       +-----+------+
+             |
+  / show total + delivery /
+             |
+         ( End )
 ```
-</TryIt>
 
-Look at the "Road clear?" diamond. If the answer is **no**, the flow returns to "Look right and left". An arrow going back up like this marks a **loop**.
+Follow it with your finger for an order of 60,000: you go left, delivery is 0. For 30,000: you go right and pay 40,000.
 
-## Rules for reading flowcharts
-
-- There is always one **Start** and at least one **End**.
-- Every diamond has exactly two exits: yes and no.
-- Follow the arrows. No box should be unreachable or a dead end without an outgoing arrow.
-
-<Callout type="tip">
-To draw flowcharts on a computer you can use a free tool like draw.io (diagrams.net). Paper works too. What matters is the logic, not how neat the drawing is.
-</Callout>
-
-## Why bother drawing?
-
-A flowchart helps you find logic mistakes **before** writing code. For example, if a decision's "no" branch was never drawn, you instantly notice a case nobody handles. In code, mistakes like this are often discovered only when other people use the program.
-
-## From flowchart to code
-
-The crossing flowchart translates directly into code:
+The diamond becomes `if` in code:
 
 <TryIt>
+
 ```js
-let carsPassing = 3; // pretend 3 cars must pass first
+const total = 30000;
+let delivery = 0;
 
-console.log("Look right and left");
-while (carsPassing > 0) {
-  console.log("Cars still coming, wait...");
-  carsPassing = carsPassing - 1;
-  console.log("Look right and left");
+if (total >= 50000) {
+  delivery = 0;
+} else {
+  delivery = 10000;
 }
-console.log("Road is clear, cross!");
+
+console.log(total + delivery);
 ```
+
 </TryIt>
 
-The diamond becomes the `while` condition, and the arrow going back up becomes the loop.
+<Output>
+40000
+</Output>
 
-## Recap
+## Test exactly at the limit
+
+Try `total = 50000`. The sign is `>=` (greater than or equal to), so delivery is free. With `>`, a customer who spends exactly 50,000 would have to pay.
+
+Always test three numbers: below the limit, exactly on it, and above it.
+
+## Draw your own
+
+<Steps>
+
+1. Draw a flowchart for "take an umbrella or not".
+2. Label the two arrows **yes** and **no**.
+3. Follow both paths. Each one must reach **End**.
+
+</Steps>
+
+## Common mistakes
+
+| Mistake | Result | Fix |
+|---|---|---|
+| A diamond has only one arrow | The program does not know what to do when the answer is no | Always draw two arrows |
+| The question cannot be answered with yes or no | It cannot become an `if` | Change "What is the total?" to "total ≥ 50000?" |
+| A path never reaches the end | The program stops halfway or runs forever | Follow every path with your finger |
+
+## Summary
 
 <Recap>
 
-- A flowchart draws an algorithm as a diagram.
-- Oval for start/end, rectangle for process, diamond for decision, parallelogram for input/output.
-- Every decision has two branches: yes and no.
-- An arrow going back up marks a loop.
-- Flowcharts help find logic errors before writing code.
+- A box is a process, a diamond is a yes or no question.
+- One diamond becomes one `if` and `else`.
+- Test below, exactly on and above the limit.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-flowchart-01" />
-<Exercise id="mulai-ngoding-flowchart-02" />
-<Exercise id="mulai-ngoding-flowchart-03" />
+<Exercise id="mulai-ngoding-flowchart-04" />
+
+<Exercise id="mulai-ngoding-flowchart-05" />
+
+<Exercise id="mulai-ngoding-flowchart-06" />

@@ -1,19 +1,64 @@
 ---
-title: Halo, Go
-description: Tulis program Go pertamamu, kenali package main dan fmt, lalu jalankan dengan go run.
+title: "Pasang Go dan Program Pertama"
+description: "Dari laptop kosong sampai program Go pertamamu tampil di terminal."
 track: go
 module: Dasar Go
 order: 1
-duration: 6
 level: pemula
-exercises: [go-halo-01, go-halo-02]
 tags: [package, import, fmt, Println, go run]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [go-halo-03, go-halo-04, go-halo-05]
+updatedAt: 2026-12-24
 ---
 
-Go dibuat di Google untuk server yang cepat dan kode yang mudah dibaca tim besar. Docker dan Kubernetes ditulis dengan Go.
+## Tujuan
 
-## Program pertama
+Laptopmu punya Go, dan kamu sudah menulis serta menjalankan programmu sendiri.
+
+## Sebelum mulai
+
+- Laptop atau komputer. HP tidak bisa dipakai untuk course ini.
+- [VS Code](https://code.visualstudio.com).
+- Bisa memakai `cd` di terminal. Belum? Lihat [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## 1. Pasang Go
+
+<Steps>
+
+1. Buka [go.dev/dl](https://go.dev/dl/).
+2. Unduh installer di bagian **Featured downloads** untuk sistemmu: `.msi` untuk Windows, `.pkg` untuk macOS. Mac dengan chip Apple memakai **ARM64**.
+3. Buka file-nya, lalu tekan **Next** atau **Continue** sampai selesai.
+
+</Steps>
+
+**Linux:** ikuti tab Linux di [go.dev/doc/install](https://go.dev/doc/install).
+
+Tutup terminal, buka yang baru, lalu periksa:
+
+```bash
+go version
+```
+
+Course ini butuh Go **1.23 atau lebih baru**. Di VS Code, pasang extension **Go**. Kalau muncul tawaran memasang alat tambahan, pilih **Install All**.
+
+## 2. Buat folder proyek
+
+<Steps>
+
+1. Buat folder `belajar-go`, lalu buka lewat **File → Open Folder**.
+2. Buka **Terminal → New Terminal**, lalu jalankan ini **sekali saja**:
+
+   ```bash
+   go mod init belajar
+   ```
+
+   Muncul file `go.mod`. Itu menandai folder ini sebagai proyek Go.
+
+</Steps>
+
+## 3. Tulis dan jalankan
+
+Buat folder `hello`, lalu file `main.go` di dalamnya:
 
 ```go
 package main
@@ -21,77 +66,80 @@ package main
 import "fmt"
 
 func main() {
-    fmt.Println("Halo, Go!")
-    fmt.Println("6 x 7 =", 6*7)
+	fmt.Println("Halo, Go!")
+	fmt.Printf("Harga donat: Rp%d\n", 3500*2)
 }
+```
+
+```bash
+go run ./hello
 ```
 
 <Output>
 Halo, Go!
-6 x 7 = 42
+Harga donat: Rp7000
 </Output>
 
-<Flow>
-<FlowStep icon="home" title="package main">Ini program yang bisa dijalankan</FlowStep>
-<FlowStep icon="bag" title='import "fmt"'>Ambil alat format teks</FlowStep>
-<FlowStep icon="walk" title="func main()">Program mulai di sini</FlowStep>
-</Flow>
+| Bagian | Artinya |
+|---|---|
+| `package main` | File ini sebuah program, bukan hanya alat bantu |
+| `import "fmt"` | Pakai paket untuk menampilkan tulisan |
+| `func main()` | Program mulai dari sini |
+| `fmt.Println(...)` | Tampilkan satu baris |
+| `fmt.Printf("... %d\n", 7000)` | Tampilkan dengan format. `%d` diganti angkanya, `\n` pindah baris |
 
-<Chat>
-<Say who="kamu">Kok nggak ada titik koma?</Say>
-<Say who="bit">Go menambahkannya otomatis di akhir baris. Kamu juga tidak perlu memikirkan gaya penulisan: perintah `gofmt` merapikan semua kode Go jadi satu gaya yang sama.</Say>
-</Chat>
+Setiap contoh di course ini punya folder sendiri, karena satu folder hanya boleh berisi satu `main`.
 
-## Menjalankan
+## Go tidak suka yang tidak dipakai
 
-```bash
-go run main.go      # compile lalu langsung jalankan
-go build main.go    # buat file program yang bisa dibagikan
-```
-
-<Callout type="warning">
-Go itu tegas: **import atau variabel yang tidak dipakai membuat compile gagal**. Ini menjaga kode tetap bersih.
-</Callout>
-
-## Println dan Printf
+Ubah `hello/main.go` menjadi:
 
 ```go
-name := "Rani"
-level := 7
-fmt.Println("Pemain:", name, "level", level)
-fmt.Printf("%s naik ke level %d\n", name, level+1)
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func main() {
+	fmt.Println("Halo, Go!")
+}
+```
+
+```bash
+go run ./hello
 ```
 
 <Output>
-Pemain: Rani level 7
-Rani naik ke level 8
+hello/main.go:5:2: "os" imported and not used
 </Output>
 
-<Compare>
-<Side title="Println" tone="teal">
+Ini bukan peringatan, melainkan error. Variabel yang tidak dipakai juga ditolak. Hapus baris `"os"`, dan programnya jalan lagi. Extension Go di VS Code melakukannya otomatis saat kamu menyimpan.
 
-Memberi spasi di antara nilai dan baris baru di akhir.
+<Exercise id="go-halo-03" />
 
-</Side>
-<Side title="Printf" tone="sky">
+## Kesalahan yang sering terjadi
 
-Mengikuti pola: `%s` teks, `%d` bilangan bulat, `%v` nilai apa saja, `%.2f` pecahan 2 digit.
-
-</Side>
-</Compare>
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `go` is not recognized, atau `command not found` | Terminalnya dibuka sebelum Go dipasang | Tutup semua terminal, buka lagi |
+| `go: go.mod file not found` | Terminal ada di folder lain, atau `go mod init` belum dijalankan | Pindah ke `belajar-go` |
+| `"os" imported and not used` | Paket tidak dipakai | Hapus dari `import` |
+| `main redeclared in this block` | Dua `main` di folder yang sama | Satu folder untuk satu program |
 
 ## Ringkasan
 
 <Recap>
 
-- Program Go dimulai dari `func main()` di `package main`.
-- `fmt.Println` menampilkan nilai, `fmt.Printf` memakai pola `%s`, `%d`, `%v`.
-- `go run` menjalankan, `go build` membuat program.
-- Import dan variabel yang tidak dipakai = error.
+- `go mod init` sekali untuk setiap proyek.
+- `go run ./folder` menjalankan sebuah program.
+- Import dan variabel yang tidak dipakai adalah error.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="go-halo-01" />
-<Exercise id="go-halo-02" />
+<Exercise id="go-halo-04" />
+
+<Exercise id="go-halo-05" />

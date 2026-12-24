@@ -12,11 +12,11 @@ import { MobileMenu } from "./MobileMenu";
 export async function TopBar() {
   const m = await getMessages();
   return (
-    <header className="@container/header sticky top-0 z-30 flex h-16 items-center gap-2 border-b-[3px] border-ink bg-surface px-2 sm:gap-4 sm:px-5 lg:px-8">
+    <header data-topbar="" className="@container/header sticky top-0 z-30 flex h-16 items-center gap-2 border-b-[3px] border-ink bg-surface px-2 sm:gap-4 sm:px-5 lg:px-8">
       <Link href="/dashboard" aria-label={m.nav.homeLink} className="grid size-11 shrink-0 place-items-center md:hidden">
         <Logo withText={false} className="max-sm:[&>svg]:size-9" />
       </Link>
-      <Hud className="max-sm:flex-col max-sm:items-start max-sm:gap-0 max-sm:text-small sm:max-lg:gap-3" />
+      <Hud className="md:@max-[42rem]/header:hidden max-sm:flex-col max-sm:items-start max-sm:gap-0 max-sm:text-small sm:max-lg:gap-3" />
       <div className="@container/actions flex flex-1 items-center justify-end gap-2.5 sm:gap-4 max-md:[&>a.pixel-btn]:px-3">
         <SearchButton className="hidden w-56 @min-[52rem]/header:flex @min-[58rem]/header:w-72" />
         <SearchButton variant="icon" className="max-md:size-11 max-md:shadow-none @min-[52rem]/header:hidden" />

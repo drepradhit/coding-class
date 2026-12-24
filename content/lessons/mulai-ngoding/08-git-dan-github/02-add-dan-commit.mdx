@@ -1,106 +1,89 @@
 ---
-title: Add dan Commit
-description: Alur dasar Git, yaitu cek status, menyiapkan perubahan dengan add, lalu menyimpannya dengan commit.
+title: "Add dan commit"
+description: "Simpan dua versi sebuah file, lalu lihat riwayatnya."
 track: mulai-ngoding
 module: Git dan GitHub
 order: 2
-duration: 12
 level: pemula
-exercises: [mulai-ngoding-commit-01, mulai-ngoding-commit-02, mulai-ngoding-commit-03]
 tags: [git, add, commit, status, log]
-updatedAt: 2026-12-07
+duration: 14
+exercises: [mulai-ngoding-commit-04, mulai-ngoding-commit-05, mulai-ngoding-commit-06]
+updatedAt: 2026-12-24
 ---
 
-Setelah punya repositori, saatnya menyimpan pekerjaanmu. Alurnya selalu sama dan akan kamu pakai ribuan kali: cek, siapkan, simpan.
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kenapa harus dua langkah, add lalu commit? Tidak bisa langsung simpan?</Say>
-<Say who="bit">Bayangkan mengemas kardus pindahan. `add` itu memasukkan barang ke kardus, `commit` itu menutup dan memberi label kardusnya. Kamu bisa memilih barang mana yang masuk kardus yang sama.</Say>
-</Chat>
+Kamu bisa menyimpan perubahan dengan `git add` dan `git commit`, dan membaca riwayatnya.
 
-## Tiga area kerja
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="code" title="Folder kerja">Tempat kamu mengubah file</FlowStep>
-<FlowStep icon="bag" title="Staging">Perubahan yang sudah dipilih untuk disimpan</FlowStep>
-<FlowStep icon="database" title="Riwayat">Commit yang sudah tersimpan</FlowStep>
-</Flow>
+Kamu sudah tahu `git init` dan `git status` dari materi [sebelumnya](/belajar/mulai-ngoding/git-dan-github/apa-itu-git). Latihannya memakai terminal di halaman ini.
 
-`git add` memindahkan perubahan dari folder kerja ke staging. `git commit` memindahkan staging ke riwayat.
+## Dua langkah menyimpan
 
-## Alur lengkap
+Bayangkan mengirim paket.
 
-<Steps>
+| Langkah | Perintah | Seperti |
+|---|---|---|
+| Pilih | `git add menu.txt` | Memasukkan barang ke kardus |
+| Simpan | `git commit -m "Tambah menu"` | Menutup kardus dan menulis labelnya |
 
-1. Buat atau ubah file, misalnya `index.html`.
-2. `git status` untuk melihat apa yang berubah.
-3. `git add index.html` untuk menyiapkannya.
-4. `git commit -m "Add home page"` untuk menyimpan.
-5. `git log --oneline` untuk melihat riwayat.
+Kenapa dua langkah? Supaya kamu bisa memilih. Dari lima file yang berubah, mungkin hanya dua yang termasuk satu pekerjaan.
 
-</Steps>
+## Lihat prosesnya
 
-```bash
-git status
-git add index.html
-git commit -m "Add home page"
-git log --oneline
-```
+File baru belum dicatat. Git menyebutnya **untracked**:
 
-<Output>
-[main 3f2a9c1] Add home page
- 1 file changed, 5 insertions(+)
-3f2a9c1 Add home page
-</Output>
+<Run before={"git config --global user.name \"Budi\"\ngit config --global user.email \"budi@contoh.com\"\nmkdir resep\ncd resep\ngit init"} cmd={"echo \"Donat 5000\" > menu.txt\ngit status"} />
 
-Untuk menyiapkan semua perubahan sekaligus, pakai `git add -A`.
+Pilih filenya, lalu lihat lagi:
 
-## Menulis pesan commit yang baik
+<Run before={"git config --global user.name \"Budi\"\ngit config --global user.email \"budi@contoh.com\"\nmkdir resep\ncd resep\ngit init\necho \"Donat 5000\" > menu.txt"} cmd={"git add menu.txt\ngit status"} />
 
-<Compare>
-<Side title="Kurang baik" tone="coral" good={false}>
+Sekarang `menu.txt` ada di bawah **Changes to be committed**. Artinya sudah di dalam kardus, tapi belum disimpan. Simpan:
 
-- `update`
-- `asdf`
-- `perubahan banyak sekali`
+<Run before={"git config --global user.name \"Budi\"\ngit config --global user.email \"budi@contoh.com\"\nmkdir resep\ncd resep\ngit init\necho \"Donat 5000\" > menu.txt\ngit add menu.txt"} cmd={"git commit -m \"Tambah menu donat\"\ngit log --oneline"} />
 
-</Side>
-<Side title="Lebih baik" tone="teal" good>
+Kode seperti ini di depan pesan adalah nomor commit. Di laptopmu kodenya akan berbeda.
 
-- `Add contact form to home page`
-- `Fix typo in the header`
-- `Change button color to teal`
+## Praktik
 
-</Side>
-</Compare>
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-Pesan yang baik singkat, memakai kata kerja, dan menjelaskan apa yang berubah. Satu commit sebaiknya berisi satu perubahan yang masuk akal.
+<Exercise id="mulai-ngoding-commit-04" />
 
-<Callout type="tip">
-Commit kecil dan sering. Kalau suatu hari ada yang rusak, riwayat yang rapi membuatmu bisa kembali ke titik yang masih benar.
-</Callout>
+## Menulis pesan yang berguna
 
-## Kalau salah commit
+Pesan menjawab: "Commit ini melakukan apa?"
 
-Jangan panik. Untuk memperbaiki pesan commit terakhir yang belum dibagikan:
+| Kurang berguna | Berguna |
+|---|---|
+| `update` | `Tambah harga bolu` |
+| `fix` | `Perbaiki salah ketik di judul` |
+| `asdf` | `Hapus menu yang sudah habis` |
 
-```bash
-git commit --amend -m "Add home page with logo"
-```
+Commit setiap kali satu hal selesai, bukan sekali di akhir hari.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `nothing added to commit` | Lupa `git add` | Pilih filenya, lalu commit lagi |
+| Perubahan terbaru tidak ikut | File diubah setelah `git add` | Jalankan `git add` sekali lagi |
+| Terbuka layar aneh yang tidak bisa ditutup | Lupa `-m`, jadi Git membuka editor Vim | Ketik `:q!`, tekan Enter, lalu ulangi dengan `-m` |
 
 ## Ringkasan
 
 <Recap>
 
-- Alurnya: `git status`, `git add`, `git commit`.
-- `add` menyiapkan perubahan, `commit` menyimpannya sebagai titik simpan.
-- `git log --oneline` menampilkan riwayat ringkas.
-- Tulis pesan commit yang singkat dan jelas, dan commit sering.
+- `git add` memilih, `git commit` menyimpan.
+- `git status` di antara setiap langkah membuatmu tidak tersesat.
+- Pesan commit menjelaskan satu perubahan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="mulai-ngoding-commit-01" />
-<Exercise id="mulai-ngoding-commit-02" />
-<Exercise id="mulai-ngoding-commit-03" />
+<Exercise id="mulai-ngoding-commit-05" />
+
+<Exercise id="mulai-ngoding-commit-06" />

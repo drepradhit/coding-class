@@ -1,89 +1,167 @@
 ---
-title: let, var, and Types
-description: Tell constants and variables apart, meet Swift's basic types, and convert types explicitly.
+title: "let, var and Types"
+description: "Store a name, a quantity and a price, then ask the user."
 track: swift
 module: Swift Basics
 order: 2
-duration: 6
 level: pemula
-exercises: [swift-variabel-01, swift-variabel-02]
 tags: [let, var, Int, Double, String, Bool, type inference]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [swift-variabel-03, swift-variabel-04, swift-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## let or var
+## Goal
 
-<Compare>
-<Side title="let" tone="teal" good>
+You can store data in the right type and read what a user types.
 
-A **constant**: set once. Swift recommends it whenever the value doesn't change.
+## Before you start
 
-</Side>
-<Side title="var" tone="sky">
+Swift from the [first lesson](/belajar/swift/dasar-swift/halo-swift), and the folder `learn-swift` open in VS Code together with its terminal.
 
-A **variable**: may be replaced.
+## Store an order
 
-</Side>
-</Compare>
+Create `order.swift`:
 
 ```swift
-let birthYear = 2009
-var hp = 100
-hp -= 35
-// birthYear = 2010   // error: cannot assign to value: 'birthYear' is a 'let' constant
-print(hp)
+let name = "Sari"
+var quantity = 3
+let price = 7000
+let discount = 0.1
+let member: Bool = true
+
+quantity += 1
+let total = quantity * price
+
+print("\(name) (\(name.count) letters)")
+print("Total: \(total)")
+print("Member: \(member)")
+print("After discount: \(Double(total) * (1 - discount))")
+print(7 / 2, 7.0 / 2)
+```
+
+```bash
+swift order.swift
 ```
 
 <Output>
-65
+Sari (4 letters)
+Total: 28000
+Member: true
+After discount: 25200.0
+3 3.5
 </Output>
 
-<Callout type="tip">
-If you use `var` but never change it, Xcode suggests switching to `let`.
-</Callout>
+| Word | Meaning |
+|---|---|
+| `let` | The value is fixed. Try this first |
+| `var` | The value may change |
 
-## Basic types
+| Type | For |
+|---|---|
+| `Int` | Whole numbers |
+| `Double` | Numbers with decimals |
+| `Bool` | `true` or `false` |
+| `String` | Text |
 
-<Flow>
-<FlowStep icon="list" title="Int">Whole numbers</FlowStep>
-<FlowStep icon="money" title="Double">Decimals</FlowStep>
-<FlowStep icon="check" title="Bool">true / false</FlowStep>
-<FlowStep icon="code" title="String">Text</FlowStep>
-</Flow>
+Swift works out the type from the value. `let member: Bool` writes it down yourself.
+
+## Two things Swift refuses
+
+Changing a `let`. Create `fixed.swift`:
 
 ```swift
-let level = 4                // Int
-let speed = 1.25             // Double
-let online = true            // Bool
-let price: Double = 15000    // type written out
+let price = 7000
+price = 8000
+```
 
-let total = Double(level) * speed
-print(total)
-print(Int("42")! + 1)
+```bash
+swift fixed.swift
 ```
 
 <Output>
-5.0
-43
+fixed.swift:2:1: error: cannot assign to value: 'price' is a 'let' constant
+1 | let price = 7000
+  | `- note: change 'let' to 'var' to make it mutable
+2 | price = 8000
+  | `- error: cannot assign to value: 'price' is a 'let' constant
+3 | 
 </Output>
 
-<Callout type="important">
-Swift never mixes types silently. `level * speed` (Int times Double) is rejected. Convert it yourself with `Double(level)`.
-</Callout>
+Mixing `Int` and `Double`. Create `mix.swift`:
 
-`Int("42")` gives an **optional**, because the text might not be a number. The `!` force-opens it. A safer way is in the Optionals lesson.
+```swift
+let total = 28000
+let discount = 0.1
+print(total * discount)
+```
+
+```bash
+swift mix.swift
+```
+
+<Output>
+mix.swift:3:13: error: binary operator '*' cannot be applied to operands of type 'Int' and 'Double'
+1 | let total = 28000
+2 | let discount = 0.1
+3 | print(total * discount)
+  |             |- error: binary operator '*' cannot be applied to operands of type 'Int' and 'Double'
+  |             `- note: overloads for '*' exist with these partially matching parameter lists: (Double, Double), (Duration, Double), (Int, Int)
+4 | 
+</Output>
+
+Convert one of them first: `Double(total) * discount`.
+
+## Ask the user
+
+Create `ask.swift`:
+
+```swift
+print("Name: ", terminator: "")
+let name = readLine() ?? ""
+
+print("Quantity: ", terminator: "")
+if let quantity = Int(readLine() ?? "") {
+    print("\(name): Rp\(quantity * 7000)")
+} else {
+    print("That is not a number.")
+}
+```
+
+```bash
+swift ask.swift
+```
+
+<Output>
+Name: Sari Dewi
+Quantity: 3
+Sari Dewi: Rp21000
+</Output>
+
+`readLine()` always gives text. `Int(...)` tries to convert it, and `if let` only runs when that works. You learn more in [Optionals](/belajar/swift/optional-dan-koleksi/optional).
+
+<Exercise id="swift-variabel-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `cannot assign to value: 'price' is a 'let' constant` | You change a `let` | `var`, if it really has to change |
+| `binary operator '*' cannot be applied to operands of type 'Int' and 'Double'` | The types differ | `Double(total)` |
+| `7 / 2` gives `3` | Both are `Int` | `7.0 / 2` |
 
 ## Summary
 
 <Recap>
 
-- `let` for constants, `var` for variables. Prefer `let`.
-- Basic types: `Int`, `Double`, `Bool`, `String`.
-- Conversions are explicit: `Double(x)`, `Int("42")`.
+- `let` first, `var` when it changes.
+- Types do not mix. Convert with `Double(...)`, `Int(...)` or `String(...)`.
+- `readLine()` reads text.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="swift-variabel-01" />
-<Exercise id="swift-variabel-02" />
+<Exercise id="swift-variabel-04" />
+
+<Exercise id="swift-variabel-05" />

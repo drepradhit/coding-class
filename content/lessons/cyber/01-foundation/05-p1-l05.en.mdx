@@ -1,0 +1,88 @@
+---
+title: "How the internet works"
+description: "Follow each stage yourself, from typing an address to seeing the page."
+track: cyber
+module: "Security foundations"
+order: 5
+duration: 15
+level: pemula
+exercises: [cyber-p1-l05-02, cyber-p1-l05-03]
+tags: [cyber, foundation]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can explain, and carry out, what happens when someone opens a website.
+
+## Before you start
+
+Nothing to install. Every command goes to the practice site `toko.lab`.
+
+## Three stages
+
+You type `toko.lab` and press Enter. In under a second, this happens:
+
+<Steps>
+
+1. **Finding the address.** Computers use numbers, not names. Yours asks **DNS**: "what is the address of `toko.lab`?" The answer is an **IP** address.
+2. **Connecting.** Your computer sends packets to that address. **Routers** pass them from network to network until they reach the server.
+3. **Asking for the page.** The browser says "the home page, please". The server replies with its content and the browser draws it.
+
+</Steps>
+
+## Stage 1 in the terminal
+
+`dig` asks DNS. `+short` keeps the answer short.
+
+<Run cmd={"dig +short aman.lab"} />
+
+## Stage 2 in the terminal
+
+`ping` sends a small packet and waits for a reply. `-c 2` means twice only.
+
+<Run cmd={"ping -c 2 aman.lab"} />
+
+`time=` is how long the round trip took. `0.0% packet loss` means every packet was answered.
+
+## Stage 3 in the terminal
+
+`curl` asks for a page the way a browser does, but gives you the text.
+
+<Run cmd={"curl http://aman.lab/"} />
+
+That is the raw HTML. A browser turns this text into the page you see.
+
+## The second visit is faster
+
+Your computer keeps the DNS answer for a while. That is a **cache**. Until it expires, stage 1 is skipped.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p1-l05-02" />
+
+## Common mistakes
+
+| Mistake | What it really means |
+|---|---|
+| Reading `curl: (6) Could not resolve host` as "the server is down" | Stage 1 failed: the name was not found. Check the spelling |
+| Reading `curl: (7) Failed to connect` as "wrong name" | Stage 2 failed: the address exists but nothing listens on that port |
+| Thinking DNS sends the page | DNS only gives the address. The web server sends the page |
+
+## Summary
+
+<Recap>
+
+- Opening a site = find the address (DNS), connect (routers), ask for the page (HTTP).
+- `dig` for the address, `ping` for a reply, `curl` for the page.
+- The number in a `curl` error tells you which stage failed.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p1-l05-03" />

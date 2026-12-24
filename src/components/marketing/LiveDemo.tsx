@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 const LiveDemoApp = dynamic(() => import("./LiveDemoApp"), { ssr: false, loading: Placeholder });
 
 function Placeholder() {
-  return <div aria-hidden="true" className="pixel h-[480px] bg-surface md:h-[444px]" />;
+  return <div aria-hidden="true" className="pixel h-[790px] bg-surface md:h-[625px]" />;
 }
 
 export function LiveDemo() {

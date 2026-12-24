@@ -1,111 +1,141 @@
 ---
-title: Kondisi dan Perulangan
-description: Ambil keputusan dengan if, operator ternary, dan switch, lalu ulangi pekerjaan dengan for, for-in, dan while.
+title: "Kondisi dan Perulangan"
+description: "Pilih jalan dengan if dan switch, ulangi dengan for dan while."
 track: dart
 module: Alur dan Fungsi
 order: 1
-duration: 6
 level: pemula
-exercises: [dart-alur-01, dart-alur-02]
 tags: [if, else, ternary, switch, for, for-in, while]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [dart-alur-03, dart-alur-04, dart-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if dan ternary
+## Tujuan
+
+Programmu bisa memilih, menghitung, dan menampilkan menu yang terus bertanya.
+
+## Sebelum mulai
+
+Dart SDK dari [materi pertama](/belajar/dart/dasar-dart/halo-dart), dan folder `belajar-dart` terbuka di VS Code bersama terminalnya.
+
+## Memilih dan mengulang
+
+Buat `stock.dart`:
 
 ```dart
-var battery = 18;
+void main() {
+  final stock = 4;
 
-if (battery < 20) {
-  print('Hemat daya aktif');
-} else {
-  print('Normal');
+  if (stock == 0) {
+    print('Habis');
+  } else if (stock < 5) {
+    print('Tinggal $stock');
+  } else {
+    print('Banyak');
+  }
+
+  for (var i = 1; i <= 3; i++) {
+    print('Antrean $i');
+  }
+
+  for (final cake in ['Donat', 'Pai']) {
+    print('- $cake');
+  }
+
+  final day = 'Minggu';
+  final hours = switch (day) {
+    'Sabtu' || 'Minggu' => '10-15',
+    _ => '8-17',
+  };
+  print('$day: $hours');
 }
+```
 
-var label = battery < 20 ? 'lemah' : 'penuh';
-print(label);
+```bash
+dart run stock.dart
 ```
 
 <Output>
-Hemat daya aktif
-lemah
+Tinggal 4
+Antrean 1
+Antrean 2
+Antrean 3
+- Donat
+- Pai
+Minggu: 10-15
 </Output>
 
-## switch
+| Bentuk | Pakai kalau |
+|---|---|
+| `if`, `else if`, `else` | Syaratnya berbeda-beda |
+| `switch` dengan `=>` | Satu nilai dengan beberapa pilihan, dan kamu mau hasilnya |
+| `for (var i = 1; ...)` | Kamu tahu berapa kali |
+| `for (final cake in cakes)` | Setiap isi daftar |
+| `while (...)` | Kamu tidak tahu kapan berhenti |
+
+`_` di dalam `switch` berarti "selain itu".
+
+## Menu yang terus bertanya
+
+Buat `menu.dart`:
 
 ```dart
-var weather = 'hujan';
-switch (weather) {
-  case 'cerah':
-    print('Pakai topi');
-  case 'hujan':
-    print('Bawa payung');
-  default:
-    print('Cek ramalan lagi');
+import 'dart:io';
+
+void main() {
+  while (true) {
+    stdout.write('p = pesan, x = keluar: ');
+    final choice = stdin.readLineSync();
+
+    if (choice == null || choice == 'x') break;
+    if (choice == 'p') {
+      print('Satu donat dicatat');
+    } else {
+      print('Tidak ada di menu');
+    }
+  }
+  print('Sampai jumpa');
 }
 ```
 
-<Output>
-Bawa payung
-</Output>
-
-<Callout type="info">
-Sejak Dart 3, `case` yang berisi perintah tidak perlu `break` lagi; eksekusi berhenti sendiri.
-</Callout>
-
-## Perulangan
-
-```dart
-for (var i = 1; i <= 3; i++) {
-  print('Langkah $i');
-}
-
-var menu = ['nasi', 'sate', 'es teh'];
-for (var item in menu) {
-  print('- $item');
-}
-
-var stamina = 9;
-while (stamina > 0) {
-  stamina -= 4;
-}
-print(stamina);
+```bash
+dart run menu.dart
 ```
 
 <Output>
-Langkah 1
-Langkah 2
-Langkah 3
-- nasi
-- sate
-- es teh
--3
+p = pesan, x = keluar: p
+Satu donat dicatat
+p = pesan, x = keluar: z
+Tidak ada di menu
+p = pesan, x = keluar: x
+Sampai jumpa
 </Output>
 
-<Compare>
-<Side title="for klasik" tone="sky">
+`break` keluar dari perulangan. Di Dart, teks aman dibandingkan dengan `==`.
 
-Butuh nomor urut atau jumlah putaran tertentu.
+<Exercise id="dart-alur-03" />
 
-</Side>
-<Side title="for-in" tone="teal" good>
+## Kesalahan yang sering terjadi
 
-Ambil setiap isi list tanpa mengurus indeks.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Conditions must have a static type of 'bool'` | Syaratnya bukan benar atau salah, misalnya `if (stock)` | `if (stock > 0)` |
+| `The type 'String' isn't exhaustively matched by the switch cases` | Tidak semua kemungkinan ditangani | Tambahkan `_ => ...` |
+| Program tidak berhenti | Tidak ada jalan keluar | Tekan **Ctrl + C**, lalu tambahkan `break` |
 
 ## Ringkasan
 
 <Recap>
 
-- `if` / `else` dan `syarat ? a : b` untuk pilihan singkat.
-- `switch` dengan `case` dan `default`; di Dart 3 tidak perlu `break`.
-- `for`, `for (var x in list)`, dan `while`.
+- `switch` bisa langsung memberi nilai.
+- `for ... in` untuk setiap isi.
+- Setiap `while` harus punya jalan keluar.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dart-alur-01" />
-<Exercise id="dart-alur-02" />
+<Exercise id="dart-alur-04" />
+
+<Exercise id="dart-alur-05" />

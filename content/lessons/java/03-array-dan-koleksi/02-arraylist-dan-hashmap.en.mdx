@@ -1,105 +1,133 @@
 ---
-title: ArrayList and HashMap
-description: Use ArrayList for lists that grow and HashMap to look values up by key.
+title: "ArrayList and HashMap"
+description: "A list that grows, and prices you look up by name."
 track: java
 module: Arrays and Collections
 order: 2
-duration: 8
 level: pemula
-exercises: [java-koleksi-01, java-koleksi-02]
 tags: [ArrayList, HashMap, generics, wrapper]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-koleksi-03, java-koleksi-04, java-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## ArrayList: a list that grows
+## Goal
+
+You can pick the right collection for each need.
+
+## Before you start
+
+The JDK from the [first lesson](/belajar/java/dasar-java/halo-java), and the folder `learn-java` open in VS Code together with its terminal.
+
+## A list that grows
+
+Create `Cakes.java`:
 
 ```java
 import java.util.ArrayList;
+import java.util.List;
 
-ArrayList<String> todo = new ArrayList<>();
-todo.add("Learn Java");
-todo.add("Lunch");
-todo.add(0, "Wake up");
+public class Cakes {
+    public static void main(String[] args) {
+        List<String> cakes = new ArrayList<>(List.of("Donut", "Pie"));
+        cakes.add("Tart");
+        cakes.remove("Pie");
 
-System.out.println(todo);
-System.out.println(todo.get(1));
-System.out.println(todo.size());
-
-todo.remove("Lunch");
-System.out.println(todo.contains("Lunch"));
-```
-
-<Output>
-[Wake up, Learn Java, Lunch]
-Learn Java
-3
-false
-</Output>
-
-<Flow>
-<FlowStep icon="bag" title="add">Add</FlowStep>
-<FlowStep icon="search" title="get(i)">Get item i</FlowStep>
-<FlowStep icon="fix" title="set(i, x)">Replace item i</FlowStep>
-<FlowStep icon="bug" title="remove">Remove</FlowStep>
-</Flow>
-
-## The type inside < > must be an object
-
-<Compare>
-<Side title="ArrayList<int>" tone="coral" good={false}>
-
-Rejected. Collections only hold objects, not primitive types.
-
-</Side>
-<Side title="ArrayList<Integer>" tone="teal" good>
-
-Use a **wrapper class**: `Integer`, `Double`, `Boolean`, `Character`. Java converts back and forth automatically.
-
-</Side>
-</Compare>
-
-## HashMap: look up by key
-
-```java
-import java.util.HashMap;
-
-HashMap<String, Integer> stock = new HashMap<>();
-stock.put("apple", 12);
-stock.put("orange", 5);
-stock.put("apple", 10);   // same key = value replaced
-
-System.out.println(stock.get("apple"));
-System.out.println(stock.getOrDefault("mango", 0));
-System.out.println(stock.containsKey("orange"));
-
-for (String fruit : stock.keySet()) {
-    System.out.println(fruit + " = " + stock.get(fruit));
+        System.out.println(cakes);
+        System.out.println(cakes.get(0) + ", " + cakes.size());
+        System.out.println(cakes.contains("Sponge"));
+    }
 }
 ```
 
+```bash
+java Cakes.java
+```
+
 <Output>
-10
-0
-true
-apple = 10
-orange = 5
+[Donut, Tart]
+Donut, 2
+false
 </Output>
 
-<Callout type="info">
-`HashMap` doesn't promise any order. If you need keys sorted, use `TreeMap`, which works the same way.
-</Callout>
+`List<String>` means it may only hold `String`s. A plain `List.of(...)` **cannot change**, which is why it is wrapped in `new ArrayList<>(...)`.
+
+## Look up by name
+
+Create `Prices.java`:
+
+```java
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+public class Prices {
+    public static void main(String[] args) {
+        Map<String, Integer> prices = new TreeMap<>();
+        prices.put("Pie", 12000);
+        prices.put("Donut", 7000);
+
+        for (Map.Entry<String, Integer> entry : prices.entrySet()) {
+            System.out.println(entry.getKey() + " = " + entry.getValue());
+        }
+        System.out.println(prices.get("Sponge"));
+        System.out.println(prices.getOrDefault("Sponge", 0));
+
+        Set<String> customers = new HashSet<>();
+        for (String name : new String[] {"Sari", "Budi", "Sari"}) {
+            if (!customers.add(name)) System.out.println(name + " came back");
+        }
+    }
+}
+```
+
+```bash
+java Prices.java
+```
+
+<Output>
+Donut = 7000
+Pie = 12000
+null
+0
+Sari came back
+</Output>
+
+| You need | Use |
+|---|---|
+| A list that can grow | `ArrayList` |
+| To look up by key, in any order | `HashMap` |
+| To look up by key, always sorted | `TreeMap` |
+| Only the different ones | `HashSet` |
+
+A key that is not there gives `null`. Turning `null` into an `int` stops the program, so use `getOrDefault`.
+
+You cannot put `int` between `<` and `>`. Write `Integer`, `Double` or `Boolean`.
+
+<Exercise id="java-koleksi-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `unexpected type ... required: reference, found: int` | `List<int>` | `List<Integer>` |
+| `UnsupportedOperationException` on `add` | The list comes from `List.of` | `new ArrayList<>(...)` |
+| `ConcurrentModificationException` | You remove items inside a for-each | `cakes.removeIf(cake -> ...)` |
+| `NullPointerException` from `prices.get(...)` | There is no such key | `getOrDefault` |
 
 ## Summary
 
 <Recap>
 
-- `ArrayList<T>`: `add`, `get`, `set`, `remove`, `size`, `contains`.
-- Collections use wrappers: `Integer`, not `int`.
-- `HashMap<K, V>`: `put`, `get`, `getOrDefault`, `containsKey`, `keySet`.
+- `add`, `get`, `remove`, `size` and `contains` for a list.
+- `put`, `get` and `getOrDefault` for a map.
+- Use `Integer` between `<` and `>`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="java-koleksi-01" />
-<Exercise id="java-koleksi-02" />
+<Exercise id="java-koleksi-04" />
+
+<Exercise id="java-koleksi-05" />

@@ -86,9 +86,9 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
     return useProgress.subscribe((s) => {
       if (!passed(s) || s.completedLessons[id]) return;
       finish();
-      if (track !== "cyber") setCountdown(5);
+      setCountdown(5);
     });
-  }, [hydrated, id, exercises, trackLessonIds, track, finish]);
+  }, [hydrated, id, exercises, trackLessonIds, finish]);
 
   useEffect(() => {
     if (countdown === null || !target) return;
@@ -102,7 +102,7 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
 
   return (
     <>
-      <div className="sticky top-16 z-20 -mx-4 mb-5 flex flex-col border-b-[3px] border-ink bg-surface px-4 pb-1 sm:-mx-5 sm:px-5 md:mb-8 md:gap-3 md:py-3 lg:-mx-8 lg:px-8">
+      <div className="sticky top-16 z-20 max-md:top-0 -mx-4 mb-5 flex flex-col border-b-[3px] border-ink bg-surface px-4 pb-1 sm:-mx-5 sm:px-5 md:mb-8 md:gap-3 md:py-3 lg:-mx-8 lg:px-8">
         <div className="flex items-center gap-3">
           <Link href={mapHref} className="flex items-center gap-1.5 font-pixel text-body-lg text-secondary hover:text-ink max-md:min-h-11">
             <ArrowLeft weight="bold" size={16} aria-hidden="true" /> {m.lesson.map}
@@ -194,7 +194,6 @@ export function LevelHud({ id, track, exercises, code, mapHref, checkpoints, tra
             )}
           </>
         ) : (
-          track === "cyber" ? <a className={buttonClasses("accent","sm")} href="#latihan">{m.exercise.quest}</a> :
           <Button onClick={finish} className="max-sm:px-2">
             <span aria-hidden="true">★</span> {m.lesson.finish}
           </Button>

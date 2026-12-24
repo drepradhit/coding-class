@@ -1,0 +1,127 @@
+---
+title: "Index"
+description: "Buat pencarian di tabel besar jauh lebih cepat, dan lihat buktinya."
+track: sql
+module: Cepat dan Aman
+order: 1
+level: menengah
+tags: [index, explain, performance]
+duration: 11
+exercises: [sql-index-04, sql-index-05, sql-index-06, sql-index-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu bisa melihat bagaimana database menjalankan query, dan mempercepatnya dengan satu perintah.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Mencari tanpa daftar isi
+
+Untuk menemukan semua pesanan pelanggan 2, database membaca **setiap** baris `orders`. Untuk 15 baris tidak terasa. Untuk 10 juta baris, pelanggan menunggu lama.
+
+Index seperti indeks di belakang buku. Isinya terurut, dan menunjuk ke halaman yang tepat.
+
+## Tanya database rencananya
+
+`EXPLAIN QUERY PLAN` tidak menjalankan query, tapi menceritakan caranya. Lihat kolom `detail`.
+
+<TryIt>
+
+```sql
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 2;
+```
+
+</TryIt>
+
+`SCAN orders`: baca seluruh tabel. Sekarang dengan index:
+
+<TryIt>
+
+```sql
+CREATE INDEX idx_orders_customer ON orders (customer_id);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE customer_id = 2;
+```
+
+</TryIt>
+
+`SEARCH orders USING INDEX`: langsung ke baris yang tepat.
+
+| Kata | Artinya | Untuk 1.000.000 baris |
+|---|---|---|
+| `SCAN` | Baca semuanya | Sekitar 1.000.000 langkah |
+| `SEARCH` | Lompat lewat index | Sekitar 20 langkah, ditambah barisnya |
+
+Angka 20 berasal dari pohon yang selalu membagi dua, seperti di [Pohon](/belajar/dsa/pohon-dan-graf/pohon). Aslinya lebih sedikit lagi, karena setiap node menyimpan banyak nilai.
+
+Query-mu tidak perlu diubah. Database memakai index itu sendiri.
+
+## Kolom mana yang butuh index?
+
+- Kolom yang sering ada di `WHERE`.
+- Kolom foreign key yang dipakai di `JOIN`.
+- Kolom yang sering ada di `ORDER BY`.
+
+`PRIMARY KEY` dan `UNIQUE` sudah punya index:
+
+<TryIt>
+
+```sql
+EXPLAIN QUERY PLAN
+SELECT * FROM orders WHERE id = 7;
+```
+
+</TryIt>
+
+## Kapan index tidak membantu
+
+<TryIt>
+
+```sql
+CREATE INDEX idx_products_name ON products (name);
+
+EXPLAIN QUERY PLAN
+SELECT * FROM products WHERE name LIKE '%Ayam';
+```
+
+</TryIt>
+
+Tetap `SCAN`. Daftar menurut abjad tidak menolong kalau huruf depannya tidak diketahui.
+
+## Kenapa tidak semua kolom?
+
+Setiap `INSERT`, `UPDATE`, dan `DELETE` juga harus memperbarui semua index. Index juga memakan tempat. Tambahkan saat ada query yang benar-benar lambat, bukan "untuk berjaga-jaga".
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Masih `SCAN` padahal ada index | Kolomnya dihitung: `WHERE price + 0 = 5000` | Tulis kolomnya sendirian: `WHERE price = 5000` |
+| `index ... already exists` | Namanya sudah dipakai | `CREATE INDEX IF NOT EXISTS` |
+| Menyimpan data menjadi lambat | Terlalu banyak index | Hapus yang tidak dipakai dengan `DROP INDEX` |
+
+## Ringkasan
+
+<Recap>
+
+- `CREATE INDEX nama ON tabel (kolom);`
+- `EXPLAIN QUERY PLAN` memperlihatkan `SCAN` atau `SEARCH`.
+- Index mempercepat membaca, dan sedikit memperlambat menulis.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="sql-index-04" />
+
+<Exercise id="sql-index-05" />
+
+<Exercise id="sql-index-06" />
+
+<Exercise id="sql-index-07" />

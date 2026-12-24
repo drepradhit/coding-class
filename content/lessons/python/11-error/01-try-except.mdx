@@ -1,141 +1,139 @@
 ---
-title: try dan except
-description: Menangkap error supaya program tidak langsung berhenti, mengenali jenis error yang umum, dan menanganinya dengan sopan.
+title: "Try dan Except"
+description: "Tangani masalah yang wajar terjadi tanpa membuat program berhenti."
 track: python
 module: Error
 order: 1
-duration: 14
 level: menengah
-exercises: [python-err-01, python-err-02, python-err-03]
 tags: [try, except, error, ValueError]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-err-05, python-err-06, python-err-07]
+updatedAt: 2026-12-24
 ---
 
-## Jaring pengaman
+## Tujuan
 
-<Chat>
-<Say who="kamu">Programku langsung mati kalau pengguna mengetik huruf padahal minta angka.</Say>
-<Say who="bit">Pasang jaring pengaman dengan `try` dan `except`. Python mencoba kodenya, dan kalau error, ia lompat ke blok `except`.</Say>
-</Chat>
+Programmu tetap jalan walaupun orang mengetik yang salah.
 
-Bayangkan kasir yang menerima uang. Kalau uangnya palsu, ia tidak menutup warung. Ia menolak dengan sopan dan lanjut melayani pelanggan berikutnya.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="code" title="try">Coba jalankan kode yang berisiko.</FlowStep>
-<FlowStep icon="bug" title="Error?">Kalau muncul error, kode `try` berhenti di situ.</FlowStep>
-<FlowStep icon="fix" title="except">Blok penanganan berjalan, program lanjut.</FlowStep>
-</Flow>
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-## Tanpa dan dengan try
+## Tanpa penanganan
 
-<TryIt>
-```python
-text = "abc"
+<TryIt input="dua">
+
+```py
+qty = int(input("Jumlah: "))
+print("Total:", qty * 4000)
+```
+
+</TryIt>
+
+`ValueError`, lalu programnya berhenti. Pembeli melihat pesan yang tidak ia mengerti.
+
+## Dengan penanganan
+
+<TryIt input="dua">
+
+```py
 try:
-    number = int(text)
-    print("Angka:", number)
+    qty = int(input("Jumlah: "))
+    print("Total:", qty * 4000)
 except ValueError:
-    print("Itu bukan angka.")
+    print("Tulis jumlahnya dengan angka, misalnya 6.")
 
-print("Program tetap jalan.")
+print("Terima kasih")
 ```
+
 </TryIt>
 
-<MemorySteps code={`try:\n    n = int("x")\n    print(n)\nexcept ValueError:\n    print("bukan angka")\nprint("lanjut")`} steps={[{ line: 1, note: "Python mulai mencoba." }, { line: 2, note: "int('x') gagal, muncul ValueError. Sisa blok try dilewati." }, { line: 4, note: "Error cocok dengan except ValueError." }, { line: 5, out: "bukan angka" }, { line: 6, out: "lanjut" }]} />
+Begitu ada yang gagal di `try`, sisanya dilewati dan `except` jalan. Kalau tidak ada yang gagal, `except` dilewati.
 
-## Jenis error yang umum
+## Error yang sering kamu temui
 
-<TryIt>
-```python
-tests = [
-    lambda: int("12a"),        # ValueError
-    lambda: 10 / 0,            # ZeroDivisionError
-    lambda: [1, 2][5],         # IndexError
-    lambda: {"a": 1}["b"],     # KeyError
-]
-for t in tests:
-    try:
-        t()
-    except Exception as e:
-        print(type(e).__name__, "-", e)
-```
-</TryIt>
+| Nama | Contohnya |
+|---|---|
+| `ValueError` | `int("dua")` |
+| `TypeError` | `"5" + 5` |
+| `ZeroDivisionError` | `10 / 0` |
+| `KeyError` | `prices["Lapis"]` yang tidak ada |
+| `IndexError` | `cakes[99]` |
+| `FileNotFoundError` | Membuka file yang tidak ada |
 
-## Beberapa except dan else
+## Sebut errornya
 
 <TryIt>
-```python
-def divide(a, b):
+
+```py
+def average(total, count):
     try:
-        result = a / b
+        return total / count
     except ZeroDivisionError:
-        return "Tidak bisa dibagi nol"
-    except TypeError:
-        return "Harus angka"
-    else:
-        return result   # runs only when no error happened
+        return 0
 
-print(divide(10, 2))
-print(divide(1, 0))
-print(divide("1", 2))
+print(average(90, 3))
+print(average(90, 0))
 ```
+
 </TryIt>
 
-<Callout type="tip">
-Tangkap jenis error yang spesifik. `except:` kosong menelan semua error, termasuk kesalahan ketik yang seharusnya kamu perbaiki.
-</Callout>
+`except:` tanpa nama menangkap **semuanya**, termasuk salah ketikmu sendiri. Kamu jadi tidak tahu ada yang rusak. Sebut selalu yang kamu harapkan.
+
+## Tanya sampai benar
+
+<TryIt input="abc|0|6">
+
+```py
+while True:
+    try:
+        qty = int(input("Jumlah: "))
+    except ValueError:
+        print("Harus angka")
+        continue
+    if qty >= 1:
+        break
+    print("Minimal 1")
+
+print("Oke,", qty)
+```
+
+</TryIt>
+
+Hanya baris yang bisa gagal ada di dalam `try`. Semakin sedikit isinya, semakin jelas apa yang ditangani.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Bungkus hanya baris yang berisiko dalam `try`.
-2. Tulis `except JenisError:` untuk tiap kasus.
-3. Pakai `except Exception as e` untuk melihat pesannya.
-4. `else` berjalan kalau tidak ada error.
+1. Di `toko.py`, buat `ask_number(question)` berisi perulangan di atas, dan `return` angkanya.
+2. Pakai fungsi itu untuk setiap pertanyaan yang jawabannya angka.
+3. Coba dengan huruf, kosong, `-3`, dan `2.5`.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-try:
-    age = int(text)
-except:
-    pass
-```
-
-Error disembunyikan, kamu tidak tahu apa yang gagal.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-try:
-    age = int(text)
-except ValueError:
-    age = 0
-```
-
-Jenis error jelas dan ada tindakan penggantinya.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Errornya tetap muncul | Jenisnya berbeda dengan yang disebut | Lihat nama di baris terakhir |
+| Program diam-diam salah | `except:` tanpa nama | Sebut jenisnya |
+| `NameError` setelah `try` | Variabelnya dibuat di `try` yang gagal | Beri nilai awal, atau keluar di `except` |
 
 ## Ringkasan
 
 <Recap>
 
-- `try` mencoba, `except` menangani error.
-- Sebut jenis errornya: `ValueError`, `ZeroDivisionError`, `KeyError`, dan lainnya.
-- `except Exception as e` memberi akses ke pesan error.
-- `else` berjalan saat tidak ada error.
+- `try` mencoba, `except NamaError` menangani.
+- Tangkap hanya yang kamu harapkan.
+- Beri tahu orang apa yang harus dilakukan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-err-01" />
-<Exercise id="python-err-02" />
-<Exercise id="python-err-03" />
+<Exercise id="python-err-05" />
+
+<Exercise id="python-err-06" />
+
+<Exercise id="python-err-07" />

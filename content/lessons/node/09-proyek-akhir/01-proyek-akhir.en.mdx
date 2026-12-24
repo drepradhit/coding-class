@@ -1,0 +1,377 @@
+---
+title: "Final Project: Orders for Rani's Shop"
+description: "An API, a database, a page and tests, from an empty folder to a finished app."
+track: node
+module: Final Project
+order: 1
+level: menengah
+tags: [project, api, sqlite, test]
+duration: 90
+exercises: [node-final-01, node-final-02, node-final-03, node-final-04]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+A complete ordering app: a menu from a database, a form, totals worked out by the server, and tests.
+
+## Before you start
+
+- Node **22.13** or newer.
+- All lessons up to [Basic Security](/belajar/node/keamanan-dan-deploy/keamanan).
+
+## 1. A new project
+
+```bash
+mkdir rani-orders
+cd rani-orders
+npm init -y
+npm pkg set type=module scripts.start="node server.js" scripts.dev="node --watch --env-file=.env server.js" scripts.test="node --test"
+npm install express
+```
+
+Create `.gitignore`:
+
+```text
+node_modules
+.env
+data
+```
+
+Create `.env`. Replace the key with a long random text:
+
+```text
+PORT=3000
+STAFF_KEY=change-to-a-long-key
+```
+
+## 2. The database
+
+Create `db.js`:
+
+```js
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+
+const file = process.env.DB_FILE ?? path.join(import.meta.dirname, "data", "shop.db");
+if (file !== ":memory:") mkdirSync(path.dirname(file), { recursive: true });
+
+export const db = new DatabaseSync(file);
+
+db.exec(`
+  CREATE TABLE IF NOT EXISTS cakes (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    price INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY,
+    customer TEXT NOT NULL,
+    cake_id INTEGER NOT NULL REFERENCES cakes (id),
+    quantity INTEGER NOT NULL,
+    total INTEGER NOT NULL
+  );
+`);
+
+const { count } = db.prepare("SELECT COUNT(*) AS count FROM cakes").get();
+if (count === 0) {
+  const insert = db.prepare("INSERT INTO cakes (name, price) VALUES (?, ?)");
+  insert.run("Donut", 7000);
+  insert.run("Apple pie", 12000);
+  insert.run("Strawberry tart", 15000);
+}
+```
+
+The tests use `DB_FILE` later, so they never touch real data.
+
+## 3. Check an order
+
+Create `validate.js`:
+
+```js
+export function parseOrder(body) {
+  const errors = {};
+  const customer = typeof body?.customer === "string" ? body.customer.trim() : "";
+  const { cakeId, quantity } = body ?? {};
+
+  if (customer.length < 1 || customer.length > 60) errors.customer = "Enter 1 to 60 characters";
+  if (!Number.isInteger(cakeId)) errors.cakeId = "Choose a cake";
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 50) errors.quantity = "Enter a number from 1 to 50";
+
+  return Object.keys(errors).length ? { errors } : { order: { customer, cakeId, quantity } };
+}
+```
+
+## 4. The API
+
+Create `app.js`:
+
+```js
+import path from "node:path";
+import express from "express";
+import { db } from "./db.js";
+import { parseOrder } from "./validate.js";
+
+export const app = express();
+
+app.use(express.json({ limit: "10kb" }));
+app.use(express.static(path.join(import.meta.dirname, "public")));
+
+app.get("/api/cakes", (req, res) => {
+  res.json(db.prepare("SELECT id, name, price FROM cakes ORDER BY id").all());
+});
+
+app.post("/api/orders", (req, res) => {
+  const { order, errors } = parseOrder(req.body);
+  if (errors) return res.status(400).json({ errors });
+
+  const cake = db.prepare("SELECT price FROM cakes WHERE id = ?").get(order.cakeId);
+  if (!cake) return res.status(400).json({ errors: { cakeId: "There is no such cake" } });
+
+  const total = cake.price * order.quantity;
+  const { lastInsertRowid } = db
+    .prepare("INSERT INTO orders (customer, cake_id, quantity, total) VALUES (?, ?, ?, ?)")
+    .run(order.customer, order.cakeId, order.quantity, total);
+  res.status(201).json({ id: Number(lastInsertRowid), total });
+});
+
+app.get("/api/orders", (req, res) => {
+  if (!process.env.STAFF_KEY || req.get("x-staff-key") !== process.env.STAFF_KEY) {
+    return res.status(401).json({ error: "Staff only" });
+  }
+  res.json(db.prepare("SELECT * FROM orders ORDER BY id DESC LIMIT 100").all());
+});
+
+app.get("/health", (req, res) => res.json({ ok: true }));
+
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: "No such address" });
+});
+
+app.use((error, req, res, next) => {
+  const status = error.status ?? 500;
+  if (status >= 500) console.error(error);
+  res.status(status).json({ error: status >= 500 ? "Something went wrong" : "The request cannot be read" });
+});
+```
+
+The total comes from the price in the database. If a visitor sends `total: 1`, it is ignored.
+
+## 5. Start it
+
+Create `server.js`:
+
+```js
+import { app } from "./app.js";
+import { db } from "./db.js";
+
+const port = Number(process.env.PORT ?? 3000);
+const server = app.listen(port, () => console.log(`http://localhost:${port}`));
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    server.close(() => {
+      db.close();
+      process.exit(0);
+    });
+  });
+}
+```
+
+Why not in `app.js`? So the tests can use the app without opening port 3000.
+
+```bash
+node server.js
+```
+
+From now on use `npm run dev`. Open [http://localhost:3000/api/cakes](http://localhost:3000/api/cakes):
+
+<Output>
+[&#123;"id":1,"name":"Donut","price":7000&#125;,&#123;"id":2,"name":"Apple pie","price":12000&#125;,&#123;"id":3,"name":"Strawberry tart","price":15000&#125;]
+</Output>
+
+## 6. Tests
+
+Create `app.test.js`:
+
+```js
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+
+process.env.DB_FILE = ":memory:";
+process.env.STAFF_KEY = "test-key";
+const { app } = await import("./app.js");
+
+let server;
+let api;
+
+before(async () => {
+  await new Promise((resolve) => (server = app.listen(0, resolve)));
+  api = `http://localhost:${server.address().port}/api`;
+});
+after(() => server.close());
+
+const order = (body) =>
+  fetch(`${api}/orders`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+test("shows three cakes", async () => {
+  const cakes = await (await fetch(`${api}/cakes`)).json();
+  assert.equal(cakes.length, 3);
+});
+
+test("the server works out the total", async () => {
+  const response = await order({ customer: "Sari", cakeId: 1, quantity: 2, total: 1 });
+  assert.equal(response.status, 201);
+  assert.equal((await response.json()).total, 14000);
+});
+
+test("refuses a wrong order", async () => {
+  const response = await order({ customer: "", cakeId: 1, quantity: 0 });
+  assert.equal(response.status, 400);
+  assert.deepEqual(Object.keys((await response.json()).errors), ["customer", "quantity"]);
+});
+
+test("the list of orders needs a key", async () => {
+  assert.equal((await fetch(`${api}/orders`)).status, 401);
+  const response = await fetch(`${api}/orders`, { headers: { "x-staff-key": "test-key" } });
+  assert.equal((await response.json())[0].customer, "Sari");
+});
+```
+
+In a second terminal:
+
+```bash
+node --test
+```
+
+Look for `pass 4` and `fail 0`. The tests use a database in memory, so they always start empty.
+
+## 7. The page
+
+Create a folder `public`, then `public/index.html`:
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rani's Shop</title>
+    <style>
+      body { max-width: 480px; margin: 0 auto; padding: 24px 16px; font-family: system-ui, sans-serif; line-height: 1.5; }
+      label { display: block; margin-top: 12px; }
+      input, select, button { width: 100%; padding: 10px; font: inherit; box-sizing: border-box; }
+      button { margin-top: 16px; color: white; background: #1f6f4a; border: 0; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <h1>Rani's Shop</h1>
+    <form id="order">
+      <label>Name <input name="customer" required maxlength="60" /></label>
+      <label>Cake <select name="cakeId" required></select></label>
+      <label>Quantity <input name="quantity" type="number" min="1" max="50" value="1" required /></label>
+      <button>Order</button>
+    </form>
+    <p id="result" role="status"></p>
+    <script type="module" src="shop.js"></script>
+  </body>
+</html>
+```
+
+And `public/shop.js`:
+
+```js
+const form = document.querySelector("#order");
+const result = document.querySelector("#result");
+const select = form.elements.cakeId;
+
+try {
+  const response = await fetch("/api/cakes");
+  if (!response.ok) throw new Error();
+  for (const cake of await response.json()) {
+    select.add(new Option(`${cake.name} (Rp${cake.price})`, cake.id));
+  }
+} catch {
+  result.textContent = "The menu did not load. Reload this page.";
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    const response = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        customer: form.elements.customer.value,
+        cakeId: Number(select.value),
+        quantity: Number(form.elements.quantity.value),
+      }),
+    });
+    const data = await response.json();
+    result.textContent = response.ok
+      ? `Order #${data.id}: Rp${data.total}`
+      : Object.values(data.errors ?? { error: data.error }).join(", ");
+  } catch {
+    result.textContent = "The order was not sent. Check your internet.";
+  }
+});
+```
+
+Open [http://localhost:3000](http://localhost:3000) and send an order. Stop the server, start it again and send another one. The numbers carry on.
+
+## 8. See the orders as staff
+
+Create `orders.js`:
+
+```js
+const response = await fetch("http://localhost:3000/api/orders", {
+  headers: { "x-staff-key": process.env.STAFF_KEY },
+});
+console.table(await response.json());
+```
+
+```bash
+node --env-file=.env orders.js
+```
+
+## 9. Check it yourself
+
+- An order without a name is refused, also through `fetch` without the form.
+- `/api/orders` without a key gives a 401.
+- `/api/abc` gives a 404 as JSON.
+- `git status` does not show `.env` and `data`.
+
+Want it on the internet? Follow [Put It Online](/belajar/node/keamanan-dan-deploy/deploy), and remember what it says about free disks.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| There are no cakes to choose | `/api/cakes` fails | Open its address and read the terminal |
+| The tests add orders to the real database | `app.js` is imported before `DB_FILE` is set | Use `await import(...)` after it, as in the example |
+| Always a 401 | `.env` is not read | Start it with `npm run dev` |
+
+## Summary
+
+<Recap>
+
+- Database, checks, API, tests, then the page.
+- `app.js` for the app, `server.js` to start it.
+- The server works out the price.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-final-01" />
+
+<Exercise id="node-final-02" />
+
+<Exercise id="node-final-03" />
+
+<Exercise id="node-final-04" />

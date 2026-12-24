@@ -1,201 +1,171 @@
 ---
-title: Setup and tsc
-description: Installing TypeScript, creating tsconfig.json, compiling with tsc, and running the result in Node.
+title: "Install TypeScript"
+description: "Create a TypeScript project on your laptop, check the code and run it."
 track: typescript
 module: Getting Started
 order: 2
-duration: 14
 level: pemula
-exercises: [typescript-setup-01, typescript-setup-02, typescript-setup-03]
 tags: [tsc, tsconfig, npm, node, setup]
-updatedAt: 2026-12-07
+duration: 25
+exercises: [typescript-setup-04, typescript-setup-05, typescript-setup-06]
+updatedAt: 2026-12-24
 ---
 
-## From a .ts file to a running program
+## Goal
 
-<Chat>
-<Say who="kamu">If browsers don't understand TypeScript, how do I run my code?</Say>
-<Say who="bit">With **tsc**, short for TypeScript Compiler. It reads your `.ts` files, checks their types, then writes `.js` files anyone can run. Let's set it up from scratch.</Say>
-</Chat>
+You have a folder `learn-ts` that can check and run `.ts` files. Every later lesson uses it.
 
-<Scene action="carry" say="Pack your gear before the adventure!">
+## Before you start
 
-You do this lesson on your own computer, not in the browser. You need **Node.js** (download the LTS version from nodejs.org) and a terminal. If you've never used a terminal, first visit the Terminal Basics part of the Start Coding track.
+- You can use `cd` in the terminal. Not yet? See [Basic commands](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+- [VS Code](https://code.visualstudio.com) is installed.
 
-</Scene>
+## 1. Install Node.js
 
-## Analogy: a document translator
-
-<Flow>
-<FlowStep icon="code" title="Original text">app.ts, written for humans and editors</FlowStep>
-<FlowStep icon="search" title="Translator">tsc checks, then translates</FlowStep>
-<FlowStep icon="list" title="Translation">app.js, for the machine</FlowStep>
-<FlowStep icon="terminal" title="Read aloud">node app.js runs it</FlowStep>
-</Flow>
-
-You always edit the **original** (`.ts`). The translated `.js` file is never edited by hand, because it gets overwritten every time you compile again.
-
-## Step 1: set up a project
-
-Open a terminal and type these commands one by one:
+Open [nodejs.org](https://nodejs.org), download the **LTS** version and install it with all the default choices. Close the terminal, open it again and check:
 
 ```bash
-mkdir kasir-warung
-cd kasir-warung
-npm init -y
-npm install --save-dev typescript
+node --version
+npm --version
 ```
 
-- `npm init -y` creates `package.json`, your project's table of contents.
-- `npm install --save-dev typescript` installs TypeScript **for this project only**. `--save-dev` (or `-D`) marks it as a development tool, not part of the final program.
+You need Node **22.18 or newer**. Since that version Node can run `.ts` files directly.
 
-Check that it worked:
+## 2. Create a project
 
-```bash
-npx tsc --version
-```
+<Steps>
 
-<Output>
-Version 5.9.3
-</Output>
+1. Create a folder and go into it:
 
-Your version number may differ, and that's fine. `npx` runs a tool installed in the project folder.
+   ```bash
+   mkdir learn-ts
+   cd learn-ts
+   ```
 
-## Step 2: create tsconfig.json
+2. Make it a Node project that uses modern `import`:
 
-```bash
-npx tsc --init
-```
+   ```bash
+   npm init -y
+   npm pkg set type=module
+   ```
 
-This creates `tsconfig.json`, the **settings** for tsc. The default file is long and full of comments. For learning, this is enough:
+3. Install TypeScript and the types for Node:
+
+   ```bash
+   npm install --save-dev typescript @types/node
+   ```
+
+4. Open that folder in VS Code: **File → Open Folder**.
+
+</Steps>
+
+## 3. Set the rules
+
+Create the file `tsconfig.json` in the folder `learn-ts`:
 
 ```json
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "strict": true,
+    "noEmit": true,
+    "target": "esnext",
     "module": "nodenext",
-    "rootDir": "src",
-    "outDir": "dist",
-    "strict": true
-  }
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src"]
 }
 ```
 
-One by one:
+| Option | Meaning |
+|---|---|
+| `strict` | Full checks. Always turn it on |
+| `noEmit` | Only check, do not create `.js` files |
+| `erasableSyntaxOnly` | Refuse code that Node cannot run directly |
+| `include` | Only the folder `src` is checked |
 
-- `target`: the JavaScript version to output. ES2022 is understood by Node and modern browsers.
-- `module`: how `import` and `export` are translated. `nodenext` suits Node.
-- `rootDir`: the folder holding your `.ts` files.
-- `outDir`: the folder where compiled `.js` files are written.
-- `strict`: turns on every strict check. **Always enable it** for new projects.
+The others decide how files call each other. You do not have to remember them.
 
-## Step 3: write your first code
+## 4. Your first program
 
-Create a `src` folder and a file `src/app.ts`:
+Create the folder `src` and in it the file `src/hello.ts`:
 
 ```ts
-const shop: string = "Warung Bu Sari";
-const prices: number[] = [5000, 12000, 3500];
+const shop: string = "Rani's Shop";
+const open: number = 8;
 
-const total = prices.reduce((sum, p) => sum + p, 0);
-
-console.log(`${shop}: total Rp${total}`);
+console.log(`${shop} opens at ${open}`);
 ```
 
-## Step 4: compile and run
+There are two commands, each with its own job:
 
 ```bash
 npx tsc
-node dist/app.js
+node src/hello.ts
+```
+
+| Command | Its job |
+|---|---|
+| `npx tsc` | **Checks** the types. No text at all? Then everything is right |
+| `node src/hello.ts` | **Runs** it. Node removes the types without checking them |
+
+## 5. Make a mistake on purpose
+
+Replace `8` with text, save, and run `npx tsc`:
+
+```ts
+const shop: string = "Rani's Shop";
+const open: number = "eight";
+
+console.log(`${shop} opens at ${open}`);
 ```
 
 <Output>
-Warung Bu Sari: total Rp20500
+src/main.ts:2:7 - error TS2322: Type 'string' is not assignable to type 'number'.
 </Output>
 
-Open `dist/app.js`. It's the same code without `: string` and `: number[]`. That's the translation.
+On your laptop the file is called `src/hello.ts`. This course uses the name `src/main.ts` in all examples.
 
-## When there's a type error
+VS Code also draws a red line in the same place. Change the number back.
 
-Change the second line to `const prices: number[] = [5000, "12000", 3500];` and run `npx tsc` again:
+If you skip `npx tsc` and go straight to `node`, the program runs with the wrong value. Make a habit of checking first.
 
-<Output>
-src/app.ts:2:33 - error TS2322: Type 'string' is not assignable to type 'number'.
-
-Found 1 error in src/app.ts:2
-</Output>
-
-<Callout type="warning">
-By default, tsc **still writes** the `.js` file even when there are type errors. The error is a loud warning, not a roadblock. To make tsc stop completely, add `"noEmitOnError": true` to `compilerOptions`.
-</Callout>
-
-## Common tsc commands
-
-```text
-npx tsc              check types + write .js files to outDir
-npx tsc --watch      the same, but re-runs every time you save
-npx tsc --noEmit     only check types, write no files at all
-```
-
-`--noEmit` is common in modern projects. Frameworks like Next.js and Vite have their own faster translators, so tsc is used only as a **checker**. Coding Class itself runs `tsc --noEmit` to check its code.
-
-## A shortcut: tsx
-
-When you're experimenting, compiling then running feels slow. A tool called **tsx** runs `.ts` files directly:
+## 6. Shorter commands
 
 ```bash
-npm install --save-dev tsx
-npx tsx src/app.ts
+npm pkg set scripts.check="tsc"
+npm pkg set scripts.watch="tsc --watch"
 ```
 
-Important: tsx **doesn't check types**. It only strips them and runs the code. So still run `npx tsc --noEmit` to find errors.
-
-<Callout type="tip">
-Recent Node.js versions can also run simple `.ts` files directly with `node app.ts`, the same way: types are stripped, not checked. Your editor (VS Code, for example) stays the main place where you see the red squiggles.
-</Callout>
+`npm run check` checks once. `npm run watch` checks again every time you save. Stop it with **Ctrl + C**.
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Unknown file extension ".ts"` | Node is too old | Install the latest LTS version |
+| `This is not the tsc command you are looking for` | TypeScript is not installed in this folder | `npm install --save-dev typescript` |
+| `No inputs were found in config file` | The folder `src` is empty or missing | Create a `.ts` file in `src` |
+| `Cannot find name 'process'` | `@types/node` is missing | `npm install --save-dev @types/node` |
 
-- Editing `dist/app.js` and wondering why the changes vanish.
-- Running `node src/app.ts` on an old Node version and getting a SyntaxError.
-- Installing TypeScript only globally, so a teammate's laptop has a different version.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Always edit the `.ts` file, then compile again.
-- Run `node dist/app.js` after `npx tsc`, or use `npx tsx`.
-- Install per project with `npm install -D typescript`, so the version is recorded in `package.json`.
-
-</Side>
-</Compare>
-
-## Recap
-
-<Steps>
-
-1. `npm init -y`, then `npm install -D typescript`.
-2. `npx tsc --init` to create `tsconfig.json`, with `strict` on.
-3. Write code in `src/*.ts`.
-4. `npx tsc` to compile into `dist/`, then `node dist/app.js`.
-
-</Steps>
+## Summary
 
 <Recap>
 
-- tsc reads `.ts`, checks types, then writes `.js`.
-- `tsconfig.json` configures tsc: `rootDir`, `outDir`, `target` and `strict`.
-- `--watch` compiles automatically, `--noEmit` only checks.
-- tsx runs `.ts` directly without checking types.
-- Never edit compiled `.js` files.
+- `npx tsc` checks, `node file.ts` runs.
+- `strict: true` in every project.
+- Keep `npm run watch` running while you write.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-setup-01" />
-<Exercise id="typescript-setup-02" />
-<Exercise id="typescript-setup-03" />
+<Exercise id="typescript-setup-04" />
+
+<Exercise id="typescript-setup-05" />
+
+<Exercise id="typescript-setup-06" />

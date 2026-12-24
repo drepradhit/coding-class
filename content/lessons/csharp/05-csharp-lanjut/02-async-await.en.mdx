@@ -1,93 +1,116 @@
 ---
-title: async and await
-description: Run slow work like downloads without freezing the program using Task, async, and await.
+title: "Async and Await"
+description: "Wait for slow work without freezing the program."
 track: csharp
 module: Advanced C#
 order: 2
-duration: 8
 level: lanjut
-exercises: [csharp-async-01, csharp-async-02]
 tags: [async, await, Task, Task.WhenAll]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-async-03, csharp-async-04, csharp-async-05]
+updatedAt: 2026-12-24
 ---
 
-## Waiting without freezing
+## Goal
 
-<Scene action="think" say="Staring at the pot until it boils...">
-Picture cooking noodles: while the water heats up, you can chop vegetables. Programs should work the same way. While waiting on the network or a file, they should still be able to do other things.
-</Scene>
+You can wait for results that come later and run several jobs at once.
+
+## Before you start
+
+The .NET SDK from the [first lesson](/belajar/csharp/dasar-csharp/halo-csharp), and the folder `learn-csharp` open in VS Code together with its terminal.
+
+## Wait with `await`
+
+Create `bake.cs`:
 
 ```csharp
-static async Task<string> DownloadAsync(string name)
+async Task<string> Bake(string cake, int milliseconds)
 {
-    await Task.Delay(1000);   // pretend to download for 1 second
-    return $"{name} done";
+    await Task.Delay(milliseconds);
+    if (cake == "sponge") throw new InvalidOperationException("The oven is off");
+    return $"{cake} is done";
 }
 
 Console.WriteLine("Start");
-string result = await DownloadAsync("map.png");
-Console.WriteLine(result);
+Console.WriteLine(await Bake("donut", 200));
+
+string[] both = await Task.WhenAll(Bake("pie", 300), Bake("tart", 100));
+Console.WriteLine(string.Join(", ", both));
+
+try
+{
+    await Bake("sponge", 50);
+}
+catch (InvalidOperationException error)
+{
+    Console.WriteLine(error.Message);
+}
+```
+
+```bash
+dotnet run bake.cs
 ```
 
 <Output>
 Start
-map.png done
+donut is done
+pie is done, tart is done
+The oven is off
 </Output>
 
-<Flow>
-<FlowStep icon="code" title="async">This method may wait</FlowStep>
-<FlowStep icon="search" title="await">Wait here without blocking</FlowStep>
-<FlowStep icon="bag" title="Task<T>">A promise of a T later</FlowStep>
-</Flow>
+| You write | Meaning |
+|---|---|
+| `Task<string>` | A promise: the text comes later |
+| `Task` | A promise without a result |
+| `async` | This method may use `await` |
+| `await` | Wait for the result. Meanwhile the program can do other things |
+| `Task.WhenAll(...)` | Run them together and wait for all |
 
-## Many tasks at once
+The results of `WhenAll` come in the order you wrote them, even though the tart is done first.
+
+## A forgotten `await`
+
+Create `forgot.cs`:
 
 ```csharp
-var start = DateTime.Now;
+async Task<int> LoadPrice()
+{
+    await Task.Delay(100);
+    return 7000;
+}
 
-Task<string> a = DownloadAsync("map.png");
-Task<string> b = DownloadAsync("music.mp3");
-Task<string> c = DownloadAsync("data.json");
-
-string[] all = await Task.WhenAll(a, b, c);
-Console.WriteLine(string.Join(", ", all));
-Console.WriteLine($"{(DateTime.Now - start).TotalSeconds:0} seconds");
+Console.WriteLine(LoadPrice());
+Console.WriteLine(await LoadPrice());
 ```
 
-<Output>
-map.png done, music.mp3 done, data.json done
-1 seconds
-</Output>
+```bash
+dotnet run forgot.cs
+```
 
-<Compare>
-<Side title="await one by one" tone="coral">
+The first line shows the name of a `Task` type, not the price. The second shows `7000`.
 
-Three downloads in a row: about 3 seconds.
+<Exercise id="csharp-async-03" />
 
-</Side>
-<Side title="Task.WhenAll" tone="teal" good>
+## Common mistakes
 
-Three downloads at the same time: about 1 second.
-
-</Side>
-</Compare>
-
-<Callout type="warning">
-Avoid `.Result` or `.Wait()` on a Task. Both block the program and can make it hang. Use `await`.
-</Callout>
+| What you see | Why | What to do |
+|---|---|---|
+| It shows `System.Threading.Tasks.Task` | A missing `await` | Add it |
+| `CS4032: The 'await' operator can only be used within an async method` | The method is not `async` | Write `async` in front |
+| An error inside gets lost | `async void` | `async Task` |
 
 ## Summary
 
 <Recap>
 
-- `async Task<T>` marks a method that can wait and produces a T.
-- `await` waits for a Task without freezing the program.
-- `Task.WhenAll` runs several Tasks at once.
-- Async method names usually end in `Async`.
+- A `Task` is a result that comes later.
+- `await` waits without freezing the program.
+- `Task.WhenAll` for jobs that do not depend on each other.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="csharp-async-01" />
-<Exercise id="csharp-async-02" />
+<Exercise id="csharp-async-04" />
+
+<Exercise id="csharp-async-05" />

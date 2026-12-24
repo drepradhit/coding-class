@@ -1,105 +1,138 @@
 ---
-title: Pointer
-description: Pahami alamat memori, pointer, dan cara fungsi mengubah variabel milik pemanggilnya.
+title: "Pointer"
+description: "Pahami alamat memori, lalu buat fungsi yang bisa mengubah variabel aslinya."
 track: c
 module: Memori dan Struktur Data
 order: 1
-duration: 9
 level: menengah
-exercises: [c-pointer-01, c-pointer-02]
 tags: [pointer, alamat, dereference, memori]
-updatedAt: 2026-12-06
+duration: 21
+exercises: [c-pointer-03, c-pointer-04, c-pointer-05]
+updatedAt: 2026-12-24
 ---
+
+## Tujuan
+
+Kamu bisa membaca tanda `&` dan `*`, dan menulis fungsi yang mengubah variabel milik `main`.
+
+## Sebelum mulai
+
+Buat file `pointer.c`. Ingat contoh `tambah_stok` yang gagal di materi [Fungsi](/belajar/c/array-dan-fungsi/fungsi). Sekarang kita perbaiki.
 
 ## Setiap variabel punya alamat
 
-<Scene action="carry" say="Rumah nomor 0x7ffd... isinya 25.">
-Memori komputer seperti deretan rumah bernomor. Variabel tinggal di salah satu rumah. **Pointer** adalah variabel yang isinya nomor rumah (alamat) variabel lain.
-</Scene>
+Bayangkan memori sebagai deretan loker bernomor. Variabel adalah isi loker, dan alamatnya adalah nomor loker.
 
-<Flow>
-<FlowStep icon="home" title="int age = 25">Isi rumah: 25</FlowStep>
-<FlowStep icon="search" title="&age">Nomor rumahnya</FlowStep>
-<FlowStep icon="puzzle" title="int *p = &age">p menyimpan nomor rumah</FlowStep>
-<FlowStep icon="check" title="*p">Buka rumahnya: 25</FlowStep>
-</Flow>
+```text
+alamat   isi
+1000     5        ← stok
+1008     1000     ← p (berisi alamat stok)
+```
+
+**Pointer** adalah variabel yang isinya alamat.
+
+| Tulisan | Dibaca |
+|---|---|
+| `int stok = 5;` | `stok` berisi 5 |
+| `&stok` | Alamat `stok` |
+| `int *p = &stok;` | `p` menyimpan alamat sebuah `int` |
+| `*p` | Isi di alamat yang disimpan `p` |
+
+Tanda `*` punya dua tugas. Saat membuat variabel, ia berarti "ini pointer". Setelah itu, ia berarti "buka isinya".
 
 ```c
-int age = 25;
-int *p = &age;     // p points to age
+#include <stdio.h>
 
-printf("%d\n", age);
-printf("%p\n", (void *)p);   // an address, differs every run
-printf("%d\n", *p);          // read through the pointer
+int main(void) {
+    int stok = 5;
+    int *p = &stok;
 
-*p = 26;                     // change age through p
-printf("%d\n", age);
+    printf("%d\n", *p);
+    *p = 8;
+    printf("%d\n", stok);
+    return 0;
+}
 ```
 
 <Output>
-25
-0x7ffd5e8c3a4c
-25
-26
+5
+8
 </Output>
 
-<Compare>
-<Side title="&" tone="sky" good>
+`stok` berubah walaupun namanya tidak disebut, karena `*p` membuka loker yang sama.
 
-"Alamat dari". `&age` = di mana age tinggal.
-
-</Side>
-<Side title="*" tone="sun" good>
-
-Saat dideklarasi: "pointer ke". Saat dipakai: "isi di alamat itu".
-
-</Side>
-</Compare>
-
-## Kenapa butuh pointer?
-
-<Chat>
-<Say who="kamu">Fungsiku mau menukar dua angka, tapi nilainya nggak berubah.</Say>
-<Say who="bit">C mengirim **salinan** nilai ke fungsi. Kirim alamatnya supaya fungsi bisa mengubah aslinya.</Say>
-</Chat>
+## Fungsi yang mengubah aslinya
 
 ```c
-void swap(int *a, int *b) {
-    int tmp = *a;
-    *a = *b;
-    *b = tmp;
+#include <stdio.h>
+#include <stdbool.h>
+
+bool ambil_stok(int *stok, int jumlah) {
+    if (jumlah <= 0 || jumlah > *stok) return false;
+    *stok -= jumlah;
+    return true;
 }
 
-int x = 1, y = 2;
-swap(&x, &y);
-printf("%d %d\n", x, y);
+int main(void) {
+    int kopi = 12;
+
+    if (ambil_stok(&kopi, 5)) printf("Terjual. Sisa %d\n", kopi);
+    if (!ambil_stok(&kopi, 20)) printf("Stok kurang. Sisa %d\n", kopi);
+    return 0;
+}
 ```
 
 <Output>
-2 1
+Terjual. Sisa 7
+Stok kurang. Sisa 7
 </Output>
 
-Inilah alasan `scanf("%d", &age)` memakai `&`: scanf butuh alamat untuk mengisi variabelmu.
+Yang dikirim adalah alamat, `&kopi`. Fungsinya membuka alamat itu dengan `*stok`. Sekarang jelas kenapa `scanf` butuh `&`: ia harus menulis ke variabelmu.
 
-## Pointer dan array
+## NULL: pointer yang tidak menunjuk ke mana pun
 
-Nama array sebenarnya alamat elemen pertamanya, jadi `arr[i]` sama dengan `*(arr + i)`.
+Beri nilai `NULL` kalau alamatnya belum ada, dan periksa sebelum membukanya:
 
-<Callout type="warning">
-Pointer yang belum diisi menunjuk ke sembarang tempat. Isi dengan `NULL` kalau belum punya alamat, dan cek sebelum dipakai.
-</Callout>
+```c
+int *p = NULL;
+if (p != NULL) printf("%d\n", *p);
+```
+
+Membuka `NULL` menghentikan program dengan **segmentation fault**.
+
+## Coba ubah
+
+<Steps>
+
+1. Buat `tambah_stok(int *stok, int jumlah)` dan pastikan stoknya berubah.
+2. Buat fungsi `tukar(int *a, int *b)`. Kamu butuh satu variabel sementara.
+3. Tampilkan alamatnya: `printf("%p\n", (void *)&stok);`. Angkanya berbeda setiap kali dijalankan, dan itu wajar.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `segmentation fault` | Membuka pointer `NULL` atau yang belum diisi | Beri nilai saat membuatnya, dan periksa `NULL` |
+| `incompatible integer to pointer conversion` | Mengirim `kopi`, bukan `&kopi` | Tambahkan `&` |
+| Isinya tidak berubah | Menulis `stok -= jumlah` tanpa `*` | Tulis `*stok -= jumlah` |
+| `*stok++` menghasilkan hal aneh | `++` berlaku ke pointernya | Tulis `(*stok)++` |
 
 ## Ringkasan
 
 <Recap>
 
-- `&x` memberi alamat x; `int *p` adalah pointer ke int; `*p` membaca atau mengubah isinya.
-- Kirim alamat ke fungsi supaya fungsi bisa mengubah variabel asli.
-- Nama array adalah alamat elemen pertama. Pointer kosong diisi `NULL`.
+- `&x` adalah alamat `x`, `*p` adalah isi di alamat `p`.
+- Kirim alamat kalau fungsi perlu mengubah variabel aslinya.
+- Jangan membuka pointer yang `NULL` atau belum diisi.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="c-pointer-01" />
-<Exercise id="c-pointer-02" />
+<Exercise id="c-pointer-03" />
+
+<Exercise id="c-pointer-04" />
+
+<Exercise id="c-pointer-05" />

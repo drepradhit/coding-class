@@ -1,105 +1,123 @@
 ---
-title: Dasar Blade
-description: Tampilkan data dengan kurung kurawal ganda, pakai if, foreach, dan forelse, dan pahami kenapa Blade aman dari XSS.
+title: "Dasar Blade"
+description: "Tampilkan data, buat daftar, dan beri tanda pada kue yang habis."
 track: laravel
 module: Tampilan dengan Blade
 order: 1
-duration: 9
 level: menengah
-exercises: [laravel-blade-01, laravel-blade-02, laravel-blade-03]
 tags: [blade, view, foreach, if, escape, xss]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [laravel-blade-04, laravel-blade-05, laravel-blade-06, laravel-blade-07]
+updatedAt: 2026-12-24
 ---
 
-## HTML yang bisa berpikir
+## Tujuan
 
-Blade adalah bahasa template Laravel. File-nya berakhiran `.blade.php` dan tinggal di `resources/views`. Isinya HTML biasa ditambah sedikit sintaks untuk data dan logika.
+Halaman menu menampilkan semua kue, harganya, dan tanda untuk yang habis atau hampir habis.
 
-```php
-// controller
-return view('posts.show', ['post' => $post, 'views' => 1204]);
-```
+## Sebelum mulai
 
-```blade
-{{-- resources/views/posts/show.blade.php --}}
-<article>
-  <h1>{{ $post->title }}</h1>
-  <p>Dibaca {{ number_format($views) }} kali</p>
-  <p>{{ $post->created_at->diffForHumans() }}</p>
-</article>
-```
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
 
-<Output>
-Belajar Laravel Hari Pertama
-Dibaca 1,204 kali
-2 jam yang lalu
-</Output>
+## HTML yang bisa menghitung
 
-`{{ ... }}` mencetak hasil ekspresi PHP. Komentar Blade ditulis dengan `{{-- ... --}}` dan tidak ikut terkirim ke browser.
+File `.blade.php` adalah HTML biasa ditambah dua hal:
 
-## Aman dari skrip jahat
+| Tulisan | Artinya |
+|---|---|
+| `{{ $nama }}` | Tampilkan nilai ini, dengan aman |
+| `@if`, `@foreach`, ... | Perintah |
 
-<Compare>
-<Side title="{{ $teks }}" tone="teal" good>
+## 1. Tulis daftar menu
 
-Meng-escape HTML. Tanda `<` dan `>` jadi teks biasa, jadi skrip kiriman pengguna tidak bisa jalan.
+Ganti isi `resources/views/cakes/index.blade.php`:
 
-</Side>
-<Side title="{!! $teks !!}" tone="coral" good={false}>
+```html
+<h1>Menu</h1>
 
-Mencetak HTML mentah. Hanya untuk HTML yang kamu buat sendiri, bukan isian pengguna.
-
-</Side>
-</Compare>
-
-## Kondisi
-
-```blade
-@if ($post->published)
-  <span class="badge">Terbit</span>
-@elseif ($post->scheduled_at)
-  <span class="badge">Terjadwal</span>
-@else
-  <span class="badge">Draf</span>
-@endif
-
-@unless ($user->verified)
-  <p>Cek email untuk verifikasi akunmu.</p>
-@endunless
-```
-
-## Perulangan
-
-```blade
 <ul>
-  @foreach ($posts as $post)
-    <li>
-      {{ $loop->iteration }}. {{ $post->title }}
-      @if ($loop->last) (terbaru) @endif
-    </li>
-  @endforeach
+    @forelse ($cakes as $id => $cake)
+        <li>
+            <a href="{{ route('cakes.show', $id) }}">{{ $cake['name'] }}</a>:
+            Rp{{ number_format($cake['price'], 0, ',', '.') }}
+
+            @if ($cake['stock'] === 0)
+                <strong>Habis</strong>
+            @elseif ($cake['stock'] < 5)
+                <em>Tinggal {{ $cake['stock'] }}</em>
+            @endif
+        </li>
+    @empty
+        <li>Belum ada kue.</li>
+    @endforelse
 </ul>
 ```
 
-Di dalam `@foreach` ada variabel `$loop` gratis: `iteration` (mulai dari 1), `first`, `last`, `count`.
+Buka [localhost:8000/cakes](http://localhost:8000/cakes). Lapis bertanda **Habis**, dan Pai bertanda *Tinggal 4*.
 
-<Callout type="tip">
-Kalau daftarnya bisa kosong, pakai `@forelse ... @empty ... @endforelse`. Kamu langsung punya tempat untuk pesan "belum ada data" tanpa `@if` tambahan.
-</Callout>
+## 2. Baca bagian demi bagian
+
+**Kondisi.** Setiap `@if` ditutup dengan `@endif`:
+
+```html
+@if ($cake['stock'] === 0)
+    Habis
+@elseif ($cake['stock'] < 5)
+    Hampir habis
+@else
+    Tersedia
+@endif
+```
+
+**Daftar.** `@forelse` sama dengan `@foreach`, ditambah `@empty` untuk daftar kosong. Coba sekarang: di `CakeController::index` ganti `$this->cakes` menjadi `[]`, muat ulang, lalu kembalikan.
+
+**Link.** `route('cakes.show', $id)` membuat alamat dari nama route.
+
+## 3. Buktikan bahwa ini aman
+
+<Steps>
+
+1. Di `CakeController`, ganti nama `Donat` menjadi `<b>Donat</b>`.
+2. Muat ulang. Tulisan `<b>` tampil apa adanya, tidak menjadi tebal.
+3. Kembalikan.
+
+</Steps>
+
+`{{ }}` menjalankan `htmlspecialchars` untukmu, jadi isian pengunjung tidak bisa menjadi kode. `{!! !!}` menampilkan tanpa pengaman. Jangan pakai untuk apa pun yang diketik orang lain.
+
+## Yang juga berguna
+
+| Tulisan | Artinya |
+|---|---|
+| `{{ $nama ?? 'Tamu' }}` | Nilai cadangan |
+| `$loop->first`, `$loop->iteration` | Putaran pertama, putaran ke berapa. Hanya di dalam `@foreach` |
+| `{{-- catatan --}}` | Komentar yang tidak dikirim ke browser |
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `{{ $name }}` tampil apa adanya | Nama file tidak berakhir `.blade.php` | Ganti nama file |
+| `syntax error, unexpected end of file` | `@endif` atau `@endforelse` kurang | Hitung pembuka dan penutupnya |
+| `Undefined array key "price"` | Nama kunci salah | `{{ dd($cake) }}` untuk melihat isinya |
+| `Array to string conversion` | Menampilkan seluruh array | Pilih isinya: `$cake['name']` |
 
 ## Ringkasan
 
 <Recap>
 
-- `{{ $x }}` mencetak data dan meng-escape HTML; `{!! $x !!}` tidak.
-- `@if / @elseif / @else / @endif` dan `@unless` untuk kondisi.
-- `@foreach` + `$loop`, atau `@forelse` dengan `@empty` untuk daftar yang bisa kosong.
-- Komentar Blade: `{{-- ... --}}`.
+- `{{ }}` menampilkan dengan aman. Hindari `{!! !!}`.
+- `@if ... @endif`, `@forelse ... @empty ... @endforelse`.
+- `route('nama', $id)` untuk setiap link.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-blade-01" />
-<Exercise id="laravel-blade-02" />
-<Exercise id="laravel-blade-03" />
+<Exercise id="laravel-blade-04" />
+
+<Exercise id="laravel-blade-05" />
+
+<Exercise id="laravel-blade-06" />
+
+<Exercise id="laravel-blade-07" />

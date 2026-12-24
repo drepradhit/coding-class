@@ -1,113 +1,140 @@
 ---
-title: Pewarisan, Interface, dan Sealed Class
-description: Buka class untuk diwarisi dengan open, timpa dengan override, buat kontrak dengan interface, dan batasi pilihan dengan sealed class.
+title: "Interface, Pewarisan, dan Sealed"
+description: "Satu daftar untuk benda berbeda, dan pilihan yang tidak bisa terlewat."
 track: kotlin
 module: Pemrograman Berorientasi Objek
 order: 2
-duration: 8
 level: menengah
-exercises: [kotlin-warisan-01, kotlin-warisan-02]
 tags: [open, override, interface, abstract, sealed, when]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-warisan-03, kotlin-warisan-04, kotlin-warisan-05]
+updatedAt: 2026-12-24
 ---
 
-## Class tertutup secara default
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kok `class Cat : Animal()` error?</Say>
-<Say who="bit">Di Kotlin, class tidak bisa diwarisi kecuali ditandai `open`. Begitu juga method yang mau ditimpa.</Say>
-</Chat>
+Kamu bisa menyimpan benda berbeda dalam satu daftar, dan membuat pilihan yang diperiksa compiler.
+
+## Sebelum mulai
+
+Compiler Kotlin dari [materi pertama](/belajar/kotlin/dasar-kotlin/halo-kotlin), dan folder `belajar-kotlin` terbuka di VS Code bersama terminalnya.
+
+## Satu daftar, banyak jenis
+
+Buat `shapes.kt`:
 
 ```kotlin
-open class Animal(val name: String) {
-    open fun sound() = "..."
-    fun intro() = "$name bilang ${sound()}"
+interface Product {
+    val price: Int
+    fun label() = "Produk"
 }
 
-class Cat(name: String) : Animal(name) {
-    override fun sound() = "meong"
+open class PlainCake : Product {
+    override val price = 7000
+    override fun label() = "Kue"
 }
 
-class Duck(name: String) : Animal(name) {
-    override fun sound() = "kwek"
+class BirthdayCake : PlainCake() {
+    override val price = 70000
 }
 
-listOf(Cat("Oyen"), Duck("Donal")).forEach { println(it.intro()) }
+class GiftBox(private val cakes: Int) : Product {
+    override val price get() = cakes * 7000 + 5000
+}
+
+fun main() {
+    val order = listOf(PlainCake(), BirthdayCake(), GiftBox(4))
+    for (product in order) {
+        println("${product.label()}: ${product.price}")
+    }
+}
+```
+
+```bash
+kotlinc shapes.kt -include-runtime -d shapes.jar
+```
+
+```bash
+java -jar shapes.jar
 ```
 
 <Output>
-Oyen bilang meong
-Donal bilang kwek
+Kue: 7000
+Kue: 70000
+Produk: 33000
 </Output>
 
-## interface
+| Tulisan | Artinya |
+|---|---|
+| `interface Product` | Janji: setiap produk punya `price` |
+| `: Product` | Class ini memenuhi janjinya |
+| `open class PlainCake` | Boleh diwarisi. Tanpa `open`, tidak boleh |
+| `: PlainCake()` | Mewarisi semua isinya |
+| `override` | Mengganti isi yang diwarisi atau dijanjikan |
+
+`GiftBox` tidak menulis `label()`, jadi ia memakai isi bawaan dari interface.
+
+## Sealed: semua pilihan diketahui
+
+Buat `payment.kt`:
 
 ```kotlin
-interface Clickable {
-    fun click()
-    fun hint() = "Klik aku"   // boleh punya isi default
+sealed interface Payment
+data class Cash(val received: Int) : Payment
+data class Transfer(val bank: String) : Payment
+data object Unpaid : Payment
+
+fun describe(payment: Payment): String = when (payment) {
+    is Cash -> "Tunai Rp${payment.received}"
+    is Transfer -> "Transfer ${payment.bank}"
+    Unpaid -> "Belum bayar"
 }
 
-class Button(val label: String) : Clickable {
-    override fun click() = println("$label ditekan")
+fun main() {
+    println(describe(Cash(20000)))
+    println(describe(Transfer("BCA")))
+    println(describe(Unpaid))
 }
+```
 
-val b = Button("Simpan")
-b.click()
-println(b.hint())
+```bash
+kotlinc payment.kt -include-runtime -d payment.jar
+```
+
+```bash
+java -jar payment.jar
 ```
 
 <Output>
-Simpan ditekan
-Klik aku
+Tunai Rp20000
+Transfer BCA
+Belum bayar
 </Output>
 
-## sealed class: pilihan yang terbatas
+`sealed` berarti semua jenisnya ada di file ini. Karena itu `when` tidak butuh `else`. Kalau kamu menambah `Qris`, kode ini ditolak sampai kamu menanganinya. Setelah `is Cash`, Kotlin juga tahu bahwa `payment.received` ada.
 
-```kotlin
-sealed class Result
-data class Success(val data: String) : Result()
-data class Failure(val message: String) : Result()
-object Loading : Result()
+<Exercise id="kotlin-warisan-03" />
 
-fun show(r: Result) = when (r) {
-    is Success -> "Data: ${r.data}"
-    is Failure -> "Gagal: ${r.message}"
-    Loading -> "Memuat..."
-}
+## Kesalahan yang sering terjadi
 
-println(show(Failure("tidak ada internet")))
-```
-
-<Output>
-Gagal: tidak ada internet
-</Output>
-
-<Compare>
-<Side title="sealed class" tone="teal" good>
-
-Semua turunannya diketahui compiler, jadi `when` tidak butuh `else` dan compiler protes kalau ada kasus yang terlewat.
-
-</Side>
-<Side title="open class biasa" tone="sky">
-
-Siapa pun bisa menambah turunan, jadi `when` selalu butuh `else`.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `This type is final, so it cannot be extended` | Class induknya tanpa `open` | Tulis `open class` |
+| `'price' hides member of supertype 'Product' and needs an 'override' modifier` | `override` kurang | Tambahkan di depannya |
+| `This type has a constructor, so it must be initialized here` | Kurung kurang | `: PlainCake()` |
 
 ## Ringkasan
 
 <Recap>
 
-- Class dan method harus `open` supaya bisa diwarisi atau ditimpa; turunan memakai `override`.
-- Pewarisan ditulis `class B(...) : A(...)`.
-- Interface boleh berisi method dengan isi default.
-- `sealed class` membatasi turunan sehingga `when` bisa memeriksa semuanya.
+- Interface berisi janji, boleh dengan isi bawaan.
+- `open` membolehkan pewarisan, `override` mengganti.
+- `sealed` membuat `when` memeriksa semua pilihan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="kotlin-warisan-01" />
-<Exercise id="kotlin-warisan-02" />
+<Exercise id="kotlin-warisan-04" />
+
+<Exercise id="kotlin-warisan-05" />

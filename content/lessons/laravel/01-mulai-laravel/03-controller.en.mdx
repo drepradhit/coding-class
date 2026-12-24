@@ -1,112 +1,157 @@
 ---
-title: Controllers
-description: Move logic from routes into controllers, pass data to views, and use resource controllers and route model binding.
+title: "Controllers"
+description: "Move code out of the routes into a controller, then send data to a page."
 track: laravel
 module: Getting Started with Laravel
 order: 3
-duration: 10
 level: menengah
-exercises: [laravel-controller-01, laravel-controller-02]
 tags: [controller, resource, route model binding, view]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [laravel-controller-04, laravel-controller-05, laravel-controller-06, laravel-controller-07]
+updatedAt: 2026-12-24
 ---
 
-## Keep routes slim
+## Goal
 
-<Chat>
-<Say who="kamu">If I put all my code inside route functions, won't that file get huge?</Say>
-<Say who="bit">Exactly. That's why controllers exist: a class that gathers every action for one thing, like everything about posts.</Say>
-</Chat>
+One controller handles the list of cakes and the page for each cake.
+
+## Before you start
+
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
+
+## Why a controller?
+
+If you write all code in `routes/web.php`, that file quickly grows to hundreds of lines. A route should only say "for this address, ask over there". The **controller** is the class that answers.
+
+## 1. Create a controller
 
 ```bash
-php artisan make:controller PostController
+php artisan make:controller CakeController
 ```
 
+The new file is `app/Http/Controllers/CakeController.php`. Replace its contents:
+
 ```php
-// app/Http/Controllers/PostController.php
+<?php
+
 namespace App\Http\Controllers;
 
-use App\Models\Post;
-
-class PostController extends Controller
+class CakeController extends Controller
 {
+    private array $cakes = [
+        1 => ['name' => 'Donut', 'price' => 7000, 'stock' => 12],
+        2 => ['name' => 'Layer cake', 'price' => 15000, 'stock' => 0],
+        3 => ['name' => 'Pie', 'price' => 12000, 'stock' => 4],
+    ];
+
     public function index()
     {
-        $posts = Post::latest()->get();
-        return view('posts.index', ['posts' => $posts]);
+        return view('cakes.index', ['cakes' => $this->cakes]);
     }
 
-    public function show(Post $post)
+    public function show(int $id)
     {
-        return view('posts.show', compact('post'));
+        $cake = $this->cakes[$id] ?? abort(404);
+
+        return view('cakes.show', ['cake' => $cake]);
     }
 }
 ```
 
-```php
-// routes/web.php
-use App\Http\Controllers\PostController;
+| Part | Meaning |
+|---|---|
+| `index` | Shows all |
+| `show` | Shows one |
+| `view('cakes.index', [...])` | Use the file `resources/views/cakes/index.blade.php` and send data to it |
+| `?? abort(404)` | No such cake? Stop with a 404 |
 
-Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
-Route::get('/posts/{post}', [PostController::class, 'show'])->name('posts.show');
-```
+`index` and `show` are only habits, but almost every Laravel project uses these names.
 
-## Route model binding
+For now the data is written in the controller. In the next modules it moves to a database.
 
-<Flow>
-<FlowStep icon="globe" title="/posts/5">Parameter `{post}` = 5</FlowStep>
-<FlowStep icon="search" title="Laravel looks up">The `Post` with id 5</FlowStep>
-<FlowStep icon="check" title="show(Post $post)">The model is ready</FlowStep>
-</Flow>
+## 2. Connect it to the routes
 
-Because the parameter `{post}` matches the variable `Post $post`, Laravel fetches the record for you. If the id doesn't exist, the visitor gets a 404 page automatically.
-
-## Passing data to a view
+Replace the contents of `routes/web.php`:
 
 ```php
-return view('posts.index', ['posts' => $posts]);
-return view('posts.show', compact('post'));   // same as ['post' => $post]
+<?php
+
+use App\Http\Controllers\CakeController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/cakes');
+
+Route::get('/cakes', [CakeController::class, 'index'])->name('cakes.index');
+Route::get('/cakes/{id}', [CakeController::class, 'show'])->whereNumber('id')->name('cakes.show');
 ```
 
-The dot in `posts.index` means a folder: the file is `resources/views/posts/index.blade.php`.
+`[CakeController::class, 'index']` means: this class, that method. The `use` line at the top says where the class is.
 
-## Resource controllers: full CRUD
+## 3. Create two pages
 
-```bash
-php artisan make:controller PostController --resource --model=Post
+Create the folder `resources/views/cakes` with two files in it.
+
+`index.blade.php`:
+
+```html
+<h1>Menu</h1>
+<p>{{ count($cakes) }} cakes</p>
 ```
+
+`show.blade.php`:
+
+```html
+<h1>{{ $cake['name'] }}</h1>
+<p>Rp{{ $cake['price'] }}</p>
+```
+
+`{{ ... }}` shows a value. The next lesson goes deeper into it.
+
+## 4. Try it
+
+<Steps>
+
+1. [localhost:8000](http://localhost:8000) goes to `/cakes` and shows "3 cakes".
+2. [localhost:8000/cakes/1](http://localhost:8000/cakes/1) shows Donut and its price.
+3. [localhost:8000/cakes/9](http://localhost:8000/cakes/9) shows a 404.
+
+</Steps>
+
+## Puzzled? Stop halfway
+
+`dd()` shows a value and stops the program. Put it in the controller before `return`:
 
 ```php
-Route::resource('posts', PostController::class);
+dd($cake);
 ```
 
-```text
-Method     URL                 Action   Route name
-GET        /posts              index    posts.index
-GET        /posts/create       create   posts.create
-POST       /posts              store    posts.store
-GET        /posts/{post}       show     posts.show
-GET        /posts/{post}/edit  edit     posts.edit
-PUT/PATCH  /posts/{post}       update   posts.update
-DELETE     /posts/{post}       destroy  posts.destroy
-```
+Reload the page, look at what it holds, then remove it again.
 
-<Callout type="tip">
-One `Route::resource` line creates all seven routes above. If you need only some, add `->only(['index', 'show'])`.
-</Callout>
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Target class [CakeController] does not exist` | The `use` line is missing in `routes/web.php` | Add `use App\Http\Controllers\CakeController;` |
+| `View [cakes.index] not found` | A folder or file has the wrong name | It must be `resources/views/cakes/index.blade.php` |
+| `Undefined variable $cakes` | The data was not sent to the view | `view('cakes.index', ['cakes' => ...])` |
+| `Method ... does not exist` | The method in the route is not the one in the controller | Make them the same |
 
 ## Summary
 
 <Recap>
 
-- Controllers group actions; create one with `php artisan make:controller`.
-- Routes call them with `[PostController::class, 'index']`.
-- Route model binding: `{post}` + `Post $post` fetches the record or returns 404.
-- `Route::resource` creates the 7 CRUD routes.
+- The route points, the controller does the work.
+- `view('folder.file', ['name' => $value])` sends data to a page.
+- `abort(404)` for what does not exist, `dd()` to look inside a variable.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-controller-01" />
-<Exercise id="laravel-controller-02" />
+<Exercise id="laravel-controller-04" />
+
+<Exercise id="laravel-controller-05" />
+
+<Exercise id="laravel-controller-06" />
+
+<Exercise id="laravel-controller-07" />

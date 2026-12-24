@@ -1,83 +1,153 @@
 ---
-title: Halo, Kotlin
-description: Tulis program Kotlin pertamamu, tampilkan teks dengan println, dan sisipkan nilai dengan string template.
+title: "Pasang Kotlin dan Program Pertama"
+description: "Dari laptop kosong sampai program Kotlin pertamamu tampil di terminal."
 track: kotlin
 module: Dasar Kotlin
 order: 1
-duration: 5
 level: pemula
-exercises: [kotlin-halo-01, kotlin-halo-02]
 tags: [fun main, println, string template, readln]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [kotlin-halo-03, kotlin-halo-04, kotlin-halo-05]
+updatedAt: 2026-12-24
 ---
 
-Kotlin adalah bahasa resmi pilihan Google untuk Android. Ia berjalan di JVM yang sama dengan Java, tapi kodenya jauh lebih ringkas.
+## Tujuan
 
-## Program pertama
+Laptopmu punya Kotlin, dan kamu sudah menulis, meng-compile, serta menjalankan programmu sendiri.
+
+## Sebelum mulai
+
+- Laptop atau komputer. HP tidak bisa dipakai untuk course ini.
+- [VS Code](https://code.visualstudio.com).
+- Bisa memakai `cd` di terminal. Belum? Lihat [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## 1. Pasang JDK
+
+Kotlin berjalan di atas Java, jadi kamu butuh JDK 17 atau lebih baru. Periksa dulu:
+
+```bash
+java -version
+```
+
+Kalau versinya belum tampil, ikuti [cara memasang JDK](/belajar/java/dasar-java/halo-java), lalu kembali ke sini.
+
+## 2. Pasang compiler Kotlin
+
+Ikuti hanya bagian untuk sistemmu.
+
+### Windows
+
+<Steps>
+
+1. Buka [halaman rilis Kotlin](https://github.com/JetBrains/kotlin/releases/latest). Di bagian **Assets**, unduh file `kotlin-compiler-...zip`.
+2. Klik kanan file-nya, pilih **Extract All**, dan pilih `C:\`. Sekarang ada folder `C:\kotlinc`.
+3. Buka menu Start, ketik `env`, lalu pilih **Edit the system environment variables → Environment Variables**.
+4. Di bagian atas, pilih **Path → Edit → New**. Ketik `C:\kotlinc\bin`, lalu tekan **OK** di semua jendela.
+
+</Steps>
+
+### macOS
+
+Dengan [Homebrew](https://brew.sh):
+
+```bash
+brew install kotlin
+```
+
+### Linux
+
+```bash
+sudo snap install --classic kotlin
+```
+
+## 3. Pastikan jalan
+
+Tutup terminal, buka yang baru, lalu:
+
+```bash
+kotlinc -version
+```
+
+Kalau tampil nomor versi 2, semuanya siap.
+
+## 4. Tulis dan jalankan
+
+<Steps>
+
+1. Buat folder `belajar-kotlin`, lalu buka lewat **File → Open Folder** di VS Code.
+2. Buat file `hello.kt`, ketik kode ini, lalu simpan.
+
+</Steps>
 
 ```kotlin
 fun main() {
     println("Halo, Kotlin!")
-    val name = "Rani"
-    val coins = 120
-    println("$name punya $coins koin")
-    println("Dua kali lipat: ${coins * 2}")
+    println("Harga donat: Rp${3500 * 2}")
 }
+```
+
+Buka **Terminal → New Terminal**. Pertama, ubah kode menjadi program:
+
+```bash
+kotlinc hello.kt -include-runtime -d hello.jar
+```
+
+Beberapa detik tanpa tulisan apa pun berarti berhasil. Lalu jalankan:
+
+```bash
+java -jar hello.jar
 ```
 
 <Output>
 Halo, Kotlin!
-Rani punya 120 koin
-Dua kali lipat: 240
+Harga donat: Rp7000
 </Output>
 
-<Compare>
-<Side title="Java" tone="sky">
+| Bagian | Artinya |
+|---|---|
+| `fun main()` | Program mulai dari sini |
+| `println(...)` | Tampilkan satu baris |
+| `${...}` | Sisipkan sebuah nilai ke dalam teks |
+| `-include-runtime` | Masukkan isi Kotlin, supaya `java` bisa menjalankannya |
+| `-d hello.jar` | Nama hasilnya |
 
-`public class Main { public static void main(String[] args) { System.out.println(...); } }`
+Kode tidak butuh titik koma.
 
-</Side>
-<Side title="Kotlin" tone="teal">
+## Setiap kali kode berubah
 
-`fun main() { println(...) }`. Tanpa class wajib, tanpa titik koma.
+<Steps>
 
-</Side>
-</Compare>
+1. Simpan file.
+2. Jalankan `kotlinc hello.kt -include-runtime -d hello.jar`.
+3. Jalankan `java -jar hello.jar`.
 
-## String template
+</Steps>
 
-<Flow>
-<FlowStep icon="code" title="$name">Sisipkan variabel</FlowStep>
-<FlowStep icon="cpu" title="${coins * 2}">Sisipkan hasil hitungan</FlowStep>
-</Flow>
+Tekan panah atas di terminal untuk memanggil perintah sebelumnya. Kalau nanti mau membuat aplikasi Android, Android Studio melakukan langkah ini untukmu.
 
-## Baca input
+<Exercise id="kotlin-halo-03" />
 
-```kotlin
-fun main() {
-    print("Siapa namamu? ")
-    val name = readln()
-    println("Senang kenalan, $name!")
-}
-```
+## Kesalahan yang sering terjadi
 
-<Output>
-Siapa namamu? Bimo
-Senang kenalan, Bimo!
-</Output>
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `kotlinc` is not recognized, atau `command not found` | Path belum diatur, atau terminalnya masih yang lama | Ulangi bagian 2, lalu buka terminal baru |
+| `no main manifest attribute, in hello.jar` | Tidak ada `fun main()` di file itu | Periksa ejaannya |
+| `source file or directory not found: hello.kt` | Terminal ada di folder lain | Periksa dengan `ls`, lalu `cd` |
+| Hasilnya masih yang lama | Kode belum di-compile ulang | `kotlinc` dulu, baru `java` |
 
 ## Ringkasan
 
 <Recap>
 
-- Program Kotlin mulai dari `fun main()`.
-- `println` menampilkan lalu pindah baris, `print` tetap di baris yang sama.
-- `$nama` dan `${ekspresi}` menyisipkan nilai ke teks.
-- `readln()` membaca satu baris input.
+- `kotlinc` membuat program, `java -jar` menjalankannya.
+- `println` menampilkan, `${...}` menyisipkan nilai.
+- Compile ulang setiap kali kode berubah.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="kotlin-halo-01" />
-<Exercise id="kotlin-halo-02" />
+<Exercise id="kotlin-halo-04" />
+
+<Exercise id="kotlin-halo-05" />

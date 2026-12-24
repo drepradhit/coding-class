@@ -1,168 +1,98 @@
 ---
-title: Apa Itu Node.js?
-description: Mengenal Node.js, mesin yang membuat JavaScript bisa berjalan di luar browser, dan apa saja yang bisa dibuat dengannya.
+title: "Apa Itu Node.js?"
+description: "JavaScript yang berjalan di luar browser, di laptop atau di server."
 track: node
 module: Pengenalan Node.js
 order: 1
-duration: 12
 level: pemula
-exercises: [node-intro-01, node-intro-02, node-intro-03]
 tags: [node, runtime, v8, backend, server]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [node-intro-04, node-intro-05, node-intro-06]
+updatedAt: 2026-12-24
 ---
 
-## JavaScript keluar rumah
+## Tujuan
 
-<Chat>
-<Say who="kamu">Selama ini JavaScript-ku selalu jalan di browser. Memangnya bisa jalan di tempat lain?</Say>
-<Say who="bit">Bisa! Ada program bernama **Node.js** yang mengambil mesin JavaScript dari browser, lalu memasangnya langsung di komputer. Hasilnya, JavaScript bisa membaca file, membuat server, dan menjawab permintaan dari seluruh dunia.</Say>
-</Chat>
+Kamu tahu apa yang bisa dilakukan Node.js, dan apa bedanya dengan JavaScript di browser.
 
-Sebelum tahun 2009, JavaScript hanya hidup di dalam browser. Tugasnya membuat tombol bisa diklik, menampilkan menu, atau memvalidasi form. Lalu Ryan Dahl punya ide: mesin JavaScript milik Chrome, yang bernama **V8**, sangat cepat. Bagaimana kalau mesin itu dibawa keluar dari browser? Lahirlah Node.js.
+## Sebelum mulai
 
-## Analogi: koki yang pindah dapur
+[JavaScript](/belajar/javascript) dasar: variabel, fungsi, objek, dan array. Pemasangannya ada di materi berikutnya.
 
-<Compare>
-<Side title="Koki di restoran mal (browser)" tone="sky">
+## Bahasa yang sama, tempat yang berbeda
 
-- Dapurnya sudah disediakan pengelola mal
-- Hanya boleh memasak menu tertentu
-- Tidak boleh masuk gudang atau kantor
-- Aman, tapi ruang geraknya terbatas
-
-</Side>
-<Side title="Koki di dapur sendiri (Node.js)" tone="sun">
-
-- Koki yang sama, keahlian yang sama
-- Boleh membuka gudang (file di komputer)
-- Boleh menerima pesanan langsung (server)
-- Lebih bebas, jadi harus lebih hati-hati
-
-</Side>
-</Compare>
-
-Kokinya tetap JavaScript. Yang berubah adalah **dapurnya**, atau dalam istilah teknis, **runtime**-nya.
-
-<KeyTerm term="Runtime">Lingkungan tempat sebuah kode dijalankan. Runtime menentukan alat apa saja yang tersedia untuk kodemu, misalnya `document` di browser atau `fs` di Node.js.</KeyTerm>
-
-## Apa isi Node.js?
-
-<Flow>
-<FlowStep icon="cpu" title="Mesin V8">Menerjemahkan kode JavaScript menjadi perintah yang dimengerti komputer</FlowStep>
-<FlowStep icon="puzzle" title="Modul bawaan">Alat siap pakai: `fs` untuk file, `http` untuk server, `path` untuk alamat file</FlowStep>
-<FlowStep icon="list" title="Event loop">Pengatur antrean tugas, supaya satu program bisa melayani banyak permintaan</FlowStep>
-<FlowStep icon="bag" title="npm">Gudang jutaan paket buatan orang lain yang bisa kamu pasang</FlowStep>
-</Flow>
-
-## Sama dan beda dengan JavaScript di browser
-
-Semua yang kamu pelajari di jalur JavaScript tetap berlaku: variabel, function, array, object, `if`, loop, Promise. Kode di bawah ini berjalan sama persis di browser maupun di Node.js. Coba jalankan:
-
-<TryIt>
-```js
-const menu = [
-  { name: "Nasi goreng", price: 15000 },
-  { name: "Es teh", price: 5000 },
-];
-
-const total = menu.reduce((sum, item) => sum + item.price, 0);
-console.log(`Total pesanan: Rp${total}`);
-```
-</TryIt>
-
-Yang berbeda adalah alat di sekelilingnya:
-
-<Compare>
-<Side title="Hanya ada di browser" tone="sky">
-
-- `document` dan `window`
-- `alert()` dan `prompt()`
-- Event klik dan DOM
-- `localStorage`
-
-</Side>
-<Side title="Hanya ada di Node.js" tone="sun">
-
-- `require` dan modul `fs`, `http`, `os`
-- `process` (info program yang berjalan)
-- Membaca dan menulis file langsung
-- Mendengarkan port jaringan
-
-</Side>
-</Compare>
-
-Contohnya, kode ini hanya bisa jalan di Node.js karena memakai `process`:
+JavaScript awalnya hanya hidup di dalam browser. Node.js mengambil mesin JavaScript dari Chrome dan menjalankannya langsung di komputer.
 
 ```js
 console.log("Halo dari Node!");
-console.log("Versi Node:", process.version);
-console.log("Sistem operasi:", process.platform);
+console.log("Folder ini:", process.cwd());
+```
+
+```bash
+node hello.js
 ```
 
 <Output>
 Halo dari Node!
-Versi Node: v22.11.0
-Sistem operasi: darwin
+Folder ini: /Users/budi/belajar-node
 </Output>
 
-Hasilnya di komputermu bisa berbeda, tergantung versi Node dan sistem operasi yang kamu pakai.
+Hasilnya tampil di terminal, bukan di halaman. `process.cwd()` memberi tahu folder tempat perintahnya dijalankan.
 
-## Dipakai untuk apa saja?
+## Apa yang ada dan apa yang tidak
 
-- **Server dan API**: backend toko online, aplikasi chat, sistem pemesanan ojol.
-- **Alat command line**: program yang dijalankan di terminal, seperti `npm` itu sendiri.
-- **Alat bantu frontend**: Vite, Next.js, dan Tailwind berjalan di atas Node.js.
-- **Script otomatis**: merapikan ratusan file, mengirim laporan harian, mengambil data.
+| | Browser | Node.js |
+|---|---|---|
+| Variabel, fungsi, `fetch`, `setTimeout` | Ada | Ada |
+| `document`, `window`, `alert` | Ada | **Tidak ada** |
+| Membaca dan menulis file | Tidak | **Ada** |
+| Menjawab permintaan sebagai server | Tidak | **Ada** |
 
-Coding Class yang sedang kamu buka ini pun dibangun dengan alat-alat berbasis Node.js.
+Node tidak punya halaman, jadi kode ini gagal:
 
-<Callout type="info">
-Node.js bukan bahasa pemrograman baru, dan juga bukan framework. Bahasanya tetap JavaScript. Node.js adalah **tempat** JavaScript dijalankan.
-</Callout>
+```js
+document.querySelector("h1").textContent = "Halo";
+```
 
-## Kenapa backend dengan Node?
+```bash
+node page.js
+```
 
-<Steps>
+<Output>
+file:///Users/budi/belajar-node/page.js:1
+document.querySelector("h1").textContent = "Halo";
+^
+ReferenceError: document is not defined
+</Output>
 
-1. **Satu bahasa untuk semua.** Frontend dan backend sama-sama JavaScript, jadi kamu tidak perlu belajar dua bahasa sekaligus.
-2. **Hemat menunggu.** Saat menunggu database atau file, Node tidak diam. Ia melayani permintaan lain dulu. Ini akan kamu pelajari di modul Async.
-3. **Ekosistem raksasa.** Hampir semua kebutuhan sudah ada paketnya di npm.
-4. **Komunitas besar.** Banyak tutorial, banyak lowongan kerja.
+## Dipakai untuk apa?
 
-</Steps>
+- **Server dan API:** menerima pesanan, menyimpan data, lalu menjawab browser.
+- **Alat:** Vite, Tailwind, dan TypeScript semuanya berjalan dengan Node.
+- **Skrip kecil:** mengganti nama 200 foto, atau membuat laporan dari sebuah file.
+
+Di course ini kamu membuat API untuk Toko Rani, sampai bisa dipasang di internet.
+
+<Exercise id="node-intro-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Memakai `document.querySelector` di Node.js
-- Mengira Node.js bahasa yang berbeda dari JavaScript
-- Menganggap Node.js hanya untuk membuat website
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- Di Node.js tidak ada halaman, jadi tidak ada `document`
-- Bahasanya sama, runtime-nya yang berbeda
-- Node.js juga untuk alat terminal, script, dan alat bantu
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `document is not defined` | Kode browser dijalankan di Node | Jalankan di browser, atau pisahkan bagian halamannya |
+| Kata sandi database ditulis di kode browser | Semua orang bisa membacanya | Simpan di server |
 
 ## Ringkasan
 
 <Recap>
 
-- Node.js adalah runtime: tempat menjalankan JavaScript di luar browser.
-- Isinya mesin V8, modul bawaan, event loop, dan npm.
-- Sintaks JavaScript sama, tapi alat yang tersedia berbeda: tidak ada `document`, ada `fs` dan `process`.
-- Node.js dipakai untuk server, API, alat command line, dan script otomatis.
+- Node.js menjalankan JavaScript di komputer.
+- Tidak ada halaman, tapi ada file dan server.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-intro-01" />
-<Exercise id="node-intro-02" />
-<Exercise id="node-intro-03" />
+<Exercise id="node-intro-05" />
+
+<Exercise id="node-intro-06" />

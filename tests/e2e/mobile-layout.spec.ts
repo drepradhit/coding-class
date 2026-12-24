@@ -58,4 +58,47 @@ test.describe("Narrow screens", () => {
     ).toHaveAttribute("aria-pressed", "true");
     await expectPageFits(page);
   });
+
+  test("exercises arrive in batches", async ({ page }) => {
+    await page.goto("/latihan");
+    await expect(page.getByRole("article")).toHaveCount(24);
+    await page.getByRole("button", { name: "Tampilkan 24 lagi" }).tap();
+    await expect(page.getByRole("article")).toHaveCount(48);
+    await page.getByRole("combobox", { name: "Jalur" }).selectOption("html");
+    await expect(page.getByRole("article")).toHaveCount(24);
+  });
+
+  test("a lesson leaves the screen to the text and is easy to tap", async ({ page }) => {
+    await page.goto("/belajar/python/perulangan/break-dan-continue");
+    await expectPageFits(page);
+    await page.getByRole("heading", { name: "Kesalahan yang sering terjadi" }).scrollIntoViewIfNeeded();
+    await expect(page.getByRole("link", { name: /Peta/ })).toBeInViewport();
+    await expect(page.locator("[data-topbar]")).not.toBeInViewport();
+    // A wide table becomes cards: each cell sits under the one before it.
+    const cells = page.locator("table.stack tbody tr").first().locator("td");
+    const [first, second] = [await cells.nth(0).boundingBox(), await cells.nth(1).boundingBox()];
+    expect(second!.y).toBeGreaterThanOrEqual(first!.y + first!.height - 1);
+    const up = await page.getByRole("button", { name: /^Naikkan baris/ }).first().boundingBox();
+    expect(up!.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("fields are large enough that an iPhone does not zoom in", async ({ page }) => {
+    for (const path of ["/pengaturan", "/playground", "/belajar/html/form/dasar-form"]) {
+      await page.goto(path);
+      await page.locator("input, .cm-content").first().waitFor();
+      const sizes = await page
+        .locator("input:not([type=checkbox], [type=radio], [type=range], [type=color]), textarea, .cm-content")
+        .evaluateAll((all) => all.map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      expect(Math.min(...sizes), path).toBeGreaterThanOrEqual(16);
+    }
+  });
+
+  test("the arena shows the result next to the code", async ({ page }) => {
+    await page.goto("/");
+    const arena = page.getByRole("region", { name: /Arena coding/ });
+    await arena.scrollIntoViewIfNeeded();
+    await expect(arena.locator(".cm-content")).toBeVisible();
+    await expect(arena.locator("iframe")).toBeVisible();
+    await expectPageFits(page);
+  });
 });

@@ -1,8 +1,8 @@
 <div align="center">
   <img src="src/app/icon.svg" width="64" height="64" alt="">
   <h1>Coding Class</h1>
-  <p>Belajar coding lewat peta petualangan, contoh interaktif, dan latihan langsung di browser.</p>
-  <p><strong>24 kursus</strong> · <strong>469 pelajaran</strong> · <strong>Bahasa Indonesia &amp; Inggris</strong></p>
+  <p>Belajar coding lewat peta petualangan, langkah yang lengkap, dan latihan langsung di browser.</p>
+  <p><strong>24 kursus</strong> · <strong>495 pelajaran</strong> · <strong>Bahasa Indonesia &amp; Inggris</strong></p>
   <p>
     <a href="#mulai-lokal">Mulai lokal</a> ·
     <a href="#isi-kursus">Isi kursus</a> ·
@@ -11,11 +11,11 @@
   </p>
 </div>
 
-[![Pelajaran JavaScript yang memperlihatkan bagaimana perubahan nama memengaruhi hasil di konsol](docs/course-qa/screens/javascript-desktop.jpg)](docs/course-qa/screens/javascript-desktop.jpg)
+[![Latihan terminal di kursus Git, dengan langkah di kiri dan terminal di kanan](docs/course-qa/screens/terminal-desktop.jpg)](docs/course-qa/screens/terminal-desktop.jpg)
 
-Di pelajaran pertama JavaScript, kamu bisa menebak hasil ketika nama `Bit` diganti menjadi `Rio`, menjalankan kode, lalu membandingkan kedua hasilnya. Kamu mendapat XP saat pertama kali menyelesaikan latihan. Peta kursus menandai level yang sudah kamu selesaikan.
+Setiap pelajaran dimulai dari tujuan dan alat yang dibutuhkan, lalu memandu langkah demi langkah sampai programnya jalan. Kursus keamanan dan Git memakai terminal di dalam halaman. Kursus UI/UX memakai canvas untuk meniru desain. Kalau ada yang salah, halaman menunjukkan letaknya. Kamu mendapat XP saat pertama kali menyelesaikan latihan.
 
-[Lihat tampilan ponsel](docs/course-qa/screens/javascript-mobile.jpg) · [Lihat contoh HTML](docs/course-qa/screens/html-desktop.jpg) · [Lihat contoh Python](docs/course-qa/screens/python-desktop.jpg)
+[Lihat canvas UI/UX](docs/course-qa/screens/canvas-desktop.jpg) · [Lihat terminal di ponsel](docs/course-qa/screens/terminal-mobile.jpg)
 
 ## Mulai lokal
 
@@ -53,9 +53,11 @@ Mode tamu berjalan tanpa file `.env` atau database. Progres belajar tamu hanya b
 | Web | HTML, CSS, JavaScript, TypeScript, React, Node.js, PHP, Laravel |
 | Bahasa pemrograman | Python, C, C++, Java, C#, Go, Rust, Kotlin, Swift, Dart |
 | Data dan desain | SQL & Database, Desain UI/UX |
-| Keamanan | Keamanan aplikasi web dengan simulasi dan evaluasi per modul |
+| Keamanan | Pentest web dengan latihan terminal dan panduan alat |
 
-Sebanyak 415 pelajaran tersedia dalam bahasa Indonesia dan Inggris. Kursus keamanan memiliki 54 pelajaran berbahasa Indonesia. Terjemahan dihitung sebagai satu pelajaran yang sama.
+Semua 495 pelajaran tersedia dalam bahasa Indonesia dan Inggris. Terjemahan dihitung sebagai satu pelajaran yang sama.
+
+Bahasa yang perlu compiler atau server (C, C++, Java, C#, Go, Rust, Kotlin, Swift, Dart, PHP, Laravel, Node.js) dipasang di laptop pelajar. Pelajaran awalnya memandu pemasangan itu.
 
 Pilih [jalur belajar](http://localhost:3000/roadmap) untuk mengikuti urutan kursus berdasarkan tujuanmu, atau buka [katalog](http://localhost:3000/belajar) untuk memilih sendiri.
 
@@ -82,7 +84,7 @@ Jalankan `typecheck`, `content:check`, dan `build` bergantian karena ketiganya m
 | [src/app](src/app) | Halaman dan endpoint Next.js App Router |
 | [src/components](src/components) | Komponen React untuk peta, pelajaran, editor, dan latihan |
 | [src/lib](src/lib) | Penilaian, eksekusi kode, bahasa, akun, dan progres |
-| [content](content) | Katalog, pelajaran MDX, contoh interaktif, dan soal |
-| [course](course) dan [guided](guided) | Manifes dan materi acuan untuk validasi kursus keamanan |
+| [content](content) | Katalog, pelajaran MDX, dan soal |
+| [course](course) dan [guided](guided) | Manifes dan materi acuan kursus keamanan versi lama. Tidak dipakai aplikasi |
 | [scripts](scripts) | Pembuatan indeks pencarian dan pemeriksaan konten |
 | [tests](tests) | Tes unit dan alur pengguna |

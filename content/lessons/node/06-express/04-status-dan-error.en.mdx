@@ -1,158 +1,143 @@
 ---
-title: Status Codes and Error Handling
-description: Choose the right status code and handle errors with error middleware so your API answers tidily.
+title: "Status Codes and Errors"
+description: "One place for all errors, without giving away secrets."
 track: node
 module: Express
 order: 4
-duration: 14
 level: menengah
-exercises: [node-err-01, node-err-02, node-err-03]
 tags: [status, error, "404", "500", middleware]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [node-err-04, node-err-05, node-err-06]
+updatedAt: 2026-12-24
 ---
 
-## Say it like it is
+## Goal
 
-<Chat>
-<Say who="kamu">When something goes wrong, can I just send `res.json({ error: ... })` with status 200?</Say>
-<Say who="bit">Don't. Clients read the **status code** first to know what happened. Status 200 means "all good", so when it's wrong, say so with the right number.</Say>
-</Chat>
+Your API answers every failure neatly, and its secrets stay on the server.
 
-## Analogy: traffic lights
+## Before you start
 
-<Flow>
-<FlowStep icon="check" title="2xx green">Success: 200 OK, 201 created, 204 no content</FlowStep>
-<FlowStep icon="user" title="4xx yellow: your fault">Client mistake: 400 bad data, 401 not logged in, 403 forbidden, 404 not found</FlowStep>
-<FlowStep icon="bug" title="5xx red: my fault">Server problem: 500 internal error</FlowStep>
-</Flow>
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-<KeyTerm term="Status code">A three-digit number on every HTTP response that briefly states the result of the request.</KeyTerm>
+## One handler for everything
 
-## Using status in Express
+Replace `app.js`:
 
 ```js
-app.post("/notes", (req, res) => {
-  const { title } = req.body;
-  if (!title) {
-    return res.status(400).json({ error: "title is required" });
+import express from "express";
+
+const app = express();
+app.use(express.json());
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
   }
-  const note = { id: nextId++, title };
-  notes.push(note);
-  res.status(201).json(note);
-});
-
-app.delete("/notes/:id", (req, res) => {
-  const before = notes.length;
-  notes = notes.filter((n) => n.id !== Number(req.params.id));
-  if (notes.length === before) return res.status(404).json({ error: "Not found" });
-  res.status(204).end();
-});
-```
-
-`204` means success with no body, so use `end()` rather than `json()`.
-
-## Choosing a status with logic
-
-Choosing the status can be split into a pure function that's easy to test:
-
-<TryIt>
-```js
-function pickStatus(result) {
-  if (result.error) return 500;
-  if (result.invalid) return 400;
-  if (result.missing) return 404;
-  if (result.created) return 201;
-  return 200;
 }
 
-console.log(pickStatus({ created: true }));
-console.log(pickStatus({ missing: true }));
-console.log(pickStatus({}));
-```
-</TryIt>
+app.post("/orders", (req, res) => {
+  const { customer } = req.body ?? {};
+  if (!customer) throw new HttpError(400, "Enter a name");
+  res.status(201).json({ id: 1, customer });
+});
 
-## Catching unexpected errors
-
-Sometimes code throws: the database is down, JSON is broken, and so on. Express has special middleware with **four** parameters, installed last:
-
-```js
-app.get("/boom", (req, res) => {
-  throw new Error("Something broke");
+app.get("/report", () => {
+  throw new Error("Database password: tepung123");
 });
 
 app.use((req, res) => {
-  res.status(404).json({ error: "Route not found" });
+  res.status(404).json({ error: "No such address" });
 });
 
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: "Something went wrong on the server" });
+app.use((error, req, res, next) => {
+  const status = error.status ?? 500;
+  if (status >= 500) console.error(error);
+  res.status(status).json({ error: status >= 500 ? "Something went wrong" : error.message });
 });
+
+app.listen(3000, () => console.log("http://localhost:3000"));
+```
+
+```bash
+node app.js
+```
+
+Create `try.js` and run it in a second terminal:
+
+```js
+const api = "http://localhost:3000";
+const json = { "content-type": "application/json" };
+
+for (const [path, options] of [
+  ["/orders", { method: "POST", headers: json, body: '{"customer":"Sari"}' }],
+  ["/orders", { method: "POST", headers: json, body: "{}" }],
+  ["/report", {}],
+  ["/abc", {}],
+]) {
+  const response = await fetch(api + path, options);
+  console.log(path, response.status, await response.json());
+}
+```
+
+```bash
+node try.js
 ```
 
 <Output>
-GET /boom     -> 500, "Something went wrong on the server"
-GET /kopi     -> 404, "Route not found"
+/orders 201 &#123; id: 1, customer: 'Sari' &#125;
+/orders 400 &#123; error: 'Enter a name' &#125;
+/report 500 &#123; error: 'Something went wrong' &#125;
+/abc 404 &#123; error: 'No such address' &#125;
 </Output>
 
-All four parameters are required, even if `next` is unused. By the parameter count, Express knows this is error handling. Don't leak error details (like stack traces) to the client; just log them on the server.
+Look at `/report`. The real message holds a password. Visitors only see a general message, while the full one is in the server's terminal.
 
-## Async handlers
+## How it works
 
-In Express 5, errors from an `async` handler that throws or rejects are passed to the error middleware automatically. In older versions, wrap with `try/catch` and call `next(err)`.
+1. A `throw` inside a handler stops it.
+2. Express looks for a function with **four** parameters: `(error, req, res, next)`.
+3. That function picks the status and the message.
 
-```js
-app.get("/notes/:id", async (req, res, next) => {
-  try {
-    const note = await findNote(req.params.id);
-    res.json(note);
-  } catch (err) {
-    next(err);
-  }
-});
-```
+The 404 handler goes below all addresses, and the error handler at the very bottom.
 
-<Steps>
+In Express 5, errors from an `async` handler end up here too. In Express 4 you have to catch them yourself and call `next(error)`.
 
-1. Validate the data, reply 400 if wrong.
-2. Look up the data, reply 404 if missing.
-3. Success: 200, 201, or 204 depending on the case.
-4. Install the 4-parameter error middleware last for everything else.
+## Pick the code
 
-</Steps>
+| Code | When |
+|---|---|
+| 400 | The contents are wrong or incomplete |
+| 401 | They have not shown who they are |
+| 403 | You know them, but they may not |
+| 404 | There is no such thing |
+| 409 | A clash, for example a name already in use |
+| 500 | A mistake in your code |
+
+A 4xx means the sender has to change something. A 5xx means you have to repair something.
+
+<Exercise id="node-err-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| The error handler never runs | It has only three parameters | Write all four, even if you do not use `next` |
+| Every address gives a 404 | The 404 handler is at the top | Move it down |
+| Status 200 with `{ "error": ... }` | You forgot the status code | `res.status(400)` |
 
-- Sending errors with status 200
-- Leaking raw error messages or stack traces to the client
-- Installing the error middleware above the routes
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Status per case: 400, 404, 500
-- A general message to the client, details only in the server log
-- Error middleware installed last
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A status code is the short language of a request's result: 2xx, 4xx, 5xx.
-- `res.status(404).json(...)` sets status and body together.
-- Error middleware has four parameters and goes last.
-- Don't leak internal details to the client.
+- `throw` in the handler, deal with it in one place.
+- Four parameters, at the very bottom.
+- Details go to the terminal, a general message to the visitor.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-err-01" />
-<Exercise id="node-err-02" />
-<Exercise id="node-err-03" />
+<Exercise id="node-err-05" />
+
+<Exercise id="node-err-06" />

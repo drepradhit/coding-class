@@ -1,126 +1,128 @@
 ---
-title: Big-O dan Kompleksitas
-description: Mengukur seberapa cepat dan hemat sebuah algoritma saat datanya makin banyak.
+title: "Big-O: Seberapa Cepat?"
+description: "Hitung langkah sebuah kode, dan perkirakan yang terjadi saat datanya bertambah."
 track: dsa
 module: Dasar
 order: 2
-duration: 15
 level: pemula
-exercises: [dsa-bigo-01, dsa-bigo-02, dsa-bigo-03]
 tags: [big-o, kompleksitas, waktu, ruang]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [dsa-bigo-04, dsa-bigo-05, dsa-bigo-06, dsa-bigo-07]
+updatedAt: 2026-12-24
 ---
 
-## Cepat itu relatif
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kodeku jalan 1 detik di laptopku. Itu cepat atau lambat?</Say>
-<Say who="bit">Tergantung laptop dan jumlah datanya. Makanya kita tidak mengukur detik, tapi **seberapa banyak langkah bertambah saat data bertambah**. Itulah Big-O.</Say>
-</Chat>
+Kamu bisa melihat sebuah kode dan menyebutkan Big-O-nya: `O(1)`, `O(log n)`, `O(n)`, atau `O(n²)`.
 
-## Analogi: mencari nama di buku
+## Sebelum mulai
 
-<Compare>
-<Side title="Buku telepon acak" tone="coral" good={false}>
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
 
-Ada 10 nama: 10 langkah. Ada 1.000 nama: 1.000 langkah. Langkah tumbuh **lurus** mengikuti jumlah data: `O(n)`.
+## Jangan ukur dengan detik
 
-</Side>
-<Side title="Kamus tersusun abjad" tone="teal" good>
+Laptop cepat dan HP lama memberi angka detik yang berbeda untuk kode yang sama. Jadi kita menghitung **langkah**, lalu bertanya: kalau datanya 10 kali lipat, langkahnya menjadi berapa kali lipat?
 
-Buka tengah, buang separuh, ulangi. 1.000 nama cuma sekitar 10 langkah: `O(log n)`.
+Banyaknya data disebut `n`.
 
-</Side>
-</Compare>
-
-## Kelas yang paling sering muncul
-
-```text
-O(1)        konstan    ambil item pertama
-O(log n)    logaritmik binary search
-O(n)        linear     loop satu kali
-O(n log n)  merge sort, quick sort
-O(n^2)      kuadrat    loop di dalam loop
-```
-
-Urutannya dari paling cepat ke paling lambat. Untuk n = 1.000: `O(1)` 1 langkah, `O(log n)` sekitar 10, `O(n)` 1.000, `O(n^2)` sejuta.
-
-<KeyTerm term="Big-O">Cara menyatakan batas atas pertumbuhan jumlah langkah terhadap ukuran input n. Konstanta dan suku kecil dibuang.</KeyTerm>
-
-## Menghitung dari kode
+## Hitung langkahnya
 
 <TryIt>
+
 ```js
-function first(items) {
-  return items[0]; // O(1): always one step
+function countOne(n) {     // ambil satu item
+  return 1;
+}
+function countLoop(n) {    // satu loop
+  let steps = 0;
+  for (let i = 0; i < n; i++) steps++;
+  return steps;
+}
+function countNested(n) {  // loop di dalam loop
+  let steps = 0;
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) steps++;
+  return steps;
 }
 
-function sum(items) {
-  let total = 0;
-  for (const x of items) total += x; // O(n): once per item
-  return total;
+for (const n of [10, 100, 1000]) {
+  console.log(n, "data:", countOne(n), countLoop(n), countNested(n));
 }
-
-function pairs(items) {
-  let count = 0;
-  for (const a of items) {
-    for (const b of items) count++; // O(n^2): n times n
-  }
-  return count;
-}
-
-console.log(first([5, 6, 7]), sum([5, 6, 7]), pairs([5, 6, 7]));
 ```
+
 </TryIt>
 
-Loop di dalam loop mengalikan langkahnya. Lihat `pairs` dengan 3 item:
+Data 10 kali lipat: langkah pertama tetap 1, yang kedua 10 kali lipat, yang ketiga **100 kali lipat**.
 
-<MemorySteps code={`let count = 0;\nfor a of [5,6,7]\n  for b of [5,6,7]\n    count++;`} steps={[{ line: 1, vars: { count: "0" } }, { line: 3, vars: { count: "3" }, note: "Untuk a = 5, loop dalam jalan 3 kali." }, { line: 3, vars: { count: "6" }, note: "a = 6: tambah 3 lagi." }, { line: 3, vars: { count: "9" }, note: "a = 7: total 3 x 3 = 9 langkah." }]} />
+## Empat yang paling sering
 
-## Dua aturan menyederhanakan
+| Big-O | Bentuk kodenya | 1.000 data | 1.000.000 data |
+|---|---|---|---|
+| `O(1)` | Ambil langsung: `prices[5]` | 1 | 1 |
+| `O(log n)` | Buang setengahnya setiap kali | 10 | 20 |
+| `O(n)` | Satu loop | 1.000 | 1.000.000 |
+| `O(n²)` | Loop di dalam loop | 1.000.000 | 1.000.000.000.000 |
 
-<Steps>
+Komputer mengerjakan sekitar 100 juta langkah sederhana per detik. Satu triliun langkah butuh hampir tiga jam.
 
-1. Buang konstanta: `O(2n)` menjadi `O(n)`.
-2. Ambil suku terbesar: `O(n^2 + n)` menjadi `O(n^2)`.
+## Tiga aturan menyederhanakan
 
-</Steps>
+1. **Buang angka pengali.** Dua loop berurutan adalah `2n` langkah, dan ditulis `O(n)`.
+2. **Ambil yang terbesar.** `n² + n` menjadi `O(n²)`, karena bagian `n` hampir tidak terasa saat datanya banyak.
+3. **Pikirkan yang terburuk.** Mencari nama bisa selesai di langkah pertama, tapi bisa juga di langkah terakhir. Kita pakai yang terakhir.
 
-## Waktu dan ruang
+## Loop yang tersembunyi
 
-Selain langkah (waktu), ada **ruang**: seberapa banyak memori tambahan. `sum` di atas hanya butuh satu variabel `total`, jadi ruangnya `O(1)`. Membuat salinan array berisi n item berarti ruang `O(n)`.
+Method array juga melihat isinya satu per satu.
 
-<Callout type="tip">
-Kadang kita menukar: pakai memori lebih banyak supaya waktu lebih cepat. Ini disebut trade-off, dan kamu akan sering menemuinya.
-</Callout>
+<TryIt>
 
-## Kesalahan umum
+```js
+const menu = ["donat", "pai", "tart", "roti"];
+const order = ["tart", "roti"];
 
-<Compare>
-<Side title="Mengukur dengan stopwatch saja" tone="coral" good={false}>
+// includes melihat menu satu per satu, dan filter mengulanginya untuk setiap pesanan
+const available = order.filter((name) => menu.includes(name));
+console.log(available);
+```
 
-Hasilnya berubah-ubah tergantung mesin dan beban.
+</TryIt>
 
-</Side>
-<Side title="Menghitung pertumbuhan langkah" tone="teal" good>
+`includes`, `indexOf`, `find`, `filter`, dan `map` masing-masing `O(n)`. Satu di dalam yang lain menjadi `O(n²)`, walaupun kata `for` tidak terlihat.
 
-Big-O sama di mesin mana pun.
+## Memori juga dihitung
 
-</Side>
-</Compare>
+| Kode | Memori tambahan |
+|---|---|
+| Satu variabel `best` | `O(1)` |
+| `prices.map(...)` membuat array baru | `O(n)` |
+
+Sering kali kamu memakai lebih banyak memori supaya lebih cepat. Contohnya ada di materi hash table.
+
+## Kesalahan yang sering terjadi
+
+| Salah paham | Yang benar |
+|---|---|
+| "`O(n²)` selalu buruk" | Untuk 20 data itu 400 langkah, dan tidak terasa |
+| "Dua loop berarti `O(n²)`" | Hanya kalau yang satu **di dalam** yang lain |
+| "Big-O memberi tahu detiknya" | Big-O memberi tahu cara langkahnya bertambah |
+
+## Ringkasan
 
 <Recap>
 
-- Big-O menjawab: langkah tumbuh seberapa cepat saat n bertambah.
-- Urutan: `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`.
-- Loop bersarang mengalikan, loop berurutan menjumlahkan.
-- Buang konstanta dan suku kecil.
-- Ada kompleksitas waktu dan ruang.
+- Big-O menjawab: apa yang terjadi saat datanya bertambah?
+- Satu loop `O(n)`, loop di dalam loop `O(n²)`, ambil langsung `O(1)`.
+- Buang pengali, ambil yang terbesar, pikirkan yang terburuk.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-bigo-01" />
-<Exercise id="dsa-bigo-02" />
-<Exercise id="dsa-bigo-03" />
+<Exercise id="dsa-bigo-04" />
+
+<Exercise id="dsa-bigo-05" />
+
+<Exercise id="dsa-bigo-06" />
+
+<Exercise id="dsa-bigo-07" />

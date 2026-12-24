@@ -1,188 +1,69 @@
 ---
-title: Combining Branches with merge
-description: Bringing work from a feature branch back into main, and recognizing fast-forwards and merge commits.
+title: "Merging Branches"
+description: "Bring finished work to the main line."
 track: git
 module: Branches
 order: 2
-duration: 14
 level: pemula
-exercises: [git-merge-01, git-merge-02, git-merge-03]
 tags: [git, merge, "fast-forward", branch]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [git-merge-04, git-merge-05, git-merge-06]
+updatedAt: 2026-12-24
 ---
 
-## Side quest done, time to go home
+## Goal
 
-<Chat>
-<Say who="kamu">My redesign on the `new-design` branch is finished and it looks good. How do I get it into `main`?</Say>
-<Say who="bit">With `git merge`. You stand on the **receiving** branch (`main`), then call in the branch you want to combine. Git joins their histories together.</Say>
-</Chat>
+You can merge a branch into `main` and tidy up after.
 
-<Scene action="victory" say="Bringing the side quest loot into the main story!">
+## Before you start
 
-After a side quest, your character returns to the main storyline **carrying all the rewards**: a new sword, a level up, a rare item. Merge brings every commit from the feature branch into `main`.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Stand where it should go
 
-## The direction rule: stand on the receiver
+`git merge` brings another branch **to where you are**. So move to `main` first:
 
-The thing people most often get backwards is the direction. Remember this sentence: **"I'm on `main`, and I pull `new-design` in."**
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit switch -c promo\necho \"PROMO 10%\" >> menu.txt\ngit commit -am \"Add promo\""} cmd={"git switch main\ngit merge promo\ncat menu.txt"} />
 
-<Steps>
+`Fast-forward` means `main` had no new commits, so it simply moved up to where `promo` is.
 
-1. Switch to the receiving branch: `git switch main`.
-2. Make sure it's clean: `git status`.
-3. Merge: `git merge new-design`.
-4. Check the result: `git log --oneline --graph`.
+## When both lines moved
 
-</Steps>
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit switch -c promo\necho \"PROMO 10%\" >> menu.txt\ngit commit -am \"Add promo\"\ngit switch main\necho \"Open 08.00\" > hours.txt\ngit add .\ngit commit -m \"Add opening hours\""} cmd={"git merge promo --no-edit\nls\ngit log --oneline"} />
 
-## Type 1: fast-forward
+Git makes one extra commit that joins the two, called a **merge commit**. `--no-edit` uses the standard message.
 
-If `main` **has no new commits** since the branch was created, Git just slides the `main` marker forward to the tip of the feature branch. No extra commit.
+## Tidy up
 
-```text
-before:
-A──B──C  main
-      └──D──E  new-design
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit switch -c promo\necho \"PROMO 10%\" >> menu.txt\ngit commit -am \"Add promo\"\ngit switch main\ngit merge promo"} cmd={"git branch -d promo\ngit branch"} />
 
-after git merge new-design:
-A──B──C──D──E  main, new-design
-```
+Only the name of the line is removed. Its commits are in `main`. If they were not merged, Git refuses to delete it.
 
-```bash
-git switch main
-git merge new-design
-```
+## Practice
 
-<Output>
-Updating c41f9a2..9f1e3a2
-Fast-forward
- index.html | 14 +++++++++-----
- style.css  |  8 ++++----
- 2 files changed, 13 insertions(+), 9 deletions(-)
-</Output>
+Press **Open terminal** and work through the steps one at a time.
 
-The key word: **Fast-forward**. Like skipping a video ahead to the end.
-
-## Type 2: a merge commit
-
-If **`main` also moved on** while you were on your side quest (say Budi added commit `F` to `main`), the history truly forks. Git creates one new **merge commit** (`M`) with two parents:
-
-```text
-before:
-A──B──C──F  main
-      └──D──E  new-design
-
-after git merge new-design:
-A──B──C──F──M  main
-      └──D──E┘
-```
-
-```bash
-git switch main
-git merge new-design
-```
-
-<Output>
-Merge made by the 'ort' strategy.
- style.css | 8 ++++----
- 1 file changed, 4 insertions(+), 4 deletions(-)
-</Output>
-
-Git may open an editor with the default message `Merge branch 'new-design'`. Just save and close it. See the result as a graph:
-
-```bash
-git log --oneline --graph
-```
-
-```text
-*   a8c4e19 (HEAD -> main) Merge branch 'new-design'
-|\
-| * 9f1e3a2 (new-design) Switch to a two-column layout
-| * 5c8d0b7 Change main color to green
-* | 2b6f0d1 Fix prices on the menu
-|/
-* c41f9a2 Add menu page
-```
-
-The `|\` line is where the branches meet again. The terminal graph is drawn top (newest) to bottom (oldest).
-
-<Compare>
-<Side title="Fast-forward" tone="sky">
-
-`main` didn't change since the fork. The marker just slides forward. History stays straight, no extra commit.
-
-</Side>
-<Side title="Merge commit" tone="sun">
-
-Both branches moved on. Git creates a joining commit with two parents. The history shows the fork.
-
-</Side>
-</Compare>
-
-## Cleaning up after a merge
-
-A merged branch isn't needed anymore. Delete it to keep the branch list tidy:
-
-```bash
-git branch -d new-design
-```
-
-<Output>
-Deleted branch new-design (was 9f1e3a2).
-</Output>
-
-The commits aren't lost. They're all part of `main` now, only the `new-design` marker is gone.
-
-## Checking before you merge
-
-Want to see what's coming in first? Compare from `main`:
-
-```bash
-git log --oneline main..new-design
-```
-
-<Output>
-9f1e3a2 Switch to a two-column layout
-5c8d0b7 Change main color to green
-</Output>
-
-Meaning: commits on `new-design` that aren't on `main` yet.
+<Exercise id="git-merge-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Backwards" tone="coral" good={false}>
-
-- Being on `new-design` and running `git merge main` when you meant to put the design into `main`
-- Merging with uncommitted edits lying around
-- Deleting a branch with `-D` before merging it and losing the work
-
-</Side>
-<Side title="Correct" tone="teal" good>
-
-- `git switch main` first, then `git merge new-design`
-- A clean `git status` before merging
-- Delete with `-d` after merging; Git refuses if it isn't merged
-
-</Side>
-</Compare>
+| What you see | Why | Fix |
+|---|---|---|
+| `Already up to date.` though nothing was merged | You are on the wrong branch | `git switch main` first |
+| `not fully merged` when deleting | Its work is not merged yet | Merge it, or make sure you do not need it and use `-D` |
 
 ## Summary
 
 <Recap>
 
-- `git merge name` merges the branch `name` into the branch you're standing on.
-- Switch to the receiving branch first, usually `main`.
-- Fast-forward: `main` didn't move, so the marker slides. No new commit.
-- Merge commit: both branches moved, so Git creates a commit with two parents.
-- `git log --oneline --graph` draws forked history. Delete finished branches with `git branch -d`.
+- Move to where it should go, then `git merge source`.
+- A fast-forward just moves up, a merge commit joins two lines.
+- Delete merged branches with `-d`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-merge-01" />
-<Exercise id="git-merge-02" />
-<Exercise id="git-merge-03" />
+<Exercise id="git-merge-05" />
+
+<Exercise id="git-merge-06" />

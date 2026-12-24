@@ -1,7 +1,8 @@
 "use client";
 
+import { Rich } from "@/components/exercise/Rich";
 import { useMessages } from "@/components/i18n/I18nProvider";
-import type { SqlResult } from "@/lib/runners/sql";
+import { explainSql, type SqlResult } from "@/lib/runners/sql";
 import { cn } from "@/lib/utils";
 
 const cell = (v: unknown) => (v === null ? "NULL" : String(v));
@@ -16,10 +17,15 @@ export function SqlOutput({ result, loading, className }: { result: SqlResult | 
       ) : !result ? (
         <p className="text-small text-secondary">{m.code.noOutput}</p>
       ) : result.error ? (
-        <p className="bg-error-bg px-2 py-1 font-mono text-[13px] text-error">
-          <span className="sr-only">{m.code.error}</span>
-          {result.error}
-        </p>
+        <>
+          <p className="bg-error-bg px-2 py-1 font-mono text-[13px] text-error">
+            <span className="sr-only">{m.code.error}</span>
+            {result.error}
+          </p>
+          <p className="text-small">
+            <Rich text={explainSql(result.error, m.sqlWhy)} />
+          </p>
+        </>
       ) : result.tables.length === 0 ? (
         <p className="text-small text-secondary">{result.changes > 0 ? m.run.changed(result.changes) : m.run.noRows}</p>
       ) : (

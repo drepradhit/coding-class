@@ -1,139 +1,121 @@
 ---
-title: Dasar Object
-description: Menyimpan data berlabel dalam object, membaca dan mengubah properti, serta menyusun array berisi object.
+title: "Object"
+description: "Kumpulkan semua data satu kue di satu tempat."
 track: javascript
 module: Object
 order: 1
-duration: 15
 level: pemula
-exercises: [javascript-object-01, javascript-object-02, javascript-object-03]
 tags: [object, properti, "array of object"]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-object-05, javascript-object-06, javascript-object-07]
+updatedAt: 2026-12-24
 ---
 
-## Kartu data yang berlabel
+## Tujuan
 
-<Chat>
-<Say who="kamu">Array bagus untuk daftar. Tapi kalau aku mau menyimpan data satu orang: nama, umur, kota?</Say>
-<Say who="bit">Pakai **object**. Isinya pasangan **kunci dan nilai**, seperti formulir dengan kolom berlabel.</Say>
-</Chat>
+Kamu bisa membuat object, membaca dan mengubah isinya, dan menangani data yang tidak lengkap.
 
-<Compare>
-<Side title="Array" tone="sky">
+## Sebelum mulai
 
-Isi dibaca lewat **nomor**: `list[0]`. Cocok untuk daftar yang urutannya penting.
+Kamu sudah mengenal array dari modul 7. Di sana kamu memakai object tanpa penjelasan lengkap. Ini penjelasannya.
 
-</Side>
-<Side title="Object" tone="sun">
-
-Isi dibaca lewat **nama**: `person.name`. Cocok untuk satu benda dengan banyak ciri.
-
-</Side>
-</Compare>
-
-## Membuat dan membaca object
+## Kartu data
 
 <TryIt>
+
 ```js
-const person = {
-  name: "Rani",
-  age: 17,
-  city: "Bandung",
-  isStudent: true,
+const cake = {
+  name: "Nastar",
+  price: 50000,
+  tags: ["kering", "nanas"],
 };
 
-console.log(person.name);          // dot notation
-console.log(person["city"]);       // bracket notation
-console.log(person.job);           // missing key: undefined
+console.log(cake.name);
+console.log(cake.tags[0]);
 
-const key = "age";
-console.log(person[key]);          // bracket allows a variable
+cake.price = 45000;
+cake.stock = 3;
+console.log(cake);
 ```
+
 </TryIt>
 
-<MemorySteps code={`const book = { title: "Laskar", pages: 300 };\nbook.pages = 320;\nbook.price = 80000;\nconsole.log(book.pages);`} steps={[{ line: 1, vars: { book: "{ title: Laskar, pages: 300 }" } }, { line: 2, vars: { book: "{ title: Laskar, pages: 320 }" }, note: "Nilai properti yang ada diganti." }, { line: 3, vars: { book: "{ title: Laskar, pages: 320, price: 80000 }" }, note: "Properti baru ditambahkan begitu saja." }, { line: 4, out: "320" }]} />
+Setiap baris adalah **kunci**: nilai, dipisah koma. Array untuk banyak hal yang sejenis, object untuk satu hal dengan banyak keterangan.
 
-<KeyTerm term="Properti">Satu pasangan kunci dan nilai di dalam object, misalnya `name: "Rani"`.</KeyTerm>
+Menulis kunci yang belum ada berarti menambahkannya. `delete cake.stock` menghapusnya.
 
-## Mengubah, menambah, menghapus
+## Titik atau kurung siku?
 
 <TryIt>
+
 ```js
-const shop = { name: "Warung Bu Tini", open: true };
+const prices = { donat: 4000, bolu: 38000 };
+const choice = "bolu";
 
-shop.open = false;            // change
-shop.phone = "0812-000";      // add
-delete shop.phone;            // remove
-
-console.log(shop);
-console.log("name" in shop);  // true: does the key exist?
-console.log(shop.hasOwnProperty("phone")); // false
+console.log(prices.donat);
+console.log(prices[choice]);
+console.log(prices.choice);
 ```
+
 </TryIt>
 
-## Object di dalam array
+Titik untuk nama yang kamu ketik langsung. Kurung siku kalau namanya ada di **variabel**. `prices.choice` mencari kunci bernama "choice", yang tidak ada.
 
-Di dunia nyata, data biasanya berupa **array berisi object**: daftar siswa, produk, atau pesanan.
+## Data yang tidak lengkap
 
 <TryIt>
-```js
-const students = [
-  { name: "Rani", score: 90 },
-  { name: "Budi", score: 70 },
-  { name: "Sari", score: 85 },
-];
 
-console.log(students[1].name);                       // Budi
-console.log(students.map((s) => s.name));            // names only
-console.log(students.filter((s) => s.score >= 80));  // high scorers
+```js
+const order = { id: 7, customer: { name: "Budi" } };
+
+console.log(order.customer.name);
+console.log(order.address?.city);
+console.log(order.address?.city ?? "Ambil sendiri");
+console.log(order.address.city);
 ```
+
 </TryIt>
+
+`?.` berhenti dengan `undefined` kalau bagian sebelumnya kosong. Baris terakhir memakai titik biasa dan gagal: `Cannot read properties of undefined`.
+
+Pakai `?.` hanya di tempat yang memang boleh kosong. Kalau dipasang di semua tempat, kesalahan yang sebenarnya menjadi tersembunyi.
+
+## Menyalin
+
+Seperti array, `const copy = cake` menunjuk ke object yang sama. `const copy = { ...cake }` membuat yang baru.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Tulis object dengan kurung kurawal dan pasangan `kunci: nilai`, dipisah koma.
-2. Baca dengan `obj.kunci`, atau `obj["kunci"]` kalau kuncinya ada di variabel.
-3. Ubah atau tambah dengan `obj.kunci = nilai`, hapus dengan `delete obj.kunci`.
-4. Untuk banyak data sejenis, simpan object dalam array lalu pakai `map`, `filter`, dan `find`.
+1. Buat object `order` dengan `customer`, `items` (daftar object), dan `note`.
+2. Tampilkan nama pelanggan dan kue pertamanya.
+3. Tampilkan catatannya, atau `Tanpa catatan` kalau tidak ada.
 
 </Steps>
 
-<Callout type="info">
-Sama seperti array, object `const` tetap boleh diubah propertinya.
-</Callout>
+## Kesalahan yang sering terjadi
 
-## Kesalahan umum
-
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-- `person[name]` tanpa tanda kutip: JavaScript mencari variabel bernama `name`.
-- `person.first name` untuk kunci yang mengandung spasi.
-- Menulis `;` di antara properti object, bukan koma.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- `person["name"]` atau `person.name`.
-- `person["first name"]`, atau lebih baik beri nama `firstName`.
-- Pisahkan properti dengan koma.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `undefined` | Kunci salah eja, atau titik dipakai untuk variabel | `object[variabel]` |
+| `Cannot read properties of undefined` | Bagian sebelumnya kosong | `?.` |
+| `Unexpected identifier` | Koma lupa di antara baris | Tambahkan |
 
 ## Ringkasan
 
 <Recap>
 
-- Object menyimpan pasangan kunci dan nilai dalam kurung kurawal.
-- Baca lewat `obj.kunci` atau `obj["kunci"]`; kunci yang tidak ada menghasilkan `undefined`.
-- Properti bisa diubah, ditambah, dan dihapus dengan `delete`.
-- Array berisi object adalah bentuk data yang paling umum.
+- Object menyimpan `kunci: nilai`.
+- `object.nama`, atau `object[variabel]`.
+- `?.` untuk yang boleh kosong, `??` untuk cadangannya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-object-01" />
-<Exercise id="javascript-object-02" />
-<Exercise id="javascript-object-03" />
+<Exercise id="javascript-object-05" />
+
+<Exercise id="javascript-object-06" />
+
+<Exercise id="javascript-object-07" />

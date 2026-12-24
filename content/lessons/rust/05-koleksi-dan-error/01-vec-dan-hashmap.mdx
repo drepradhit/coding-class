@@ -1,115 +1,138 @@
 ---
-title: Vec dan HashMap
-description: Simpan daftar dengan Vec, pasangan kunci-nilai dengan HashMap, dan olah keduanya dengan iterator.
+title: "Vec, HashMap, dan Iterator"
+description: "Simpan daftar yang bertambah, cari lewat kunci, dan olah isinya."
 track: rust
 module: Koleksi dan Error
 order: 1
-duration: 8
 level: menengah
-exercises: [rust-koleksi-01, rust-koleksi-02]
 tags: [Vec, HashMap, iter, map, filter, collect, closure]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-koleksi-03, rust-koleksi-04, rust-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## Vec
+## Tujuan
 
-```rust
-let mut scores = vec![70, 85];
-scores.push(92);
-println!("{:?} panjang {}", scores, scores.len());
+Kamu bisa memilih koleksi yang tepat, dan mengolah isinya tanpa menulis perulangan.
 
-for s in &scores {
-    print!("{s} ");
-}
-println!();
+## Sebelum mulai
 
-if let Some(first) = scores.get(0) {
-    println!("pertama {first}");
-}
-```
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
 
-<Output>
-[70, 85, 92] panjang 3
-70 85 92 
-pertama 70
-</Output>
+## Daftar dan kamus
 
-<Compare>
-<Side title="scores[10]" tone="coral" good={false}>
-
-Indeks di luar batas membuat program **panik** dan berhenti.
-
-</Side>
-<Side title="scores.get(10)" tone="teal" good>
-
-Mengembalikan `Option`: `None` kalau tidak ada.
-
-</Side>
-</Compare>
-
-## Iterator dan closure
-
-```rust
-let prices = vec![12000, 3000, 45000, 8000];
-
-let cheap: Vec<i32> = prices.iter()
-    .filter(|p| **p < 10000)
-    .cloned()
-    .collect();
-
-let total: i32 = prices.iter().map(|p| p * 2).sum();
-
-println!("{:?} {}", cheap, total);
-```
-
-<Output>
-[3000, 8000] 136000
-</Output>
-
-<Flow>
-<FlowStep icon="list" title="iter()">Telusuri isi</FlowStep>
-<FlowStep icon="search" title="filter">Saring</FlowStep>
-<FlowStep icon="fix" title="map">Ubah</FlowStep>
-<FlowStep icon="bag" title="collect / sum">Kumpulkan</FlowStep>
-</Flow>
-
-`|p| p * 2` adalah **closure**: fungsi kecil tanpa nama, mirip lambda di bahasa lain.
-
-## HashMap
+Buat `src/bin/cakes.rs`:
 
 ```rust
 use std::collections::HashMap;
 
-let mut stock: HashMap<&str, i32> = HashMap::new();
-stock.insert("kopi", 10);
-*stock.entry("kopi").or_insert(0) += 5;
-*stock.entry("teh").or_insert(0) += 3;
+fn main() {
+    let mut cakes = vec!["Donat", "Pai"];
+    cakes.push("Tart");
+    cakes.retain(|cake| *cake != "Pai");
+    println!("{cakes:?} {}", cakes.len());
+    println!("{:?}", cakes.get(9));
 
-println!("{:?}", stock.get("kopi"));
-println!("{}", stock.get("susu").unwrap_or(&0));
+    let mut prices = HashMap::from([("Donat", 7000), ("Tart", 15000)]);
+    prices.insert("Pai", 12000);
+    println!("{:?}", prices.get("Pai"));
+    println!("{}", prices.contains_key("Bolu"));
+
+    let mut sold: HashMap<&str, u32> = HashMap::new();
+    for cake in ["Donat", "Tart", "Donat"] {
+        *sold.entry(cake).or_insert(0) += 1;
+    }
+    let mut names: Vec<_> = sold.iter().collect();
+    names.sort();
+    println!("{names:?}");
+}
+```
+
+```bash
+cargo run -q --bin cakes
 ```
 
 <Output>
-Some(15)
-0
+["Donat", "Tart"] 2
+None
+Some(12000)
+false
+[("Donat", 2), ("Tart", 1)]
 </Output>
 
-<Callout type="tip">
-`entry(k).or_insert(0)` artinya "ambil kunci ini, atau buat dengan nilai 0 kalau belum ada". Cocok untuk menghitung.
-</Callout>
+| Koleksi | Pakai kalau |
+|---|---|
+| `[u32; 3]` | Jumlahnya tetap |
+| `Vec<u32>` | Bisa bertambah |
+| `HashMap<&str, u32>` | Mencari nilai lewat kunci. Urutannya acak |
+| `HashSet<&str>` | Hanya yang berbeda |
+
+`cakes[9]` menghentikan program: `index out of bounds: the len is 2 but the index is 9`. `cakes.get(9)` memberi `None`, dan kamu bisa menanganinya.
+
+`*sold.entry(cake).or_insert(0) += 1` dibaca: cari kue ini, mulai dari 0 kalau belum ada, lalu tambah 1.
+
+## Iterator: jawab dalam satu baris
+
+Buat `src/bin/chain.rs`:
+
+```rust
+fn main() {
+    let menu = [("Tart", 15000), ("Donat", 7000), ("Pai", 12000)];
+
+    let cheap: Vec<&str> = menu.iter().filter(|cake| cake.1 <= 12000).map(|cake| cake.0).collect();
+    println!("{}", cheap.join(", "));
+
+    let total: u32 = menu.iter().map(|cake| cake.1).sum();
+    println!("{total}");
+
+    println!("{:?}", menu.iter().max_by_key(|cake| cake.1));
+    println!("{}", menu.iter().any(|cake| cake.1 > 20000));
+}
+```
+
+```bash
+cargo run -q --bin chain
+```
+
+<Output>
+Donat, Pai
+34000
+Some(("Tart", 15000))
+false
+</Output>
+
+| Langkah | Yang dilakukan |
+|---|---|
+| `iter()` | Mulai membaca daftarnya |
+| `filter(syarat)` | Simpan yang lolos |
+| `map(ubah)` | Ubah setiap isi |
+| `collect()`, `sum()` | Kumpulkan atau jumlahkan. Di sini baru dikerjakan |
+
+`collect` dan `sum` perlu tahu hasilnya, jadi tulis tipenya: `let cheap: Vec<&str> = ...`.
+
+<Exercise id="rust-koleksi-03" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `index out of bounds` | Nomor di luar isi | `get(nomor)` |
+| `E0283: type annotations needed` | Tipe hasil belum jelas | `let x: Vec<_> = ...` |
+| `unused Map that must be used` | Tidak ada `collect` atau `for` | Minta hasilnya |
+| `E0382: borrow of moved value` | `for x in cakes` menghabiskan daftarnya | `for x in &cakes` |
 
 ## Ringkasan
 
 <Recap>
 
-- `vec![...]`, `push`, `len`, dan `get` yang aman.
-- `iter()` + `filter` / `map` + `collect` / `sum`.
-- `|x| ...` adalah closure.
-- `HashMap`: `insert`, `get` (Option), dan `entry(k).or_insert(v)`.
+- `Vec` bertambah, `HashMap` lewat kunci.
+- `get` memberi `Option`, `[ ]` bisa menghentikan program.
+- Iterator baru bekerja saat hasilnya diminta.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-koleksi-01" />
-<Exercise id="rust-koleksi-02" />
+<Exercise id="rust-koleksi-04" />
+
+<Exercise id="rust-koleksi-05" />

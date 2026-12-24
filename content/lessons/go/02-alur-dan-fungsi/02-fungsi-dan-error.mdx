@@ -1,115 +1,122 @@
 ---
-title: Fungsi dan Error
-description: Tulis fungsi yang mengembalikan beberapa nilai, dan tangani kegagalan dengan pola nilai error khas Go.
+title: "Fungsi dan Error"
+description: "Fungsi dengan dua hasil, dan cara Go menangani kegagalan."
 track: go
 module: Alur dan Fungsi
 order: 2
-duration: 8
 level: pemula
-exercises: [go-fungsi-01, go-fungsi-02]
 tags: [func, multiple return, error, nil, defer]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-fungsi-03, go-fungsi-04, go-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Fungsi
+## Tujuan
+
+Kamu bisa membuat fungsi yang melaporkan kegagalan, dan menanganinya tanpa membuat program berhenti.
+
+## Sebelum mulai
+
+Go dari [materi pertama](/belajar/go/dasar-go/halo-go), dan folder `belajar-go` terbuka di VS Code bersama terminalnya.
+
+## Dua hasil sekaligus
+
+Buat `total/main.go`:
 
 ```go
-func add(a int, b int) int {
-    return a + b
-}
+package main
 
-func divmod(a, b int) (int, int) {
-    return a / b, a % b
-}
-
-func main() {
-    fmt.Println(add(2, 3))
-    q, r := divmod(17, 5)
-    fmt.Println(q, r)
-}
-```
-
-<Output>
-5
-3 2
-</Output>
-
-<Flow>
-<FlowStep icon="code" title="func nama">Kata kunci func</FlowStep>
-<FlowStep icon="list" title="(a, b int)">Tipe ditulis setelah nama</FlowStep>
-<FlowStep icon="bag" title="(int, int)">Boleh mengembalikan lebih dari satu nilai</FlowStep>
-</Flow>
-
-## Error adalah nilai biasa
-
-Go tidak memakai try/catch. Fungsi yang bisa gagal mengembalikan `error` sebagai nilai terakhir:
-
-```go
 import (
-    "errors"
-    "fmt"
-    "strconv"
+	"errors"
+	"fmt"
 )
 
-func withdraw(balance, amount int) (int, error) {
-    if amount > balance {
-        return balance, errors.New("saldo tidak cukup")
-    }
-    return balance - amount, nil
+var errSoldOut = errors.New("stok habis")
+
+func total(price, quantity int) int {
+	return price * quantity
+}
+
+func sell(stock, quantity int) (int, error) {
+	if stock == 0 {
+		return 0, errSoldOut
+	}
+	if quantity > stock {
+		return stock, fmt.Errorf("diminta %d, tinggal %d", quantity, stock)
+	}
+	return stock - quantity, nil
 }
 
 func main() {
-    left, err := withdraw(50000, 80000)
-    if err != nil {
-        fmt.Println("Gagal:", err)
-    } else {
-        fmt.Println("Sisa:", left)
-    }
+	fmt.Println(total(7000, 3))
 
-    n, err := strconv.Atoi("12a")
-    fmt.Println(n, err)
+	for _, quantity := range []int{2, 9} {
+		left, err := sell(5, quantity)
+		if err != nil {
+			fmt.Println("Ditolak:", err)
+			continue
+		}
+		fmt.Println("Sisa:", left)
+	}
+
+	_, err := sell(0, 1)
+	fmt.Println(errors.Is(err, errSoldOut))
 }
 ```
 
+```bash
+go run ./total
+```
+
 <Output>
-Gagal: saldo tidak cukup
-0 strconv.Atoi: parsing "12a": invalid syntax
+21000
+Sisa: 3
+Ditolak: diminta 9, tinggal 5
+true
 </Output>
 
-<Scene action="think" say="if err != nil ... lagi?">
-Pola `if err != nil` akan sering kamu tulis. Memang panjang, tapi setiap kemungkinan gagal jadi terlihat jelas di kode, tidak tersembunyi.
-</Scene>
+| Tulisan | Artinya |
+|---|---|
+| `(price, quantity int)` | Dua masukan bertipe sama |
+| `(int, error)` | Dua hasil: angka dan error |
+| `return stock - quantity, nil` | Berhasil: errornya kosong |
+| `fmt.Errorf("... %d", stock)` | Error dengan pesan yang diisi nilai |
+| `errors.New("...")` | Error yang sudah punya nama, bisa dikenali lagi |
+| `errors.Is(err, errSoldOut)` | Apakah ini error yang itu? |
 
-## defer: kerjakan nanti, saat fungsi selesai
+## Pola yang akan kamu tulis ratusan kali
 
 ```go
-func visit() {
-    fmt.Println("Buka pintu")
-    defer fmt.Println("Tutup pintu")
-    fmt.Println("Lihat-lihat")
+left, err := sell(5, 2)
+if err != nil {
+	return err
 }
 ```
 
-<Output>
-Buka pintu
-Lihat-lihat
-Tutup pintu
-</Output>
+Go tidak punya `try` dan `catch`. Kegagalan adalah nilai biasa yang harus kamu lihat. Periksa `err` **sebelum** memakai hasil lainnya.
 
-`defer` sering dipakai untuk menutup file: `defer f.Close()` tepat setelah file dibuka.
+<Exercise id="go-fungsi-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `assignment mismatch: 1 variable but sell returns 2 values` | Hanya satu hasil yang diambil | `left, err := sell(...)` |
+| `missing return` | Ada jalan tanpa hasil | Tambahkan `return` di akhir |
+| Error terjadi tapi tidak ada yang tahu | `left, _ := sell(...)` | Ambil `err`, lalu periksa |
 
 ## Ringkasan
 
 <Recap>
 
-- `func nama(a, b int) int` dengan tipe setelah nama.
-- Fungsi bisa mengembalikan beberapa nilai.
-- Kegagalan dikembalikan sebagai `error`; `nil` berarti tidak ada error.
-- `defer` menunda perintah sampai fungsi selesai.
+- Fungsi yang bisa gagal memberi `(hasil, error)`.
+- `nil` berarti tidak ada masalah.
+- Periksa `err` di baris berikutnya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="go-fungsi-01" />
-<Exercise id="go-fungsi-02" />
+<Exercise id="go-fungsi-04" />
+
+<Exercise id="go-fungsi-05" />

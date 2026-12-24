@@ -1,110 +1,132 @@
 ---
-title: Functions
-description: Split a program into functions with parameters, return values, prototypes and recursion.
+title: "Functions"
+description: "Name a piece of work so you can reuse it and check it."
 track: c
 module: Arrays and Functions
 order: 2
-duration: 8
 level: pemula
-exercises: [c-fungsi-01, c-fungsi-02]
 tags: [functions, return, void, prototype, recursion, scope]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [c-fungsi-03, c-fungsi-04, c-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Anatomy of a function
+## Goal
+
+You can split a program into functions, send values in and use what comes back.
+
+## Before you start
+
+Create a file `functions.c`. We tidy up the cash register from earlier lessons.
+
+## Parts of a function
 
 ```c
-int add(int a, int b) {
-    return a + b;
+int get_total(int amount, int price) {
+    return amount * price;
 }
 ```
 
-<Flow>
-<FlowStep icon="check" title="int">The type it returns</FlowStep>
-<FlowStep icon="puzzle" title="add">The function's name</FlowStep>
-<FlowStep icon="bag" title="(int a, int b)">Parameters with their types</FlowStep>
-</Flow>
+| Part | Meaning |
+|---|---|
+| `int` in front | The type of its result |
+| `get_total` | Its name. Use a verb |
+| `(int amount, int price)` | The values you must send |
+| `return` | Sends the result back and ends the function |
 
-A function that returns nothing has the type `void`.
+A function that sends nothing back uses `void`.
 
-## Prototypes: introduce it first
-
-<Chat>
-<Say who="komputer">`warning: implicit declaration of function 'greet'`</Say>
-<Say who="bit">The compiler reads top to bottom. If a function is written below `main`, introduce it first with a **prototype** at the top.</Say>
-</Chat>
+## A cash register with functions
 
 ```c
 #include <stdio.h>
 
-void greet(const char *name);   // prototype
-int square(int n);
+int get_total(int amount, int price);
+int apply_discount(int total);
+void print_receipt(const char name[], int total);
 
 int main(void) {
-    greet("Sinta");
-    printf("%d\n", square(7));
+    int total = apply_discount(get_total(10, 15));
+    print_receipt("Coffee", total);
     return 0;
 }
 
-void greet(const char *name) {
-    printf("Hi, %s!\n", name);
+int get_total(int amount, int price) {
+    return amount * price;
 }
 
-int square(int n) {
-    return n * n;
+int apply_discount(int total) {
+    if (total >= 100) return total - total * 10 / 100;
+    return total;
+}
+
+void print_receipt(const char name[], int total) {
+    printf("%s: %d\n", name, total);
 }
 ```
 
 <Output>
-Hi, Sinta!
-49
+Coffee: 135
 </Output>
 
-## Scope: variables have territory
+The three lines above `main` are **prototypes**. C reads from top to bottom, so it must know a function before you use it.
 
-<Compare>
-<Side title="Local" tone="sky" good>
-
-Made inside a function, known only there.
-
-</Side>
-<Side title="Global" tone="coral" good={false}>
-
-Made outside every function, changeable from anywhere. Use sparingly.
-
-</Side>
-</Compare>
-
-## Recursion: a function calling itself
-
-<Scene action="think" say="5! = 5 × 4!">
-Recursion breaks a problem into a smaller version of itself. It must have a **base case** that stops the calls.
-</Scene>
+## Functions receive a copy
 
 ```c
-int factorial(int n) {
-    if (n <= 1) return 1;          // base case
-    return n * factorial(n - 1);   // smaller problem
+#include <stdio.h>
+
+void add_stock(int stock) {
+    stock = stock + 10;
 }
 
-printf("%d\n", factorial(5));
+int main(void) {
+    int stock = 5;
+    add_stock(stock);
+    printf("%d\n", stock);
+    return 0;
+}
 ```
 
 <Output>
-120
+5
 </Output>
+
+The stock is still 5. The function changed its own **copy**. There are two ways out: send the result back with `return`, or use a pointer, which is the next lesson.
+
+## Change it
+
+<Steps>
+
+1. Make `add_stock` return an `int`, then write `stock = add_stock(stock);`. The result should be 15.
+2. Write a function `larger(int a, int b)`.
+3. Delete one prototype and compile with `-Wall`. Read the message.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `call to undeclared function` or `implicit declaration` | The function is used before C knows it | Write its prototype above `main` |
+| A function gives a strange number | One path never reaches a `return` | Make sure every path sends a result |
+| The value in `main` does not change | The function received a copy | Use `return` or a pointer |
+| The result disappears | It was never stored | `total = apply_discount(total);` |
 
 ## Summary
 
 <Recap>
 
-- A function: `returnType name(parameters) { ... return value; }`; `void` when nothing comes back.
-- Functions below `main` need a prototype above it.
-- Local variables live only inside their function. Recursion needs a base case.
+- One function does one job, and its name says which.
+- A prototype introduces a function before you use it.
+- Functions receive copies of values, not the original variables.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-fungsi-01" />
-<Exercise id="c-fungsi-02" />
+<Exercise id="c-fungsi-03" />
+
+<Exercise id="c-fungsi-04" />
+
+<Exercise id="c-fungsi-05" />

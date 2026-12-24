@@ -1,180 +1,200 @@
 ---
-title: "Mini Project: Interactive Quiz and Number Guessing"
-description: Building a multiple choice quiz with score and timer, and a number guessing game to practice conditional logic and loops.
+title: "Project: guess the number and a quiz"
+description: "Make two games with a start, a middle and an end."
 track: javascript
 module: Mini Projects
 order: 2
-duration: 20
 level: menengah
-exercises: [javascript-todo-01, javascript-todo-02, javascript-todo-03]
 tags: [quiz, game, "guess number", timer, project]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [javascript-todo-05, javascript-todo-06, javascript-todo-07]
+updatedAt: 2026-12-24
 ---
 
-## Two games in one lesson
+## Goal
 
-<Chat>
-<Say who="kamu">Can you give me a more exciting project than a calculator?</Say>
-<Say who="bit">Let's build an interactive quiz and a number guessing game! Both train conditions, loops, events, and DOM manipulation in a fun context.</Say>
-</Chat>
+You make two small games and keep their rules apart from how they look.
 
-## Project 1: Interactive Quiz
+## Before you start
+
+You know the pattern "data first, then `render()`" from the [previous project](/belajar/javascript/mini-projects/kalkulator-dan-todo).
+
+## Game 1: guess the number
+
+The rules in one function. It knows nothing about the page:
 
 <TryIt>
-```html
-<style>
-  #quiz { font-family:sans-serif; max-width:400px; }
-  .question { font-weight:bold; margin-bottom:12px; }
-  .option { display:block; width:100%; padding:10px; margin:4px 0;
-    background:#f3f4f6; border:none; border-radius:8px; cursor:pointer; text-align:left; }
-  .option.correct { background:#bbf7d0; }
-  .option.wrong { background:#fecaca; }
-  #score { font-size:1.1rem; margin-top:16px; }
-</style>
 
-<div id="quiz">
-  <div class="question" id="question"></div>
-  <div id="options-container"></div>
-  <div id="score"></div>
-  <button id="btn-next" style="display:none;margin-top:12px;padding:8px 16px;background:#3b82f6;color:white;border:none;border-radius:6px;cursor:pointer">Next</button>
-</div>
+```js
+function checkGuess(guess, secret) {
+  if (!Number.isInteger(guess) || guess < 1 || guess > 50) return "invalid";
+  if (guess === secret) return "right";
+  return guess < secret ? "low" : "high";
+}
 
-<script>
-  const questions = [
-    { q: "What does HTML stand for?", a: 0, opts: ["HyperText Markup Language", "High Text Machine Language", "HyperTransfer Markup Logic", "Hyper Tool Mark Language"] },
-    { q: "What does typeof null return?", a: 2, opts: ["null", "undefined", "object", "string"] },
-    { q: "Which array method transforms each item?", a: 1, opts: ["filter", "map", "reduce", "find"] },
-  ];
-
-  let idx = 0, score = 0;
-
-  function showQuestion() {
-    const s = questions[idx];
-    document.getElementById("question").textContent = `${idx+1}. ${s.q}`;
-    const container = document.getElementById("options-container");
-    container.innerHTML = "";
-    s.opts.forEach((o, i) => {
-      const btn = document.createElement("button");
-      btn.className = "option";
-      btn.textContent = o;
-      btn.onclick = () => choose(i, btn, s.a);
-      container.appendChild(btn);
-    });
-    document.getElementById("btn-next").style.display = "none";
-    document.getElementById("score").textContent = `Score: ${score}/${questions.length}`;
-  }
-
-  function choose(i, btn, answer) {
-    document.querySelectorAll(".option").forEach(b => b.disabled = true);
-    btn.classList.add(i === answer ? "correct" : "wrong");
-    if (i === answer) score++;
-    document.getElementById("score").textContent = `Score: ${score}/${questions.length}`;
-    document.getElementById("btn-next").style.display = "block";
-  }
-
-  document.getElementById("btn-next").addEventListener("click", () => {
-    idx++;
-    if (idx < questions.length) showQuestion();
-    else {
-      document.getElementById("question").textContent = `Done! Final score: ${score}/${questions.length}`;
-      document.getElementById("options-container").innerHTML = "";
-      document.getElementById("btn-next").style.display = "none";
-    }
-  });
-
-  showQuestion();
-</script>
+console.log(checkGuess(10, 33));
+console.log(checkGuess(40, 33));
+console.log(checkGuess(33, 33));
+console.log(checkGuess(99, 33));
 ```
+
 </TryIt>
 
-## Project 2: Number Guessing Game
+You can try every answer without playing. That is the benefit of keeping rules apart.
+
+Then the page:
 
 <TryIt>
-```html
-<style>
-  #game { font-family:sans-serif; max-width:300px; }
-  #guess-input { width:100%; padding:8px; font-size:1rem; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; }
-  #hint { margin:12px 0; font-weight:bold; min-height:1.5em; }
-  #history { list-style:none; padding:0; }
-  #history li { font-size:.9rem; color:#666; }
-</style>
 
-<div id="game">
-  <h3>Guess a Number 1–100</h3>
-  <input id="guess-input" type="number" min="1" max="100" placeholder="Enter your guess..." />
-  <button id="btn-guess" style="margin-top:8px;padding:8px 16px;background:#3b82f6;color:white;border:none;border-radius:6px;cursor:pointer">Guess</button>
-  <p id="hint"></p>
-  <p id="attempt"></p>
-  <ul id="history"></ul>
-  <button id="btn-restart" style="display:none;padding:6px 12px;background:#86efac;border:none;border-radius:6px;cursor:pointer">Play Again</button>
-</div>
+```html
+<form id="game">
+  <label>Guess 1 to 50 <input name="guess" type="number" required /></label>
+  <button>Guess</button>
+</form>
+<p id="message" role="status"></p>
+<button id="again" hidden>Play again</button>
 
 <script>
-  let secret, attempts, done;
+  const texts = {
+    invalid: "Write a whole number from 1 to 50.",
+    low: "Too low.",
+    high: "Too high.",
+  };
+  const form = document.querySelector("#game");
+  const message = document.querySelector("#message");
+  const again = document.querySelector("#again");
+  let secret;
+  let tries;
 
-  function start() {
-    secret = Math.floor(Math.random() * 100) + 1;
-    attempts = 0;
-    done = false;
-    document.getElementById("hint").textContent = "Guess a number between 1 and 100!";
-    document.getElementById("attempt").textContent = "";
-    document.getElementById("history").innerHTML = "";
-    document.getElementById("guess-input").value = "";
-    document.getElementById("btn-restart").style.display = "none";
-    document.getElementById("btn-guess").disabled = false;
+  function checkGuess(guess, answer) {
+    if (!Number.isInteger(guess) || guess < 1 || guess > 50) return "invalid";
+    if (guess === answer) return "right";
+    return guess < answer ? "low" : "high";
   }
 
-  document.getElementById("btn-guess").addEventListener("click", () => {
-    if (done) return;
-    const guess = Number(document.getElementById("guess-input").value);
-    if (!guess || guess < 1 || guess > 100) {
-      document.getElementById("hint").textContent = "Enter a number between 1 and 100!";
-      return;
-    }
-    attempts++;
-    const li = document.createElement("li");
-    li.textContent = `Attempt ${attempts}: ${guess}`;
-    document.getElementById("history").prepend(li);
+  function start() {
+    secret = Math.floor(Math.random() * 50) + 1;
+    tries = 0;
+    message.textContent = "";
+    again.hidden = true;
+    form.guess.disabled = false;
+    form.guess.focus();
+  }
 
-    if (guess === secret) {
-      document.getElementById("hint").textContent = `Correct! It took ${attempts} attempts.`;
-      done = true;
-      document.getElementById("btn-guess").disabled = true;
-      document.getElementById("btn-restart").style.display = "inline-block";
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (form.guess.disabled) return;
+
+    const result = checkGuess(Number(form.guess.value), secret);
+    if (result !== "invalid") tries++;
+    form.guess.value = "";
+
+    if (result === "right") {
+      message.textContent = `Right, after ${tries} guesses.`;
+      form.guess.disabled = true;
+      again.hidden = false;
     } else {
-      document.getElementById("hint").textContent =
-        guess < secret ? "Too small! Try higher." : "Too big! Try lower.";
+      message.textContent = texts[result];
     }
-    document.getElementById("attempt").textContent = `Attempt #${attempts}`;
   });
 
-  document.getElementById("btn-restart").addEventListener("click", start);
+  again.addEventListener("click", start);
   start();
 </script>
 ```
+
 </TryIt>
+
+- `start()` resets **all** the data. It is used the first time and for playing again.
+- An invalid guess does not count.
+- After a win, the field is turned off.
+
+## Game 2: a quiz
+
+The data is a list, and the state is just two numbers:
+
+<TryIt>
+
+```html
+<h2 id="question"></h2>
+<div id="options"></div>
+<p id="score" role="status"></p>
+
+<script>
+  const questions = [
+    { text: "Which sign compares?", options: ["=", "===", "=>"], answer: 1 },
+    { text: "The first index of an array?", options: ["0", "1", "-1"], answer: 0 },
+  ];
+  const title = document.querySelector("#question");
+  const options = document.querySelector("#options");
+  const score = document.querySelector("#score");
+  let current = 0;
+  let points = 0;
+
+  function render() {
+    options.replaceChildren();
+
+    if (current === questions.length) {
+      title.textContent = "Finished";
+      score.textContent = `You scored ${points} out of ${questions.length}`;
+      return;
+    }
+
+    const question = questions[current];
+    title.textContent = question.text;
+    question.options.forEach((text, i) => {
+      const button = document.createElement("button");
+      button.textContent = text;
+      button.addEventListener("click", () => {
+        if (i === question.answer) points++;
+        current++;
+        render();
+      });
+      options.append(button);
+    });
+  }
+
+  render();
+</script>
+```
+
+</TryIt>
+
+Adding a question takes one line in `questions`. The rest of the code stays the same.
+
+## Take it further
 
 <Steps>
 
-1. Store questions/state in arrays/variables — not in the DOM.
-2. A `render()` / `showQuestion()` function rewrites the DOM from state.
-3. Disable buttons (`disabled = true`) after selection to prevent double-submit.
-4. Random number: `Math.floor(Math.random() * 100) + 1`.
-5. `Math.floor(Math.random() * N) + min` for range `min` to `min+N-1`.
+1. Copy both to your laptop and play them to the end.
+2. Guess the number: keep the record for fewest guesses in `localStorage`.
+3. The quiz: after an answer, show right or wrong and move on only with a "Next" button.
+4. The quiz: add three questions of your own.
 
 </Steps>
 
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| The second game continues the old count | `start()` does not reset `tries` | Reset everything |
+| `Cannot read properties of undefined` at the end | `questions[current]` is past the end | Check for the end first |
+| The secret number can be 0 | The `+ 1` is missing | `Math.floor(Math.random() * 50) + 1` |
+
+## Summary
+
 <Recap>
 
-- State lives in JavaScript variables, not in DOM attributes.
-- Re-render the DOM from state after every change.
-- Event delegation or per-element listeners, depending on the count.
-- Validate input before processing: numbers must be within the valid range.
+- Rules in a function that knows nothing about the page.
+- One `start()` for the beginning and for playing again.
+- Check for the end of the game before reading its data.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-todo-01" />
-<Exercise id="javascript-todo-02" />
-<Exercise id="javascript-todo-03" />
+<Exercise id="javascript-todo-05" />
+
+<Exercise id="javascript-todo-06" />
+
+<Exercise id="javascript-todo-07" />

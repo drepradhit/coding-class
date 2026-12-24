@@ -1,187 +1,129 @@
 ---
-title: Tipe Primitif, any, dan unknown
-description: string, number, boolean, null, undefined, serta dua tipe "bebas" yang sangat berbeda, any dan unknown.
+title: "Tipe Dasar, any, dan unknown"
+description: "Teks, angka, dan \"mungkin kosong\", lalu kenapa `any` berbahaya."
 track: typescript
 module: Tipe Dasar
 order: 1
-duration: 14
 level: pemula
-exercises: [typescript-tipe-01, typescript-tipe-02, typescript-tipe-03]
 tags: [string, number, boolean, "null", undefined, any, unknown]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-tipe-04, typescript-tipe-05, typescript-tipe-06]
+updatedAt: 2026-12-24
 ---
 
-## Bahan dasar semua tipe
+## Tujuan
 
-<Chat>
-<Say who="kamu">Tipe di TypeScript ada berapa banyak sih?</Say>
-<Say who="bit">Tak terhingga, karena kamu bisa membuat sendiri. Tapi semuanya dirakit dari beberapa **bahan dasar** yang sama dengan JavaScript: teks, angka, benar/salah, dan "kosong". Kuasai yang ini dulu.</Say>
-</Chat>
+Kamu bisa memberi tipe ke nilai sederhana, dan memperlakukan data dari luar dengan aman.
 
-## Lima tipe primitif
+## Sebelum mulai
 
-```ts
-const shop: string = "Warung Bu Sari";
-const price: number = 18000;
-const isOpen: boolean = true;
-const discount: null = null;
-let note: undefined = undefined;
-```
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
 
-<Compare>
-<Side title="Berisi nilai" tone="sky">
-
-- `string`: teks apa pun, dengan petik satu, dua, atau backtick.
-- `number`: semua angka, bulat maupun pecahan. Tidak ada `int` atau `float` terpisah.
-- `boolean`: hanya `true` atau `false`.
-
-</Side>
-<Side title="Kosong" tone="sun">
-
-- `null`: kosong **disengaja**, misalnya "belum punya diskon".
-- `undefined`: kosong karena **belum diisi**, misalnya variabel tanpa nilai awal.
-
-</Side>
-</Compare>
-
-Perhatikan: tipe ditulis dengan huruf kecil. `String` dan `Number` dengan huruf besar adalah hal lain (objek pembungkus dari JavaScript) dan hampir tidak pernah kamu butuhkan.
-
-<Callout type="info">
-Ada juga `bigint` untuk bilangan bulat sangat besar dan `symbol` untuk kunci unik. Keduanya jarang dipakai pemula, jadi cukup tahu namanya.
-</Callout>
-
-## Tipe menentukan apa yang boleh dilakukan
-
-Setiap tipe membawa daftar "kemampuan". String punya `toUpperCase()`, number punya `toFixed()`. TypeScript menolak kalau kamu memanggil kemampuan yang tidak dimiliki:
+## Tipe yang paling sering dipakai
 
 ```ts
-const price = 18000;
-price.toUpperCase();
+const name: string = "Donat";
+const price: number = 7000;
+const soldOut: boolean = false;
+const note: string | null = null;
+let courier: string | undefined;
+
+console.log(name, price, soldOut, note, courier);
 ```
 
 <Output>
-error TS2339: Property 'toUpperCase' does not exist on type 'number'.
+Donat 7000 false null undefined
 </Output>
 
-Di JavaScript, baris itu baru gagal saat dijalankan. Coba lihat sendiri:
+| Tipe | Isinya |
+|---|---|
+| `string` | Teks |
+| `number` | Angka, bulat maupun pecahan |
+| `boolean` | `true` atau `false` |
+| `null` | Sengaja kosong |
+| `undefined` | Belum diisi |
 
-<TryIt>
-```js
-const price = 18000;
-console.log(price.toFixed(2));    // number punya toFixed
-console.log(price.toUpperCase()); // number tidak punya toUpperCase
-```
-</TryIt>
+Tanda `|` berarti "atau". `string | null` boleh teks, boleh kosong. Tulis dengan huruf kecil: `string`, bukan `String`.
 
-## null dan undefined dijaga ketat
-
-Dengan `strict` menyala, `null` dan `undefined` **tidak** otomatis boleh masuk ke tipe lain. Kalau sebuah nilai boleh kosong, kamu harus menyatakannya dengan `|` (dibaca "atau"):
+## Kosong harus diperiksa dulu
 
 ```ts
-let nickname: string = null;
-let promo: string | null = null;   // boleh: string atau null
+const courier: string | undefined = undefined;
+
+console.log(courier.toUpperCase());
 ```
 
 <Output>
-error TS2322: Type 'null' is not assignable to type 'string'.
+src/main.ts:3:13 - error TS18048: 'courier' is possibly 'undefined'.
 </Output>
 
-Ini salah satu fitur paling berharga TypeScript. Kesalahan "Cannot read properties of null" adalah bug JavaScript yang sangat sering muncul, dan TypeScript memaksamu memikirkan kemungkinan kosong sejak awal.
+Ini error yang paling sering menyelamatkanmu: di JavaScript program langsung berhenti di sini. Beri cabang dengan `if (courier)`, atau pakai `courier?.toUpperCase()`.
 
-## any: mematikan alarm
+## `any` mematikan alarm
 
-`any` artinya "terserah, jangan diperiksa". Nilai bertipe `any` boleh dipakai untuk apa saja:
-
-```ts
-let data: any = 5;
-data = "teks";
-data.terbang();        // tidak ada protes sama sekali
-const x: number = data; // juga diterima
-```
-
-Semua baris itu lolos pemeriksaan, lalu meledak saat program berjalan. `any` seperti mencabut baterai alarm kebakaran supaya tidak berisik.
-
-## unknown: kotak tertutup
-
-`unknown` juga bisa menampung nilai apa pun, tapi kamu **tidak boleh memakainya** sebelum memeriksa isinya:
+`any` berarti "jangan periksa apa pun". Kode ini lolos pemeriksaan, lalu gagal saat berjalan karena `total` salah ketik:
 
 ```ts
-const data: unknown = JSON.parse('{"name":"Rani"}');
-data.name;
+const order: any = JSON.parse('{ "total": 21000 }');
+
+console.log(order.totl.toFixed());
 ```
 
 <Output>
-error TS18046: 'data' is of type 'unknown'.
+Uncaught TypeError: Cannot read properties of undefined (reading 'toFixed')
 </Output>
 
+`JSON.parse` memberi `any`, begitu juga beberapa pustaka lama. Jangan biarkan dia menyebar.
+
+## `unknown` adalah kotak tertutup
+
+`unknown` juga menerima apa saja, tapi kamu harus memeriksa isinya sebelum memakainya:
+
 ```ts
-if (typeof data === "string") {
-  console.log(data.toUpperCase());   // boleh, sudah pasti string
+const order: unknown = JSON.parse('{ "total": 21000 }');
+
+console.log(order.total);
+```
+
+<Output>
+src/main.ts:3:13 - error TS18046: 'order' is of type 'unknown'.
+</Output>
+
+Setelah diperiksa:
+
+```ts
+const order: unknown = JSON.parse('{ "total": 21000 }');
+
+if (typeof order === "object" && order !== null && "total" in order) {
+  console.log(order.total);
 }
 ```
 
-<Compare>
-<Side title="any" tone="coral" good={false}>
+<Output>
+21000
+</Output>
 
-Paket tanpa label, langsung dibuka dan dipakai. Kalau isinya ternyata bom, tamat.
+<Exercise id="typescript-tipe-04" />
 
-</Side>
-<Side title="unknown" tone="teal" good>
+## Kesalahan yang sering terjadi
 
-Paket tanpa label yang wajib dipindai dulu. Setelah tahu isinya, baru boleh dipakai.
-
-</Side>
-</Compare>
-
-<Callout type="important">
-Untuk data dari luar (JSON, input pengguna, jawaban API), pakai `unknown`, bukan `any`. Cara memeriksa isinya (narrowing) akan kamu pelajari tuntas di modul Union dan Narrowing.
-</Callout>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```ts
-let total: Number = 0;
-let user: any = getUser();
-let name: string = null;
-```
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```ts
-let total: number = 0;
-let user: unknown = getUser();
-let name: string | null = null;
-```
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Pakai tipe huruf kecil: `string`, `number`, `boolean`.
-2. Kalau nilai boleh kosong, tulis `| null` atau `| undefined`.
-3. Hindari `any`. Kalau tidak tahu tipenya, pakai `unknown` lalu periksa.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `is possibly 'undefined'` | Nilainya bisa belum ada | `if`, `?.`, atau nilai cadangan `??` |
+| `is of type 'unknown'` | Belum diperiksa | `typeof` dulu |
+| Error saat berjalan, padahal `tsc` diam | Ada `any` di jalurnya | Ganti dengan `unknown` atau tipe yang tepat |
 
 ## Ringkasan
 
 <Recap>
 
-- Lima primitif: `string`, `number`, `boolean`, `null`, `undefined`.
-- `number` mencakup bilangan bulat dan pecahan.
-- Tipe menentukan method yang boleh dipanggil.
-- Di strict mode, nilai kosong harus dinyatakan dengan `| null`.
-- `any` mematikan pemeriksaan; `unknown` aman karena wajib diperiksa dulu.
+- `string`, `number`, `boolean`, dan `| null` untuk yang bisa kosong.
+- Hindari `any`. Untuk data dari luar pakai `unknown`, lalu periksa.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-tipe-01" />
-<Exercise id="typescript-tipe-02" />
-<Exercise id="typescript-tipe-03" />
+<Exercise id="typescript-tipe-05" />
+
+<Exercise id="typescript-tipe-06" />

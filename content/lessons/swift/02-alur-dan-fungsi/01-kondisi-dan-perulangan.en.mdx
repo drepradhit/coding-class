@@ -1,106 +1,139 @@
 ---
-title: Conditions and Loops
-description: Use if, an exhaustive switch, and for-in with ranges to control the flow of a Swift program.
+title: "Conditions and Loops"
+description: "Choose with if and switch, repeat with for and while."
 track: swift
 module: Flow and Functions
 order: 1
-duration: 7
 level: pemula
-exercises: [swift-alur-01, swift-alur-02]
 tags: [if, switch, for-in, range, while, stride]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [swift-alur-03, swift-alur-04, swift-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if
+## Goal
+
+Your program can choose, count and show a menu that keeps asking.
+
+## Before you start
+
+Swift from the [first lesson](/belajar/swift/dasar-swift/halo-swift), and the folder `learn-swift` open in VS Code together with its terminal.
+
+## Choose and repeat
+
+Create `stock.swift`:
 
 ```swift
-let battery = 15
-if battery < 20 {
-    print("Charge first")
-} else {
-    print("Fine")
+for stock in [0, 4, 12] {
+    if stock == 0 {
+        print("Sold out")
+    } else if stock < 5 {
+        print("Only \(stock)")
+    } else {
+        print("Plenty")
+    }
 }
-```
 
-<Output>
-Charge first
-</Output>
+for number in 1...3 {
+    print("Customer \(number)")
+}
 
-## switch must be complete
+for cake in ["Donut", "Pie"] {
+    print("- \(cake)")
+}
 
-```swift
-let score = 84
-switch score {
-case 90...100:
-    print("A")
-case 80..<90:
-    print("B")
-case 70..<80:
-    print("C")
+let hour = 15
+switch hour {
+case 8..<12:
+    print("Morning")
+case 12..<17:
+    print("Afternoon")
 default:
-    print("D")
+    print("Closed")
 }
 ```
 
+```bash
+swift stock.swift
+```
+
 <Output>
-B
+Sold out
+Only 4
+Plenty
+Customer 1
+Customer 2
+Customer 3
+- Donut
+- Pie
+Afternoon
 </Output>
 
-<Chat>
-<Say who="kamu">No `break`?</Say>
-<Say who="bit">Swift stops at the end of each case automatically. But a switch **must** handle every possibility, so for numbers you need `default`.</Say>
-</Chat>
+| You write | Meaning |
+|---|---|
+| `1...3` | 1, 2, 3 |
+| `1..<3` | 1, 2. The last one is left out |
+| `for cake in cakes` | Every item of a list |
+| `case 8..<12` | The value lies between 8 and 12 |
+| `default` | Anything else. Needed when you have not covered every case |
 
-## Ranges
+A condition needs no round brackets, but the `{ }` are always required. A `case` stops by itself, without `break`.
 
-<Flow>
-<FlowStep icon="list" title="1...5">1 to 5 (closed)</FlowStep>
-<FlowStep icon="list" title="0..<5">0 to 4 (half-open)</FlowStep>
-<FlowStep icon="walk" title="stride(from:to:by:)">Skip or go backwards</FlowStep>
-</Flow>
+## A menu that keeps asking
+
+Create `menu.swift`:
 
 ```swift
-for i in 1...3 {
-    print("Round \(i)")
-}
+while true {
+    print("o = order, x = quit: ", terminator: "")
+    guard let choice = readLine(), choice != "x" else { break }
 
-for n in stride(from: 10, to: 0, by: -4) {
-    print(n, terminator: " ")
+    if choice == "o" {
+        print("One donut noted")
+    } else {
+        print("Not on the menu")
+    }
 }
-print()
+print("See you")
+```
 
-let fruits = ["apple", "snake fruit"]
-for (i, fruit) in fruits.enumerated() {
-    print("\(i): \(fruit)")
-}
-
-var fuel = 10
-while fuel > 0 { fuel -= 3 }
-print(fuel)
+```bash
+swift menu.swift
 ```
 
 <Output>
-Round 1
-Round 2
-Round 3
-10 6 2 
-0: apple
-1: snake fruit
--2
+o = order, x = quit: o
+One donut noted
+o = order, x = quit: z
+Not on the menu
+o = order, x = quit: x
+See you
 </Output>
+
+`guard` means "this has to be true, otherwise leave". After that line, `choice` is sure to hold text.
+
+<Exercise id="swift-alur-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `type 'Int' cannot be used as a boolean` | `if stock` | `if stock > 0` |
+| `switch must be exhaustive` | Not every case is covered | Add a `default` |
+| `Range requires lowerBound <= upperBound` | `1...0` with an empty list | `for cake in cakes`, or `0..<count` |
 
 ## Summary
 
 <Recap>
 
-- `if` has no parentheses around the condition, but braces are required.
-- `switch` must be complete, needs no `break`, and can match ranges.
-- `a...b` includes b, `a..<b` excludes it.
-- `for x in ...`, `enumerated()` for indexes, `while` for "as long as".
+- `...` includes the end, `..<` stops before it.
+- A `switch` has to cover everything.
+- `guard` leaves early.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="swift-alur-01" />
-<Exercise id="swift-alur-02" />
+<Exercise id="swift-alur-04" />
+
+<Exercise id="swift-alur-05" />

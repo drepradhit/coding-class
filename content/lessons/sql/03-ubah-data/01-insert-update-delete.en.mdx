@@ -1,81 +1,146 @@
 ---
-title: INSERT, UPDATE, DELETE
-description: Add, change and delete rows, and why WHERE matters so much here.
+title: "INSERT, UPDATE, DELETE"
+description: "Add, change and delete rows, the safe way."
 track: sql
 module: Changing Data
 order: 1
-duration: 7
 level: pemula
-exercises: [sql-ubah-01, sql-ubah-02]
 tags: [insert, update, delete, crud]
-updatedAt: 2026-12-06
+duration: 12
+exercises: [sql-ubah-04, sql-ubah-05, sql-ubah-06, sql-ubah-07]
+updatedAt: 2026-12-24
 ---
 
-## Four basic actions
+## Goal
 
-<Flow>
-<FlowStep icon="bag" title="INSERT">Add rows</FlowStep>
-<FlowStep icon="search" title="SELECT">Read</FlowStep>
-<FlowStep icon="fix" title="UPDATE">Change</FlowStep>
-<FlowStep icon="bug" title="DELETE">Remove</FlowStep>
-</Flow>
+You can add a new menu item, change its price and delete it, without damaging other rows.
 
-These four are often called **CRUD**: Create, Read, Update, Delete.
+## Before you start
 
-## INSERT: a new menu item
+The sample database is made again each time you press Run. So you cannot break anything here.
+
+## Add rows: `INSERT`
 
 <TryIt>
+
 ```sql
 INSERT INTO products (name, category, price, stock)
 VALUES ('Es Teh', 'Minuman', 6000, 50);
 
 SELECT * FROM products WHERE name = 'Es Teh';
 ```
+
 </TryIt>
 
-You don't fill in `id`; the database numbers it automatically.
+- Name the columns, then give the values **in the same order**.
+- You do not need to fill in `id`. The database gives it the next number, 11.
+- The second command only shows the result.
 
-## UPDATE: change a price
+Several rows at once, separated by commas:
 
 <TryIt>
+
 ```sql
-UPDATE products SET price = 20000, stock = 35 WHERE name = 'Kopi Susu';
+INSERT INTO customers (name, city, joined)
+VALUES ('Lina', 'Bogor', '2024-08-15'),
+       ('Hadi', NULL, '2024-08-16');
+
+SELECT * FROM customers WHERE id > 8;
+```
+
+</TryIt>
+
+## Change rows: `UPDATE`
+
+<TryIt>
+
+```sql
+UPDATE products
+SET price = 20000, stock = 35
+WHERE name = 'Kopi Susu';
+
 SELECT name, price, stock FROM products WHERE name = 'Kopi Susu';
 ```
+
 </TryIt>
 
-## DELETE: remove sold-out items
+You may calculate the new value from the old one. All drinks go up by 1000:
 
 <TryIt>
+
 ```sql
-DELETE FROM products WHERE stock = 0;
-SELECT name, stock FROM products;
+UPDATE products
+SET price = price + 1000
+WHERE category = 'Minuman';
+
+SELECT name, price FROM products WHERE category = 'Minuman';
 ```
+
 </TryIt>
 
-## WHERE is your seatbelt
+## Delete rows: `DELETE`
 
-<Scene action="sad" say="Every price became 0...">
-`UPDATE products SET price = 0;` without `WHERE` changes **every** row. On a real database that can be a disaster.
-</Scene>
+<TryIt>
 
-<Callout type="important">
-Before running `UPDATE` or `DELETE`, run a `SELECT` with the same `WHERE` to see which rows will be hit.
-</Callout>
+```sql
+DELETE FROM products
+WHERE stock = 0;
 
-Here the sample database is rebuilt every time you press Run, so mistakes aren't permanent.
+SELECT name, stock FROM products;
+```
+
+</TryIt>
+
+Es Jeruk is gone, the other nine products are still there.
+
+## Without `WHERE`, everything changes
+
+<TryIt>
+
+```sql
+UPDATE products SET price = 0;
+
+SELECT name, price FROM products;
+```
+
+</TryIt>
+
+The database does not ask "are you sure?". So always take these three steps:
+
+<Steps>
+
+1. Write `SELECT * FROM products WHERE stock = 0;` and run it.
+2. Check: are these only the rows you mean?
+3. Replace `SELECT *` with `DELETE`. Do not touch the `WHERE`.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| Every row changed | You forgot `WHERE` | Try the `WHERE` with `SELECT` first |
+| `2 values for 3 columns` | The number of values and columns differ | One value for each column |
+| `NOT NULL constraint failed: products.name` | A required column is empty | Add `name` |
+| `UNIQUE constraint failed: products.id` | That `id` is taken | Do not fill in `id` |
 
 ## Summary
 
 <Recap>
 
-- `INSERT INTO table (columns) VALUES (values);` adds a row.
-- `UPDATE table SET column = value WHERE ...;` changes rows.
-- `DELETE FROM table WHERE ...;` removes rows. Always check the `WHERE`.
+- `INSERT INTO table (columns) VALUES (values);`
+- `UPDATE table SET column = value WHERE condition;`
+- `DELETE FROM table WHERE condition;`
+- Run a `SELECT` with the same `WHERE` before you change or delete.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-ubah-01" />
-<Exercise id="sql-ubah-02" />
+<Exercise id="sql-ubah-04" />
+
+<Exercise id="sql-ubah-05" />
+
+<Exercise id="sql-ubah-06" />
+
+<Exercise id="sql-ubah-07" />

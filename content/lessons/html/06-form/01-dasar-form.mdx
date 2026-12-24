@@ -1,206 +1,111 @@
 ---
-title: Dasar Form
-description: Cara website menerima data dari pengunjung, dengan form, input, label, tombol, serta atribut name, action, dan method.
+title: "Dasar form"
+description: "Buat form pesanan dan lihat data apa yang dikirim."
 track: html
 module: Form
 order: 1
-duration: 16
 level: pemula
-exercises: [html-form-01, html-form-02, html-form-03]
 tags: [form, input, label, button, name, action, method]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [html-form-05, html-form-06, html-form-07]
+updatedAt: 2026-12-24
 ---
 
-## Website yang bisa mendengar
+## Tujuan
 
-<Chat>
-<Say who="kamu">Sejauh ini halamanku cuma bisa dibaca. Gimana caranya pengunjung bisa mengirim sesuatu?</Say>
-<Say who="bit">Pakai **form**! Login, pendaftaran, kolom pencarian, kirim komentar, checkout belanja... semuanya form. Form adalah cara website **mendengar** penggunanya.</Say>
-</Chat>
+Kamu bisa membuat form dengan label yang benar dan membaca data yang dikirimnya.
 
-Form itu seperti **formulir kertas** di kantor kelurahan: ada kolom-kolom untuk diisi, label di samping setiap kolom, dan setelah selesai kamu menyerahkannya ke petugas.
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="user" title="Pengunjung mengisi">Mengetik nama, memilih opsi</FlowStep>
-<FlowStep icon="check" title="Menekan tombol kirim">Form dikumpulkan jadi satu paket data</FlowStep>
-<FlowStep icon="globe" title="Data dikirim">Ke alamat di atribut `action`</FlowStep>
-<FlowStep icon="database" title="Server memproses">Menyimpan, mencari, atau membalas</FlowStep>
-</Flow>
+Buka proyek `toko-rani`. Buat file baru `halaman/pesan.html` dengan kerangka HTML dan `<h1>Pesan Kue</h1>`.
 
-HTML mengurus langkah 1 sampai 3. Langkah 4 dikerjakan bahasa backend seperti PHP atau Node.js, yang akan kamu pelajari nanti.
-
-## Form pertamamu
+## Form pertama
 
 <TryIt>
+
 ```html
 <form>
-  <label for="nama">Nama kamu</label>
-  <input type="text" id="nama" name="nama">
+  <label for="buyer">Nama</label>
+  <input id="buyer" name="buyer" type="text" />
 
-  <button type="submit">Kirim</button>
+  <label for="amount">Jumlah donat</label>
+  <input id="amount" name="amount" type="number" />
+
+  <button type="submit">Kirim pesanan</button>
 </form>
 ```
+
 </TryIt>
 
-Empat elemen, empat tugas:
+| Bagian | Gunanya |
+|---|---|
+| `<form>` | Membungkus semua kolom yang dikirim bersama |
+| `<label>` | Nama kolom yang dibaca orang |
+| `<input>` | Kolom isian |
+| `name` | Nama data saat dikirim |
+| `<button type="submit">` | Mengirim form |
+
+## Label dan kolom harus berpasangan
+
+`for` di label harus sama dengan `id` di kolomnya. Coba tekan tulisan "Nama" di contoh. Kursornya masuk ke kolom. Di HP ini sangat membantu, dan pembaca layar tahu kolom itu untuk apa.
+
+`placeholder` bukan pengganti label. Tulisannya hilang begitu orang mulai mengetik.
+
+## `id` dan `name` berbeda tugas
+
+| Atribut | Dipakai oleh |
+|---|---|
+| `id` | Label, CSS, dan JavaScript di halaman |
+| `name` | Server yang menerima datanya |
+
+Kolom **tanpa `name` tidak ikut dikirim**. Ini kesalahan yang paling sering terjadi di form.
+
+## Lihat datanya terkirim
+
+```html
+<form action="terima.html" method="get">
+```
+
+- `action` adalah alamat tujuan.
+- `method="get"` menaruh datanya di alamat. Cocok untuk pencarian.
+- `method="post"` mengirimnya di dalam request. Dipakai untuk pesanan dan login.
+
+HTML tidak bisa menyimpan data. Yang menyimpan adalah server, yang kamu pelajari di jalur backend. Tapi dengan `get`, kamu bisa melihat datanya.
+
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. **`<form>`** membungkus semua kolom. Hanya kolom di dalam form yang ikut terkirim.
-2. **`<label>`** adalah tulisan penjelas kolom.
-3. **`<input>`** adalah kolom isiannya. Ini void element, tanpa tag penutup.
-4. **`<button type="submit">`** adalah tombol yang mengirim form.
+1. Salin form di atas ke `halaman/pesan.html`, lalu tambahkan `action="terima.html" method="get"`.
+2. Buat `halaman/terima.html` dengan `<h1>Terima kasih!</h1>`.
+3. Buka `pesan.html`, isi `Budi` dan `6`, lalu kirim.
+4. Lihat alamat di browser. Akhirannya `?buyer=Budi&amount=6`.
+5. Hapus `name` dari kolom jumlah, kirim lagi, dan lihat `amount` menghilang. Kembalikan `name`-nya.
 
 </Steps>
 
-## Atribut `name`: nama setiap data
+## Kesalahan yang sering terjadi
 
-Ini atribut yang paling sering dilupakan pemula, padahal tanpanya **data tidak ikut terkirim**.
-
-<TagAnatomy code='<input type="email" id="surel" name="email" placeholder="kamu@contoh.id">' />
-
-Saat form dikirim, browser membuat pasangan `name=nilai` untuk setiap kolom. Coba isi form di bawah lalu tekan Kirim. Kotak hijau memperlihatkan data yang akan dikirim browser:
-
-<TryIt>
-```html
-<form id="daftar">
-  <p>
-    <label for="nama">Nama</label><br>
-    <input type="text" id="nama" name="nama">
-  </p>
-  <p>
-    <label for="kota">Kota</label><br>
-    <input type="text" id="kota" name="kota">
-  </p>
-  <p>
-    <label for="hobi">Hobi (tanpa name)</label><br>
-    <input type="text" id="hobi">
-  </p>
-  <button type="submit">Kirim</button>
-</form>
-
-<pre id="hasil" style="background: #d9f2e6; padding: 8px"></pre>
-
-<script>
-  // Hanya untuk melihat isi data. Kamu akan belajar JavaScript nanti.
-  document.querySelector("#daftar").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new URLSearchParams(new FormData(e.target));
-    document.querySelector("#hasil").textContent = "Data terkirim:\n" + data.toString();
-  });
-</script>
-```
-</TryIt>
-
-Perhatikan: kolom Hobi tidak muncul di hasil, karena tidak punya `name`. Itulah sebabnya `name` wajib ada di setiap kolom yang datanya ingin dikirim.
-
-<Callout type="info">
-`id` dan `name` sering diberi nilai sama, tapi tugasnya berbeda. `id` dipakai di dalam halaman (oleh `<label>`, CSS, dan JavaScript). `name` adalah nama data yang dikirim ke server.
-</Callout>
-
-## Label: lebih dari sekadar tulisan
-
-`<label>` terhubung dengan kolomnya lewat pasangan `for` dan `id`. Nilainya harus **sama persis**:
-
-```html
-<label for="telepon">Nomor HP</label>
-<input type="tel" id="telepon" name="telepon">
-```
-
-Hubungan ini memberi tiga keuntungan:
-
-- Mengklik tulisan label langsung mengaktifkan kolomnya. Sangat membantu di HP, karena targetnya jadi lebih besar.
-- Pembaca layar membacakan "Nomor HP, kolom isian" saat kolom dipilih.
-- Tanpa label, pengguna tunanetra hanya mendengar "kolom isian" tanpa tahu harus mengisi apa.
-
-Ada cara kedua yang sama sahnya: bungkus kolomnya langsung di dalam label.
-
-```html
-<label>
-  Nomor HP
-  <input type="tel" name="telepon">
-</label>
-```
-
-<Callout type="warning">
-`placeholder` (teks abu-abu di dalam kolom) **bukan pengganti** label. Teks itu hilang begitu pengguna mulai mengetik, sehingga mereka lupa kolom itu untuk apa.
-</Callout>
-
-## Ke mana data dikirim? `action` dan `method`
-
-```html
-<form action="/daftar" method="post">
-  ...
-</form>
-```
-
-- **`action`**: alamat tujuan data. Kalau tidak ditulis, data dikirim ke halaman itu sendiri.
-- **`method`**: cara mengirimnya. Ada dua pilihan utama.
-
-<Compare>
-<Side title='method="get"' tone="sky">
-
-- Data ditempel di alamat: `/cari?kata=soto`
-- Terlihat di address bar dan riwayat browser.
-- Bisa di-bookmark dan dibagikan.
-- Cocok untuk **pencarian** dan filter.
-
-</Side>
-<Side title='method="post"' tone="teal">
-
-- Data dikirim tersembunyi di badan permintaan.
-- Tidak terlihat di address bar.
-- Cocok untuk **login**, pendaftaran, dan apa pun yang mengubah data.
-- Wajib untuk password.
-
-</Side>
-</Compare>
-
-<Scene action="think" say="Password di address bar? Bahaya! Pakai post.">
-
-Bayangkan login dengan `method="get"`: alamatnya jadi `/login?password=rahasia123`. Password itu tersimpan di riwayat browser dan terlihat oleh siapa pun yang melirik layarmu.
-
-</Scene>
-
-## Tombol
-
-`<button>` di dalam form punya tiga jenis lewat atribut `type`:
-
-```text
-type="submit"  mengirim form (bawaan kalau type tidak ditulis)
-type="reset"   mengosongkan semua kolom
-type="button"  tidak melakukan apa-apa, dipakai bersama JavaScript
-```
-
-<TryIt>
-```html
-<form>
-  <label for="q">Cari resep</label>
-  <input type="search" id="q" name="q">
-  <button type="submit">Cari</button>
-  <button type="reset">Hapus</button>
-</form>
-```
-</TryIt>
-
-<Callout type="tip">
-Selalu tulis `type` pada setiap `<button>`. Tombol tanpa `type` di dalam form dianggap `submit`, dan ini sering membuat form terkirim tanpa sengaja.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Satu data tidak ikut terkirim | Tidak ada `name` | Tambahkan `name` |
+| Menekan label tidak memindahkan kursor | `for` dan `id` berbeda | Samakan ejaannya |
+| Tombol lain ikut mengirim form | Tombol di dalam form otomatis `submit` | Tulis `type="button"` |
 
 ## Ringkasan
 
 <Recap>
 
-- `<form>` membungkus kolom-kolom yang datanya ingin dikirim.
-- `<input>` adalah kolom isian, `<label>` adalah penjelasnya, `<button type="submit">` mengirim form.
-- `name` wajib ada di setiap kolom. Tanpa `name`, datanya tidak terkirim.
-- `<label for="x">` terhubung ke kolom dengan `id="x"`. Placeholder bukan pengganti label.
-- `action` menentukan tujuan data, `method="get"` untuk pencarian, `method="post"` untuk login dan data rahasia.
+- Setiap kolom butuh `<label for>`, `id`, dan `name`.
+- Kolom tanpa `name` tidak dikirim.
+- `get` untuk mencari, `post` untuk mengirim data.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-form-01" />
-<Exercise id="html-form-02" />
-<Exercise id="html-form-03" />
+<Exercise id="html-form-05" />
+
+<Exercise id="html-form-06" />
+
+<Exercise id="html-form-07" />

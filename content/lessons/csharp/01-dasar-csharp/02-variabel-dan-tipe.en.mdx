@@ -1,98 +1,121 @@
 ---
-title: Variables and Types
-description: Store data with the right type, turn text into numbers with Parse, and meet nullable types.
+title: "Variables, Types and Input"
+description: "Store a name, a quantity and a price, then ask the user."
 track: csharp
 module: C# Basics
 order: 2
-duration: 7
 level: pemula
-exercises: [csharp-variabel-01, csharp-variabel-02]
 tags: [int, double, decimal, bool, string, var, Parse, nullable]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-variabel-03, csharp-variabel-04, csharp-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Everyday types
+## Goal
 
-<Flow>
-<FlowStep icon="list" title="int">Whole numbers</FlowStep>
-<FlowStep icon="cpu" title="double">Decimals for science</FlowStep>
-<FlowStep icon="money" title="decimal">Decimals for money</FlowStep>
-<FlowStep icon="check" title="bool">true / false</FlowStep>
-<FlowStep icon="code" title="string">Text</FlowStep>
-</Flow>
+You can store data in the right type and read what a user types.
+
+## Before you start
+
+The .NET SDK from the [first lesson](/belajar/csharp/dasar-csharp/halo-csharp), and the folder `learn-csharp` open in VS Code together with its terminal.
+
+## Store an order
+
+Create `order.cs`:
 
 ```csharp
-int level = 4;
-double speed = 2.75;
-decimal price = 19999.99m;   // m suffix for decimal
-bool isOnline = true;
-string hero = "Bit";
-const int MaxLevel = 50;
-var gems = 12;               // compiler infers: int
+string name = "Sari";
+int quantity = 3;
+const int price = 7000;
+decimal discount = 0.1m;
+bool member = true;
+
+quantity++;
+var total = quantity * price;
+
+Console.WriteLine($"{name} ({name.Length} letters)");
+Console.WriteLine($"Total: {total}");
+Console.WriteLine($"Member: {member}");
+Console.WriteLine($"After discount: {total * (1 - discount)}");
+Console.WriteLine($"{7 / 2} and {7 % 2}");
 ```
 
-<Callout type="tip">
-For money, use `decimal`. `double` can give tiny errors like `0.1 + 0.2 = 0.30000000000000004`.
-</Callout>
-
-## From text to numbers
-
-Input from `Console.ReadLine()` is always a `string`. Convert it before doing math:
-
-```csharp
-string text = "25";
-int age = int.Parse(text);
-Console.WriteLine(age + 1);
-
-if (int.TryParse("twenty", out int n))
-    Console.WriteLine(n);
-else
-    Console.WriteLine("Not a number");
+```bash
+dotnet run order.cs
 ```
 
 <Output>
-26
-Not a number
+Sari (4 letters)
+Total: 28000
+Member: True
+After discount: 25200.0
+3 and 1
 </Output>
 
-<Compare>
-<Side title="int.Parse" tone="coral">
+| Type | For |
+|---|---|
+| `int` | Whole numbers |
+| `decimal` | Money. Its numbers end with `m` |
+| `double` | Decimals, for sizes and weights |
+| `bool` | `true` or `false` |
+| `string` | Text |
+| `var` | C# decides, from the value on the right |
 
-If the text isn't a number, the program **crashes**.
+`const` means the value cannot change. `/` on two `int`s drops the decimals, and `%` gives the remainder.
 
-</Side>
-<Side title="int.TryParse" tone="teal" good>
+Your laptop may show `25200,0` with a comma. C# follows your system's language.
 
-Answers true/false and hands back the result through `out`. Safe for user input.
+## Ask the user
 
-</Side>
-</Compare>
-
-## Nullable: allowed to be empty
+Create `ask.cs`:
 
 ```csharp
-int? bonus = null;          // a plain int can't be null
-Console.WriteLine(bonus ?? 0);
+Console.Write("Name: ");
+string name = Console.ReadLine() ?? "";
+
+Console.Write("Quantity: ");
+if (!int.TryParse(Console.ReadLine(), out int quantity))
+{
+    Console.WriteLine("That is not a number.");
+    return;
+}
+Console.WriteLine($"{name}: Rp{quantity * 7000}");
+```
+
+```bash
+dotnet run ask.cs
 ```
 
 <Output>
-0
+Name: Sari Dewi
+Quantity: 3
+Sari Dewi: Rp21000
 </Output>
 
-A `?` after a type means "may be empty (null)". The `??` operator gives a fallback value when it's null.
+`int.TryParse` gives two things: whether it worked, and the number through `out`. `?? ""` gives an empty text when nothing was typed.
+
+<Exercise id="csharp-variabel-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `CS0029: Cannot implicitly convert type 'string' to 'int'` | `ReadLine` gives text | `int.TryParse` |
+| `CS0131: The left-hand side of an assignment must be a variable, property or indexer` | You change a `const` | Remove `const`, if it really has to change |
+| `CS0664: Literal of type double cannot be implicitly converted to type 'decimal'` | A missing `m` | `0.1m` |
 
 ## Summary
 
 <Recap>
 
-- Main types: `int`, `double`, `decimal`, `bool`, `string`.
-- `const` for fixed values, `var` for type inference.
-- `int.Parse` turns text into a number; `int.TryParse` is safer.
-- `int?` may be null, `??` gives a fallback.
+- `decimal` for money, `int` for quantities.
+- `$"{name}"` for text with a value.
+- `int.TryParse` for what a user types.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="csharp-variabel-01" />
-<Exercise id="csharp-variabel-02" />
+<Exercise id="csharp-variabel-04" />
+
+<Exercise id="csharp-variabel-05" />

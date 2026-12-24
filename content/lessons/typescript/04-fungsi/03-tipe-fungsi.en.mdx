@@ -1,147 +1,110 @@
 ---
-title: Types for the Function Itself
-description: Writing function types, callbacks, void, and saving a rule as a reusable type.
+title: "Functions as Values"
+description: "Give a type to functions you pass to other functions."
 track: typescript
 module: Functions
 order: 3
-duration: 14
 level: menengah
-exercises: [typescript-fn-01, typescript-fn-02, typescript-fn-03]
 tags: [function, callback, void, "function type"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [typescript-fn-04, typescript-fn-05, typescript-fn-06]
+updatedAt: 2026-12-24
 ---
 
-## Functions have types too
+## Goal
 
-<Chat>
-<Say who="kamu">I can type numbers and text. But if what I pass into another function is a function, what is its type?</Say>
-<Say who="bit">Functions have types too, shaped like an arrow function without a body: `(price: number) => number`. It reads: "take one number, return a number".</Say>
-</Chat>
+You can write a type for a callback and read function types in documentation.
 
-Picture a cashier who receives a **discount rule** from the manager. The cashier does not care what the rule is, as long as the shape is clear: take a price, give a new price.
+## Before you start
 
-<Flow>
-<FlowStep icon="shop" title="Discount rule">`(price: number) => number`</FlowStep>
-<FlowStep icon="user" title="Cashier">takes the rule as a parameter</FlowStep>
-<FlowStep icon="money" title="Result">the price after discount</FlowStep>
-</Flow>
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
-## Writing a function type
+## The type of a function
+
+Read `(total: number) => number` as: takes a number, gives a number.
 
 ```ts
-type Discount = (price: number) => number;
+type Discount = (total: number) => number;
 
-const tenPercent: Discount = (price) => price * 0.9;
-const flat: Discount = (price) => price - 2000;
-```
+const none: Discount = (total) => total;
+const member: Discount = (total) => total * 0.9;
 
-Notice: the `price` parameter of `tenPercent` needs no type, because TypeScript knows it from `Discount`. Parameter names in the type do not have to match the function's.
-
-## Callbacks
-
-A function passed to another function is a **callback**:
-
-```ts
-function applyDiscount(price: number, rule: Discount): number {
-  return rule(price);
+function pay(total: number, discount: Discount) {
+  return discount(total);
 }
 
-applyDiscount(20000, tenPercent);   // 18000
-applyDiscount(20000, "free");
+console.log(pay(20000, none), pay(20000, member));
 ```
 
 <Output>
-error TS2345: Argument of type 'string' is not assignable to parameter of type 'Discount'.
+20000 18000
 </Output>
 
-The compiled JavaScript does the same thing, without types:
+Because `Discount` has a name, the parameter `total` in `none` and `member` needs no type of its own.
 
-<TryIt>
-```js
-const tenPercent = (price) => price * 0.9;
-const flat = (price) => price - 2000;
-
-function applyDiscount(price, rule) {
-  return rule(price);
-}
-
-console.log(applyDiscount(20000, tenPercent));
-console.log(applyDiscount(20000, flat));
-```
-</TryIt>
-
-## void: returns nothing
-
-A function that only prints or changes something has the result type `void`:
+## The wrong shape is refused
 
 ```ts
-function logPrice(price: number): void {
-  console.log("Price: Rp" + price);
-}
+type Discount = (total: number) => number;
 
-const done: (message: string) => void = (m) => console.log(m);
+const broken: Discount = (total) => `Rp${total}`;
 ```
 
-<Callout type="info">
-A callback typed `=> void` may return a value, but it is ignored. That is why `[1, 2].forEach((n) => n * 2)` does not error.
-</Callout>
+<Output>
+src/main.ts:3:37 - error TS2322: Type 'string' is not assignable to type 'number'.
+</Output>
 
-## Functions inside objects
+## `void` in a callback
 
 ```ts
-type Printer = {
-  name: string;
-  print: (text: string) => void;
-};
+type Listener = (name: string) => void;
+
+const listeners: Listener[] = [];
+
+listeners.push((name) => console.log(`Order: ${name}`));
+listeners.push((name) => name.length);
+
+for (const listener of listeners) listener("Donut");
 ```
+
+<Output>
+Order: Donut
+</Output>
+
+The second callback gives a number although the type says `void`. That is fine: `void` in a callback means "the result will not be used". That is why `cakes.forEach((cake) => list.push(cake))` is valid.
+
+## Reading types in VS Code
+
+Move the mouse over `filter`:
+
+```text
+filter(predicate: (value: number, index: number, array: number[]) => unknown): number[]
+```
+
+Read it slowly: it takes **one** function. That function gets the value, its position and the array. The final result is `number[]`. You may use fewer parameters than there are.
+
+<Exercise id="typescript-fn-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| The function runs once, right away, not on a click | You wrote `add()` instead of `add` | Pass its name: `onClick(add)` |
+| `Parameter 'total' implicitly has an 'any' type` | The function has no type | Give it one: `const member: Discount = ...` |
+| `=>` and `:` swapped | In a function type the result comes after `=>` | `type Discount = (total: number) => number` |
 
-```ts
-type Discount = number => number;
-type Log = (message: string): void;
-function run(callback: Function) { ... }
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```ts
-type Discount = (price: number) => number;
-type Log = (message: string) => void;
-function run(callback: () => void) { ... }
-```
-
-</Side>
-</Compare>
-
-`Function` is too loose: it checks neither the parameters nor the result.
-
-<Steps>
-
-1. Decide the expected parameters and result.
-2. Write the type with an arrow: `(x: A) => B`.
-3. Name it with `type` if it is reused.
-4. Use `void` when the result is not used.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A function type looks like an arrow function without a body: `(x: number) => string`.
-- A callback is a function passed as a parameter.
-- `void` means the result is not used.
-- Avoid the `Function` type; write out the exact shape.
+- `type Name = (input: A) => B` for functions you pass on.
+- Give the type a name, so parameters are worked out for you.
+- A `void` callback may return something. The result is ignored.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-fn-01" />
-<Exercise id="typescript-fn-02" />
-<Exercise id="typescript-fn-03" />
+<Exercise id="typescript-fn-05" />
+
+<Exercise id="typescript-fn-06" />

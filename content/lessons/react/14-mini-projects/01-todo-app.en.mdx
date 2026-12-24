@@ -1,221 +1,202 @@
 ---
-title: "Mini Project: To-Do App"
-description: Building a complete to-do app combining useState, useReducer, useEffect, and localStorage.
+title: "Small Project: Task List"
+description: "Build a kitchen task list you can filter, and that survives a reload."
 track: react
 module: Mini Projects
 order: 1
-duration: 20
 level: menengah
-exercises: [react-todo-app-01, react-todo-app-02, react-todo-app-03]
 tags: [mini project, to-do, localStorage, useReducer, filter]
-updatedAt: 2026-12-07
+duration: 40
+exercises: [react-todo-app-04, react-todo-app-05, react-todo-app-06]
+updatedAt: 2026-12-24
 ---
 
-## All the concepts come together
+## Goal
 
-<Chat>
-<Say who="kamu">I've learned lots of hooks and React concepts. How do they all fit together in one real app?</Say>
-<Say who="bit">Let's build a to-do app! It's a classic project that touches almost every concept: state, events, useEffect, localStorage, filtering, and separate components.</Say>
-</Chat>
+You build a complete app: add, tick off, remove, filter and save.
 
-This to-do app has:
-- Add a new task
-- Mark a task as done
-- Delete a task
-- Filter: All / Active / Completed
-- Save to localStorage
+## Before you start
 
-## File structure
+The examples on this page run in your browser. Want to try them on your laptop? Paste them into `src/App.jsx` in the project from [Create a React Project](/belajar/react/pengenalan/setup-vite).
 
-```text
-src/
-  components/
-    TodoInput.jsx
-    TodoItem.jsx
-    TodoFilter.jsx
-    TodoList.jsx
-  hooks/
-    useTodos.js
-  App.jsx
-```
+## Think about the data first
 
-## State with useReducer
+One task: `{ id, text, done }`. The state:
 
-```js
-// src/hooks/useTodos.js
-import { useReducer, useEffect } from "react";
+| State | What it holds |
+|---|---|
+| `tasks` | All tasks |
+| `text` | What you are typing |
+| `filter` | `all`, `open` or `done` |
 
-const KEY = "todos";
+The number left is **not** state, because you can work it out from `tasks`.
 
-function reducer(state, action) {
-  switch (action.type) {
-    case "ADD":
-      return [...state, { id: Date.now(), text: action.text, done: false }];
-    case "TOGGLE":
-      return state.map((t) => t.id === action.id ? { ...t, done: !t.done } : t);
-    case "DELETE":
-      return state.filter((t) => t.id !== action.id);
-    case "LOAD":
-      return action.todos;
-    default:
-      return state;
-  }
-}
+## Step 1: add a task
 
-export function useTodos() {
-  const [todos, dispatch] = useReducer(reducer, []);
+Build the small version first, until it really works:
 
-  // Load from localStorage on first render
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(KEY);
-      if (saved) dispatch({ type: "LOAD", todos: JSON.parse(saved) });
-    } catch {}
-  }, []);
-
-  // Save to localStorage on every change
-  useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(todos));
-  }, [todos]);
-
-  return { todos, dispatch };
-}
-```
-
-## Input component
+<TryIt>
 
 ```jsx
-// src/components/TodoInput.jsx
 import { useState } from "react";
 
-export function TodoInput({ onAdd }) {
+export default function App() {
+  const [tasks, setTasks] = useState([]);
   const [text, setText] = useState("");
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    if (!text.trim()) return;
-    onAdd(text.trim());
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (text.trim() === "") return;
+    setTasks([...tasks, { id: Date.now(), text: text.trim(), done: false }]);
     setText("");
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Add a new task..."
-        aria-label="New task"
-      />
-      <button type="submit">Add</button>
-    </form>
+    <main>
+      <h1>Kitchen tasks</h1>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="task">New task</label>
+        <input id="task" value={text} onChange={(event) => setText(event.target.value)} />
+        <button>Add</button>
+      </form>
+      <ul>
+        {tasks.map((task) => (
+          <li key={task.id}>{task.text}</li>
+        ))}
+      </ul>
+    </main>
   );
 }
 ```
 
-## Item component
+</TryIt>
+
+Also press **Add** while the box is empty. No empty task gets in.
+
+## Step 2: tick off, remove, filter, save
+
+<TryIt>
 
 ```jsx
-// src/components/TodoItem.jsx
-export function TodoItem({ todo, onToggle, onDelete }) {
+import { useEffect, useState } from "react";
+
+const FILTERS = {
+  all: { label: "All", keep: () => true },
+  open: { label: "To do", keep: (task) => !task.done },
+  done: { label: "Done", keep: (task) => task.done },
+};
+
+function TaskRow({ task, onToggle, onRemove }) {
   return (
     <li>
-      <input
-        type="checkbox"
-        checked={todo.done}
-        onChange={() => onToggle(todo.id)}
-        aria-label={`Mark "${todo.text}" as done`}
-      />
-      <span style={{ textDecoration: todo.done ? "line-through" : "none" }}>
-        {todo.text}
-      </span>
-      <button onClick={() => onDelete(todo.id)} aria-label={`Delete "${todo.text}"`}>
-        Delete
+      <label>
+        <input type="checkbox" checked={task.done} onChange={() => onToggle(task.id)} />{" "}
+        <span style={{ textDecoration: task.done ? "line-through" : "none" }}>{task.text}</span>
+      </label>{" "}
+      <button aria-label={`Remove ${task.text}`} onClick={() => onRemove(task.id)}>
+        ×
       </button>
     </li>
   );
 }
-```
-
-## Filter and App
-
-```jsx
-// src/App.jsx
-import { useState } from "react";
-import { useTodos } from "./hooks/useTodos";
-import { TodoInput } from "./components/TodoInput";
-import { TodoItem } from "./components/TodoItem";
-
-const FILTERS = ["All", "Active", "Completed"];
 
 export default function App() {
-  const { todos, dispatch } = useTodos();
-  const [filter, setFilter] = useState("All");
+  const [tasks, setTasks] = useState(() => JSON.parse(localStorage.getItem("tasks")) ?? []);
+  const [text, setText] = useState("");
+  const [filter, setFilter] = useState("all");
 
-  const visible = todos.filter((t) => {
-    if (filter === "Active") return !t.done;
-    if (filter === "Completed") return t.done;
-    return true;
-  });
+  useEffect(() => {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }, [tasks]);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (text.trim() === "") return;
+    setTasks([...tasks, { id: Date.now(), text: text.trim(), done: false }]);
+    setText("");
+  }
+  function toggle(id) {
+    setTasks(tasks.map((task) => (task.id === id ? { ...task, done: !task.done } : task)));
+  }
+  function remove(id) {
+    setTasks(tasks.filter((task) => task.id !== id));
+  }
+
+  const shown = tasks.filter(FILTERS[filter].keep);
+  const left = tasks.filter((task) => !task.done).length;
 
   return (
-    <div>
-      <h1>Task List</h1>
-      <TodoInput onAdd={(text) => dispatch({ type: "ADD", text })} />
-
-      <nav aria-label="Task filter">
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            onClick={() => setFilter(f)}
-            aria-pressed={filter === f}
-          >
-            {f}
+    <main>
+      <h1>Kitchen tasks</h1>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="task">New task</label>
+        <input id="task" value={text} onChange={(event) => setText(event.target.value)} />
+        <button>Add</button>
+      </form>
+      <nav>
+        {Object.entries(FILTERS).map(([key, { label }]) => (
+          <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+            {label}
           </button>
         ))}
       </nav>
-
-      <ul>
-        {visible.map((todo) => (
-          <TodoItem
-            key={todo.id}
-            todo={todo}
-            onToggle={(id) => dispatch({ type: "TOGGLE", id })}
-            onDelete={(id) => dispatch({ type: "DELETE", id })}
-          />
-        ))}
-      </ul>
-
-      <p>{todos.filter((t) => !t.done).length} tasks remaining</p>
-    </div>
+      {shown.length === 0 ? (
+        <p>No tasks here.</p>
+      ) : (
+        <ul>
+          {shown.map((task) => (
+            <TaskRow key={task.id} task={task} onToggle={toggle} onRemove={remove} />
+          ))}
+        </ul>
+      )}
+      <p>Left: {left}</p>
+    </main>
   );
 }
 ```
 
-<Output>
-[input: Add a new task...]  [Add]
-[All] [Active] [Completed]
+</TryIt>
 
-☐ Buy rice              [Delete]
-☑ Pay electricity bill  [Delete]
-☐ Contact customer      [Delete]
+What was added:
 
-2 tasks remaining
-</Output>
+1. `toggle` uses `map`, `remove` uses `filter`. The old array is not changed.
+2. `TaskRow` shows one row and reports to `App` through `onToggle` and `onRemove`.
+3. `FILTERS` holds the name and rule of each filter. Another filter is one more line.
+4. `useEffect` saves to `localStorage` each time `tasks` changes.
 
-## Concepts used
+`aria-label` gives the `×` button a name, and `aria-pressed` tells which filter is on.
+
+## Check it yourself
+
+- An empty task does not get in.
+- Enter adds a task.
+- The number left changes when you tick one off.
+- In your project, reload the page. The tasks are still there.
+
+## Change it yourself
+
+Add a **Remove finished** button that only shows when there are finished tasks.
+
+<Exercise id="react-todo-app-04" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| All tasks get ticked | `map` does not check the `id` | `task.id === id ? ... : task` |
+| The tasks are gone after a reload | `useState([])` does not read the storage | `useState(() => JSON.parse(...) ?? [])` |
+
+## Summary
 
 <Recap>
 
-- `useReducer` for complex todo state with many actions.
-- `useEffect` twice: load from localStorage on mount, save on every change.
-- Small, focused components: `TodoInput`, `TodoItem`, `TodoFilter`.
-- Custom hook `useTodos` extracts state logic from the App component.
-- `aria-label` and `aria-pressed` for accessibility.
+- Decide on the data, then build it bit by bit.
+- What you can work out does not go in state.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="react-todo-app-01" />
-<Exercise id="react-todo-app-02" />
-<Exercise id="react-todo-app-03" />
+<Exercise id="react-todo-app-05" />
+
+<Exercise id="react-todo-app-06" />

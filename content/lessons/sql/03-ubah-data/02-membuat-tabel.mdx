@@ -1,23 +1,30 @@
 ---
-title: Membuat Tabel
-description: Rancang tabel sendiri dengan CREATE TABLE, tipe data, dan constraint.
+title: "Membuat Tabel"
+description: "Rancang tabel sendiri, dengan aturan yang menolak data salah."
 track: sql
 module: Mengubah Data
 order: 2
-duration: 7
 level: menengah
-exercises: [sql-tabel-01, sql-tabel-02]
 tags: [create table, primary key, constraint, alter, drop]
-updatedAt: 2026-12-06
+duration: 14
+exercises: [sql-tabel-04, sql-tabel-05, sql-tabel-06, sql-tabel-07]
+updatedAt: 2026-12-24
 ---
 
-## Rancang wadahnya dulu
+## Tujuan
 
-<Scene action="carry" say="Tabel baru: daftar staf.">
-Sebelum menyimpan data, tabelnya harus dibuat: nama kolom, tipe datanya, dan aturan yang harus dipatuhi.
-</Scene>
+Kamu bisa merancang tabel `staff` yang menolak nama kosong, email dobel, dan gaji minus.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser, dengan database contoh `customers`, `products`, dan `orders`. Isinya ada di [Apa Itu SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Dari kalimat ke tabel
+
+"Simpan nama, email, dan gaji setiap karyawan." Satu karyawan menjadi satu baris. Setiap keterangan menjadi satu kolom.
 
 <TryIt>
+
 ```sql
 CREATE TABLE staff (
   id INTEGER PRIMARY KEY,
@@ -27,70 +34,116 @@ CREATE TABLE staff (
   active INTEGER DEFAULT 1
 );
 
-INSERT INTO staff (name, email, salary) VALUES ('Lina', 'lina@warung.id', 3500000);
+INSERT INTO staff (name, email, salary)
+VALUES ('Lina', 'lina@example.com', 3500000);
+
 SELECT * FROM staff;
 ```
+
 </TryIt>
 
-## Constraint = aturan main
+Setiap baris di dalam kurung: nama kolom, tipe, lalu aturannya. Tidak ada koma setelah yang terakhir.
 
-<Flow>
-<FlowStep icon="check" title="PRIMARY KEY">Penanda unik tiap baris</FlowStep>
-<FlowStep icon="fix" title="NOT NULL">Wajib diisi</FlowStep>
-<FlowStep icon="search" title="UNIQUE">Tidak boleh kembar</FlowStep>
-<FlowStep icon="idea" title="CHECK / DEFAULT">Syarat dan nilai bawaan</FlowStep>
-</Flow>
+## Tipe data
+
+| Tipe | Untuk | Contoh |
+|---|---|---|
+| `INTEGER` | Bilangan bulat, uang, ya/tidak (1/0) | `18000` |
+| `REAL` | Angka dengan koma | `4.5` |
+| `TEXT` | Teks dan tanggal | `'2024-08-01'` |
+
+Simpan uang sebagai `INTEGER`. `REAL` bisa meleset sedikit saat dijumlahkan. Database lain punya lebih banyak tipe, misalnya `VARCHAR(100)` dan `DATE`.
+
+## Aturannya
+
+| Aturan | Artinya |
+|---|---|
+| `PRIMARY KEY` | Penanda setiap baris. Tidak pernah dobel |
+| `NOT NULL` | Wajib diisi |
+| `UNIQUE` | Tidak boleh sama dengan baris lain |
+| `CHECK (...)` | Syaratnya harus benar |
+| `DEFAULT 1` | Nilai kalau tidak diisi |
+
+Coba langgar satu aturan:
 
 <TryIt>
+
 ```sql
 CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+
 INSERT INTO staff (name) VALUES (NULL);
 ```
+
 </TryIt>
 
-<Chat>
-<Say who="komputer">`NOT NULL constraint failed: staff.name`</Say>
-<Say who="bit">Bagus! Database menolak data yang melanggar aturan, jadi datamu tetap rapi.</Say>
-</Chat>
+Error ini **bagus**. Data yang salah ditolak di pintu, bukan ditemukan sebulan kemudian.
 
-## Foreign key: penunjuk ke tabel lain
+## Menunjuk ke tabel lain
 
-Kolom `customer_id` di `orders` menunjuk ke `customers(id)`. Ini disebut **foreign key**, dan inilah yang dipakai `JOIN`.
-
-## Mengubah dan menghapus tabel
-
-<Compare>
-<Side title="ALTER TABLE" tone="sky" good>
-
-Tambah kolom ke tabel yang sudah ada.
-
-</Side>
-<Side title="DROP TABLE" tone="coral" good={false}>
-
-Hapus tabel beserta seluruh datanya. Tidak bisa dibatalkan.
-
-</Side>
-</Compare>
+Satu karyawan punya banyak jadwal. Jadwalnya mendapat tabel sendiri, dengan `staff_id` yang menunjuk ke karyawannya. Ini disebut **foreign key**.
 
 <TryIt>
+
+```sql
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE staff (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE shifts (
+  id INTEGER PRIMARY KEY,
+  staff_id INTEGER NOT NULL REFERENCES staff(id),
+  day TEXT NOT NULL
+);
+
+INSERT INTO staff (name) VALUES ('Lina');
+INSERT INTO shifts (staff_id, day) VALUES (1, 'Senin'), (1, 'Rabu');
+
+SELECT s.name, h.day FROM shifts h JOIN staff s ON s.id = h.staff_id;
+```
+
+</TryIt>
+
+Ganti salah satu `1` menjadi `99`, lalu jalankan. Karyawan 99 tidak ada, jadi jadwalnya ditolak. Di SQLite, pemeriksaan ini baru menyala setelah `PRAGMA foreign_keys = ON`. PostgreSQL dan MySQL selalu memeriksa.
+
+## Ubah atau hapus tabel
+
+<TryIt>
+
 ```sql
 ALTER TABLE customers ADD COLUMN phone TEXT;
+
 UPDATE customers SET phone = '0812-000' WHERE id = 1;
+
 SELECT name, phone FROM customers LIMIT 2;
 ```
+
 </TryIt>
+
+`DROP TABLE nama;` menghapus tabel **beserta seluruh isinya**. Tidak ada tombol batal.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `near ")": syntax error` | Ada koma setelah kolom terakhir | Hapus koma itu |
+| `table products already exists` | Namanya sudah dipakai | Pakai nama lain |
+| Kolom seperti `phone1`, `phone2`, `phone3` | Beberapa hal dalam satu baris | Buat tabel sendiri dengan foreign key |
 
 ## Ringkasan
 
 <Recap>
 
-- `CREATE TABLE` menentukan kolom, tipe data (`INTEGER`, `TEXT`, `REAL`), dan constraint.
-- Constraint: `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`, `DEFAULT`, `REFERENCES` (foreign key).
-- `ALTER TABLE` mengubah tabel; `DROP TABLE` menghapusnya.
+- `CREATE TABLE nama (kolom TIPE ATURAN, ...);`
+- Aturan menolak data yang salah: `NOT NULL`, `UNIQUE`, `CHECK`.
+- Punya banyak? Tabel sendiri, dengan `REFERENCES`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-tabel-01" />
-<Exercise id="sql-tabel-02" />
+<Exercise id="sql-tabel-04" />
+
+<Exercise id="sql-tabel-05" />
+
+<Exercise id="sql-tabel-06" />
+
+<Exercise id="sql-tabel-07" />

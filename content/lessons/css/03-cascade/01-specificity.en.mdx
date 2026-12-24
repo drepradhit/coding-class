@@ -1,149 +1,123 @@
 ---
-title: Specificity
-description: How the browser decides which rule wins when several selectors style the same element.
+title: "Which rule wins?"
+description: "Work out a selector's strength when two rules clash."
 track: css
 module: Cascade
 order: 1
-duration: 15
 level: pemula
-exercises: [css-spesifik-01, css-spesifik-02, css-spesifik-03]
 tags: [specificity, cascade, weight, id, class]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-spesifik-05, css-spesifik-06, css-spesifik-07]
+updatedAt: 2026-12-24
 ---
 
-## Who wins?
+## Goal
 
-<Chat>
-<Say who="kamu">I wrote `.title { color: blue; }` at the very bottom, but the title is still red! Doesn't the last one win?</Say>
-<Say who="bit">"The last one wins" only applies when the **weights are equal**. Before looking at order, the browser weighs **how specific** each selector is. Maybe the red rule uses an id.</Say>
-</Chat>
+You can predict which rule wins and fix CSS that "refuses to change".
 
-The C in CSS stands for *Cascading*, like water flowing down a series of steps. When many rules set the same property on one element, the browser decides in this order:
+## Before you start
 
-<Flow>
-<FlowStep icon="fix" title="1. Important?">`!important` declarations are checked first</FlowStep>
-<FlowStep icon="puzzle" title="2. Specificity">The more specific selector wins</FlowStep>
-<FlowStep icon="list" title="3. Order">With equal weight, the last one written wins</FlowStep>
-</Flow>
+You can choose with tags, classes and ids from [Basic selectors](/belajar/css/selektor/selektor-dasar).
 
-## Counting a selector's weight
-
-Specificity is counted in three columns, like an `id - class - tag` score:
-
-```text
-                         id  class  tag
-h1                    →  0    0     1
-.title                →  0    1     0
-h1.title              →  0    1     1
-nav a:hover           →  0    1     2   (:hover counts as a class)
-#main .title          →  1    1     0
-style="..." (inline)  →  beats every selector above
-```
-
-<KeyTerm term="Id column">The number of id selectors (`#name`).</KeyTerm>
-
-<KeyTerm term="Class column">The number of classes, attribute selectors (`[type]`) and pseudo-classes (`:hover`).</KeyTerm>
-
-<KeyTerm term="Tag column">The number of tag selectors and pseudo-elements (`::before`).</KeyTerm>
-
-Compare from the **leftmost** column. A column further left always matters more, however big the numbers to its right. One id (`1-0-0`) beats ten classes (`0-10-0`).
-
-<Scene action="think" say="Like an Olympic medal table!">
-
-A country with 1 gold ranks above a country with 20 silvers. Silvers only count when the golds are tied. Ids are gold, classes are silver, tags are bronze.
-
-</Scene>
-
-## Try it
+## Two rules, one element
 
 <TryIt>
+
 ```html
 <style>
-  #main h1 { color: red; }       /* 1-0-1 */
-  h1.title { color: green; }     /* 0-1-1 */
-  .title { color: blue; }        /* 0-1-0, written last */
+  #promo { color: firebrick; }
+  .price { color: seagreen; }
+  p { color: gray; }
 </style>
 
-<main id="main">
-  <h1 class="title">Bu Siti's Warung</h1>
-</main>
+<p id="promo" class="price">50,000</p>
 ```
+
 </TryIt>
 
-The heading is red, because `#main h1` has an id. Delete the first rule: now it's green, because `h1.title` (0-1-1) outweighs `.title` (0-1-0). Delete the second rule: finally blue.
+It is red, although that rule comes first. The **most specific** selector wins.
 
-## Things that add no weight
+## How to count
 
-- The universal selector `*` and combinators (space, `>`, `+`, `~`) count as zero.
-- `:where()` is always zero, whatever is inside. Great for base styles that are easy to override.
-- `:is()`, `:not()` and `:has()` take the weight of the **heaviest** option inside them.
+Write three numbers: ids, classes, tags.
+
+| Selector | ids | classes | tags |
+|---|---|---|---|
+| `p` | 0 | 0 | 1 |
+| `.price` | 0 | 1 | 0 |
+| `.card .price` | 0 | 2 | 0 |
+| `p.price` | 0 | 1 | 1 |
+| `#promo` | 1 | 0 | 0 |
+
+Compare from the left. The first larger number wins at once. One id beats ten classes.
+
+`:hover` and `[type="tel"]` count as classes. `::before` counts as a tag.
+
+## When they are equal
+
+The one written **last** wins:
 
 <TryIt>
+
 ```html
 <style>
-  :where(#card) p { color: purple; }   /* 0-0-1 */
-  p { color: teal; }                    /* 0-0-1, written later: wins */
+  .price { color: seagreen; }
+  .promo { color: firebrick; }
 </style>
 
-<div id="card"><p>I'm teal, because :where adds no weight.</p></div>
+<p class="promo price">50,000</p>
 ```
+
 </TryIt>
 
-## Avoiding weight wars
+It is red, because `.promo` comes after `.price` **in the CSS**. The order inside `class="promo price"` does not matter.
+
+## Finding the cause
 
 <Steps>
 
-1. Style mostly with **one class**. The weight stays low and even, so order becomes an easy-to-predict tiebreaker.
-2. Avoid ids in CSS. One id forces everything that overrides it to use an id too.
-3. Don't lengthen selectors just to "win". That only makes the war worse.
-4. When confused, open DevTools. Losing styles are shown **crossed out**.
+1. Right-click the element, then **Inspect**.
+2. In the **Styles** tab, find your property.
+3. Crossed out? A rule above it won. DevTools lists the strongest first.
+4. Not there at all? Your selector does not match that element.
 
 </Steps>
 
-<Callout type="tip">
-In the **Elements** tab, hover over a selector in the Styles panel. Modern browsers show its specificity, such as `(0,1,1)`.
-</Callout>
+## Keeping it simple
+
+Use a single class for almost everything and no ids for styling. Then all rules are equally strong, and the last one wins.
+
+## Do it in your project
+
+<Steps>
+
+1. Find selectors with `#` in `style.css` and replace them with classes.
+2. Make `.price` green and `.promo .price` red. Work out why the second wins.
+
+</Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Weight war" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| A new rule has no effect | An older rule is more specific | Match its strength or remove it |
+| Reordering classes in HTML does nothing | The order in the CSS counts | Move the rule |
+| Every rule uses `!important` | They fight each other without end | Simplify the selectors |
 
-```css
-#header .nav ul li a { color: white; }
-/* later... */
-#header .nav ul li a.active { color: gold; }
-```
-
-Every change needs an even longer selector.
-
-</Side>
-<Side title="Flat weight" tone="teal" good>
-
-```css
-.nav-link { color: white; }
-.nav-link-active { color: gold; }
-```
-
-All single classes. The later one wins, and everyone can predict it.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- On a clash: `!important`, then specificity, then source order.
-- Specificity is counted `id - class - tag`, compared from the left column.
-- Pseudo-classes and attributes count as classes. Pseudo-elements count as tags.
-- Inline `style` beats every selector, and `:where()` is always zero.
-- Prefer one class per rule so weights stay flat.
+- Compare ids, then classes, then tags.
+- If equal, the last one written wins.
+- A property crossed out in DevTools has lost.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-spesifik-01" />
-<Exercise id="css-spesifik-02" />
-<Exercise id="css-spesifik-03" />
+<Exercise id="css-spesifik-05" />
+
+<Exercise id="css-spesifik-06" />
+
+<Exercise id="css-spesifik-07" />

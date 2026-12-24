@@ -1,166 +1,115 @@
 ---
-title: How a Computer Runs Code
-description: A peek inside the computer, from the CPU, RAM, and storage to how code gets translated into 0s and 1s.
+title: "How a computer runs code"
+description: "Follow your code from typing it to seeing the result on screen."
 track: mulai-ngoding
 module: Meet the World of Coding
 order: 2
-duration: 14
 level: pemula
-exercises: [mulai-ngoding-komputer-01, mulai-ngoding-komputer-02, mulai-ngoding-komputer-03]
 tags: [cpu, ram, storage, binary, compiler, interpreter]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [mulai-ngoding-komputer-04, mulai-ngoding-komputer-05, mulai-ngoding-komputer-06]
+updatedAt: 2026-12-24
 ---
 
-You already know a program is a list of instructions. But what happens inside your laptop when that program runs? In this lesson we peek inside the computer, no screwdriver needed.
+## Goal
 
-## A computer is a kitchen
+You can explain what happens after you press run, and why data can disappear when a program closes.
 
-<Chat>
-<Say who="kamu">What's actually inside a laptop?</Say>
-<Say who="bit">Picture the kitchen of a small restaurant. There's a cook, a work counter, and a fridge. A computer has those same three parts.</Say>
-</Chat>
+## Before you start
 
-<Flow>
-<FlowStep icon="cpu" title="CPU = the cook">Carries out instructions one by one, very fast</FlowStep>
-<FlowStep icon="list" title="RAM = the counter">Holds the ingredients in use right now</FlowStep>
-<FlowStep icon="database" title="Storage = the fridge">Keeps every file, even when the power is off</FlowStep>
-</Flow>
+You have tried `console.log` in the [previous lesson](/belajar/mulai-ngoding/kenalan-dunia-coding/apa-itu-programming).
 
-- The **CPU** (*Central Processing Unit*) is the brain. It calculates, compares, and runs instructions. A modern CPU can do billions of tiny steps per second.
-- **RAM** (*memory*) is the counter. Running programs and the data they're using sit here so the CPU can grab them quickly. It's wiped when the computer turns off.
-- **Storage** (an SSD or hard disk) is the fridge. Photos, documents, and apps are kept here permanently. Slower to reach than RAM, but much roomier.
+## Three parts of a computer to know
 
-<Scene action="carry" say="Out of the fridge, onto the counter, then cook!">
-When you open an app, the computer loads the program from storage into RAM, and then the CPU starts running its instructions one by one.
-</Scene>
+Picture Rani's kitchen.
+
+| In the kitchen | In a computer | Its job |
+|---|---|---|
+| The cook | **CPU** | Does the instructions one by one |
+| The worktop | **RAM** | Holds what is in use. Empty again when the computer turns off |
+| The fridge | **Storage** (SSD) | Keeps files, even when the computer is off |
+
+Opening an app means taking it from the fridge, putting it on the worktop, and the cook starts working.
 
 ## Input, process, output
 
-Almost every program follows the same pattern: take something in, work on it, then give a result.
-
-<Flow>
-<FlowStep icon="user" title="Input">You type, click, or speak</FlowStep>
-<FlowStep icon="cpu" title="Process">The CPU runs the program's instructions</FlowStep>
-<FlowStep icon="desktop" title="Output">The result shows on screen or plays as sound</FlowStep>
-</Flow>
-
-Take a calculator app: the input is the numbers you press, the process is the addition, and the output is the result on screen. Here's a tiny version:
+Almost every program follows the same pattern. Look at this one:
 
 <TryIt>
+
 ```js
-// Input: data that goes into the program
 const price = 18000;
-const qty = 3;
+const amount = 3;
 
-// Process: the CPU does the math
-const total = price * qty;
+const total = price * amount;
 
-// Output: show the result
-console.log("Total to pay: Rp" + total);
+console.log("Total: " + total);
 ```
+
 </TryIt>
 
-Change `qty` to 5 and run it again. The input changes, the process stays the same, and the output follows.
+<Output>
+Total: 54000
+</Output>
 
-## The counter inside RAM
+| Part | Its lines | Meaning |
+|---|---|---|
+| **Input** | `price` and `amount` | The data that goes in |
+| **Process** | `price * amount` | What the CPU works out |
+| **Output** | `console.log(...)` | The result you see |
 
-When a program stores something in a variable, the value goes into RAM. Step through the code below and watch the "counter" change line by line:
+`const` gives a value a name so you can use it again. That value is kept in RAM.
 
-<MemorySteps code={`const price = 18000;\nconst qty = 3;\nconst total = price * qty;\nconsole.log(total);`} steps={[{ line: 1, vars: { price: "18000" }, note: "The value 18000 goes into RAM, labeled price" }, { line: 2, vars: { qty: "3" }, note: "A second box: qty" }, { line: 3, vars: { total: "54000" }, note: "The CPU reads price and qty, multiplies, and stores the result" }, { line: 4, out: "54000", note: "The contents of total are shown as output" }]} />
+Watch the RAM change line by line:
 
-Once the program ends, the counter is wiped clean. If the data needs to still be there tomorrow, the program has to save it to storage, for example in a file or a database.
+<MemorySteps code={`const price = 18000;\nconst amount = 3;\nconst total = price * amount;\nconsole.log(total);`} steps={[{ line: 1, vars: { price: "18000" }, note: "18000 goes into RAM under the name price" }, { line: 2, vars: { amount: "3" }, note: "A second name: amount" }, { line: 3, vars: { total: "54000" }, note: "The CPU multiplies them and stores the result" }, { line: 4, out: "54000", note: "The content of total is shown" }]} />
 
-## Computers only understand 0 and 1
+When the program ends, all those names disappear from RAM. To keep them until tomorrow, a program has to save them to a file.
 
-At the lowest level, a computer knows just two states: current flowing or not. These are written as **1** and **0**, and one digit is called a **bit**. Eight bits make a **byte**.
+## Code has to be translated
 
-Everything in a computer, from numbers and letters to photos and songs, ends up stored as strings of 0s and 1s. See for yourself:
+A CPU only knows 0 and 1. So the code you write is translated first. There are two ways:
 
-<TryIt>
-```js
-console.log("5 in binary:", (5).toString(2));
-console.log("255 in binary:", (255).toString(2));
-console.log("Code for the letter A:", "A".charCodeAt(0));
-console.log("A in binary:", "A".charCodeAt(0).toString(2));
-```
-</TryIt>
+| | Compiler | Interpreter |
+|---|---|---|
+| How it works | Translates everything first, then it runs | Reads and runs straight away |
+| Like | A translated book | A live interpreter |
+| Examples | C, Go, Rust | Python, JavaScript |
 
-The letter `A` is stored as the number 65, and 65 is stored as `1000001`. Luckily you never have to write the 0s and 1s yourself. That's the translator's job.
+If the translator finds something written wrong, you get an error message.
 
-## The translator: from code to machine language
-
-The code you write, like `console.log("Hi")`, is called **source code**. The CPU can't read it directly, so it has to be translated into **machine code** (strings of 0s and 1s). There are two styles of translator:
-
-<Compare>
-<Side title="Compiler" tone="sky">
-
-- Translates **all** the code before it runs
-- Produces a finished program file, like an `.exe`
-- Like translating a whole book and then printing it
-- Examples: C, Go, Rust
-
-</Side>
-<Side title="Interpreter" tone="sun">
-
-- Reads and runs the code **as it goes**
-- No separate finished file
-- Like a live interpreter translating sentence by sentence
-- Examples: Python, JavaScript in the browser
-
-</Side>
-</Compare>
-
-<Callout type="info">
-In practice many languages mix both approaches to stay fast. For now just remember: code always passes through a translator, and that translator is what shows you an error message when it hits syntax it doesn't understand.
-</Callout>
-
-## From click to screen
-
-Put it all together. When you press Run in Coding Class:
+## Change it
 
 <Steps>
 
-1. The code you typed (input) goes to the browser's JavaScript translator.
-2. The translator checks the syntax. If something's wrong, it stops and shows an error.
-3. If it's fine, the code is turned into instructions the CPU understands.
-4. The CPU runs those instructions, using RAM to hold the variables.
-5. The result (output) is drawn on the screen.
+1. Change `amount` to 5. The result should be 90000.
+2. Add `const delivery = 10000;`, then change the calculation to `price * amount + delivery`.
+3. Move the `const total` line to the very top and run it. The error appears because `price` does not exist yet when it is used.
 
 </Steps>
 
-## Common misunderstandings
+## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- "RAM and storage are the same thing."
-- "Data in a variable is still there after the program closes."
-- "A computer reads code the way people read sentences."
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- RAM is fast but temporary; storage is slower but permanent.
-- Variables live in RAM and vanish when the program ends.
-- Code has to be translated into machine code first.
-
-</Side>
-</Compare>
+| Misunderstanding | What is true |
+|---|---|
+| RAM and storage are the same | RAM is empty when the computer is off, storage is not |
+| A computer reads all lines at once | Lines are done in order, from the top |
+| An error means the computer is broken | The translator found something it does not understand |
 
 ## Summary
 
 <Recap>
 
-- The CPU runs instructions, RAM holds the data in use, and storage keeps files permanently.
-- Almost every program follows the input, process, output pattern.
-- Variables live in RAM and disappear when the program ends.
-- Computers only know 0 and 1 (bits). Eight bits make one byte.
-- Source code is turned into machine code by a compiler (all at once) or an interpreter (as it runs).
+- The CPU works, RAM holds things for now, storage keeps them.
+- A program takes input, processes it and gives output.
+- Code is translated first by a compiler or an interpreter.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-komputer-01" />
-<Exercise id="mulai-ngoding-komputer-02" />
-<Exercise id="mulai-ngoding-komputer-03" />
+<Exercise id="mulai-ngoding-komputer-04" />
+
+<Exercise id="mulai-ngoding-komputer-05" />
+
+<Exercise id="mulai-ngoding-komputer-06" />

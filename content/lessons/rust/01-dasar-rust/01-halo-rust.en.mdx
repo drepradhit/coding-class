@@ -1,85 +1,156 @@
 ---
-title: Hello, Rust
-description: Make a project with cargo, print text with println!, and see why Rust is called both safe and fast.
+title: "Install Rust and Run Your First Program"
+description: "From an empty laptop to your first Rust program in the terminal."
 track: rust
 module: Rust Basics
 order: 1
-duration: 6
 level: pemula
-exercises: [rust-halo-01, rust-halo-02]
 tags: [cargo, println!, macro, fn main]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [rust-halo-03, rust-halo-04, rust-halo-05]
+updatedAt: 2026-12-24
 ---
 
-Rust is as fast as C and C++, but its compiler refuses code that could corrupt memory. It's used in Firefox, Discord, and parts of Linux.
+## Goal
 
-## Your first project with cargo
+Your laptop has Rust, and you have written and run a program of your own.
+
+## Before you start
+
+- A laptop or computer. A phone will not work for this course.
+- [VS Code](https://code.visualstudio.com).
+- You can use `cd` in a terminal. Not yet? See [Basic commands](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## 1. Install Rust
+
+You install Rust with **rustup**, its official tool. Follow only the part for your system.
+
+**Windows:**
+
+<Steps>
+
+1. Open the [Rust install page](https://www.rust-lang.org/tools/install) and download **rustup-init.exe (x64)**.
+2. Run the file. A terminal window opens.
+3. Rust also needs Microsoft's C++ tools. If you do not have them, the installer offers them. Choose the automatic install and wait until it is done. It takes a few GB.
+4. When it asks how to install Rust, press **Enter** for the standard choice.
+
+</Steps>
+
+**macOS**, in the Terminal. The first command opens a window, press **Install** and wait:
 
 ```bash
-cargo new hello
-cd hello
-cargo run
+xcode-select --install
 ```
 
-<Flow>
-<FlowStep icon="bag" title="cargo new">Make the project folder</FlowStep>
-<FlowStep icon="code" title="src/main.rs">Your main code</FlowStep>
-<FlowStep icon="cpu" title="cargo run">Compile, then run</FlowStep>
-</Flow>
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+**Linux** (Ubuntu and Debian):
+
+```bash
+sudo apt install build-essential curl
+```
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+On macOS and Linux, press **Enter** when it asks. Close the terminal, open a new one and check:
+
+```bash
+rustc --version
+cargo --version
+```
+
+In VS Code, install the **rust-analyzer** extension, so mistakes are marked while you type.
+
+## 2. Create a project
+
+**Cargo** creates, runs and tests Rust projects.
+
+```bash
+cargo new learn
+cd learn
+```
+
+Open the folder `learn` in VS Code:
+
+| File | What is in it |
+|---|---|
+| `src/main.rs` | Your code |
+| `Cargo.toml` | The project's name and settings |
+
+## 3. Write it and run it
+
+Replace what is in `src/main.rs` and save it:
 
 ```rust
 fn main() {
     println!("Hello, Rust!");
-    let name = "Rani";
-    let level = 5;
-    println!("{} is at level {}", name, level);
-    println!("{name} needs {} more XP", 100 - level * 10);
+    println!("A donut costs: Rp{}", 3500 * 2);
 }
+```
+
+Open **Terminal → New Terminal**:
+
+```bash
+cargo run -q
 ```
 
 <Output>
 Hello, Rust!
-Rani is at level 5
-Rani needs 50 more XP
+A donut costs: Rp7000
 </Output>
 
-<Chat>
-<Say who="kamu">Why does `println` have an exclamation mark?</Say>
-<Say who="bit">The `!` means it's a **macro**, not a plain function. Macros can take a varying number of arguments and check the `{}` pattern at compile time.</Say>
-</Chat>
+| Part | Meaning |
+|---|---|
+| `fn main()` | The program starts here |
+| `println!(...)` | Show one line. The `!` is required |
+| `{}` | The place for a value written after the comma |
+| `;` | The end of an instruction |
 
-<Compare>
-<Side title="{}" tone="teal">
+`-q` hides Cargo's own notes. Without it, you also see `Compiling` and `Running`.
 
-The spot for the next value, or write the variable's name directly: `{name}`.
+## 4. Try out small examples
 
-</Side>
-<Side title="{:?}" tone="sky">
+From the next lesson on, every example has a file of its own in the folder `src/bin`:
 
-Debug format, for peeking inside arrays, structs, and more.
+<Steps>
 
-</Side>
-</Compare>
+1. Inside `src`, create a folder `bin`.
+2. Create a file `src/bin/test.rs` with `fn main() { println!("It works!"); }`
+3. Run it by name, without `.rs`:
 
-## A fussy but friendly compiler
+</Steps>
 
-<Chat>
-<Say who="komputer">`error[E0384]: cannot assign twice to immutable variable 'level'` … `help: consider making this binding mutable: 'mut level'`</Say>
-<Say who="bit">Rust's error messages are long, but they almost always tell you how to fix the problem. Read the `help` part.</Say>
-</Chat>
+```bash
+cargo run -q --bin test
+```
+
+<Exercise id="rust-halo-03" />
+
+## Common mistakes
+
+| Message | Why | What to do |
+|---|---|---|
+| `cargo` is not recognized, or `command not found` | You opened the terminal before installing Rust | Close all terminals and open one again |
+| `could not find Cargo.toml` | The terminal is in another folder | `cd learn` |
+| `linker link.exe not found` | Microsoft's C++ tools are missing | Run rustup-init again and accept its offer |
+| `cannot find function println` | A missing `!` | `println!` |
 
 ## Summary
 
 <Recap>
 
-- `cargo new` makes a project, `cargo run` runs it.
-- A program starts at `fn main()`.
-- `println!` is a macro; `{}` gets filled with a value, `{:?}` is for debugging.
-- Rust's errors usually include a suggested fix.
+- `cargo new` creates, `cargo run` runs.
+- `println!("{}", value)` shows a value.
+- Small examples live in `src/bin`, and you run them with `--bin`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="rust-halo-01" />
-<Exercise id="rust-halo-02" />
+<Exercise id="rust-halo-04" />
+
+<Exercise id="rust-halo-05" />

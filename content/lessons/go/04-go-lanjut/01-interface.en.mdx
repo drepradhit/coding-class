@@ -1,98 +1,139 @@
 ---
-title: Interfaces
-description: Write code that works for many types through interfaces that are satisfied automatically.
+title: "Interfaces"
+description: "One function for many types, without signing anything up."
 track: go
 module: Advanced Go
 order: 1
-duration: 7
 level: menengah
-exercises: [go-interface-01, go-interface-02]
 tags: [interface, polymorphism, Stringer, implicit]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [go-interface-03, go-interface-04, go-interface-05]
+updatedAt: 2026-12-24
 ---
 
-## An interface is a list of abilities
+## Goal
+
+You can write a function that takes anything, as long as it can do what you need.
+
+## Before you start
+
+Go from the [first lesson](/belajar/go/dasar-go/halo-go), and the folder `learn-go` open in VS Code together with its terminal.
+
+## Anything with a price
+
+Create `shapes/main.go`:
 
 ```go
-type Shape interface {
-    Area() float64
+package main
+
+import "fmt"
+
+type Product interface {
+	Price() int
 }
 
-type Rect struct{ W, H float64 }
-type Circle struct{ R float64 }
+type PlainCake struct{}
 
-func (r Rect) Area() float64   { return r.W * r.H }
-func (c Circle) Area() float64 { return 3.14 * c.R * c.R }
+func (PlainCake) Price() int { return 7000 }
 
-func total(shapes []Shape) float64 {
-    sum := 0.0
-    for _, s := range shapes {
-        sum += s.Area()
-    }
-    return sum
+type GiftBox struct{ Cakes int }
+
+func (g GiftBox) Price() int { return g.Cakes*7000 + 5000 }
+
+func total(order []Product) int {
+	sum := 0
+	for _, product := range order {
+		sum += product.Price()
+	}
+	return sum
 }
 
 func main() {
-    fmt.Println(total([]Shape{Rect{2, 3}, Circle{1}}))
+	order := []Product{PlainCake{}, GiftBox{Cakes: 4}}
+	fmt.Println(total(order))
+
+	for _, product := range order {
+		switch p := product.(type) {
+		case GiftBox:
+			fmt.Println("A box of", p.Cakes)
+		default:
+			fmt.Println("One cake")
+		}
+	}
 }
 ```
 
+```bash
+go run ./shapes
+```
+
 <Output>
-9.14
+40000
+One cake
+A box of 4
 </Output>
 
-<Chat>
-<Say who="kamu">Where does it say `implements Shape`?</Say>
-<Say who="bit">Nowhere! In Go, any type with an `Area() float64` method **automatically** satisfies `Shape`. If it walks like a duck and quacks like a duck...</Say>
-</Chat>
+`Product` means "anything with a `Price() int`". `PlainCake` and `GiftBox` never say that they are a `Product`. Having the method is enough, and Go recognises it.
 
-<Compare>
-<Side title="Java / C#" tone="sky">
+`product.(type)` in a `switch` asks for the real type. Use it only when you really need it.
 
-A class must write `implements` explicitly.
+## When the method is missing
 
-</Side>
-<Side title="Go" tone="teal">
-
-Just have the matching methods. The interface is satisfied quietly.
-
-</Side>
-</Compare>
-
-## Small interfaces are powerful
-
-Go's built-in interfaces usually hold a single method. For example `fmt.Stringer`:
+Create `candle/main.go`:
 
 ```go
-type Stringer interface {
-    String() string
+package main
+
+import "fmt"
+
+type Product interface {
+	Price() int
 }
 
-func (r Rect) String() string {
-    return fmt.Sprintf("Rectangle %vx%v", r.W, r.H)
-}
+type Candle struct{}
 
-fmt.Println(Rect{2, 3})
+func main() {
+	var product Product = Candle{}
+	fmt.Println(product.Price())
+}
+```
+
+```bash
+go run ./candle
 ```
 
 <Output>
-Rectangle 2x3
+candle/main.go:12:24: cannot use Candle&#123;&#125; (value of struct type Candle) as Product value in variable declaration: Candle does not implement Product (missing method Price)
 </Output>
 
-Now that `Rect` has `String()`, `fmt.Println` uses it automatically.
+Read the last part: `missing method Price`. That is what you have to write.
+
+## An interface you already use
+
+`error` is an interface with one method: `Error() string`. That is why you can make your own kinds of errors. Small interfaces like this are easier to fulfil than large ones.
+
+<Exercise id="go-interface-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `missing method Price` | The method is not there | Write it with exactly the same name and types |
+| `method Price has pointer receiver` | The method uses `*`, but you did not pass an address | `&GiftBox{...}` |
+| `panic: ... nil pointer dereference` | The interface is still empty | Fill it before you call a method |
 
 ## Summary
 
 <Recap>
 
-- `type Name interface { Method() Type }` lists abilities.
-- A type satisfies an interface automatically when it has all its methods.
-- A function that takes an interface works for every type that satisfies it.
-- Keep interfaces small: one or two methods.
+- An interface names an ability, not a kind.
+- A type fulfils it by itself when the method exists.
+- Small interfaces are more useful.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="go-interface-01" />
-<Exercise id="go-interface-02" />
+<Exercise id="go-interface-04" />
+
+<Exercise id="go-interface-05" />

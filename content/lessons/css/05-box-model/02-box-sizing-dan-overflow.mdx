@@ -1,73 +1,47 @@
 ---
-title: box-sizing, Ukuran, dan Overflow
-description: Membuat width termasuk padding dan border, membatasi ukuran dengan min dan max, memahami margin collapse, dan mengatur isi yang meluber.
+title: "Ukuran kotak dan overflow"
+description: "Buat lebar yang sesuai angka dan isi yang tidak tumpah."
 track: css
 module: Box Model
 order: 2
-duration: 16
 level: pemula
-exercises: [css-sizing-01, css-sizing-02, css-sizing-03]
 tags: [box-sizing, border-box, max-width, overflow, margin collapse]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-sizing-05, css-sizing-06, css-sizing-07]
+updatedAt: 2026-12-24
 ---
 
-## Kotak yang lebih besar dari perintahnya
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku kasih dua kolom masing-masing `width: 50%` plus padding. Kok kolom kedua malah turun ke bawah?</Say>
-<Say who="bit">Karena secara bawaan padding dan border **ditambahkan** ke width. Dua kotak 50% ditambah padding jadinya lebih dari 100%, jadi tidak muat. Solusinya satu baris: `box-sizing: border-box`.</Say>
-</Chat>
+Kamu tahu kenapa kotak 300px bisa menjadi 340px, dan bisa mencegah isinya tumpah.
 
-## Dua cara menghitung lebar
+## Sebelum mulai
 
-<Compare>
-<Side title="content-box (bawaan)" tone="coral">
+Kamu sudah mengenal `padding` dan `border` dari materi [Box model](/belajar/css/box-model/box-model).
 
-`width` hanya untuk content.
+## 300 yang menjadi 340
 
-`200 + 20 + 20 + 4 + 4 = 248px`
+<TryIt>
 
-Kotak yang terlihat lebih lebar dari yang kamu tulis.
+```html
+<style>
+  div { width: 200px; padding: 20px; margin: 8px 0; background: gold; }
+  .b { box-sizing: border-box; }
+</style>
 
-</Side>
-<Side title="border-box" tone="teal" good>
+<div class="a">Lebarku 240px</div>
+<div class="b">Lebarku 200px</div>
+```
 
-`width` sudah termasuk padding dan border.
+</TryIt>
 
-Total tetap `200px`. Content menyusut sendiri untuk memberi ruang.
+Bawaannya, `width` hanya menghitung **isi**. `padding` dan `border` ditambahkan di luarnya: 200 + 20 + 20 = 240.
 
-</Side>
-</Compare>
-
-Coba slider di bawah dengan `border-box`. Ubah padding dan border sesukamu: lebar totalnya tetap sama, yang berubah hanya ruang untuk content.
+Dengan `box-sizing: border-box`, `width` sudah termasuk keduanya. Itu yang biasanya kamu maksud. Coba ubah `padding`-nya di sini:
 
 <BoxModel sizing="border-box" />
 
-<TryIt>
-```html
-<style>
-  .kolom {
-    width: 50%;
-    padding: 16px;
-    border: 2px solid teal;
-    float: left;
-  }
-  .rapi { box-sizing: border-box; }
-  .baris { overflow: hidden; margin-bottom: 12px; }
-</style>
-
-<div class="baris">
-  <div class="kolom">content-box</div>
-  <div class="kolom">Aku turun ke bawah</div>
-</div>
-<div class="baris">
-  <div class="kolom rapi">border-box</div>
-  <div class="kolom rapi">Aku muat di sebelahnya</div>
-</div>
-```
-</TryIt>
-
-Karena sangat praktis, hampir semua proyek memasang ini di baris paling atas CSS-nya:
+Karena itu, hampir semua proyek diawali dengan:
 
 ```css
 *, *::before, *::after {
@@ -75,147 +49,76 @@ Karena sangat praktis, hampir semua proyek memasang ini di baris paling atas CSS
 }
 ```
 
-## Batas ukuran: min dan max
+`*` berarti semua elemen.
 
-`width` membuat ukuran kaku. Sering kali yang kamu butuhkan adalah **batas**:
+## Batas ukuran
 
-```text
-max-width   paling lebar segini, boleh lebih kecil
-min-width   paling sempit segini, boleh lebih lebar
-max-height  paling tinggi segini
-min-height  paling pendek segini, boleh tumbuh kalau isinya banyak
-```
+| Properti | Gunanya |
+|---|---|
+| `max-width: 40rem` | Boleh menyempit, tidak boleh lebih lebar |
+| `min-height: 100vh` | Minimal setinggi layar, boleh lebih |
+| `height: 200px` | Tetap 200px, isinya bisa tumpah |
 
-<TryIt>
-```html
-<style>
-  .artikel {
-    max-width: 480px;
-    margin: 0 auto;
-    background: #fdf6e3;
-    padding: 12px;
-  }
-  .banner {
-    min-height: 120px;
-    background: #264653;
-    color: white;
-    padding: 12px;
-  }
-  img { max-width: 100%; height: auto; }
-</style>
+Hindari `height` untuk kotak berisi teks. Biarkan isinya menentukan tinggi, atau pakai `min-height`.
 
-<div class="banner">Banner minimal 120px, tapi boleh tumbuh kalau teksnya panjang.</div>
-<div class="artikel">
-  <p>Di layar lebar artikel ini berhenti di 480px. Di HP ia mengecil mengikuti layar.</p>
-  <img src="https://picsum.photos/id/431/800/300" alt="Kopi di meja">
-</div>
-```
-</TryIt>
-
-<Callout type="tip">
-`img { max-width: 100%; height: auto; }` adalah salah satu aturan paling berguna di CSS. Gambar tidak pernah lebih lebar dari wadahnya, dan proporsinya tetap terjaga.
-</Callout>
-
-## Margin collapse: margin yang melebur
-
-Ini perilaku yang sering membingungkan. Saat margin **atas dan bawah** dua kotak block bertemu, keduanya tidak dijumlah. Yang dipakai hanya yang **lebih besar**.
+## Isi yang tumpah
 
 <TryIt>
+
 ```html
 <style>
-  .a { margin-bottom: 30px; background: gold; }
-  .b { margin-top: 20px; background: skyblue; }
+  div { width: 160px; height: 60px; border: 2px solid firebrick; margin-bottom: 40px; }
+  .scroll { overflow: auto; }
 </style>
 
-<p class="a">Margin bawahku 30px</p>
-<p class="b">Margin atasku 20px. Jaraknya 30px, bukan 50px.</p>
+<div>Teks ini terlalu panjang untuk kotak sekecil ini, jadi keluar.</div>
+<div class="scroll">Teks ini terlalu panjang untuk kotak sekecil ini, tapi bisa digeser.</div>
 ```
+
 </TryIt>
 
-<Scene action="think" say="Dua orang yang sama-sama minta jarak, cukup pakai jarak terbesar.">
+| `overflow` | Hasilnya |
+|---|---|
+| `visible` | Tumpah (bawaan) |
+| `hidden` | Dipotong, dan tidak bisa dibaca |
+| `auto` | Bisa digeser, hanya kalau perlu |
 
-Rani mau jarak 3 langkah dari orang lain, Budi mau 2 langkah. Saat mereka berdiri berdekatan, jaraknya cukup 3 langkah. Keinginan keduanya sudah terpenuhi.
+## Margin yang menyatu
 
-</Scene>
+Dua `margin` atas-bawah yang bertemu tidak dijumlahkan. Yang dipakai hanya yang lebih besar. Jarak antara `margin-bottom: 30px` dan `margin-top: 20px` adalah 30px, bukan 50px. Ini normal, dan tidak terjadi di dalam flexbox dan grid.
 
-Margin collapse hanya terjadi pada margin **vertikal** antar elemen block. Margin kiri dan kanan tidak pernah melebur, dan di dalam flexbox atau grid margin juga tidak melebur.
+## Kerjakan di proyekmu
 
-## Overflow: isi yang meluber
+<Steps>
 
-Kalau isi lebih besar dari kotaknya, ia akan **meluber** keluar. `overflow` mengatur apa yang terjadi:
+1. Taruh aturan `box-sizing` paling atas di `style.css`.
+2. Buat semua gambar aman: `img { max-width: 100%; height: auto; }`.
+3. Bungkus tabel harga dengan `<div class="table-wrap">`, lalu beri `overflow-x: auto`. Di HP, tabelnya bisa digeser tanpa menggeser halaman.
 
-<TryIt>
-```html
-<style>
-  .kotak {
-    height: 70px;
-    width: 200px;
-    border: 2px solid #333;
-    margin-bottom: 12px;
-  }
-  .hidden { overflow: hidden; }
-  .auto { overflow: auto; }
-</style>
-
-<div class="kotak">visible (bawaan): Teks panjang ini keluar dari kotak dan menimpa elemen di bawahnya.</div>
-<div class="kotak hidden">hidden: Teks panjang ini dipotong, sisanya tidak terlihat sama sekali.</div>
-<div class="kotak auto">auto: Teks panjang ini bisa di-scroll di dalam kotak kalau tidak muat. Coba scroll ke bawah.</div>
-```
-</TryIt>
-
-```text
-visible  isi keluar dari kotak (bawaan)
-hidden   isi yang keluar dipotong
-scroll   selalu ada scrollbar
-auto     scrollbar muncul hanya kalau perlu
-```
+</Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```css
-.kartu {
-  width: 100%;
-  padding: 20px;
-}
-.wadah { height: 200px; }
-```
-
-Kartu jadi lebih lebar dari layar dan muncul scroll ke samping. Tinggi kaku membuat teks panjang meluber.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```css
-* { box-sizing: border-box; }
-.kartu {
-  width: 100%;
-  padding: 20px;
-}
-.wadah { min-height: 200px; }
-```
-
-Lebar sudah termasuk padding, dan wadah boleh tumbuh mengikuti isinya.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Kotak lebih lebar dari angkanya | `padding` ditambahkan di luar | `box-sizing: border-box` |
+| Teks menabrak bagian di bawahnya | `height` tetap | Pakai `min-height` |
+| Gambar keluar dari kartu | Ukuran aslinya besar | `max-width: 100%` |
 
 ## Ringkasan
 
 <Recap>
 
-- Bawaan `content-box`: padding dan border ditambahkan ke `width`.
-- `box-sizing: border-box` membuat `width` sudah termasuk padding dan border.
-- Pakai `max-width` dan `min-height` daripada ukuran kaku.
-- Margin vertikal yang bertemu melebur menjadi yang terbesar.
-- `overflow` mengatur isi yang meluber: `visible`, `hidden`, `scroll`, atau `auto`.
+- Pasang `border-box` di setiap proyek.
+- `max-width` dan `min-height` lebih aman daripada ukuran tetap.
+- `overflow: auto` memberi geseran hanya kalau diperlukan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-sizing-01" />
-<Exercise id="css-sizing-02" />
-<Exercise id="css-sizing-03" />
+<Exercise id="css-sizing-05" />
+
+<Exercise id="css-sizing-06" />
+
+<Exercise id="css-sizing-07" />

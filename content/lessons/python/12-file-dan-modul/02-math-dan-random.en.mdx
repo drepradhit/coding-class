@@ -1,127 +1,153 @@
 ---
-title: "Modules: math and random"
-description: Import Python's built-in modules, use math for advanced calculations, and random to shuffle and pick.
+title: "Modules"
+description: "Use Python's built-in tools and split your program over several files."
 track: python
 module: Files & Modules
 order: 2
-duration: 13
 level: pemula
-exercises: [python-module-01, python-module-02, python-module-03]
 tags: [import, math, random, module]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-module-05, python-module-06, python-module-07]
+updatedAt: 2026-12-24
 ---
 
-## An extra toolbox
+## Goal
 
-<Chat>
-<Say who="kamu">I need a square root and a random number. Do I have to build them myself?</Say>
-<Say who="bit">No. Python ships with lots of ready-made modules. Just `import`, then grab the tools.</Say>
-</Chat>
+You can use built-in modules and make your own.
 
-A module is like a toolbox in the storeroom. Python doesn't put everything on your desk so it stays tidy. You **fetch** the box you need with `import`.
+## Before you start
 
-<Flow>
-<FlowStep icon="bag" title="import">`import math` fetches the box.</FlowStep>
-<FlowStep icon="puzzle" title="Use">`math.sqrt(16)` uses a tool inside.</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## The math module
+## Three ways to import
 
 <TryIt>
-```python
-import math
 
-print(math.sqrt(16))
-print(math.pi)
-print(math.ceil(4.2))    # round up
-print(math.floor(4.9))   # round down
-print(math.pow(2, 5))
+```py
+import math
+from random import randint
+import statistics as stats
+
+print(math.ceil(23 / 6))
+print(1 <= randint(1, 6) <= 6)
+print(stats.mean([12, 30, 8]))
 ```
+
 </TryIt>
 
-## Ways to import
+| Write | Then call |
+|---|---|
+| `import math` | `math.ceil(...)` |
+| `from random import randint` | `randint(...)` |
+| `import statistics as stats` | `stats.mean(...)` |
+
+The first is the clearest: people see at once where `ceil` comes from.
+
+## Random numbers
 
 <TryIt>
-```python
-import math
-from math import sqrt, pi
-import math as m
 
-print(math.sqrt(25))
-print(sqrt(25))      # no prefix needed
-print(m.sqrt(25))    # short alias
-```
-</TryIt>
-
-## The random module
-
-<TryIt>
-```python
+```py
 import random
 
-random.seed(7)   # fixed seed so the result repeats
-print(random.randint(1, 6))        # dice roll
-print(random.choice(["nasi", "mie", "roti"]))
-
-menu = ["a", "b", "c", "d"]
-random.shuffle(menu)
-print(menu)
-print(random.sample(range(1, 50), 3))
+print(random.randint(1, 6))
+print(random.choice(["Donut", "Pie", "Brownie"]))
+numbers = [1, 2, 3, 4, 5]
+random.shuffle(numbers)
+print(numbers)
+print(random.sample(["Sari", "Budi", "Dewi"], 2))
 ```
+
 </TryIt>
 
-<Callout type="tip">
-`random` results change on every run. `random.seed(number)` fixes the sequence, which is handy for testing programs.
+Run it a few times. `randint(1, 6)` **includes** 6, unlike `range`.
+
+<Callout type="warning">
+`random` is for games and raffles. For passwords and secret codes, use the `secrets` module.
 </Callout>
 
-<MemorySteps code={`import math\nr = 3\narea = math.pi * r ** 2\nprint(round(area, 2))`} steps={[{ line: 1, note: "The math toolbox is fetched." }, { line: 2, vars: { r: "3" } }, { line: 3, vars: { area: "28.274333882308138" }, note: "pi from math times r squared." }, { line: 4, out: "28.27" }]} />
+## Your own module
+
+Every `.py` file is a module. In `learn-python`:
+
+```py
+# shop.py
+def get_total(price, qty):
+    return price * qty
+
+if __name__ == "__main__":
+    print(get_total(4000, 6))
+```
+
+```py
+# main.py
+from shop import get_total
+
+print(get_total(15000, 2))
+```
+
+What is below `if __name__ == "__main__":` runs only when you run `shop.py` itself, not when you import it. It is a good place to try your functions.
+
+## Modules by other people
+
+What Python does not include, you install with `pip`. First make a separate space for your project:
+
+```bash
+python3 -m venv .venv
+```
+
+Switch it on. On Mac and Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows (PowerShell):
+
+```bash
+.venv\Scripts\Activate.ps1
+```
+
+Then install, for example:
+
+```bash
+python -m pip install requests
+```
+
+`(.venv)` at the start of your terminal line means it is on. This course needs no extra modules.
+
+## Do it in your project
 
 <Steps>
 
-1. Write `import module_name` at the top of your code.
-2. Use it as `module.function()`.
-3. Or `from module import function` to use it without a prefix.
-4. Use an `as` alias when the name is long.
+1. Move the try-outs in `shop.py` below `if __name__ == "__main__":`.
+2. In `till.py`, write `from shop import get_total, get_discount, format_rupiah`.
+3. Remove the sums that are now double in `till.py` and use the functions.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `module 'random' has no attribute 'randint'` | Your own file is called `random.py` | Rename your file |
+| `No module named 'shop'` | The file is in another folder | Put it in the same folder |
+| Try-outs appear when you import | They are not below `__main__` | Move them below it |
 
-```python
-print(sqrt(16))
-```
-
-`sqrt` wasn't taken from the module, so a `NameError` appears.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-import math
-print(math.sqrt(16))
-```
-
-Import the module first, then use it with the `math.` prefix.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `import` fetches built-in modules or other libraries.
-- `math` has `sqrt`, `pi`, `ceil`, `floor`, and more.
-- `random` has `randint`, `choice`, `shuffle`, `sample`.
-- `from ... import` and `as` shorten what you write.
+- `import module`, then `module.function()`.
+- Your own `.py` files are modules too.
+- Never name a file after one of Python's modules.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-module-01" />
-<Exercise id="python-module-02" />
-<Exercise id="python-module-03" />
+<Exercise id="python-module-05" />
+
+<Exercise id="python-module-06" />
+
+<Exercise id="python-module-07" />

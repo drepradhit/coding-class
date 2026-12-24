@@ -1,0 +1,82 @@
+---
+title: "Cookies and Set-Cookie"
+description: "How a site remembers you, from login to your next visit."
+track: cyber
+module: "How the web works"
+order: 7
+duration: 15
+level: pemula
+exercises: [cyber-p2-l07-02, cyber-p2-l07-03]
+tags: [cyber, web]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can save a cookie from a login, send it back, and read its security attributes.
+
+## Before you start
+
+You can already send login data with `-d` from [the HTTP request lesson](/belajar/cyber/web/p2-l01).
+
+## HTTP forgets
+
+A server does not remember earlier requests. So that you do not log in on every page, it hands you a **cookie**: a ticket to show again later.
+
+<Steps>
+
+1. You log in. The server answers with the header `Set-Cookie: sesi=...`.
+2. The browser stores that cookie.
+3. On the next request the browser sends `Cookie: sesi=...`.
+4. The server recognises the ticket, so you stay logged in.
+
+</Steps>
+
+The direction is easy to mix up: `Set-Cookie` comes **from the server**, `Cookie` comes **from the browser**.
+
+## In curl
+
+- `-c file` saves the cookies you receive.
+- `-b file` sends the saved cookies.
+
+<Run cmd={"curl -i -c kue.txt -d \"user=siti&password=siti456\" http://aman.lab/login\ncurl -b kue.txt http://aman.lab/akun"} />
+
+## Security attributes
+
+| Attribute | What it prevents |
+|---|---|
+| `HttpOnly` | JavaScript on the page reading the cookie |
+| `Secure` | The cookie travelling over unencrypted HTTP |
+| `SameSite=Lax` | The cookie being included in most requests from other sites |
+
+Whoever holds a session cookie can act as you. Treat it like a password: never paste it into reports or screenshots.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p2-l07-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Logged in but still `401` | You forgot `-b sesi.txt` on the next request |
+| Mixing up `-b` and `-c` | `-c` saves, `-b` brings |
+| Using a `toko.lab` cookie on `aman.lab` | A cookie only works on the site that gave it |
+
+## Summary
+
+<Recap>
+
+- `Set-Cookie` from the server, `Cookie` from the browser.
+- `-c` saves, `-b` sends.
+- A good session cookie uses `HttpOnly`, `Secure` and `SameSite`.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p2-l07-03" />

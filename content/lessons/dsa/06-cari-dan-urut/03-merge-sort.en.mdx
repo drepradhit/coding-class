@@ -1,0 +1,142 @@
+---
+title: "Merge Sort"
+description: "Split, sort and join: a fast way to sort a million items."
+track: dsa
+module: Searching and Sorting
+order: 3
+level: menengah
+tags: [merge sort, divide and conquer, stable]
+duration: 12
+exercises: [dsa-merge-04, dsa-merge-05, dsa-merge-06, dsa-merge-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You can join two sorted lists and use that to write merge sort.
+
+## Before you start
+
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
+
+## Two piles that are already in order
+
+Joining two lists that are **already sorted** is easy: compare the first of each, take the smaller, repeat.
+
+<TryIt>
+
+```js
+function merge(left, right) {
+  const result = [];
+  let i = 0, j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) result.push(left[i++]);
+    else result.push(right[j++]);
+  }
+  return [...result, ...left.slice(i), ...right.slice(j)];
+}
+
+console.log(merge([3, 7], [1, 9]));
+```
+
+</TryIt>
+
+| Step | First on the left | First on the right | Taken | Result |
+|---|---|---|---|---|
+| 1 | 3 | 1 | 1 | 1 |
+| 2 | 3 | 9 | 3 | 1 3 |
+| 3 | 7 | 9 | 7 | 1 3 7 |
+| The rest | empty | 9 | 9 | 1 3 7 9 |
+
+`left[i++]` means: take `left[i]`, then raise `i`. Every item is taken once, so `O(n)`.
+
+## Split until one is left
+
+A list with one item is always sorted. That is the base case.
+
+<TryIt>
+
+```js
+function merge(left, right) {
+  const result = [];
+  let i = 0, j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) result.push(left[i++]);
+    else result.push(right[j++]);
+  }
+  return [...result, ...left.slice(i), ...right.slice(j)];
+}
+
+function mergeSort(list) {
+  if (list.length <= 1) return list;
+  const middle = Math.floor(list.length / 2);
+  const left = mergeSort(list.slice(0, middle));
+  const right = mergeSort(list.slice(middle));
+  console.log("join", left.join(" "), "+", right.join(" "));
+  return merge(left, right);
+}
+
+console.log(mergeSort([7, 3, 9, 1]));
+```
+
+</TryIt>
+
+```text
+        7 3 9 1
+       /       \
+     7 3       9 1       split
+    /   \     /   \
+   7     3   9     1     one item: sorted
+    \   /     \   /
+     3 7       1 9       join
+       \       /
+        1 3 7 9          join
+```
+
+## Why `O(n log n)`?
+
+- Each **level** joins all `n` items: `n` steps.
+- The number of levels is how often you can halve `n`: `log n`.
+
+| `n` | Insertion sort (worst) | Merge sort |
+|---|---|---|
+| 1,000 | about 500,000 | about 10,000 |
+| 1,000,000 | about 500 billion | about 20 million |
+
+What you pay: `slice` and `result` use `O(n)` extra memory.
+
+## Keeping the order
+
+The `<=` in `merge` leaves two equal items in their original order. That is called **stable**. It matters when you sort objects: two orders with the same price stay in the order they came in.
+
+## Divide and conquer
+
+This pattern is called *divide and conquer*: split the problem, solve the parts, join the answers. You will see it again with trees.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `Maximum call stack size exceeded` | The base case is only `length === 1`, and the list is empty | `length <= 1` |
+| Some items are missing | You forgot what is left when one side runs out | Add `left.slice(i)` and `right.slice(j)` |
+| The original list did not change | `mergeSort` returns a new one | Store the result |
+
+## Summary
+
+<Recap>
+
+- Joining two sorted lists: `O(n)`.
+- Split down to one item, then join back up: `O(n log n)`.
+- Faster than insertion sort for a lot of data, at the cost of extra memory.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dsa-merge-04" />
+
+<Exercise id="dsa-merge-05" />
+
+<Exercise id="dsa-merge-06" />
+
+<Exercise id="dsa-merge-07" />

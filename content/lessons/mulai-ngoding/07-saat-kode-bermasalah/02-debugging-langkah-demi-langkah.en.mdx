@@ -1,112 +1,128 @@
 ---
-title: Debugging Step by Step
-description: Find logic bugs with console.log, guess then test, and change one thing at a time.
+title: "Debugging step by step"
+description: "Find the wrong line when a program runs but the answer is off."
 track: mulai-ngoding
 module: When Code Breaks
 order: 2
-duration: 12
 level: pemula
-exercises: [mulai-ngoding-debug-01, mulai-ngoding-debug-02, mulai-ngoding-debug-03]
 tags: [debugging, bug, console.log, logic]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [mulai-ngoding-debug-04, mulai-ngoding-debug-05, mulai-ngoding-debug-06]
+updatedAt: 2026-12-24
 ---
 
-Not every problem shows up as red text. Sometimes the program runs smoothly but the result is wrong. That's a **logic bug**, and finding it takes a calm way of working.
+## Goal
 
-<Chat>
-<Say who="kamu">The program doesn't error, but the total is wrong. Where do I start?</Say>
-<Say who="bit">Imagine looking for lost keys. You don't tear apart the whole house, you retrace to the last place you held them.</Say>
-</Chat>
+You can track down a mistake in a program that shows no error, by printing values along the way.
 
-## What is a bug
+## Before you start
 
-<KeyTerm term="Bug">
-A mistake in a program that makes it behave differently from what you expect.
-</KeyTerm>
+You can read error messages from the [previous lesson](/belajar/mulai-ngoding/saat-kode-bermasalah/membaca-pesan-error).
 
-Finding and fixing it is called **debugging**. The key isn't random guessing, but **narrowing down** where the problem is, bit by bit.
+## Silent bugs
 
-## See variable values with console.log
+A **bug** is a mistake in a program. The hardest ones show no error: the program runs, but the answer is wrong.
 
-Example: Rani buys 3 fritters at Rp5,000 each. The total should be 15000, but the result is wrong.
+Rani adds up an order. It should be 10000 + 8000 = 18000, minus 10% makes **16200**.
 
 <TryIt>
+
 ```js
-function total(price, qty) {
-  return price + qty;
+const prices = [10000, 8000];
+let total = 0;
+
+for (const price of prices) {
+  total = price;
 }
 
-console.log(total(5000, 3));
+const discount = total * 0.1;
+console.log(total - discount);
 ```
+
 </TryIt>
 
-The result is 5003. No error, but clearly not 15000. Add a `console.log` inside the function to see what goes in:
+<Output>
+7200
+</Output>
 
-<TryIt>
+It says 7200. Which line is wrong?
+
+## 1. Write down what you expect
+
+Before searching, write the right value at each point:
+
+| Point | Should be |
+|---|---|
+| `total` after the loop | 18000 |
+| `discount` | 1800 |
+| Final result | 16200 |
+
+## 2. Print a value in the middle
+
+Add one `console.log` after the loop:
+
 ```js
-function total(price, qty) {
-  console.log("price =", price, "qty =", qty);
-  return price + qty;
-}
-
-console.log(total(5000, 3));
+console.log("total after loop:", total);
 ```
-</TryIt>
 
-The inputs are right. So the problem is in the formula: the `+` should be `*`. Change it and run again.
+It shows `total after loop: 8000`, but it should be 18000. So the mistake is **before** this point. You can leave the discount part alone.
 
-## Trace it with MemorySteps
+## 3. Narrow it down
 
-See how values change line by line. This is how you picture a program in your head while hunting a bug.
+Move the `console.log` into the loop:
 
-<MemorySteps code={`let money = 10000;\nlet price = 3500;\nmoney = money - price;\nconsole.log(money);`} steps={[{ line: 1, vars: { money: "10000" }, note: "Starting money." }, { line: 2, vars: { price: "3500" } }, { line: 3, vars: { money: "6500" }, note: "Money drops by the price." }, { line: 4, out: "6500" }]} />
+```js
+for (const price of prices) {
+  total = price;
+  console.log("price", price, "total", total);
+}
+```
+
+```text
+price 10000 total 10000
+price 8000 total 8000
+```
+
+The total does not grow, it gets **replaced**. The wrong line is `total = price`.
+
+## 4. Fix it and prove it
+
+Change it to `total = total + price;` and run it. The result should be 16200. Once it is right, remove the extra `console.log` lines.
+
+## The method
 
 <Steps>
 
-1. **Repeat**: make sure you can trigger the problem any time.
-2. **Narrow**: decide where the result starts to go wrong.
-3. **Print**: use `console.log` to see the real values.
-4. **Guess**: write down one suspected cause.
-5. **Test**: change one thing and run again.
+1. Write the result you expect.
+2. Print a value in the middle of the program.
+3. Right? The mistake comes after that point. Wrong? It comes before.
+4. Repeat until one line is left.
+5. Change one thing and test again.
 
 </Steps>
 
-<Callout type="warning">
-Don't change many things at once. If the program becomes right, you don't know which change worked. If it gets worse, you don't know which one caused it.
-</Callout>
+## Common mistakes
 
-## Worse and better approaches
+| Habit | Result | Instead |
+|---|---|---|
+| Reading the code over and over | Your eyes see what they want to see | Print the values |
+| `console.log(total)` in many places | You cannot tell which number is which | Add a label: `console.log("total:", total)` |
+| Fixing it without testing | Another bug appears | Test with other data too |
 
-<Compare>
-<Side title="Random guessing" tone="coral" good={false}>
-
-- Swapping symbols and numbers at random
-- Hoping the result suddenly becomes right
-- Forgetting what you've already changed
-
-</Side>
-<Side title="Systematic" tone="teal" good>
-
-- Printing values at the suspected spot
-- One guess, one test
-- Noting what you've tried
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A logic bug shows no error, just a wrong result.
-- `console.log` is the cheapest debug tool for seeing values.
-- Narrow down the location, don't guess randomly.
-- Change one thing at a time, then test.
+- No error does not mean it is correct.
+- Compare the value you expect with the one that is printed.
+- Each print rules out half of the places to look.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-debug-01" />
-<Exercise id="mulai-ngoding-debug-02" />
-<Exercise id="mulai-ngoding-debug-03" />
+<Exercise id="mulai-ngoding-debug-04" />
+
+<Exercise id="mulai-ngoding-debug-05" />
+
+<Exercise id="mulai-ngoding-debug-06" />

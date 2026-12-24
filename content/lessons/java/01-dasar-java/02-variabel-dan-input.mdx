@@ -1,115 +1,131 @@
 ---
-title: Variabel, Tipe, dan Input
-description: Simpan data dengan tipe primitif dan String, lalu baca input dari keyboard dengan Scanner.
+title: "Variabel dan Input"
+description: "Simpan nama, jumlah, dan harga, lalu tanyakan ke pengguna."
 track: java
 module: Dasar Java
 order: 2
-duration: 8
 level: pemula
-exercises: [java-variabel-01, java-variabel-02]
 tags: [int, double, boolean, String, var, Scanner, final]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-variabel-03, java-variabel-04, java-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Tipe data
+## Tujuan
 
-<Flow>
-<FlowStep icon="list" title="int">Bilangan bulat: 42</FlowStep>
-<FlowStep icon="money" title="double">Pecahan: 9.5</FlowStep>
-<FlowStep icon="check" title="boolean">true / false</FlowStep>
-<FlowStep icon="user" title="char">Satu huruf: 'J'</FlowStep>
-<FlowStep icon="code" title="String">Teks: "Java"</FlowStep>
-</Flow>
+Kamu bisa menyimpan data dengan tipe yang tepat, dan membaca ketikan pengguna.
 
-```java
-int level = 3;
-double price = 9.5;
-boolean active = true;
-char grade = 'A';
-String name = "Rani";
-final int MAX_LEVEL = 99;   // tidak bisa diubah
-var coins = 150;            // compiler menebak: int
+## Sebelum mulai
 
-System.out.println(name + " level " + level);
-System.out.println(7 / 2);
-System.out.println(7 / 2.0);
-```
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
 
-<Output>
-Rani level 3
-3
-3.5
-</Output>
+## Simpan sebuah pesanan
 
-<Callout type="warning">
-Dua `int` dibagi hasilnya tetap `int`, sisa dibuang. Jadikan salah satunya pecahan (`2.0`) untuk hasil desimal.
-</Callout>
-
-## String itu objek
+Buat `Order.java`:
 
 ```java
-String city = "Surabaya";
-System.out.println(city.length());
-System.out.println(city.toUpperCase());
-System.out.println(city.charAt(0));
-System.out.println(city.equals("Surabaya"));
-```
-
-<Output>
-8
-SURABAYA
-S
-true
-</Output>
-
-<Compare>
-<Side title="a == b" tone="coral" good={false}>
-
-Untuk String, mengecek apakah **objeknya sama**, bukan isinya. Bisa bernilai false walau teksnya sama.
-
-</Side>
-<Side title="a.equals(b)" tone="teal" good>
-
-Membandingkan **isi teks**. Pakai ini untuk String.
-
-</Side>
-</Compare>
-
-## Membaca input dengan Scanner
-
-```java
-import java.util.Scanner;
-
-public class Main {
+public class Order {
     public static void main(String[] args) {
-        Scanner in = new Scanner(System.in);
-        System.out.print("Nama: ");
-        String name = in.nextLine();
-        System.out.print("Umur: ");
-        int age = in.nextInt();
-        System.out.println("Halo " + name + ", tahun depan " + (age + 1));
+        String name = "Sari";
+        int quantity = 3;
+        final int price = 7000;
+        double discount = 0.1;
+        boolean member = true;
+        var total = quantity * price;
+
+        System.out.println(name + " (" + name.length() + " huruf)");
+        System.out.println("Total: " + total);
+        System.out.println("Anggota: " + member);
+        System.out.println("Setelah diskon: " + total * (1 - discount));
+        System.out.println(7 / 2 + " dan " + 7 / 2.0);
     }
 }
 ```
 
+```bash
+java Order.java
+```
+
 <Output>
-Nama: Bimo Saputra
-Umur: 17
-Halo Bimo Saputra, tahun depan 18
+Sari (4 huruf)
+Total: 21000
+Anggota: true
+Setelah diskon: 18900.0
+3 dan 3.5
 </Output>
+
+| Tipe | Untuk |
+|---|---|
+| `int` | Bilangan bulat |
+| `double` | Bilangan dengan koma |
+| `boolean` | `true` atau `false` |
+| `char` | Satu huruf, dengan kutip satu |
+| `String` | Teks, dengan kutip dua. `S`-nya besar |
+| `var` | Compiler yang menentukan, dari nilai di kanannya |
+
+`final` berarti nilainya tidak boleh berubah lagi. `7 / 2` memberi 3 karena keduanya `int`. Satu `double` saja sudah cukup untuk mendapat komanya.
+
+## Bertanya ke pengguna
+
+Buat `Ask.java`:
+
+```java
+import java.util.Scanner;
+
+public class Ask {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.print("Nama: ");
+        String name = scanner.nextLine();
+
+        System.out.print("Jumlah: ");
+        if (!scanner.hasNextInt()) {
+            System.out.println("Itu bukan angka.");
+            return;
+        }
+        int quantity = scanner.nextInt();
+
+        System.out.println(name + ": Rp" + quantity * 7000);
+    }
+}
+```
+
+```bash
+java Ask.java
+```
+
+<Output>
+Nama: Sari Dewi
+Jumlah: 3
+Sari Dewi: Rp21000
+</Output>
+
+`print` tidak pindah baris, jadi jawabannya diketik di sebelah pertanyaannya. `hasNextInt()` memeriksa dulu apakah ketikannya angka.
+
+<Exercise id="java-variabel-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `incompatible types: possible lossy conversion from double to int` | Koma akan hilang | Pakai `double`, atau tulis `(int)` kalau memang mau membuangnya |
+| `nextLine()` setelah `nextInt()` langsung kosong | Enter dari angka tadi masih tersisa | Panggil `nextLine()` sekali tambahan |
+| `InputMismatchException` | Huruf diketik untuk angka | `hasNextInt()` dulu |
+| `"Total: " + 2 + 3` menjadi `Total: 23` | Setelah teks, `+` menyambung | `"Total: " + (2 + 3)` |
 
 ## Ringkasan
 
 <Recap>
 
-- Tipe primitif: `int`, `double`, `boolean`, `char`. Teks memakai `String`.
-- `final` membuat nilai tetap, `var` meminta compiler menebak tipe.
-- Bandingkan String dengan `.equals()`, bukan `==`.
-- `Scanner` membaca input: `nextLine()` untuk teks, `nextInt()` untuk angka.
+- Tipe, nama, lalu nilai.
+- `int / int` membuang koma.
+- `Scanner` membaca ketikan. Periksa sebelum memakai.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-variabel-01" />
-<Exercise id="java-variabel-02" />
+<Exercise id="java-variabel-04" />
+
+<Exercise id="java-variabel-05" />

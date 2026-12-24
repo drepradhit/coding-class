@@ -1,188 +1,121 @@
 ---
-title: Form Validation
-description: Reject wrong input before a form is sent, with required, minlength, min, max and pattern, no JavaScript needed.
+title: "Form validation"
+description: "Stop wrong input before it is sent, without JavaScript."
 track: html
 module: Forms
 order: 4
-duration: 14
 level: menengah
-exercises: [html-validasi-01, html-validasi-02, html-validasi-03]
 tags: [validation, required, pattern, minlength, min, max]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [html-validasi-05, html-validasi-06, html-validasi-07]
+updatedAt: 2026-12-24
 ---
 
-## A guard at the form's door
+## Goal
 
-<Chat>
-<Say who="kamu">Someone signed up with an empty name and an age of 999. How do I stop that?</Say>
-<Say who="bit">Put a **guard** at the form's door! HTML has built-in validation attributes. The browser checks every field when submit is pressed and refuses if something's off.</Say>
-</Chat>
+Your order form rejects empty or wrong input, and you know why the server must still check.
 
-<Flow>
-<FlowStep icon="user" title="Press submit">The user finishes filling in</FlowStep>
-<FlowStep icon="search" title="The browser checks">Each field against its rules</FlowStep>
-<FlowStep icon="bug" title="Something wrong?">Sending stops, the bad field gets a message</FlowStep>
-<FlowStep icon="check" title="All good">The form goes to the server</FlowStep>
-</Flow>
+## Before you start
 
-## `required`: must be filled in
+Open `pages/order.html`. The name, WhatsApp and amount fields are there.
+
+## Rules through attributes
 
 <TryIt>
-```html
-<form>
-  <p><label>Name <input name="name" required></label></p>
-  <p><label><input type="checkbox" name="agree" required> I agree</label></p>
-  <button type="submit">Sign up</button>
-</form>
-```
-</TryIt>
 
-Press Sign up without filling anything in. The browser refuses and points at the first empty field.
-
-## Text length: `minlength` and `maxlength`
-
-<TryIt>
 ```html
 <form>
   <p>
-    <label>Username (3–15 letters)
-      <input name="username" minlength="3" maxlength="15" required>
-    </label>
+    <label for="buyer">Name (required)</label>
+    <input id="buyer" name="buyer" required minlength="3" />
   </p>
   <p>
-    <label>Password (at least 8 characters)
-      <input type="password" name="password" minlength="8" required>
-    </label>
-  </p>
-  <button type="submit">Create account</button>
-</form>
-```
-</TryIt>
-
-`maxlength` even stops users typing past the limit. `minlength` is only checked when the form is sent.
-
-## Number and date ranges: `min` and `max`
-
-<TryIt>
-```html
-<form>
-  <p><label>Age <input type="number" name="age" min="7" max="100" required></label></p>
-  <p><label>Pickup date <input type="date" name="pickup" min="2026-12-08" max="2026-12-31"></label></p>
-  <p><label>Amount (multiples of 5) <input type="number" name="amount" step="5" min="0"></label></p>
-  <button type="submit">Send</button>
-</form>
-```
-</TryIt>
-
-Try an age of 999 or an amount of 7, then press Send.
-
-## Custom patterns: `pattern`
-
-For trickier rules, like "a phone number starts with 08 and has 10 to 13 digits", use `pattern`. Its value is a **regular expression** (regex), a mini language for describing text patterns.
-
-<TryIt>
-```html
-<form>
-  <p>
-    <label>Phone number
-      <input type="tel" name="phone" pattern="08[0-9]{8,11}" title="Starts with 08, 10 to 13 digits in total" required>
-    </label>
+    <label for="amount">Amount, 1 to 50</label>
+    <input id="amount" name="amount" type="number" min="1" max="50" required />
   </p>
   <p>
-    <label>Postcode
-      <input name="postcode" pattern="[0-9]{5}" title="Exactly 5 digits" inputmode="numeric">
-    </label>
+    <label for="phone">WhatsApp, for example 081234567890</label>
+    <input id="phone" name="phone" type="tel" pattern="08[0-9]{8,11}" title="Starts with 08, 10 to 13 digits" />
   </p>
   <button type="submit">Send</button>
 </form>
 ```
+
 </TryIt>
 
-Reading `08[0-9]{8,11}`:
+Press **Send** without filling anything in. The browser points at the first wrong field and does not send the form.
 
-```text
-08        must start with "0" then "8"
-[0-9]     one digit, from 0 to 9
-{8,11}    that digit repeated 8 to 11 times
-```
+| Attribute | Its rule |
+|---|---|
+| `required` | Must be filled in |
+| `minlength`, `maxlength` | Length of the text |
+| `min`, `max` | Limits for numbers or dates |
+| `pattern` | Must match a pattern |
+| `type="email"` | Must look like an email |
 
-So the total length is 2 + 8 = 10 up to 2 + 11 = 13 digits. The `title` text shows up in the error message, so write the rule in plain words there.
+## Reading a `pattern`
 
-<Callout type="info">
-Regex is a big topic of its own. For now, just recognize these three forms: `[0-9]` for one digit, `[a-z]` for one lowercase letter, and `{n}` or `{min,max}` for how many times it repeats.
-</Callout>
+Read `08[0-9]{8,11}` from the left (Indonesian mobile numbers start with 08):
 
-## Validation from `type`
+| Piece | Meaning |
+|---|---|
+| `08` | Must start with 08 |
+| `[0-9]` | One digit |
+| `{8,11}` | Repeat the thing before it 8 to 11 times |
 
-Remember the last lesson? Some `type`s bring their own validation:
+The `title` explains the rule in the error message. `pattern` does not check an empty field, so add `required` if it is needed.
 
-- `type="email"` rejects input without `@`.
-- `type="url"` rejects addresses that don't start with `http://` or `https://`.
-- `type="number"` rejects letters.
+## Put the rule in the label
 
-## Coloring with CSS
+People should know the rule **before** they get it wrong. "WhatsApp, for example 081234567890" helps more than an error message.
 
-The browser marks every field as valid or not. CSS can use that to add color:
+## It can still be skipped
 
-<TryIt>
-```html
-<style>
-  input:user-invalid { border: 3px solid crimson; }
-  input:user-valid { border: 3px solid seagreen; }
-</style>
+Checks in the browser only help honest visitors. Anyone can remove `required` in DevTools. Try it:
 
-<form>
-  <p><label>Email <input type="email" name="email" required></label></p>
-  <p><label>Age <input type="number" name="age" min="7" max="100"></label></p>
-</form>
-```
-</TryIt>
+<Steps>
 
-Type something and move to another field. The border turns red or green. `:user-invalid` only kicks in after the user interacts, so the form isn't covered in red when it first opens.
+1. Right-click the name field and choose **Inspect**.
+2. Delete `required` and `minlength` in DevTools.
+3. Send the form. It works, even with an empty name.
 
-## One important warning
+</Steps>
 
-<Scene action="sad" say="The HTML guard can be bypassed through the back door...">
+That is why a server **always** checks all the data again.
 
-HTML validation runs in **the user's browser**. A mischievous person can open DevTools, delete `required`, and send whatever they like. Some even send data directly without opening the form at all.
+## Do it in your project
 
-</Scene>
+<Steps>
 
-<Compare>
-<Side title="Validation in the browser" tone="sky">
+1. Make name, amount and flavour required.
+2. Limit the amount to between 1 and 50.
+3. Add a `pattern` to WhatsApp and put an example in its label.
+4. Try sending with an amount of `0`, `51` and `6`.
 
-- Points out mistakes quickly.
-- Makes filling in forms more pleasant.
-- **Can be bypassed.**
+</Steps>
 
-</Side>
-<Side title="Validation on the server" tone="teal">
+## Common mistakes
 
-- Re-checks every piece of incoming data.
-- Users can't bypass it.
-- **Required** for security.
-
-</Side>
-</Compare>
-
-So HTML validation is for **user comfort**, not security. The real check must happen again on the server, which you'll learn in the backend courses.
+| What you see | Cause | Fix |
+|---|---|---|
+| The form is sent anyway | `<form>` has `novalidate` | Remove it |
+| A required `<select>` still passes | Its first option has a `value` | Write `<option value="">` |
+| `maxlength` does nothing on `number` | It is only for text | Use `max` |
 
 ## Summary
 
 <Recap>
 
-- `required` makes a field mandatory.
-- `minlength` and `maxlength` limit text length.
-- `min`, `max` and `step` limit numbers and dates.
-- `pattern` checks a regex pattern. Explain the rule in `title`.
-- Types like email and url bring their own validation.
-- CSS `:user-invalid` and `:user-valid` color fields.
-- HTML validation is for comfort. The server must always check again.
+- `required`, `min`, `max` and `pattern` work without JavaScript.
+- Put the rule in the label, not only in the error.
+- The server still checks again.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="html-validasi-01" />
-<Exercise id="html-validasi-02" />
-<Exercise id="html-validasi-03" />
+<Exercise id="html-validasi-05" />
+
+<Exercise id="html-validasi-06" />
+
+<Exercise id="html-validasi-07" />

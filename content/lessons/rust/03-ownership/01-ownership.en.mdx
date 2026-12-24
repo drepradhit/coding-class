@@ -1,94 +1,147 @@
 ---
-title: Ownership
-description: Learn the ownership rules, how Rust manages memory without a garbage collector, and the difference between move and clone.
+title: "Ownership"
+description: "Every value has one owner. This rule is what makes Rust safe."
 track: rust
 module: Ownership
 order: 1
-duration: 8
 level: menengah
-exercises: [rust-ownership-01, rust-ownership-02]
 tags: [ownership, move, clone, String, drop, Copy]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-ownership-03, rust-ownership-04, rust-ownership-05]
+updatedAt: 2026-12-24
 ---
 
-## Three rules
+## Goal
 
-<Flow>
-<FlowStep icon="user" title="One owner">Every value has exactly one owner</FlowStep>
-<FlowStep icon="walk" title="Can move">Ownership can be handed over (move)</FlowStep>
-<FlowStep icon="check" title="Owner leaves">The value is thrown away automatically (drop)</FlowStep>
-</Flow>
+You know when a value changes hands, and what to do when Rust refuses.
 
-With these three rules Rust knows exactly when to free memory, with no garbage collector and no manual `free`.
+## Before you start
 
-## Move: changing hands
+Rust from the [first lesson](/belajar/rust/dasar-rust/halo-rust), and the folder `learn-rust` open in VS Code together with its terminal.
+
+## One value, one owner
+
+Picture a cake in a box. Once you give the box to someone else, you no longer hold the cake. Create `src/bin/moved.rs`:
 
 ```rust
-let a = String::from("sword");
-let b = a;              // ownership moves to b
-println!("{b}");
-// println!("{a}");     // error: value borrowed here after move
+fn main() {
+    let donut = String::from("Donut");
+    let gift = donut;
+    println!("{gift}");
+    println!("{donut}");
+}
+```
+
+```bash
+cargo run -q --bin moved
+```
+
+Rust refuses the last line: `error[E0382]: borrow of moved value: donut`. The cake belongs to `gift` now.
+
+| Rule | Meaning |
+|---|---|
+| One owner | Exactly one variable owns each value |
+| It moves | `let gift = donut;` moves the `String` to `gift` |
+| It is cleaned up | When the owner is gone, the memory is free at once |
+
+## Move, copy or clone
+
+Create `src/bin/owner.rs`:
+
+```rust
+fn wrap(cake: String) -> String {
+    format!("[{cake}]")
+}
+
+fn main() {
+    let donut = String::from("Donut");
+    let copy = donut.clone();
+    let packed = wrap(donut);
+    println!("{packed}");
+    println!("{copy}");
+
+    let price = 7000;
+    let same = price;
+    println!("{price} {same}");
+}
+```
+
+```bash
+cargo run -q --bin owner
 ```
 
 <Output>
-sword
+[Donut]
+Donut
+7000 7000
 </Output>
 
-<Scene action="sad" say="I already gave the sword to b...">
-After `let b = a;`, the sword belongs to `b`. `a` no longer holds anything, so Rust forbids using it. This stops two variables from freeing the same memory.
-</Scene>
+| What happens | When |
+|---|---|
+| It moves | `String`, `Vec` and other data that can grow. Also when it goes into a function |
+| It is copied by itself | Numbers, `bool` and `&str`. Copying them is cheap |
+| `clone()` | You ask for a full copy, on purpose |
 
-## Clone: make a copy
+## Cleaned up by itself
+
+Create `src/bin/cleanup.rs`:
 
 ```rust
-let a = String::from("shield");
-let b = a.clone();
-println!("{a} and {b}");
+struct Cake {
+    name: String,
+}
+
+impl Drop for Cake {
+    fn drop(&mut self) {
+        println!("{} is cleaned up", self.name);
+    }
+}
+
+fn main() {
+    let _tart = Cake { name: String::from("Tart") };
+    {
+        let _pie = Cake { name: String::from("Pie") };
+        println!("Inside");
+    }
+    println!("Outside");
+}
+```
+
+```bash
+cargo run -q --bin cleanup
 ```
 
 <Output>
-shield and shield
+Inside
+Pie is cleaned up
+Outside
+Tart is cleaned up
 </Output>
 
-<Compare>
-<Side title="String, Vec (heap)" tone="coral">
+When a `{ }` ends, everything it owns is cleaned up. You need no `free` as in C, and nothing else has to collect leftover memory.
 
-`let b = a;` **moves**. Use `.clone()` when you need two.
+<Exercise id="rust-ownership-03" />
 
-</Side>
-<Side title="i32, f64, bool, char" tone="teal">
+## Common mistakes
 
-Small types are **Copy**: `let b = a;` copies automatically and a is still usable.
-
-</Side>
-</Compare>
-
-## Functions follow the rules too
-
-```rust
-fn show(text: String) {
-    println!("{text}");
-}   // text is dropped here
-
-let item = String::from("map");
-show(item);
-// show(item);  // error: item was moved into show
-```
-
-To lend a value without moving it, there's **borrowing** in the next lesson.
+| Message | Why | What to do |
+|---|---|---|
+| `E0382: borrow of moved value` | Used after it moved | Lend it with `&`, see the next lesson |
+| `clone()` everywhere | Added to make an error go away | Borrow first. Use `clone` only when you really need two |
+| `E0308: expected String, found &str` | `"text"` is a `&str` | `String::from("text")` |
 
 ## Summary
 
 <Recap>
 
-- Every value has one owner; when the owner goes out of scope, the value is dropped.
-- `let b = a;` moves a String/Vec; a can't be used afterwards.
-- `.clone()` makes a full copy.
-- Small types like `i32` are copied automatically (Copy).
+- Every value has one owner.
+- `String` and `Vec` move, numbers are copied.
+- `clone()` makes a copy on purpose.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="rust-ownership-01" />
-<Exercise id="rust-ownership-02" />
+<Exercise id="rust-ownership-04" />
+
+<Exercise id="rust-ownership-05" />

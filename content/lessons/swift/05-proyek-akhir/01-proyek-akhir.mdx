@@ -1,0 +1,253 @@
+---
+title: "Proyek Akhir: Kasir Toko Rani"
+description: "Program kasir dengan beberapa file, tes, dan catatan pemasukan."
+track: swift
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [swift-proyek-01, swift-proyek-02, swift-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu membuat program kasir yang lengkap, dari folder kosong sampai jadi.
+
+## Sebelum mulai
+
+Swift dari [materi pertama](/belajar/swift/dasar-swift/halo-swift), dan folder `belajar-swift` terbuka di VS Code bersama terminalnya.
+
+## 1. Folder baru
+
+```bash
+mkdir kasir
+cd kasir
+```
+
+Buka folder itu di VS Code. Kamu membuat tiga file:
+
+| File | Isinya |
+|---|---|
+| `Shop.swift` | Aturan toko |
+| `test/main.swift` | Bukti bahwa aturannya benar |
+| `main.swift` | Menu dan pertanyaan |
+
+Kalau programnya terdiri dari beberapa file, yang jalan lebih dulu **harus** bernama `main.swift`.
+
+## 2. Aturan toko: `Shop.swift`
+
+```swift
+enum Refused: Error, Equatable {
+    case noSuchCake(number: Int)
+    case badQuantity(stock: Int)
+
+    var message: String {
+        switch self {
+        case .noSuchCake(let number): "Tidak ada kue nomor \(number)"
+        case .badQuantity(let stock): "Jumlah harus 1 sampai \(stock)"
+        }
+    }
+}
+
+struct Cake {
+    let name: String
+    let price: Int
+    fileprivate(set) var stock: Int
+
+    init(_ name: String, price: Int, stock: Int) {
+        self.name = name
+        self.price = price
+        self.stock = stock
+    }
+}
+
+struct Shop {
+    private(set) var cakes: [Cake]
+    private(set) var income = 0
+
+    init(cakes: [Cake]) {
+        self.cakes = cakes
+    }
+
+    mutating func sell(number: Int, quantity: Int) throws -> Int {
+        guard cakes.indices.contains(number - 1) else { throw Refused.noSuchCake(number: number) }
+        let cake = cakes[number - 1]
+        guard quantity >= 1, quantity <= cake.stock else { throw Refused.badQuantity(stock: cake.stock) }
+
+        cakes[number - 1].stock -= quantity
+        let total = cake.price * quantity
+        income += total
+        return total
+    }
+}
+```
+
+`Refused` adalah daftar alasan penolakan. `throws` memberi tahu bahwa `sell` bisa gagal. Semua pemeriksaan ada di sini, jadi menu tidak bisa melewatinya.
+
+## 3. Tes dulu: `test/main.swift`
+
+```swift
+var shop = Shop(cakes: [Cake("Donut", price: 7000, stock: 3)])
+
+func check(_ name: String, _ ok: Bool) {
+    precondition(ok, "GAGAL: \(name)")
+    print("ok: \(name)")
+}
+
+func refusal(number: Int, quantity: Int) -> Refused? {
+    do {
+        _ = try shop.sell(number: number, quantity: quantity)
+        return nil
+    } catch {
+        return error as? Refused
+    }
+}
+
+check("total benar", try shop.sell(number: 1, quantity: 2) == 14000)
+check("stok berkurang", shop.cakes[0].stock == 1)
+check("melebihi stok ditolak", refusal(number: 1, quantity: 2) == .badQuantity(stock: 1))
+check("nomor salah ditolak", refusal(number: 9, quantity: 1) == .noSuchCake(number: 9))
+check("jumlah minus ditolak", refusal(number: 1, quantity: -5) == .badQuantity(stock: 1))
+check("pemasukan benar", shop.income == 14000)
+```
+
+Compile bersama `Shop.swift`:
+
+```bash
+swiftc Shop.swift test/main.swift -o shop-test
+```
+
+```bash
+./shop-test
+```
+
+<Output>
+ok: total benar
+ok: stok berkurang
+ok: melebihi stok ditolak
+ok: nomor salah ditolak
+ok: jumlah minus ditolak
+ok: pemasukan benar
+</Output>
+
+Ganti `14000` menjadi `1`, compile, lalu jalankan. Programnya berhenti dan menyebut tes mana yang gagal. Kembalikan setelah itu.
+
+## 4. Menunya: `main.swift`
+
+```swift
+import Foundation
+
+func readNumber(_ question: String) -> Int {
+    print(question, terminator: "")
+    while let line = readLine() {
+        if let number = Int(line.trimmingCharacters(in: .whitespaces)) { return number }
+        print("Ketik angka: ", terminator: "")
+    }
+    return 0
+}
+
+func save(income: Int) throws {
+    let file = URL(fileURLWithPath: "income.txt")
+    let earlier = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+    try (earlier + "\(income)\n").write(to: file, atomically: true, encoding: .utf8)
+}
+
+var shop = Shop(cakes: [
+    Cake("Donat", price: 7000, stock: 10),
+    Cake("Pai", price: 12000, stock: 4),
+    Cake("Tart", price: 15000, stock: 2),
+])
+
+while true {
+    for (index, cake) in shop.cakes.enumerated() {
+        print("\(index + 1). \(cake.name) Rp\(cake.price) (stok \(cake.stock))")
+    }
+
+    let number = readNumber("Nomor kue, 0 untuk selesai: ")
+    if number == 0 { break }
+
+    let quantity = readNumber("Jumlah: ")
+    do {
+        print("Rp\(try shop.sell(number: number, quantity: quantity))\n")
+    } catch let refused as Refused {
+        print("Tidak bisa: \(refused.message)\n")
+    }
+}
+
+print("Pemasukan hari ini: Rp\(shop.income)")
+do {
+    try save(income: shop.income)
+} catch {
+    print("Gagal menyimpan income.txt: \(error.localizedDescription)")
+}
+```
+
+```bash
+swiftc Shop.swift main.swift -o cashier
+```
+
+```bash
+./cashier
+```
+
+<Output>
+1. Donat Rp7000 (stok 10)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 1
+Jumlah: 2
+Rp14000
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 3
+Jumlah: 5
+Tidak bisa: Jumlah harus 1 sampai 2
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: abc
+Ketik angka: 0
+Pemasukan hari ini: Rp14000
+</Output>
+
+Di Windows, jalankan `.\cashier`. Pemasukan ditambahkan ke `income.txt`.
+
+## 5. Kembangkan sendiri
+
+Pilih satu atau lebih:
+
+- Tampilkan kue terlaris dengan sebuah dictionary.
+- Baca daftar kue dari file.
+- Beri diskon 10% untuk pembelian di atas Rp50.000. Tulis tesnya **dulu**.
+- Punya Mac? Buat proyek **App** di Xcode, salin `Shop.swift` ke dalamnya, dan pakai aturan yang sama di aplikasi iPhone.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `expressions are not allowed at the top level` | File yang berisi menu tidak bernama `main.swift` | Ganti namanya |
+| `cannot find 'Shop' in scope` | `Shop.swift` tidak ikut di perintahnya | Tulis kedua file |
+| `call can throw but is not marked with 'try'` | `try` kurang | `try shop.sell(...)` di dalam `do` |
+
+## Ringkasan
+
+<Recap>
+
+- Aturan di `Shop.swift`, menu di `main.swift`.
+- Enum untuk alasan kegagalan, `throws` untuk melaporkannya.
+- Tes memakai aturan yang sama dengan programnya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="swift-proyek-01" />
+
+<Exercise id="swift-proyek-02" />
+
+<Exercise id="swift-proyek-03" />

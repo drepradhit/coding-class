@@ -1,138 +1,130 @@
 ---
-title: Iframe dan Favicon
-description: Menyematkan peta, video YouTube, dan halaman lain ke dalam halamanmu, lalu memberi ikon kecil di tab browser.
+title: "Iframe dan favicon"
+description: "Tampilkan peta di halamanmu dan beri ikon di tab browser."
 track: html
 module: Link dan Media
 order: 6
-duration: 12
 level: pemula
-exercises: [html-iframe-01, html-iframe-02, html-iframe-03]
 tags: [iframe, embed, youtube, peta, favicon]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [html-iframe-05, html-iframe-06, html-iframe-07]
+updatedAt: 2026-12-24
 ---
 
-## Jendela ke halaman lain
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau pasang peta lokasi toko di website. Harus bikin peta sendiri?</Say>
-<Say who="bit">Tidak perlu. Pakai `<iframe>`, yaitu **jendela kecil** di halamanmu yang menampilkan halaman lain. Peta, video YouTube, bahkan form pendaftaran bisa dipasang lewat jendela ini.</Say>
-</Chat>
+Halamanmu menampilkan peta atau video dari web lain, dan tab-nya punya ikon sendiri.
 
-`iframe` singkatan dari *inline frame*. Bayangkan kamu menempelkan sebuah TV kecil di dinding halamanmu. Yang tayang di TV itu adalah halaman lain dengan alamat sendiri.
+## Sebelum mulai
 
-<TryIt>
-```html
-<h2>Lokasi Toko</h2>
-<iframe
-  src="https://www.openstreetmap.org/export/embed.html?bbox=110.36%2C-7.81%2C110.38%2C-7.79&layer=mapnik"
-  title="Peta lokasi Toko Kue Mama di Yogyakarta"
-  width="400"
-  height="260"
-  loading="lazy"
-></iframe>
-```
-</TryIt>
+Buka `index.html` di proyek `toko-rani`. Kamu butuh internet untuk peta dan videonya.
 
-## Atribut penting
-
-<Steps>
-
-1. **`src`**: alamat halaman yang ditampilkan.
-2. **`title`**: deskripsi isi jendela. Wajib demi aksesibilitas, karena pembaca layar membacakannya sebelum masuk ke iframe.
-3. **`width`** dan **`height`**: ukuran jendela.
-4. **`loading="lazy"`**: iframe biasanya berat, jadi muat belakangan kalau letaknya jauh di bawah.
-
-</Steps>
-
-## Menyematkan video YouTube
-
-Kamu tidak perlu menulis kode YouTube dari nol. Caranya:
-
-<Steps>
-
-1. Buka video di YouTube, klik **Bagikan**, lalu pilih **Sematkan** (*Embed*).
-2. Salin kode `<iframe>` yang muncul.
-3. Tempel ke HTML-mu. Jangan lupa ganti atau tambahkan `title` yang menjelaskan isi videonya.
-
-</Steps>
-
-Kodenya kira-kira seperti ini:
+## Iframe: halaman di dalam halaman
 
 ```html
 <iframe
+  src="https://www.youtube-nocookie.com/embed/ID_VIDEO"
+  title="Video cara membuat donat"
   width="560"
   height="315"
-  src="https://www.youtube-nocookie.com/embed/KODE_VIDEO"
-  title="Video tutorial membuat rendang"
-  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  loading="lazy"
   allowfullscreen
 ></iframe>
 ```
 
-<Callout type="tip">
-Alamat `youtube-nocookie.com` adalah versi YouTube yang tidak memasang cookie pelacak sebelum video diputar. Lebih ramah privasi pengunjungmu.
-</Callout>
+| Atribut | Gunanya |
+|---|---|
+| `src` | Halaman yang ditampilkan |
+| `title` | Dibacakan pembaca layar, wajib diisi |
+| `loading="lazy"` | Dimuat saat hampir terlihat, jadi halaman lebih cepat |
+| `allowfullscreen` | Mengizinkan tombol layar penuh |
 
-## Tidak semua website mau ditampilkan
+`</iframe>` harus ditulis walaupun isinya kosong. Tanpa itu, sisa halamanmu hilang.
 
-Coba ganti `src` di contoh peta dengan `https://www.google.com`. Jendelanya kosong atau menampilkan pesan penolakan. Kenapa?
+Lihat iframe bekerja tanpa internet. `srcdoc` berisi HTML langsung:
 
-<Scene action="sad" say="Maaf, website ini tidak mau tampil di jendela orang lain.">
-
-Banyak website, terutama bank, media sosial, dan mesin pencari, **melarang** dirinya ditampilkan di dalam iframe. Ini pengaman agar orang jahat tidak bisa membuat halaman palsu yang membungkus halaman asli untuk menipu pengguna. Itu sebabnya layanan seperti YouTube dan peta menyediakan alamat khusus `embed`.
-
-</Scene>
-
-### Membatasi isi iframe dengan `sandbox`
-
-Kalau kamu menampilkan halaman yang tidak sepenuhnya kamu percaya, tambahkan atribut `sandbox`. Isi iframe jadi seperti dikurung: tidak bisa menjalankan JavaScript, membuka jendela baru, atau mengirim form, kecuali kamu izinkan satu per satu.
+<TryIt>
 
 ```html
-<iframe src="https://contoh.com" title="Halaman contoh" sandbox></iframe>
-<iframe src="https://contoh.com" title="Halaman contoh" sandbox="allow-scripts"></iframe>
+<h2>Halaman luar</h2>
+<iframe title="Halaman kecil" width="280" height="120" srcdoc="<h3>Halaman dalam</h3><p>Aku terpisah dari luar.</p>"></iframe>
 ```
 
-Menariknya, kotak **Coba Sendiri** di Coding Class juga memakai iframe dengan `sandbox`, supaya kode yang kamu jalankan aman.
+</TryIt>
 
-## Favicon: ikon kecil di tab
+## Ambil kodenya dari sumbernya
 
-Lihat tab browsermu sekarang. Ada ikon kecil di samping judul halaman. Itulah **favicon** (*favorite icon*). Ikon ini membantu pengunjung menemukan tab website-mu di antara puluhan tab lain.
+**YouTube**
 
-Favicon dipasang di `<head>` dengan elemen `<link>`:
+<Steps>
+
+1. Buka videonya, tekan **Share**, lalu **Embed**.
+2. Salin kode `<iframe>`-nya.
+
+</Steps>
+
+**Google Maps**
+
+<Steps>
+
+1. Cari tempatnya, tekan **Share**, lalu pilih **Embed a map**.
+2. Tekan **Copy HTML**.
+
+</Steps>
+
+Menyalin alamat dari address bar YouTube tidak bekerja. Web boleh menolak ditampilkan di dalam web lain, dan YouTube hanya mengizinkan alamat `/embed/`. Banyak web lain, seperti bank, menolak semuanya demi keamanan.
+
+## Favicon: ikon di tab
+
+Tulis di `<head>`:
 
 ```html
-<head>
-  <meta charset="UTF-8">
-  <title>Toko Kue Mama</title>
-  <link rel="icon" href="favicon.ico" sizes="32x32">
-  <link rel="icon" href="ikon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="ikon-apple.png">
-</head>
+<link rel="icon" href="gambar/ikon.svg" type="image/svg+xml" />
 ```
 
-- `rel="icon"` memberi tahu browser bahwa file ini adalah ikon tab.
-- File `.svg` tetap tajam di ukuran berapa pun, cocok untuk browser modern.
-- `apple-touch-icon` (180 × 180 piksel) dipakai saat pengunjung menyimpan website-mu ke layar utama iPhone.
+Belum punya ikon? Buat `gambar/ikon.svg` berisi ini:
 
-<Callout type="info">
-Kalau tidak memasang `<link rel="icon">`, browser tetap mencoba mencari file `favicon.ico` di folder paling atas website. Kalau tidak ada, muncul pesan 404 kecil di DevTools. Tidak berbahaya, tapi lebih rapi kalau disediakan.
-</Callout>
+```html
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <circle cx="16" cy="16" r="14" fill="#b45309" />
+  <circle cx="16" cy="16" r="5" fill="#fff7ed" />
+</svg>
+```
+
+Hasilnya donat kecil.
+
+## Kerjakan di proyekmu
+
+<Steps>
+
+1. Pasang peta di bagian Lokasi, lalu isi `title`-nya.
+2. Buat `gambar/ikon.svg` dan hubungkan di `<head>`.
+3. Refresh. Ikonnya muncul di sebelah judul tab.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `refused to connect` di dalam kotak | Web itu menolak disematkan | Pakai kode **Embed** resminya, atau beri link biasa |
+| Isi setelah iframe hilang | `</iframe>` tidak ditulis | Tutup iframe-nya |
+| Favicon lama masih tampil | Browser menyimpan ikon lama | Tutup tab-nya, lalu buka lagi |
 
 ## Ringkasan
 
 <Recap>
 
-- `<iframe>` menampilkan halaman lain di dalam halamanmu, seperti TV kecil di dinding.
-- Selalu tulis `title`, `width`, dan `height`, dan pakai `loading="lazy"` untuk iframe di bawah.
-- Video YouTube dan peta disematkan memakai kode `embed` dari layanannya.
-- Banyak website melarang dirinya ditampilkan di iframe demi keamanan.
-- `sandbox` mengurung isi iframe yang tidak sepenuhnya kamu percaya.
-- Favicon dipasang di `<head>` dengan `<link rel="icon" href="...">`.
+- `<iframe>` menampilkan halaman lain, selalu dengan `title`.
+- Salin kode dari menu **Share**, **Embed**.
+- Favicon dihubungkan di `<head>` dengan `rel="icon"`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-iframe-01" />
-<Exercise id="html-iframe-02" />
-<Exercise id="html-iframe-03" />
+<Exercise id="html-iframe-05" />
+
+<Exercise id="html-iframe-06" />
+
+<Exercise id="html-iframe-07" />

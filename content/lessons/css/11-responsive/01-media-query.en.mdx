@@ -1,163 +1,107 @@
 ---
-title: Media Queries
-description: Apply different CSS rules based on screen width to make pages comfortable on every device.
+title: "Media queries"
+description: "Use one column on phones and two on laptops."
 track: css
 module: Responsive Design
 order: 1
-duration: 14
 level: pemula
-exercises: [css-media-01, css-media-02, css-media-03]
 tags: [media-query, responsive, min-width, mobile-first, breakpoint]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-media-05, css-media-06, css-media-07]
+updatedAt: 2026-12-24
 ---
 
-## One page, many screen sizes
+## Goal
 
-<Chat>
-<Say who="kamu">My page looks great on a laptop but falls apart on a phone. What's wrong?</Say>
-<Say who="bit">A laptop has lots of space, a phone doesn't. You need **media queries** — CSS rules that only activate at certain screen sizes. One page, many looks.</Say>
-</Chat>
+Your recipe page has one column on phones and two on wide screens.
 
-## A media query is a CSS condition
+## Before you start
 
-Imagine telling CSS: "If the screen is at least 768px wide, apply this rule. Otherwise, ignore it."
+Open `pages/donut-recipe.html` and `style.css`. Make sure `<meta name="viewport">` is in `<head>`. Without it, a phone pretends to have a wide screen and media queries do not work.
 
-```css
-/* Always applied */
-.card { font-size: 14px; }
-
-/* Only applied when the screen is at least 768px wide */
-@media (min-width: 768px) {
-  .card { font-size: 16px; }
-}
-```
+## A rule with a condition
 
 <TryIt>
+
 ```html
 <style>
-  body { font-family: sans-serif; padding: 16px; }
-  .hero { background: #bfdbfe; padding: 16px; border-radius: 8px; }
-  .hero h1 { font-size: 20px; margin: 0 0 8px; }
+  main { display: grid; gap: 12px; }
+  main div { background: gold; padding: 16px; }
 
-  @media (min-width: 600px) {
-    .hero h1 { font-size: 32px; }
-    .hero { padding: 32px; }
+  @media (min-width: 480px) {
+    main { grid-template-columns: 2fr 1fr; }
   }
 </style>
 
-<div class="hero">
-  <h1>Welcome to Warung Rani</h1>
-  <p>Delicious food delivered to your door.</p>
-</div>
+<main>
+  <div>Donut recipe</div>
+  <div>Tips from Rani</div>
+</main>
 ```
+
 </TryIt>
 
-Shrink and widen the preview window — the heading changes size as it crosses 600px.
+Drag the edge of the result. Below 480px they stack, from 480px up they sit side by side.
 
-## Mobile-first: start small
+Read `@media (min-width: 480px)` as: "If the screen is **at least** 480px, use these rules too."
 
-There are two approaches:
+## Start with phones
 
-<Compare>
-<Side title="Desktop-first" tone="coral">
+Write the phone styles first without a condition, then add rules for wider screens.
 
-Write for large screens first, then use `max-width` to adjust for phones.
+| Way | Result |
+|---|---|
+| Phones first, `min-width` | Rules grow bit by bit |
+| Laptops first, `max-width` | Many rules must be undone |
 
-```css
-.nav { display: flex; }
-@media (max-width: 600px) {
-  .nav { display: block; }
-}
-```
+Put `@media` **after** the basic rules. A media query adds no strength to a selector, so the last one written still wins.
 
-</Side>
-<Side title="Mobile-first" tone="teal" good>
+## Where should the limit be?
 
-Write for phones first, then use `min-width` to enhance for wider screens.
+There is no magic number. Widen the page slowly. The limit belongs where it starts to look odd. Numbers such as 640px and 1024px are common starting points.
 
-```css
-.nav { display: block; }
-@media (min-width: 600px) {
-  .nav { display: flex; }
-}
-```
+## Other conditions
 
-</Side>
-</Compare>
+| You write | It applies when |
+|---|---|
+| `(prefers-color-scheme: dark)` | The user chose dark mode |
+| `(prefers-reduced-motion: reduce)` | The user asked for less movement |
+| `(hover: hover)` | The device has a mouse |
+| `print` | The page is printed |
 
-<Callout type="tip">
-**Mobile-first is the recommended approach.** When a phone downloads CSS, the browser doesn't have to process wide-screen rules discarded by `max-width`. The page is lighter and faster.
-</Callout>
-
-## Common breakpoints
-
-<KeyTerm term="breakpoint">The screen width at which the design changes. Not a magic number — choose it based on your design, not a device brand.</KeyTerm>
-
-```text
-480px   → small phone to regular phone
-640px   → large phone
-768px   → tablet portrait
-1024px  → tablet landscape / small laptop
-1280px  → laptop and monitor
-```
-
-<TryIt>
-```html
-<style>
-  .list { display: flex; flex-direction: column; gap: 8px; }
-  .item { background: #d1fae5; padding: 10px; border-radius: 6px; }
-
-  @media (min-width: 640px) {
-    .list { flex-direction: row; flex-wrap: wrap; }
-    .item { flex: 1 1 calc(50% - 4px); }
-  }
-
-  @media (min-width: 1024px) {
-    .item { flex: 1; }
-  }
-</style>
-
-<div class="list">
-  <div class="item">Fried Rice</div>
-  <div class="item">Chicken Noodles</div>
-  <div class="item">Betawi Soup</div>
-  <div class="item">Gado-gado</div>
-</div>
-```
-</TryIt>
-
-## Meta viewport: required on every page
-
-Without it, a phone's browser loads the page as a "zoomed-out" version of a laptop screen:
-
-```html
-<meta name="viewport" content="width=device-width, initial-scale=1">
-```
-
-<Callout type="important">
-The `meta viewport` tag MUST be in the `<head>` of every page. Without it, media queries won't work as expected on a real device.
-</Callout>
+## Do it in your project
 
 <Steps>
 
-1. Make sure `meta viewport` is in `<head>`.
-2. Write base styles for phones (mobile-first).
-3. Add `@media (min-width: NNpx)` for wider screens.
-4. Choose breakpoints based on your content, not device names.
+1. Move `grid-template-columns: 2fr 1fr` on the recipe page into `@media (min-width: 720px)`.
+2. Move the offer card's `grid-column: span 2` too.
+3. Open the phone view in DevTools, choose **Responsive** and drag the width from 320 to 1200.
+4. Try it on a real phone as well.
 
 </Steps>
 
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| A phone shows a tiny laptop version | There is no `viewport` | Add `<meta name="viewport" ...>` |
+| The media query is ignored | It comes before the basic rules | Move it down |
+| It does not work at all | A closing `}` is missing | Count: one for the rule, one for `@media` |
+
+## Summary
+
 <Recap>
 
-- `@media (min-width: 768px) { ... }` applies only when the screen is that wide or wider.
-- Mobile-first: write for phones first, then enhance with `min-width`.
-- Common breakpoints: 480, 640, 768, 1024, 1280px.
-- The `meta viewport` tag is required for media queries to work on real phones.
+- Phone styles first, then `@media (min-width: ...)`.
+- Put it after the basic rules.
+- The limit is where the layout starts to break.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-media-01" />
-<Exercise id="css-media-02" />
-<Exercise id="css-media-03" />
+<Exercise id="css-media-05" />
+
+<Exercise id="css-media-06" />
+
+<Exercise id="css-media-07" />

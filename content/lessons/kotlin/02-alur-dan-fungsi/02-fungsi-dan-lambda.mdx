@@ -1,93 +1,109 @@
 ---
-title: Fungsi dan Lambda
-description: Tulis fungsi dengan parameter default dan argumen bernama, versi satu baris, dan lambda.
+title: "Fungsi dan Lambda"
+description: "Nilai bawaan, masukan bernama, dan fungsi tanpa nama."
 track: kotlin
 module: Alur dan Fungsi
 order: 2
-duration: 7
 level: pemula
-exercises: [kotlin-fungsi-01, kotlin-fungsi-02]
 tags: [fun, default argument, named argument, single-expression, lambda, it]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-fungsi-03, kotlin-fungsi-04, kotlin-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Fungsi
+## Tujuan
+
+Kamu bisa membuat fungsi yang mudah dibaca, dan mengirim fungsi sebagai nilai.
+
+## Sebelum mulai
+
+Compiler Kotlin dari [materi pertama](/belajar/kotlin/dasar-kotlin/halo-kotlin), dan folder `belajar-kotlin` terbuka di VS Code bersama terminalnya.
+
+## Lima fungsi
+
+Buat `total.kt`:
 
 ```kotlin
-fun damage(attack: Int, defense: Int): Int {
-    return maxOf(0, attack - defense)
+fun total(price: Int, quantity: Int = 1): Int = price * quantity
+
+fun printOrder(customer: String, cake: String = "donat", quantity: Int = 1) {
+    println("$customer: $quantity $cake")
 }
 
-fun square(x: Int) = x * x
+fun discountOf(percent: Int): (Int) -> Int = { price -> price * (100 - percent) / 100 }
+
+fun twice(action: (Int) -> Unit) {
+    action(1)
+    action(2)
+}
 
 fun main() {
-    println(damage(40, 15))
-    println(square(7))
+    println(total(7000))
+    println(total(12000, 2))
+
+    printOrder("Sari", quantity = 3)
+    printOrder(cake = "pai", customer = "Budi")
+
+    val memberPrice = discountOf(10)
+    println(memberPrice(7000))
+
+    twice { println("Putaran $it") }
 }
 ```
 
-<Output>
-25
-49
-</Output>
+```bash
+kotlinc total.kt -include-runtime -d total.jar
+```
 
-<Flow>
-<FlowStep icon="code" title="fun">Kata kunci</FlowStep>
-<FlowStep icon="list" title="attack: Int">Nama lalu tipe</FlowStep>
-<FlowStep icon="check" title=": Int">Tipe hasil</FlowStep>
-<FlowStep icon="cpu" title="= x * x">Versi satu baris</FlowStep>
-</Flow>
-
-## Default dan argumen bernama
-
-```kotlin
-fun order(item: String, qty: Int = 1, spicy: Boolean = false) =
-    "$qty $item" + if (spicy) " pedas" else ""
-
-println(order("bakso"))
-println(order("mi ayam", spicy = true))
-println(order(qty = 3, item = "es teh"))
+```bash
+java -jar total.jar
 ```
 
 <Output>
-1 bakso
-1 mi ayam pedas
-3 es teh
+7000
+24000
+Sari: 3 donat
+Budi: 1 pai
+6300
+Putaran 1
+Putaran 2
 </Output>
 
-## Lambda
+| Tulisan | Artinya |
+|---|---|
+| `: Int` setelah kurung | Tipe hasilnya |
+| `= price * quantity` | Fungsi satu baris, tanpa `return` |
+| `quantity: Int = 1` | Boleh dilewati |
+| `quantity = 3` saat memanggil | Isi dengan nama, jadi urutannya bebas |
+| `(Int) -> Int` | Tipe sebuah fungsi: masuk `Int`, keluar `Int` |
+| `{ price -> ... }` | **Lambda**, fungsi tanpa nama |
 
-```kotlin
-val double = { x: Int -> x * 2 }
-println(double(21))
+`twice { println("... $it") }` adalah bentuk yang akan sering kamu lihat di Android: lambda terakhir ditulis di luar kurung, dan `it` adalah satu-satunya masukannya.
 
-val scores = listOf(55, 90, 72)
-println(scores.filter { it >= 70 })
-println(scores.map { it + 5 })
-```
+`discountOf(10)` memberi sebuah fungsi yang tetap ingat angka 10-nya.
 
-<Output>
-42
-[90, 72]
-[60, 95, 77]
-</Output>
+<Exercise id="kotlin-fungsi-03" />
 
-<Chat>
-<Say who="kamu">`it` itu dari mana?</Say>
-<Say who="bit">Kalau lambda hanya punya satu parameter, Kotlin otomatis menamainya `it`. Dan kalau lambda adalah argumen terakhir, kurung kurawalnya boleh ditulis di luar tanda kurung.</Say>
-</Chat>
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `No value passed for parameter 'price'` | Masukan wajib belum diisi | Isi, atau beri nilai bawaan |
+| `Missing return statement` | Fungsi dengan `{ }` tidak memakai `return` | Tulis `return`, atau pakai bentuk `=` |
+| `Unresolved reference 'it'` | Lambda punya lebih dari satu masukan | Beri nama: `{ a, b -> ... }` |
 
 ## Ringkasan
 
 <Recap>
 
-- `fun nama(p: Tipe): Hasil { ... }` atau `fun nama(p: Tipe) = ekspresi`.
-- Parameter bisa punya nilai default; argumen bisa diberi nama.
-- Lambda: `{ x: Int -> x * 2 }`; satu parameter boleh memakai `it`.
+- `=` untuk fungsi satu baris.
+- Nilai bawaan dan masukan bernama membuat pemanggilan jelas.
+- `{ it }` adalah lambda dengan satu masukan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="kotlin-fungsi-01" />
-<Exercise id="kotlin-fungsi-02" />
+<Exercise id="kotlin-fungsi-04" />
+
+<Exercise id="kotlin-fungsi-05" />

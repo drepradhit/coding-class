@@ -1,192 +1,134 @@
 ---
-title: ES Modules (import and export)
-description: Use import and export, JavaScript's modern module style, and tell it apart from CommonJS.
+title: "ES Modules"
+description: "import and export: the way to split code that works in Node and in browsers."
 track: node
 module: Modules and npm
 order: 2
-duration: 14
 level: pemula
-exercises: [node-esm-01, node-esm-02, node-esm-03]
 tags: [esm, import, export, commonjs, "type module"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-esm-04, node-esm-05, node-esm-06]
+updatedAt: 2026-12-24
 ---
 
-## Two languages for the same thing
+## Goal
 
-<Chat>
-<Say who="kamu">Another tutorial used `import express from "express"` instead of `require`. Which one is right?</Say>
-<Say who="bit">Both are! `require` is Node's older style, called **CommonJS**. `import` is JavaScript's official style, called **ES Modules** or ESM. New projects mostly use ESM, but you'll run into both often.</Say>
-</Chat>
+You can split a program into files with `import` and `export`.
 
-## Analogy: power plugs
+## Before you start
 
-<Compare>
-<Side title="CommonJS" tone="sky">
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-Like an older plug type. Still in plenty of houses and still works. Older code and many tutorials use it.
+## Send and take
 
-</Side>
-<Side title="ES Modules" tone="sun">
-
-Like the new standard plug used everywhere, including the browser. It's the official JavaScript standard.
-
-</Side>
-</Compare>
-
-## Writing ESM
-
-The same example as the previous lesson, rewritten with ESM:
+Create `price.js`:
 
 ```js
-// rupiah.js
-export function formatRupiah(amount) {
+const TAX = 0.1;
+
+export function rupiah(amount) {
   return "Rp" + amount.toLocaleString("id-ID");
 }
 
-export const TAX = 0.11;
-```
-
-```js
-// app.js
-import { formatRupiah, TAX } from "./rupiah.js";
-
-const price = 50000;
-console.log(formatRupiah(price + price * TAX));
-```
-
-<Output>
-Rp55.500
-</Output>
-
-Two important differences:
-
-- The word `export` goes right in front of the function or variable.
-- In ESM, the `.js` ending in file paths is **required**: `"./rupiah.js"`.
-
-## Turning on ESM in Node
-
-Node needs to know which files use ESM. There are two ways:
-
-<Steps>
-
-1. Add `"type": "module"` to `package.json`. Every `.js` file in that project is treated as ESM. This is the most common way.
-2. Or give the file a `.mjs` ending, like `app.mjs`. This works per file.
-
-</Steps>
-
-```json
-{
-  "name": "warung-cashier",
-  "type": "module"
+export function withTax(amount) {
+  return amount * (1 + TAX);
 }
 ```
 
-The other way around, a `.cjs` ending forces a file to be CommonJS even in an ESM project.
-
-## Named exports and default exports
-
-<Flow>
-<FlowStep icon="list" title="Named export">Many per file, imported with curly braces and the same name</FlowStep>
-<FlowStep icon="puzzle" title="Default export">Only one per file, imported without braces under any name you like</FlowStep>
-</Flow>
+Create `main.js`:
 
 ```js
-// menu.js
-export const DRINKS = ["Iced tea", "Coffee"];
-export default function listMenu() {
-  return DRINKS.join(", ");
-}
+import { rupiah, withTax } from "./price.js";
+
+console.log(rupiah(withTax(20000)));
 ```
 
-```js
-// app.js
-import listMenu, { DRINKS } from "./menu.js";
-import showAll from "./menu.js"; // default can take any name
-
-console.log(listMenu());
-console.log(DRINKS.length);
+```bash
+node main.js
 ```
 
 <Output>
-Iced tea, Coffee
-2
+Rp22.000
 </Output>
 
-You can also rename with `as`, or grab everything at once:
+The word `export` in front of a function lets other files use it.
+
+## You have to write the file's ending
 
 ```js
-import { formatRupiah as rp } from "./rupiah.js";
-import * as money from "./rupiah.js";
-
-console.log(rp(1000));
-console.log(money.TAX);
+import { rupiah } from "./price";
 ```
 
-## The same idea, runnable here
+```bash
+node noext.js
+```
 
-The idea of "a file is closed, only exports are visible" can be imitated with an object:
+<Output>
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/budi/learn-node/price' imported from /Users/budi/learn-node/noext.js
+Did you mean to import "./price.js"?
+</Output>
 
-<TryIt>
+In Node, write `"./price.js"` in full. Vite and Next.js allow it without the ending because they add it themselves.
+
+## One main export
+
+Create `shop.js`:
+
 ```js
-// imitation: each module is a closed box with a public shelf
-const rupiahModule = (() => {
-  const secretRate = 0.11; // not exported
-  const formatRupiah = (n) => "Rp" + n.toLocaleString("id-ID");
-  return { formatRupiah, TAX: secretRate }; // the exports
-})();
-
-const { formatRupiah, TAX } = rupiahModule;
-console.log(formatRupiah(50000 * (1 + TAX)));
-console.log(Object.keys(rupiahModule));
-```
-</TryIt>
-
-## CommonJS and ESM side by side
-
-```text
-                CommonJS                    ES Modules
-Export          module.exports = { a }      export const a = ...
-Import          const { a } = require(...)  import { a } from "..."
-File ending     .js (default) or .cjs       .mjs, or .js + "type": "module"
-Path extension  optional                    required
-In the browser  no                          yes
+export default { name: "Rani's Shop", open: 8 };
 ```
 
-From here on, this track's examples use **ESM**, since that's the standard for new projects.
+Create `open.js`:
+
+```js
+import shop from "./shop.js";
+import { readFile } from "node:fs/promises";
+
+console.log(shop.name, "opens at", shop.open);
+
+const text = await readFile("shop.js", "utf8");
+console.log("Characters in shop.js:", text.length);
+```
+
+```bash
+node open.js
+```
+
+<Output>
+Rani's Shop opens at 8
+Characters in shop.js: 49
+</Output>
+
+| You write | Meaning |
+|---|---|
+| `import shop from "./shop.js"` | The `default` export, under any name |
+| `import { rupiah } from "./price.js"` | A named export, under the same name |
+| `import { readFile } from "node:fs/promises"` | A part of Node |
+
+In an ES module you may use `await` outside a function, as in `open.js`.
+
+<Exercise id="node-esm-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Cannot use import statement outside a module` | The project is not set up for it | `npm pkg set type=module` |
+| `ERR_MODULE_NOT_FOUND` | The `.js` is missing, or the path is wrong | Write the full path |
+| `does not provide an export named 'Rupiah'` | The names differ | Match capitals and small letters |
 
-- Writing `import` without `"type": "module"`, then getting `Cannot use import statement outside a module`
-- `import { formatRupiah } from "./rupiah"` without `.js`
-- Mixing `require` and `import` in one ESM file
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- Add `"type": "module"` to `package.json`
-- Write it in full: `"./rupiah.js"`
-- Pick one style per file, and for new projects pick ESM
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- CommonJS uses `require` and `module.exports`. ESM uses `import` and `export`.
-- ESM is the official JavaScript standard and also works in the browser.
-- Turn on ESM with `"type": "module"` or a `.mjs` ending.
-- Named exports can be many and use curly braces. There's only one default export.
-- In ESM, paths to your own files must include `.js`.
+- `export` sends, `import { name }` takes.
+- Write `./` and `.js`.
+- `"type": "module"` in `package.json`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-esm-01" />
-<Exercise id="node-esm-02" />
-<Exercise id="node-esm-03" />
+<Exercise id="node-esm-05" />
+
+<Exercise id="node-esm-06" />

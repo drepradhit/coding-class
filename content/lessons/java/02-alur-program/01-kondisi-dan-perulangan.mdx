@@ -1,96 +1,139 @@
 ---
-title: Kondisi dan Perulangan
-description: Pilih jalan dengan if dan switch, lalu ulangi pekerjaan dengan for, while, dan for-each.
+title: "Kondisi dan Perulangan"
+description: "Pilih jalan dengan if dan switch, ulangi dengan for dan while."
 track: java
 module: Alur Program
 order: 1
-duration: 7
 level: pemula
-exercises: [java-alur-01, java-alur-02]
 tags: [if, else, switch, for, while, for-each, break]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [java-alur-03, java-alur-04, java-alur-05]
+updatedAt: 2026-12-24
 ---
 
-## if dan else
+## Tujuan
+
+Programmu bisa memilih, menghitung, dan menampilkan menu yang terus bertanya.
+
+## Sebelum mulai
+
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
+
+## Memilih dan mengulang
+
+Buat `Stock.java`:
 
 ```java
-int score = 78;
+public class Stock {
+    public static void main(String[] args) {
+        int stock = 4;
 
-if (score >= 85) {
-    System.out.println("A");
-} else if (score >= 70) {
-    System.out.println("B");
-} else {
-    System.out.println("Coba lagi");
+        if (stock == 0) {
+            System.out.println("Habis");
+        } else if (stock < 5) {
+            System.out.println("Tinggal " + stock);
+        } else {
+            System.out.println("Banyak");
+        }
+
+        for (int i = 1; i <= 3; i++) {
+            System.out.println("Antrean " + i);
+        }
+
+        String day = "Minggu";
+        String hours = switch (day) {
+            case "Sabtu", "Minggu" -> "10-15";
+            default -> "8-17";
+        };
+        System.out.println(day + ": " + hours);
+    }
 }
 ```
 
-<Output>
-B
-</Output>
-
-Gabungkan syarat dengan `&&` (dan), `||` (atau), dan `!` (bukan): `if (age >= 17 && hasKtp)`.
-
-## switch versi modern
-
-Sejak Java 14, `switch` bisa langsung menghasilkan nilai dengan panah `->`, tanpa `break`:
-
-```java
-int day = 6;
-String type = switch (day) {
-    case 6, 7 -> "Akhir pekan";
-    default -> "Hari kerja";
-};
-System.out.println(type);
+```bash
+java Stock.java
 ```
 
 <Output>
-Akhir pekan
+Tinggal 4
+Antrean 1
+Antrean 2
+Antrean 3
+Minggu: 10-15
 </Output>
 
-## Mengulang
+| Bentuk | Pakai kalau |
+|---|---|
+| `if`, `else if`, `else` | Syaratnya berbeda-beda |
+| `switch` dengan `->` | Satu nilai dengan beberapa pilihan. Bisa langsung memberi hasil |
+| `for (int i = 1; ...)` | Kamu tahu berapa kali |
+| `while (...)` | Kamu tidak tahu kapan berhenti |
 
-<Flow>
-<FlowStep icon="list" title="for">Jumlah putaran diketahui.</FlowStep>
-<FlowStep icon="search" title="while">Ulang selama syarat masih benar.</FlowStep>
-<FlowStep icon="check" title="for-each">Ambil setiap isi array atau koleksi.</FlowStep>
-</Flow>
+Gabungkan syarat dengan `&&` (dan), `||` (atau), dan `!` (bukan).
+
+## Teks dibandingkan dengan `equals`
+
+Buat `Menu.java`:
 
 ```java
-for (int i = 3; i >= 1; i--) {
-    System.out.print(i + " ");
-}
-System.out.println("Mulai!");
+import java.util.Scanner;
 
-int[] prices = {5000, 12000, 3000};
-int total = 0;
-for (int p : prices) {
-    total += p;
+public class Menu {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            System.out.print("p = pesan, x = keluar: ");
+            String choice = scanner.nextLine();
+
+            if (choice.equals("x")) break;
+            if (choice.equals("p")) {
+                System.out.println("Satu donat dicatat");
+            } else {
+                System.out.println("Tidak ada di menu");
+            }
+        }
+        System.out.println("Sampai jumpa");
+    }
 }
-System.out.println(total);
+```
+
+```bash
+java Menu.java
 ```
 
 <Output>
-3 2 1 Mulai!
-20000
+p = pesan, x = keluar: p
+Satu donat dicatat
+p = pesan, x = keluar: z
+Tidak ada di menu
+p = pesan, x = keluar: x
+Sampai jumpa
 </Output>
 
-<Callout type="tip">
-`break` menghentikan loop sekarang juga. `continue` melompati sisa putaran ini dan lanjut ke putaran berikutnya.
-</Callout>
+`==` pada teks bertanya "apakah ini objek yang sama?", bukan "apakah hurufnya sama?". Untuk ketikan pengguna jawabannya hampir selalu tidak. Pakai `equals`.
+
+<Exercise id="java-alur-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `if (text == "x")` tidak pernah benar | `==` untuk teks | `text.equals("x")` |
+| `incompatible types: int cannot be converted to boolean` | `=` alih-alih `==` | `=` mengisi, `==` membandingkan angka |
+| Program tidak berhenti | Syaratnya tidak pernah berubah | Tekan **Ctrl + C**, lalu periksa jalan keluarnya |
 
 ## Ringkasan
 
 <Recap>
 
-- `if` / `else if` / `else` memilih satu cabang.
-- `switch` dengan `->` bisa menghasilkan nilai, tanpa `break`.
-- `for` untuk hitungan, `while` untuk "selama", for-each untuk setiap isi.
-- `break` keluar dari loop, `continue` lompat ke putaran berikutnya.
+- `switch` dengan `->` tidak butuh `break`.
+- Teks dengan `equals`, angka dengan `==`.
+- Setiap `while` harus punya jalan keluar.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-alur-01" />
-<Exercise id="java-alur-02" />
+<Exercise id="java-alur-04" />
+
+<Exercise id="java-alur-05" />

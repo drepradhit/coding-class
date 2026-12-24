@@ -1,179 +1,124 @@
 ---
-title: Error Boundary dan Suspense
-description: Menangkap error di komponen dengan Error Boundary dan menampilkan loading state dengan Suspense.
+title: "Error Boundary"
+description: "Satu bagian rusak, sisanya tetap tampil."
 track: react
 module: Performa React
 order: 2
-duration: 11
 level: menengah
-exercises: [react-error-boundary-01, react-error-boundary-02, react-error-boundary-03]
 tags: [Error Boundary, Suspense, error handling, fallback]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-error-boundary-04, react-error-boundary-05, react-error-boundary-06]
+updatedAt: 2026-12-24
 ---
 
-## Ketika komponen melempar error
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau satu komponen error, seluruh aplikasi jadi crash. Bagaimana cara mengisolasinya?</Say>
-<Say who="bit">Dengan Error Boundary. Bayangkan sekering listrik: kalau satu ruangan korsleting, hanya sekering ruangan itu yang putus. Ruangan lain tetap terang.</Say>
-</Chat>
+Error di satu komponen tidak lagi mengosongkan seluruh halaman.
 
-## Error Boundary
+## Sebelum mulai
 
-Error Boundary adalah komponen class yang menangkap error JavaScript di pohon komponen anaknya. Kalau tidak ada Error Boundary, error di komponen mana pun akan menghancurkan seluruh aplikasi.
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
+
+## Tanpa penjaga, semuanya hilang
+
+Kalau sebuah komponen error saat digambar, React melepas **seluruh** aplikasi. Pengunjung melihat halaman putih.
+
+Error boundary menangkapnya. Klik **Rusakkan**:
+
+<TryIt>
 
 ```jsx
-import { Component } from "react";
+import { Component, useState } from "react";
 
 class ErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { adaError: false, pesanError: "" };
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
   }
 
-  static getDerivedStateFromError(error) {
-    return { adaError: true, pesanError: error.message };
-  }
-
-  componentDidCatch(error, info) {
-    console.error("Error tertangkap:", error, info);
-    // Kirim ke layanan error tracking (Sentry, dll)
+  componentDidCatch(error) {
+    console.log("Dicatat: " + error.message);
   }
 
   render() {
-    if (this.state.adaError) {
-      return (
-        <div>
-          <h2>Oops! Ada sesuatu yang salah.</h2>
-          <p>{this.state.pesanError}</p>
-          <button onClick={() => this.setState({ adaError: false })}>
-            Coba lagi
-          </button>
-        </div>
-      );
-    }
-    return this.props.children;
+    if (!this.state.failed) return this.props.children;
+    return (
+      <p>
+        Bagian ini bermasalah.{" "}
+        <button onClick={() => this.setState({ failed: false })}>Coba lagi</button>
+      </p>
+    );
   }
 }
-```
 
-```jsx
-// Pakai di App.jsx untuk melindungi bagian tertentu
-function App() {
+function Reviews() {
+  const [reviews, setReviews] = useState([]);
   return (
-    <div>
-      <Header />
+    <section>
+      <p>Ulasan: {reviews.length}</p>
+      <button onClick={() => setReviews(null)}>Rusakkan</button>
+    </section>
+  );
+}
+
+export default function App() {
+  return (
+    <main>
+      <h1>Toko Rani</h1>
       <ErrorBoundary>
-        <KontenUtama />  {/* error di sini tidak akan crash Header */}
+        <Reviews />
       </ErrorBoundary>
-      <Footer />
-    </div>
+      <p>Menu tetap tampil.</p>
+    </main>
   );
 }
 ```
 
-<Output>
-Tanpa error: Konten utama tampil normal
-Jika KontenUtama error:
-  Header tetap tampil
-  "Oops! Ada sesuatu yang salah."  (di area konten)
-  [Coba lagi]
-  Footer tetap tampil
-</Output>
+</TryIt>
 
-## Library react-error-boundary
+| Bagian | Gunanya |
+|---|---|
+| `getDerivedStateFromError` | Beralih ke tampilan cadangan |
+| `componentDidCatch` | Mencatat errornya |
+| `this.props.children` | Isi yang dijaga |
 
-Menulis class component lumayan verbose. Library `react-error-boundary` membuat ini lebih ringkas:
+Ini satu-satunya tempat di course ini yang butuh class. React belum punya hook untuk itu. Di proyek, kamu bisa memakai paket `react-error-boundary` supaya tidak menulisnya sendiri.
 
-```bash
-npm install react-error-boundary
-```
+## Apa yang tidak ditangkap?
 
-```jsx
-import { ErrorBoundary } from "react-error-boundary";
+- Error di event handler. Pakai `try` dan `catch` di sana.
+- Error di `fetch` dan `setTimeout`. Simpan keadaan gagalnya di state.
 
-function FallbackError({ error, resetErrorBoundary }) {
-  return (
-    <div>
-      <p>Terjadi kesalahan: {error.message}</p>
-      <button onClick={resetErrorBoundary}>Coba lagi</button>
-    </div>
-  );
-}
+## Pasang di mana?
 
-function App() {
-  return (
-    <ErrorBoundary FallbackComponent={FallbackError}>
-      <KontenUtama />
-    </ErrorBoundary>
-  );
-}
-```
+Satu di paling luar untuk keadaan darurat, dan satu di setiap bagian yang bisa hilang tanpa merusak halaman: ulasan, rekomendasi, grafik.
 
-## Suspense untuk data async
+## Coba ubah
 
-`Suspense` tidak hanya untuk lazy loading. Ia bisa menampilkan fallback saat data masih dimuat:
+Pindahkan `<ErrorBoundary>` supaya membungkus seluruh isi `main`. Apa yang hilang sekarang?
 
-```jsx
-import { Suspense } from "react";
+<Exercise id="react-error-boundary-04" />
 
-function App() {
-  return (
-    <div>
-      <h1>Warung Online</h1>
-      <Suspense fallback={<SkeletonDaftarProduk />}>
-        <DaftarProdukAsync />
-      </Suspense>
-    </div>
-  );
-}
-```
+## Kesalahan yang sering terjadi
 
-<Callout type="info">
-Data fetching dengan Suspense membutuhkan library seperti React Query, SWR, atau Next.js. Fetch biasa di useEffect tidak terintegrasi langsung dengan Suspense.
-</Callout>
-
-## Gabungkan Error Boundary dan Suspense
-
-```jsx
-import { Suspense } from "react";
-import { ErrorBoundary } from "react-error-boundary";
-
-function WidgetData() {
-  return (
-    <ErrorBoundary FallbackComponent={FallbackError}>
-      <Suspense fallback={<p>Memuat...</p>}>
-        <DataDariAPI />
-      </Suspense>
-    </ErrorBoundary>
-  );
-}
-```
-
-Susunan ini: tampilkan loading → kalau berhasil tampilkan data → kalau error tampilkan pesan error.
-
-<Steps>
-
-1. Bungkus bagian kritis dengan `<ErrorBoundary>`.
-2. Bungkus komponen async dengan `<Suspense fallback={...}>`.
-3. Pastikan `fallback` erornya punya tombol "Coba lagi".
-4. Log error ke layanan monitoring (opsional tapi disarankan untuk produksi).
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Errornya tetap mengosongkan halaman | Penjaganya di **dalam** komponen yang rusak | Pasang di luarnya |
+| Layar merah masih muncul saat `dev` | Itu alat Vite. Penjagamu tetap bekerja | Tutup, atau coba dengan `npm run preview` |
 
 ## Ringkasan
 
 <Recap>
 
-- Error Boundary menangkap error di komponen anak tanpa menghancurkan seluruh aplikasi.
-- Harus berupa class component atau pakai library `react-error-boundary`.
-- `Suspense` menampilkan fallback saat komponen lazy atau data async sedang dimuat.
-- Gabungkan Error Boundary + Suspense untuk pengalaman loading dan error yang sempurna.
+- Error boundary adalah class yang membungkus komponen lain.
+- Hanya menangkap error saat menggambar.
+- Pasang di sekitar bagian yang boleh hilang.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-error-boundary-01" />
-<Exercise id="react-error-boundary-02" />
-<Exercise id="react-error-boundary-03" />
+<Exercise id="react-error-boundary-05" />
+
+<Exercise id="react-error-boundary-06" />

@@ -1,0 +1,252 @@
+---
+title: "Proyek Akhir: Kasir Toko Rani"
+description: "Program kasir dengan beberapa file, tes, dan catatan pemasukan."
+track: csharp
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [csharp-proyek-01, csharp-proyek-02, csharp-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu membuat program kasir yang lengkap, dari folder kosong sampai jadi.
+
+## Sebelum mulai
+
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
+
+## 1. Proyek baru
+
+```bash
+dotnet new console -o Cashier
+cd Cashier
+```
+
+Buka folder `Cashier` di VS Code. Kamu memakai tiga file:
+
+| File | Isinya |
+|---|---|
+| `Shop.cs` | Aturan toko |
+| `ShopTest.cs` | Bukti bahwa aturannya benar |
+| `Program.cs` | Menu dan pertanyaan |
+
+Semua file `.cs` di folder proyek otomatis ikut.
+
+## 2. Aturan toko: `Shop.cs`
+
+```csharp
+class RefusedException(string message) : Exception(message);
+
+class Cake(string name, int price, int stock)
+{
+    public string Name { get; } = name;
+    public int Price { get; } = price;
+    public int Stock { get; private set; } = stock;
+
+    public void Take(int quantity)
+    {
+        if (quantity < 1 || quantity > Stock)
+        {
+            throw new RefusedException($"Jumlah harus 1 sampai {Stock}");
+        }
+        Stock -= quantity;
+    }
+}
+
+class Shop(IReadOnlyList<Cake> cakes)
+{
+    public IReadOnlyList<Cake> Cakes { get; } = cakes;
+    public int Income { get; private set; }
+
+    public int Sell(int number, int quantity)
+    {
+        if (number < 1 || number > Cakes.Count)
+        {
+            throw new RefusedException($"Tidak ada kue nomor {number}");
+        }
+        Cake cake = Cakes[number - 1];
+        cake.Take(quantity);
+
+        int total = cake.Price * quantity;
+        Income += total;
+        return total;
+    }
+}
+```
+
+Menu hanya bisa membaca `Stock` dan `Income`. Semua perubahan lewat `Sell`, yang memeriksa lebih dulu.
+
+## 3. Tesnya: `ShopTest.cs`
+
+```csharp
+static class ShopTest
+{
+    public static void Run()
+    {
+        var shop = new Shop([new Cake("Donut", 7000, 3)]);
+
+        Check("total benar", shop.Sell(1, 2) == 14000);
+        Check("stok berkurang", shop.Cakes[0].Stock == 1);
+        Check("melebihi stok ditolak", Refused(() => shop.Sell(1, 2)));
+        Check("nomor salah ditolak", Refused(() => shop.Sell(9, 1)));
+        Check("jumlah minus ditolak", Refused(() => shop.Sell(1, -5)));
+        Check("pemasukan benar", shop.Income == 14000);
+    }
+
+    static void Check(string name, bool ok)
+    {
+        if (!ok) throw new Exception($"GAGAL: {name}");
+        Console.WriteLine($"ok: {name}");
+    }
+
+    static bool Refused(Action action)
+    {
+        try
+        {
+            action();
+            return false;
+        }
+        catch (RefusedException)
+        {
+            return true;
+        }
+    }
+}
+```
+
+## 4. Menunya: `Program.cs`
+
+Ganti seluruh isinya:
+
+```csharp
+if (args.Contains("test"))
+{
+    ShopTest.Run();
+    return;
+}
+
+var shop = new Shop([new("Donat", 7000, 10), new("Pai", 12000, 4), new("Tart", 15000, 2)]);
+
+while (true)
+{
+    for (int i = 0; i < shop.Cakes.Count; i++)
+    {
+        Cake cake = shop.Cakes[i];
+        Console.WriteLine($"{i + 1}. {cake.Name} Rp{cake.Price} (stok {cake.Stock})");
+    }
+
+    int number = ReadNumber("Nomor kue, 0 untuk selesai: ");
+    if (number == 0) break;
+
+    int quantity = ReadNumber("Jumlah: ");
+    try
+    {
+        Console.WriteLine($"Rp{shop.Sell(number, quantity)}\n");
+    }
+    catch (RefusedException error)
+    {
+        Console.WriteLine($"Tidak bisa: {error.Message}\n");
+    }
+}
+
+Console.WriteLine($"Pemasukan hari ini: Rp{shop.Income}");
+File.AppendAllText("income.txt", $"{shop.Income}\n");
+
+int ReadNumber(string question)
+{
+    Console.Write(question);
+    while (Console.ReadLine() is string line)
+    {
+        if (int.TryParse(line, out int number)) return number;
+        Console.Write("Ketik angka: ");
+    }
+    return 0;
+}
+```
+
+Jalankan tesnya dulu. Kata setelah `--` masuk ke `args` di programmu:
+
+```bash
+dotnet run -- test
+```
+
+<Output>
+ok: total benar
+ok: stok berkurang
+ok: melebihi stok ditolak
+ok: nomor salah ditolak
+ok: jumlah minus ditolak
+ok: pemasukan benar
+</Output>
+
+Ganti `14000` menjadi `1` dan jalankan lagi. Pesannya menyebut tes mana yang gagal. Kembalikan setelah itu.
+
+Lalu tokonya:
+
+```bash
+dotnet run
+```
+
+<Output>
+1. Donat Rp7000 (stok 10)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 1
+Jumlah: 2
+Rp14000
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: 3
+Jumlah: 5
+Tidak bisa: Jumlah harus 1 sampai 2
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai: abc
+Ketik angka: 0
+Pemasukan hari ini: Rp14000
+</Output>
+
+Pemasukan ditambahkan ke `income.txt`, satu baris untuk setiap kali program selesai.
+
+## 5. Kembangkan sendiri
+
+Pilih satu atau lebih:
+
+- Tampilkan kue terlaris dengan LINQ.
+- Baca daftar kue dari file dengan `File.ReadAllLines`.
+- Beri diskon 10% untuk pembelian di atas Rp50.000. Tulis tesnya **dulu**.
+- Pindahkan tes ke proyek sendiri dengan `dotnet new xunit -o Cashier.Tests`.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `CS0246: The type or namespace name 'Shop' could not be found` | `Shop.cs` ada di folder lain | Pindahkan ke folder `Cashier` |
+| `CS8803: Top-level statements must precede namespace and type declarations` | Ada class di atas kode `Program.cs` | Pindahkan class ke file sendiri |
+| `income.txt` tidak ada | Program dijalankan dari folder lain | Jalankan dari dalam `Cashier` |
+
+## Ringkasan
+
+<Recap>
+
+- Aturan di `Shop.cs`, menu di `Program.cs`.
+- Error buatan sendiri membuat pesan ke pembeli jelas.
+- Tes memakai aturan yang sama dengan programnya.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="csharp-proyek-01" />
+
+<Exercise id="csharp-proyek-02" />
+
+<Exercise id="csharp-proyek-03" />

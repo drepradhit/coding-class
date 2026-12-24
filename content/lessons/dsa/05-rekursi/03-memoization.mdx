@@ -1,128 +1,144 @@
 ---
-title: Rekursi Ganda dan Memoization
-description: Kenapa fibonacci rekursif lambat sekali, dan bagaimana mencatat hasil membuatnya cepat.
+title: "Memoization"
+description: "Ingat jawaban yang sudah dihitung, dan ubah jutaan langkah menjadi puluhan."
 track: dsa
 module: Rekursi
 order: 3
-duration: 15
 level: menengah
-exercises: [dsa-memo-01, dsa-memo-02, dsa-memo-03]
 tags: [fibonacci, memoization, cache]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [dsa-memo-04, dsa-memo-05, dsa-memo-06, dsa-memo-07]
+updatedAt: 2026-12-24
 ---
 
-## Menghitung hal yang sama berulang kali
+## Tujuan
 
-<Chat>
-<Say who="kamu">Fibonacci rekursif kelihatan cantik, tapi katanya lambat sekali. Kenapa?</Say>
-<Say who="bit">Karena ia menghitung ulang pekerjaan yang sama ratusan kali. Seperti Budi yang lupa hasil 12 x 12 dan menghitungnya lagi tiap ditanya.</Say>
-</Chat>
+Kamu bisa mengenali hitungan yang berulang, dan mempercepatnya dengan `Map`.
 
-Fibonacci: `fib(n) = fib(n-1) + fib(n-2)`, dengan `fib(0) = 0` dan `fib(1) = 1`. Urutannya 0, 1, 1, 2, 3, 5, 8.
+## Sebelum mulai
 
-## Pohon panggilan fib(5)
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
 
-```text
-                    fib(5)
-                  /        \
-             fib(4)        fib(3)
-            /     \        /    \
-        fib(3)  fib(2)  fib(2) fib(1)
-        /   \
-    fib(2) fib(1)
-```
+## Menghitung hal yang sama berkali-kali
 
-`fib(3)` dihitung dua kali, `fib(2)` tiga kali. Untuk n besar, jumlah panggilan meledak: `O(2^n)`.
+Deret Fibonacci: setiap angka adalah jumlah dua angka sebelumnya: `0, 1, 1, 2, 3, 5, 8, 13, ...`
 
 <TryIt>
+
 ```js
 let calls = 0;
+
 function fib(n) {
   calls++;
   if (n < 2) return n;
   return fib(n - 1) + fib(n - 2);
 }
 
-console.log(fib(15), "calls:", calls);
+for (const n of [5, 10, 20, 25]) {
+  calls = 0;
+  const answer = fib(n);
+  console.log(`fib(${n}) = ${answer}, panggilan: ${calls}`);
+}
 ```
+
 </TryIt>
 
-## Catat hasilnya: memoization
+Setiap `n` bertambah 5, panggilannya sekitar 11 kali lipat. `fib(50)` butuh lebih dari 40 miliar panggilan.
 
-<KeyTerm term="Memoization">Menyimpan hasil panggilan fungsi di sebuah Map, supaya masukan yang sama tidak dihitung ulang.</KeyTerm>
+Sebabnya terlihat di `fib(5)`:
+
+```text
+fib(5)
+├─ fib(4)
+│  ├─ fib(3) ← dihitung
+│  └─ fib(2)
+└─ fib(3)    ← dihitung LAGI dari awal
+```
+
+## Tulis di buku catatan
+
+Sebelum menghitung, periksa catatan. Setelah menghitung, tulis. Teknik ini disebut **memoization**.
 
 <TryIt>
+
 ```js
-let calls = 0;
 const memo = new Map();
+let calls = 0;
 
 function fib(n) {
   calls++;
   if (n < 2) return n;
-  if (memo.has(n)) return memo.get(n);   // already known
-  const result = fib(n - 1) + fib(n - 2);
-  memo.set(n, result);                   // remember it
-  return result;
+  if (memo.has(n)) return memo.get(n);       // 1. sudah pernah?
+  const answer = fib(n - 1) + fib(n - 2);    // 2. hitung
+  memo.set(n, answer);                       // 3. catat
+  return answer;
 }
 
-console.log(fib(40), "calls:", calls);
+console.log(fib(50));
+console.log("panggilan:", calls);
 ```
+
 </TryIt>
 
-<MemorySteps code={`fib(4)\n  fib(3)\n    fib(2) -> 1  save\n    fib(1) -> 1\n  fib(2) -> from memo\nresult 3`} steps={[{ line: 1, vars: { memo: "{}" }, note: "Mulai dengan memo kosong." }, { line: 3, vars: { memo: "{2: 1}" }, note: "fib(2) dihitung dan disimpan." }, { line: 4, vars: { memo: "{2: 1}" }, note: "fib(1) adalah base case." }, { line: 2, vars: { memo: "{2: 1, 3: 2}" }, note: "fib(3) = 1 + 1 = 2, disimpan." }, { line: 5, vars: { memo: "{2: 1, 3: 2}" }, note: "fib(2) diambil dari memo, tanpa hitung ulang." }, { line: 6, vars: { hasil: "3" }, note: "fib(4) = 2 + 1 = 3." }]} />
+Dari puluhan miliar menjadi 99 panggilan. Yang dibayar: memori untuk catatannya, `O(n)`.
 
-Setiap nilai n dihitung sekali, sehingga waktunya turun dari `O(2^n)` menjadi `O(n)`. Harganya: memori `O(n)` untuk memo.
+## Isi dari bawah
 
-<Compare>
-<Side title="Tanpa memo" tone="coral" good={false}>
+Cara lain: mulai dari yang kecil, tanpa rekursi.
 
-`fib(40)` butuh sekitar 300 juta panggilan.
+<TryIt>
 
-</Side>
-<Side title="Dengan memo" tone="teal" good>
+```js
+function fib(n) {
+  let previous = 0, current = 1;
+  for (let i = 0; i < n; i++) {
+    [previous, current] = [current, previous + current];
+  }
+  return previous;
+}
 
-`fib(40)` hanya sekitar 79 panggilan.
+console.log(fib(50));
+```
 
-</Side>
-</Compare>
+</TryIt>
 
-<Callout type="tip">
-Memoization cocok bila: ada banyak **submasalah yang tumpang tindih** dan hasilnya hanya bergantung pada masukan. Ini fondasi dynamic programming, yang kita bahas nanti.
-</Callout>
+Kamu hanya butuh dua angka terakhir, jadi memorinya `O(1)`. Mengisi dari bawah seperti ini adalah dasar *dynamic programming*.
 
-<Steps>
+## Kapan boleh dicatat?
 
-1. Buat Map `memo`.
-2. Di awal fungsi, cek apakah masukan sudah ada di memo.
-3. Setelah menghitung, simpan sebelum return.
+- Jawabannya **selalu sama** untuk masukan yang sama.
+- Masukan yang sama **sering muncul lagi**.
 
-</Steps>
+`Math.random()` atau waktu sekarang tidak boleh dicatat, karena jawabannya memang berubah.
 
-## Kesalahan umum
+## Contoh lain: menaiki tangga
 
-<Compare>
-<Side title="Memo dibuat di dalam fungsi" tone="coral" good={false}>
+Kamu boleh naik 1 atau 2 anak tangga sekaligus. Ada berapa cara mencapai anak tangga ke-`n`? Langkah terakhirmu datang dari `n - 1` atau `n - 2`, jadi `cara(n) = cara(n - 1) + cara(n - 2)`. Masalah yang sama dengan pakaian yang berbeda.
 
-Tiap panggilan membuat Map baru yang kosong, tidak ada gunanya.
+## Kesalahan yang sering terjadi
 
-</Side>
-<Side title="Memo di luar" tone="teal" good>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tetap lambat | Catatannya dibuat di **dalam** fungsi, jadi selalu kosong | Buat di luar, atau teruskan sebagai parameter |
+| Jawaban `0` dihitung terus | Memeriksa dengan `if (memo.get(n))` | Pakai `memo.has(n)` |
+| Jawabannya basi | Yang dicatat bisa berubah | Jangan dicatat, atau hapus catatannya |
 
-Satu Map dibagikan ke semua panggilan rekursif.
-
-</Side>
-</Compare>
+## Ringkasan
 
 <Recap>
 
-- Rekursi ganda bisa menghitung ulang submasalah yang sama.
-- Memoization menyimpan hasil agar tiap submasalah dihitung sekali.
-- fib naik dari `O(2^n)` ke `O(n)` dengan memori `O(n)`.
+- Rekursi ganda sering menghitung hal yang sama berulang kali.
+- Memoization: periksa catatan, hitung, catat.
+- Kamu menukar memori dengan waktu.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-memo-01" />
-<Exercise id="dsa-memo-02" />
-<Exercise id="dsa-memo-03" />
+<Exercise id="dsa-memo-04" />
+
+<Exercise id="dsa-memo-05" />
+
+<Exercise id="dsa-memo-06" />
+
+<Exercise id="dsa-memo-07" />

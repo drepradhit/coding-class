@@ -1,179 +1,103 @@
 ---
-title: package.json dan Script
-description: Membaca isi package.json, membuat npm script, dan memahami arti angka versi seperti ^4.21.0.
+title: "package.json"
+description: "Kartu identitas proyek, dan tempat menyimpan perintah yang sering dipakai."
 track: node
 module: Module dan npm
 order: 4
-duration: 14
 level: pemula
-exercises: [node-pkg-01, node-pkg-02, node-pkg-03]
 tags: [package.json, "npm scripts", semver, versi, lockfile]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-pkg-04, node-pkg-05, node-pkg-06]
+updatedAt: 2026-12-24
 ---
 
-## KTP sebuah proyek
+## Tujuan
 
-<Chat>
-<Say who="kamu">Setiap proyek Node punya `package.json`. Isinya sebenarnya apa sih?</Say>
-<Say who="bit">Anggap saja itu **KTP proyekmu**. Ada nama, versi, paket yang dibutuhkan, dan daftar perintah pintas. Siapa pun yang membuka proyekmu bisa tahu cara menjalankannya hanya dengan membaca file ini.</Say>
-</Chat>
+Kamu bisa membaca `package.json` dan membuat perintah sendiri.
 
-## Membedah package.json
+## Sebelum mulai
+
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
+
+## Isinya
 
 ```json
 {
-  "name": "kasir-warung",
+  "name": "learn-node",
   "version": "1.0.0",
-  "description": "Aplikasi kasir untuk warung Bu Siti",
+  "private": true,
   "type": "module",
-  "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js",
-    "test": "vitest"
+    "start": "node main.js",
+    "dev": "node --watch main.js",
+    "test": "node --test"
   },
   "dependencies": {
-    "express": "^4.21.0"
-  },
-  "devDependencies": {
-    "vitest": "^2.1.0"
+    "nanoid": "^5.0.0"
   }
 }
 ```
 
-<Steps>
+| Bagian | Gunanya |
+|---|---|
+| `private` | Mencegah proyek ini terkirim ke npm tanpa sengaja |
+| `type` | `"module"` supaya `import` bisa dipakai |
+| `scripts` | Perintah buatanmu |
+| `dependencies` | Paket yang dibutuhkan saat berjalan |
+| `devDependencies` | Paket yang hanya dibutuhkan saat menulis kode |
 
-1. `name` dan `version`: identitas proyek.
-2. `type`: `"module"` berarti file `.js` memakai ESM.
-3. `main`: file utama proyek.
-4. `scripts`: perintah pintas yang bisa dijalankan dengan `npm run`.
-5. `dependencies` dan `devDependencies`: daftar paket beserta versinya.
+## Perintah sendiri
 
-</Steps>
+Dengan `main.js` seperti ini:
 
-<Callout type="warning">
-JSON lebih ketat daripada object JavaScript. Kunci wajib memakai tanda kutip dua, tidak boleh ada koma di isi terakhir, dan tidak boleh ada komentar. Satu koma salah membuat npm menolak membaca file ini.
-</Callout>
-
-## npm script: tombol pintas
-
-Daripada menghafal perintah panjang, simpan di `scripts`, lalu jalankan dengan namanya:
-
-<Flow>
-<FlowStep icon="terminal" title="Kamu mengetik">`npm run dev`</FlowStep>
-<FlowStep icon="search" title="npm mencari">Isi `scripts.dev` di package.json</FlowStep>
-<FlowStep icon="cpu" title="npm menjalankan">`node --watch src/index.js`</FlowStep>
-</Flow>
+```js
+console.log("Toko berjalan");
+```
 
 ```bash
-npm run dev
+npm start --silent
 ```
 
 <Output>
-kasir-warung@1.0.0 dev
-node --watch src/index.js
-
-Server kasir siap di port 3000
+Toko berjalan
 </Output>
 
-Dua nama punya jalan pintas tanpa kata `run`: `npm start` dan `npm test`. Nama lain wajib memakai `npm run nama`.
+`start` dan `test` boleh tanpa `run`. Yang lain butuh: `npm run dev`. `--silent` hanya menyembunyikan judul dari npm.
 
-Kelebihan lain: perintah di script bisa memakai alat dari `node_modules` secara langsung. Itu sebabnya `"test": "vitest"` berjalan walaupun `vitest` tidak terpasang global di komputermu.
+Kenapa tidak mengetik `node main.js` langsung? Perintah yang panjang cukup ditulis sekali, dan semua orang di proyek memakai yang sama.
 
-## Membaca angka versi
+## Arti nomor versi
 
-Versi paket ditulis dalam tiga angka, yang disebut **semantic versioning** atau semver:
+`5.0.9` dibaca **besar.kecil.perbaikan**.
 
-```text
-     4  .  21  .  0
-     │     │      └── PATCH: perbaikan bug kecil
-     │     └───────── MINOR: fitur baru, kode lama tetap aman
-     └─────────────── MAJOR: perubahan besar, kode lama bisa rusak
-```
+| Tulisan | Boleh naik ke |
+|---|---|
+| `"^5.0.0"` | Semua versi 5, bukan 6 |
+| `"~5.0.0"` | Hanya 5.0.x |
+| `"5.0.9"` | Tidak ke mana-mana |
 
-Tanda di depan angka menentukan seberapa jauh npm boleh memperbarui:
+Angka besar berubah kalau ada yang tidak cocok lagi dengan kode lama. Karena itu `^` berhenti di sana.
 
-```text
-"4.21.0"    persis versi ini
-"~4.21.0"   boleh 4.21.x (hanya patch)
-"^4.21.0"   boleh 4.x.x (minor dan patch), tidak boleh 5.0.0
-```
-
-Logika `^` bisa kita coba sendiri:
-
-<TryIt>
-```js
-// does version v satisfy "^base"? (same major, and not older)
-function satisfiesCaret(base, v) {
-  const [bMaj, bMin, bPat] = base.split(".").map(Number);
-  const [maj, min, pat] = v.split(".").map(Number);
-  if (maj !== bMaj) return false;
-  if (min !== bMin) return min > bMin;
-  return pat >= bPat;
-}
-
-console.log(satisfiesCaret("4.21.0", "4.21.3")); // patch update
-console.log(satisfiesCaret("4.21.0", "4.30.0")); // minor update
-console.log(satisfiesCaret("4.21.0", "5.0.0"));  // major: blocked
-console.log(satisfiesCaret("4.21.0", "4.20.9")); // older: blocked
-```
-</TryIt>
-
-## package-lock.json: kunci versi persis
-
-`package.json` bilang "boleh versi 4 berapa pun". Tapi kalau Rani memasang hari ini dan Budi minggu depan, versinya bisa berbeda. `package-lock.json` mencatat versi **persis** yang terpasang, supaya semua orang mendapat hasil yang sama.
-
-<Compare>
-<Side title="package.json" tone="sky">
-
-Daftar belanja: "beli gula, merek apa saja asal masih ukuran 1 kg."
-
-Ditulis dan diubah oleh kamu.
-
-</Side>
-<Side title="package-lock.json" tone="sun">
-
-Struk belanja: "gula merek X, 1 kg, harga sekian."
-
-Dibuat otomatis oleh npm. Jangan diedit tangan, tapi tetap di-commit.
-
-</Side>
-</Compare>
+<Exercise id="node-pkg-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- `npm dev` tanpa `run`, lalu npm bingung
-- Menambah koma setelah isi terakhir di `package.json`
-- Menghapus `package-lock.json` setiap ada masalah
-- Mengedit versi di lockfile dengan tangan
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- `npm run dev`. Hanya `start` dan `test` yang boleh tanpa `run`
-- JSON tanpa koma di akhir dan tanpa komentar
-- Commit `package-lock.json` bersama kode
-- Ubah versi lewat `npm install nama@versi`
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Missing script: "dev"` | Belum ada di `scripts`, atau salah folder | Jalankan `npm run` untuk melihat daftarnya |
+| `EJSONPARSE` | Koma berlebih, atau kutip satu | JSON hanya mengenal `"` dan tanpa koma di akhir |
 
 ## Ringkasan
 
 <Recap>
 
-- `package.json` adalah KTP proyek: nama, versi, script, dan paket.
-- `scripts` menyimpan perintah pintas yang dijalankan dengan `npm run nama`.
-- Semver: MAJOR.MINOR.PATCH. Tanda `^` mengizinkan pembaruan minor dan patch.
-- `package-lock.json` mengunci versi persis dan ikut di-commit.
+- `scripts` menyimpan perintah, dijalankan dengan `npm run nama`.
+- `^` mengizinkan versi baru yang masih cocok.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-pkg-01" />
-<Exercise id="node-pkg-02" />
-<Exercise id="node-pkg-03" />
+<Exercise id="node-pkg-05" />
+
+<Exercise id="node-pkg-06" />

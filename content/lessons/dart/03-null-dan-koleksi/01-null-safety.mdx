@@ -1,97 +1,135 @@
 ---
-title: Null Safety
-description: Pakai tipe nullable, operator ?., ??, dan !, serta late, supaya aplikasi Dart tidak crash karena null.
+title: "Null Safety"
+description: "Dart memaksa kamu memikirkan nilai yang mungkin kosong."
 track: dart
 module: Null dan Koleksi
 order: 1
-duration: 7
 level: menengah
-exercises: [dart-null-01, dart-null-02]
 tags: ["null", nullable, "?.", "??", "!", late]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [dart-null-03, dart-null-04, dart-null-05]
+updatedAt: 2026-12-24
 ---
 
-## Default: tidak boleh null
+## Tujuan
 
-<Compare>
-<Side title="String name" tone="teal">
+Kamu bisa memakai nilai yang mungkin kosong tanpa membuat program berhenti.
 
-Pasti berisi teks. `name = null` ditolak.
+## Sebelum mulai
 
-</Side>
-<Side title="String? nickname" tone="sun">
+Dart SDK dari [materi pertama](/belajar/dart/dasar-dart/halo-dart), dan folder `belajar-dart` terbuka di VS Code bersama terminalnya.
 
-Boleh null. Dart tidak mengizinkan `nickname.length` sebelum kamu menangani kemungkinan null.
+## Yang boleh kosong diberi `?`
 
-</Side>
-</Compare>
+Buat `note.dart`:
 
 ```dart
-String name = 'Rani';
-String? nickname;            // otomatis null
+void main() {
+  String? note;
+  print(note.length);
+}
+```
 
-print(name.length);
-print(nickname?.length);
-print(nickname ?? 'tanpa julukan');
-
-nickname ??= 'Ran';          // isi kalau masih null
-print(nickname);
+```bash
+dart run note.dart
 ```
 
 <Output>
-4
-null
-tanpa julukan
-Ran
+note.dart:3:14: Error: Property 'length' cannot be accessed on 'String?' because it is potentially null.
+Try accessing using ?. instead.
+  print(note.length);
+             ^^^^^^
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="a?.b">Kalau a null, hasilnya null</FlowStep>
-<FlowStep icon="check" title="a ?? b">Kalau a null, pakai b</FlowStep>
-<FlowStep icon="fix" title="a ??= b">Isi a dengan b kalau a masih null</FlowStep>
-<FlowStep icon="bug" title="a!">Paksa; crash kalau null</FlowStep>
-</Flow>
+`String?` berarti "teks, atau tidak ada". Dart menolak **sebelum** program jalan, karena `null` tidak punya `length`. `String` tanpa `?` tidak pernah `null`.
 
-## Pengecekan membuat tipe "naik kelas"
+## Lima cara menanganinya
+
+Buat `safe.dart`:
 
 ```dart
-void greet(String? name) {
-  if (name == null) {
-    print('Halo, tamu');
-    return;
-  }
-  print('Halo, ${name.toUpperCase()}');   // di sini name pasti String
+String greet(String? name) {
+  if (name == null) return 'Halo, pelanggan';
+  return 'Halo, ${name.toUpperCase()}';
+}
+
+void main() {
+  String? note;
+  print(note?.length);
+  print(note ?? 'Tidak ada catatan');
+
+  note ??= 'Tanpa gula';
+  print(note);
+
+  print(greet(null));
+  print(greet('Sari'));
 }
 ```
 
-## late: diisi nanti
+```bash
+dart run safe.dart
+```
+
+<Output>
+null
+Tidak ada catatan
+Tanpa gula
+Halo, pelanggan
+Halo, SARI
+</Output>
+
+| Tulisan | Artinya |
+|---|---|
+| `note?.length` | Kalau ada, ambil panjangnya. Kalau tidak, `null` |
+| `note ?? 'pengganti'` | Pakai pengganti kalau kosong |
+| `note ??= 'isi'` | Isi hanya kalau masih kosong |
+| `if (name == null) return` | Setelah baris ini, Dart tahu `name` pasti ada |
+| `note!` | "Percaya, ini pasti ada" |
+
+## Hati-hati dengan `!`
+
+Buat `bang.dart`:
 
 ```dart
-late String token;
-
-void login() {
-  token = 'abc123';
+void main() {
+  final prices = {'donut': 7000};
+  print(prices['pie']!);
 }
 ```
 
-`late` berjanji variabel pasti diisi sebelum dibaca. Kalau janji itu dilanggar, program error saat berjalan.
+```bash
+dart run bang.dart
+```
 
-<Callout type="warning">
-Tanda `!` dan `late` mematikan perlindungan null. Pakai seperlunya, utamakan `?.`, `??`, dan pengecekan `if`.
-</Callout>
+<Output>
+Unhandled exception:
+Null check operator used on a null value
+</Output>
+
+Tanda `!` mematikan pemeriksaan Dart. Kalau kamu salah, programnya berhenti. Pakai `??` atau `if` lebih dulu.
+
+<Exercise id="dart-null-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `can't be unconditionally accessed because the receiver can be 'null'` | Nilainya mungkin kosong | `?.`, `??`, atau periksa dengan `if` |
+| `Null check operator used on a null value` | `!` pada nilai yang kosong | Beri pengganti dengan `??` |
+| `Non-nullable variable must be assigned before it can be used` | Variabel belum diisi | Beri nilai awal |
 
 ## Ringkasan
 
 <Recap>
 
-- Tipe tanpa `?` tidak boleh null; `Tipe?` boleh.
-- `?.`, `??`, dan `??=` menangani null dengan aman.
-- Setelah `if (x != null)`, Dart tahu x bukan null.
-- `!` dan `late` boleh dipakai, tapi bisa membuat crash.
+- `?` di tipe berarti boleh kosong.
+- `?.` dan `??` untuk hampir semua keadaan.
+- `!` hanya kalau kamu benar-benar yakin.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dart-null-01" />
-<Exercise id="dart-null-02" />
+<Exercise id="dart-null-04" />
+
+<Exercise id="dart-null-05" />

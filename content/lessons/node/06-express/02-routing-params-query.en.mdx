@@ -1,143 +1,111 @@
 ---
-title: Params and Query
-description: Read the dynamic parts of an address with req.params and req.query to fetch one item or filter a list.
+title: "Params and Query"
+description: "One address for all cakes, and a search after the question mark."
 track: node
 module: Express
 order: 2
-duration: 14
 level: menengah
-exercises: [node-params-01, node-params-02, node-params-03]
 tags: [req.params, req.query, route, REST]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-params-04, node-params-05, node-params-06]
+updatedAt: 2026-12-24
 ---
 
-## An address that carries a message
+## Goal
 
-<Chat>
-<Say who="kamu">I want one route for all notes: `/notes/1`, `/notes/2`, and so on. Do I really write them one by one?</Say>
-<Say who="bit">No need. Mark the changing part with a colon, like `/notes/:id`. And for filtering such as `?sort=new`, there's the **query**.</Say>
-</Chat>
+`/menu/2` gives one cake, and `/menu?q=do` gives search results.
 
-## Analogy: a home address
+## Before you start
 
-<Flow>
-<FlowStep icon="home" title="/notes/5">Like "5 Rose Street": number 5 points to **one** house</FlowStep>
-<FlowStep icon="search" title="?sort=new&limit=3">Like a note on the envelope: how you want the goods presented</FlowStep>
-</Flow>
+The folder `learn-node` from [Install Node.js](/belajar/node/pengenalan/install-dan-repl), open in VS Code together with its terminal.
 
-- **Params** point to a specific resource, inside the path.
-- **Query** filters, sorts, or limits, after the `?` sign.
+## Two ways to put a value in an address
 
-## req.params
+Replace `app.js`:
 
 ```js
-const notes = [
-  { id: 1, title: "Buy eggs" },
-  { id: 2, title: "Pay electricity" },
+import express from "express";
+
+const app = express();
+
+const menu = [
+  { id: 1, name: "Donut", price: 7000 },
+  { id: 2, name: "Pie", price: 12000 },
+  { id: 3, name: "Tart", price: 15000 },
 ];
 
-app.get("/notes/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const note = notes.find((n) => n.id === id);
-  if (!note) return res.status(404).json({ error: "Not found" });
-  res.json(note);
+app.get("/menu", (req, res) => {
+  const { q = "", max } = req.query;
+  let found = menu.filter((cake) => cake.name.toLowerCase().includes(String(q).toLowerCase()));
+  if (max !== undefined) found = found.filter((cake) => cake.price <= Number(max));
+  res.json(found);
 });
+
+app.get("/menu/:id", (req, res) => {
+  const cake = menu.find((item) => item.id === Number(req.params.id));
+  if (!cake) return res.status(404).json({ error: "No such cake" });
+  res.json(cake);
+});
+
+app.listen(3000, () => console.log("http://localhost:3000"));
 ```
+
+```bash
+node app.js
+```
+
+[http://localhost:3000/menu/2](http://localhost:3000/menu/2):
 
 <Output>
-GET /notes/2  -> the note "Pay electricity"
-GET /notes/9  -> 404, error "Not found"
+&#123;"id":2,"name":"Pie","price":12000&#125;
 </Output>
 
-Values in `req.params` are **always strings**. Convert with `Number(...)` before comparing with a numeric id. This is one of the most common bugs.
+[http://localhost:3000/menu?max=12000](http://localhost:3000/menu?max=12000):
 
-## req.query
+<Output>
+[&#123;"id":1,"name":"Donut","price":7000&#125;,&#123;"id":2,"name":"Pie","price":12000&#125;]
+</Output>
 
-```js
-app.get("/notes", (req, res) => {
-  const { q, limit } = req.query;
-  let result = notes;
-  if (q) result = result.filter((n) => n.title.toLowerCase().includes(q.toLowerCase()));
-  if (limit) result = result.slice(0, Number(limit));
-  res.json(result);
-});
-```
+[http://localhost:3000/menu/99](http://localhost:3000/menu/99) answers with status 404:
 
-The address `/notes?q=buy&limit=5` fills `req.query` with `q: "buy"` and `limit: "5"`, strings again.
+<Output>
+&#123;"error":"No such cake"&#125;
+</Output>
 
-## What a query really is
+| | Params | Query |
+|---|---|---|
+| Address | `/menu/2` | `/menu?max=12000` |
+| You write | `"/menu/:id"` | Nothing |
+| You read | `req.params.id` | `req.query.max` |
+| For | **One** certain thing | Filtering, sorting, page numbers |
 
-A query is just `key=value` text separated by `&`. You can take it apart yourself:
+## It is all text
 
-<TryIt>
-```js
-function parseQuery(qs) {
-  const out = {};
-  if (!qs) return out;
-  for (const pair of qs.split("&")) {
-    const [k, v = ""] = pair.split("=");
-    out[decodeURIComponent(k)] = decodeURIComponent(v);
-  }
-  return out;
-}
+`req.params.id` holds `"2"`, not `2`. That is why you need `Number(req.params.id)`. Without it, `item.id === "2"` never matches.
 
-console.log(parseQuery("q=nasi%20goreng&limit=5"));
-console.log(typeof parseQuery("limit=5").limit);
-```
-</TryIt>
+A query can also come twice: `?q=a&q=b` gives an **array**. `String(q)` keeps `toLowerCase` from failing.
 
-Express does the same for you. Notice that `limit` stays a string.
-
-## Route order matters
-
-Express matches from top to bottom. Specific routes must come before dynamic ones:
-
-```js
-app.get("/notes/latest", latestHandler); // before :id
-app.get("/notes/:id", oneHandler);       // otherwise "latest" becomes an id
-```
-
-<Steps>
-
-1. Mark the dynamic part with `:name` in the route path.
-2. Read it with `req.params.name` and convert to the type you need.
-3. Read filters from `req.query`, giving defaults.
-4. Reply 404 when the data doesn't exist.
-
-</Steps>
+<Exercise id="node-params-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| Always a 404 | You compare text with a number | `Number(req.params.id)` |
+| `/menu/:id` catches `/menu/new` | Express uses the first match | Write `/menu/new` above it |
+| `Cannot set headers after they are sent` | No `return` after the 404 | `return res.status(404)...` |
 
-- `n.id === req.params.id`, comparing a number with a string so it never matches
-- Putting `/notes/:id` before `/notes/latest`
-- Assuming `req.query.limit` is already a number
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `n.id === Number(req.params.id)`
-- Specific routes on top, dynamic routes below
-- `Number(req.query.limit)` with a default
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `:name` in a path makes a dynamic segment, read through `req.params`.
-- The query after `?` is read through `req.query`.
-- Both are always strings, convert the type when needed.
-- Routes are matched from top to bottom.
+- `:id` for one thing, `?` for options.
+- Values from an address are always text, and can be anything.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="node-params-01" />
-<Exercise id="node-params-02" />
-<Exercise id="node-params-03" />
+<Exercise id="node-params-05" />
+
+<Exercise id="node-params-06" />

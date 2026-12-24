@@ -1,122 +1,160 @@
 ---
-title: Pewarisan, Interface, dan Polimorfisme
-description: Turunkan class dengan extends, timpa method dengan @Override, dan buat kontrak dengan interface.
+title: "Pewarisan dan Interface"
+description: "Satu daftar berisi kue dan paket hadiah, masing-masing menghitung harganya sendiri."
 track: java
 module: Pemrograman Berorientasi Objek
 order: 2
-duration: 9
 level: menengah
-exercises: [java-warisan-01, java-warisan-02]
 tags: [extends, super, Override, interface, implements, abstract, polymorphism]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-warisan-03, java-warisan-04, java-warisan-05]
+updatedAt: 2026-12-24
 ---
 
-## extends: mewarisi dari induk
+## Tujuan
+
+Kamu bisa menyimpan benda yang berbeda dalam satu daftar, dan memanggil method yang sama pada semuanya.
+
+## Sebelum mulai
+
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
+
+## Satu janji, banyak cara
+
+Buat `Shapes.java`:
 
 ```java
-class Animal {
-    protected String name;
+import java.util.List;
 
-    Animal(String name) { this.name = name; }
-
-    String sound() { return "..."; }
-
-    String introduce() { return name + " bilang " + sound(); }
+public class Shapes {
+    public static void main(String[] args) {
+        List<Product> order = List.of(new PlainCake(), new BirthdayCake(), new GiftBox(4));
+        for (Product product : order) {
+            System.out.println(product.label() + ": " + product.price());
+        }
+    }
 }
 
-class Cat extends Animal {
-    Cat(String name) { super(name); }
+interface Product {
+    int price();
 
-    @Override
-    String sound() { return "meong"; }
+    default String label() {
+        return "Produk";
+    }
 }
 
-class Duck extends Animal {
-    Duck(String name) { super(name); }
+class PlainCake implements Product {
+    @Override
+    public int price() {
+        return 7000;
+    }
 
     @Override
-    String sound() { return "kwek"; }
+    public String label() {
+        return "Kue";
+    }
+}
+
+class BirthdayCake extends PlainCake {
+    @Override
+    public int price() {
+        return super.price() * 10;
+    }
+}
+
+class GiftBox implements Product {
+    private final int cakes;
+
+    GiftBox(int cakes) {
+        this.cakes = cakes;
+    }
+
+    @Override
+    public int price() {
+        return cakes * 7000 + 5000;
+    }
 }
 ```
 
-<Flow>
-<FlowStep icon="user" title="Animal">name, sound(), introduce()</FlowStep>
-<FlowStep icon="home" title="Cat extends Animal">super(name) memanggil constructor induk</FlowStep>
-<FlowStep icon="fix" title="@Override">sound() diganti versinya sendiri</FlowStep>
-</Flow>
-
-## Polimorfisme
-
-```java
-Animal[] zoo = { new Cat("Oyen"), new Duck("Donal") };
-for (Animal a : zoo) {
-    System.out.println(a.introduce());
-}
+```bash
+java Shapes.java
 ```
 
 <Output>
-Oyen bilang meong
-Donal bilang kwek
+Kue: 7000
+Kue: 70000
+Produk: 33000
 </Output>
 
-<Scene action="happy" say="Satu panggilan, tiap hewan punya suaranya!">
-Variabel bertipe `Animal`, tapi Java memanggil `sound()` milik objek aslinya. Ini **polimorfisme**: kode yang sama bekerja untuk banyak jenis objek.
-</Scene>
+**Interface** adalah janji: "aku punya `price()`". Perulangannya tidak tahu mana kue dan mana paket. Yang jalan adalah milik objeknya sendiri, dan itu disebut **polimorfisme**.
 
-## interface: kontrak kemampuan
+| Kata | Artinya |
+|---|---|
+| `implements Product` | Aku memenuhi janji `Product` |
+| `extends PlainCake` | Aku mewarisi semua isi `PlainCake` |
+| `super.price()` | Panggil versi milik induk |
+| `default` | Isi bawaan di dalam interface |
+| `@Override` | Aku mengganti method dari atas |
+
+## `@Override` menangkap salah ketik
+
+Buat `Typo.java`:
 
 ```java
-interface Payable {
+interface Product {
     int price();
 }
 
-class Ticket implements Payable {
-    public int price() { return 25000; }
-}
+class Cake implements Product {
+    public int price() { return 7000; }
 
-class Snack implements Payable {
-    public int price() { return 8000; }
+    @Override
+    public int prise() { return 9000; }
 }
+```
 
-Payable[] cart = { new Ticket(), new Snack() };
-int total = 0;
-for (Payable p : cart) total += p.price();
-System.out.println(total);
+```bash
+javac Typo.java
 ```
 
 <Output>
-33000
+Typo.java:8: error: method does not override or implement a method from a supertype
+    @Override
+    ^
 </Output>
 
-<Compare>
-<Side title="extends (class)" tone="sky">
+## `extends` atau `implements`?
 
-"**adalah** sejenis". Hanya boleh satu induk.
+| | `extends` | `implements` |
+|---|---|---|
+| Berapa banyak | Satu | Beberapa |
+| Yang didapat | Isi dan data induknya | Daftar janji |
+| Cocok untuk | "X **adalah** Y" dengan kode yang sama | "X **bisa** Y" |
 
-</Side>
-<Side title="implements (interface)" tone="teal">
+Kalau ragu, mulai dari interface.
 
-"**bisa** melakukan". Satu class boleh memenuhi banyak interface.
+<Exercise id="java-warisan-03" />
 
-</Side>
-</Compare>
+## Kesalahan yang sering terjadi
 
-<Callout type="info">
-Class `abstract` adalah jalan tengah: boleh punya field dan method lengkap, tapi juga method tanpa isi yang wajib diisi turunannya. Class abstract tidak bisa dibuat objeknya dengan `new`.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `is not abstract and does not override abstract method price()` | Janjinya belum dipenuhi | Tulis method-nya |
+| `attempting to assign weaker access privileges; was public` | `public` kurang | Isi interface selalu `public` |
+| `method does not override or implement a method from a supertype` | Nama atau masukannya berbeda | Samakan |
 
 ## Ringkasan
 
 <Recap>
 
-- `class B extends A` mewarisi A; `super(...)` memanggil constructor induk.
-- `@Override` menandai method yang mengganti versi induk.
-- Polimorfisme: variabel tipe induk, perilaku sesuai objek aslinya.
-- `interface` adalah kontrak; class memenuhinya dengan `implements`.
+- Interface berisi janji, class memenuhinya.
+- Simpan sebagai `List<Product>`, setiap objek memakai versinya sendiri.
+- Selalu tulis `@Override`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-warisan-01" />
-<Exercise id="java-warisan-02" />
+<Exercise id="java-warisan-04" />
+
+<Exercise id="java-warisan-05" />

@@ -1,103 +1,121 @@
 ---
-title: Borrowing and References
-description: Lend values with & without moving ownership, change them through &mut, and learn the borrowing rules.
+title: "Borrowing"
+description: "Lend a value without giving up ownership."
 track: rust
 module: Ownership
 order: 2
-duration: 8
 level: menengah
-exercises: [rust-borrow-01, rust-borrow-02]
 tags: [borrowing, reference, "&", "&mut", "&str", slice]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [rust-borrow-03, rust-borrow-04, rust-borrow-05]
+updatedAt: 2026-12-24
 ---
 
-## Borrow, don't take
+## Goal
+
+You can lend data to a function, for reading or for changing.
+
+## Before you start
+
+Rust from the [first lesson](/belajar/rust/dasar-rust/halo-rust), and the folder `learn-rust` open in VS Code together with its terminal.
+
+## Borrow to read or to change
+
+Create `src/bin/borrow.rs`:
 
 ```rust
-fn count_letters(text: &String) -> usize {
+fn length(text: &str) -> usize {
     text.len()
 }
 
-let name = String::from("Rani");
-let n = count_letters(&name);
-println!("{name} has {n} letters");
-```
-
-<Output>
-Rani has 4 letters
-</Output>
-
-`&name` lends the name to the function. Ownership stays with `name`, so it's still usable afterwards.
-
-## A borrow that can change things
-
-```rust
-fn add_star(text: &mut String) {
-    text.push_str(" ★");
+fn add_sugar(cake: &mut String) {
+    cake.push_str(" sugar");
 }
 
-let mut title = String::from("Champion");
-add_star(&mut title);
-println!("{title}");
+fn main() {
+    let mut cake = String::from("Donut");
+    println!("{}", length(&cake));
+    add_sugar(&mut cake);
+    println!("{cake}");
+
+    let mut prices = vec![7000, 12000];
+    for price in &mut prices {
+        *price += 500;
+    }
+    println!("{prices:?}");
+
+    let first = &cake[..5];
+    println!("{first}");
+}
+```
+
+```bash
+cargo run -q --bin borrow
 ```
 
 <Output>
-Champion ★
+5
+Donut sugar
+[7500, 12500]
+Donut
 </Output>
 
-## The borrowing rules
+| You write | Meaning |
+|---|---|
+| `&cake` | Borrow it to read |
+| `&mut cake` | Borrow it to change it. `cake` has to be `let mut` |
+| `*price` | The value the borrow points to |
+| `&cake[..5]` | Borrow a part. It is called a **slice** |
 
-<Compare>
-<Side title="Many &" tone="teal" good>
+| Input type | Accepts |
+|---|---|
+| `&str` | Any text, also a `&String` |
+| `&[u32]` | Any list, also a `&Vec<u32>` |
 
-Any number of borrowers may **read** at once.
+## One that changes, or many that read
 
-</Side>
-<Side title="One &mut" tone="sun" good>
-
-Or exactly **one** borrower may **change** it, and nobody else borrows meanwhile.
-
-</Side>
-</Compare>
-
-<Chat>
-<Say who="kamu">Why so strict?</Say>
-<Say who="bit">Picture someone writing in a book while someone else reads it. These rules prevent **data races** at compile time, even in programs that run in parallel.</Say>
-</Chat>
-
-## &str: a slice of text
+Create `src/bin/clash.rs`:
 
 ```rust
-fn first_word(s: &str) -> &str {
-    s.split(' ').next().unwrap_or("")
+fn main() {
+    let mut prices = vec![7000, 12000];
+    let first = &prices[0];
+    prices.push(15000);
+    println!("{first}");
 }
-
-let line = String::from("hello world");
-println!("{}", first_word(&line));
-println!("{}", first_word("good morning"));
 ```
 
-<Output>
-hello
-good
-</Output>
+```bash
+cargo run -q --bin clash
+```
 
-<Callout type="tip">
-For text parameters you only read, use `&str`. The function then accepts both `&String` and text literals.
-</Callout>
+Rust refuses: `error[E0502]: cannot borrow prices as mutable because it is also borrowed as immutable`. The reason is real: a `push` may move the list elsewhere in memory, and `first` would point to a place that is empty. In C this program runs, and sometimes gives a garbage number.
+
+The solution: use `first` **before** the `push`, or copy the number with `let first = prices[0];`.
+
+<Exercise id="rust-borrow-03" />
+
+## Common mistakes
+
+| Message | Why | What to do |
+|---|---|---|
+| `E0502: cannot borrow as mutable because it is also borrowed as immutable` | Something is still reading | Finish the reading first |
+| `E0596: cannot borrow as mutable` | The variable is not `mut` | `let mut` |
+| `E0106: missing lifetime specifier` | A function gives a borrow without a clear source | Return a `String`, not a `&str` |
+| `byte index is not a char boundary` | A slice cuts a letter such as `é` in half | `text.chars().take(5)` |
 
 ## Summary
 
 <Recap>
 
-- `&x` borrows for reading, `&mut x` borrows for changing.
-- Borrowing doesn't move ownership.
-- Many `&` or one `&mut`, never both at once.
-- `&str` is a slice of text; great for parameters.
+- `&` reads, `&mut` changes.
+- Many readers, or one that changes. Never both.
+- A function that only reads takes a `&str` or `&[T]`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="rust-borrow-01" />
-<Exercise id="rust-borrow-02" />
+<Exercise id="rust-borrow-04" />
+
+<Exercise id="rust-borrow-05" />

@@ -1,217 +1,128 @@
 ---
-title: Modern CSS Features
-description: CSS nesting, @layer for controlling cascade order, and newer properties like aspect-ratio and color-mix.
+title: "Modern CSS features"
+description: "Nest rules, use :has() and check what browsers support."
 track: css
 module: Modern CSS
 order: 2
-duration: 14
 level: menengah
-exercises: [css-modern-01, css-modern-02, css-modern-03]
 tags: [nesting, layer, aspect-ratio, color-mix, logical-properties, modern-css]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [css-modern-05, css-modern-06, css-modern-07]
+updatedAt: 2026-12-24
 ---
 
-## CSS keeps evolving
+## Goal
 
-<Chat>
-<Say who="kamu">I keep hearing "CSS supports nesting now". What's different from before?</Say>
-<Say who="bit">You used to need Sass for nesting. Now browsers support it natively. And there are several other new features that are really useful — let's look at them one by one.</Say>
-</Chat>
+You can read and use three newer CSS features and check whether a feature is safe to use.
 
-## CSS Nesting: write child rules inside the parent
+## Before you start
 
-Before nesting, you had to repeat selectors:
+Open `style.css`. Update your browser: all three features only arrived in the last few years.
 
-<Compare>
-<Side title="Without nesting" tone="coral">
-
-```css
-.card { background: white; }
-.card h2 { font-size: 18px; }
-.card p  { color: #64748b; }
-.card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }
-```
-
-</Side>
-<Side title="With nesting" tone="teal" good>
-
-```css
-.card {
-  background: white;
-
-  h2 { font-size: 18px; }
-  p  { color: #64748b; }
-
-  &:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }
-}
-```
-
-</Side>
-</Compare>
-
-`&` means "the current parent selector." Without `&`, a child is assumed to be an element inside the parent.
+## Rules inside rules
 
 <TryIt>
+
 ```html
 <style>
-  .menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background: #f8fafc;
-    border-radius: 8px;
-    overflow: hidden;
+  .card {
+    padding: 12px;
+    border: 1px solid gray;
 
-    li {
-      border-bottom: 1px solid #e2e8f0;
-
-      &:last-child { border-bottom: none; }
-
-      a {
-        display: block;
-        padding: 10px 16px;
-        text-decoration: none;
-        color: #0f172a;
-
-        &:hover { background: #e0f2fe; color: #0369a1; }
-      }
-    }
+    h3 { color: firebrick; }
+    &:hover { background: #fef3c7; }
+    &.promo { border-color: firebrick; }
   }
 </style>
 
-<ul class="menu">
-  <li><a href="#">Home</a></li>
-  <li><a href="#">Menu</a></li>
-  <li><a href="#">Promotions</a></li>
-  <li><a href="#">Contact</a></li>
-</ul>
+<div class="card promo">
+  <h3>Pineapple tarts</h3>
+  <p>Filled with pineapple jam.</p>
+</div>
 ```
+
 </TryIt>
 
-## @layer: control cascade priority explicitly
+Everything about the card is in one place. `&` means "the selector outside", so `&:hover` equals `.card:hover`.
 
-<KeyTerm term="@layer">Lets you group CSS rules into layers with an ordering you define. Useful for managing CSS from multiple sources.</KeyTerm>
+`&.promo` without a space means the same element. `& .promo` with a space means inside it.
 
-```css
-/* Order: reset is weakest, utilities are strongest */
-@layer reset, components, utilities;
+One level is enough. Any deeper and the selectors become too strong to override.
 
-@layer reset {
-  * { box-sizing: border-box; }
-  h1 { margin: 0; }
-}
-
-@layer components {
-  .btn { padding: 8px 16px; }
-}
-
-@layer utilities {
-  .mt-4 { margin-top: 16px; }
-}
-```
-
-Rules in a later layer win, regardless of specificity. Rules outside any `@layer` always beat all layers.
-
-## aspect-ratio: automatic aspect ratios
-
-<KeyTerm term="aspect-ratio">Maintains an element's width-to-height ratio automatically. `aspect-ratio: 16/9` keeps an element widescreen-shaped.</KeyTerm>
+## Choosing a parent
 
 <TryIt>
+
 ```html
 <style>
-  .video-container {
-    aspect-ratio: 16 / 9;
-    background: #0f172a;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    max-width: 400px;
-  }
-
-  .square-photo {
-    aspect-ratio: 1;
-    object-fit: cover;
-    width: 120px;
-    border-radius: 50%;
-    margin-top: 12px;
-  }
+  .field { padding: 8px; border: 2px solid gray; }
+  .field:has(input:checked) { border-color: seagreen; background: #dcfce7; }
 </style>
 
-<div class="video-container">▶ 16:9 Video</div>
-<img class="square-photo" src="https://picsum.photos/id/64/300/300" alt="Profile photo">
+<div class="field">
+  <label><input type="checkbox" /> Gift wrap</label>
+</div>
 ```
+
 </TryIt>
 
-Before `aspect-ratio`, you needed the hard-to-read `padding-top: 56.25%` trick. One property is now enough.
+`:has()` selects an element by what is **inside** it. That used to need JavaScript.
 
-## color-mix(): blend colors directly in CSS
+## Mixing colours
 
-<TryIt>
-```html
-<style>
-  :root {
-    --brand: #0d9488;
-    --brand-light: color-mix(in srgb, var(--brand) 20%, white);
-    --brand-dark: color-mix(in srgb, var(--brand) 70%, black);
-  }
+`color-mix(in oklab, var(--brand), black 20%)` makes the main colour 20% darker. Perfect for `:hover`: it always follows `--brand`.
 
-  .chip {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    margin: 4px;
-  }
-</style>
-
-<span class="chip" style="background: var(--brand); color: white;">Original brand</span>
-<span class="chip" style="background: var(--brand-light); color: #0d9488;">Light version</span>
-<span class="chip" style="background: var(--brand-dark); color: white;">Dark version</span>
-```
-</TryIt>
-
-## Logical properties: going international
-
-Logical properties use `start`/`end` instead of `left`/`right`, so they automatically work for right-to-left (RTL) languages:
-
-```css
-/* Physical — assumes LTR */
-padding-left: 16px;
-margin-right: 8px;
-border-left: 2px solid red;
-
-/* Logical — correct for both LTR and RTL */
-padding-inline-start: 16px;
-margin-inline-end: 8px;
-border-inline-start: 2px solid red;
-```
-
-<Callout type="tip">
-For projects that only support one language (LTR), physical properties are fine. Use logical properties if your project supports Arabic, Hebrew or Persian.
-</Callout>
+## Is it safe to use?
 
 <Steps>
 
-1. Use CSS nesting to write child rules inside the parent — cleaner and easier to move around.
-2. Use `@layer` when combining CSS from libraries, frameworks and your own code.
-3. Use `aspect-ratio` to maintain proportions for images and video containers.
-4. Explore `color-mix()` for color variations without external tools.
+1. Open [caniuse.com](https://caniuse.com) and type the feature's name, such as `css nesting`.
+2. Green means supported. Look at the versions, above all Safari on iPhone.
+3. On [MDN](https://developer.mozilla.org) each page has a **Baseline** label. "Widely available" means safe.
 
 </Steps>
 
+If some browsers lack it, write the old way first, then the new way inside `@supports`:
+
+```css
+.button:hover { background: #7c2d12; }
+
+@supports (color: color-mix(in oklab, red, blue)) {
+  .button:hover { background: color-mix(in oklab, var(--brand), black 20%); }
+}
+```
+
+## Do it in your project
+
+<Steps>
+
+1. Gather the `.card` rules into one nested block.
+2. Use `:has()` to mark a form field whose checkbox is ticked.
+
+</Steps>
+
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| `& .promo` misses the offer card | The space means "inside" | `&.promo` |
+| Nested rules are hard to override | They go too deep | One level at most |
+| A feature does not work on an old phone | Its browser does not support it | Give the old way before `@supports` |
+
+## Summary
+
 <Recap>
 
-- CSS nesting allows child selectors inside the parent; `&` refers to the parent selector.
-- `@layer` gives you explicit control over cascade ordering between groups of rules.
-- `aspect-ratio: 16/9` maintains the aspect ratio without a padding trick.
-- `color-mix()` blends two colors directly in CSS, useful for theme variations.
+- `&` means the selector outside.
+- `:has()` selects a parent by its content.
+- Check support on caniuse or MDN.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-modern-01" />
-<Exercise id="css-modern-02" />
-<Exercise id="css-modern-03" />
+<Exercise id="css-modern-05" />
+
+<Exercise id="css-modern-06" />
+
+<Exercise id="css-modern-07" />

@@ -1,195 +1,135 @@
 ---
-title: While Loops
-description: Repeat as long as a condition holds with while, avoid infinite loops, and choose between for and while.
+title: "While"
+description: "Repeat as long as a condition holds, and stop safely."
 track: python
 module: Loops
 order: 2
-duration: 13
 level: pemula
-exercises: [python-while-01, python-while-02, python-while-03]
 tags: [while, loops]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-while-05, python-while-06, python-while-07]
+updatedAt: 2026-12-24
 ---
 
-## Repeat while still...
+## Goal
 
-<Chat>
-<Say who="kamu">What if I don't know how many times to repeat? Like saving until I have enough for new shoes.</Say>
-<Say who="bit">That's the job of `while`. It means "**as long as** this condition is true, keep repeating". The moment it turns False, the loop stops.</Say>
-</Chat>
+You can repeat code even if you do not know how many rounds you need.
 
-`for` fits when you know the sequence: 10 times, every letter, every item. `while` fits when you only know **when to stop**. Like eating bakso: you don't count spoonfuls, you keep eating **while** the bowl isn't empty.
+## Before you start
 
-<Flow>
-<FlowStep icon="search" title="Check">Still True?</FlowStep>
-<FlowStep icon="code" title="Yes">Run the block, then check again</FlowStep>
-<FlowStep icon="check" title="No">Leave the loop</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## The basic form
+## As long as
+
+Rani saves 150,000 a week. How many weeks until she can buy a 700,000 oven?
 
 <TryIt>
-```python
-count = 1
-while count <= 5:
-    print("Hitungan", count)
-    count += 1
-print("Selesai")
+
+```py
+saved = 0
+weeks = 0
+
+while saved < 700000:
+    saved += 150000
+    weeks += 1
+
+print(weeks, "weeks, saved", saved)
 ```
+
 </TryIt>
 
-<MemorySteps code={`count = 1\nwhile count <= 3:\n    print(count)\n    count += 1\nprint("Selesai")`} steps={[{ line: 1, vars: { count: "1" } }, { line: 2, note: "1 <= 3? True, enter the block." }, { line: 3, out: "1" }, { line: 4, vars: { count: "2" } }, { line: 2, note: "2 <= 3? True." }, { line: 3, out: "2" }, { line: 4, vars: { count: "3" } }, { line: 2, note: "3 <= 3? True." }, { line: 3, out: "3" }, { line: 4, vars: { count: "4" } }, { line: 2, note: "4 <= 3? False. Leave the loop." }, { line: 5, out: "Selesai" }]} />
-
-Every `while` needs three parts:
-
-<Steps>
-
-1. **Setup**: a variable set before the loop (`count = 1`).
-2. **Condition**: checked before every round (`count <= 5`).
-3. **Change**: something inside the block that eventually makes the condition False (`count += 1`).
-
-</Steps>
-
-## Example: saving until there's enough
-
-<TryIt>
-```python
-savings = 0
-target = 450000
-week = 0
-while savings < target:
-    savings += 75000
-    week += 1
-print(f"Butuh {week} minggu, tabungan Rp{savings:,}")
-```
-</TryIt>
-
-We don't know up front how many weeks it takes. `while` finds out.
-
-## Danger: the infinite loop
-
-Forget the **change** part and the condition never becomes False, so the program spins forever.
-
-```python
-count = 1
-while count <= 5:
-    print(count)
-    # forgot count += 1, so this never stops!
-```
-
-<Callout type="warning">
-If your program suddenly goes quiet and never finishes, it's probably stuck in an infinite loop. On your computer, press `Ctrl + C` to stop it. Try It on Coding Class has a time limit, so the program is stopped automatically.
-</Callout>
-
-## The menu pattern: while True
-
-Sometimes a loop is made "endless" on purpose with `while True`, then stopped from inside with `break` (covered fully in the next lesson). It's a common pattern for menus that keep asking until the user chooses to quit.
-
-```python
-while True:
-    choice = input("Ketik 'q' untuk keluar: ")
-    if choice == "q":
-        break
-    print("Kamu mengetik", choice)
-print("Sampai jumpa!")
-```
-
-<Output>
-Ketik 'q' untuk keluar: halo
-Kamu mengetik halo
-Ketik 'q' untuk keluar: q
-Sampai jumpa!
-</Output>
-
-Since `input()` can't be used in Try It, we fake the answers with a prepared list of typed values:
-
-<TryIt>
-```python
-typed = ["halo", "apa kabar", "q"]  # pretend input
-i = 0
-while True:
-    choice = typed[i]
-    i += 1
-    if choice == "q":
-        break
-    print("Kamu mengetik", choice)
-print("Sampai jumpa!")
-```
-</TryIt>
-
-## Example: counting digits
-
-<TryIt>
-```python
-number = 2026
-digits = 0
-while number > 0:
-    number //= 10
-    digits += 1
-print("Banyak digit:", digits)
-```
-</TryIt>
+The condition is checked **before** every round. Once it is false, Python moves on below.
 
 ## For or while?
 
-<Compare>
-<Side title="Use for" tone="sky">
+| Situation | Use |
+|---|---|
+| You know the number of rounds, or go through a list | `for` |
+| You wait for something to happen | `while` |
 
-- The number of rounds is known.
-- Going through each member of a sequence: letters, `range` numbers, list items.
+## The loop that never stops
 
-</Side>
-<Side title="Use while" tone="sun">
+```py
+stock = 5
+while stock > 0:
+    print(stock)
+```
 
-- You only know when to stop.
-- Waiting for something to happen: a target reached, the user typing quit.
+Nothing changes `stock`, so the condition is always true. In a terminal, stop it with `Ctrl + C`. This page stops it for you after 5 seconds.
 
-</Side>
-</Compare>
+Every `while` needs three things: a **start**, a **condition** and a **change** inside.
+
+## Ask until it is right
+
+<TryIt input="0|abc|6">
+
+```py
+qty = 0
+while qty < 1:
+    text = input("Amount: ")
+    if text.isdigit():
+        qty = int(text)
+    else:
+        print("Write a number")
+
+print("Okay,", qty)
+```
+
+</TryIt>
+
+Three answers are ready: `0`, `abc` and `6`. The first two are refused.
+
+## A menu that comes back
+
+<TryIt input="1|1|2">
+
+```py
+total = 0
+choice = ""
+
+while choice != "2":
+    print("1. Add a donut   2. Done")
+    choice = input("Choose: ")
+    if choice == "1":
+        total += 4000
+
+print("Total:", total)
+```
+
+</TryIt>
+
+## Do it in your project
+
+<Steps>
+
+1. In `till.py`, wrap the question about the amount in a `while`, like "Ask until it is right".
+2. Answer with letters, 0 and a proper number.
+3. Make an endless loop on purpose and stop it with `Ctrl + C`. Now you know what to do when it happens by accident.
+
+</Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| It never stops | The value in the condition does not change | Change it inside the loop |
+| It never runs | The condition is false from the start | Check the first value |
+| One round too many | `<=` where you meant `<` | Try the value on the limit |
 
-```python
-n = 10
-while n > 0:
-    print(n)
-n -= 1
-```
-
-`n -= 1` isn't indented, so it's outside the block. The loop never stops.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-n = 10
-while n > 0:
-    print(n)
-    n -= 1
-```
-
-The change is inside the block, so `n` drops every round.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `while condition:` repeats as long as the condition is True.
-- It needs setup, a condition, and a change inside the block.
-- Forgetting the change causes an infinite loop.
-- `while True` with `break` suits menus.
-- Use `for` when the count is known, `while` when you only know when to stop.
+- `while` repeats as long as its condition is true.
+- Something inside must change.
+- `Ctrl + C` stops a program in the terminal.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="python-while-01" />
-<Exercise id="python-while-02" />
-<Exercise id="python-while-03" />
+<Exercise id="python-while-05" />
+
+<Exercise id="python-while-06" />
+
+<Exercise id="python-while-07" />

@@ -1,198 +1,79 @@
 ---
-title: push, pull, dan fetch
-description: Mengirim commit ke GitHub dengan push, mengambil commit terbaru dengan pull, dan mengintip dulu dengan fetch.
+title: "push, fetch, dan pull"
+description: "Kirim commit-mu, ambil milik temanmu, dan atasi push yang ditolak."
 track: git
 module: GitHub
 order: 2
-duration: 16
 level: pemula
-exercises: [git-push-01, git-push-02, git-push-03]
 tags: [github, push, pull, fetch, upstream]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-push-04, git-push-05, git-push-06]
+updatedAt: 2026-12-24
 ---
 
-## Kirim dan ambil
+## Tujuan
 
-<Chat>
-<Say who="kamu">Remote sudah tersambung. Terus gimana commit-ku sampai di GitHub?</Say>
-<Say who="bit">`git push` **mengirim** commit dari laptop ke GitHub. `git pull` **mengambil** commit baru dari GitHub ke laptop. Dua perintah ini yang membuatmu dan timmu tetap sinkron.</Say>
-</Chat>
+Kamu bisa mengirim dan mengambil commit, dan tahu harus apa saat push ditolak.
 
-<Scene action="carry" say="Antar ke gudang, ambil dari gudang.">
+## Sebelum mulai
 
-Bayangkan warung Bu Siti punya **gudang pusat**. Setiap sore Rani mengantar catatan penjualannya ke gudang (push). Setiap pagi Budi mengambil catatan terbaru dari gudang sebelum mulai bekerja (pull). Gudang itu adalah GitHub.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Mengirim
 
-<Flow>
-<FlowStep icon="desktop" title="Laptop Rani">Commit baru dibuat secara lokal</FlowStep>
-<FlowStep icon="walk" title="git push">Commit dikirim ke origin</FlowStep>
-<FlowStep icon="globe" title="GitHub">Sekarang punya commit Rani</FlowStep>
-<FlowStep icon="walk" title="git pull">Budi mengambil commit itu</FlowStep>
-<FlowStep icon="desktop" title="Laptop Budi">Sama dengan GitHub</FlowStep>
-</Flow>
+<Run before={"git init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit remote add origin https://github.com/rani/toko.git"} cmd={"git push -u origin main\ngit status"} />
 
-## Push pertama
+`-u` membuat Git mengingat pasangan `main` dengan `origin/main`. Berikutnya cukup `git push`.
 
-```bash
-git push -u origin main
-```
+Yang terkirim adalah **commit**, bukan file yang baru diubah. Belum di-commit berarti belum terkirim.
 
-<Output>
-Enumerating objects: 9, done.
-Counting objects: 100% (9/9), done.
-Writing objects: 100% (9/9), 1.24 KiB, done.
-To https://github.com/raniputri/resep-rani.git
- [new branch]      main -> main
-branch 'main' set up to track 'origin/main'.
-</Output>
+## Mengambil
 
-```text
-git push -u origin main
-│    │   │  │      └─ branch yang dikirim
-│    │   │  └─ ke remote mana
-│    │   └─ ingat pasangan ini (upstream)
-│    └─ kirim
-└─ git
-```
+<Run before={"git init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit remote add origin https://github.com/rani/toko.git\ngit push -u origin main\ncd ..\ngit clone -q https://github.com/rani/toko.git budi\ncd budi\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Tambah tart\"\ngit push -q\ncd ../toko"} cmd={"git fetch\ngit status\ngit pull\ncat menu.txt"} />
 
-Opsi `-u` (upstream) cukup dipakai **sekali**. Git mengingat bahwa `main` di laptop berpasangan dengan `main` di origin. Push selanjutnya cukup:
+| Perintah | Yang terjadi |
+|---|---|
+| `git fetch` | Commit baru diambil, tapi foldermu tidak berubah |
+| `git pull` | Diambil **dan** digabungkan ke foldermu |
 
-```bash
-git push
-```
+## Push yang ditolak
 
-Buka halaman repo di GitHub dan muat ulang. File dan commit-mu sudah ada di sana!
+Budi sudah mengirim commit yang belum kamu punya. Git menolak supaya commit Budi tidak tertimpa:
 
-## Siklus harian
+<Run before={"git init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit remote add origin https://github.com/rani/toko.git\ngit push -u origin main\ncd ..\ngit clone -q https://github.com/rani/toko.git budi\ncd budi\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Tambah tart\"\ngit push -q\ncd ../toko"} cmd={"echo \"Buka 08.00\" > jam.txt\ngit add jam.txt\ngit commit -m \"Tambah jam buka\"\ngit push\ngit pull --no-rebase --no-edit\ngit push"} />
 
-<Steps>
+Solusinya selalu sama: ambil dulu, lalu kirim lagi. `--no-rebase` memilih penggabungan dengan merge. Kalau baris yang sama berubah, selesaikan [konfliknya](/belajar/git/branch/konflik) dulu.
 
-1. Pagi: `git pull` untuk mengambil perubahan teman.
-2. Kerja: ubah file, `git add`, `git commit`, ulangi.
-3. Sore: `git push` untuk mengirim commit-mu.
+<Callout type="warning">
+Jangan "memperbaiki" penolakan dengan `git push --force`. Itu menghapus commit temanmu di GitHub.
+</Callout>
 
-</Steps>
+## Praktik
 
-## Pull: mengambil yang baru
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-Budi menambah halaman promo dan sudah push. Rani mengambilnya:
+<Exercise id="git-push-04" />
 
-```bash
-git pull
-```
+## Kesalahan yang sering terjadi
 
-<Output>
-Updating c41f9a2..b72e5d8
-Fast-forward
- promo.html | 20 ++++++++++++++++++++
- 1 file changed, 20 insertions(+)
- create mode 100644 promo.html
-</Output>
-
-`git pull` sebenarnya dua langkah dalam satu perintah: **fetch** (unduh commit baru) lalu **merge** (gabungkan ke branch-mu). Karena itu, konflik juga bisa muncul saat pull, dan cara menyelesaikannya sama seperti di modul Branch.
-
-## Fetch: mengintip dulu
-
-```text
-git fetch  = unduh kabar terbaru, belum mengubah file-mu
-git pull   = git fetch + git merge
-```
-
-```bash
-git fetch
-git status
-```
-
-<Output>
-On branch main
-Your branch is behind 'origin/main' by 2 commits, and can be fast-forwarded.
-</Output>
-
-`origin/main` adalah catatan laptopmu tentang posisi `main` di GitHub. Lihat dulu apa isinya, baru putuskan:
-
-```bash
-git log --oneline main..origin/main
-```
-
-## Gambaran lengkap
-
-```text
- Laptop                                      GitHub (origin)
- ┌─────────────────────────────┐            ┌──────────────┐
- │ working dir → staging → repo│ ── push ─▶ │ repo         │
- │                    ▲        │            │              │
- │                    └────────│◀─ pull ─── │              │
- └─────────────────────────────┘            └──────────────┘
-```
-
-Push dan pull hanya memindahkan **commit**. Perubahan yang belum di-commit tetap tinggal di laptop.
-
-## Push ditolak?
-
-Ini pesan yang pasti akan kamu temui:
-
-```text
- ! [rejected]        main -> main (fetch first)
-error: failed to push some refs to 'https://github.com/raniputri/resep-rani.git'
-hint: Updates were rejected because the remote contains work that you do
-hint: not have locally.
-```
-
-Artinya: GitHub punya commit yang belum ada di laptopmu (misalnya push dari Budi). Git menolak supaya commit Budi tidak tertimpa.
-
-```text
-GitHub:  A──B──C──F        (F dari Budi)
-Laptop:  A──B──C──D        (D milikmu)
-```
-
-Solusinya: ambil dulu, gabungkan, baru kirim.
-
-```bash
-git pull
-git push
-```
-
-<Compare>
-<Side title="Berbahaya" tone="coral" good={false}>
-
-- `git push --force` saat ditolak: commit Budi terhapus dari GitHub
-- Bekerja seharian tanpa pull, lalu konflik besar
-- Mengira `git commit` sudah mengirim ke GitHub
-
-</Side>
-<Side title="Aman" tone="teal" good>
-
-- Ditolak? `git pull`, selesaikan konflik kalau ada, lalu `git push`
-- Pull di awal setiap sesi kerja
-- Ingat: commit = simpan di laptop, push = kirim ke GitHub
-
-</Side>
-</Compare>
-
-## Push branch lain
-
-Branch fitur juga bisa dikirim, dan ini cara kerja tim yang akan kamu pelajari di modul berikutnya:
-
-```bash
-git switch -c fitur-kontak
-git push -u origin fitur-kontak
-```
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `has no upstream branch` | Push pertama tanpa `-u` | `git push -u origin main` |
+| `rejected (fetch first)` | GitHub punya commit baru | `git pull`, lalu `git push` |
+| `src refspec main does not match any` | Belum ada commit, atau branch-nya `master` | Commit dulu, atau `git branch -M main` |
 
 ## Ringkasan
 
 <Recap>
 
-- `git push -u origin main` mengirim commit dan mengingat pasangan branch. Selanjutnya cukup `git push`.
-- `git pull` = `git fetch` + `git merge`. Konflik bisa muncul saat pull.
-- `git fetch` hanya mengunduh kabar, tidak mengubah file-mu.
-- Push ditolak berarti GitHub punya commit baru. Pull dulu, baru push.
-- Hindari `git push --force` di branch bersama.
+- Pertama `git push -u origin main`, setelah itu `git push`.
+- `fetch` hanya mengambil, `pull` juga menggabungkan.
+- Ditolak? `pull` dulu, jangan `--force`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-push-01" />
-<Exercise id="git-push-02" />
-<Exercise id="git-push-03" />
+<Exercise id="git-push-05" />
+
+<Exercise id="git-push-06" />

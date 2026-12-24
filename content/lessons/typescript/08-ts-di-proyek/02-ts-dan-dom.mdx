@@ -1,147 +1,149 @@
 ---
-title: TypeScript dan DOM
-description: Mengambil elemen halaman dengan aman, tipe elemen spesifik, pemeriksaan null, dan tipe event.
+title: "TypeScript di Halaman Web"
+description: "Buat proyek web bertipe, dan tangani elemen yang mungkin tidak ada."
 track: typescript
 module: TypeScript di Proyek
 order: 2
-duration: 14
 level: menengah
-exercises: [typescript-config-01, typescript-dom-02, typescript-dom-03]
 tags: [DOM, querySelector, HTMLInputElement, event, "null"]
-updatedAt: 2026-12-07
+duration: 25
+exercises: [typescript-dom-04, typescript-dom-05, typescript-dom-06]
+updatedAt: 2026-12-24
 ---
 
-## Halaman web penuh kemungkinan "tidak ada"
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku ambil input dengan `querySelector`, lalu mengisi `input.value`, dan TypeScript marah. Padahal inputnya jelas ada di HTML!</Say>
-<Say who="bit">Kamu tahu, tapi TypeScript tidak bisa membaca HTML-mu. Baginya, `querySelector` bisa saja tidak menemukan apa pun, jadi hasilnya mungkin `null`. Dan elemennya baru bertipe `Element` yang umum.</Say>
-</Chat>
+Kamu punya halaman pesanan yang ditulis dengan TypeScript dan berjalan di browser.
 
-Seperti mencari barang di gudang lewat nomor rak: bisa jadi raknya kosong, dan kamu belum tahu barang apa yang ada di dalamnya.
+## Sebelum mulai
 
-## Dua hal yang perlu diurus
+Browser tidak bisa menjalankan `.ts`. **Vite** mengubahnya untukmu, dan memuat ulang halaman setiap kali kamu menyimpan.
 
-```ts
-const input = document.querySelector("#qty");
-// type: Element | null
+## 1. Buat proyek web
 
-input.value = "3";
+```bash
+npm create vite@latest toko-web -- --template vanilla-ts
+cd toko-web
+npm install
+npm run dev
 ```
 
-<Output>
-error TS18047: 'input' is possibly 'null'.
-</Output>
+Kalau ditanya soal hal lain, tekan Enter untuk pilihan bawaannya. Buka alamat yang tampil, biasanya [http://localhost:5173](http://localhost:5173).
 
-1. Pastikan elemennya **ada** (bukan null).
-2. Beri tahu **jenis elemennya** supaya properti khususnya dikenali.
+## 2. Halamannya
 
-```ts
-const input = document.querySelector<HTMLInputElement>("#qty");
+Di `index.html`, ganti isi `<body>`:
 
-if (input !== null) {
-  input.value = "3";   // ok: HTMLInputElement
-}
+```html
+<form id="order">
+  <label>Kue <input name="name" required /></label>
+  <label>Jumlah <input name="quantity" type="number" min="1" value="1" /></label>
+  <button>Tambah</button>
+</form>
+<ul id="list"></ul>
+<script type="module" src="/src/main.ts"></script>
 ```
 
-Selain `querySelector<T>`, kamu juga bisa memakai `as HTMLInputElement`, tapi itu hanya "kata saya" kepada TypeScript, tanpa pemeriksaan. Pakai hanya bila kamu yakin.
+## 3. Kodenya
 
-<DomTree html={`<form id="order"><input id="qty"><button>Pesan</button></form>`} />
-
-## Tipe elemen yang sering dipakai
-
-<Flow>
-<FlowStep icon="code" title="HTMLInputElement">punya `value`, `checked`</FlowStep>
-<FlowStep icon="puzzle" title="HTMLButtonElement">punya `disabled`</FlowStep>
-<FlowStep icon="list" title="HTMLFormElement">punya `elements`, `reset()`</FlowStep>
-<FlowStep icon="desktop" title="HTMLElement">dasar semua elemen HTML</FlowStep>
-</Flow>
-
-## Event
-
-Saat memasang `addEventListener`, tipe event dipilih dari nama event-nya:
+Ganti seluruh isi `src/main.ts`:
 
 ```ts
 const form = document.querySelector<HTMLFormElement>("#order");
+const list = document.querySelector<HTMLUListElement>("#list");
 
-form?.addEventListener("submit", (e) => {
-  e.preventDefault();          // e: SubmitEvent
-  console.log("Dikirim");
-});
+if (!form || !list) {
+  throw new Error("Form atau daftarnya tidak ada di HTML");
+}
 
-const qty = document.querySelector<HTMLInputElement>("#qty");
-qty?.addEventListener("input", (e) => {
-  const target = e.target as HTMLInputElement;
-  console.log(target.value);
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = new FormData(form);
+  const name = String(data.get("name") ?? "").trim();
+  const quantity = Number(data.get("quantity"));
+  if (!name || !Number.isInteger(quantity) || quantity < 1) return;
+
+  const item = document.createElement("li");
+  item.textContent = `${quantity} × ${name}`;
+  list.append(item);
+  form.reset();
 });
 ```
 
-Tanda `?.` melewati pemanggilan bila elemennya `null`. Hasil kompilasinya adalah JavaScript biasa yang bisa kamu jalankan di sini:
+Isi form dan tekan **Tambah**. Pesanannya muncul di daftar.
 
-<TryIt>
-```html
-<input id="qty" value="2">
-<button id="go">Hitung</button>
-<p id="out"></p>
-<script>
-  const input = document.querySelector("#qty");
-  const out = document.querySelector("#out");
-  document.querySelector("#go").addEventListener("click", () => {
-    if (input !== null && out !== null) {
-      out.textContent = "Total: Rp" + Number(input.value) * 8000;
-    }
-  });
-</script>
-```
-</TryIt>
+## Dua hal yang selalu ditanyakan TypeScript
 
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
+**Apakah elemennya ada?** `querySelector` bisa memberi `null`:
 
 ```ts
-const el = document.querySelector("#qty")!;
-el.value = "1";
-const n: number = input.value;
+const input = document.querySelector("#name");
+
+console.log(input.value);
 ```
 
-</Side>
-<Side title="Benar" tone="teal" good>
+<Output>
+src/main.ts:3:13 - error TS18047: 'input' is possibly 'null'.
+src/main.ts:3:19 - error TS2339: Property 'value' does not exist on type 'Element'.
+</Output>
+
+**Elemen jenis apa?** Setelah `null` ditangani, tinggal satu:
 
 ```ts
-const el = document.querySelector<HTMLInputElement>("#qty");
-if (el) el.value = "1";
-const n: number = Number(input.value);
+const input = document.querySelector("#name");
+
+if (input) {
+  console.log(input.value);
+}
 ```
 
-</Side>
-</Compare>
+<Output>
+src/main.ts:4:21 - error TS2339: Property 'value' does not exist on type 'Element'.
+</Output>
 
-Tanda `!` memaksa TypeScript diam, dan kalau elemennya benar-benar tidak ada, program tetap error saat berjalan. Dan `value` selalu berupa teks.
+`Element` tidak punya `value`. Sebutkan jenisnya: `querySelector<HTMLInputElement>("#name")`. TypeScript percaya padamu, jadi pastikan `#name` memang sebuah input.
 
-<Steps>
+| Elemen | Tipenya |
+|---|---|
+| `<input>` | `HTMLInputElement` |
+| `<button>` | `HTMLButtonElement` |
+| `<form>` | `HTMLFormElement` |
+| `<a>` | `HTMLAnchorElement` |
 
-1. Ambil elemen dengan `querySelector<TipeElemen>`.
-2. Cek bukan `null` (`if`) atau pakai `?.`.
-3. Ingat `value` bertipe string; ubah dengan `Number()`.
-4. Tipe event ikut dari nama event.
+## Siapa yang diklik?
 
-</Steps>
+`event.target` bisa elemen apa saja. Periksa dengan `instanceof`:
+
+```ts
+document.addEventListener("click", (event) => {
+  if (event.target instanceof HTMLButtonElement) {
+    console.log(event.target.value);
+  }
+});
+```
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `is possibly 'null'` | Elemen mungkin tidak ada | Periksa sekali di awal, seperti di contoh |
+| `Property 'value' does not exist on type 'Element'` | Jenis elemen belum disebut | `querySelector<HTMLInputElement>` |
+| Halaman memuat ulang saat form dikirim | `preventDefault` kurang | Panggil di baris pertama |
+
+<Exercise id="typescript-dom-04" />
 
 ## Ringkasan
 
 <Recap>
 
-- `querySelector` mengembalikan `Element | null`.
-- Beri tipe elemen lewat generic: `querySelector<HTMLInputElement>`.
-- Cek `null` sebelum memakai, atau pakai `?.`.
-- Tipe event disimpulkan dari nama event.
+- Vite menjalankan TypeScript di browser.
+- Periksa `null`, dan sebutkan jenis elemennya.
+- Untuk `event.target`, pakai `instanceof`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-config-01" />
-<Exercise id="typescript-dom-02" />
-<Exercise id="typescript-dom-03" />
+<Exercise id="typescript-dom-05" />
+
+<Exercise id="typescript-dom-06" />

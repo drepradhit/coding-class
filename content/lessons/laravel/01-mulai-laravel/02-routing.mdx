@@ -1,109 +1,133 @@
 ---
-title: Routing
-description: Petakan URL ke kode dengan Route::get dan Route::post, tangkap parameter, beri nama route, dan kelompokkan.
+title: "Routing"
+description: "Tentukan alamat apa saja yang dimiliki aplikasimu, dan apa jawabannya."
 track: laravel
 module: Mulai Laravel
 order: 2
-duration: 9
 level: menengah
-exercises: [laravel-route-01, laravel-route-02]
 tags: [route, routes/web.php, parameter, named route, http method]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [laravel-route-04, laravel-route-05, laravel-route-06, laravel-route-07]
+updatedAt: 2026-12-24
 ---
 
-## URL masuk, kode menjawab
+## Tujuan
 
-<Scene action="walk" say="Ke mana URL ini harus pergi?">
-Route adalah papan penunjuk jalan. Setiap URL yang dibuka pengguna dicocokkan dengan daftar di `routes/web.php`, lalu diarahkan ke kode yang menjawabnya.
-</Scene>
+Aplikasimu punya halaman tentang toko dan halaman untuk setiap nomor kue.
+
+## Sebelum mulai
+
+Kamu melanjutkan proyek `toko-kue` dari materi sebelumnya. Belum punya? Mulai dari [Pasang Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Buka foldernya di VS Code, jalankan `php artisan serve` di satu terminal, dan pakai terminal kedua untuk perintah lain.
+
+## Alamat masuk, kode menjawab
+
+Semua alamat ditulis di `routes/web.php`. Satu route punya tiga bagian: **cara** (`get`), **alamat**, dan **jawaban**.
 
 ```php
-// routes/web.php
+Route::get('/about', function () {
+    return 'Toko kue Rani';
+});
+```
+
+| Method | Dipakai untuk |
+|---|---|
+| `Route::get` | Membuka halaman |
+| `Route::post` | Mengirim data baru |
+| `Route::put` atau `patch` | Mengubah |
+| `Route::delete` | Menghapus |
+
+## 1. Tulis tiga route
+
+Ganti isi `routes/web.php` dengan:
+
+```php
+<?php
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/tentang', function () {
-    return 'Blog kecil buatan aku sendiri.';
-});
+Route::get('/about', function () {
+    return 'Toko kue Rani, buka jam 08.00';
+})->name('about');
+
+Route::get('/cakes/{id}', function (int $id) {
+    return "Kue nomor $id";
+})->whereNumber('id')->name('cakes.show');
 ```
 
-Membuka `/tentang` di browser:
+## 2. Coba di browser
 
-<Output>
-Blog kecil buatan aku sendiri.
-</Output>
+<Steps>
 
-## Method HTTP
+1. [localhost:8000/about](http://localhost:8000/about) menampilkan jam buka.
+2. [localhost:8000/cakes/5](http://localhost:8000/cakes/5) menampilkan "Kue nomor 5". Ganti angkanya.
+3. [localhost:8000/cakes/abc](http://localhost:8000/cakes/abc) menampilkan **404 Not Found**.
 
-<Compare>
-<Side title="Route::get" tone="sky">
+</Steps>
 
-Untuk **membuka** halaman: daftar tulisan, detail, form kosong.
+## Bagian yang berubah
 
-</Side>
-<Side title="Route::post" tone="coral">
+`{id}` menangkap potongan alamat dan memberikannya ke `$id`.
 
-Untuk **mengirim** data: simpan form, login, upload.
+| Tulisan | Artinya |
+|---|---|
+| `{id}` | Wajib ada |
+| `{id?}` | Boleh kosong. Beri nilai bawaan: `?int $id = null` |
+| `->whereNumber('id')` | Hanya angka. Yang lain menjadi 404 |
 
-</Side>
-</Compare>
+Tanpa `whereNumber`, alamat `/cakes/abc` memberi error 500, karena `abc` bukan `int`.
 
-Ada juga `Route::put`/`patch` untuk mengubah data dan `Route::delete` untuk menghapus.
+## Beri nama
 
-## Parameter di URL
+`->name('about')` memberi route sebuah nama. Di halaman, tulis namanya, bukan alamatnya:
 
 ```php
-Route::get('/posts/{id}', function ($id) {
-    return "Kamu membuka tulisan nomor $id";
-});
-
-Route::get('/kategori/{slug?}', function ($slug = 'semua') {
-    return "Kategori: $slug";
-});
+route('about');            // http://localhost:8000/about
+route('cakes.show', 5);    // http://localhost:8000/cakes/5
 ```
 
-`/posts/12` menghasilkan "Kamu membuka tulisan nomor 12". Tanda `?` membuat parameter opsional, jadi `/kategori` tetap jalan dengan nilai default.
+Kalau nanti alamatnya berubah, semua link ikut berubah sendiri.
 
-## Nama route
+## Lihat semua route
 
-```php
-Route::get('/tulisan-terbaru', [PostController::class, 'index'])->name('posts.index');
+```bash
+php artisan route:list --except-vendor
 ```
 
-```blade
-<a href="{{ route('posts.index') }}">Semua tulisan</a>
-```
+Semua alamat tampil bersama method dan namanya. Pakai ini setiap kali muncul 404 yang tidak kamu mengerti.
 
-<Callout type="tip">
-Selalu pakai `route('nama')` di link, bukan URL yang ditulis manual. Kalau suatu hari URL-nya diganti, semua link tetap benar.
-</Callout>
+## Urutan itu penting
 
-## Mengelompokkan route
+Laravel membaca dari atas dan memakai yang pertama cocok. Tanpa `whereNumber`, `/cakes/{id}` akan menangkap `/cakes/new` juga. Tulis alamat yang pasti **di atas** alamat yang punya `{...}`.
 
-```php
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/posts', ...)->name('posts');   // URL /admin/posts, nama admin.posts
-    Route::get('/users', ...)->name('users');   // URL /admin/users, nama admin.users
-});
-```
+## Kesalahan yang sering terjadi
 
-Jalankan `php artisan route:list` untuk melihat semua route, method, dan namanya dalam satu tabel.
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| 404 | Alamat belum ditulis, atau salah ketik | `php artisan route:list` |
+| `The POST method is not supported for route ...` | Form memakai `post`, route-nya `get` | Samakan keduanya |
+| `Route [abuot] not defined` | Nama route salah ketik | Cocokkan dengan `->name(...)` |
+| Perubahan tidak terlihat | Route pernah disimpan di cache | `php artisan route:clear` |
 
 ## Ringkasan
 
 <Recap>
 
-- Route ditulis di `routes/web.php`: `Route::get(url, aksi)`.
-- GET untuk membuka, POST untuk mengirim data.
-- `{id}` menangkap potongan URL; `{id?}` membuatnya opsional.
-- `->name()` + `route('nama')` membuat link tahan perubahan.
+- Route menghubungkan method dan alamat dengan jawaban.
+- `{id}` menangkap bagian alamat, `whereNumber` membatasinya.
+- Beri nama setiap route, lalu pakai `route('nama')`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="laravel-route-01" />
-<Exercise id="laravel-route-02" />
+<Exercise id="laravel-route-04" />
+
+<Exercise id="laravel-route-05" />
+
+<Exercise id="laravel-route-06" />
+
+<Exercise id="laravel-route-07" />

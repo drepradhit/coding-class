@@ -1,93 +1,109 @@
 ---
-title: Functions and Lambdas
-description: Write functions with default parameters and named arguments, one-line versions, and lambdas.
+title: "Functions and Lambdas"
+description: "Default values, named input and functions without a name."
 track: kotlin
 module: Flow and Functions
 order: 2
-duration: 7
 level: pemula
-exercises: [kotlin-fungsi-01, kotlin-fungsi-02]
 tags: [fun, default argument, named argument, single-expression, lambda, it]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-fungsi-03, kotlin-fungsi-04, kotlin-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Functions
+## Goal
+
+You can write functions that are easy to read and pass functions around as values.
+
+## Before you start
+
+The Kotlin compiler from the [first lesson](/belajar/kotlin/dasar-kotlin/halo-kotlin), and the folder `learn-kotlin` open in VS Code together with its terminal.
+
+## Five functions
+
+Create `total.kt`:
 
 ```kotlin
-fun damage(attack: Int, defense: Int): Int {
-    return maxOf(0, attack - defense)
+fun total(price: Int, quantity: Int = 1): Int = price * quantity
+
+fun printOrder(customer: String, cake: String = "donut", quantity: Int = 1) {
+    println("$customer: $quantity $cake")
 }
 
-fun square(x: Int) = x * x
+fun discountOf(percent: Int): (Int) -> Int = { price -> price * (100 - percent) / 100 }
+
+fun twice(action: (Int) -> Unit) {
+    action(1)
+    action(2)
+}
 
 fun main() {
-    println(damage(40, 15))
-    println(square(7))
+    println(total(7000))
+    println(total(12000, 2))
+
+    printOrder("Sari", quantity = 3)
+    printOrder(cake = "pie", customer = "Budi")
+
+    val memberPrice = discountOf(10)
+    println(memberPrice(7000))
+
+    twice { println("Round $it") }
 }
 ```
 
-<Output>
-25
-49
-</Output>
+```bash
+kotlinc total.kt -include-runtime -d total.jar
+```
 
-<Flow>
-<FlowStep icon="code" title="fun">The keyword</FlowStep>
-<FlowStep icon="list" title="attack: Int">Name, then type</FlowStep>
-<FlowStep icon="check" title=": Int">Result type</FlowStep>
-<FlowStep icon="cpu" title="= x * x">One-line version</FlowStep>
-</Flow>
-
-## Defaults and named arguments
-
-```kotlin
-fun order(item: String, qty: Int = 1, spicy: Boolean = false) =
-    "$qty $item" + if (spicy) " spicy" else ""
-
-println(order("meatball soup"))
-println(order("chicken noodles", spicy = true))
-println(order(qty = 3, item = "iced tea"))
+```bash
+java -jar total.jar
 ```
 
 <Output>
-1 meatball soup
-1 chicken noodles spicy
-3 iced tea
+7000
+24000
+Sari: 3 donut
+Budi: 1 pie
+6300
+Round 1
+Round 2
 </Output>
 
-## Lambdas
+| You write | Meaning |
+|---|---|
+| `: Int` after the brackets | The type of the result |
+| `= price * quantity` | A one-line function, without `return` |
+| `quantity: Int = 1` | You may leave it out |
+| `quantity = 3` in a call | Given by name, so any order works |
+| `(Int) -> Int` | The type of a function: `Int` in, `Int` out |
+| `{ price -> ... }` | A **lambda**, a function without a name |
 
-```kotlin
-val double = { x: Int -> x * 2 }
-println(double(21))
+`twice { println("... $it") }` is a form you will often see in Android: the last lambda goes outside the brackets, and `it` is its only input.
 
-val scores = listOf(55, 90, 72)
-println(scores.filter { it >= 70 })
-println(scores.map { it + 5 })
-```
+`discountOf(10)` gives back a function that still remembers the number 10.
 
-<Output>
-42
-[90, 72]
-[60, 95, 77]
-</Output>
+<Exercise id="kotlin-fungsi-03" />
 
-<Chat>
-<Say who="kamu">Where does `it` come from?</Say>
-<Say who="bit">When a lambda has a single parameter, Kotlin names it `it` for you. And when a lambda is the last argument, its braces can go outside the parentheses.</Say>
-</Chat>
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `No value passed for parameter 'price'` | Required input is missing | Pass it, or give it a default |
+| `Missing return statement` | A function with `{ }` has no `return` | Write `return`, or use the `=` form |
+| `Unresolved reference 'it'` | The lambda has more than one input | Name them: `{ a, b -> ... }` |
 
 ## Summary
 
 <Recap>
 
-- `fun name(p: Type): Result { ... }` or `fun name(p: Type) = expression`.
-- Parameters can have defaults; arguments can be named.
-- Lambda: `{ x: Int -> x * 2 }`; a single parameter can use `it`.
+- `=` for a function of one line.
+- Defaults and named input make a call clear.
+- `{ it }` is a lambda with one input.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="kotlin-fungsi-01" />
-<Exercise id="kotlin-fungsi-02" />
+<Exercise id="kotlin-fungsi-04" />
+
+<Exercise id="kotlin-fungsi-05" />

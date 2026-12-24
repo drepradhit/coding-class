@@ -1,170 +1,129 @@
 ---
-title: Fetch POST and Sending Data
-description: Sending data to a server with fetch POST, setting the Content-Type header, and handling various API response types.
+title: "Sending data with fetch"
+description: "Send an order to a server and prevent double orders."
 track: javascript
 module: Fetch dan API
 order: 2
-duration: 13
 level: menengah
-exercises: [javascript-fetchpost-01, javascript-fetchpost-02, javascript-fetchpost-03]
 tags: [fetch, POST, JSON, "Content-Type", header, API]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-fetchpost-05, javascript-fetchpost-06, javascript-fetchpost-07]
+updatedAt: 2026-12-24
 ---
 
-## Sending, not just receiving
+## Goal
 
-<Chat>
-<Say who="kamu">fetch GET is for getting data. What about sending data to the server, like registering a new user?</Say>
-<Say who="bit">Use **fetch POST**! You add `method`, `headers`, and `body` options to the fetch config. The body must be a JSON string.</Say>
-</Chat>
+You can send data as JSON and cope with a button pressed twice.
 
-## Fetch POST with JSON
+## Before you start
+
+You know `fetch` and `response.ok` from [Getting data with fetch](/belajar/javascript/fetch-dan-api/fetch-get).
+
+## The method says what you mean
+
+| Method | Meaning |
+|---|---|
+| `GET` | Get (the default) |
+| `POST` | Create something new |
+| `PATCH` or `PUT` | Change |
+| `DELETE` | Delete |
+
+## Send JSON
+
+This needs the internet. The practice server answers as if it stored the data, but it does not.
+
+<TryIt>
 
 ```js
-async function registerUser(name, email) {
-  const res = await fetch("https://api.example.com/users", {
+async function sendOrder(order) {
+  const response = await fetch("https://jsonplaceholder.typicode.com/posts", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ name, email }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(order),
   });
+  if (!response.ok) throw new Error(`The server said ${response.status}`);
+  return response.json();
+}
 
-  if (!res.ok) {
-    throw new Error("Registration failed: " + res.status);
+try {
+  const saved = await sendOrder({ cake: "Donut", qty: 6 });
+  console.log("Stored with number", saved.id);
+} catch (error) {
+  console.log("Failed:", error.message);
+}
+```
+
+</TryIt>
+
+- `method`: what you ask for.
+- `headers`: tells the server that the content is JSON.
+- `body`: the content, as **text**.
+
+Status `201` means "created". `400` means your data is wrong, `500` means the server has a problem.
+
+## Prevent double orders
+
+The internet is slow, someone presses **Order** three times and Rani bakes three cakes. Turn the button off while sending:
+
+```js
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  button.disabled = true;
+  status.textContent = "Sending...";
+
+  try {
+    const order = Object.fromEntries(new FormData(form));
+    const saved = await sendOrder({ ...order, qty: Number(order.qty) });
+    status.textContent = `Order ${saved.id} received.`;
+    form.reset();
+  } catch {
+    status.textContent = "Not sent. Check your internet and try again.";
+  } finally {
+    button.disabled = false;
   }
-
-  return res.json();
-}
-```
-
-Three required components for JSON POST:
-
-- `method: "POST"` — tells the server this isn't a GET.
-- `headers: { "Content-Type": "application/json" }` — tells the server the body is JSON.
-- `body: JSON.stringify(data)` — data must be converted to a JSON string.
-
-## Testing with JSONPlaceholder
-
-JSONPlaceholder is a free testing API:
-
-```js
-async function createPost(title, content) {
-  const res = await fetch("https://jsonplaceholder.typicode.com/posts", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title,
-      body: content,
-      userId: 1,
-    }),
-  });
-
-  const data = await res.json();
-  console.log("Post created, id:", data.id); // 101
-  return data;
-}
-```
-
-<Output>
-Post created, id: 101
-</Output>
-
-## Other HTTP methods
-
-```text
-GET    — read data
-POST   — create new data
-PUT    — replace all of the data
-PATCH  — update part of the data
-DELETE — delete data
-```
-
-```js
-// PUT: replace entire post
-await fetch("https://jsonplaceholder.typicode.com/posts/1", {
-  method: "PUT",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ title: "New title", body: "New content", userId: 1 }),
-});
-
-// DELETE: remove post
-await fetch("https://jsonplaceholder.typicode.com/posts/1", {
-  method: "DELETE",
 });
 ```
 
-## A reusable fetch helper
+`finally` turns the button on again, also after a failure. The fields are cleared only **after** success, so nobody has to type it all again.
 
-```js
-async function request(url, options = {}) {
-  const defaults = {
-    headers: { "Content-Type": "application/json" },
-  };
-  const res = await fetch(url, { ...defaults, ...options });
-  if (!res.ok) throw new Error("HTTP " + res.status);
-  // some DELETE endpoints don't send a body
-  const text = await res.text();
-  return text ? JSON.parse(text) : null;
-}
+## Keep secrets out
 
-// usage
-const user = await request("/api/users/1");
-const created = await request("/api/users", {
-  method: "POST",
-  body: JSON.stringify({ name: "Budi" }),
-});
-```
+Anyone can read all of `script.js` in DevTools. A secret API key belongs on a server.
+
+## Do it in your project
 
 <Steps>
 
-1. Add `method: "POST"` (or PUT, PATCH, DELETE).
-2. Add `headers: { "Content-Type": "application/json" }`.
-3. Add `body: JSON.stringify(data)`.
-4. Check `res.ok` and throw if it failed.
-5. Parse the response with `res.json()` or `res.text()`.
+1. Use `sendOrder` in your order form, with the practice server above.
+2. Add a `<p id="status" role="status"></p>` for the message.
+3. In the **Network** tab, choose **Slow 4G**. Press **Order** twice quickly. It must be sent once.
+4. Choose **Offline** and send. The failure message must appear, and the fields must still be filled in.
+5. Go back to **No throttling**.
 
 </Steps>
 
-<Compare>
-<Side title="Missing Content-Type" tone="coral" good={false}>
+## Common mistakes
 
-```js
-fetch("/api", {
-  method: "POST",
-  body: JSON.stringify(data),
-  // no Content-Type
-});
-// server may not be able to parse the body
-```
+| What you see | Cause | Fix |
+|---|---|---|
+| The server receives `[object Object]` | `JSON.stringify` is missing | Add it |
+| The server answers 400 or 415 | There is no `Content-Type` | Add the header |
+| The button stays off after a failure | It is only turned on in `try` | Move it to `finally` |
 
-</Side>
-<Side title="Complete" tone="teal" good>
-
-```js
-fetch("/api", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify(data),
-});
-```
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- POST needs `method`, Content-Type `headers`, and `body` JSON.stringify.
-- `JSON.stringify(obj)` converts an object to a string; `res.json()` does the reverse.
-- PUT replaces the whole resource; PATCH updates part of it.
-- Create a helper function so you don't repeat the same configuration.
+- `method`, `headers` and `body: JSON.stringify(data)`.
+- Turn the button off while sending, on again in `finally`.
+- Keep what people typed until it is really sent.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-fetchpost-01" />
-<Exercise id="javascript-fetchpost-02" />
-<Exercise id="javascript-fetchpost-03" />
+<Exercise id="javascript-fetchpost-05" />
+
+<Exercise id="javascript-fetchpost-06" />
+
+<Exercise id="javascript-fetchpost-07" />

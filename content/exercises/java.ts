@@ -1,305 +1,396 @@
-import { blank, quiz } from "@/lib/exercise-pack";
+import type { Exercise } from "@/lib/exercise";
+import { ask, gap, order } from "@/lib/exercise-pack";
 
-const pack = [
-  quiz("java-halo-01", 2, {
-    title: "Nama file",
-    prompt: "Kamu menulis `public class Hero { ... }`. File-nya harus bernama...",
-    hint: "Sama persis dengan nama class public.",
-    options: [
-      ["`hero.java`", "Huruf besar-kecil harus sama: Hero, bukan hero."],
-      ["`Main.java`", "Main hanya cocok untuk class bernama Main."],
-      ["`Hero.java`", "Betul. Nama file = nama class public + .java."],
-      ["Bebas", "Java menolak kalau nama file tidak cocok dengan class public."],
+export const java: Exercise[] = [
+  gap(
+    "java-halo-03",
+    [
+      ["Jalankan dan ketik hasilnya", "Run it and type the result"],
+      ["Salin ke `Test.java`, lalu jalankan. Apa isi baris kedua?", "Copy this into `Test.java` and run it. What does the second line say?"],
+      ["`print` dan `println` berbeda di akhir baris.", "`print` and `println` differ at the end of the line."],
+      ["`print` tidak pindah baris, `println` pindah setelahnya.", "`print` stays on the line, `println` goes to a new one afterwards."],
     ],
-  }, {
-    title: "File name",
-    prompt: "You wrote `public class Hero { ... }`. The file must be named...",
-    hint: "Exactly the public class's name.",
-    options: [
-      ["`hero.java`", "Case matters: Hero, not hero."],
-      ["`Main.java`", "Main only fits a class named Main."],
-      ["`Hero.java`", "Right. File name = public class name + .java."],
-      ["Anything", "Java refuses if the file name doesn't match the public class."],
+    'public class Test {\n    public static void main(String[] args) {\n        System.out.print("A");\n        System.out.println("B");\n        System.out.println(2 + 3 + "C");\n    }\n}\n\n// 1: AB\n// 2: [[0]]',
+    [["5C"]],
+  ),
+  ask(
+    "java-halo-04",
+    ["Nama yang tidak cocok", "Names that do not match"],
+    ["`class Hello is public, should be declared in a file named Hello.java`. File-mu bernama `hello.java`. Apa yang dilakukan?", "`class Hello is public, should be declared in a file named Hello.java`. Your file is called `hello.java`. What do you do?"],
+    ["Huruf besar dan kecil dianggap berbeda.", "Capitals and small letters count as different."],
+    [
+      [["Ganti nama file menjadi `Hello.java`", "Rename the file to `Hello.java`"], ["Sekarang sama persis dengan nama class-nya.", "Now it matches the class exactly."]],
+      [["Hapus `main`", "Remove `main`"], ["Tanpa itu program tidak bisa dimulai.", "Without it the program cannot start."]],
+      [["Pasang ulang JDK", "Install the JDK again"], ["Compiler-nya jalan, dan sudah menyebut masalahnya.", "The compiler works and has named the problem."]],
+      [["Ganti `.java` menjadi `.class`", "Change `.java` to `.class`"], ["`.class` dibuat oleh `javac`, bukan ditulis sendiri.", "`javac` makes the `.class`, you do not write it."]],
     ],
-  }),
-  blank("java-halo-02", "public class Main {\n    public static void [[0]](String[] args) {\n        System.out.[[1]](\"Siap belajar!\");\n    }\n}", [["main"], ["println"]], {
-    title: "Pintu masuk",
-    prompt: "Lengkapi nama method awal dan perintah tampil-lalu-pindah-baris.",
-    hint: "Method yang dicari JVM saat program dijalankan, lalu print + line.",
-  }, {
-    title: "The front door",
-    prompt: "Fill in the starting method's name and the print-then-new-line command.",
-    hint: "The method the JVM looks for when the program runs, then print + line.",
-  }),
-  quiz("java-variabel-01", 3, {
-    title: "Bandingkan teks",
-    prompt: "Cara paling tepat mengecek apakah String `answer` berisi teks \"ya\" adalah...",
-    hint: "Untuk String, bandingkan isinya, bukan objeknya.",
-    options: [
-      ["`answer == \"ya\"`", "`==` membandingkan objek, bisa false walau teksnya sama."],
-      ["`answer = \"ya\"`", "Satu tanda sama dengan berarti mengisi, bukan membandingkan."],
-      ["`answer.length() == 2`", "Teks lain dengan dua huruf juga lolos."],
-      ["`answer.equals(\"ya\")`", "Betul. `.equals` membandingkan isi teks."],
+  ),
+  order(
+    "java-halo-05",
+    [
+      ["Program dengan dua file", "A program with two files"],
+      ["Kamu mengubah `Cake.java`, yang dipakai `Main.java`. Susun sampai perubahannya terlihat.", "You change `Cake.java`, which `Main.java` uses. Arrange the steps until the change shows."],
+      ["`java Main` membaca file `.class`.", "`java Main` reads the `.class` files."],
+      ["Kalau `javac` dilewati, yang jalan masih versi lama.", "Skip `javac` and the old version still runs."],
     ],
-  }, {
-    title: "Comparing text",
-    prompt: "The right way to check whether String `answer` holds the text \"yes\" is...",
-    hint: "For Strings, compare the contents, not the object.",
-    options: [
-      ["`answer == \"yes\"`", "`==` compares objects and can be false even when the text matches."],
-      ["`answer = \"yes\"`", "A single equals sign assigns; it doesn't compare."],
-      ["`answer.length() == 3`", "Any other three-letter text would pass too."],
-      ["`answer.equals(\"yes\")`", "Right. `.equals` compares the text."],
+    ["Ubah Cake.java", "Simpan file", "javac Main.java Cake.java", "java Main"],
+    ["Change Cake.java", "Save the file", "javac Main.java Cake.java", "java Main"],
+  ),
+
+  gap(
+    "java-variabel-03",
+    [
+      ["Pilih tipenya", "Pick the type"],
+      ["Isi tipe yang paling tepat.", "Fill in the best type."],
+      ["Perhatikan huruf besar di salah satunya.", "Mind the capital letter in one of them."],
+      ["`String` adalah class, karena itu diawali huruf besar.", "`String` is a class, which is why it has a capital."],
     ],
-  }),
-  blank("java-variabel-02", "Scanner in = new [[0]](System.in);\nint age = in.[[1]]();", [["Scanner"], ["nextInt"]], {
-    title: "Baca angka",
-    prompt: "Buat pembaca input dari keyboard, lalu baca satu bilangan bulat.",
-    hint: "Nama class-nya, lalu method \"bilangan bulat berikutnya\".",
-  }, {
-    title: "Read a number",
-    prompt: "Make a keyboard input reader, then read one whole number.",
-    hint: "The class name, then the \"next integer\" method.",
-  }),
-  quiz("java-alur-01", 1, {
-    title: "Hitung mundur",
-    prompt: "Apa yang tampil? `for (int i = 1; i <= 10; i++) { if (i % 4 == 0) break; System.out.print(i); }`",
-    hint: "break menghentikan loop saat i habis dibagi 4.",
-    options: [
-      ["`1234`", "Saat i = 4, break jalan sebelum print."],
-      ["`123`", "Betul. Saat i = 4, loop berhenti sebelum 4 ditampilkan."],
-      ["`12356789`", "Itu hasil `continue` yang dipakai untuk melompati kelipatan 4, bukan break."],
-      ["`4`", "4 justru tidak sempat ditampilkan."],
+    '[[0]] name = "Sari";\n[[1]] quantity = 3;\n[[2]] member = true;',
+    [["String"], ["int"], ["boolean"]],
+  ),
+  ask(
+    "java-variabel-04",
+    ["Teks bertemu angka", "Text meets numbers"],
+    ["Apa yang tampil dari `System.out.println(\"Total: \" + 2 + 3);`?", "What does `System.out.println(\"Total: \" + 2 + 3);` show?"],
+    ["Java mengerjakan `+` dari kiri.", "Java does each `+` from the left."],
+    [
+      [["`Total: 23`", "`Total: 23`"], ["Setelah bertemu teks, sisanya disambung. Pakai `(2 + 3)` untuk menghitung dulu.", "After text, the rest is joined. Use `(2 + 3)` to add first."]],
+      [["`Total: 5`", "`Total: 5`"], ["Itu dengan kurung: `\"Total: \" + (2 + 3)`.", "That needs brackets: `\"Total: \" + (2 + 3)`."]],
+      [["`Total: 2 3`", "`Total: 2 3`"], ["`+` tidak menambah spasi.", "`+` adds no space."]],
+      [["Error", "An error"], ["Teks boleh ditambah angka.", "You may add a number to text."]],
     ],
-  }, {
-    title: "Stopping early",
-    prompt: "What is printed? `for (int i = 1; i <= 10; i++) { if (i % 4 == 0) break; System.out.print(i); }`",
-    hint: "break stops the loop when i is divisible by 4.",
-    options: [
-      ["`1234`", "At i = 4, break runs before the print."],
-      ["`123`", "Right. At i = 4 the loop stops before printing 4."],
-      ["`12356789`", "That's what `continue` would give by skipping multiples of 4, not break."],
-      ["`4`", "4 never gets printed."],
+  ),
+  ask(
+    "java-variabel-05",
+    ["Koma yang hilang", "The missing decimals"],
+    ["`double average = 7 / 2;` memberi `3.0`. Bagaimana mendapat `3.5`?", "`double average = 7 / 2;` gives `3.0`. How do you get `3.5`?"],
+    ["Pembagiannya terjadi sebelum disimpan.", "The division happens before it is stored."],
+    [
+      [["`7 / 2.0`", "`7 / 2.0`"], ["Salah satu sudah `double`.", "One of them is a `double`."]],
+      [["`(double) (7 / 2)`", "`(double) (7 / 2)`"], ["Komanya sudah hilang di dalam kurung.", "The decimals are gone inside the brackets."]],
+      [["`int average = 7 / 2;`", "`int average = 7 / 2;`"], ["`int` tidak punya koma.", "An `int` has no decimals."]],
+      [["`7 % 2`", "`7 % 2`"], ["Itu sisa bagi: 1.", "That is the remainder: 1."]],
     ],
-  }),
-  blank("java-alur-02", "String[] heroes = {\"Bit\", \"Rani\"};\nfor (String h [[0]] heroes) {\n    if (h.equals(\"Bit\")) [[1]];\n    System.out.println(h);\n}", [[":"], ["continue"]], {
-    title: "Lewati satu",
-    prompt: "Telusuri semua hero dengan for-each, tapi lewati Bit (hanya Rani yang tampil).",
-    hint: "Tanda \"di dalam\" pada for-each, lalu kata kunci untuk melompat ke putaran berikutnya.",
-  }, {
-    title: "Skip one",
-    prompt: "Walk through every hero with for-each, but skip Bit (only Rani is printed).",
-    hint: "The \"in\" sign of for-each, then the keyword that jumps to the next round.",
-  }),
-  quiz("java-method-01", 0, {
-    title: "Tipe hasil",
-    prompt: "Method mana yang tidak mengembalikan nilai apa pun?",
-    hint: "Kata yang berarti \"kosong\".",
-    options: [
-      ["`static void greet()`", "Betul. void berarti tidak ada nilai yang dikembalikan."],
-      ["`static int greet()`", "int berarti mengembalikan bilangan bulat."],
-      ["`static String greet()`", "String berarti mengembalikan teks."],
-      ["`static boolean greet()`", "boolean berarti mengembalikan true atau false."],
+  ),
+
+  ask(
+    "java-alur-03",
+    ["Tidak pernah cocok", "It never matches"],
+    ["Pengguna mengetik `x`, tapi `if (choice == \"x\")` tidak jalan. Apa gantinya?", "The user types `x`, but `if (choice == \"x\")` does not run. What do you use instead?"],
+    ["`==` bertanya apakah objeknya sama.", "`==` asks whether it is the same object."],
+    [
+      [["`choice.equals(\"x\")`", "`choice.equals(\"x\")`"], ["Membandingkan huruf-hurufnya.", "It compares the letters."]],
+      [["`choice = \"x\"`", "`choice = \"x\"`"], ["Itu mengisi, bukan membandingkan.", "That sets it instead of comparing."]],
+      [["`choice === \"x\"`", "`choice === \"x\"`"], ["`===` tidak ada di Java.", "Java has no `===`."]],
+      [["`choice.length() == 1`", "`choice.length() == 1`"], ["Huruf apa pun akan cocok.", "Any letter would match."]],
     ],
-  }, {
-    title: "Result type",
-    prompt: "Which method returns no value at all?",
-    hint: "The word that means \"empty\".",
-    options: [
-      ["`static void greet()`", "Right. void means nothing is returned."],
-      ["`static int greet()`", "int means it returns a whole number."],
-      ["`static String greet()`", "String means it returns text."],
-      ["`static boolean greet()`", "boolean means it returns true or false."],
+  ),
+  gap(
+    "java-alur-04",
+    [
+      ["Hitung sendiri dulu", "Work it out first"],
+      ["Berapa nilai `sum` di akhir? Tebak, lalu jalankan.", "What is `sum` at the end? Guess, then run it."],
+      ["`i` bernilai 1, 2, 3, 4. Satu di antaranya dilewati.", "`i` is 1, 2, 3, 4. One of them is skipped."],
+      ["`continue` melompat ke putaran berikutnya.", "`continue` jumps to the next round."],
     ],
-  }),
-  blank("java-method-02", "static [[0]] isAdult(int age) {\n    [[1]] age >= 18;\n}", [["boolean"], ["return"]], {
-    title: "Cek dewasa",
-    prompt: "Method ini menjawab true atau false. Lengkapi tipe hasil dan kata untuk mengirim hasilnya.",
-    hint: "Tipe untuk true/false, lalu kata kunci pengirim hasil.",
-  }, {
-    title: "Adult check",
-    prompt: "This method answers true or false. Fill in the result type and the word that sends the result.",
-    hint: "The true/false type, then the keyword that sends the result back.",
-  }),
-  quiz("java-array-01", 1, {
-    title: "Indeks terakhir",
-    prompt: "`int[] a = new int[5];` Indeks terakhir yang sah adalah...",
-    hint: "Indeks mulai dari 0.",
-    options: [
-      ["5", "a[5] di luar batas dan menghasilkan ArrayIndexOutOfBoundsException."],
-      ["4", "Betul. Lima isi: indeks 0 sampai 4."],
-      ["6", "Itu dua langkah di luar batas."],
-      ["Tidak ada, isinya kosong", "Array int baru berisi lima angka 0, jadi indeks 0–4 sah."],
+    'int sum = 0;\nfor (int i = 1; i <= 4; i++) {\n    if (i == 3) continue;\n    sum += i;\n}\nSystem.out.println(sum); // [[0]]',
+    [["7"]],
+  ),
+  gap(
+    "java-alur-05",
+    [
+      ["Jam buka", "Opening hours"],
+      ["Lengkapi `switch` yang langsung memberi hasil.", "Complete a `switch` that gives a result right away."],
+      ["Setiap pilihan memakai sebuah panah. Sisanya punya kata sendiri.", "Every option uses an arrow. The rest has its own word."],
+      ["Bentuk panah tidak butuh `break`.", "The arrow form needs no `break`."],
     ],
-  }, {
-    title: "The last index",
-    prompt: "`int[] a = new int[5];` The last valid index is...",
-    hint: "Indexes start at 0.",
-    options: [
-      ["5", "a[5] is out of bounds and throws ArrayIndexOutOfBoundsException."],
-      ["4", "Right. Five slots: indexes 0 to 4."],
-      ["6", "That's two steps past the end."],
-      ["None, it's empty", "A new int array holds five zeros, so indexes 0–4 are valid."],
+    'String hours = [[0]] (day) {\n    case "Saturday", "Sunday" [[1]] "10-15";\n    [[2]] -> "8-17";\n};',
+    [["switch"], ["->"], ["default"]],
+  ),
+
+  gap(
+    "java-method-03",
+    [
+      ["Lengkapi method", "Complete the method"],
+      ["Buat method yang menghitung total dan memberi hasilnya.", "Write a method that works out a total and gives it back."],
+      ["Supaya bisa dipanggil dari `main` tanpa objek, ada satu kata di depan.", "To call it from `main` without an object, there is one word in front."],
+      ["Tipe di depan nama harus cocok dengan yang dikembalikan.", "The type before the name has to match what it returns."],
     ],
-  }),
-  blank("java-array-02", "int[] nums = {9, 3, 6};\nArrays.[[0]](nums);\nSystem.out.println(nums.[[1]]);", [["sort"], ["length"]], {
-    title: "Urutkan dan hitung",
-    prompt: "Urutkan array, lalu tampilkan jumlah isinya.",
-    hint: "Method pengurut dari class Arrays, lalu panjang array (tanpa kurung).",
-  }, {
-    title: "Sort and count",
-    prompt: "Sort the array, then print how many items it has.",
-    hint: "The sorting method from the Arrays class, then the array's length (no parentheses).",
-  }),
-  quiz("java-koleksi-01", 2, {
-    title: "Tipe koleksi",
-    prompt: "Mana deklarasi ArrayList berisi bilangan bulat yang benar?",
-    hint: "Koleksi hanya menyimpan objek.",
-    options: [
-      ["`ArrayList<int> xs = new ArrayList<>();`", "int adalah primitif, ditolak di dalam < >."],
-      ["`ArrayList xs<Integer> = new ArrayList();`", "Letak < > salah."],
-      ["`ArrayList<Integer> xs = new ArrayList<>();`", "Betul. Pakai wrapper Integer."],
-      ["`int[] xs = new ArrayList<>();`", "Array dan ArrayList adalah dua hal berbeda."],
+    '[[0]] [[1]] total(int price, int quantity) {\n    [[2]] price * quantity;\n}',
+    [["static"], ["int"], ["return"]],
+  ),
+  ask(
+    "java-method-04",
+    ["Stok tetap 10", "The stock stays 10"],
+    ["`static void sell(int stock) { stock--; }` Setelah `sell(stock);` nilainya tetap 10. Cara yang benar?", "`static void sell(int stock) { stock--; }` After `sell(stock);` it is still 10. What is the right way?"],
+    ["Yang dikurangi adalah salinannya.", "It lowers a copy."],
+    [
+      [["Kembalikan nilai baru, lalu `stock = sell(stock);`", "Return the new value, then `stock = sell(stock);`"], ["Hasilnya disimpan kembali di luar.", "The result is stored again outside."]],
+      [["Tulis `sell(&stock);`", "Write `sell(&stock);`"], ["Java tidak punya tanda itu untuk parameter.", "Java has no such sign for parameters."]],
+      [["Ganti `int` menjadi `final int`", "Change `int` to `final int`"], ["Itu justru melarang perubahan.", "That forbids changing it."]],
+      [["Panggil `sell` di dalam `print`", "Call `sell` inside a `print`"], ["Method `void` tidak punya hasil untuk ditampilkan.", "A `void` method has no result to show."]],
     ],
-  }, {
-    title: "Collection type",
-    prompt: "Which is a correct ArrayList of whole numbers?",
-    hint: "Collections only hold objects.",
-    options: [
-      ["`ArrayList<int> xs = new ArrayList<>();`", "int is primitive and not allowed inside < >."],
-      ["`ArrayList xs<Integer> = new ArrayList();`", "The < > is in the wrong place."],
-      ["`ArrayList<Integer> xs = new ArrayList<>();`", "Right. Use the Integer wrapper."],
-      ["`int[] xs = new ArrayList<>();`", "Arrays and ArrayLists are different things."],
+  ),
+  ask(
+    "java-method-05",
+    ["Yang mana yang jalan?", "Which one runs?"],
+    ["Ada `total(int price)` dan `total(int price, int quantity)`. Apa yang terjadi dengan `total(7000, 3)`?", "There is `total(int price)` and `total(int price, int quantity)`. What happens with `total(7000, 3)`?"],
+    ["Java melihat jumlah isiannya.", "Java looks at how many values there are."],
+    [
+      [["Yang punya dua masukan jalan", "The one with two inputs runs"], ["Itu overloading.", "That is overloading."]],
+      [["Error, karena namanya sama", "An error, because the names are the same"], ["Boleh, asal masukannya berbeda.", "That is fine when the input differs."]],
+      [["Keduanya jalan", "Both run"], ["Hanya satu yang cocok.", "Only one fits."]],
+      [["Yang ditulis pertama jalan", "The first one in the file runs"], ["Urutan di file tidak berpengaruh.", "The order in the file does not matter."]],
     ],
-  }),
-  blank("java-koleksi-02", "HashMap<String, Integer> hp = new HashMap<>();\nhp.[[0]](\"Bit\", 100);\nint x = hp.[[1]](\"Rani\", 0);", [["put"], ["getOrDefault"]], {
-    title: "Isi dan ambil",
-    prompt: "Simpan HP Bit, lalu ambil HP Rani dengan nilai cadangan 0 kalau Rani belum ada.",
-    hint: "Method \"taruh\", lalu \"ambil atau pakai default\".",
-  }, {
-    title: "Put and get",
-    prompt: "Store Bit's HP, then get Rani's HP with a fallback of 0 if Rani isn't there.",
-    hint: "The \"put\" method, then \"get or use a default\".",
-  }),
-  quiz("java-class-01", 0, {
-    title: "Ciri constructor",
-    prompt: "Mana yang benar tentang constructor di Java?",
-    hint: "Lihat nama dan tipe hasilnya.",
-    options: [
-      ["Namanya sama dengan class dan tidak punya tipe hasil", "Betul. Constructor dipanggil oleh new untuk mengisi data awal."],
-      ["Harus bernama init", "Java tidak memakai nama init."],
-      ["Harus bertipe void", "Kalau ditulis void, itu jadi method biasa, bukan constructor."],
-      ["Wajib static", "Constructor tidak pernah static."],
+  ),
+
+  gap(
+    "java-array-03",
+    [
+      ["Nomor dan panjang", "Numbers and length"],
+      ["`int[] sales = {12, 7, 15};` Isi komentarnya.", "`int[] sales = {12, 7, 15};` Fill in the comments."],
+      ["Nomor mulai dari 0.", "Counting starts at 0."],
+      ["Yang terakhir selalu ada di `length - 1`.", "The last one is always at `length - 1`."],
     ],
-  }, {
-    title: "Spotting a constructor",
-    prompt: "What's true about a constructor in Java?",
-    hint: "Look at its name and result type.",
-    options: [
-      ["Same name as the class, and no result type", "Right. new calls it to fill in the starting data."],
-      ["It must be named init", "Java doesn't use the name init."],
-      ["It must be void", "Write void and it becomes a plain method, not a constructor."],
-      ["It must be static", "Constructors are never static."],
+    'System.out.println(sales[1]);                // [[0]]\nSystem.out.println(sales.length);            // [[1]]\nSystem.out.println(sales[sales.length - 1]); // [[2]]',
+    [["7"], ["3"], ["15"]],
+  ),
+  ask(
+    "java-array-04",
+    ["Satu terlalu jauh", "One too far"],
+    ["`for (int i = 0; i <= sales.length; i++)` berhenti dengan `Index 3 out of bounds for length 3`. Apa yang diubah?", "`for (int i = 0; i <= sales.length; i++)` stops with `Index 3 out of bounds for length 3`. What do you change?"],
+    ["Nomor terakhir yang sah adalah 2.", "The last valid number is 2."],
+    [
+      [["`<=` menjadi `<`", "`<=` to `<`"], ["Berhenti sebelum 3.", "It stops before 3."]],
+      [["`i = 0` menjadi `i = 1`", "`i = 0` to `i = 1`"], ["Yang pertama terlewat, dan nomor 3 tetap diminta.", "You miss the first one and still ask for number 3."]],
+      [["`sales.length` menjadi `4`", "`sales.length` to `4`"], ["Semakin jauh dari batas.", "That goes even further."]],
+      [["`i++` menjadi `i--`", "`i++` to `i--`"], ["Nomornya menjadi minus.", "The numbers go below zero."]],
     ],
-  }),
-  blank("java-class-02", "public class Player {\n    [[0]] int score;\n\n    public Player(int score) {\n        [[1]].score = score;\n    }\n}", [["private"], ["this"]], {
-    title: "Lindungi skor",
-    prompt: "Sembunyikan field score dari luar class, lalu isi field-nya (bukan parameternya) di constructor.",
-    hint: "Kebalikan public, lalu kata yang berarti \"objek ini\".",
-  }, {
-    title: "Protect the score",
-    prompt: "Hide the score field from outside the class, then set the field (not the parameter) in the constructor.",
-    hint: "The opposite of public, then the word meaning \"this object\".",
-  }),
-  quiz("java-warisan-01", 3, {
-    title: "Banyak kemampuan",
-    prompt: "Class Drone harus bisa terbang (Flyable) dan bisa diisi daya (Chargeable). Cara yang sah di Java adalah...",
-    hint: "Satu class hanya boleh punya satu induk, tapi...",
-    options: [
-      ["`class Drone extends Flyable, Chargeable`", "Java tidak mengizinkan dua induk class."],
-      ["`class Drone extends Flyable implements Chargeable` (keduanya class)", "Kalau keduanya class, implements tidak bisa dipakai."],
-      ["Tidak mungkin di Java", "Mungkin, lewat interface."],
-      ["`class Drone implements Flyable, Chargeable` (keduanya interface)", "Betul. Satu class boleh memenuhi banyak interface."],
+  ),
+  ask(
+    "java-array-05",
+    ["Tulisan yang aneh", "A strange text"],
+    ["`System.out.println(sales);` menampilkan `[I@6d06d69c`. Bagaimana melihat isinya?", "`System.out.println(sales);` shows `[I@6d06d69c`. How do you see its contents?"],
+    ["Array tidak tahu cara menampilkan dirinya.", "An array does not know how to show itself."],
+    [
+      [["`Arrays.toString(sales)`", "`Arrays.toString(sales)`"], ["Memberi `[12, 7, 15]`.", "It gives `[12, 7, 15]`."]],
+      [["`sales.length`", "`sales.length`"], ["Itu hanya jumlahnya.", "That is only how many there are."]],
+      [["`(String) sales`", "`(String) sales`"], ["Array tidak bisa diubah menjadi teks seperti itu.", "You cannot turn an array into text like that."]],
+      [["`Arrays.sort(sales)`", "`Arrays.sort(sales)`"], ["Itu mengurutkan, dan tidak memberi hasil.", "That sorts it and gives nothing back."]],
     ],
-  }, {
-    title: "Many abilities",
-    prompt: "Class Drone must fly (Flyable) and be chargeable (Chargeable). The valid Java way is...",
-    hint: "A class may have only one parent, but...",
-    options: [
-      ["`class Drone extends Flyable, Chargeable`", "Java doesn't allow two parent classes."],
-      ["`class Drone extends Flyable implements Chargeable` (both classes)", "If both are classes, implements can't be used."],
-      ["Impossible in Java", "It's possible, through interfaces."],
-      ["`class Drone implements Flyable, Chargeable` (both interfaces)", "Right. A class may fulfil many interfaces."],
+  ),
+
+  gap(
+    "java-koleksi-03",
+    [
+      ["Daftar angka", "A list of numbers"],
+      ["Buat daftar yang bisa bertambah, tambahkan satu, lalu lihat jumlahnya.", "Create a list that can grow, add one, then see how many there are."],
+      ["Di antara `<` dan `>` tidak boleh `int`.", "You cannot write `int` between `<` and `>`."],
+      ["`Integer` adalah versi `int` yang bisa disimpan di koleksi.", "`Integer` is the version of `int` that fits in a collection."],
     ],
-  }),
-  blank("java-warisan-02", "class Dog [[0]] Animal {\n    Dog(String name) { [[1]](name); }\n\n    @Override\n    String sound() { return \"guk\"; }\n}", [["extends"], ["super"]], {
-    title: "Anjing adalah hewan",
-    prompt: "Turunkan Dog dari Animal dan panggil constructor induknya.",
-    hint: "Kata kunci pewarisan class, lalu kata untuk memanggil induk.",
-  }, {
-    title: "A dog is an animal",
-    prompt: "Derive Dog from Animal and call the parent constructor.",
-    hint: "The class inheritance keyword, then the word that calls the parent.",
-  }),
-  quiz("java-exception-01", 2, {
-    title: "Urutan jalan",
-    prompt: "`try { print(\"A\"); int x = 1 / 0; print(\"B\"); } catch (ArithmeticException e) { print(\"C\"); } finally { print(\"D\"); }` Apa yang tampil?",
-    hint: "Setelah error, sisa try dilewati.",
-    options: [
-      ["`ABCD`", "B tidak sempat jalan karena error terjadi sebelumnya."],
-      ["`AD`", "Error ditangkap catch, jadi C juga tampil."],
-      ["`ACD`", "Betul. A tampil, 1/0 error, lompat ke catch (C), lalu finally (D)."],
-      ["`A`", "catch dan finally tetap dijalankan."],
+    'List<[[0]]> prices = new ArrayList<>();\nprices.[[1]](7000);\nSystem.out.println(prices.[[2]]()); // 1',
+    [["Integer"], ["add"], ["size"]],
+  ),
+  ask(
+    "java-koleksi-04",
+    ["Kue yang tidak ada", "A cake that is not there"],
+    ["`int price = prices.get(\"Bolu\");` berhenti dengan `NullPointerException`. Apa gantinya?", "`int price = prices.get(\"Sponge\");` stops with a `NullPointerException`. What do you use instead?"],
+    ["`get` memberi `null` untuk kunci yang tidak ada.", "`get` gives `null` for a key that is not there."],
+    [
+      [["`prices.getOrDefault(\"Bolu\", 0)`", "`prices.getOrDefault(\"Sponge\", 0)`"], ["Ada penggantinya kalau tidak ketemu.", "There is a replacement when it is not found."]],
+      [["`prices.put(\"Bolu\")`", "`prices.put(\"Sponge\")`"], ["`put` butuh kunci dan nilai, dan mengubah isinya.", "`put` needs a key and a value, and changes the map."]],
+      [["`prices[\"Bolu\"]`", "`prices[\"Sponge\"]`"], ["Java hanya memakai `[]` untuk array.", "Java only uses `[]` for arrays."]],
+      [["`prices.size()`", "`prices.size()`"], ["Itu jumlah isinya.", "That is how many there are."]],
     ],
-  }, {
-    title: "What runs",
-    prompt: "`try { print(\"A\"); int x = 1 / 0; print(\"B\"); } catch (ArithmeticException e) { print(\"C\"); } finally { print(\"D\"); }` What is printed?",
-    hint: "After an error, the rest of try is skipped.",
-    options: [
-      ["`ABCD`", "B never runs because the error happens first."],
-      ["`AD`", "catch handles the error, so C is printed too."],
-      ["`ACD`", "Right. A prints, 1/0 fails, jump to catch (C), then finally (D)."],
-      ["`A`", "catch and finally still run."],
+  ),
+  ask(
+    "java-koleksi-05",
+    ["Tidak bisa ditambah", "You cannot add to it"],
+    ["`List<String> cakes = List.of(\"Donat\");` lalu `cakes.add(\"Pai\");` berhenti dengan `UnsupportedOperationException`. Kenapa?", "`List<String> cakes = List.of(\"Donut\");` and then `cakes.add(\"Pie\");` stops with an `UnsupportedOperationException`. Why?"],
+    ["Cara membuat daftarnya yang menentukan.", "It depends on how the list was made."],
+    [
+      [["`List.of` membuat daftar yang tidak bisa diubah. Bungkus dengan `new ArrayList<>(...)`", "`List.of` makes a list that cannot change. Wrap it in `new ArrayList<>(...)`"], ["Isinya disalin ke daftar yang bisa bertambah.", "Its contents are copied into a list that can grow."]],
+      [["`add` hanya untuk angka", "`add` is only for numbers"], ["`add` menerima tipe yang ada di antara `<` dan `>`.", "`add` takes the type between `<` and `>`."]],
+      [["Daftarnya sudah penuh", "The list is full"], ["`ArrayList` tidak punya batas seperti itu.", "An `ArrayList` has no such limit."]],
+      [["Harus memakai `put`", "You have to use `put`"], ["Itu milik `Map`.", "That belongs to a `Map`."]],
     ],
-  }),
-  blank("java-exception-02", "if (amount <= 0) {\n    [[0]] new IllegalArgumentException(\"Jumlah harus positif\");\n}", [["throw"]], {
-    title: "Tolak input buruk",
-    prompt: "Lempar error kalau jumlahnya tidak positif.",
-    hint: "Kata kunci untuk melempar exception (tanpa s).",
-  }, {
-    title: "Reject bad input",
-    prompt: "Throw an error when the amount isn't positive.",
-    hint: "The keyword that throws an exception (no s).",
-  }),
-  quiz("java-stream-01", 1, {
-    title: "Hasil stream",
-    prompt: "`List.of(1, 2, 3, 4).stream().filter(n -> n % 2 == 0).map(n -> n * 10).collect(Collectors.toList())` menghasilkan...",
-    hint: "Saring dulu, baru ubah.",
-    options: [
-      ["`[10, 20, 30, 40]`", "filter membuang yang ganjil lebih dulu."],
-      ["`[20, 40]`", "Betul. Yang genap 2 dan 4, lalu dikali 10."],
-      ["`[2, 4]`", "map mengalikan 10 setelah filter."],
-      ["`[10, 30]`", "Itu yang ganjil; filter menyimpan yang genap."],
+  ),
+
+  gap(
+    "java-class-03",
+    [
+      ["Constructor", "The constructor"],
+      ["Simpan masukan ke isi objek, dan jaga supaya tidak disentuh dari luar.", "Store the input in the object, and keep others from touching it."],
+      ["Satu kata menutup akses. Satu kata lagi menunjuk objek ini sendiri.", "One word closes it off. Another points at this very object."],
+      ["Tanpa `this.`, `name = name` mengisi masukan dengan dirinya sendiri.", "Without `this.`, `name = name` fills the input with itself."],
     ],
-  }, {
-    title: "Stream result",
-    prompt: "`List.of(1, 2, 3, 4).stream().filter(n -> n % 2 == 0).map(n -> n * 10).collect(Collectors.toList())` gives...",
-    hint: "Filter first, then transform.",
-    options: [
-      ["`[10, 20, 30, 40]`", "filter drops the odd ones first."],
-      ["`[20, 40]`", "Right. The evens are 2 and 4, then times 10."],
-      ["`[2, 4]`", "map multiplies by 10 after the filter."],
-      ["`[10, 30]`", "Those are the odds; filter keeps the evens."],
+    'public class Cake {\n    [[0]] final String name;\n\n    public [[1]](String name) {\n        [[2]].name = name;\n    }\n}',
+    [["private"], ["Cake"], ["this"]],
+  ),
+  ask(
+    "java-class-04",
+    ["Class atau record?", "A class or a record?"],
+    ["Mana yang cocok menjadi `record`?", "Which one suits a `record`?"],
+    ["Cari yang isinya tidak pernah berubah setelah dibuat.", "Look for the one that never changes once it exists."],
+    [
+      [["Satu baris struk: nama kue dan jumlah", "A line on a receipt: a cake's name and a quantity"], ["Struk yang sudah dicetak tidak berubah.", "A printed receipt does not change."]],
+      [["Kue dengan stok yang berkurang", "A cake whose stock goes down"], ["Isinya berubah setiap ada penjualan.", "It changes with every sale."]],
+      [["Toko dengan pemasukan yang bertambah", "A shop whose income grows"], ["Pemasukannya berubah.", "The income changes."]],
+      [["Keranjang yang bisa diisi", "A basket you can fill"], ["Isinya berubah.", "Its contents change."]],
     ],
-  }),
-  blank("java-stream-02", "List<String> longNames = names.stream()\n    .[[0]](n -> n.length() > 3)\n    .collect(Collectors.toList());\nnames.forEach(n [[1]] System.out.println(n));", [["filter"], ["->"]], {
-    title: "Saring nama",
-    prompt: "Ambil nama yang lebih dari 3 huruf, lalu tampilkan semua nama dengan lambda.",
-    hint: "Langkah \"saring\", lalu panah lambda.",
-  }, {
-    title: "Filter names",
-    prompt: "Keep names longer than 3 letters, then print every name with a lambda.",
-    hint: "The \"filter\" step, then the lambda arrow.",
-  }),
+  ),
+  ask(
+    "java-class-05",
+    ["Menambah stok", "Adding stock"],
+    ["`stock` bersifat `private`, dan kamu perlu menambah stok dari `Main`. Cara terbaik?", "`stock` is `private`, and you need to add stock from `Main`. What is the best way?"],
+    ["Perubahan harus tetap lewat pemeriksaan.", "Changes should still go through a check."],
+    [
+      [["Method `restock(int amount)` yang menolak jumlah minus", "A method `restock(int amount)` that refuses amounts below zero"], ["Aturannya tetap terjaga.", "The rule stays in place."]],
+      [["Jadikan `stock` `public`", "Make `stock` `public`"], ["Siapa pun bisa mengisinya dengan -5.", "Then anyone can set it to -5."]],
+      [["Buat objek `Cake` baru setiap kali", "Create a new `Cake` each time"], ["Yang lama masih dipakai di tempat lain.", "The old one is still in use elsewhere."]],
+      [["Jadikan `stock` `static`", "Make `stock` `static`"], ["Semua kue akan berbagi satu stok.", "Then all cakes would share one stock."]],
+    ],
+  ),
+
+  gap(
+    "java-warisan-03",
+    [
+      ["Penuhi janjinya", "Keep the promise"],
+      ["`Cake` memenuhi interface `Product`. Lengkapi.", "`Cake` keeps the promise of the interface `Product`. Complete it."],
+      ["Interface dipenuhi, bukan diwarisi. Isinya harus bisa dipakai semua orang.", "You fulfil an interface, you do not inherit it. What it has must be open to all."],
+      ["`@Override` meminta compiler memeriksa bahwa kamu benar-benar mengganti sesuatu.", "`@Override` asks the compiler to check that you really replace something."],
+    ],
+    'interface Product {\n    int price();\n}\n\nclass Cake [[0]] Product {\n    @[[1]]\n    [[2]] int price() { return 7000; }\n}',
+    [["implements"], ["Override"], ["public"]],
+  ),
+  ask(
+    "java-warisan-04",
+    ["Versi yang mana?", "Which version?"],
+    ["`Product product = new GiftBox(4);` lalu `product.price()`. `price()` milik siapa yang jalan?", "`Product product = new GiftBox(4);` and then `product.price()`. Whose `price()` runs?"],
+    ["Yang penting objeknya, bukan tipe variabelnya.", "The object matters, not the variable's type."],
+    [
+      [["Milik `GiftBox`", "The one in `GiftBox`"], ["Itu polimorfisme.", "That is polymorphism."]],
+      [["Milik `Product`", "The one in `Product`"], ["`Product` hanya berisi janji.", "`Product` only holds a promise."]],
+      [["Keduanya", "Both"], ["Hanya satu yang jalan.", "Only one runs."]],
+      [["Tidak ada, ini error", "None, this is an error"], ["`GiftBox` adalah sebuah `Product`, jadi boleh.", "A `GiftBox` is a `Product`, so it is fine."]],
+    ],
+  ),
+  ask(
+    "java-warisan-05",
+    ["Kata yang mana?", "Which word?"],
+    ["Class `BirthdayCake` mau memakai semua isi `PlainCake`, lalu mengganti harganya. Apa yang ditulis?", "The class `BirthdayCake` wants everything `PlainCake` has, with another price. What do you write?"],
+    ["`PlainCake` adalah class, bukan interface.", "`PlainCake` is a class, not an interface."],
+    [
+      [["`class BirthdayCake extends PlainCake`", "`class BirthdayCake extends PlainCake`"], ["Semua isinya diwarisi, dan `price()` bisa diganti.", "It inherits everything and can replace `price()`."]],
+      [["`class BirthdayCake implements PlainCake`", "`class BirthdayCake implements PlainCake`"], ["`implements` hanya untuk interface.", "`implements` is only for interfaces."]],
+      [["`class PlainCake extends BirthdayCake`", "`class PlainCake extends BirthdayCake`"], ["Terbalik.", "The wrong way round."]],
+      [["`class BirthdayCake super PlainCake`", "`class BirthdayCake super PlainCake`"], ["`super` dipakai di dalam class, untuk memanggil induknya.", "`super` goes inside the class, to call its parent."]],
+    ],
+  ),
+
+  order(
+    "java-exception-03",
+    [
+      ["Jalan yang dilewati", "The path it takes"],
+      ["`try { log(\"A\"); parse(\"x\"); log(\"B\"); } catch (...) { log(\"C\"); } finally { log(\"D\"); } log(\"E\");` `parse` gagal. Susun yang tampil.", "`try { log(\"A\"); parse(\"x\"); log(\"B\"); } catch (...) { log(\"C\"); } finally { log(\"D\"); } log(\"E\");` `parse` fails. Arrange what shows."],
+      ["Setelah gagal, sisa `try` dilewati. Itu sebabnya `B` tidak ada di daftar.", "After a failure the rest of the `try` is skipped. That is why `B` is not in the list."],
+      ["Setelah ditangkap, program lanjut seperti biasa.", "Once caught, the program goes on as usual."],
+    ],
+    ["A", "C", "D", "E"],
+  ),
+  ask(
+    "java-exception-04",
+    ["Java memaksa", "Java insists"],
+    ["`Files.readString(path)` ditolak: `unreported exception IOException; must be caught or declared to be thrown`. Apa dua pilihanmu?", "`Files.readString(path)` is refused: `unreported exception IOException; must be caught or declared to be thrown`. What are your two options?"],
+    ["Baca pesannya. Keduanya sudah disebut.", "Read the message. It names both."],
+    [
+      [["`try` dengan `catch`, atau `throws IOException` di method-nya", "`try` with `catch`, or `throws IOException` on the method"], ["Tangani di sini, atau serahkan ke pemanggilnya.", "Handle it here, or leave it to the caller."]],
+      [["Hapus file-nya, atau ganti namanya", "Delete the file, or rename it"], ["Java belum menjalankan apa-apa.", "Java has not run anything yet."]],
+      [["`if` dan `else`", "`if` and `else`"], ["Itu tidak menangkap exception.", "Those do not catch an exception."]],
+      [["Pakai `System.exit`, atau `finally` saja", "Use `System.exit`, or only a `finally`"], ["`finally` tanpa `catch` tidak menangani errornya.", "A `finally` without a `catch` does not handle it."]],
+    ],
+  ),
+  gap(
+    "java-exception-05",
+    [
+      ["Tolak pesanan", "Refuse an order"],
+      ["Laporkan masalah kalau jumlahnya melebihi stok, lalu tampilkan pesannya.", "Report a problem when the quantity is above the stock, then show the message."],
+      ["Satu kata melempar, satu kata menangkap.", "One word throws, one word catches."],
+      ["Pesan yang jelas bisa langsung ditampilkan ke pembeli.", "A clear message can go straight to the customer."],
+    ],
+    'if (quantity > stock) {\n    [[0]] new IllegalArgumentException("Only " + stock);\n}\n\ntry {\n    sell(4, 10);\n} [[1]] (IllegalArgumentException e) {\n    System.out.println(e.[[2]]());\n}',
+    [["throw"], ["catch"], ["getMessage"]],
+  ),
+
+  gap(
+    "java-stream-03",
+    [
+      ["Nama kue yang murah", "Names of cheap cakes"],
+      ["Simpan yang harganya paling banyak 12000, lalu ambil namanya saja.", "Keep those up to 12000, then take only their names."],
+      ["Menyaring, mengubah, lalu mengumpulkan.", "Filter, change, then collect."],
+      ["Daftar `menu` sendiri tidak berubah.", "The list `menu` itself does not change."],
+    ],
+    'List<String> cheap = menu.stream()\n    .[[0]](cake -> cake.price() <= 12000)\n    .[[1]](Cake::name)\n    .[[2]]();',
+    [["filter"], ["map"], ["toList"]],
+  ),
+  ask(
+    "java-stream-04",
+    ["Tidak ada yang tampil", "Nothing shows"],
+    ["`menu.stream().filter(cake -> cake.price() > 9000);` dijalankan, tapi tidak ada hasilnya. Kenapa?", "You run `menu.stream().filter(cake -> cake.price() > 9000);`, but get no result. Why?"],
+    ["Stream baru bekerja kalau ada yang meminta hasilnya.", "A stream only works when something asks for the result."],
+    [
+      [["Tidak ada langkah penutup seperti `toList()`", "There is no closing step such as `toList()`"], ["Simpan juga hasilnya di variabel.", "Store the result in a variable too."]],
+      [["`filter` hanya untuk teks", "`filter` is only for text"], ["`filter` untuk isi apa pun.", "`filter` works for anything."]],
+      [["`>` seharusnya `<`", "`>` should be `<`"], ["Itu mengubah yang lolos, bukan apakah ada hasil.", "That changes what passes, not whether you get a result."]],
+      [["Daftarnya harus diurutkan dulu", "The list has to be sorted first"], ["`filter` tidak butuh urutan.", "`filter` needs no order."]],
+    ],
+  ),
+  ask(
+    "java-stream-05",
+    ["Singkatannya", "The short form"],
+    ["`Cake::price` sama dengan yang mana?", "Which one is the same as `Cake::price`?"],
+    ["Masukannya sebuah kue, hasilnya harganya.", "In goes a cake, out comes its price."],
+    [
+      [["`cake -> cake.price()`", "`cake -> cake.price()`"], ["Panggil `price()` pada setiap kue.", "Call `price()` on every cake."]],
+      [["`price -> Cake`", "`price -> Cake`"], ["Terbalik, dan `Cake` bukan sebuah hasil.", "The wrong way round, and `Cake` is not a result."]],
+      [["`() -> 7000`", "`() -> 7000`"], ["Itu selalu memberi angka yang sama.", "That always gives the same number."]],
+      [["`new Cake(price)`", "`new Cake(price)`"], ["Itu membuat kue baru.", "That creates a new cake."]],
+    ],
+  ),
+
+  ask(
+    "java-proyek-01",
+    ["Perubahan yang tidak terlihat", "The change that does not show"],
+    ["Kamu mengubah harga di `Main.java`, lalu menjalankan `java Main`. Harganya masih yang lama. Kenapa?", "You change a price in `Main.java` and run `java Main`. The price is still the old one. Why?"],
+    ["File mana yang dibaca `java Main`?", "Which file does `java Main` read?"],
+    [
+      [["Yang jalan `Main.class` lama, jadi `javac` dulu", "It runs the old `Main.class`, so use `javac` first"], ["`java Main` tidak melihat file `.java`.", "`java Main` does not look at the `.java` file."]],
+      [["Harga `final` tidak bisa diubah", "A `final` price cannot change"], ["Kodenya boleh kamu ubah kapan saja.", "You can change the code any time."]],
+      [["`income.txt` harus dihapus", "You have to delete `income.txt`"], ["File itu hanya berisi pemasukan.", "That file only holds the income."]],
+      [["VS Code harus ditutup", "You have to close VS Code"], ["Cukup simpan, lalu compile.", "Saving and compiling is enough."]],
+    ],
+  ),
+  ask(
+    "java-proyek-02",
+    ["Tes yang selalu lulus", "A test that always passes"],
+    ["Kamu menulis tes baru, dan langsung lulus. Bagaimana memastikan tesnya benar-benar memeriksa sesuatu?", "You write a new test and it passes at once. How do you make sure it really checks something?"],
+    ["Tes yang baik bisa gagal.", "A good test can fail."],
+    [
+      [["Rusak kodenya sebentar, dan lihat tesnya gagal", "Break the code for a moment and see the test fail"], ["Setelah itu kembalikan.", "Then change it back."]],
+      [["Jalankan sepuluh kali", "Run it ten times"], ["Hasilnya akan sama sepuluh kali.", "You would get the same result ten times."]],
+      [["Hapus tesnya", "Delete the test"], ["Lalu tidak ada yang memeriksa.", "Then nothing checks it."]],
+      [["Ganti namanya", "Rename it"], ["Nama tidak mengubah isinya.", "A name does not change what it does."]],
+    ],
+  ),
+  order(
+    "java-proyek-03",
+    [
+      ["Pesanan yang ditolak", "An order that is refused"],
+      ["Pembeli minta 5 tart, padahal stoknya 2. Susun yang terjadi.", "A customer asks for 5 tarts, but there are only 2. Arrange what happens."],
+      ["Mulai dari menu, masuk ke toko, lalu ke kue, lalu kembali.", "From the menu to the shop, to the cake, and back."],
+      ["Pemasukan ditambah setelah `take`, jadi tidak pernah berubah kalau pesanannya ditolak.", "The income is added after `take`, so it never changes when an order is refused."],
+    ],
+    ["Main memanggil shop.sell(3, 5)", "Shop menemukan kue nomor 3", "Cake.take(5) melempar exception", "catch di Main menampilkan pesannya", "Menu tampil lagi"],
+    ["Main calls shop.sell(3, 5)", "Shop finds cake number 3", "Cake.take(5) throws an exception", "The catch in Main shows the message", "The menu shows again"],
+  ),
 ];
-export default pack;

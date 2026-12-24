@@ -1,140 +1,85 @@
 ---
-title: Resep Penyelamat
-description: Kumpulan jurus saat ada yang salah, dari reflog sampai password yang terlanjur ter-commit.
+title: "Resep Penyelamat"
+description: "Cari gejalanya, jalankan perintahnya, dan pekerjaanmu kembali."
 track: git
 module: Kebiasaan Baik
 order: 4
-duration: 15
 level: menengah
-exercises: [git-rescue-01, git-rescue-02, git-rescue-03]
 tags: [reflog, pemulihan, amend, rahasia]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-rescue-04, git-rescue-05, git-rescue-06]
+updatedAt: 2026-12-24
 ---
 
-## Tenang, hampir semuanya bisa diperbaiki
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku menjalankan `git reset --hard` dan dua commitku hilang dari log. Habis sudah?</Say>
-<Say who="bit">Belum. Git menyimpan catatan ke mana `HEAD` pernah pergi, namanya **reflog**. Selama commit-nya pernah ada di laptopmu, biasanya masih bisa ditemukan.</Say>
-</Chat>
+Kamu bisa keluar dari situasi Git yang paling sering membuat panik.
 
-<Scene action="sad" say="Eh, save-ku mana?">
+## Sebelum mulai
 
-Kamu salah menimpa slot save. Tetapi konsol ini punya riwayat "baru saja dimuat", jadi slot lama masih bisa dipanggil kembali. Reflog adalah riwayat itu.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Pertama: berhenti
 
-## Resep 1: commit hilang setelah reset
+Jangan menghapus foldernya dan jangan mencoba perintah acak. Jalankan `git status` dan **baca**. Hampir semua yang pernah di-commit masih bisa diselamatkan.
 
-```bash
-git reflog
-```
+## Resepnya
 
-<Output>
-a1b2c3d HEAD@1: reset: moving to HEAD~2
-7ac01bd HEAD@2: commit: Tambah halaman promo
-4be90a1 HEAD@3: commit: Tambah daftar menu
-</Output>
+| Situasi | Belum di-push |
+|---|---|
+| Salah pesan commit | `git commit --amend -m "Pesan yang benar"` |
+| Ada file yang tertinggal | `git add file`, lalu `git commit --amend --no-edit` |
+| Commit terlalu cepat | `git reset --soft HEAD~1` |
+| Merge jadi kacau | `git merge --abort` |
+| File terhapus | `git restore file` |
 
-Kamu menemukan `7ac01bd`, commit terakhir sebelum reset. Buat branch yang menunjuk ke sana:
+Sudah di-push? Pakai `git revert <nomor>`, supaya riwayat orang lain tetap cocok.
 
-```bash
-git switch -c selamat 7ac01bd
-```
+## Commit di branch yang salah
 
-Atau langsung kembalikan branch sekarang:
+Commit-nya masuk `main`, padahal seharusnya di `promo`, dan belum di-push:
 
-```bash
-git reset --hard 7ac01bd
-```
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\necho \"PROMO 10%\" >> menu.txt\ngit commit -am \"Tambah promo\""} cmd={"git switch -c promo\ngit switch main\ngit reset --hard HEAD~1\ngit log --oneline --all"} />
+
+Buat branch-nya dulu, supaya commit-nya punya pegangan. Baru setelah itu `main` mundur satu langkah.
+
+## Commit yang "hilang"
+
+`git reflog` mencatat setiap posisi `HEAD`, termasuk yang sudah tidak ada di `git log`:
+
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit reset --hard HEAD~1"} cmd={"git log --oneline\ngit reflog"} />
+
+Lihat baris tepat **sebelum** `reset`. Itu tujuannya: `git reset --hard HEAD@{1}`, atau dengan nomor commit-nya.
 
 <Callout type="warning">
-Reflog hanya ada di laptopmu dan akhirnya dibersihkan setelah beberapa minggu. Jangan menunda kalau sedang perlu menyelamatkan sesuatu.
+Yang tidak bisa diselamatkan: perubahan yang **belum pernah** di-commit atau di-stash. Karena itu, commit lebih sering.
 </Callout>
 
-## Resep 2: salah pesan atau lupa satu file
+## Praktik
 
-```bash
-git add file-yang-lupa.html
-git commit --amend --no-edit
-```
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-`--no-edit` mempertahankan pesan lama. Ingat, hanya untuk commit yang belum di-push.
+<Exercise id="git-rescue-04" />
 
-## Resep 3: salah commit di main
+## Kesalahan yang sering terjadi
 
-Kamu bekerja di `main` padahal harus di branch. Belum di-push? Pindahkan:
-
-<Flow>
-<FlowStep icon="code" title="Buat branch">Dari posisi sekarang, commit ikut</FlowStep>
-<FlowStep icon="fix" title="Mundurkan main">Kembalikan main ke asalnya</FlowStep>
-<FlowStep icon="check" title="Lanjut">Kerja di branch fitur</FlowStep>
-</Flow>
-
-```bash
-git branch fitur-promo
-git reset --hard origin/main
-git switch fitur-promo
-```
-
-`git branch fitur-promo` membuat branch di posisi sekarang (commit ikut). Lalu `main` dikembalikan ke posisi yang sama dengan GitHub.
-
-## Resep 4: batalkan commit yang sudah di-push
-
-Jangan menulis ulang riwayat yang dipakai orang lain. Pakai `revert`, yang membuat commit baru berisi kebalikannya:
-
-```bash
-git revert 7ac01bd
-git push
-```
-
-## Resep 5: rahasia ter-commit
-
-Password, token, atau file `.env` terlanjur di-push? Urutan yang benar:
-
-<Steps>
-
-1. **Cabut atau ganti rahasia itu sekarang juga**, di layanan asalnya. Anggap sudah bocor.
-2. Hapus file dari repo dan tambahkan ke `.gitignore`.
-3. Commit dan push perbaikannya.
-4. Kalau repo publik atau dibagikan, bersihkan riwayat dengan alat khusus seperti `git filter-repo`, setelah belajar caranya.
-
-</Steps>
-
-Menghapus file di commit berikutnya **tidak cukup**, karena isinya tetap ada di riwayat lama.
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Berbahaya" tone="coral" good={false}>
-
-- Panik lalu menghapus folder `.git`
-- `git push --force` ke branch bersama
-- Menghapus password dari file tetapi tidak menggantinya
-
-</Side>
-<Side title="Aman" tone="teal" good>
-
-- `git reflog` dulu, cari commit yang hilang
-- `git revert` untuk membatalkan yang sudah dibagikan
-- Ganti rahasia yang bocor, baru bersihkan riwayat
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `detached HEAD` | Kamu membuka sebuah commit, bukan branch | `git switch main`. Sudah membuat commit di sana? `git switch -c nama` dulu |
+| `reset --hard` membuang perubahan | Ada yang belum di-commit | `git stash` dulu lain kali |
 
 ## Ringkasan
 
 <Recap>
 
-- `git reflog` mencatat perpindahan HEAD dan membantu menemukan commit yang tampak hilang.
-- `git switch -c nama id` menyelamatkan commit ke branch baru.
-- `--amend` untuk commit lokal terakhir, `revert` untuk yang sudah di-push.
-- Rahasia yang pernah ter-commit harus diganti, bukan sekadar dihapus.
+- Berhenti, `git status`, baca.
+- `git reflog` menemukan commit yang hilang.
+- Buat branch dulu sebelum mundur dengan `--hard`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-rescue-01" />
-<Exercise id="git-rescue-02" />
-<Exercise id="git-rescue-03" />
+<Exercise id="git-rescue-05" />
+
+<Exercise id="git-rescue-06" />

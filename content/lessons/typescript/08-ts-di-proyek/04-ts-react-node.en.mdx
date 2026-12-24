@@ -1,156 +1,138 @@
 ---
-title: TypeScript in React and Node
-description: A quick tour of TypeScript in React components (props, state, events) and Node projects (@types/node, request types).
+title: "TypeScript in React and Node"
+description: "Use everything you learned in a component and on a server."
 track: typescript
 module: TypeScript in Projects
 order: 4
-duration: 15
 level: menengah
-exercises: [typescript-react-01, typescript-react-02, typescript-react-03]
 tags: [react, node, props, useState, "@types/node", tsx]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-react-04, typescript-react-05, typescript-react-06]
+updatedAt: 2026-12-24
 ---
 
-## Types in real work
+## Goal
 
-<Chat>
-<Say who="kamu">Most job posts ask for React or Node with TypeScript. What is different from plain TypeScript?</Say>
-<Say who="bit">The type tools are the same. Only where you use them differs: **props** and **state** in React, and **built-in types** in Node. This lesson is a short map, not a full React or Node course.</Say>
-</Chat>
+You know where to write types in the two most common places: React components and Node servers.
 
-Like using the same kitchen tools for two different restaurants: a knife is still a knife, only the menu changes.
+## Before you start
 
-React code with TypeScript lives in `.tsx` files, and is shown here as plain blocks since it cannot run directly on this page.
+The project `learn-ts` from [Install TypeScript](/belajar/typescript/pengenalan/setup-tsc) is open in VS Code. Write each example in `src/main.ts`, check it with `npx tsc`, then run it with `node src/main.ts`.
 
-## Typed props
+## In React
 
-```tsx
-type BadgeProps = {
-  label: string;
-  tone?: "ok" | "warn";
-};
-
-function Badge({ label, tone = "ok" }: BadgeProps) {
-  return <span className={tone}>{label}</span>;
-}
-
-<Badge label="Paid" />
-<Badge label="Paid" tone="red" />
-<Badge label={5} />
-```
-
-<Output>
-error TS2322: Type '"red"' is not assignable to type '"ok" | "warn"'.
-error TS2322: Type 'number' is not assignable to type 'string'.
-</Output>
-
-Props are treated like function arguments. A literal union puts the allowed values in your editor's autocomplete.
-
-## Typed state
+The most important type is the **props**: what a component receives.
 
 ```tsx
 import { useState } from "react";
 
-const [count, setCount] = useState(0);            // inferred: number
-const [user, setUser] = useState<User | null>(null);
-```
+type Cake = { id: number; name: string; price: number };
 
-Use the generic when the initial value does not describe the type well enough, for example `null` for data that has not loaded yet.
+type CakeCardProps = {
+  cake: Cake;
+  onAdd: (cake: Cake) => void;
+};
 
-## Events
+function CakeCard({ cake, onAdd }: CakeCardProps) {
+  return (
+    <button type="button" onClick={() => onAdd(cake)}>
+      {cake.name}: Rp{cake.price}
+    </button>
+  );
+}
 
-```tsx
-function Search() {
-  const [text, setText] = useState("");
+export function Shop({ cakes }: { cakes: Cake[] }) {
+  const [cart, setCart] = useState<Cake[]>([]);
 
   return (
-    <input
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-    />
+    <main>
+      {cakes.map((cake) => (
+        <CakeCard key={cake.id} cake={cake} onAdd={(added) => setCart([...cart, added])} />
+      ))}
+      <p>Cart: {cart.length}</p>
+    </main>
   );
 }
 ```
 
-Inside JSX, the type of `e` is already inferred from `onChange`, so you usually do not write it.
+| Place | What you write |
+|---|---|
+| Props | One `type`, placed after the `{ ... }` |
+| `useState<Cake[]>([])` | An empty array says nothing, so write what goes in it |
+| `useState(0)` | Nothing. TypeScript sees that it is a `number` |
+| `onAdd` | A function's type: takes a cake, gives nothing back |
 
-<Flow>
-<FlowStep icon="code" title="Props">`type Props = \{ ... \}`</FlowStep>
-<FlowStep icon="database" title="State">`useState<Type>(initial)`</FlowStep>
-<FlowStep icon="hp" title="Events">the type follows from attributes like `onChange`</FlowStep>
-</Flow>
+Files with JSX end in `.tsx`. New to React? You will meet this again in the [React](/belajar/react) course.
 
-## TypeScript in Node
+## In Node
 
-Node has built-in objects (`process`, `Buffer`, the `fs` module) that TypeScript does not know automatically. Install their types:
-
-```text
-npm install -D typescript @types/node
-```
-
-After that:
+Create `src/server.ts` in the project `learn-ts`:
 
 ```ts
-import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
 
-const raw = readFileSync("menu.json", "utf-8");   // string
-const menus = JSON.parse(raw) as Menu[];
-const port = Number(process.env.PORT ?? 3000);
+type Cake = { id: number; name: string; price: number };
+
+const cakes: Cake[] = [{ id: 1, name: "Donut", price: 7000 }];
+
+function readPort(value: string | undefined): number {
+  const port = Number(value ?? 3000);
+  if (!Number.isInteger(port)) throw new Error(`Bad PORT: ${value}`);
+  return port;
+}
+
+const server = createServer((request, response) => {
+  const found = request.url === "/cakes";
+  response.writeHead(found ? 200 : 404, { "content-type": "application/json" });
+  response.end(JSON.stringify(found ? cakes : { error: "not found" }));
+});
+
+const port = readPort(process.env.PORT);
+server.listen(port, () => console.log(`http://localhost:${port}/cakes`));
 ```
 
-`JSON.parse` returns `any`, so `as Menu[]` is only trust. For outside data, check the shape with a type guard or a validation library.
+Check it and run it:
 
-<Callout type="info">
-Frameworks like Express, Vite and Next.js have their own type packages or ship them. Check each one's docs when you start.
-</Callout>
+```bash
+npx tsc
+node src/server.ts
+```
+
+Open [localhost:3000/cakes](http://localhost:3000/cakes). Stop it with **Ctrl + C**.
+
+`process.env.PORT` is always `string | undefined`. `readPort` checks it once at the start, so the rest of the program has a number it can rely on.
+
+## The same pattern everywhere
+
+1. Check data from outside (forms, servers, `process.env`) at the door.
+2. After that, the whole program can trust its type.
+
+## Done. What next?
+
+Take one of your JavaScript projects. Rename one file to `.ts`, run `npx tsc`, and correct what it points at. You may find a bug that has been there for a long time.
+
+<Exercise id="typescript-react-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | What to do |
+|---|---|---|
+| `Argument of type 'Cake' is not assignable to parameter of type 'never'` | `useState([])` without a type | `useState<Cake[]>([])` |
+| `'>' expected` on a line with JSX | JSX in a `.ts` file | Rename the file to `.tsx` |
+| `EADDRINUSE` | Another program uses port 3000 | Stop that program, or use another `PORT` |
 
-```tsx
-function Badge(props: any) { ... }
-const [user, setUser] = useState(null);
-setUser({ name: "Rani" });
-```
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```tsx
-function Badge(props: BadgeProps) { ... }
-const [user, setUser] = useState<User | null>(null);
-setUser({ name: "Rani" });
-```
-
-</Side>
-</Compare>
-
-`useState(null)` infers only the `null` type, so `setUser` rejects an object.
-
-<Steps>
-
-1. Define the props type, then use it on the component parameter.
-2. Give `useState` a generic when the initial value is `null` or an empty array.
-3. Let event types be inferred from JSX attributes.
-4. In Node, install `@types/node`.
-
-</Steps>
-
-## Recap
+## Summary
 
 <Recap>
 
-- React: props types, `useState<T>`, and inferred events.
-- Literal unions in props give autocomplete.
-- Node needs `@types/node` so its built-in APIs are known.
-- Data from outside the program must still be checked at runtime.
+- React: give types to props, and to state that starts empty.
+- Node: check `process.env` and incoming data at the start.
+- Check at the door, trust it inside.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="typescript-react-01" />
-<Exercise id="typescript-react-02" />
-<Exercise id="typescript-react-03" />
+<Exercise id="typescript-react-05" />
+
+<Exercise id="typescript-react-06" />

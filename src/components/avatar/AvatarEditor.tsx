@@ -40,13 +40,13 @@ export function AvatarEditor({ configured }: { configured: boolean }) {
   const set = <K extends keyof Avatar>(k: K, v: Avatar[K]) => setAvatar({ ...avatar, [k]: v });
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-4 lg:sticky lg:top-24">
-        <div className="pixel relative isolate flex h-72 flex-col justify-end overflow-hidden bg-page">
+    <div className="flex flex-col gap-4 lg:grid lg:items-start lg:gap-6 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-4 max-lg:contents lg:sticky lg:top-24">
+        <div className="pixel relative isolate z-10 flex h-72 max-lg:sticky max-lg:top-[4.4rem] max-lg:h-40 max-lg:[@media(max-height:560px)]:static flex-col justify-end overflow-hidden bg-page">
           <PixelIcon name="cloud" size={64} className="absolute top-5 right-5 -z-10" />
           <PixelIcon name="cloud" size={40} className="absolute top-16 left-6 -z-10 opacity-80" />
           <div className="flex justify-center">
-            <Buddy key={take} action={move} interactive className="h-44" />
+            <Buddy key={take} action={move} interactive className="h-44 max-lg:h-28" />
           </div>
           <div aria-hidden="true" className="h-8 border-t-[3px] border-ink bg-dirt shadow-[inset_0_8px_0_var(--teal-400)]" />
         </div>
@@ -61,7 +61,7 @@ export function AvatarEditor({ configured }: { configured: boolean }) {
                 setTake((t) => t + 1);
               }}
               className={cn(
-                "pixel-btn h-9 cursor-pointer px-3 font-pixel text-body-lg",
+                "pixel-btn h-9 cursor-pointer px-3 font-pixel text-body-lg max-md:h-11",
                 move === a ? "bg-ink text-on-dark" : "bg-surface text-ink hover:bg-surface-muted",
               )}
             >

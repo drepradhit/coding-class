@@ -1,217 +1,128 @@
 ---
-title: Fitur CSS Modern
-description: CSS nesting, @layer untuk mengatur urutan cascade, dan properti terbaru seperti aspect-ratio dan color-mix.
+title: "Fitur CSS modern"
+description: "Tulis aturan bersarang, pakai :has(), dan tahu cara memeriksa dukungan browser."
 track: css
 module: CSS Modern
 order: 2
-duration: 14
 level: menengah
-exercises: [css-modern-01, css-modern-02, css-modern-03]
 tags: [nesting, layer, aspect-ratio, color-mix, logical-properties, modern-css]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [css-modern-05, css-modern-06, css-modern-07]
+updatedAt: 2026-12-24
 ---
 
-## CSS terus berkembang
+## Tujuan
 
-<Chat>
-<Say who="kamu">Sering dengar orang bilang "sekarang CSS sudah bisa nesting". Apa bedanya dengan sebelumnya?</Say>
-<Say who="bit">Dulu harus pakai Sass untuk nesting. Sekarang browser langsung mendukungnya. Dan ada beberapa fitur baru lain yang sangat berguna — mari kita lihat satu per satu.</Say>
-</Chat>
+Kamu bisa membaca dan memakai tiga fitur CSS baru, dan tahu cara memeriksa apakah sebuah fitur aman dipakai.
 
-## CSS Nesting: tulis aturan anak di dalam induk
+## Sebelum mulai
 
-Sebelum nesting, kamu harus menulis selektor berulang:
+Buka `style.css`. Perbarui browser-mu: ketiga fitur ini baru ada di browser beberapa tahun terakhir.
 
-<Compare>
-<Side title="Tanpa nesting" tone="coral">
-
-```css
-.kartu { background: white; }
-.kartu h2 { font-size: 18px; }
-.kartu p  { color: #64748b; }
-.kartu:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }
-```
-
-</Side>
-<Side title="Dengan nesting" tone="teal" good>
-
-```css
-.kartu {
-  background: white;
-
-  h2 { font-size: 18px; }
-  p  { color: #64748b; }
-
-  &:hover { box-shadow: 0 4px 12px rgba(0,0,0,.1); }
-}
-```
-
-</Side>
-</Compare>
-
-`&` berarti "selektor induk saat ini". Tanpa `&`, anak diasumsikan elemen di dalam induk.
+## Aturan di dalam aturan
 
 <TryIt>
+
 ```html
 <style>
-  .menu {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    background: #f8fafc;
-    border-radius: 8px;
-    overflow: hidden;
+  .card {
+    padding: 12px;
+    border: 1px solid gray;
 
-    li {
-      border-bottom: 1px solid #e2e8f0;
-
-      &:last-child { border-bottom: none; }
-
-      a {
-        display: block;
-        padding: 10px 16px;
-        text-decoration: none;
-        color: #0f172a;
-
-        &:hover { background: #e0f2fe; color: #0369a1; }
-      }
-    }
+    h3 { color: firebrick; }
+    &:hover { background: #fef3c7; }
+    &.promo { border-color: firebrick; }
   }
 </style>
 
-<ul class="menu">
-  <li><a href="#">Beranda</a></li>
-  <li><a href="#">Menu Warung</a></li>
-  <li><a href="#">Promo</a></li>
-  <li><a href="#">Kontak</a></li>
-</ul>
+<div class="card promo">
+  <h3>Nastar</h3>
+  <p>Isi selai nanas.</p>
+</div>
 ```
+
 </TryIt>
 
-## @layer: atur prioritas cascade secara eksplisit
+Semua tentang kartu ada di satu tempat. `&` berarti "selektor di luar", jadi `&:hover` sama dengan `.card:hover`.
 
-<KeyTerm term="@layer">Memungkinkanmu mengelompokkan aturan CSS ke dalam lapisan dengan urutan prioritas yang kamu tentukan sendiri. Berguna untuk mengelola CSS dari berbagai sumber.</KeyTerm>
+`&.promo` tanpa spasi berarti elemen yang sama. `& .promo` dengan spasi berarti di dalamnya.
 
-```css
-/* Urutan: reset paling lemah, utilitas paling kuat */
-@layer reset, komponen, utilitas;
+Cukup satu tingkat. Lebih dalam dari itu, selektornya menjadi terlalu kuat dan sulit ditimpa.
 
-@layer reset {
-  * { box-sizing: border-box; }
-  h1 { margin: 0; }
-}
-
-@layer komponen {
-  .btn { padding: 8px 16px; }
-}
-
-@layer utilitas {
-  .mt-4 { margin-top: 16px; }
-}
-```
-
-Aturan di lapisan yang lebih akhir menang, tanpa peduli spesifisitas. Aturan di luar `@layer` selalu menang atas semua lapisan.
-
-## aspect-ratio: rasio aspek otomatis
-
-<KeyTerm term="aspect-ratio">Menjaga rasio lebar-tinggi elemen secara otomatis. `aspect-ratio: 16/9` membuat elemen selalu berbentuk layar lebar.</KeyTerm>
+## Memilih induk
 
 <TryIt>
+
 ```html
 <style>
-  .video-container {
-    aspect-ratio: 16 / 9;
-    background: #0f172a;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    max-width: 400px;
-  }
-
-  .foto-kotak {
-    aspect-ratio: 1;
-    object-fit: cover;
-    width: 120px;
-    border-radius: 50%;
-    margin-top: 12px;
-  }
+  .field { padding: 8px; border: 2px solid gray; }
+  .field:has(input:checked) { border-color: seagreen; background: #dcfce7; }
 </style>
 
-<div class="video-container">▶ Video 16:9</div>
-<img class="foto-kotak" src="https://picsum.photos/id/64/300/300" alt="Foto profil">
+<div class="field">
+  <label><input type="checkbox" /> Bungkus kado</label>
+</div>
 ```
+
 </TryIt>
 
-Tanpa `aspect-ratio`, kamu harus pakai trik `padding-top: 56.25%` yang sulit dibaca. Sekarang satu properti cukup.
+`:has()` memilih elemen berdasarkan **isinya**. Dulu ini membutuhkan JavaScript.
 
-## color-mix(): campurkan warna langsung di CSS
+## Mencampur warna
 
-<TryIt>
-```html
-<style>
-  :root {
-    --brand: #0d9488;
-    --brand-terang: color-mix(in srgb, var(--brand) 20%, white);
-    --brand-gelap: color-mix(in srgb, var(--brand) 70%, black);
-  }
+`color-mix(in oklab, var(--brand), black 20%)` membuat warna utama 20% lebih gelap. Pas untuk `:hover`: warnanya selalu mengikuti `--brand`.
 
-  .chip {
-    display: inline-block;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 13px;
-    margin: 4px;
-  }
-</style>
-
-<span class="chip" style="background: var(--brand); color: white;">Brand asli</span>
-<span class="chip" style="background: var(--brand-terang); color: #0d9488;">Versi terang</span>
-<span class="chip" style="background: var(--brand-gelap); color: white;">Versi gelap</span>
-```
-</TryIt>
-
-## Properti logical: lebar ke internasional
-
-Properti logical menggunakan `start`/`end` alih-alih `left`/`right`, sehingga otomatis benar untuk bahasa yang ditulis dari kanan ke kiri (RTL):
-
-```css
-/* Fisik — asumsi LTR */
-padding-left: 16px;
-margin-right: 8px;
-border-left: 2px solid red;
-
-/* Logical — benar untuk LTR dan RTL */
-padding-inline-start: 16px;
-margin-inline-end: 8px;
-border-inline-start: 2px solid red;
-```
-
-<Callout type="tip">
-Untuk proyek yang hanya mendukung satu bahasa (LTR), properti fisik masih oke. Pakai logical jika proyekmu mendukung bahasa Arab, Ibrani, atau Persia.
-</Callout>
+## Amankah dipakai?
 
 <Steps>
 
-1. Pakai CSS nesting untuk menulis aturan anak di dalam induknya — lebih rapi dan mudah dipindah.
-2. Gunakan `@layer` saat menggabungkan CSS dari library, framework, dan kodenya sendiri.
-3. Pakai `aspect-ratio` untuk menjaga proporsi gambar dan container video.
-4. Eksplorasi `color-mix()` untuk variasi warna tanpa tools eksternal.
+1. Buka [caniuse.com](https://caniuse.com), lalu ketik nama fiturnya, misalnya `css nesting`.
+2. Hijau berarti didukung. Lihat versi browsernya, terutama Safari di iPhone.
+3. Di [MDN](https://developer.mozilla.org), setiap halaman punya label **Baseline**. "Widely available" berarti aman.
 
 </Steps>
 
+Kalau belum semua browser mendukung, tulis yang lama dulu, lalu yang baru di dalam `@supports`:
+
+```css
+.button:hover { background: #7c2d12; }
+
+@supports (color: color-mix(in oklab, red, blue)) {
+  .button:hover { background: color-mix(in oklab, var(--brand), black 20%); }
+}
+```
+
+## Kerjakan di proyekmu
+
+<Steps>
+
+1. Kumpulkan aturan `.card` menjadi satu blok bersarang.
+2. Tandai kolom form yang kotak centangnya dicentang dengan `:has()`.
+
+</Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `& .promo` tidak mengenai kartu promo | Spasinya berarti "di dalam" | `&.promo` |
+| Aturan bersarang sulit ditimpa | Terlalu dalam | Paling banyak satu tingkat |
+| Fitur tidak bekerja di HP lama | Browsernya belum mendukung | Beri versi lama sebelum `@supports` |
+
+## Ringkasan
+
 <Recap>
 
-- CSS nesting memperbolehkan selektor anak ditulis di dalam induknya; `&` merujuk selektor induk.
-- `@layer` memberikan kontrol eksplisit atas urutan cascade antar kelompok aturan.
-- `aspect-ratio: 16/9` menjaga rasio aspek tanpa trik padding.
-- `color-mix()` mencampur dua warna langsung di CSS, berguna untuk variasi tema.
+- `&` berarti selektor di luarnya.
+- `:has()` memilih induk berdasarkan isinya.
+- Periksa dukungan di caniuse atau MDN.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-modern-01" />
-<Exercise id="css-modern-02" />
-<Exercise id="css-modern-03" />
+<Exercise id="css-modern-05" />
+
+<Exercise id="css-modern-06" />
+
+<Exercise id="css-modern-07" />

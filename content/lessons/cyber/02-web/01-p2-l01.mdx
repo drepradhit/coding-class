@@ -1,33 +1,89 @@
 ---
 title: "HTTP request dan response"
-description: "Pisahkan method, path, status, dan isi pesan HTTP."
+description: "Baca pesan yang dikirim browser dan balasan server, baris demi baris."
 track: cyber
 module: "Cara kerja web"
 order: 1
-duration: 14
+duration: 15
 level: pemula
-exercises: [cyber-p2-l01-01]
+exercises: [cyber-p2-l01-02, cyber-p2-l01-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Pisahkan method, path, status, dan isi pesan HTTP.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menunjuk method, path, status, header, dan body dari pesan HTTP mentah.
 
-<CyberScene id="cyber-p2-l01-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah bisa memakai `curl`. Kalau belum, mulai dari [Cara kerja internet](/belajar/cyber/foundation/p1-l05).
 
-<Exercise id="cyber-p2-l01-01" />
+## Request: permintaanmu
+
+Saat browser membuka halaman produk, ia mengirim teks seperti ini:
+
+```http
+GET /produk/1 HTTP/1.1
+Host: toko.lab
+User-Agent: curl/8.7.1
+Accept: */*
+```
+
+| Bagian | Artinya |
+|---|---|
+| `GET` | **Method**: apa yang ingin dilakukan |
+| `/produk/1` | **Path**: bagian mana yang diminta |
+| `Host: toko.lab` | **Header**: informasi tambahan, satu per baris |
+
+Kalau ada data yang dikirim, misalnya isi formulir login, data itu diletakkan di **body**, setelah satu baris kosong.
+
+## Response: jawaban server
+
+<Run cmd={"curl -i http://aman.lab/produk/2"} />
+
+Baca dari atas:
+
+1. **Baris status**: `200 OK` artinya berhasil.
+2. **Header**: jenis isi, panjangnya, dan nama server.
+3. **Baris kosong** sebagai pemisah.
+4. **Body**: data yang kamu minta.
+
+## Dua pilihan curl yang akan sering dipakai
+
+- `-i` menampilkan response lengkap: status, header, dan body.
+- `-v` menampilkan request **dan** response.
+
+<Callout type="info">
+Versi HTTP yang lebih baru (HTTP/2 dan HTTP/3) mengirim pesan dalam bentuk biner, bukan teks. Isinya tetap sama: method, path, header, status, dan body.
+</Callout>
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l01-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Memakai `curl` tanpa `-i`, lalu bingung mencari statusnya | Tambahkan `-i` |
+| Lupa tanda kutip di `-d "user=a&password=b"` | Tanpa kutip, `&` dianggap perintah terminal |
+| Mengira header adalah isi halaman | Header ada di atas baris kosong, isi ada di bawahnya |
 
 ## Ringkasan
 
 <Recap>
 
-- Request berisi method, target, header, kadang body.
-- GET adalah method request. 200 adalah status response.
+- Request: method, path, header, dan kadang body.
+- Response: status, header, baris kosong, body.
+- `-i` untuk response lengkap, `-v` untuk seluruh percakapan.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l01-03" />

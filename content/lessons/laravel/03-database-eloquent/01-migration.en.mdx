@@ -1,122 +1,182 @@
 ---
-title: Migrations
-description: Design tables in code, run and roll back migrations, and change table structure without losing data.
+title: "Migrations"
+description: "Create the table of cakes with code and fill it with sample data."
 track: laravel
 module: Database and Eloquent
 order: 1
-duration: 9
 level: menengah
-exercises: [laravel-migration-01, laravel-migration-02]
 tags: [migration, schema, blueprint, database, artisan migrate]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [laravel-migration-04, laravel-migration-05, laravel-migration-06, laravel-migration-07]
+updatedAt: 2026-12-24
 ---
+
+## Goal
+
+Your database has a table `cakes` with three cakes, and anyone can create it again with one command.
+
+## Before you start
+
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
 
 ## Tables written as code
 
-<Chat>
-<Say who="kamu">Why not just create the table in phpMyAdmin?</Say>
-<Say who="bit">Because your team and your server need the same table. A migration is a table recipe saved in code, so anyone can build it with one command.</Say>
-</Chat>
+If you create a table by typing SQL on your laptop, your friends and the server do not have it. A **migration** is a PHP file that describes a change to the tables. It goes into Git, so everyone can run it.
+
+The database has been there since `laravel new`: the file `database/database.sqlite`.
+
+## 1. Create a model and a migration
 
 ```bash
-php artisan make:model Post -m
+php artisan make:model Cake -m
 ```
 
-That creates the model `app/Models/Post.php` and a migration file in `database/migrations`.
+You get two files: `app/Models/Cake.php`, and `database/migrations/..._create_cakes_table.php` with a date in front. Open that migration and replace its contents:
 
 ```php
-// database/migrations/2026_12_06_000000_create_posts_table.php
-public function up(): void
-{
-    Schema::create('posts', function (Blueprint $table) {
-        $table->id();
-        $table->string('title');
-        $table->string('slug')->unique();
-        $table->text('body');
-        $table->boolean('published')->default(false);
-        $table->timestamps();
-    });
-}
+<?php
 
-public function down(): void
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
 {
-    Schema::dropIfExists('posts');
+    public function up(): void
+    {
+        Schema::create('cakes', function (Blueprint $table) {
+            $table->id();
+            $table->string('name')->unique();
+            $table->text('description')->nullable();
+            $table->unsignedInteger('price');
+            $table->unsignedInteger('stock')->default(0);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('cakes');
+    }
+};
+```
+
+| You write | Meaning |
+|---|---|
+| `up()` | What to do |
+| `down()` | How to undo it |
+| `$table->id()` | An automatic unique number |
+| `->unique()` | No two may be the same |
+| `->nullable()` | May be empty |
+| `->default(0)` | The value when none is given |
+| `$table->timestamps()` | The columns `created_at` and `updated_at` |
+
+## 2. Run it
+
+```bash
+php artisan migrate
+php artisan migrate:status
+```
+
+Your migration shows **Ran**. Laravel remembers which ones have run, so running the command again repeats nothing.
+
+## 3. Allow the columns to be filled
+
+Replace the contents of `app/Models/Cake.php`:
+
+```php
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Cake extends Model
+{
+    protected $fillable = ['name', 'description', 'price', 'stock'];
 }
 ```
 
-<Compare>
-<Side title="up()" tone="teal">
+`$fillable` lists the columns that may be filled all at once. The lesson on forms explains why.
 
-What happens when the migration runs: create or change a table.
+## 4. Add sample data
 
-</Side>
-<Side title="down()" tone="sky">
+A **seeder** fills tables. Replace the contents of `database/seeders/DatabaseSeeder.php`:
 
-How to undo it: the exact opposite of `up()`.
+```php
+<?php
 
-</Side>
-</Compare>
+namespace Database\Seeders;
 
-## Common column types
+use App\Models\Cake;
+use Illuminate\Database\Seeder;
 
-- `id()`: an auto-incrementing number primary key
-- `string('name')`: short text, up to 255 characters
-- `text('name')`: long text like an article body
-- `integer`, `decimal('price', 10, 2)`, `boolean`, `date`, `timestamp`
-- `foreignId('user_id')->constrained()`: a link to another table
-- `timestamps()`: `created_at` and `updated_at`
-- Modifiers: `->nullable()`, `->default(...)`, `->unique()`
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Cake::create(['name' => 'Donut', 'price' => 7000, 'stock' => 12]);
+        Cake::create(['name' => 'Layer cake', 'price' => 15000, 'stock' => 0]);
+        Cake::create(['name' => 'Pie', 'price' => 12000, 'stock' => 4]);
+    }
+}
+```
 
-## Running and rolling back
+Then build everything again:
 
 ```bash
-php artisan migrate            # run migrations that haven't run yet
-php artisan migrate:rollback   # undo the last batch (calls down)
-php artisan migrate:fresh      # drop ALL tables, then run everything again
+php artisan migrate:fresh --seed
 ```
 
 <Callout type="warning">
-`migrate:fresh` wipes all data. Fine on your own computer, dangerous on a real server.
+
+`migrate:fresh` deletes **all** tables and what is in them. Use it only on your laptop, never on a server that people use.
+
 </Callout>
 
-## Changing an existing table
-
-Laravel records which migrations already ran in the `migrations` table. Editing an old file does nothing, so make a new migration:
+## 5. Look at it
 
 ```bash
-php artisan make:migration add_cover_to_posts_table
+php artisan db:table cakes
 ```
 
-```php
-public function up(): void
-{
-    Schema::table('posts', function (Blueprint $table) {
-        $table->string('cover')->nullable()->after('title');
-    });
-}
+It shows all columns of `cakes`. We read the data in the next lesson.
 
-public function down(): void
-{
-    Schema::table('posts', function (Blueprint $table) {
-        $table->dropColumn('cover');
-    });
-}
-```
+## When a table has to change
 
-`Schema::create` makes a new table; `Schema::table` changes an existing one. New columns on a table that already has data should be `nullable()` or have a `default`.
+| Situation | What to do |
+|---|---|
+| Only you use it | Change the old file, then `migrate:fresh --seed` |
+| Friends or a server already use it | Create a new migration: `php artisan make:migration add_photo_to_cakes_table` |
+
+Changing a file that already ran elsewhere does nothing there: that Laravel has it down as done.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Nothing to migrate` | It ran before, and you changed the file afterwards | `php artisan migrate:fresh --seed` on your laptop |
+| `table "cakes" already exists` | The table was made outside migrations | `migrate:fresh` |
+| `no such table: cakes` | The migration has not run | `php artisan migrate` |
+| `UNIQUE constraint failed: cakes.name` | The seeder ran twice | `php artisan migrate:fresh --seed` |
+| `Add [name] to fillable property` | The column is not in `$fillable` | Add it to the model |
 
 ## Summary
 
 <Recap>
 
-- A migration is a table design in PHP code, with `up()` and `down()`.
-- `php artisan make:model Post -m` creates the model and its migration.
-- `migrate` runs them; `migrate:rollback` undoes them.
-- Structure changes always go in a new migration, never by editing an old one.
+- Migrations keep the shape of your tables in Git.
+- `migrate` runs the new ones, `migrate:fresh --seed` rebuilds everything on your laptop.
+- Do others use it already? Create a new migration.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-migration-01" />
-<Exercise id="laravel-migration-02" />
+<Exercise id="laravel-migration-04" />
+
+<Exercise id="laravel-migration-05" />
+
+<Exercise id="laravel-migration-06" />
+
+<Exercise id="laravel-migration-07" />

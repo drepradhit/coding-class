@@ -1,174 +1,125 @@
 ---
-title: For and Range
-description: Repeat instructions with for, generate number sequences with range, and build up a total inside a loop.
+title: "For and Range"
+description: "Repeat code as often as you like without copying it."
 track: python
 module: Loops
 order: 1
-duration: 15
 level: pemula
-exercises: [python-for-01, python-for-02, python-for-03]
 tags: [for, range, loops]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [python-for-05, python-for-06, python-for-07]
+updatedAt: 2026-12-24
 ---
 
-## Don't write the same thing 100 times
+## Goal
 
-<Chat>
-<Say who="kamu">I have to print the numbers 1 to 100. Do I really write `print` 100 times?</Say>
-<Say who="bit">Of course not! Use a `for` **loop**. You write the instruction once, then tell Python how many times to repeat it.</Say>
-</Chat>
+You can repeat code and collect the results.
 
-Picture a cashier scanning groceries one by one: pick up an item, scan it, bag it, then repeat until the basket is empty. The steps stay the same; only the item changes. That's a `for` loop.
+## Before you start
 
-<Flow>
-<FlowStep icon="list" title="Take the next one">The first item from the basket</FlowStep>
-<FlowStep icon="code" title="Run the block">Scan and record</FlowStep>
-<FlowStep icon="walk" title="Repeat">Until the basket is empty</FlowStep>
-</Flow>
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-## For over a string
-
-`for` walks through each member of a sequence. A string is a sequence of letters, so it can be looped letter by letter:
+## Five times over
 
 <TryIt>
-```python
-for letter in "KOPI":
-    print(letter)
-print("Selesai")
-```
-</TryIt>
 
-`letter` is a variable whose value **changes** every round: K, then O, then P, then I.
-
-## Range: a sequence of numbers
-
-`range()` produces a sequence of numbers. It comes in three forms:
-
-```text
-range(5)          0, 1, 2, 3, 4
-range(1, 6)       1, 2, 3, 4, 5
-range(0, 11, 2)   0, 2, 4, 6, 8, 10
-range(5, 0, -1)   5, 4, 3, 2, 1
-```
-
-Like slicing, the end number is **not included**. `range(1, 6)` stops at 5.
-
-<TryIt>
-```python
+```py
 for i in range(5):
-    print("Putaran ke", i)
-
-for n in range(1, 11):
-    print(n, end=" ")
-print()
-
-for n in range(10, 0, -2):
-    print(n, end=" ")
+    print("Queue", i)
 ```
+
 </TryIt>
 
-## Looking inside a loop
+You see 0 to 4: five times, starting at 0. Each round, `i` holds the next number.
 
-A very common pattern is the **accumulator**: a variable that collects a result each round. Follow the `total` box below:
+| Write | The numbers |
+|---|---|
+| `range(5)` | 0, 1, 2, 3, 4 |
+| `range(1, 6)` | 1, 2, 3, 4, 5 |
+| `range(0, 11, 5)` | 0, 5, 10 |
+| `range(5, 0, -1)` | 5, 4, 3, 2, 1 |
 
-<MemorySteps code={`total = 0\nfor n in range(1, 5):\n    total += n\nprint(total)`} steps={[{ line: 1, vars: { total: "0" }, note: "The accumulator starts at zero." }, { line: 2, vars: { n: "1" }, note: "Round 1: n holds 1." }, { line: 3, vars: { total: "1" }, note: "0 + 1 = 1" }, { line: 2, vars: { n: "2" }, note: "Round 2: n changes to 2." }, { line: 3, vars: { total: "3" }, note: "1 + 2 = 3" }, { line: 2, vars: { n: "3" } }, { line: 3, vars: { total: "6" }, note: "3 + 3 = 6" }, { line: 2, vars: { n: "4" } }, { line: 3, vars: { total: "10" }, note: "6 + 4 = 10. range(1, 5) stops before 5." }, { line: 4, out: "10", note: "The loop is done; only now does the line outside the block run." }]} />
+The stop number is **not included**, just like slicing.
+
+## Collecting results
 
 <TryIt>
-```python
+
+```py
 total = 0
-for n in range(1, 101):
-    total += n
-print("Jumlah 1 sampai 100 =", total)
+for day in range(1, 8):
+    total += day * 1000
+    print("Day", day, "saved", total)
+print("In a week:", total)
 ```
+
 </TryIt>
 
-## Times tables and patterns
+The box you collect in (`total = 0`) is made **before** the loop. The last line is not moved in, so it runs only once, when everything is done.
+
+Move `total = 0` inside the loop and see what happens.
+
+## Letter by letter
 
 <TryIt>
-```python
-number = 7
-for i in range(1, 11):
-    print(f"{number} x {i} = {number * i}")
+
+```py
+for letter in "Pie":
+    print(letter)
 ```
+
 </TryIt>
 
-A loop inside a loop is a **nested loop**. The inner loop runs completely for every single round of the outer loop:
+`for` can go through anything that holds several things: text, lists, files.
+
+## A loop inside a loop
 
 <TryIt>
-```python
-for row in range(1, 5):
-    print("*" * row)
 
+```py
 for row in range(1, 4):
-    for col in range(1, 4):
-        print(row * col, end="\t")
-    print()
+    line = ""
+    for column in range(1, 6):
+        line += f"{row * column:4}"
+    print(line)
 ```
+
 </TryIt>
 
-## A variable you don't use
+For every row, all five columns are done. So the inside runs 3 × 5 = 15 times.
 
-If you only need to repeat without using the number, Python programmers usually name the variable `_`:
-
-<TryIt>
-```python
-for _ in range(3):
-    print("Hip hip hore!")
-```
-</TryIt>
+## Do it in your project
 
 <Steps>
 
-1. Write `for name in sequence:`, and don't forget the colon.
-2. Indent the body 4 spaces. It repeats for every member.
-3. Use `range(start, end, step)` for numbers. The end isn't included.
-4. To add things up, create the accumulator **outside** the loop and update it inside.
+1. Create `price_list.py` that shows the price of 1 to 12 donuts: `1 donut: 4000`, and so on.
+2. Use an f-string to align the numbers right.
+3. Show only multiples of 3 by changing the `range`.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| One is missing | `range(1, 12)` stops at 11 | `range(1, 13)` |
+| The total is always the last value | You made the box inside | Move it above the `for` |
+| `'int' object is not iterable` | `for i in 5` | `for i in range(5)` |
 
-```python
-for n in range(1, 10):
-    total = 0
-    total += n
-print(total)
-```
-
-The accumulator is reset to 0 every round, so the result is just 9.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-total = 0
-for n in range(1, 10):
-    total += n
-print(total)
-```
-
-The accumulator is created once before the loop. The result is 45.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `for x in sequence:` repeats the block for every member.
-- `range(n)` gives 0 to n-1. `range(a, b, step)` gives a up to just before b.
-- The loop variable changes every round.
-- Accumulator pattern: create outside, update inside, use afterwards.
-- Nested loop: the inner loop runs fully for every outer round.
+- `for i in range(n)` repeats n times, starting at 0.
+- Make the box before the loop, show it after.
+- What is moved in repeats, what is not runs once.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="python-for-01" />
-<Exercise id="python-for-02" />
-<Exercise id="python-for-03" />
+<Exercise id="python-for-05" />
+
+<Exercise id="python-for-06" />
+
+<Exercise id="python-for-07" />

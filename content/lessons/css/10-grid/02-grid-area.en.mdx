@@ -1,170 +1,128 @@
 ---
-title: Grid Areas and Auto-fit
-description: Place items in named areas and create columns that automatically adapt to the screen width.
+title: "Grid areas"
+description: "Draw a page layout with words."
 track: css
 module: CSS Grid
 order: 2
-duration: 15
 level: pemula
-exercises: [css-gridarea-01, css-gridarea-02, css-gridarea-03]
 tags: [grid, grid-area, grid-template-areas, auto-fit, minmax, grid-column]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-gridarea-05, css-gridarea-06, css-gridarea-07]
+updatedAt: 2026-12-24
 ---
 
-## Drawing a layout with words
+## Goal
 
-<Chat>
-<Say who="kamu">My blog layout: header on top, left sidebar, right content, footer at the bottom. Can I write that in CSS without lots of numbers?</Say>
-<Say who="bit">Yes! `grid-template-areas` lets you **draw** the layout with words. It's like writing a floor plan in CSS.</Say>
-</Chat>
+You can arrange a page with a sidebar and main content, and stretch a card over two columns.
 
-## grid-template-areas: a layout floor plan
+## Before you start
+
+Open `pages/donut-recipe.html` from the HTML course. It holds a `<header>`, a `<main>` with an `<article>` and `<aside>`, then a `<footer>`. Do not have it? The examples below are enough to learn from.
+
+## Name each part
 
 <TryIt>
+
 ```html
 <style>
   .page {
     display: grid;
-    grid-template-columns: 180px 1fr;
-    grid-template-rows: 50px 1fr 40px;
+    grid-template-columns: 2fr 1fr;
     grid-template-areas:
-      "header  header"
-      "sidebar content"
-      "footer  footer";
+      "top  top"
+      "main side"
+      "foot foot";
     gap: 8px;
-    height: 300px;
   }
-  .header  { grid-area: header;  background: #bfdbfe; padding: 8px; border-radius: 4px; }
-  .sidebar { grid-area: sidebar; background: #ede9fe; padding: 8px; border-radius: 4px; }
-  .content { grid-area: content; background: #d1fae5; padding: 8px; border-radius: 4px; }
-  .footer  { grid-area: footer;  background: #fef9c3; padding: 8px; border-radius: 4px; }
+  .page > * { background: gold; padding: 12px; }
+  .top { grid-area: top; }
+  .main { grid-area: main; }
+  .side { grid-area: side; }
+  .foot { grid-area: foot; }
 </style>
 
 <div class="page">
-  <header class="header">Header</header>
-  <aside class="sidebar">Sidebar</aside>
-  <main class="content">Main content</main>
-  <footer class="footer">Footer</footer>
+  <div class="top">Rani's Cake Shop</div>
+  <div class="main">Donut recipe</div>
+  <div class="side">Tips</div>
+  <div class="foot">© 2026</div>
 </div>
 ```
+
 </TryIt>
 
-Each name in `grid-template-areas` must appear on the matching element as `grid-area: name`. The same name on adjacent rows means that element spans across them.
+Each quoted line is one row of the grid. The same name side by side joins into one area. Look at the shape of the text: it is a drawing of your page.
 
-<Callout type="tip">
-Use a dot (`.`) for empty cells: `"header . sidebar"` leaves the middle column empty.
-</Callout>
+Change `"main side"` to `"side main"` and run it. The layout moves without touching the HTML.
 
-## grid-column and grid-row: manual spanning
+## The rules
 
-If you aren't using named areas, you can place items with line numbers:
+- Every line needs the same number of words.
+- Every area must be a rectangle, not an L.
+- A dot `.` means an empty place.
 
-```css
-.banner { grid-column: 1 / 3; }      /* from line 1 to line 3 (spans 2 columns) */
-.banner { grid-column: 1 / span 2; } /* same, but more readable */
-.photo  { grid-row: 2 / 4; }         /* from row 2 to row 4 */
-```
+## Stretch over several columns
+
+One special item does not need a name:
 
 <TryIt>
+
 ```html
 <style>
-  .collage {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .item { background: #fed7aa; padding: 8px; border-radius: 4px; text-align: center; }
-  .wide { grid-column: 1 / span 2; background: #fb923c; color: white; }
-  .tall { grid-row: 1 / span 2; background: #c084fc; color: white; }
+  .list { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .list div { background: gold; padding: 16px; }
+  .list .promo { grid-column: span 2; background: firebrick; color: white; }
 </style>
 
-<div class="collage">
-  <div class="item wide">2 columns wide</div>
-  <div class="item tall">2 rows tall</div>
-  <div class="item">Normal</div>
-  <div class="item">Normal</div>
-  <div class="item">Normal</div>
+<div class="list">
+  <div class="promo">Tart offer</div>
+  <div>Donuts</div>
+  <div>Sponge</div>
+  <div>Pies</div>
+  <div>Buns</div>
 </div>
 ```
+
 </TryIt>
 
-## auto-fit + minmax: automatically responsive columns
+| You write | Meaning |
+|---|---|
+| `span 2` | Two columns wide |
+| `1 / 3` | From line 1 to line 3, so two columns |
+| `1 / -1` | From the first line to the last, the whole grid |
 
-This is Grid's most powerful feature for galleries and product cards:
-
-<KeyTerm term="auto-fit">A keyword that makes Grid fit as many columns as possible into a row, then adjusts the count as the width changes.</KeyTerm>
-
-<KeyTerm term="minmax(min, max)">A function that sets a column's minimum and maximum size. `minmax(200px, 1fr)` means at least 200px but can grow up to 1fr.</KeyTerm>
-
-<TryIt>
-```html
-<style>
-  .menu {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 12px;
-  }
-  .item {
-    background: #d1fae5;
-    padding: 12px;
-    border-radius: 8px;
-    text-align: center;
-    font-size: 14px;
-  }
-</style>
-
-<div class="menu">
-  <div class="item">Fried Rice<br>Rp 20,000</div>
-  <div class="item">Chicken Noodles<br>Rp 18,000</div>
-  <div class="item">Betawi Soup<br>Rp 22,000</div>
-  <div class="item">Gado-gado<br>Rp 16,000</div>
-  <div class="item">Rendang<br>Rp 35,000</div>
-</div>
-```
-</TryIt>
-
-Shrink the preview window — the column count drops automatically with no media query needed!
-
-<Compare>
-<Side title="Fixed grid" tone="coral">
-
-```css
-grid-template-columns: repeat(3, 1fr);
-```
-
-Always 3 columns. On a phone, cards become too narrow.
-
-</Side>
-<Side title="Adaptive grid" tone="teal" good>
-
-```css
-grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-```
-
-3 columns on desktop, 2 on tablet, 1 on phone. Automatic!
-
-</Side>
-</Compare>
+## Do it in your project
 
 <Steps>
 
-1. Use `grid-template-areas` for complex layouts that need to be easy to read.
-2. Use `grid-column: 1 / span N` to stretch an item across multiple columns.
-3. Use `repeat(auto-fit, minmax(min, 1fr))` for galleries that are automatically responsive.
+1. On the recipe page, make `<main>` a grid with columns `2fr 1fr`: recipe on the left, tips on the right.
+2. On the home page, stretch the offer card with `grid-column: span 2`.
+3. Look at it on a phone. There are still two narrow columns. The next lesson fixes that.
 
 </Steps>
 
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| All areas are ignored | One line has a different number of words | Make them equal |
+| Content lands in an odd place | `grid-area` is misspelled | Match the name |
+| `span 2` creates a new column on a phone | That grid has one column | Use it on wide screens only |
+
+## Summary
+
 <Recap>
 
-- `grid-template-areas` lets you "draw" a layout with area names in CSS.
-- Each element uses `grid-area: name` to sit in its drawn area.
-- `grid-column: 1 / span 2` stretches an item across 2 columns.
-- `repeat(auto-fit, minmax(160px, 1fr))` creates responsive columns with no media query.
+- `grid-template-areas` draws a page with names.
+- `grid-column: span 2` stretches one item.
+- Every area must be a rectangle.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-gridarea-01" />
-<Exercise id="css-gridarea-02" />
-<Exercise id="css-gridarea-03" />
+<Exercise id="css-gridarea-05" />
+
+<Exercise id="css-gridarea-06" />
+
+<Exercise id="css-gridarea-07" />

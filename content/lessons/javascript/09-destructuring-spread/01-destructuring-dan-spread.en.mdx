@@ -1,162 +1,135 @@
 ---
-title: Destructuring, Spread and Rest
-description: Unpack arrays and objects into variables, copy or merge with spread, and collect leftovers with rest.
+title: "Destructuring and spread"
+description: "Unpack objects and make copies with changes."
 track: javascript
 module: Destructuring and Spread
 order: 1
-duration: 16
 level: menengah
-exercises: [javascript-spread-01, javascript-spread-02, javascript-spread-03]
 tags: [destructuring, spread, rest]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-spread-05, javascript-spread-06, javascript-spread-08, javascript-spread-07]
+updatedAt: 2026-12-24
 ---
 
-## Opening the package
+## Goal
 
-<Chat>
-<Say who="kamu">I'm tired of writing `person.name`, `person.age`, `person.city` again and again.</Say>
-<Say who="bit">Use **destructuring**: unpack an array or object into several variables in one line. There is also **spread** (`...`) to scatter items and make copies.</Say>
-</Chat>
+You can take out several values at once and change data without damaging the original.
 
-<Scene action="carry" say="Open the box, put things on the shelf">
+## Before you start
 
-Destructuring is like opening a grocery box and putting each item straight onto its own shelf.
+You know objects and arrays from the last two modules.
 
-</Scene>
-
-## Destructuring arrays and objects
+## Unpacking an object
 
 <TryIt>
+
 ```js
-// array: by position
-const [first, second] = ["Rani", "Budi", "Sari"];
-console.log(first, second);
+const cake = { name: "Tart", price: 50000 };
 
-// object: by key name
-const person = { name: "Rani", age: 17, city: "Bandung" };
-const { name, age } = person;
-console.log(name, age);
-
-// rename and give a default
-const { city: town, job = "student" } = person;
-console.log(town, job);
-
-// swap two variables
-let a = 1, b = 2;
-[a, b] = [b, a];
-console.log(a, b);
+const { name, price, stock = 0 } = cake;
+console.log(name, price, stock);
 ```
+
 </TryIt>
 
-<MemorySteps code={`const person = { name: "Rani", age: 17 };\nconst { name, age } = person;\nconsole.log(name);`} steps={[{ line: 1, vars: { person: "{ name: Rani, age: 17 }" } }, { line: 2, vars: { name: "Rani", age: "17" }, note: "Two variables are created at once from the properties with the same names." }, { line: 3, out: "Rani" }]} />
+Braces on the **left** of `=` mean "take these keys and make them variables". `stock = 0` is a backup if the key is missing.
 
-Destructuring is also neat in function parameters:
+To use another name: `const { name: cakeName } = cake;`.
+
+## Unpacking an array
+
+`const [first, second] = ["Donut", "Sponge"];` takes by **position**. Objects go by **name**.
+
+## In a parameter
 
 <TryIt>
+
 ```js
-function intro({ name, age }) {
-  return name + " is " + age + " years old";
+function showCake({ name, price, stock = 0 }) {
+  return `${name}: ${price}, ${stock} left`;
 }
 
-console.log(intro({ name: "Budi", age: 20 }));
+console.log(showCake({ price: 38000, name: "Sponge" }));
 ```
+
 </TryIt>
 
-## Spread: scatter the contents
+The caller names each value, so their order cannot be wrong. It helps when there are more than three parameters.
+
+## Three dots to spread
 
 <TryIt>
+
 ```js
-const a = [1, 2];
-const b = [3, 4];
-console.log([...a, ...b]);        // merge: [1, 2, 3, 4]
-console.log([0, ...a, 9]);        // insert around
+const cake = { name: "Tart", price: 50000 };
+const promo = { ...cake, price: 45000 };
+console.log(cake.price, promo.price);
 
-const copy = [...a];              // a real copy
-copy.push(99);
-console.log(a, copy);
-
-const base = { name: "Rani", city: "Bandung" };
-const updated = { ...base, city: "Jakarta", age: 17 };
-console.log(updated);             // later keys win
-console.log(Math.max(...[4, 9, 2]));
+const menu = ["Donut", "Sponge"];
+const bigger = [...menu, "Pie"];
+console.log(menu.length, bigger.length);
 ```
+
 </TryIt>
 
-## Rest: collect the leftovers
+`...cake` spreads everything into a new object. What you write **after** it wins. Reverse them, `{ price: 45000, ...cake }`, and the price is 50000 again.
+
+## Three dots to collect
 
 <TryIt>
+
 ```js
-const [head, ...others] = [1, 2, 3, 4];
-console.log(head, others);        // 1 [2, 3, 4]
-
-const { name, ...rest } = { name: "Rani", age: 17, city: "Bandung" };
-console.log(name, rest);
-
-function sum(...numbers) {        // rest parameters
-  return numbers.reduce((t, n) => t + n, 0);
+function sum(...numbers) {
+  return numbers.reduce((total, n) => total + n, 0);
 }
-console.log(sum(1, 2, 3, 4));
+console.log(sum(4000, 38000, 5000));
+
+const { id, ...rest } = { id: 7, name: "Budi", city: "Bogor" };
+console.log(rest);
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="Spread" tone="sky">
+In parameters and left of `=`, `...` collects **the rest**. Anywhere else it spreads.
 
-`...` on the **using side**: scatter contents into separate items. `[...a, ...b]`.
+## A copy is only one layer deep
 
-</Side>
-<Side title="Rest" tone="sun">
+`{ ...order }` copies the first layer. Objects inside it are still the original ones. For a full copy, use `structuredClone(order)`.
 
-`...` on the **receiving side**: gather leftovers into one array. `function f(...args)`.
-
-</Side>
-</Compare>
+## Do it in your project
 
 <Steps>
 
-1. Unpack an array with `[a, b] = list` (by position).
-2. Unpack an object with `{ x, y } = obj` (by name).
-3. Copy or merge with `[...a, ...b]` and `{ ...a, ...b }`.
-4. Collect the leftovers with `...rest`.
+1. Rewrite your cake function to accept an object in its parameter.
+2. Make `applyPromo(cake, percent)` that hands back a **new** object with the offer price.
+3. Show the original afterwards. Its price must not have changed.
 
 </Steps>
 
-<Callout type="warning">
-Spread only makes a **shallow** copy. Objects nested inside are still shared with the original.
-</Callout>
-
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| The new price has no effect | It is written before `...cake` | Write it after |
+| `Cannot destructure property` | You unpacked `undefined` | Give a backup: `({ name } = {})` |
+| Things inside change too | The copy is one layer deep | `structuredClone` |
 
-- `const { nama } = person` when the key is `name`: you get `undefined`.
-- `const copy = list` and thinking it is a copy. Both point to the same array.
-- `[...a]` for an object. Objects use `{ ...a }`.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `const { name } = person`, the name must match the key.
-- `const copy = [...list]`.
-- `const copy = { ...obj }`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- Destructuring unpacks arrays (by position) and objects (by name) into variables.
-- You can rename and give default values.
-- Spread scatters contents to copy and merge.
-- Rest gathers leftover items or arguments.
+- `const { a, b } = object` by name, `const [a, b] = array` by position.
+- `{ ...old, key: new }` copies with a change.
+- `...` spreads, except in parameters and left of `=`: there it collects.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-spread-01" />
-<Exercise id="javascript-spread-02" />
-<Exercise id="javascript-spread-03" />
+<Exercise id="javascript-spread-05" />
+
+<Exercise id="javascript-spread-06" />
+
+<Exercise id="javascript-spread-08" />
+
+<Exercise id="javascript-spread-07" />

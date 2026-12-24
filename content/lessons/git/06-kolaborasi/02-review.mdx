@@ -1,124 +1,85 @@
 ---
-title: Review dan Merge PR
-description: Memberi dan menerima tinjauan, memperbarui PR, menggabungkannya, lalu merapikan branch.
+title: "Memeriksa dan Menggabungkan PR"
+description: "Coba perubahan temanmu di laptop, beri komentar, lalu gabungkan."
 track: git
 module: Kolaborasi
 order: 2
-duration: 13
 level: menengah
-exercises: [git-review-01, git-review-02, git-review-03]
 tags: [github, review, merge, pull request]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [git-review-04, git-review-05, git-review-06]
+updatedAt: 2026-12-24
 ---
 
-## Dua pasang mata lebih baik
+## Tujuan
 
-<Chat>
-<Say who="kamu">Budi menulis komentar di PR-ku: "harga di baris 12 salah". Aku harus bagaimana?</Say>
-<Say who="bit">Perbaiki di laptopmu, commit, dan push ke branch yang sama. PR-mu terbarui sendiri, tidak perlu membuat PR baru.</Say>
-</Chat>
+Kamu bisa memeriksa PR orang lain, dan merapikan laptopmu setelah PR digabung.
 
-<Scene action="think" say="Satu typo bisa lolos kalau hanya satu orang melihat.">
+## Sebelum mulai
 
-Seperti dua penjaga yang memeriksa peti harta sebelum dibuka. Yang satu mungkin lengah, yang kedua menangkapnya.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Yang diperiksa
 
-## Sebagai reviewer
+1. **Apakah jalan?** Coba, jangan hanya dibaca.
+2. **Apakah sesuai judulnya?** Tidak ada perubahan yang terselip.
+3. **Apakah ada rahasia?** Password, kunci, data pribadi.
+4. **Apakah mudah dimengerti?** Kalau kamu bingung, orang lain juga.
 
-Di tab **Files changed**, arahkan kursor ke nomor baris dan klik tanda **+** biru untuk berkomentar. Setelah selesai, klik **Review changes** dan pilih satu:
+## Coba di laptopmu
 
-```text
-Comment          hanya komentar, tidak menyetujui atau menolak
-Approve          setuju, boleh digabung
-Request changes  perlu diperbaiki dulu
-```
+<Run before={"git init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit remote add origin https://github.com/rani/toko.git\ngit push -u origin main\ncd ..\ngit clone -q https://github.com/rani/toko.git budi\ncd budi\ngit switch -c promo\necho \"PROMO 10%\" >> menu.txt\ngit commit -am \"Tambah promo\"\ngit push -q -u origin promo\ncd ../toko"} cmd={"git fetch\ngit switch promo\ngit diff main promo"} />
 
-Komentar yang baik sopan dan spesifik: "Harga di baris 12 tertulis 15000, di menu 12000. Mana yang benar?"
+Git menemukan `promo` di `origin` dan membuat salinannya untukmu. Kembali dengan `git switch main`.
 
-## Sebagai pemilik PR
+## Beri komentar
 
-<Flow>
-<FlowStep icon="user" title="Baca komentar">Pahami yang diminta reviewer</FlowStep>
-<FlowStep icon="fix" title="Perbaiki">Edit di branch yang sama</FlowStep>
-<FlowStep icon="check" title="Push">Commit baru muncul di PR</FlowStep>
-</Flow>
+Di tab **Files changed**, tekan **+** di sebelah sebuah baris. Setelah selesai, tekan tombol untuk mengirim review dan pilih:
 
-```bash
-git switch fitur-promo
-# fix the price on line 12
-git add promo.html
-git commit -m "Perbaiki harga paket hemat"
-git push
-```
+| Pilihan | Kapan |
+|---|---|
+| **Comment** | Bertanya atau memberi saran |
+| **Approve** | Siap digabung |
+| **Request changes** | Ada yang harus diperbaiki dulu |
 
-Tidak perlu `-u` lagi, karena branch sudah tersambung ke origin.
+Komentari kodenya, bukan orangnya. "Kalau `qty` 0, baris ini membagi dengan nol" lebih berguna daripada "ini salah".
 
-## Menggabungkan
+## Gabungkan
 
-Di bagian bawah halaman PR ada tombol hijau. Ada tiga pilihan:
+Tombol **Merge pull request** punya tiga pilihan. Untuk mulai, pakai **Squash and merge**: semua commit di PR menjadi satu commit rapi di `main`. Lalu tekan **Delete branch**.
 
-```text
-Create a merge commit   semua commit dipertahankan, plus satu commit merge
-Squash and merge        semua commit digabung jadi satu commit di main
-Rebase and merge        commit disusun ulang lurus tanpa commit merge
-```
+## Rapikan laptopmu
 
-Untuk pemula, **Squash and merge** paling rapi: satu PR menjadi satu commit di main. Kalau GitHub menandai konflik, selesaikan dulu seperti di materi konflik.
+<Run before={"git init -q --bare https://github.com/rani/toko.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Tambah pie\"\ngit remote add origin https://github.com/rani/toko.git\ngit push -u origin main\ncd ..\ngit clone -q https://github.com/rani/toko.git budi\ncd budi\ngit switch -c promo\necho \"PROMO 10%\" >> menu.txt\ngit commit -am \"Tambah promo\"\ngit push -q -u origin promo\ncd ../toko\ngit fetch\ngit switch promo\ncd ../budi\ngit switch main\necho \"PROMO 10%\" >> menu.txt\ngit commit -am \"Tambah promo (#1)\"\ngit push -q\ncd ../toko"} cmd={"git switch main\ngit pull\ngit branch -d promo"} />
 
-## Merapikan setelah merge
+Peringatannya wajar: setelah squash, commit di `main` bernomor baru, jadi Git tidak mengenali `promo` di sana. Kamu sudah melihatnya masuk di GitHub, jadi aman dihapus.
 
-GitHub menawarkan tombol **Delete branch**. Klik, lalu rapikan laptopmu:
+## Praktik
 
-```bash
-git switch main
-git pull
-git branch -d fitur-promo
-```
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-<Output>
-Updating c41f9a2..e9d3b07
-Fast-forward
- promo.html | 24 ++++++++++++++++++++++++
-Deleted branch fitur-promo (was 7ac01bd).
-</Output>
+<Exercise id="git-review-04" />
 
-<Callout type="info">
-Kalau memakai squash, `git branch -d` kadang menolak dan berkata branch belum digabung. Itu karena commit-nya sudah dipadatkan. Setelah memastikan PR benar-benar merged di GitHub, pakai `git branch -D fitur-promo`.
-</Callout>
+## Kesalahan yang sering terjadi
 
-## Kesalahan umum
-
-<Compare>
-<Side title="Bikin repot" tone="coral" good={false}>
-
-- Membuat PR baru setiap kali ada komentar
-- Menggabungkan PR sendiri tanpa dilihat orang lain
-- Lupa `git pull` setelah merge, lalu branch baru berangkat dari main lama
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-- Push commit baru ke branch yang sama
-- Minta minimal satu teman meninjau
-- `git switch main` dan `git pull` setelah setiap merge
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `invalid reference: promo` | Branch-nya belum diambil | `git fetch` dulu |
+| `main` di laptop masih lama setelah merge | Merge terjadi di GitHub | `git switch main`, lalu `git pull` |
+| Tombol merge tidak bisa ditekan | Ada konflik atau persetujuan yang kurang | Baca alasannya di atas tombol itu |
 
 ## Ringkasan
 
 <Recap>
 
-- Reviewer berkomentar di Files changed lalu memilih Comment, Approve, atau Request changes.
-- Perbaikan cukup di-push ke branch yang sama.
-- Merge bisa biasa, squash, atau rebase. Squash paling rapi untuk pemula.
-- Setelah merge: hapus branch di GitHub, lalu `git switch main`, `git pull`, `git branch -d`.
+- `git fetch`, `git switch nama`, lalu coba.
+- Komentar yang baik menyebutkan akibatnya.
+- Setelah merge: pindah ke `main`, `pull`, hapus branch.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-review-01" />
-<Exercise id="git-review-02" />
-<Exercise id="git-review-03" />
+<Exercise id="git-review-05" />
+
+<Exercise id="git-review-06" />

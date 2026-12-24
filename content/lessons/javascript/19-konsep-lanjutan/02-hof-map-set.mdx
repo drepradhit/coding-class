@@ -1,144 +1,139 @@
 ---
-title: Higher-Order Function, Map, dan Set
-description: Menulis dan menggunakan higher-order function, membuat pipeline transformasi data, serta memanfaatkan Map dan Set untuk koleksi yang lebih tepat.
+title: "Map, Set, dan pengelompokan"
+description: "Hitung, kelompokkan, dan buang yang dobel."
 track: javascript
 module: Konsep Lanjutan
 order: 2
-duration: 14
 level: lanjut
-exercises: [javascript-hof-01, javascript-hof-02, javascript-hof-03]
 tags: [HOF, "higher-order function", Map, Set, pipeline, compose]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-hof-05, javascript-hof-06, javascript-hof-07]
+updatedAt: 2026-12-24
 ---
 
-## Fungsi sebagai data
+## Tujuan
 
-<Chat>
-<Say who="kamu">Saya sering menulis pola yang sama berulang-ulang. Ada cara mengabstraksinya?</Say>
-<Say who="bit">**Higher-order function** (HOF) adalah fungsi yang menerima atau mengembalikan fungsi lain. Dengan HOF kamu bisa mengabstraksi pola, membuat kode yang fleksibel dan dapat digunakan ulang.</Say>
-</Chat>
+Kamu bisa memilih antara object, `Map`, dan `Set`, dan mengelompokkan data.
 
-## Menulis HOF sendiri
+## Sebelum mulai
+
+Kamu sudah bisa `map`, `filter`, dan `reduce` dari modul [Array](/belajar/javascript/array/map-dan-filter).
+
+## `Set`: tidak ada yang dobel
 
 <TryIt>
+
 ```js
-// HOF: menerima fungsi sebagai argumen
-function ulangi(n, fn) {
-  for (let i = 0; i < n; i++) fn(i);
-}
+const orders = ["Donat", "Bolu", "Donat", "Nastar", "Bolu"];
 
-ulangi(3, (i) => console.log("Iterasi ke-" + i));
+const unique = [...new Set(orders)];
+console.log(unique);
 
-// HOF: mengembalikan fungsi
-function buatPengali(faktor) {
-  return (angka) => angka * faktor;
-}
-
-const kali2 = buatPengali(2);
-const kali10 = buatPengali(10);
-console.log(kali2(5));   // 10
-console.log(kali10(5));  // 50
+const soldOut = new Set(["Bolu"]);
+console.log(soldOut.has("Bolu"));
+soldOut.add("Donat");
+console.log(soldOut.size);
 ```
+
 </TryIt>
 
-## Pipeline transformasi data
+`Set` menyimpan setiap nilai sekali. `has` tetap cepat walaupun isinya puluhan ribu, sedangkan `includes` pada array memeriksa satu per satu.
+
+## `Map`: pasangan kunci dan nilai
 
 <TryIt>
+
 ```js
-const produk = [
-  { nama: "Kopi", harga: 15000, stok: 50 },
-  { nama: "Teh", harga: 8000, stok: 0 },
-  { nama: "Susu", harga: 12000, stok: 30 },
-  { nama: "Jus", harga: 20000, stok: 10 },
+const orders = ["Donat", "Bolu", "Donat", "Nastar", "Donat"];
+const counts = new Map();
+
+for (const cake of orders) {
+  counts.set(cake, (counts.get(cake) ?? 0) + 1);
+}
+
+console.log(counts.get("Donat"), counts.size);
+for (const [cake, count] of counts) {
+  console.log(cake, count);
+}
+```
+
+</TryIt>
+
+`counts.get(cake) ?? 0` berarti: jumlah sejauh ini, atau 0 kalau belum ada.
+
+| | Object | `Map` |
+|---|---|---|
+| Kuncinya | Teks | Apa saja, juga angka dan object |
+| Jumlah isi | `Object.keys(o).length` | `map.size` |
+| Diubah ke JSON | Langsung | Harus diubah dulu |
+| Pas untuk | Kunci yang sudah kamu tahu: `name`, `price` | Kunci dari data: nama pembeli, nomor pesanan |
+
+## Mengelompokkan
+
+<TryIt>
+
+```js
+const cakes = [
+  { name: "Donat", type: "basah" },
+  { name: "Nastar", type: "kering" },
+  { name: "Bolu", type: "basah" },
 ];
 
-// pipeline: filter ada stok → tambah pajak → ambil nama + harga
-const hasil = produk
-  .filter(p => p.stok > 0)
-  .map(p => ({ ...p, hargaPajak: p.harga * 1.11 }))
-  .map(p => `${p.nama}: Rp${p.hargaPajak.toFixed(0)}`);
+const groups = Object.groupBy(cakes, (cake) => cake.type);
 
-console.log(hasil);
-```
-</TryIt>
-
-## Map — kunci-nilai fleksibel
-
-`Map` mirip objek tapi dengan kunci apa saja (tidak hanya string):
-
-<TryIt>
-```js
-const hargaMenu = new Map();
-hargaMenu.set("Kopi", 15000);
-hargaMenu.set("Teh", 8000);
-hargaMenu.set("Susu", 12000);
-
-console.log(hargaMenu.get("Kopi")); // 15000
-console.log(hargaMenu.has("Es"));   // false
-console.log(hargaMenu.size);        // 3
-
-// Iterasi
-for (const [nama, harga] of hargaMenu) {
-  console.log(`${nama}: Rp${harga}`);
+for (const [type, list] of Object.entries(groups)) {
+  console.log(type, list.map((cake) => cake.name));
 }
 ```
+
 </TryIt>
 
-Kapan pakai `Map` vs objek biasa:
+`Object.groupBy` ada di browser sejak 2024. Di browser yang lebih lama, pakai perulangan dengan `Map`.
 
-```text
-Objek biasa:
-  - Kunci hanya string/symbol
-  - Lebih ringkas untuk data yang sudah diketahui
-  - Cocok untuk record data (user, produk)
+## Menulis function yang menerima function
 
-Map:
-  - Kunci bisa apa saja (number, object, function)
-  - .size untuk jumlah item
-  - Urutan insert terjaga
-  - Cocok untuk lookup table yang sering berubah
-```
-
-## Set — koleksi unik
+`map` dan `filter` menerima function. Kamu bisa membuat sendiri:
 
 <TryIt>
+
 ```js
-const tags = new Set(["js", "web", "js", "css", "web"]);
-console.log(tags.size);         // 3 — duplikat dihapus otomatis
-console.log([...tags]);         // ["js", "web", "css"]
+function countIf(list, check) {
+  let count = 0;
+  for (const item of list) {
+    if (check(item)) count++;
+  }
+  return count;
+}
 
-tags.add("html");
-tags.delete("css");
-console.log(tags.has("html")); // true
-
-// Hapus duplikat dari array
-const angka = [1, 2, 2, 3, 3, 3];
-const unik = [...new Set(angka)];
-console.log(unik); // [1, 2, 3]
+console.log(countIf([4000, 38000, 50000], (price) => price > 10000));
 ```
+
 </TryIt>
 
-<Steps>
+Function yang menerima atau menyerahkan function disebut *higher-order function*.
 
-1. **HOF** menerima fungsi (`map`, `filter`, `reduce`, atau buatan sendiri).
-2. Rantai HOF dengan `.` untuk pipeline yang bersih.
-3. Gunakan `Map` ketika butuh kunci non-string atau perlu `.size`.
-4. Gunakan `Set` ketika butuh koleksi yang otomatis unik.
-5. `[...map]` atau `[...set]` mengubahnya ke array.
+## Kesalahan yang sering terjadi
 
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `map["Donat"]` `undefined` | Itu cara object | `map.get("Donat")` |
+| Dua object yang sama tidak dianggap dobel oleh `Set` | Yang dibandingkan object-nya, bukan isinya | Pakai sebuah kunci, misalnya `id` |
+| `JSON.stringify(map)` menghasilkan `{}` | `Map` tidak bisa langsung | `Object.fromEntries(map)` |
+
+## Ringkasan
 
 <Recap>
 
-- HOF menerima atau mengembalikan fungsi — dasar dari `map`, `filter`, `reduce`.
-- Pipeline `.filter().map().reduce()` mengolah data secara bersih.
-- `Map` adalah key-value store dengan kunci apa saja, punya `.size`.
-- `Set` adalah koleksi nilai unik, otomatis menghapus duplikat.
+- `Set` untuk yang unik, `Map` untuk kunci dari data.
+- `(map.get(k) ?? 0) + 1` untuk menghitung.
+- `Object.groupBy` untuk mengelompokkan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-hof-01" />
-<Exercise id="javascript-hof-02" />
-<Exercise id="javascript-hof-03" />
+<Exercise id="javascript-hof-05" />
+
+<Exercise id="javascript-hof-06" />
+
+<Exercise id="javascript-hof-07" />

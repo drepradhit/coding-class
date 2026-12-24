@@ -1,106 +1,134 @@
 ---
-title: Halo, C#
-description: Tulis program C# pertamamu, tampilkan teks dengan Console.WriteLine, dan sisipkan nilai dengan string interpolation.
+title: "Pasang .NET dan Program Pertama"
+description: "Dari laptop kosong sampai program C# pertamamu tampil di terminal."
 track: csharp
 module: Dasar C#
 order: 1
-duration: 6
 level: pemula
-exercises: [csharp-halo-01, csharp-halo-02]
 tags: [Console.WriteLine, ReadLine, interpolation, .NET]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [csharp-halo-03, csharp-halo-04, csharp-halo-05]
+updatedAt: 2026-12-24
 ---
 
-C# (dibaca "C sharp") dibuat Microsoft. Dipakai untuk game Unity, aplikasi Windows, dan web dengan ASP.NET.
+## Tujuan
 
-## Program pertama
+Laptopmu punya .NET, dan kamu sudah menulis serta menjalankan programmu sendiri.
 
-Sejak .NET 6, program kecil cukup ditulis seperti ini:
+## Sebelum mulai
+
+- Laptop atau komputer. HP tidak bisa dipakai untuk course ini.
+- [VS Code](https://code.visualstudio.com).
+- Bisa memakai `cd` di terminal. Belum? Lihat [Perintah dasar](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+## 1. Pasang .NET SDK
+
+C# berjalan di atas **.NET**. Ikuti hanya bagian untuk sistemmu.
+
+**Windows**, di PowerShell:
+
+```bash
+winget install Microsoft.DotNet.SDK.10
+```
+
+**macOS:**
+
+<Steps>
+
+1. Buka [halaman unduh .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
+2. Di bagian **SDK**, unduh installer untuk macOS: **Arm64** untuk chip Apple, **x64** untuk Intel.
+3. Buka file-nya, lalu tekan **Continue** sampai selesai.
+
+</Steps>
+
+**Linux:** ikuti [panduan untuk distribusimu](https://learn.microsoft.com/dotnet/core/install/linux).
+
+Tutup terminal, buka yang baru, lalu periksa:
+
+```bash
+dotnet --version
+```
+
+Angkanya harus 10 atau lebih. Di VS Code, pasang extension **C#** dari Microsoft supaya kesalahan ditandai saat kamu mengetik.
+
+## 2. Buat proyek
+
+```bash
+dotnet new console -o hello
+cd hello
+```
+
+Buka folder `hello` di VS Code. Dua file yang penting:
+
+| File | Isinya |
+|---|---|
+| `Program.cs` | Kodemu |
+| `hello.csproj` | Pengaturan proyek |
+
+## 3. Tulis dan jalankan
+
+Ganti isi `Program.cs`, lalu simpan:
 
 ```csharp
 Console.WriteLine("Halo, C#!");
-Console.WriteLine(6 * 7);
+Console.WriteLine($"Harga donat: Rp{3500 * 2}");
+```
+
+Buka **Terminal → New Terminal**:
+
+```bash
+dotnet run
 ```
 
 <Output>
 Halo, C#!
-42
+Harga donat: Rp7000
 </Output>
 
-<Chat>
-<Say who="kamu">Kok nggak ada class atau main kayak Java?</Say>
-<Say who="bit">Masih ada, cuma disembunyikan. Fitur ini namanya **top-level statements**: compiler membungkus kodemu ke dalam `Main` secara otomatis.</Say>
-</Chat>
+| Bagian | Artinya |
+|---|---|
+| `Console.WriteLine(...)` | Tampilkan satu baris |
+| `"..."` | Teks, selalu dengan kutip dua |
+| `$"... {nilai}"` | Teks dengan nilai di dalamnya. Perhatikan `$` di depan |
+| `;` | Wajib di akhir setiap perintah |
 
-Bentuk lengkapnya, yang masih sering kamu lihat di tutorial dan proyek lama:
+## 4. Mencoba satu file saja
 
-```csharp
-using System;
+Untuk contoh kecil kamu tidak perlu membuat proyek baru. Sejak .NET 10, satu file bisa langsung dijalankan:
 
-class Program
-{
-    static void Main(string[] args)
-    {
-        Console.WriteLine("Halo, C#!");
-    }
-}
-```
+<Steps>
 
-## Sisipkan nilai ke teks
+1. Buat folder `belajar-csharp` di luar folder `hello`, lalu buka di VS Code.
+2. Buat file `test.cs` berisi `Console.WriteLine("Jalan!");`
+3. Jalankan `dotnet run test.cs`.
 
-```csharp
-string name = "Rani";
-int coins = 120;
+</Steps>
 
-Console.WriteLine("Halo " + name + ", koinmu " + coins);
-Console.WriteLine($"Halo {name}, koinmu {coins}");
-Console.WriteLine($"Dua kali lipat: {coins * 2}");
-```
+Materi berikutnya memakai cara ini. Proyek yang lengkap kembali dipakai di [Proyek Akhir](/belajar/csharp/proyek-akhir/proyek-akhir).
 
-<Output>
-Halo Rani, koinmu 120
-Halo Rani, koinmu 120
-Dua kali lipat: 240
-</Output>
+<Exercise id="csharp-halo-03" />
 
-<Compare>
-<Side title="Sambung dengan +" tone="coral">
+## Kesalahan yang sering terjadi
 
-Banyak tanda kutip dan plus, gampang lupa spasi.
-
-</Side>
-<Side title='$"...{x}..."' tone="teal" good>
-
-**String interpolation**: tulis teksnya utuh, nilai masuk lewat kurung kurawal.
-
-</Side>
-</Compare>
-
-## Baca input
-
-```csharp
-Console.Write("Siapa namamu? ");
-string? name = Console.ReadLine();
-Console.WriteLine($"Senang kenalan, {name}!");
-```
-
-<Output>
-Siapa namamu? Bimo
-Senang kenalan, Bimo!
-</Output>
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `dotnet` is not recognized, atau `command not found` | Terminalnya dibuka sebelum .NET dipasang | Tutup semua terminal, buka lagi |
+| `Couldn't find a project to run` | Terminal ada di folder lain | Pindah ke folder yang berisi `.csproj`, atau tulis nama file-nya |
+| `CS1002: ; expected` | Titik koma kurang | Tambahkan di akhir baris yang disebut |
+| Yang tampil `{3500 * 2}` | `$` kurang di depan kutip | `$"..."` |
 
 ## Ringkasan
 
 <Recap>
 
-- `Console.WriteLine` menampilkan lalu pindah baris, `Console.Write` tetap di baris yang sama.
-- `Console.ReadLine()` membaca satu baris teks.
-- `$"...{nilai}..."` menyisipkan nilai ke teks.
-- Program modern boleh tanpa class dan `Main` (top-level statements).
+- `dotnet run` menjalankan proyek, `dotnet run file.cs` menjalankan satu file.
+- `Console.WriteLine` menampilkan, `$"{...}"` menyisipkan nilai.
+- Setiap perintah diakhiri `;`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-halo-01" />
-<Exercise id="csharp-halo-02" />
+<Exercise id="csharp-halo-04" />
+
+<Exercise id="csharp-halo-05" />

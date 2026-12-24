@@ -3,12 +3,12 @@ import type { Files, RunnerId } from "@/lib/runners/types";
 import { findPres } from "./CodeBlock";
 import { TryItClient } from "./TryItClient";
 
-type TryItProps = { children?: ReactNode; files?: Record<string, string>; runner?: RunnerId };
+type TryItProps = { children?: ReactNode; files?: Record<string, string>; runner?: RunnerId; /** Answers for `input()`, split by `|`. */ input?: string };
 
 const FILE_KIND: Record<string, keyof Files> = { "index.html": "html", "style.css": "css", "script.js": "js" };
-const KIND: Record<string, keyof Files> = { css: "css", js: "js", javascript: "js", py: "py", python: "py", sql: "sql" };
+const KIND: Record<string, keyof Files> = { css: "css", js: "js", jsx: "jsx", javascript: "js", py: "py", python: "py", sql: "sql" };
 
-export function TryIt({ children, files, runner }: TryItProps) {
+export function TryIt({ children, files, runner, input }: TryItProps) {
   if (files) {
     const initial: Files = {};
     for (const [name, code] of Object.entries(files)) {
@@ -23,10 +23,10 @@ export function TryIt({ children, files, runner }: TryItProps) {
   const code = pre?.props["data-code"] ?? "";
   const lang = pre?.props["data-lang"] ?? "html";
   const kind: keyof Files = KIND[lang] ?? "html";
-  const resolved: RunnerId = runner ?? (kind === "js" ? "js" : kind === "py" ? "python" : kind === "sql" ? "sql" : "html");
+  const resolved: RunnerId = runner ?? (kind === "js" ? "js" : kind === "jsx" ? "react" : kind === "py" ? "python" : kind === "sql" ? "sql" : "html");
   const initial: Files = resolved === "html" ? { html: kind === "html" ? code : "", [kind]: code } : { [kind]: code };
   return (
-    <TryItClient initial={initial} lang={lang} runner={resolved} preview={code}>
+    <TryItClient initial={initial} lang={lang} runner={resolved} preview={code} answers={input?.replaceAll("|", "\n")}>
       {pre?.props.children}
     </TryItClient>
   );

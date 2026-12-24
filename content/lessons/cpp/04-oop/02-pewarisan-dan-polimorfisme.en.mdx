@@ -1,96 +1,148 @@
 ---
-title: Inheritance and Polymorphism
-description: Derive a class from another, replace its behavior with virtual and override, and treat many kinds of objects the same way.
+title: "Inheritance and Polymorphism"
+description: "One list with cakes and gift boxes, each working out its own price."
 track: cpp
 module: Object-Oriented Programming
 order: 2
-duration: 9
 level: menengah
-exercises: [cpp-warisan-01, cpp-warisan-02]
 tags: [inheritance, virtual, override, polymorphism]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-warisan-03, cpp-warisan-04, cpp-warisan-05]
+updatedAt: 2026-12-24
 ---
 
-## Inheritance: "is a kind of"
+## Goal
 
-<Flow>
-<FlowStep icon="user" title="Enemy">name, hp, attack()</FlowStep>
-<FlowStep icon="bug" title="Slime : Enemy">Inherits everything</FlowStep>
-<FlowStep icon="fix" title="Dragon : Enemy">Inherits, but attacks differently</FlowStep>
-</Flow>
+You can keep different things in one list and call the same function on all of them.
 
-```cpp
-class Enemy {
-public:
-    virtual ~Enemy() = default;
-    virtual std::string attack() const { return "attacks"; }
-};
+## Before you start
 
-class Slime : public Enemy {
-public:
-    std::string attack() const override { return "bounces"; }
-};
+The C++ compiler from the [first lesson](/belajar/cpp/dasar-cpp/halo-cpp), and the folder `learn-cpp` open in VS Code together with its terminal. On Windows, run a program with `.\name` instead of `./name`.
 
-class Dragon : public Enemy {
-public:
-    std::string attack() const override { return "breathes fire"; }
-};
-```
+## One shape, many contents
 
-## Polymorphism: one command, many styles
+Create `shapes.cpp`:
 
 ```cpp
+#include <iostream>
 #include <memory>
+#include <string>
 #include <vector>
 
-std::vector<std::unique_ptr<Enemy>> wave;
-wave.push_back(std::make_unique<Slime>());
-wave.push_back(std::make_unique<Dragon>());
+class Product {
+public:
+    virtual ~Product() = default;
+    virtual int price() const = 0;
+    virtual std::string label() const { return "Product"; }
+};
 
-for (const auto& e : wave) {
-    std::cout << e->attack() << "\n";
+class Cake : public Product {
+public:
+    int price() const override { return 7000; }
+    std::string label() const override { return "Cake"; }
+};
+
+class GiftBox : public Product {
+public:
+    explicit GiftBox(int cakes) : cakes_(cakes) {}
+    int price() const override { return cakes_ * 7000 + 5000; }
+
+private:
+    int cakes_;
+};
+
+int main() {
+    std::vector<std::unique_ptr<Product>> order;
+    order.push_back(std::make_unique<Cake>());
+    order.push_back(std::make_unique<GiftBox>(4));
+
+    for (const auto& product : order) {
+        std::cout << product->label() << ": " << product->price() << "\n";
+    }
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall shapes.cpp -o shapes
+```
+
+```bash
+./shapes
+```
+
 <Output>
-bounces
-breathes fire
+Cake: 7000
+Product: 33000
 </Output>
 
-<Chat>
-<Say who="kamu">The loop only knows `Enemy`. How does it call the Dragon version?</Say>
-<Say who="bit">Because `attack` is marked **virtual**. While the program runs, C++ checks the real object and calls its own version.</Say>
-</Chat>
+The loop does not know which is a cake and which is a box. It only calls `price()`, and the object's own version runs. That is **polymorphism**.
 
-<Compare>
-<Side title="Without virtual" tone="coral" good={false}>
+| Part | Meaning |
+|---|---|
+| `virtual` | A derived class may replace it |
+| `= 0` | It has to be replaced. You cannot create a plain `Product` |
+| `: public Product` | A `Cake` is a `Product` |
+| `override` | I am replacing a function from above |
+| `virtual ~Product()` | So cleaning up works properly |
 
-Through an `Enemy` pointer, the `Enemy` version is always called: both just "attack".
+`std::unique_ptr` comes in the [next lesson](/belajar/cpp/cpp-modern/smart-pointer-dan-raii). For now: it holds an object, and `->` calls its functions.
 
-</Side>
-<Side title="virtual + override" tone="teal" good>
+## `override` catches typing mistakes
 
-The real object's version is called. `override` also makes the compiler complain if you mistype the name or parameters.
+Create `typo.cpp`:
 
-</Side>
-</Compare>
+```cpp
+class Product {
+public:
+    virtual ~Product() = default;
+    virtual int price() const { return 0; }
+};
 
-<Callout type="important">
-A base class with virtual methods should have a **virtual destructor** (`virtual ~Enemy() = default;`) so derived objects are cleaned up correctly.
-</Callout>
+class Cake : public Product {
+public:
+    int prise() const override { return 7000; }
+};
+
+int main() {}
+```
+
+```bash
+g++ -std=c++20 -Wall typo.cpp -o typo
+```
+
+<Output>
+typo.cpp:9:23: error: only virtual member functions can be marked 'override'
+    9 |     int prise() const override &#123; return 7000; &#125;
+      |                       ^~~~~~~~
+</Output>
+
+Without `override` this code gets through, and the price is quietly 0.
+
+## When do you use it?
+
+Use inheritance when the sentence "X **is a** Y" is true. A gift box is a product. A shop **has** an oven, so the oven goes inside the class `Shop` instead of being derived from it.
+
+<Exercise id="cpp-warisan-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| The `Product` version always runs | `virtual` is missing, or you store a `std::vector<Product>` | Add `virtual`, store it through a pointer |
+| `cannot allocate an object of abstract class`, or `variable type is an abstract class` | A function with `= 0` has not been replaced | Write it in the derived class |
 
 ## Summary
 
 <Recap>
 
-- `class B : public A` makes B inherit A's contents.
-- `virtual` in the base + `override` in the derived class = replaceable behavior.
-- Polymorphism: one list of `Enemy`, each object acts as its real type.
-- Give base classes a virtual destructor.
+- `virtual` above, `override` below.
+- Store it through a pointer so it keeps its real kind.
+- "Is a" means inheritance, "has a" means part of the class.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-warisan-01" />
-<Exercise id="cpp-warisan-02" />
+<Exercise id="cpp-warisan-04" />
+
+<Exercise id="cpp-warisan-05" />

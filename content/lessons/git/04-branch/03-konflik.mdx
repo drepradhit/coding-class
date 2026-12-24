@@ -1,217 +1,80 @@
 ---
-title: Menyelesaikan Merge Conflict
-description: Memahami kenapa konflik terjadi, membaca penanda konflik, dan menyelesaikannya langkah demi langkah.
+title: "Menyelesaikan Konflik"
+description: "Dua orang mengubah baris yang sama, dan kamu yang memutuskan."
 track: git
 module: Branch
 order: 3
-duration: 18
 level: menengah
-exercises: [git-konflik-01, git-konflik-02, git-konflik-03]
 tags: [git, merge, conflict, konflik]
-updatedAt: 2026-12-07
+duration: 12
+exercises: [git-konflik-04, git-konflik-05, git-konflik-06]
+updatedAt: 2026-12-24
 ---
 
-## Bos pertama: merge conflict
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku merge, terus muncul tulisan CONFLICT besar-besar. Apa aku merusak semuanya?</Say>
-<Say who="bit">Sama sekali tidak! Konflik artinya Git **minta pendapatmu**. Dua branch mengubah baris yang sama dengan cara berbeda, dan Git tidak mau asal memilih. Kamu yang jadi hakimnya.</Say>
-</Chat>
+Kamu bisa menyelesaikan konflik dengan tenang, dalam empat langkah.
 
-<Scene action="think" say="Dua koki, satu resep. Pakai yang mana?">
+## Sebelum mulai
 
-Rani dan Budi sama-sama memegang salinan buku resep warung. Rani menulis "gula 2 sendok" di resep teh manis, sedangkan Budi menulis "gula 3 sendok" di **baris yang sama**. Saat kedua buku disatukan, tidak ada yang bisa menebak mana yang benar. Harus ada orang yang memutuskan.
+Terminal di halaman ini langsung bisa dipakai, tanpa memasang apa pun. Untuk mencobanya di laptop, atur Git dulu lewat [Pasang dan Atur Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Kenapa terjadi?
 
-## Kapan konflik terjadi?
+Git bisa menggabungkan sendiri selama perubahannya di tempat berbeda. Kalau kedua branch mengubah **baris yang sama**, Git tidak menebak. Ia bertanya kepadamu.
 
-Git sangat pintar menggabungkan perubahan. Konflik hanya muncul kalau **baris yang sama** di **file yang sama** diubah berbeda oleh kedua branch.
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\ngit switch -c promo\necho \"Donat 3000\" > menu.txt\ngit commit -am \"Promo\"\ngit switch main\necho \"Donat 4500\" > menu.txt\ngit commit -am \"Naikkan harga\""} cmd={"git merge promo\ngit status -s\ncat menu.txt"} />
 
-<Compare>
-<Side title="Tidak konflik" tone="teal">
+Tidak ada yang rusak. Merge-nya hanya berhenti di tengah.
 
-- Rani mengubah `menu.html`, Budi mengubah `kontak.html`
-- Keduanya mengubah `menu.html`, tapi di bagian yang berjauhan
+## Membaca tandanya
 
-Git menggabungkan otomatis.
+| Bagian | Isinya |
+|---|---|
+| Antara `<<<<<<< HEAD` dan `=======` | Versi di branch tempatmu berdiri |
+| Antara `=======` dan `>>>>>>> promo` | Versi dari `promo` |
 
-</Side>
-<Side title="Konflik" tone="coral">
+## Empat langkah
 
-- Rani dan Budi sama-sama mengganti harga nasi goreng di baris yang sama
-- Satu orang menghapus file, orang lain mengeditnya
+1. **Buka** filenya. `git status` menyebutkan file mana saja.
+2. **Tulis** isi akhirnya: pilih salah satu, atau gabungkan. Ketiga baris tandanya harus hilang.
+3. **Pilih**: `git add menu.txt` memberi tahu Git bahwa filenya beres.
+4. **Simpan**: `git commit --no-edit`.
 
-Git berhenti dan bertanya.
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@contoh.com\ngit config --global init.defaultBranch main\nmkdir toko\ncd toko\ngit init\necho \"Donat 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Tambah donat\"\ngit switch -c promo\necho \"Donat 3000\" > menu.txt\ngit commit -am \"Promo\"\ngit switch main\necho \"Donat 4500\" > menu.txt\ngit commit -am \"Naikkan harga\"\ngit merge promo"} cmd={"echo \"Donat 3500\" > menu.txt\ngit add menu.txt\ngit commit --no-edit\ngit log --oneline -3"} />
 
-</Side>
-</Compare>
+Di laptopmu, buka filenya di VS Code. Di atas konfliknya ada tombol **Accept Current Change** (versimu), **Accept Incoming Change** (versi mereka), dan **Accept Both Changes**.
 
-```text
-A──B──C──F  main          (F: harga jadi Rp17.000)
-      └──D  harga-baru    (D: harga jadi Rp18.000)
-```
+## Mau mundur?
 
-## Konflik muncul
+`git merge --abort` mengembalikan semuanya seperti sebelum merge. Tidak ada yang hilang.
 
-```bash
-git switch main
-git merge harga-baru
-```
+## Praktik
 
-<Output>
-Auto-merging menu.html
-CONFLICT (content): Merge conflict in menu.html
-Automatic merge failed; fix conflicts and then commit the result.
-</Output>
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu.
 
-Merge-nya berhenti di tengah jalan. Cek status:
+<Exercise id="git-konflik-04" />
 
-```bash
-git status
-```
+## Kesalahan yang sering terjadi
 
-```text
-On branch main
-You have unmerged paths.
-  (fix conflicts and run "git commit")
-  (use "git merge --abort" to abort the merge)
-
-Unmerged paths:
-  (use "git add <file>..." to mark resolution)
-        both modified:   menu.html
-```
-
-**both modified** artinya kedua branch mengubah file ini. Buka `menu.html` di editor:
-
-```text
-<ul>
-<<<<<<< HEAD
-  <li>Nasi goreng: Rp17.000</li>
-=======
-  <li>Nasi goreng: Rp18.000</li>
->>>>>>> harga-baru
-  <li>Mie ayam: Rp12.000</li>
-</ul>
-```
-
-## Membaca penanda konflik
-
-```text
-<<<<<<< HEAD          ← awal versi branch tempatmu berdiri (main)
-  ...versi main...
-=======               ← pemisah
-  ...versi harga-baru...
->>>>>>> harga-baru    ← akhir versi branch yang di-merge
-```
-
-Bagian di luar penanda (seperti baris mie ayam) sudah digabung otomatis tanpa masalah.
-
-## Menyelesaikan konflik langkah demi langkah
-
-<Steps>
-
-1. **Jangan panik.** Tidak ada yang hilang. Kedua versi ada di file itu.
-2. Buka file yang konflik. Cari `<<<<<<<`.
-3. Putuskan isi akhirnya: pakai versi atas, versi bawah, gabungan keduanya, atau tulis ulang.
-4. **Hapus ketiga baris penanda** (`<<<<<<<`, `=======`, `>>>>>>>`).
-5. Simpan file, lalu cek di browser bahwa halamannya benar.
-6. `git add menu.html` untuk menandai konflik sudah selesai.
-7. `git commit` untuk menyelesaikan merge.
-
-</Steps>
-
-Rani dan Budi sepakat harganya Rp18.000. Isi file setelah diperbaiki:
-
-```text
-<ul>
-  <li>Nasi goreng: Rp18.000</li>
-  <li>Mie ayam: Rp12.000</li>
-</ul>
-```
-
-```bash
-git add menu.html
-git commit -m "Gabungkan harga-baru, pakai harga Rp18.000"
-```
-
-<Output>
-[main 6d2e8f0] Gabungkan harga-baru, pakai harga Rp18.000
-</Output>
-
-```text
-A──B──C──F──M  main
-      └──D──┘
-```
-
-Selesai! Konflik terselesaikan, dan merge commit `M` tercatat.
-
-## Bantuan dari VS Code
-
-VS Code mewarnai bagian konflik dan menampilkan tombol kecil di atasnya:
-
-```text
-Accept Current Change | Accept Incoming Change | Accept Both Changes | Compare Changes
-```
-
-- **Current** = versi branch tempatmu berdiri (HEAD).
-- **Incoming** = versi branch yang sedang di-merge.
-- **Both** = kedua versi dipakai, satu di bawah yang lain.
-
-Tombol ini menghapus penanda secara otomatis. Tetap periksa hasilnya, karena "Accept Both" kadang menghasilkan baris ganda.
-
-## Jalan keluar darurat
-
-Konfliknya terlalu rumit, dan kamu ingin kembali ke keadaan sebelum merge?
-
-```bash
-git merge --abort
-```
-
-Semua kembali seperti sebelum `git merge` dijalankan. Kamu bisa berdiskusi dengan tim dulu, lalu mencoba lagi nanti.
-
-## Mencegah konflik
-
-- Merge `main` ke branch-mu secara rutin, supaya perbedaannya kecil-kecil.
-- Branch yang berumur pendek: selesaikan fitur dalam hitungan hari, bukan bulan.
-- Berkomunikasi: "Aku sedang mengubah `menu.html`, ya."
-- Commit kecil-kecil, supaya konflik yang muncul juga kecil.
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Bikin rusak" tone="coral" good={false}>
-
-- Lupa menghapus `<<<<<<<` sehingga ikut ter-commit dan muncul di halaman
-- `git add` sebelum benar-benar memperbaiki isinya
-- Selalu memilih versimu sendiri tanpa melihat versi teman
-- Panik lalu menghapus folder proyek
-
-</Side>
-<Side title="Tenang dan benar" tone="teal" good>
-
-- Cari `<<<<<<<` di seluruh proyek sebelum commit
-- Perbaiki, simpan, cek di browser, baru `git add`
-- Pahami kedua versi, tanyakan ke penulisnya kalau ragu
-- `git merge --abort` kalau ingin mulai ulang
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tulisan `<<<<<<<` muncul di website | Tandanya ikut di-commit | Hapus ketiga baris tanda, lalu commit lagi |
+| `Committing is not possible because you have unmerged files` | Belum `git add` | Selesaikan filenya, lalu `git add` |
+| Versi teman hilang | Asal memilih versimu | Tanyakan kepada yang mengubahnya |
 
 ## Ringkasan
 
 <Recap>
 
-- Konflik terjadi saat dua branch mengubah baris yang sama dengan cara berbeda.
-- `git status` menandai file konflik sebagai "both modified".
-- Bagian `<<<<<<< HEAD` adalah versimu, setelah `=======` adalah versi branch yang masuk.
-- Edit isinya, hapus semua penanda, lalu `git add` dan `git commit`.
-- `git merge --abort` membatalkan merge dan kembali ke keadaan semula.
+- Konflik berarti Git bertanya, bukan rusak.
+- Hapus tandanya, tulis isi akhir, `git add`, `git commit`.
+- `git merge --abort` untuk membatalkan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="git-konflik-01" />
-<Exercise id="git-konflik-02" />
-<Exercise id="git-konflik-03" />
+<Exercise id="git-konflik-05" />
+
+<Exercise id="git-konflik-06" />

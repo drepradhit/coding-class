@@ -1,195 +1,132 @@
 ---
-title: Comparison and Logic
-description: Compare values with === and friends, combine conditions with && || !, then use ??, ?. and the ternary.
+title: "Comparing and logic"
+description: "Ask yes-or-no questions and combine several conditions."
 track: javascript
 module: Operators
 order: 2
-duration: 15
 level: pemula
-exercises: [javascript-logika-01, javascript-logika-02, javascript-logika-03]
 tags: [comparison, logic, "===", nullish, "optional chaining", ternary]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-logika-05, javascript-logika-06, javascript-logika-07]
+updatedAt: 2026-12-24
 ---
 
-## Yes-or-no questions
+## Goal
 
-<Chat>
-<Say who="kamu">How does a program know I'm old enough to sign up, or that my balance is enough to buy something?</Say>
-<Say who="bit">The program asks itself, and the answer is always `true` or `false`. Those questions are written with **comparison operators**.</Say>
-</Chat>
+You can write questions answered by `true` or `false`, and combine them.
 
-The guard at the cinema door does the same thing. "Are you 17 or older?" "Do you have a ticket?" The answer is only yes or no.
+## Before you start
 
-## Comparison operators
+You know `true` and `false` from [Data types](/belajar/javascript/dasar/tipe-data).
 
-<TryIt>
-```js
-const age = 17;
-console.log(age > 17);   // false  greater than
-console.log(age >= 17);  // true   greater than or equal
-console.log(age < 20);   // true   less than
-console.log(age <= 16);  // false  less than or equal
-console.log(age === 17); // true   equal
-console.log(age !== 17); // false  not equal
-```
-</TryIt>
-
-A comparison always gives a **boolean**, so you can store it in a variable:
-
-<MemorySteps code={`const saldo = 15000;\nconst price = 12000;\nconst canBuy = saldo >= price;\nconsole.log(canBuy);`} steps={[{ line: 1, vars: { saldo: "15000" } }, { line: 2, vars: { price: "12000" } }, { line: 3, vars: { canBuy: "true" }, note: "15000 >= 12000 is answered true, then that answer is stored." }, { line: 4, out: "true" }]} />
-
-## Two equals or three?
-
-This is JavaScript's most famous trap.
+## Comparing
 
 <TryIt>
+
 ```js
-console.log(5 == "5");   // true: converts the type first
-console.log(5 === "5");  // false: different types
-console.log(0 == "");    // true (surprising!)
-console.log(0 === "");   // false
+const total = 50000;
+
+console.log(total > 40000);
+console.log(total >= 50000);
+console.log(total === 50000);
+console.log(total !== 50000);
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="== (loose)" tone="coral" good={false}>
+| Sign | Read as |
+|---|---|
+| `>` `<` | More than, less than |
+| `>=` `<=` | More than or equal, less than or equal |
+| `===` | Exactly the same |
+| `!==` | Not the same |
 
-- Quietly converts types before comparing.
-- Produces surprises like `0 == ""` being `true`.
+## One, two or three `=`?
 
-</Side>
-<Side title="=== (strict)" tone="teal" good>
+- `=` **fills** a variable.
+- `===` **asks** whether value and type are the same.
+- `==` changes the type first, so `"5" == 5` gives `true`. That often surprises people. Just use `===`.
 
-- Compares value **and** type.
-- Always predictable. Always use it, and `!==` too.
-
-</Side>
-</Compare>
-
-And remember, a single `=` stores a value; it doesn't compare.
-
-## Combining conditions: && || !
-
-<Flow>
-<FlowStep icon="check" title="And">`&&` is true only if **all** conditions are true</FlowStep>
-<FlowStep icon="list" title="Or">`||` is true if **any one** condition is true</FlowStep>
-<FlowStep icon="fix" title="Not">`!` flips it: true becomes false, false becomes true</FlowStep>
-</Flow>
+## Combining conditions
 
 <TryIt>
-```js
-const age = 19;
-const hasTicket = true;
-const isVip = false;
 
-console.log(age >= 17 && hasTicket); // true: both conditions hold
-console.log(isVip || hasTicket);     // true: one is enough
-console.log(!hasTicket);             // false
-console.log(age >= 21 && hasTicket); // false: age fails
+```js
+const total = 120000;
+const isMember = false;
+const isOpen = true;
+
+console.log(isOpen && total >= 100000);
+console.log(isMember || total >= 100000);
+console.log(!isOpen);
 ```
+
 </TryIt>
 
-An everyday example: free shipping applies when you spend at least Rp50,000 **and** the address is in Jakarta. Or when you're a VIP member.
+| Sign | Read as | `true` when |
+|---|---|---|
+| `&&` | and | **Both** are true |
+| `\|\|` | or | **At least one** is true |
+| `!` | not | The opposite |
+
+When you mix `&&` and `||`, add brackets to be clear: `isOpen && (isMember || total >= 100000)`.
+
+## Ranges
+
+`10 < x < 20` does not work as at school. Write two conditions: `x > 10 && x < 20`.
+
+## Empty values
+
+In a condition, a few values count as `false`: `0`, `""`, `null`, `undefined` and `NaN`. Everything else counts as `true`.
+
+To give a backup value, use `??`:
 
 <TryIt>
-```js
-const total = 60000;
-const city = "Jakarta";
-const isVip = false;
 
-const freeShipping = (total >= 50000 && city === "Jakarta") || isVip;
-console.log("Gratis ongkir?", freeShipping);
+```js
+const note = null;
+const discount = 0;
+
+console.log(note ?? "No note");
+console.log(discount ?? 10);
+console.log(discount || 10);
 ```
+
 </TryIt>
 
-## Fallback values with ??
+`??` replaces only `null` and `undefined`. `||` replaces `0` as well, so a discount of 0 turns into 10.
 
-The `??` operator (*nullish coalescing*) means "use the left value, unless it's `null` or `undefined`; then use the right one".
-
-<TryIt>
-```js
-let nickname;                       // undefined
-console.log(nickname ?? "Tamu");    // "Tamu"
-
-const stock = 0;
-console.log(stock ?? 10);           // 0: zero is a real value
-console.log(stock || 10);           // 10: || treats 0 as empty
-```
-</TryIt>
-
-Notice the difference from `||`. A stock of 0 is a real value, so `??` is the better fit here.
-
-## Safe access with ?.
-
-Sometimes data is incomplete. `?.` (*optional chaining*) stops calmly and gives `undefined` instead of crashing the program:
-
-<TryIt>
-```js
-const user = { name: "Budi" };            // no address yet
-console.log(user.address?.city);          // undefined, no error
-console.log(user.address?.city ?? "Kota belum diisi");
-// console.log(user.address.city);        // TypeError!
-```
-</TryIt>
-
-You'll use this a lot once you learn objects.
-
-## Ternary: a one-line if
-
-`condition ? valueIfTrue : valueIfFalse`. Great for picking one of two values:
-
-<TryIt>
-```js
-const score = 72;
-const status = score >= 75 ? "Lulus" : "Remedial";
-console.log(status);
-
-const qty = 1;
-console.log(`${qty} ${qty > 1 ? "items" : "item"}`);
-```
-</TryIt>
+## Do it in your project
 
 <Steps>
 
-1. JavaScript checks the condition before `?`.
-2. If it's `true`, it uses the value between `?` and `:`.
-3. If it's `false`, it uses the value after `:`.
+1. Write `const freeShipping = total >= 100000;` and show it.
+2. Change the condition: free shipping for members **or** orders of at least 100,000.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- `if (age = 17)`: a single `=` assigns, it doesn't compare.
-- `17 <= age <= 25`: read left to right it becomes `true <= 25`.
-- `stock || 10` when a stock of 0 is valid.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `if (age === 17)`
-- `age >= 17 && age <= 25`
-- `stock ?? 10`
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| `Assignment to constant variable` in a condition | You wrote `=` | `===` |
+| `"5" === 5` gives `false` | The types differ | `Number("5") === 5` |
+| `x === 1 \|\| 2` is always true | `2` counts as `true` | `x === 1 \|\| x === 2` |
 
 ## Summary
 
 <Recap>
 
-- The comparisons `>`, `>=`, `<`, `<=`, `===`, `!==` always give a boolean.
-- Always use `===` and `!==`, not `==` and `!=`.
-- `&&` needs all true, `||` needs one true, `!` flips.
-- `??` gives a fallback only for `null` and `undefined`. `?.` reads properties safely.
-- The ternary `a ? b : c` picks one of two values.
+- `===` compares, `=` fills.
+- `&&` needs both, `||` needs just one.
+- `??` gives a backup only for `null` and `undefined`.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-logika-01" />
-<Exercise id="javascript-logika-02" />
-<Exercise id="javascript-logika-03" />
+<Exercise id="javascript-logika-05" />
+
+<Exercise id="javascript-logika-06" />
+
+<Exercise id="javascript-logika-07" />

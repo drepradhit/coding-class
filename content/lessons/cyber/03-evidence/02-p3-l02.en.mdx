@@ -1,0 +1,116 @@
+---
+title: "Burp Suite from install to first request"
+description: "Download, install, create a project, open the built-in browser, then hold and edit your first request."
+track: cyber
+module: "Reading evidence"
+order: 2
+duration: 35
+level: pemula
+exercises: [cyber-p3-l02-02, cyber-p3-l02-03]
+tags: [cyber, evidence]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson Burp Suite is installed, a project is ready, and you have held and edited one request.
+
+## Before you start
+
+- A laptop with at least 4 GB RAM (16 GB is more comfortable) and 1 GB free.
+- Juice Shop running at `http://localhost:3000`. If not, do [Scope and lab setup](/belajar/cyber/evidence/p3-l01).
+- Phone only? Read the steps, then do the practice on this page.
+
+## What is Burp Suite?
+
+Burp Suite stands between your browser and the server. Every message passes it, so you can **see, hold and edit** them. A tool like this is a **proxy**.
+
+```text
+Browser  →  Burp (proxy)  →  Server
+```
+
+We use the free **Community Edition**.
+
+## Part 1: download and install
+
+<Steps>
+
+1. Open [PortSwigger's official download page](https://portswigger.net/burp/communitydownload). Always download from this site, not from others.
+2. Choose **Burp Suite Community Edition** and your operating system. On a Mac pick Apple Silicon for an M chip, or Intel for older Macs.
+3. Open the downloaded file. On Windows and Linux, follow the installer with its default choices. On macOS, follow the instructions in the window that opens.
+4. Start Burp Suite from your applications. If asked, read and accept the terms of use.
+
+</Steps>
+
+**It worked if** a window appears asking you to choose a project.
+
+## Part 2: create a project
+
+<Steps>
+
+1. Choose **Temporary project in memory**, then press **Next**.
+2. On the configuration page keep the default and press **Start Burp**.
+3. Wait for the main window with its row of tabs, including **Target**, **Proxy** and **Repeater**.
+
+</Steps>
+
+<Callout type="warning">
+In Community Edition a project lives in memory only. Close Burp and everything is gone. Copy important requests into your notes **before** closing it.
+</Callout>
+
+## Part 3: hold your first request
+
+<Steps>
+
+1. Open the **Proxy** tab, then **Intercept**. Make sure the toggle says **Intercept off**.
+2. Press **Open Browser**. This built-in browser is already connected to Burp, so there is nothing to configure.
+3. In that browser open `http://localhost:3000`. Close the welcome window.
+4. Back in Burp, switch to **Intercept on**.
+5. In the browser, reload the page. It will **hang**. That is correct: the request is being held.
+6. Look at Burp. There is text starting with `GET / HTTP/1.1`. That is your first request.
+
+</Steps>
+
+## Part 4: edit and forward
+
+<Steps>
+
+1. In that request text, find the `User-Agent:` line. Change its value to `Belajar-Burp`.
+2. Press **Forward**. If more requests appear, press it again until the page finishes loading.
+3. Switch back to **Intercept off** so the browser works normally.
+4. Open **Proxy > HTTP history** and find that request. The one you edited is recorded there.
+
+</Steps>
+
+**It worked if** HTTP history has a request with `User-Agent: Belajar-Burp`.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p3-l02-02" />
+
+## Common mistakes
+
+| Symptom | Cause | What to do |
+|---|---|---|
+| The page keeps loading | Intercept is still on | Press **Forward** or switch to **Intercept off** |
+| HTTP history is empty | You are using your normal browser | Use the browser from **Open Browser** |
+| `localhost:3000` does not open | Juice Shop is not running | Run the `docker run` command again |
+| Burp says port 8080 is in use | Another program has the default proxy port | Close it, or change the port in **Proxy settings** |
+
+## Summary
+
+<Recap>
+
+- A proxy stands between browser and server.
+- Community Edition: temporary projects vanish on close. Copy evidence first.
+- Intercept on to hold and edit, Intercept off to browse normally.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p3-l02-03" />

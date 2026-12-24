@@ -1,33 +1,77 @@
 ---
 title: "Cross-site scripting"
-description: "Tentukan cara menampilkan komentar sebagai teks yang aman."
+description: "Temukan input yang berubah menjadi kode di browser orang lain, dan hentikan saat menampilkannya."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 3
-duration: 10
-level: menengah
-exercises: [cyber-p4-l03-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l03-02, cyber-p4-l03-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Tentukan cara menampilkan komentar sebagai teks yang aman.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa membedakan input yang tampil sebagai teks dari yang dijalankan sebagai kode, dan tahu cara memperbaikinya.
 
-<CyberScene id="cyber-p4-l03-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu tahu bahwa HTML memakai tanda `<` dan `>`. Itu sudah cukup.
 
-<Exercise id="cyber-p4-l03-01" />
+## Tiga jenis XSS
+
+| Jenis | Kodenya datang dari | Korbannya |
+|---|---|---|
+| Reflected | Alamat yang diklik | Orang yang membuka tautan itu |
+| Stored | Data yang tersimpan, misalnya komentar | Semua pengunjung |
+| DOM | JavaScript di halaman yang menulis input ke HTML | Orang yang membuka halaman itu |
+
+Kode yang berjalan di halaman toko bisa melakukan apa saja yang bisa dilakukan pengunjungnya, misalnya mengganti email atau membaca pesanan.
+
+## Lihat hasil mentahnya
+
+<Run cmd={"curl -G --data-urlencode \"q=<b>bolu</b>\" http://toko.lab/cari\ncurl -G --data-urlencode \"q=<b>bolu</b>\" http://aman.lab/cari"} />
+
+Di toko lemah, `<b>` keluar utuh. Browser akan menebalkan tulisannya, dan `<script>` akan dijalankan. Di toko aman, `<` berubah menjadi `&lt;`, jadi browser hanya menampilkannya sebagai huruf.
+
+## Perbaikannya di kode
+
+```js
+elemen.innerHTML = komentar;    // Lemah: dibaca sebagai HTML
+elemen.textContent = komentar;  // Benar: dibaca sebagai teks
+```
+
+Di React, `{komentar}` sudah aman. Yang perlu diwaspadai adalah `dangerouslySetInnerHTML`.
+
+Kalau pengguna memang boleh memakai tebal dan miring, bersihkan HTML-nya dengan pustaka seperti DOMPurify. Tambahkan **Content Security Policy** sebagai lapisan kedua.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l03-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Memblokir kata `script` saja | Tag lain juga bisa menjalankan kode, misalnya lewat `onerror` |
+| Escape saat menyimpan | Escape saat **menampilkan**, sesuai tempatnya |
+| Memakai bukti yang mencuri cookie sungguhan | `alert(1)` atau `<b>` sudah cukup |
 
 ## Ringkasan
 
 <Recap>
 
-- Data tidak boleh berubah menjadi kode aktif.
-- Validasi input saja tidak menjamin semua output aman.
+- XSS terjadi saat input ditampilkan sebagai HTML.
+- Escape saat menampilkan. `textContent` dan `{}` di React melakukannya.
+- CSP dan cookie `HttpOnly` mengurangi dampak, bukan pengganti.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l03-03" />

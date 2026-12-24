@@ -1,86 +1,122 @@
 ---
-title: Apa Itu SQL?
-description: Kenalan dengan database, tabel, dan query SELECT pertamamu.
+title: "Apa Itu SQL?"
+description: "Ambil data dari tabel dengan SELECT dan FROM, langsung di browser."
 track: sql
 module: Dasar Query
 order: 1
-duration: 6
 level: pemula
-exercises: [sql-select-01, sql-select-02]
 tags: [sql, database, tabel, select]
-updatedAt: 2026-12-06
+duration: 11
+exercises: [sql-select-04, sql-select-05, sql-select-06, sql-select-07]
+updatedAt: 2026-12-24
 ---
 
-## Database = lemari arsip
+## Tujuan
 
-<Scene action="carry" say="Semua pesanan warung ada di sini.">
-Aplikasi menyimpan datanya di **database**. Di dalamnya ada **tabel**, mirip sheet di Excel: baris adalah data, kolom adalah jenis datanya.
-</Scene>
+Kamu bisa membaca isi sebuah tabel, dan memilih kolom yang ingin dilihat.
 
-Di course ini kamu memakai database contoh sebuah warung dengan tiga tabel:
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="user" title="customers">Pelanggan: name, city</FlowStep>
-<FlowStep icon="bag" title="products">Menu: name, category, price, stock</FlowStep>
-<FlowStep icon="shop" title="orders">Pesanan: siapa beli apa, berapa</FlowStep>
-</Flow>
+Tidak perlu memasang apa pun. Setiap kotak kode di course ini berisi database contoh yang langsung bisa dipakai.
 
-## SQL = bahasa untuk bertanya
+## Database adalah kumpulan tabel
 
-<Chat>
-<Say who="kamu">Gimana cara lihat semua pelanggan?</Say>
-<Say who="bit">Tanya ke database pakai **SQL**: "pilih semua kolom dari tabel customers".</Say>
-</Chat>
+Rani punya kedai kecil. Datanya disimpan di tiga tabel:
+
+| Tabel | Isinya | Kolomnya |
+|---|---|---|
+| `customers` | Pelanggan | `id`, `name`, `city`, `joined` |
+| `products` | Menu | `id`, `name`, `category`, `price`, `stock` |
+| `orders` | Pesanan | `id`, `customer_id`, `product_id`, `quantity`, `order_date` |
+
+Setiap **baris** adalah satu hal, misalnya satu produk. Setiap **kolom** adalah satu keterangan tentangnya, misalnya harganya. Bentuknya seperti spreadsheet, tapi satu tabel bisa berisi jutaan baris.
+
+**SQL** adalah bahasa untuk bertanya ke database. Satu pertanyaan disebut *query*.
+
+## Query pertamamu
 
 <TryIt>
+
 ```sql
-SELECT * FROM customers;
+SELECT * FROM products;
 ```
+
 </TryIt>
 
-`*` artinya semua kolom. Kalau cuma butuh beberapa kolom, sebutkan namanya:
+Dibaca: "Pilih semua kolom (`*`) dari tabel `products`."
+
+## Pilih kolomnya
 
 <TryIt>
+
 ```sql
 SELECT name, price FROM products;
 ```
+
 </TryIt>
 
-<Flow>
-<FlowStep icon="search" title="SELECT">Kolom apa?</FlowStep>
-<FlowStep icon="database" title="FROM">Dari tabel mana?</FlowStep>
-<FlowStep icon="check" title=";">Selesai</FlowStep>
-</Flow>
+Kolom dipisahkan koma, dan muncul sesuai urutan yang kamu tulis. Coba tukar menjadi `price, name`.
 
-## Aturan kecil
+## Hitung dan beri nama
 
-<Compare>
-<Side title="Bebas" tone="teal" good>
+Kamu boleh menghitung di dalam `SELECT`. `AS` memberi nama pada hasilnya.
 
-- Huruf besar/kecil kata kunci: `select` = `SELECT`
-- Baris baru dan spasi
+<TryIt>
 
-</Side>
-<Side title="Kebiasaan baik" tone="sky" good>
+```sql
+SELECT name, price, stock, price * stock AS value
+FROM products;
+```
 
-- Kata kunci HURUF BESAR
-- Akhiri dengan `;`
-- Teks memakai kutip tunggal: `'Bandung'`
+</TryIt>
 
-</Side>
-</Compare>
+Tabel aslinya tidak berubah. `SELECT` hanya membaca.
+
+## Aturan menulis
+
+- Setiap query diakhiri titik koma `;`.
+- Huruf besar atau kecil sama saja untuk kata kunci. `select` juga jalan. Kebiasaannya `SELECT` ditulis besar supaya mudah dibedakan dari nama kolom.
+- Boleh ditulis di beberapa baris.
+- `--` memulai catatan yang dilewati database.
+
+<TryIt>
+
+```sql
+-- nama dan kota semua pelanggan
+SELECT
+  name,
+  city
+FROM customers;
+```
+
+</TryIt>
+
+`NULL` di kota Tono berarti "tidak diketahui". Itu berbeda dengan teks kosong.
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `no such column: nme` | Nama kolom salah eja | Lihat daftar kolom di atas |
+| `no such table: product` | Nama tabel salah | Nama tabelnya jamak: `products` |
+| `near "FROM": syntax error` | Ada koma sebelum `FROM` | Hapus koma setelah kolom terakhir |
 
 ## Ringkasan
 
 <Recap>
 
-- Database berisi tabel; tabel berisi baris (data) dan kolom (jenis data).
+- Database berisi tabel, tabel berisi baris dan kolom.
 - `SELECT kolom FROM tabel;` membaca data. `*` berarti semua kolom.
-- Setiap kali dijalankan, database contoh dibuat ulang, jadi kamu bebas bereksperimen.
+- `AS` memberi nama pada hasil hitungan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="sql-select-01" />
-<Exercise id="sql-select-02" />
+<Exercise id="sql-select-04" />
+
+<Exercise id="sql-select-05" />
+
+<Exercise id="sql-select-06" />
+
+<Exercise id="sql-select-07" />

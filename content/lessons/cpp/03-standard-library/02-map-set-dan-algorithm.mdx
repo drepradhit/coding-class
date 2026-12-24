@@ -1,99 +1,142 @@
 ---
-title: map, set, dan algorithm
-description: Cari data lewat kunci dengan map, simpan nilai unik dengan set, dan urutkan dengan sort.
+title: "Map, Set, dan Algorithm"
+description: "Cari harga lewat nama, buang yang kembar, dan urutkan."
 track: cpp
 module: Standard Library
 order: 2
-duration: 8
 level: menengah
-exercises: [cpp-stl-01, cpp-stl-02]
 tags: [map, set, sort, algorithm, STL]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [cpp-stl-03, cpp-stl-04, cpp-stl-05]
+updatedAt: 2026-12-24
 ---
 
-## Pilih wadah sesuai pertanyaan
+## Tujuan
 
-<Flow>
-<FlowStep icon="list" title="vector">"Barang ke-3 apa?" Urut, akses lewat nomor.</FlowStep>
-<FlowStep icon="search" title="map">"Skor si Rani berapa?" Akses lewat kunci.</FlowStep>
-<FlowStep icon="check" title="set">"Kota ini sudah pernah dikunjungi?" Isi unik, tanpa duplikat.</FlowStep>
-</Flow>
+Kamu bisa memilih wadah yang tepat, dan memakai fungsi bawaan alih-alih menulis perulangan sendiri.
 
-## map: kamus kunci → nilai
+## Sebelum mulai
+
+Compiler C++ dari [materi pertama](/belajar/cpp/dasar-cpp/halo-cpp), dan folder `belajar-cpp` terbuka di VS Code bersama terminalnya. Di Windows, jalankan program dengan `.\nama`, bukan `./nama`.
+
+## Map dan set
+
+Buat `prices.cpp`:
 
 ```cpp
+#include <iostream>
 #include <map>
-
-std::map<std::string, int> score;
-score["Rani"] = 90;
-score["Bimo"] = 75;
-score["Rani"] += 5;
-
-for (const auto& [name, value] : score) {
-    std::cout << name << ": " << value << "\n";
-}
-std::cout << score.count("Dewi") << "\n";
-```
-
-<Output>
-Bimo: 75
-Rani: 95
-0
-</Output>
-
-`std::map` selalu urut berdasarkan kunci. `count(k)` bernilai 1 kalau kunci ada, 0 kalau tidak.
-
-<Callout type="warning">
-Membaca `score["Dewi"]` saat Dewi belum ada akan **membuat** entri baru bernilai 0. Cek dulu dengan `count` atau `find`.
-</Callout>
-
-## set: tanpa duplikat
-
-```cpp
 #include <set>
+#include <string>
 
-std::set<std::string> visited = {"Bogor", "Solo"};
-visited.insert("Bogor");
-visited.insert("Medan");
-std::cout << visited.size() << "\n";
+int main() {
+    std::map<std::string, int> prices = {{"Pai", 12000}, {"Donat", 7000}};
+    prices["Tart"] = 15000;
+
+    for (const auto& [name, price] : prices) {
+        std::cout << name << " = " << price << "\n";
+    }
+
+    if (prices.contains("Bolu")) {
+        std::cout << "Ada bolu\n";
+    } else {
+        std::cout << "Bolu tidak ada\n";
+    }
+
+    std::set<std::string> customers = {"Sari", "Budi", "Sari"};
+    std::cout << "Pembeli berbeda: " << customers.size() << "\n";
+}
+```
+
+```bash
+g++ -std=c++20 -Wall prices.cpp -o prices
+```
+
+```bash
+./prices
 ```
 
 <Output>
-3
+Donat = 7000
+Pai = 12000
+Tart = 15000
+Bolu tidak ada
+Pembeli berbeda: 2
 </Output>
 
-## algorithm: alat siap pakai
+`std::map` menyimpan pasangan kunci dan nilai, selalu urut menurut kuncinya. `std::set` menolak yang kembar.
+
+**Hati-hati:** `prices["Bolu"]` pada kunci yang belum ada akan **membuatnya** dengan nilai 0. Untuk memeriksa, pakai `contains`.
+
+| Butuh | Pakai |
+|---|---|
+| Daftar yang urutannya penting | `std::vector` |
+| Mencari lewat nama | `std::map` |
+| Hanya yang berbeda | `std::set` |
+| Mencari lewat nama, datanya sangat banyak, tidak perlu urut | `std::unordered_map` |
+
+## Fungsi yang sudah jadi
+
+Buat `sorted.cpp`:
 
 ```cpp
 #include <algorithm>
+#include <iostream>
+#include <numeric>
 #include <vector>
 
-std::vector<int> v = {40, 10, 30, 20};
-std::sort(v.begin(), v.end());
-// v = 10 20 30 40
+int main() {
+    std::vector<int> prices = {12000, 7000, 15000, 7000};
 
-auto biggest = *std::max_element(v.begin(), v.end());   // 40
-bool has30 = std::find(v.begin(), v.end(), 30) != v.end(); // true
+    std::sort(prices.begin(), prices.end());
+    std::cout << "Termurah: " << prices.front() << ", termahal: " << prices.back() << "\n";
+
+    std::cout << "Total: " << std::accumulate(prices.begin(), prices.end(), 0) << "\n";
+    std::cout << "Yang 7000: " << std::count(prices.begin(), prices.end(), 7000) << "\n";
+
+    auto found = std::find(prices.begin(), prices.end(), 9000);
+    std::cout << (found == prices.end() ? "Tidak ada 9000" : "Ada 9000") << "\n";
+}
 ```
 
-<Flow>
-<FlowStep icon="list" title="begin()">Awal rentang</FlowStep>
-<FlowStep icon="list" title="end()">Satu langkah setelah akhir</FlowStep>
-<FlowStep icon="cpu" title="std::sort">Kerjakan pada rentang itu</FlowStep>
-</Flow>
+```bash
+g++ -std=c++20 -Wall sorted.cpp -o sorted
+```
+
+```bash
+./sorted
+```
+
+<Output>
+Termurah: 7000, termahal: 15000
+Total: 41000
+Yang 7000: 2
+Tidak ada 9000
+</Output>
+
+`begin()` dan `end()` menandai awal dan akhir. `end()` menunjuk **setelah** isi terakhir, jadi `found == prices.end()` berarti tidak ketemu.
+
+<Exercise id="cpp-stl-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Muncul kunci baru dengan nilai 0 | Memeriksa dengan `[]` | `contains(kunci)` |
+| `no member named 'contains'` | Compile tanpa `-std=c++20` | Tambahkan |
+| Program berhenti setelah `find` | `*found` padahal tidak ketemu | Bandingkan dengan `end()` dulu |
 
 ## Ringkasan
 
 <Recap>
 
-- `map<K, V>`: cari nilai lewat kunci, urut berdasarkan kunci.
-- `set<T>`: kumpulan nilai unik.
-- `<algorithm>` punya `sort`, `find`, `max_element`, dan banyak lagi.
-- Algoritma bekerja pada rentang `begin()` sampai `end()`.
+- `map` untuk mencari, `set` untuk yang unik.
+- `sort`, `find`, `count`, dan `accumulate` memakai `begin()` dan `end()`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="cpp-stl-01" />
-<Exercise id="cpp-stl-02" />
+<Exercise id="cpp-stl-04" />
+
+<Exercise id="cpp-stl-05" />

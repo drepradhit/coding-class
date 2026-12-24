@@ -1,33 +1,116 @@
 ---
-title: "Proxy dan riwayat browser"
-description: "Bedakan catatan pesan dari status pengirimannya."
+title: "Pasang Burp Suite sampai request pertama"
+description: "Unduh, pasang, buat project, buka browser bawaan, lalu tahan dan ubah request pertamamu."
 track: cyber
 module: "Membaca bukti"
 order: 2
-duration: 12
-level: menengah
-exercises: [cyber-p3-l02-01]
+duration: 35
+level: pemula
+exercises: [cyber-p3-l02-02, cyber-p3-l02-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bedakan catatan pesan dari status pengirimannya.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, Burp Suite sudah terpasang di laptopmu, project-nya siap, dan kamu sudah menahan serta mengubah satu request.
 
-<CyberScene id="cyber-p3-l02-01" />
+## Sebelum mulai
 
-## Latihan
+- Laptop dengan RAM minimal 4 GB (lebih nyaman 16 GB) dan ruang kosong 1 GB.
+- Juice Shop sudah berjalan di `http://localhost:3000`. Kalau belum, kerjakan [Scope dan setup lab](/belajar/cyber/evidence/p3-l01).
+- Hanya punya HP? Baca saja langkahnya, lalu kerjakan praktik di halaman ini.
 
-<Exercise id="cyber-p3-l02-01" />
+## Apa itu Burp Suite?
+
+Burp Suite berdiri di antara browser dan server. Semua pesan lewat di depannya, jadi kamu bisa **melihat, menahan, dan mengubahnya**. Alat seperti ini disebut **proxy**.
+
+```text
+Browser  →  Burp (proxy)  →  Server
+```
+
+Kita memakai **Community Edition**, yang gratis.
+
+## Bagian 1: unduh dan pasang
+
+<Steps>
+
+1. Buka [halaman unduh resmi PortSwigger](https://portswigger.net/burp/communitydownload). Selalu unduh dari situs ini, bukan dari situs lain.
+2. Pilih **Burp Suite Community Edition** dan sistem operasimu. Di Mac, pilih versi Apple Silicon untuk chip M, atau Intel untuk Mac lama.
+3. Buka file hasil unduhan. Di Windows dan Linux, ikuti pemasangnya dengan pilihan bawaan. Di macOS, ikuti petunjuk di jendela yang muncul.
+4. Jalankan Burp Suite dari menu aplikasi. Kalau diminta, baca dan setujui syarat pemakaiannya.
+
+</Steps>
+
+**Berhasil kalau** muncul jendela untuk memilih project.
+
+## Bagian 2: buat project
+
+<Steps>
+
+1. Pilih **Temporary project in memory**, lalu tekan **Next**.
+2. Di halaman konfigurasi, biarkan pilihan bawaan, lalu tekan **Start Burp**.
+3. Tunggu sampai jendela utama terbuka dengan deretan tab di atas, termasuk **Target**, **Proxy**, dan **Repeater**.
+
+</Steps>
+
+<Callout type="warning">
+Di Community Edition, project hanya disimpan di memori. Begitu Burp ditutup, semuanya hilang. Jadi salin request penting ke file catatanmu **sebelum** menutup Burp.
+</Callout>
+
+## Bagian 3: tahan request pertama
+
+<Steps>
+
+1. Buka tab **Proxy**, lalu **Intercept**. Pastikan tombolnya **Intercept off**.
+2. Tekan **Open Browser**. Browser bawaan ini sudah tersambung ke Burp, jadi tidak ada yang perlu diatur.
+3. Di browser itu, buka `http://localhost:3000`. Tutup jendela sambutannya.
+4. Kembali ke Burp, ubah tombolnya menjadi **Intercept on**.
+5. Di browser, muat ulang halamannya. Halaman akan **menggantung**. Itu benar, karena request-nya sedang ditahan.
+6. Lihat Burp. Ada teks yang diawali `GET / HTTP/1.1`. Itu request pertamamu.
+
+</Steps>
+
+## Bagian 4: ubah, lalu teruskan
+
+<Steps>
+
+1. Di teks request itu, cari baris `User-Agent:`. Ganti nilainya menjadi `Belajar-Burp`.
+2. Tekan **Forward**. Kalau muncul request lain, tekan lagi sampai halaman selesai dimuat.
+3. Ubah kembali ke **Intercept off** supaya browser berjalan normal.
+4. Buka **Proxy > HTTP history**. Cari request tadi. Request yang kamu ubah ikut tercatat di sana.
+
+</Steps>
+
+**Berhasil kalau** di HTTP history kamu menemukan request dengan `User-Agent: Belajar-Burp`.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l02-02" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Penyebab | Yang harus dilakukan |
+|---|---|---|
+| Halaman terus memuat | Intercept masih menyala | Tekan **Forward** atau ubah ke **Intercept off** |
+| HTTP history kosong | Kamu memakai browser biasa | Pakai browser dari tombol **Open Browser** |
+| `localhost:3000` tidak bisa dibuka | Juice Shop mati | Jalankan lagi perintah `docker run` |
+| Burp memberi tahu port 8080 sudah dipakai | Program lain memakai port proxy bawaan | Tutup program itu, atau ganti port di **Proxy settings** |
 
 ## Ringkasan
 
 <Recap>
 
-- Proxy mengamati komunikasi yang melewatinya.
-- Antrean dan riwayat memiliki fungsi berbeda.
+- Proxy berdiri di antara browser dan server.
+- Community Edition: project sementara, hilang saat ditutup. Salin bukti lebih dulu.
+- Intercept on untuk menahan dan mengubah, Intercept off untuk memakai web seperti biasa.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l02-03" />

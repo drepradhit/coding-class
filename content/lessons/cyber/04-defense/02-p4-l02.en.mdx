@@ -1,0 +1,87 @@
+---
+title: "SQL injection"
+description: "See how a quote can change a database command, and fix it with parameters."
+track: cyber
+module: "Application defense"
+order: 2
+duration: 20
+level: pemula
+exercises: [cyber-p4-l02-02, cyber-p4-l02-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can demonstrate SQL injection safely and write a query that cannot be injected.
+
+## Before you start
+
+It is enough to know that databases are read with commands like `SELECT ... WHERE ...`. Go deeper in the [SQL](/belajar/sql) course if you like.
+
+## What happens on the server?
+
+Weak code builds a command by gluing text:
+
+```js
+"SELECT * FROM users WHERE user='" + name + "' AND password='" + password + "'"
+```
+
+If the name is `admin'-- `, the database receives:
+
+```sql
+SELECT * FROM users WHERE user='admin'-- ' AND password='x'
+```
+
+- The quote ends the text `admin` early.
+- `-- ` turns everything after it into a comment. The password check is gone.
+
+## Testing it safely
+
+Start with one quote. If the server answers with a database error, your input probably lands inside the command.
+
+<Run cmd={"curl --data-urlencode \"user=a'b\" -d \"password=x\" http://toko.lab/login"} />
+
+<Callout type="warning">
+Do not try commands that delete or change data, even in a lab. A login or one error message is enough proof.
+</Callout>
+
+## The fix in code
+
+```js
+db.query("SELECT * FROM users WHERE user = ?", [name]);
+```
+
+The `?` is a **parameter**. The command is sent first and the value follows separately. Whatever `name` contains, it never becomes part of the command.
+
+Column names and sort order (`ORDER BY`) cannot be parameters. Choose those from a list you wrote yourself.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l02-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Removing quotes from input | Use parameters. Names like O'Brien are valid |
+| Forgetting the space after `--` | Write `-- ` with a space |
+| Assuming an ORM is always safe | Raw queries inside an ORM can still be weak |
+
+## Summary
+
+<Recap>
+
+- The hole appears when input is glued into a command.
+- Parameters keep commands and data apart.
+- Retest two things: the attack is refused, real users still get in.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l02-03" />

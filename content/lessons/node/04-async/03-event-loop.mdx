@@ -1,180 +1,109 @@
 ---
-title: Event Loop
-description: Melihat langsung cara Node mengatur antrean tugas, kenapa urutan cetak kadang mengejutkan, dan kenapa kode berat bisa membuat server macet.
+title: "Event Loop"
+description: "Satu pekerja yang cepat, dan apa yang terjadi kalau dia ditahan."
 track: node
 module: Async di Node
 order: 3
-duration: 18
 level: menengah
-exercises: [node-loop-01, node-loop-02, node-loop-03]
 tags: ["event loop", "call stack", microtask, setTimeout, blocking]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-loop-04, node-loop-05, node-loop-06]
+updatedAt: 2026-12-24
 ---
 
-## Satu pelayan, banyak antrean
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau Node cuma punya satu pelayan, bagaimana ia tahu harus mengerjakan apa duluan?</Say>
-<Say who="bit">Ia punya aturan antrean yang disebut **event loop**. Pelayan menyelesaikan pekerjaan di tangannya sampai habis, lalu mengecek antrean VIP, lalu antrean biasa, satu per satu, terus berputar selama program hidup.</Say>
-</Chat>
+Kamu bisa menebak urutan jalannya kode, dan tahu apa yang membuat server macet.
 
-## Bagian-bagian event loop
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="list" title="Call stack">Tangan pelayan: kode yang sedang dikerjakan saat ini, satu per satu</FlowStep>
-<FlowStep icon="cpu" title="Dapur (sistem operasi)">Pekerjaan lambat seperti timer, file, dan jaringan diproses di sini</FlowStep>
-<FlowStep icon="user" title="Antrean VIP (microtask)">Lanjutan Promise: `.then` dan kode setelah `await`</FlowStep>
-<FlowStep icon="walk" title="Antrean biasa (macrotask)">Callback `setTimeout`, `setImmediate`, file, dan jaringan</FlowStep>
-<FlowStep icon="search" title="Event loop">Saat tangan kosong: habiskan antrean VIP dulu, lalu ambil satu dari antrean biasa</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-<KeyTerm term="Event loop">Putaran tanpa henti yang memindahkan tugas dari antrean ke call stack, tapi hanya ketika call stack sedang kosong.</KeyTerm>
+## Satu pekerja
 
-## Aturan emas
+Bayangkan satu kasir. Selama menunggu oven, dia melayani pembeli lain. Node bekerja sama: satu baris kode dijalankan pada satu waktu, dan yang butuh menunggu dititipkan.
 
-<Steps>
-
-1. Kode biasa (synchronous) dijalankan sampai habis lebih dulu.
-2. Setelah call stack kosong, **semua** microtask dihabiskan.
-3. Baru setelah itu satu macrotask diambil, misalnya callback `setTimeout`.
-4. Ulangi langkah 2 dan 3 selamanya.
-
-</Steps>
-
-## Tebak urutannya
-
-Sebelum menjalankan, tebak dulu urutan cetaknya:
-
-<TryIt>
 ```js
-console.log("A: pesan masuk");
+console.log("1. kode biasa");
 
-setTimeout(() => console.log("B: timer 0 ms"), 0);
+setTimeout(() => console.log("4. setTimeout"), 0);
 
-Promise.resolve().then(() => console.log("C: janji ditepati"));
+Promise.resolve().then(() => console.log("3. promise"));
 
-console.log("D: pesan kedua");
+console.log("2. masih kode biasa");
 ```
-</TryIt>
 
-Hasilnya A, D, C, B. Kenapa timer `0` ms justru terakhir? Ikuti langkah demi langkahnya:
-
-<MemorySteps code={`console.log("A: pesan masuk");\nsetTimeout(() => console.log("B: timer 0 ms"), 0);\nPromise.resolve().then(() => console.log("C: janji ditepati"));\nconsole.log("D: pesan kedua");`} steps={[{ line: 1, out: "A: pesan masuk", note: "Kode biasa langsung dijalankan." }, { line: 2, vars: { macrotask: "[B]" }, note: "Callback timer dititipkan ke antrean biasa, belum dijalankan." }, { line: 3, vars: { microtask: "[C]" }, note: "Lanjutan Promise masuk antrean VIP." }, { line: 4, out: "D: pesan kedua", note: "Kode biasa terakhir. Sekarang call stack kosong." }, { line: 3, vars: { microtask: "[]" }, out: "C: janji ditepati", note: "Antrean VIP dihabiskan lebih dulu." }, { line: 2, vars: { macrotask: "[]" }, out: "B: timer 0 ms", note: "Baru antrean biasa diambil." }]} />
-
-`setTimeout(fn, 0)` tidak berarti "jalankan sekarang". Artinya "masukkan ke antrean biasa secepatnya". Ia tetap harus menunggu kode biasa dan semua microtask selesai.
-
-## await juga microtask
-
-Kode setelah `await` adalah lanjutan Promise, jadi ia masuk antrean VIP:
-
-<TryIt>
-```js
-async function serve() {
-  console.log("2. Mulai menyajikan");
-  await null;
-  console.log("4. Lanjut setelah await");
-}
-
-console.log("1. Warung buka");
-serve();
-console.log("3. Pelayan melayani meja lain");
+```bash
+node order-of-things.js
 ```
-</TryIt>
 
-`serve()` berjalan sampai bertemu `await`, lalu "mundur sebentar". Sisanya dijadwalkan sebagai microtask, sehingga baris 3 tercetak lebih dulu.
+<Output>
+1. kode biasa
+2. masih kode biasa
+3. promise
+4. setTimeout
+</Output>
 
-## Bahaya: kode berat memblokir semua orang
+Urutannya selalu:
 
-Event loop hanya bisa berputar kalau call stack kosong. Kalau satu pekerjaan menghitung terlalu lama, semua antrean macet, termasuk timer dan permintaan pengunjung server.
+1. Semua kode biasa, sampai habis.
+2. Promise yang sudah selesai.
+3. `setTimeout`, file, dan permintaan yang sudah siap.
 
-<TryIt>
+Setelah setiap pekerjaan di nomor 3, Node kembali ke nomor 2.
+
+## Kalau kasirnya ditahan
+
 ```js
 const start = Date.now();
+
 setTimeout(() => {
-  console.log(`Timer 100 ms baru jalan setelah ${Date.now() - start} ms`);
-}, 100);
+  console.log("Diminta 10 ms, jalan setelah", Date.now() - start, "ms");
+}, 10);
 
-// heavy synchronous work: the event loop can't turn until this ends
-let total = 0;
-while (Date.now() - start < 600) {
-  total++;
+while (Date.now() - start < 500) {
+  // menghitung terus tanpa berhenti
 }
-console.log("Hitungan berat selesai");
-```
-</TryIt>
-
-Timer yang seharusnya jalan setelah 100 ms baru jalan setelah sekitar 600 ms. Di server, ini berarti semua pengunjung menunggu selama itu.
-
-<Compare>
-<Side title="Memblokir event loop" tone="coral" good={false}>
-
-- `readFileSync` di dalam handler server
-- Loop besar yang menghitung jutaan data sekaligus
-- `while` menunggu sesuatu berubah
-
-</Side>
-<Side title="Ramah event loop" tone="teal" good>
-
-- `await readFile(...)` dari `node:fs/promises`
-- Pecah pekerjaan besar, atau pindahkan ke worker thread
-- Tunggu dengan Promise atau event, bukan loop
-
-</Side>
-</Compare>
-
-## Fase-fase event loop di Node
-
-Di dalam Node, antrean biasa sebenarnya dibagi menjadi beberapa fase yang dikunjungi bergiliran:
-
-```text
-   ┌──────────────────────────┐
-┌─>│ timers                   │  setTimeout, setInterval
-│  ├──────────────────────────┤
-│  │ pending callbacks        │  some system errors
-│  ├──────────────────────────┤
-│  │ poll                     │  file and network I/O
-│  ├──────────────────────────┤
-│  │ check                    │  setImmediate
-│  ├──────────────────────────┤
-└──┤ close callbacks          │  socket.on("close")
-   └──────────────────────────┘
-   microtasks run between every step
 ```
 
-Untuk sehari-hari, cukup ingat aturan emas tadi. Detail fase berguna saat kamu membaca kode tingkat lanjut.
+```bash
+node block.js
+```
+
+<Output>
+Diminta 10 ms, jalan setelah 500 ms
+</Output>
+
+Timer-nya sudah siap sejak lama, tapi tidak ada yang bisa menjalankannya sampai `while` selesai. Di server, itu berarti **semua** pengunjung ikut menunggu.
+
+| Menahan | Tidak menahan |
+|---|---|
+| Hitungan yang sangat panjang | `await readFile(...)` |
+| `readFileSync` di dalam server | `await fetch(...)` |
+| `JSON.parse` untuk file ratusan megabyte | `setTimeout` |
+
+Hitungan yang memang berat dipindahkan ke **worker**, lewat modul `node:worker_threads`.
+
+<Exercise id="node-loop-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Mengira `setTimeout(fn, 0)` jalan sebelum `.then`
-- Mengira async berarti kode berjalan di banyak inti CPU sekaligus
-- Menaruh hitungan berat di handler server
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- Microtask (`.then`, `await`) selalu lebih dulu daripada timer
-- JavaScript-mu tetap satu jalur. Yang paralel adalah pekerjaan di "dapur"
-- Jaga setiap handler tetap cepat
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `setTimeout(..., 0)` tidak langsung jalan | Kode biasa dan promise lebih dulu | Memang begitu |
+| Server diam saat satu orang membuat laporan | Hitungannya menahan pekerja | Pindahkan ke worker, atau pecah |
 
 ## Ringkasan
 
 <Recap>
 
-- Event loop memindahkan tugas dari antrean ke call stack saat call stack kosong.
-- Urutan: kode biasa, lalu semua microtask, lalu satu macrotask, lalu ulangi.
-- `.then` dan kode setelah `await` adalah microtask. `setTimeout` adalah macrotask.
-- Kode synchronous yang berat memblokir semuanya, termasuk server.
+- Kode biasa, lalu promise, lalu timer.
+- Jangan menahan pekerjanya, terutama di server.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-loop-01" />
-<Exercise id="node-loop-02" />
-<Exercise id="node-loop-03" />
+<Exercise id="node-loop-05" />
+
+<Exercise id="node-loop-06" />

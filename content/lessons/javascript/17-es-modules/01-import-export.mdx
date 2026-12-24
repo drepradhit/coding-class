@@ -1,157 +1,126 @@
 ---
-title: ES Modules — import dan export
-description: Membagi kode ke banyak file dengan export dan import, memahami perbedaan named dan default export, dan mengatur struktur folder proyek JavaScript.
+title: "import dan export"
+description: "Pecah script.js menjadi beberapa file yang rapi."
 track: javascript
 module: ES Modules
 order: 1
-duration: 13
 level: menengah
-exercises: [javascript-module-01, javascript-module-02, javascript-module-03]
 tags: [modules, import, export, "named export", "default export", ESM]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [javascript-module-05, javascript-module-06, javascript-module-07]
+updatedAt: 2026-12-24
 ---
 
-## Kode yang terbagi rapi
+## Tujuan
 
-<Chat>
-<Say who="kamu">Semakin banyak kode, file JavaScript saya makin panjang dan susah dibaca. Harus gimana?</Say>
-<Say who="bit">Pecah kode ke banyak file, lalu sambungkan dengan **ES Modules**. Satu file = satu tanggung jawab. Lebih mudah dibaca, ditest, dan dipakai ulang.</Say>
-</Chat>
+Kamu bisa memindahkan function ke file sendiri dan memakainya dari file lain.
 
-Bayangkan dapur restoran. Ada chef khusus pasta, chef khusus grill, dan chef khusus dessert. Setiap chef (file) fokus pada bidangnya. Manajer (file utama) mengkoordinasi semuanya. Itulah pola modules.
+## Sebelum mulai
 
-## Named export
+Buka `toko-rani` di VS Code. Kamu butuh **Live Server**: module tidak bekerja dari alamat `file://`.
 
-Ekspor berdasarkan nama — bisa banyak per file:
+## Satu file terlalu panjang
 
-```js
-// utils.js
-export function tambah(a, b) {
-  return a + b;
-}
-
-export function kurang(a, b) {
-  return a - b;
-}
-
-export const TAX_RATE = 0.11;
-```
-
-```js
-// main.js
-import { tambah, kurang, TAX_RATE } from "./utils.js";
-
-console.log(tambah(10, 5)); // 15
-console.log(TAX_RATE);       // 0.11
-```
-
-Atau import semuanya sekaligus dengan alias:
-
-```js
-import * as utils from "./utils.js";
-console.log(utils.tambah(2, 3)); // 5
-```
-
-## Default export
-
-Setiap file hanya boleh punya **satu** default export. Biasanya untuk ekspor utama file tersebut:
-
-```js
-// kasir.js
-export default class Kasir {
-  constructor() { this.total = 0; }
-  tambah(harga) { this.total += harga; }
-}
-```
-
-```js
-// main.js — nama bebas saat import
-import Kasir from "./kasir.js";
-import MyKasir from "./kasir.js"; // nama boleh berbeda
-```
-
-## Named vs default
+Setelah beberapa ratus baris, kamu menghabiskan waktu untuk mencari. Pecah menurut tugasnya:
 
 ```text
-Named export:
-  export function fn() {}      → import { fn } from "./file.js"
-
-Default export:
-  export default function fn() {}  → import fn from "./file.js"
+toko-rani/
+├── index.html
+├── script.js      menghubungkan semuanya
+├── cart.js        hitungan keranjang
+└── format.js      tampilan harga
 ```
 
-<Compare>
-<Side title="Named — gunakan untuk" tone="teal">
-
-- Banyak fungsi/konstanta dari satu file (utils, helpers)
-- Nama harus sama antara export dan import (atau pakai `as`)
-
-</Side>
-<Side title="Default — gunakan untuk" tone="sky">
-
-- Satu class, komponen, atau fungsi utama per file
-- Nama bebas saat import
-
-</Side>
-</Compare>
-
-## Struktur folder proyek
-
-```text
-src/
-  index.js         ← entry point
-  utils/
-    math.js        ← export tambah, kurang, kali
-    format.js      ← export formatRupiah, formatTanggal
-  models/
-    user.js        ← export default class User
-    product.js     ← export default class Product
-  services/
-    api.js         ← export fetchUser, fetchProducts
-```
-
-```js
-// format.js
-export function formatRupiah(angka) {
-  return "Rp" + angka.toLocaleString("id-ID");
-}
-
-export function formatTanggal(date) {
-  return new Intl.DateTimeFormat("id-ID").format(date);
-}
-```
-
-```js
-// index.js
-import { formatRupiah } from "./utils/format.js";
-import User from "./models/user.js";
-```
-
-<Callout type="tip">
-Di browser, tambahkan `type="module"` pada tag script: `<script type="module" src="main.js">`. Di Node.js, namakan file `.mjs` atau tambahkan `"type": "module"` di `package.json`.
-</Callout>
+## Kerjakan
 
 <Steps>
 
-1. Buat file terpisah untuk setiap grup tanggung jawab.
-2. Gunakan `export` di depan fungsi, kelas, atau variabel yang ingin dibagi.
-3. Gunakan `import { ... } from "./file.js"` di file yang membutuhkan.
-4. Satu file = satu default export maksimal; named export boleh banyak.
-5. Path import harus dimulai dengan `./` atau `../` untuk file lokal.
+1. Buat `format.js`:
+
+```js
+export function formatPrice(number) {
+  return `Rp${number.toLocaleString("id-ID")}`;
+}
+```
+
+2. Buat `cart.js`:
+
+```js
+export const SHIPPING = 10000;
+
+export function getTotal(items) {
+  return items.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+```
+
+3. Isi `script.js`:
+
+```js
+import { SHIPPING, getTotal } from "./cart.js";
+import { formatPrice } from "./format.js";
+
+const cart = [{ name: "Donat", price: 4000, qty: 6 }];
+console.log(formatPrice(getTotal(cart) + SHIPPING));
+```
+
+4. Di `index.html`, ubah tag-nya:
+
+```html
+<script src="script.js" type="module"></script>
+```
+
+5. Buka dengan Live Server. Console menampilkan `Rp34.000`.
 
 </Steps>
 
+Hanya `script.js` yang dipanggil dari HTML. Dua file lain diambil otomatis lewat `import`.
+
+## Aturannya
+
+- Hanya yang diberi `export` yang bisa dipakai file lain. Sisanya tetap pribadi.
+- Alamatnya diawali `./` dan memakai `.js`.
+- Nama di dalam `{ }` harus sama persis. Untuk mengganti nama: `import { getTotal as sum } from "./cart.js"`.
+- `import` ditulis paling atas.
+
+## Bernama atau bawaan?
+
+| | Bernama | Bawaan |
+|---|---|---|
+| Menulis | `export function getTotal() {}` | `export default function getTotal() {}` |
+| Memakai | `import { getTotal } from "./cart.js"` | `import getTotal from "./cart.js"` |
+| Jumlah per file | Bebas | Satu |
+
+Pakai yang bernama. Salah ketik langsung ketahuan, dan namanya sama di semua file. Yang bawaan akan kamu temui di React.
+
+## Module sedikit berbeda
+
+- Menunggu HTML selesai, jadi tidak butuh `defer`.
+- Variabelnya tidak bocor ke file lain atau ke Console.
+- Boleh memakai `await` di tingkat paling atas.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Cannot use import statement outside a module` | `type="module"` lupa | Tambahkan di tag-nya |
+| `does not provide an export named ...` | `export` lupa, atau salah eja | Samakan namanya |
+| `blocked by CORS policy` dari `file://` | Dibuka dengan klik dua kali | Pakai Live Server |
+| 404 untuk `cart` | `.js` atau `./` lupa | `"./cart.js"` |
+
+## Ringkasan
+
 <Recap>
 
-- Named export: `export function fn` → `import { fn }` — bisa banyak per file.
-- Default export: `export default fn` → `import fn` — satu per file, nama bebas.
-- Modules membuat kode lebih mudah diuji, dibaca, dan digunakan ulang.
-- Di browser gunakan `<script type="module">`.
+- `export` membagikan, `import { nama }` mengambil.
+- `<script type="module">` dan Live Server.
+- Satu file untuk satu tugas.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-module-01" />
-<Exercise id="javascript-module-02" />
-<Exercise id="javascript-module-03" />
+<Exercise id="javascript-module-05" />
+
+<Exercise id="javascript-module-06" />
+
+<Exercise id="javascript-module-07" />

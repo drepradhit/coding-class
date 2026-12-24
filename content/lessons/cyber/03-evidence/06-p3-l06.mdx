@@ -1,33 +1,85 @@
 ---
 title: "Decoder dan encoding"
-description: "Bedakan perubahan bentuk teks dari perlindungan rahasia."
+description: "Baca nilai yang tersandi, dan kenapa encoding bukan perlindungan."
 track: cyber
 module: "Membaca bukti"
 order: 6
-duration: 12
-level: menengah
-exercises: [cyber-p3-l06-01]
+duration: 15
+level: pemula
+exercises: [cyber-p3-l06-02, cyber-p3-l06-03]
 tags: [cyber, evidence]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bedakan perubahan bentuk teks dari perlindungan rahasia.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa mengenali dan membaca Base64 dan encoding URL, termasuk yang disandikan dua kali.
 
-<CyberScene id="cyber-p3-l06-01" />
+## Sebelum mulai
 
-## Latihan
+Tidak ada yang wajib dipasang. Kalau Burp terbuka, kamu bisa mencobanya di tab Decoder.
 
-<Exercise id="cyber-p3-l06-01" />
+## Encoding, enkripsi, hash
+
+| | Bisa dikembalikan? | Butuh kunci? | Tujuan |
+|---|---|---|---|
+| Encoding | Ya | Tidak | Supaya data aman dikirim sebagai teks |
+| Enkripsi | Ya | **Ya** | Merahasiakan |
+| Hash | Tidak | Tidak | Mengecek kecocokan |
+
+Encoding hanya mengganti bentuk tulisan. Kalau sebuah aplikasi "melindungi" data dengan Base64, datanya sebenarnya terbuka.
+
+## Mengenali bentuknya
+
+- **Base64**: huruf, angka, `+` dan `/`, kadang diakhiri `=`. Contoh `aGFsbw==`.
+- **URL encoding**: banyak tanda persen. Contoh `bolu%20pandan`.
+
+<Run cmd={"echo aGFsbw== | base64 -d"} />
+
+## Memakai Decoder di Burp
+
+<Steps>
+
+1. Buka tab **Decoder**.
+2. Tempel teksnya di bagian **Before**.
+3. Klik ikon tongkat (**Suggest recipe**). Burp menebak jenis penyandiannya dan mengisi panel **Recipe**.
+4. Tekan **Run**. Hasilnya muncul di **After**.
+5. Kalau hasilnya masih terlihat tersandi, tambahkan langkah yang sama di Recipe, lalu jalankan lagi.
+
+</Steps>
+
+Kamu juga bisa menyorot nilai di request mana pun, klik kanan, lalu pilih **Send to Decoder**.
+
+<Callout type="warning">
+Jangan menempelkan token atau cookie milik orang sungguhan ke situs decoder di internet. Pakai alat di komputermu sendiri.
+</Callout>
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p3-l06-02" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan atau gejala | Artinya | Yang harus dilakukan |
+|---|---|---|
+| `error decoding base64 input stream` | Teksnya terpotong atau bukan Base64 | Salin ulang dengan lengkap |
+| Hasil encoding berakhiran beda dari contoh | `echo` menambahkan baris baru | Pakai `echo -n` |
+| Hasilnya masih acak | Mungkin disandikan dua kali, atau memang data biner | Coba sekali lagi |
 
 ## Ringkasan
 
 <Recap>
 
-- Base64 tidak menyediakan kerahasiaan.
-- Teks yang terlihat acak tidak otomatis terenkripsi.
+- Encoding bisa dibaca tanpa kunci, jadi bukan perlindungan.
+- `base64` menyandikan, `base64 -d` membaca.
+- Untuk URL, biarkan `--data-urlencode` atau Inspector yang mengurusnya.
 
 </Recap>
 
-<CyberNotes area="evidence" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p3-l06-03" />

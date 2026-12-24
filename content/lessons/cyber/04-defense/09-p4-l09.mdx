@@ -1,33 +1,77 @@
 ---
 title: "SSRF dan XXE"
-description: "Bedakan pemeriksaan tujuan server dan pembatasan parser XML."
+description: "Uji fitur yang membuat server mengambil alamat atau membaca file untukmu."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 9
-duration: 10
-level: menengah
-exercises: [cyber-p4-l09-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l09-02, cyber-p4-l09-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Bedakan pemeriksaan tujuan server dan pembatasan parser XML.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa mengenali fitur yang meminjam posisi server, dan membatasi apa yang boleh dijangkaunya.
 
-<CyberScene id="cyber-p4-l09-01" />
+## Sebelum mulai
 
-## Latihan
+Ingat bahwa `127.0.0.1` berarti "komputer ini". Kalau server yang membukanya, artinya server itu sendiri.
 
-<Exercise id="cyber-p4-l09-01" />
+## SSRF: server yang membuka alamat
+
+Banyak fitur meminta server mengambil sesuatu: pratinjau tautan, impor gambar dari URL, atau webhook.
+
+<Run cmd={"curl http://toko.lab:9000/"} />
+
+Dari luar, panel itu tidak terjangkau. Tapi server bisa membukanya, karena ia ada di dalam. Kalau kamu bisa menentukan alamatnya, kamu meminjam posisi itu.
+
+**Perbaikannya:**
+
+- Buat daftar host yang boleh dituju.
+- Setelah nama diterjemahkan ke alamat IP, tolak alamat internal.
+- Jangan ikuti pengalihan ke host di luar daftar.
+
+## XXE: XML yang membuka file
+
+XML punya fitur lama bernama **entity**, semacam singkatan. Singkatan itu bisa diisi dari sebuah file:
+
+```xml
+<!DOCTYPE p [<!ENTITY x SYSTEM "file:///rahasia/config.txt">]>
+<pesanan><catatan>&x;</catatan></pesanan>
+```
+
+Pembaca XML yang lemah mengganti `&x;` dengan isi file, lalu server menampilkannya.
+
+**Perbaikannya:** matikan DOCTYPE dan entity luar di pembaca XML. Banyak pustaka modern sudah mematikannya, tapi periksa dokumentasinya. Kalau bisa memilih, pakai JSON.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l09-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Memblokir kata `localhost` | `127.0.0.1` dan bentuk lain tetap lolos. Pakai daftar yang diizinkan |
+| Memeriksa URL hanya sekali | Periksa lagi setelah pengalihan |
+| Menjelajahi jaringan internal sebagai bukti | Satu alamat yang disepakati sudah cukup |
 
 ## Ringkasan
 
 <Recap>
 
-- Kontrol tujuan membatasi akses yang tidak dimaksudkan.
-- Validasi URL awal saja tidak cukup.
+- SSRF: server membuka alamat pilihan pengguna.
+- XXE: pembaca XML membuka file pilihan pengguna.
+- Batasi tujuannya dengan daftar, dan matikan fitur yang tidak dipakai.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l09-03" />

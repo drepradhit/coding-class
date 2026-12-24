@@ -1,180 +1,107 @@
 ---
-title: EventEmitter
-description: Memakai EventEmitter untuk memberi tahu banyak pendengar saat sesuatu terjadi, pola yang dipakai di seluruh Node.
+title: "EventEmitter"
+description: "Beri tahu beberapa bagian program sekaligus saat ada pesanan."
 track: node
 module: Async di Node
 order: 4
-duration: 14
 level: menengah
-exercises: [node-event-01, node-event-02, node-event-03]
 tags: [EventEmitter, event, on, emit, once]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [node-event-04, node-event-05, node-event-06]
+updatedAt: 2026-12-24
 ---
 
-## Bel di dapur warung
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau ada pesanan baru, kasir, dapur, dan bagian stok semua harus tahu. Masa aku panggil function mereka satu-satu?</Say>
-<Say who="bit">Pakai **bel**! Kasir cukup membunyikan bel "pesanan baru". Siapa pun yang mendengarkan bel itu akan bergerak sendiri. Di Node, bel ini namanya **EventEmitter**.</Say>
-</Chat>
+Kamu bisa mengirim dan mendengarkan event, dan mengenalinya di dalam Node.
 
-## Analogi: bel dan pendengarnya
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="shop" title="Kasir membunyikan bel">`emit("order", data)`</FlowStep>
-<FlowStep icon="puzzle" title="Dapur mendengar">Mulai memasak</FlowStep>
-<FlowStep icon="list" title="Bagian stok mendengar">Mengurangi stok bahan</FlowStep>
-<FlowStep icon="money" title="Pembukuan mendengar">Mencatat pemasukan</FlowStep>
-</Flow>
+Folder `belajar-node` dari [Pasang Node.js](/belajar/node/pengenalan/install-dan-repl), terbuka di VS Code bersama terminalnya.
 
-Kasir tidak perlu tahu siapa saja yang mendengar. Pendengar baru bisa ditambahkan kapan saja tanpa mengubah kode kasir.
-
-<KeyTerm term="EventEmitter">Object yang bisa mendaftarkan pendengar dengan `on(nama, fn)` dan memanggil semuanya dengan `emit(nama, data)`.</KeyTerm>
-
-## EventEmitter di Node
+## Kirim sekali, didengar banyak
 
 ```js
 import { EventEmitter } from "node:events";
 
-const warung = new EventEmitter();
+const shop = new EventEmitter();
 
-warung.on("order", (order) => {
-  console.log(`Dapur: memasak ${order.menu}`);
-});
-warung.on("order", (order) => {
-  console.log(`Stok: kurangi bahan ${order.menu} x${order.qty}`);
-});
+shop.on("order", (name, quantity) => console.log(`Dapur: buat ${quantity} ${name}`));
+shop.on("order", (name) => console.log(`Kasir: catat ${name}`));
+shop.once("order", () => console.log("Pesanan pertama hari ini!"));
 
-warung.emit("order", { menu: "Soto", qty: 2 });
-warung.emit("order", { menu: "Bakso", qty: 1 });
+shop.emit("order", "donat", 2);
+shop.emit("order", "pai", 1);
+```
+
+```bash
+node shop.js
 ```
 
 <Output>
-Dapur: memasak Soto
-Stok: kurangi bahan Soto x2
-Dapur: memasak Bakso
-Stok: kurangi bahan Bakso x1
+Dapur: buat 2 donat
+Kasir: catat donat
+Pesanan pertama hari ini!
+Dapur: buat 1 pai
+Kasir: catat pai
 </Output>
 
-Pendengar dipanggil sesuai urutan pendaftarannya, dan dipanggil **secara synchronous**, langsung saat `emit` terjadi.
+| Fungsi | Artinya |
+|---|---|
+| `on("order", fungsi)` | Jalankan setiap kali |
+| `once("order", fungsi)` | Jalankan sekali, lalu berhenti mendengarkan |
+| `emit("order", ...)` | Kirim, dengan data sebanyak yang kamu mau |
+| `off("order", fungsi)` | Berhenti mendengarkan |
 
-## Membuat emitter sendiri
+Pengirimnya tidak tahu siapa yang mendengarkan. Mau menambah laporan? Tambah satu `on`, tanpa menyentuh yang lain.
 
-Browser tidak punya `node:events`, tapi isinya cukup sederhana untuk ditiru. Inilah intinya:
-
-<TryIt>
-```js
-class MiniEmitter {
-  constructor() {
-    this.listeners = {};
-  }
-  on(name, fn) {
-    (this.listeners[name] ??= []).push(fn);
-    return this;
-  }
-  off(name, fn) {
-    this.listeners[name] = (this.listeners[name] ?? []).filter((f) => f !== fn);
-    return this;
-  }
-  emit(name, ...args) {
-    const fns = this.listeners[name] ?? [];
-    fns.forEach((fn) => fn(...args));
-    return fns.length > 0;
-  }
-}
-
-const warung = new MiniEmitter();
-const cook = (o) => console.log(`Dapur: memasak ${o.menu}`);
-warung.on("order", cook);
-warung.on("order", (o) => console.log(`Kas: +Rp${o.price}`));
-
-warung.emit("order", { menu: "Soto", price: 18000 });
-warung.off("order", cook);
-warung.emit("order", { menu: "Teh", price: 4000 });
-console.log(warung.emit("close")); // nobody listens
-```
-</TryIt>
-
-Setelah `off`, dapur tidak lagi mendengar, jadi pesanan teh hanya dicatat di kas.
-
-## Method yang sering dipakai
-
-```text
-on(name, fn)        listen every time
-once(name, fn)      listen only the first time, then stop
-off(name, fn)       stop listening
-emit(name, ...data) ring the bell, call every listener
-listenerCount(name) how many are listening
-```
-
-## Event yang istimewa: "error"
-
-Kalau sebuah emitter memancarkan event `"error"` dan **tidak ada** yang mendengarkannya, Node melempar error itu dan program bisa mati. Selalu pasang pendengar error:
+## Event `error` itu istimewa
 
 ```js
-warung.on("error", (err) => {
-  console.error("Ada masalah:", err.message);
-});
+import { EventEmitter } from "node:events";
 
-warung.emit("error", new Error("Gas habis"));
+const oven = new EventEmitter();
+oven.emit("error", new Error("Oven mati"));
+```
+
+```bash
+node error.js
 ```
 
 <Output>
-Ada masalah: Gas habis
+file:///Users/budi/belajar-node/error.js:4
+oven.emit("error", new Error("Oven mati"));
+                   ^
+Error: Oven mati
 </Output>
 
-## Event ada di mana-mana
+Kalau tidak ada yang mendengarkan `error`, programnya berhenti. Selalu pasang `on("error", ...)`.
 
-Banyak bagian Node sebenarnya adalah EventEmitter. Kamu akan bertemu pola `on` di modul berikutnya:
+## Kamu sudah memakainya
 
-```js
-server.on("request", handler);      // http server
-process.on("exit", () => {});       // the program is about to exit
-stream.on("data", (chunk) => {});   // a piece of file arrived
-```
+Server, file yang dibaca sedikit demi sedikit, dan `process` semuanya mengirim event: `server.on("error", ...)`, `process.on("SIGINT", ...)`.
 
-<Steps>
-
-1. Buat emitter dengan `new EventEmitter()`.
-2. Daftarkan pendengar dengan `on` atau `once`.
-3. Bunyikan event dengan `emit`, sertakan datanya.
-4. Selalu pasang pendengar `"error"`.
-
-</Steps>
+<Exercise id="node-event-04" />
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-- Memanggil `emit` sebelum `on`, lalu bingung kenapa tidak ada yang bereaksi
-- Salah ketik nama event: `"oder"` dan `"order"`
-- Tidak memasang pendengar `"error"`
-
-</Side>
-<Side title="Tepat" tone="teal" good>
-
-- Daftarkan pendengar lebih dulu, baru `emit`
-- Simpan nama event di konstanta, misalnya `const ORDER = "order"`
-- `on("error", ...)` di setiap emitter yang bisa gagal
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tidak ada yang jalan | `emit` dipanggil sebelum `on`, atau namanya berbeda | Pasang pendengar dulu, samakan namanya |
+| `MaxListenersExceededWarning` | `on` dipanggil berulang, misalnya di setiap permintaan | Pasang sekali di awal |
+| Program mati dengan `Unhandled 'error' event` | `error` tidak didengarkan | `on("error", ...)` |
 
 ## Ringkasan
 
 <Recap>
 
-- EventEmitter seperti bel: satu `emit`, banyak pendengar bereaksi.
-- `on` mendengar terus, `once` sekali saja, `off` berhenti mendengar.
-- Pendengar dipanggil berurutan dan langsung saat `emit`.
-- Event `"error"` tanpa pendengar membuat program mati.
-- Server http, stream, dan `process` semuanya memakai pola ini.
+- `on` mendengarkan, `emit` mengirim.
+- Selalu dengarkan `error`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="node-event-01" />
-<Exercise id="node-event-02" />
-<Exercise id="node-event-03" />
+<Exercise id="node-event-05" />
+
+<Exercise id="node-event-06" />

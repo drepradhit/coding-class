@@ -1,0 +1,283 @@
+---
+title: "Proyek Akhir: Kasir Toko Rani"
+description: "Program kasir dengan dua file, tes, dan catatan pemasukan."
+track: rust
+module: Proyek Akhir
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [rust-proyek-01, rust-proyek-02, rust-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu membuat program kasir yang lengkap, dari folder kosong sampai jadi.
+
+## Sebelum mulai
+
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
+
+## 1. Proyek baru
+
+Pindah ke luar folder `learn`, lalu:
+
+```bash
+cargo new cashier
+cd cashier
+```
+
+Buka folder `cashier` di VS Code. Kamu memakai dua file:
+
+| File | Isinya |
+|---|---|
+| `src/shop.rs` | Aturan toko dan tesnya |
+| `src/main.rs` | Menu dan pertanyaan |
+
+## 2. Aturan toko: `src/shop.rs`
+
+```rust
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum Refused {
+    NoSuchCake(usize),
+    BadQuantity { stock: u32 },
+}
+
+impl fmt::Display for Refused {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Refused::NoSuchCake(number) => write!(f, "tidak ada kue nomor {number}"),
+            Refused::BadQuantity { stock } => write!(f, "jumlah harus 1 sampai {stock}"),
+        }
+    }
+}
+
+pub struct Cake {
+    pub name: String,
+    pub price: u32,
+    stock: u32,
+}
+
+impl Cake {
+    pub fn new(name: &str, price: u32, stock: u32) -> Self {
+        Self { name: name.to_string(), price, stock }
+    }
+
+    pub fn stock(&self) -> u32 {
+        self.stock
+    }
+}
+
+pub struct Shop {
+    cakes: Vec<Cake>,
+    income: u32,
+}
+
+impl Shop {
+    pub fn new(cakes: Vec<Cake>) -> Self {
+        Self { cakes, income: 0 }
+    }
+
+    pub fn cakes(&self) -> &[Cake] {
+        &self.cakes
+    }
+
+    pub fn income(&self) -> u32 {
+        self.income
+    }
+
+    pub fn sell(&mut self, number: usize, quantity: u32) -> Result<u32, Refused> {
+        if number == 0 || number > self.cakes.len() {
+            return Err(Refused::NoSuchCake(number));
+        }
+        let cake = &mut self.cakes[number - 1];
+        if quantity == 0 || quantity > cake.stock {
+            return Err(Refused::BadQuantity { stock: cake.stock });
+        }
+
+        cake.stock -= quantity;
+        let total = cake.price * quantity;
+        self.income += total;
+        Ok(total)
+    }
+}
+```
+
+`pub` membuka sesuatu untuk file lain. `stock` dan `income` tidak `pub`, jadi menu hanya bisa membacanya lewat method. Semua perubahan lewat `sell`, yang memeriksa lebih dulu.
+
+## 3. Menunya: `src/main.rs`
+
+Ganti seluruh isinya:
+
+```rust
+mod shop;
+
+use shop::{Cake, Shop};
+use std::fs::OpenOptions;
+use std::io::{self, Write};
+
+fn main() -> io::Result<()> {
+    let mut shop = Shop::new(vec![
+        Cake::new("Donat", 7000, 10),
+        Cake::new("Pai", 12000, 4),
+        Cake::new("Tart", 15000, 2),
+    ]);
+
+    loop {
+        for (index, cake) in shop.cakes().iter().enumerate() {
+            println!("{}. {} Rp{} (stok {})", index + 1, cake.name, cake.price, cake.stock());
+        }
+
+        let number = read_number("Nomor kue, 0 untuk selesai:")?;
+        if number == 0 {
+            break;
+        }
+
+        let quantity = read_number("Jumlah:")?;
+        match shop.sell(number as usize, quantity) {
+            Ok(total) => println!("Rp{total}\n"),
+            Err(refused) => println!("Tidak bisa: {refused}\n"),
+        }
+    }
+
+    println!("Pemasukan hari ini: Rp{}", shop.income());
+    let mut file = OpenOptions::new().create(true).append(true).open("income.txt")?;
+    writeln!(file, "{}", shop.income())
+}
+
+fn read_number(question: &str) -> io::Result<u32> {
+    println!("{question}");
+    loop {
+        let mut line = String::new();
+        if io::stdin().read_line(&mut line)? == 0 {
+            return Ok(0);
+        }
+        match line.trim().parse() {
+            Ok(number) => return Ok(number),
+            Err(_) => println!("Ketik angka:"),
+        }
+    }
+}
+```
+
+`mod shop;` memberi tahu Rust bahwa ada file `shop.rs`. Tanpa baris ini, file itu tidak ikut.
+
+## 4. Tesnya, di bagian bawah `src/shop.rs`
+
+```rust
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn small_shop() -> Shop {
+        Shop::new(vec![Cake::new("Donut", 7000, 3)])
+    }
+
+    #[test]
+    fn selling_lowers_the_stock() {
+        let mut shop = small_shop();
+        assert_eq!(shop.sell(1, 2), Ok(14000));
+        assert_eq!(shop.cakes()[0].stock(), 1);
+        assert_eq!(shop.income(), 14000);
+    }
+
+    #[test]
+    fn refusals_change_nothing() {
+        let mut shop = small_shop();
+        assert_eq!(shop.sell(1, 9), Err(Refused::BadQuantity { stock: 3 }));
+        assert_eq!(shop.sell(1, 0), Err(Refused::BadQuantity { stock: 3 }));
+        assert_eq!(shop.sell(9, 1), Err(Refused::NoSuchCake(9)));
+        assert_eq!(shop.income(), 0);
+    }
+}
+```
+
+Jalankan:
+
+```bash
+cargo test
+```
+
+Di antara catatan Cargo kamu melihat dua baris ini, dan `2 passed` di bawahnya:
+
+```text
+test shop::tests::refusals_change_nothing ... ok
+test shop::tests::selling_lowers_the_stock ... ok
+```
+
+Ganti `Ok(14000)` menjadi `Ok(1)` dan jalankan lagi. Rust menampilkan nilai `left` dan `right` yang berbeda. Kembalikan setelah itu.
+
+## 5. Buka tokonya
+
+```bash
+cargo run -q
+```
+
+<Output>
+1. Donat Rp7000 (stok 10)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai:
+1
+Jumlah:
+2
+Rp14000
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai:
+3
+Jumlah:
+5
+Tidak bisa: jumlah harus 1 sampai 2
+
+1. Donat Rp7000 (stok 8)
+2. Pai Rp12000 (stok 4)
+3. Tart Rp15000 (stok 2)
+Nomor kue, 0 untuk selesai:
+abc
+Ketik angka:
+0
+Pemasukan hari ini: Rp14000
+</Output>
+
+Pemasukan ditambahkan ke `income.txt`, satu baris untuk setiap kali program selesai.
+
+## 6. Kembangkan sendiri
+
+Pilih satu atau lebih:
+
+- Tampilkan kue terlaris dengan `max_by_key`.
+- Baca daftar kue dari file dengan `fs::read_to_string` dan `lines()`.
+- Beri diskon 10% untuk pembelian di atas Rp50.000. Tulis tesnya **dulu**.
+- Buat versi cepatnya dengan `cargo build --release`. Hasilnya ada di `target/release`.
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `E0432: unresolved import shop` | `mod shop;` kurang | Tulis di baris pertama `main.rs` |
+| `E0616: field stock of struct Cake is private` | Dibaca langsung dari `main.rs` | `cake.stock()` |
+| `E0603: struct Cake is private` | `pub` kurang | `pub struct Cake` |
+
+## Ringkasan
+
+<Recap>
+
+- Aturan di `shop.rs`, menu di `main.rs`.
+- `pub` hanya untuk yang boleh dipakai file lain.
+- `cargo test` menjalankan semua fungsi dengan `#[test]`.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="rust-proyek-01" />
+
+<Exercise id="rust-proyek-02" />
+
+<Exercise id="rust-proyek-03" />

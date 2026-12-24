@@ -1,189 +1,137 @@
 ---
-title: Tuple dan Set
-description: Menyimpan data yang tidak boleh berubah dengan tuple, membongkar isinya, dan memakai set untuk data unik serta operasi irisan dan gabungan.
+title: "Tuple dan Set"
+description: "Pakai tuple untuk pasangan tetap, dan set untuk membuang yang dobel."
 track: python
 module: Tuple, Set & Dictionary
 order: 1
-duration: 14
 level: pemula
-exercises: [python-tupleset-01, python-tupleset-02, python-tupleset-03]
 tags: [tuple, set, unpacking, unik]
-updatedAt: 2026-12-07
+duration: 9
+exercises: [python-tupleset-05, python-tupleset-06, python-tupleset-07]
+updatedAt: 2026-12-24
 ---
 
-## Saudara-saudara list
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kalau sudah ada list, buat apa tuple dan set?</Say>
-<Say who="bit">Masing-masing punya keahlian. **Tuple** itu list yang dikunci, isinya tidak bisa diubah. **Set** itu kantong yang otomatis membuang data kembar. Pilih wadah sesuai kebutuhan.</Say>
-</Chat>
+Kamu tahu kapan memakai list, tuple, atau set.
 
-<Compare>
-<Side title="Tuple" tone="sky">
+## Sebelum mulai
 
-- Ditulis dengan kurung biasa: `(a, b)`
-- Berurutan, punya indeks
-- **Tidak bisa diubah** setelah dibuat
-- Cocok untuk data tetap: koordinat, tanggal lahir
+Contoh di halaman ini langsung jalan di browser. Untuk bagian **Kerjakan di proyekmu**, kamu butuh Python dan folder `belajar-python` dari [Halo, Python](/belajar/python/pengenalan/halo-python).
 
-</Side>
-<Side title="Set" tone="sun">
+## Memilih
 
-- Ditulis dengan kurung kurawal: `{a, b}`
-- **Tidak berurutan**, tanpa indeks
-- **Tidak ada isi kembar**
-- Cocok untuk data unik: daftar kota, tag
+| Jenis | Ditulis | Sifatnya | Contoh |
+|---|---|---|---|
+| List | `[ ]` | Berurutan, bisa berubah | Isi keranjang |
+| Tuple | `( )` | Berurutan, **tidak** bisa berubah | Nama dan harga satu kue |
+| Set | `{ }` | Tanpa urutan, tanpa dobel | Siapa saja yang sudah memesan |
 
-</Side>
-</Compare>
-
-## Tuple: list yang dikunci
-
-Bayangkan tanggal lahir yang tertulis di akta. Tanggal itu tidak akan berubah. Tuple cocok untuk data seperti itu.
+## Tuple: satu paket
 
 <TryIt>
-```python
-birthday = (17, 8, 2008)
-location = (-6.9, 107.6)   # latitude, longitude of Bandung
-print(birthday[0], birthday[-1])
-print(len(birthday))
-print(location)
+
+```py
+cake = ("Donat", 4000)
+print(cake[0])
+
+name, price = cake
+print(name, "seharga", price)
 ```
+
 </TryIt>
 
-Coba ubah isinya, dan Python akan menolak:
+`name, price = cake` membongkar paketnya ke dua nama. Jumlah nama harus sama dengan jumlah isinya.
+
+Kamu sudah memakai ini di `for number, cake in enumerate(...)`.
 
 <TryIt>
-```python
-birthday = (17, 8, 2008)
-birthday[0] = 18
+
+```py
+cake = ("Donat", 4000)
+cake[1] = 5000
 ```
+
 </TryIt>
 
-<Callout type="info">
-Tuple berisi satu nilai butuh koma: `(5,)`. Tanpa koma, `(5)` hanyalah angka 5 di dalam kurung.
-</Callout>
+Hasilnya `TypeError`. Itu gunanya: tidak ada yang bisa mengubahnya tanpa sengaja.
 
-## Membongkar tuple (unpacking)
-
-Isi tuple bisa langsung dibagikan ke beberapa variabel. Kamu sebenarnya sudah memakai ini saat menulis `a, b = 1, 2`.
-
-<MemorySteps code={`student = ("Rani", 17, "Bandung")\nname, age, city = student\nprint(name, city)`} steps={[{ line: 1, vars: { student: "('Rani', 17, 'Bandung')" }, note: "Satu tuple berisi tiga data." }, { line: 2, vars: { name: "'Rani'", age: "17", city: "'Bandung'" }, note: "Unpacking: setiap isi masuk ke kotaknya masing-masing, sesuai urutan." }, { line: 3, out: "Rani Bandung" }]} />
+## Menukar dua nilai
 
 <TryIt>
-```python
-student = ("Rani", 17, "Bandung")
-name, age, city = student
-print(f"{name} ({age}) dari {city}")
 
-# a function can hand back several values as a tuple
-scores = [80, 65, 92]
-lowest, highest = min(scores), max(scores)
-print(lowest, highest)
+```py
+first, second = "Pie", "Donat"
+first, second = second, first
+print(first, second)
 ```
+
 </TryIt>
 
-## Set: kantong tanpa kembar
-
-Set otomatis membuang data yang sama. Sangat berguna untuk menghitung "ada berapa yang berbeda".
+## Set: tanpa dobel
 
 <TryIt>
-```python
-visitors = ["Rani", "Budi", "Rani", "Sari", "Budi", "Rani"]
-unique = set(visitors)
-print(unique)
-print(len(unique), "pengunjung berbeda")
+
+```py
+buyers = ["Sari", "Budi", "Sari", "Dewi", "Budi"]
+unique = set(buyers)
+print(len(buyers), "pesanan dari", len(unique), "orang")
+print(sorted(unique))
 ```
+
 </TryIt>
 
-<MemorySteps code={`cities = {"Bandung", "Medan"}\ncities.add("Bali")\ncities.add("Medan")\nprint(len(cities))`} steps={[{ line: 1, vars: { cities: "{'Bandung', 'Medan'}" } }, { line: 2, vars: { cities: "{'Bandung', 'Medan', 'Bali'}" }, note: "Bali belum ada, jadi ditambahkan." }, { line: 3, vars: { cities: "{'Bandung', 'Medan', 'Bali'}" }, note: "Medan sudah ada. Set tidak menyimpan kembar, jadi tidak ada yang berubah." }, { line: 4, out: "3" }]} />
+Urutan isi set tidak tentu. Kalau urutannya penting, pakai `sorted(...)`.
+
+## Membandingkan dua kelompok
 
 <TryIt>
-```python
-tags = {"python", "pemula"}
-tags.add("gratis")
-tags.add("python")       # already there, ignored
-tags.discard("pemula")   # remove if present
-print(tags)
-print("gratis" in tags)  # very fast check
+
+```py
+monday = {"Sari", "Budi", "Dewi"}
+tuesday = {"Budi", "Tono"}
+print(monday & tuesday)
+print(sorted(monday | tuesday))
+print(sorted(monday - tuesday))
 ```
+
 </TryIt>
 
-<Callout type="warning">
-Set tidak berurutan, jadi `tags[0]` memunculkan error. Urutan tampilan set juga bisa berbeda-beda. Kalau butuh urutan, ubah ke list: `sorted(tags)`.
-</Callout>
+`&` yang ada di keduanya, `|` semuanya, `-` yang hanya ada di kiri.
 
-## Operasi himpunan
-
-Ingat diagram Venn di pelajaran matematika? Set bisa melakukannya.
-
-<TryIt>
-```python
-rani_likes = {"bakso", "soto", "sate"}
-budi_likes = {"sate", "rendang", "bakso"}
-
-print(rani_likes & budi_likes)   # both like
-print(rani_likes | budi_likes)   # anyone likes
-print(rani_likes - budi_likes)   # only Rani likes
-```
-</TryIt>
-
-```text
-a & b   irisan: ada di keduanya
-a | b   gabungan: ada di salah satu
-a - b   selisih: ada di a, tidak di b
-```
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. Data tetap dan berurutan: pakai tuple.
-2. Ingin membagikan isi ke beberapa variabel: unpacking `a, b = tuple`.
-3. Butuh data unik atau cek keanggotaan cepat: pakai set.
-4. Set kosong ditulis `set()`, karena kurung kurawal kosong adalah dictionary.
+1. Di `menu.py`, ganti dua list menjadi satu list berisi tuple: `menu = [("Donat", 4000), ("Pie", 15000)]`.
+2. Telusuri dengan `for name, price in menu:`.
+3. Bandingkan: sekarang nama dan harganya tidak mungkin tertukar.
 
 </Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Salah" tone="coral" good={false}>
-
-```python
-empty = {}
-name, age = ("Rani", 17, "Bandung")
-```
-
-- `{}` adalah dictionary kosong, bukan set.
-- Jumlah variabel tidak sama dengan isi tuple: `ValueError`.
-
-</Side>
-<Side title="Benar" tone="teal" good>
-
-```python
-empty = set()
-name, age, city = ("Rani", 17, "Bandung")
-```
-
-- Set kosong pakai `set()`.
-- Satu variabel untuk setiap isi.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `too many values to unpack` | Jumlah nama kurang | Samakan jumlahnya |
+| `("Donat")` bukan tuple | Satu isi butuh koma | `("Donat",)` |
+| `{}` ternyata bukan set | `{}` adalah dictionary kosong | `set()` |
+| `'set' object is not subscriptable` | Set tidak punya nomor | `sorted(s)[0]` |
 
 ## Ringkasan
 
 <Recap>
 
-- Tuple `(a, b)` berurutan dan tidak bisa diubah.
-- Unpacking membagikan isi tuple ke beberapa variabel sekaligus.
-- Set `{a, b}` tidak berurutan dan tanpa isi kembar.
-- `set(list)` membuang duplikat. `add` dan `discard` mengubah set.
-- `&` irisan, `|` gabungan, `-` selisih.
+- Tuple untuk paket yang tetap, dibongkar dengan `a, b = paket`.
+- Set untuk membuang yang dobel dan memeriksa dengan cepat.
+- `sorted(...)` mengubah set menjadi list yang berurutan.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="python-tupleset-01" />
-<Exercise id="python-tupleset-02" />
-<Exercise id="python-tupleset-03" />
+<Exercise id="python-tupleset-05" />
+
+<Exercise id="python-tupleset-06" />
+
+<Exercise id="python-tupleset-07" />

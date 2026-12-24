@@ -1,0 +1,252 @@
+---
+title: "Final Project: Rani's Till"
+description: "A till with several files, tests and a record of the income."
+track: csharp
+module: Final Project
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [csharp-proyek-01, csharp-proyek-02, csharp-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You build a complete till, from an empty folder to a finished program.
+
+## Before you start
+
+The .NET SDK from the [first lesson](/belajar/csharp/dasar-csharp/halo-csharp), and the folder `learn-csharp` open in VS Code together with its terminal.
+
+## 1. A new project
+
+```bash
+dotnet new console -o Cashier
+cd Cashier
+```
+
+Open the folder `Cashier` in VS Code. You use three files:
+
+| File | What is in it |
+|---|---|
+| `Shop.cs` | The shop's rules |
+| `ShopTest.cs` | Proof that the rules are right |
+| `Program.cs` | The menu and the questions |
+
+Every `.cs` file in the project folder is included by itself.
+
+## 2. The shop's rules: `Shop.cs`
+
+```csharp
+class RefusedException(string message) : Exception(message);
+
+class Cake(string name, int price, int stock)
+{
+    public string Name { get; } = name;
+    public int Price { get; } = price;
+    public int Stock { get; private set; } = stock;
+
+    public void Take(int quantity)
+    {
+        if (quantity < 1 || quantity > Stock)
+        {
+            throw new RefusedException($"The quantity has to be 1 to {Stock}");
+        }
+        Stock -= quantity;
+    }
+}
+
+class Shop(IReadOnlyList<Cake> cakes)
+{
+    public IReadOnlyList<Cake> Cakes { get; } = cakes;
+    public int Income { get; private set; }
+
+    public int Sell(int number, int quantity)
+    {
+        if (number < 1 || number > Cakes.Count)
+        {
+            throw new RefusedException($"There is no cake number {number}");
+        }
+        Cake cake = Cakes[number - 1];
+        cake.Take(quantity);
+
+        int total = cake.Price * quantity;
+        Income += total;
+        return total;
+    }
+}
+```
+
+The menu can only read `Stock` and `Income`. Every change goes through `Sell`, which checks first.
+
+## 3. The tests: `ShopTest.cs`
+
+```csharp
+static class ShopTest
+{
+    public static void Run()
+    {
+        var shop = new Shop([new Cake("Donut", 7000, 3)]);
+
+        Check("right total", shop.Sell(1, 2) == 14000);
+        Check("stock goes down", shop.Cakes[0].Stock == 1);
+        Check("too many is refused", Refused(() => shop.Sell(1, 2)));
+        Check("wrong number is refused", Refused(() => shop.Sell(9, 1)));
+        Check("below zero is refused", Refused(() => shop.Sell(1, -5)));
+        Check("right income", shop.Income == 14000);
+    }
+
+    static void Check(string name, bool ok)
+    {
+        if (!ok) throw new Exception($"FAILED: {name}");
+        Console.WriteLine($"ok: {name}");
+    }
+
+    static bool Refused(Action action)
+    {
+        try
+        {
+            action();
+            return false;
+        }
+        catch (RefusedException)
+        {
+            return true;
+        }
+    }
+}
+```
+
+## 4. The menu: `Program.cs`
+
+Replace everything in it:
+
+```csharp
+if (args.Contains("test"))
+{
+    ShopTest.Run();
+    return;
+}
+
+var shop = new Shop([new("Donut", 7000, 10), new("Pie", 12000, 4), new("Tart", 15000, 2)]);
+
+while (true)
+{
+    for (int i = 0; i < shop.Cakes.Count; i++)
+    {
+        Cake cake = shop.Cakes[i];
+        Console.WriteLine($"{i + 1}. {cake.Name} Rp{cake.Price} (stock {cake.Stock})");
+    }
+
+    int number = ReadNumber("Cake number, 0 to finish: ");
+    if (number == 0) break;
+
+    int quantity = ReadNumber("Quantity: ");
+    try
+    {
+        Console.WriteLine($"Rp{shop.Sell(number, quantity)}\n");
+    }
+    catch (RefusedException error)
+    {
+        Console.WriteLine($"Not possible: {error.Message}\n");
+    }
+}
+
+Console.WriteLine($"Today's income: Rp{shop.Income}");
+File.AppendAllText("income.txt", $"{shop.Income}\n");
+
+int ReadNumber(string question)
+{
+    Console.Write(question);
+    while (Console.ReadLine() is string line)
+    {
+        if (int.TryParse(line, out int number)) return number;
+        Console.Write("Type a number: ");
+    }
+    return 0;
+}
+```
+
+Run the tests first. The word after `--` goes to `args` in your program:
+
+```bash
+dotnet run -- test
+```
+
+<Output>
+ok: right total
+ok: stock goes down
+ok: too many is refused
+ok: wrong number is refused
+ok: below zero is refused
+ok: right income
+</Output>
+
+Change `14000` to `1` and run it again. The message names the test that failed. Then change it back.
+
+Then the shop:
+
+```bash
+dotnet run
+```
+
+<Output>
+1. Donut Rp7000 (stock 10)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 1
+Quantity: 2
+Rp14000
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 3
+Quantity: 5
+Not possible: The quantity has to be 1 to 2
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: abc
+Type a number: 0
+Today's income: Rp14000
+</Output>
+
+The income is added to `income.txt`, one line each time the program finishes.
+
+## 5. Make it your own
+
+Choose one or more:
+
+- Show the best seller with LINQ.
+- Read the cakes from a file with `File.ReadAllLines`.
+- Give 10% off above Rp50,000. Write the test **first**.
+- Move the tests to a project of their own with `dotnet new xunit -o Cashier.Tests`.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `CS0246: The type or namespace name 'Shop' could not be found` | `Shop.cs` is in another folder | Move it to the folder `Cashier` |
+| `CS8803: Top-level statements must precede namespace and type declarations` | A class sits above the code in `Program.cs` | Move the class to a file of its own |
+| There is no `income.txt` | You ran it from another folder | Run it from inside `Cashier` |
+
+## Summary
+
+<Recap>
+
+- The rules are in `Shop.cs`, the menu in `Program.cs`.
+- An error of your own makes the message to a customer clear.
+- The tests use the same rules as the program.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="csharp-proyek-01" />
+
+<Exercise id="csharp-proyek-02" />
+
+<Exercise id="csharp-proyek-03" />

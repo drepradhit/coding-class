@@ -1,107 +1,147 @@
 ---
-title: Stack
-description: "Tumpukan LIFO: terakhir masuk, pertama keluar, lengkap dengan kasus cek kurung."
+title: "Stack"
+description: "Yang terakhir masuk, pertama keluar: buat fitur undo dan pemeriksa kurung."
 track: dsa
 module: Linked List, Stack, Queue
 order: 2
-duration: 13
 level: pemula
-exercises: [dsa-stack-01, dsa-stack-02, dsa-stack-03]
 tags: [stack, LIFO, push, pop]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [dsa-stack-04, dsa-stack-05, dsa-stack-06, dsa-stack-07]
+updatedAt: 2026-12-24
 ---
+
+## Tujuan
+
+Kamu bisa mengenali masalah yang butuh stack, dan menyelesaikannya dengan `push` dan `pop`.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
 
 ## Tumpukan piring
 
-<Chat>
-<Say who="kamu">Kenapa kita butuh struktur yang cuma bisa ambil dari satu sisi?</Say>
-<Say who="bit">Justru itu kekuatannya. Piring di warung: kamu hanya menaruh dan mengambil dari atas. Aturan sederhana membuat banyak masalah mudah, seperti tombol Undo.</Say>
-</Chat>
-
-```text
- push --> | Sari |  <-- pop
-          | Budi |
-          | Rani |
-          +------+
-```
-
-<KeyTerm term="LIFO">Last In, First Out: elemen terakhir yang masuk adalah yang pertama keluar.</KeyTerm>
-
-## Operasi dasar
-
-Di JavaScript, array sudah cukup: `push` menaruh di atas, `pop` mengambil dari atas. Keduanya `O(1)`.
+Piring baru ditaruh di atas. Yang diambil juga dari atas. Jadi yang **terakhir masuk, pertama keluar** (*last in, first out*, LIFO).
 
 <TryIt>
+
 ```js
-const stack = [];
-stack.push("Rani");
-stack.push("Budi");
-stack.push("Sari");
-console.log(stack.pop());       // Sari: last in, first out
-console.log(stack[stack.length - 1]); // peek: Budi
-console.log(stack.length);
+const plates = [];
+plates.push("merah");
+plates.push("biru");
+plates.push("hijau");
+
+console.log(plates.pop());
+console.log(plates.pop());
+console.log(plates);
 ```
+
 </TryIt>
 
-<MemorySteps code={`stack.push("A");\nstack.push("B");\nstack.push("C");\nstack.pop();\nstack.pop();`} steps={[{ line: 1, vars: { stack: "[A]" } }, { line: 2, vars: { stack: "[A, B]" } }, { line: 3, vars: { stack: "[A, B, C]" } }, { line: 4, vars: { stack: "[A, B]" }, note: "C keluar duluan." }, { line: 5, vars: { stack: "[A]" }, note: "Lalu B." }]} />
+Array sudah cukup sebagai stack, asalkan kamu hanya memakai bagian belakangnya.
 
-## Kasus: cek kurung seimbang
+| Operasi | Kode | Big-O |
+|---|---|---|
+| Taruh | `stack.push(x)` | `O(1)` |
+| Ambil | `stack.pop()` | `O(1)` |
+| Intip yang teratas | `stack.at(-1)` | `O(1)` |
+| Kosong? | `stack.length === 0` | `O(1)` |
 
-Tiap kurung buka masuk stack, tiap kurung tutup harus cocok dengan puncak.
+## Tombol undo
+
+Setiap perubahan ditaruh di tumpukan. Undo mengambil yang paling baru.
 
 <TryIt>
+
+```js
+let title = "Toko Kue";
+const history = [];
+
+function rename(next) {
+  history.push(title); // simpan yang lama
+  title = next;
+}
+function undo() {
+  if (history.length === 0) return;
+  title = history.pop();
+}
+
+rename("Toko Kue Rani");
+rename("Tko Kue Rani");
+undo();
+console.log(title);
+undo();
+console.log(title);
+undo();
+console.log(title);
+```
+
+</TryIt>
+
+Undo ketiga tidak melakukan apa-apa, karena tumpukannya sudah kosong.
+
+## Pemeriksa kurung
+
+Editormu tahu saat ada kurung yang belum ditutup. Aturannya: kurung tutup harus cocok dengan kurung buka yang **terakhir**.
+
+<TryIt>
+
 ```js
 function balanced(text) {
   const pairs = { ")": "(", "]": "[", "}": "{" };
-  const stack = [];
-  for (const ch of text) {
-    if ("([{".includes(ch)) stack.push(ch);
-    else if (pairs[ch]) {
-      if (stack.pop() !== pairs[ch]) return false;
-    }
+  const open = [];
+  for (const char of text) {
+    if ("([{".includes(char)) open.push(char);
+    else if (pairs[char] && open.pop() !== pairs[char]) return false;
   }
-  return stack.length === 0;
+  return open.length === 0;
 }
 
-console.log(balanced("(a[b]{c})"));
-console.log(balanced("(a[b)]"));
+console.log(balanced("add(prices[0])"));
+console.log(balanced("add(prices[0)]"));
+console.log(balanced("add((1)"));
 ```
+
 </TryIt>
 
-<Steps>
+Untuk `(prices[0)]`:
 
-1. Baca karakter satu per satu.
-2. Kurung buka: `push`.
-3. Kurung tutup: `pop` dan cek pasangannya.
-4. Di akhir, stack harus kosong.
+| Karakter | Yang dilakukan | Tumpukan |
+|---|---|---|
+| `(` | Taruh | `(` |
+| `[` | Taruh | `( [` |
+| `)` | Ambil `[`, tapi seharusnya `(` | Tidak cocok, `false` |
 
-</Steps>
+## Di mana lagi stack dipakai?
 
-## Kesalahan umum
+- Tombol **Kembali** di browser.
+- **Call stack**: fungsi yang memanggil fungsi lain. Ada di materi rekursi.
+- Menelusuri folder di dalam folder.
 
-<Compare>
-<Side title="pop pada stack kosong" tone="coral" good={false}>
+## Kesalahan yang sering terjadi
 
-Menghasilkan `undefined` dan bisa menyembunyikan bug.
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Hasil `pop` adalah `undefined` | Tumpukannya kosong | Periksa `length` dulu |
+| Urutannya terbalik dari yang kamu mau | Kamu butuh yang pertama masuk | Itu queue, materi berikutnya |
+| `(((` dianggap benar | Tidak memeriksa sisa tumpukan | Akhiri dengan `open.length === 0` |
 
-</Side>
-<Side title="Cek dulu" tone="teal" good>
-
-Periksa `stack.length` sebelum `pop` bila perlu.
-
-</Side>
-</Compare>
+## Ringkasan
 
 <Recap>
 
-- Stack: LIFO, akses hanya dari puncak.
-- `push` dan `pop` `O(1)`.
-- Dipakai untuk undo, cek kurung, dan (nanti) call stack rekursi.
+- Stack: terakhir masuk, pertama keluar.
+- `push`, `pop`, dan `at(-1)` semuanya `O(1)`.
+- Tandanya: kamu butuh yang **paling baru** lebih dulu.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-stack-01" />
-<Exercise id="dsa-stack-02" />
-<Exercise id="dsa-stack-03" />
+<Exercise id="dsa-stack-04" />
+
+<Exercise id="dsa-stack-05" />
+
+<Exercise id="dsa-stack-06" />
+
+<Exercise id="dsa-stack-07" />

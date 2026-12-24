@@ -1,149 +1,123 @@
 ---
-title: Specificity
-description: Cara browser memutuskan aturan mana yang menang saat beberapa selektor mengatur elemen yang sama.
+title: "Aturan mana yang menang?"
+description: "Hitung kekuatan selektor saat dua aturan bertabrakan."
 track: css
 module: Cascade
 order: 1
-duration: 15
 level: pemula
-exercises: [css-spesifik-01, css-spesifik-02, css-spesifik-03]
 tags: [specificity, cascade, bobot, id, class]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [css-spesifik-05, css-spesifik-06, css-spesifik-07]
+updatedAt: 2026-12-24
 ---
 
-## Siapa yang menang?
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku sudah nulis `.judul { color: blue; }` di paling bawah, tapi judulnya tetap merah! Katanya yang terakhir menang?</Say>
-<Say who="bit">"Yang terakhir menang" hanya berlaku kalau **bobotnya sama**. Sebelum melihat urutan, browser menimbang dulu **seberapa spesifik** selektornya. Mungkin ada aturan merah yang memakai id.</Say>
-</Chat>
+Kamu bisa menebak aturan mana yang menang dan memperbaiki CSS yang "tidak mau berubah".
 
-Huruf C di CSS adalah *Cascading*, artinya "bertingkat seperti air terjun". Kalau banyak aturan mengatur properti yang sama pada satu elemen, browser memakai urutan pertimbangan ini:
+## Sebelum mulai
 
-<Flow>
-<FlowStep icon="fix" title="1. Penting?">Deklarasi `!important` diperiksa paling dulu</FlowStep>
-<FlowStep icon="puzzle" title="2. Specificity">Selektor yang lebih spesifik menang</FlowStep>
-<FlowStep icon="list" title="3. Urutan">Kalau bobotnya sama, yang ditulis terakhir menang</FlowStep>
-</Flow>
+Kamu sudah bisa memilih dengan tag, class, dan id dari materi [Selektor dasar](/belajar/css/selektor/selektor-dasar).
 
-## Menghitung bobot selektor
-
-Specificity dihitung dalam tiga kolom, seperti skor `id - class - tag`:
-
-```text
-                         id  class  tag
-h1                    →  0    0     1
-.judul                →  0    1     0
-h1.judul              →  0    1     1
-nav a:hover           →  0    1     2   (:hover dihitung class)
-#utama .judul         →  1    1     0
-style="..." (inline)  →  mengalahkan semua selektor di atas
-```
-
-<KeyTerm term="Kolom id">Jumlah selektor id (`#nama`).</KeyTerm>
-
-<KeyTerm term="Kolom class">Jumlah class, selektor atribut (`[type]`), dan pseudo-class (`:hover`).</KeyTerm>
-
-<KeyTerm term="Kolom tag">Jumlah selektor tag dan pseudo-element (`::before`).</KeyTerm>
-
-Bandingkan dari kolom **paling kiri**. Kolom yang lebih kiri selalu lebih penting, sebanyak apa pun angka di kolom kanannya. Satu id (`1-0-0`) mengalahkan sepuluh class (`0-10-0`).
-
-<Scene action="think" say="Seperti klasemen medali Olimpiade!">
-
-Negara dengan 1 emas berada di atas negara dengan 20 perak. Perak baru dibandingkan kalau jumlah emasnya sama. Id itu emas, class itu perak, tag itu perunggu.
-
-</Scene>
-
-## Coba sendiri
+## Dua aturan, satu elemen
 
 <TryIt>
+
 ```html
 <style>
-  #utama h1 { color: red; }      /* 1-0-1 */
-  h1.judul { color: green; }     /* 0-1-1 */
-  .judul { color: blue; }        /* 0-1-0, written last */
+  #promo { color: firebrick; }
+  .price { color: seagreen; }
+  p { color: gray; }
 </style>
 
-<main id="utama">
-  <h1 class="judul">Warung Bu Siti</h1>
-</main>
+<p id="promo" class="price">Rp50.000</p>
 ```
+
 </TryIt>
 
-Judulnya merah, karena `#utama h1` punya satu id. Hapus aturan pertama: sekarang hijau, karena `h1.judul` (0-1-1) lebih berat dari `.judul` (0-1-0). Hapus aturan kedua: baru biru.
+Hasilnya merah, padahal aturannya ditulis paling atas. Yang menang adalah selektor yang **paling spesifik**.
 
-## Yang tidak menambah bobot
+## Cara menghitung
 
-- Selektor universal `*` dan combinator (spasi, `>`, `+`, `~`) bernilai nol.
-- `:where()` selalu bernilai nol, apa pun isinya. Cocok untuk gaya dasar yang mudah ditimpa.
-- `:is()`, `:not()`, dan `:has()` mengambil bobot dari pilihan **terberat** di dalamnya.
+Tulis tiga angka: jumlah id, jumlah class, jumlah tag.
+
+| Selektor | id | class | tag |
+|---|---|---|---|
+| `p` | 0 | 0 | 1 |
+| `.price` | 0 | 1 | 0 |
+| `.card .price` | 0 | 2 | 0 |
+| `p.price` | 0 | 1 | 1 |
+| `#promo` | 1 | 0 | 0 |
+
+Bandingkan dari kiri. Angka pertama yang lebih besar langsung menang. Satu id mengalahkan sepuluh class.
+
+`:hover` dan `[type="tel"]` dihitung seperti class. `::before` dihitung seperti tag.
+
+## Kalau sama kuat
+
+Yang ditulis **terakhir** menang:
 
 <TryIt>
+
 ```html
 <style>
-  :where(#kartu) p { color: purple; }  /* 0-0-1 */
-  p { color: teal; }                    /* 0-0-1, written later: wins */
+  .price { color: seagreen; }
+  .promo { color: firebrick; }
 </style>
 
-<div id="kartu"><p>Aku teal, karena :where tidak menambah bobot.</p></div>
+<p class="promo price">Rp50.000</p>
 ```
+
 </TryIt>
 
-## Strategi supaya tidak perang bobot
+Hasilnya merah, karena `.promo` ditulis setelah `.price` **di CSS**. Urutan nama di `class="promo price"` tidak berpengaruh.
+
+## Mencari sebabnya
 
 <Steps>
 
-1. Beri gaya terutama dengan **satu class**. Bobotnya rendah dan seragam, sehingga urutan menjadi penentu yang mudah ditebak.
-2. Hindari id di CSS. Satu id memaksa semua penimpanya ikut memakai id.
-3. Jangan memperpanjang selektor hanya untuk "menang". Itu membuat perang bobot makin parah.
-4. Kalau bingung, buka DevTools. Gaya yang kalah ditampilkan dengan **coretan**.
+1. Klik kanan elemennya, lalu **Inspect**.
+2. Di tab **Styles**, cari propertimu.
+3. Tercoret? Ada aturan di atasnya yang menang. DevTools mengurutkannya dari yang terkuat.
+4. Tidak ada sama sekali? Selektormu tidak mengenai elemen itu.
 
 </Steps>
 
-<Callout type="tip">
-Di tab **Elements**, arahkan kursor ke sebuah selektor di panel Styles. Browser modern menampilkan nilai specificity-nya, misalnya `(0,1,1)`.
-</Callout>
+## Menjaga supaya tidak rumit
+
+Pakai satu class untuk hampir semua hal, dan jangan memakai id untuk gaya. Dengan begitu, semua aturan sama kuat, dan yang terakhir menang.
+
+## Kerjakan di proyekmu
+
+<Steps>
+
+1. Cari selektor yang memakai `#` di `style.css`, lalu ganti dengan class.
+2. Buat `.price` hijau dan `.promo .price` merah. Hitung kenapa yang kedua menang.
+
+</Steps>
 
 ## Kesalahan yang sering terjadi
 
-<Compare>
-<Side title="Perang bobot" tone="coral" good={false}>
-
-```css
-#header .nav ul li a { color: white; }
-/* later... */
-#header .nav ul li a.aktif { color: gold; }
-```
-
-Setiap perubahan butuh selektor yang lebih panjang lagi.
-
-</Side>
-<Side title="Bobot datar" tone="teal" good>
-
-```css
-.nav-link { color: white; }
-.nav-link-aktif { color: gold; }
-```
-
-Semua satu class. Yang ditulis belakangan menang, dan semua orang bisa menebaknya.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Aturan baru tidak berpengaruh | Aturan lama lebih spesifik | Samakan kekuatannya, atau hapus yang lama |
+| Memindah urutan class di HTML tidak berpengaruh | Yang dihitung urutan di CSS | Pindahkan aturannya |
+| Semua aturan memakai `!important` | Saling mengalahkan tanpa akhir | Sederhanakan selektornya |
 
 ## Ringkasan
 
 <Recap>
 
-- Saat bertabrakan: `!important`, lalu specificity, lalu urutan penulisan.
-- Specificity dihitung `id - class - tag`, dibandingkan dari kolom kiri.
-- Pseudo-class dan atribut dihitung sebagai class. Pseudo-element dihitung sebagai tag.
-- Inline `style` mengalahkan semua selektor, dan `:where()` selalu nol.
-- Utamakan satu class per aturan supaya bobot tetap datar.
+- Bandingkan id, lalu class, lalu tag.
+- Kalau sama, yang ditulis terakhir menang.
+- Properti yang tercoret di DevTools berarti kalah.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="css-spesifik-01" />
-<Exercise id="css-spesifik-02" />
-<Exercise id="css-spesifik-03" />
+<Exercise id="css-spesifik-05" />
+
+<Exercise id="css-spesifik-06" />
+
+<Exercise id="css-spesifik-07" />

@@ -1,89 +1,153 @@
 ---
-title: JOIN
-description: Combine data from several tables through the columns that link them.
+title: "JOIN"
+description: "Connect tables through their ids, so orders show the customer's and product's names."
 track: sql
 module: Working with Data
 order: 3
-duration: 8
 level: menengah
-exercises: [sql-join-01, sql-join-02]
 tags: [join, inner join, left join, relations]
-updatedAt: 2026-12-06
+duration: 14
+exercises: [sql-join-04, sql-join-05, sql-join-06, sql-join-07]
+updatedAt: 2026-12-24
 ---
 
-## Tables that point at each other
+## Goal
 
-<Chat>
-<Say who="kamu">The orders table only has `customer_id` and `product_id`. Where are the names?</Say>
-<Say who="bit">In other tables. Those ids are "pointers". `JOIN` follows each pointer to its row.</Say>
-</Chat>
+You can combine `orders`, `customers` and `products` into one report that people can read.
 
-<Flow>
-<FlowStep icon="shop" title="orders">customer_id = 1</FlowStep>
-<FlowStep icon="puzzle" title="ON">match customers.id</FlowStep>
-<FlowStep icon="user" title="customers">id 1 = Budi</FlowStep>
-</Flow>
+## Before you start
 
-## INNER JOIN
+The examples on this page run in your browser, with the sample database `customers`, `products` and `orders`. See what it holds in [What Is SQL?](/belajar/sql/dasar-query/apa-itu-sql).
+
+## Why is there no name in `orders`?
 
 <TryIt>
+
+```sql
+SELECT * FROM orders LIMIT 3;
+```
+
+</TryIt>
+
+There are only numbers. `customer_id = 1` points to the row with `id = 1` in `customers`, which is Budi. If every order held Budi's name, changing it would mean changing many rows.
+
+```text
+orders                         customers
+id  customer_id  product_id    id  name
+1   1 ─────────────────────→   1   Budi
+2   1 ─────────────────────→   1   Budi
+3   2 ─────────────────────→   2   Siti
+```
+
+## Connect two tables
+
+<TryIt>
+
 ```sql
 SELECT orders.id, customers.name, orders.quantity
 FROM orders
 JOIN customers ON orders.customer_id = customers.id;
 ```
+
 </TryIt>
 
-Table names can get a short alias:
+- `JOIN customers`: take this table too.
+- `ON ...`: which rows belong together.
+- `customers.name`: table, dot, column. You need it when both tables have a column with that name, such as `id`.
+
+## Short names and a third table
 
 <TryIt>
+
 ```sql
-SELECT c.name, p.name AS product, o.quantity, p.price * o.quantity AS total
+SELECT c.name AS customer,
+       p.name AS product,
+       o.quantity,
+       o.quantity * p.price AS total
 FROM orders o
 JOIN customers c ON o.customer_id = c.id
 JOIN products p ON o.product_id = p.id
 ORDER BY total DESC;
 ```
+
 </TryIt>
 
-## LEFT JOIN: leave no one behind
+`orders o` gives the table the short name `o` in this query. Once connected, you can use columns from all three tables together.
 
-<Compare>
-<Side title="INNER JOIN" tone="sky" good>
+## Rows without a partner
 
-Only rows with a match in both tables.
-
-</Side>
-<Side title="LEFT JOIN" tone="sun" good>
-
-Every row of the left table. Missing matches become `NULL`.
-
-</Side>
-</Compare>
+`JOIN` shows only the rows that match. Tono never ordered, so he is missing. `LEFT JOIN` keeps **all** rows from the left table:
 
 <TryIt>
+
 ```sql
-SELECT c.name, COUNT(o.id) AS orders_count
+SELECT c.name, o.id AS order_id
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+ORDER BY o.id
+LIMIT 5;
+```
+
+</TryIt>
+
+Tono appears with `NULL` as his `order_id`. That is also how you find what has **no** partner:
+
+<TryIt>
+
+```sql
+SELECT p.name
+FROM products p
+LEFT JOIN orders o ON o.product_id = p.id
+WHERE o.id IS NULL;
+```
+
+</TryIt>
+
+| | `JOIN` | `LEFT JOIN` |
+|---|---|---|
+| Shows | Only what matches | All of the left, and what matches on the right |
+| Use it for | "Orders with the buyer's name" | "All customers, also those who never ordered" |
+
+## Together with `GROUP BY`
+
+<TryIt>
+
+```sql
+SELECT c.name, COUNT(o.id) AS orders
 FROM customers c
 LEFT JOIN orders o ON o.customer_id = c.id
 GROUP BY c.id
-ORDER BY orders_count;
+ORDER BY orders DESC, c.name;
 ```
+
 </TryIt>
 
-Maya has one order, while Tono has never ordered. With `LEFT JOIN`, Tono still shows up with 0.
+Use `COUNT(o.id)`, not `COUNT(*)`. Tono still has one row, so `COUNT(*)` would count him as 1.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| Far too many rows, everything paired with everything | You forgot `ON` | Add `ON` with both ids |
+| `ambiguous column name: id` | Both tables have `id` | `orders.id` |
+| Customers without orders are still missing | `LEFT JOIN`, but `WHERE` filters the right table | Move that condition to `ON` |
 
 ## Summary
 
 <Recap>
 
-- `JOIN table ON a.column = b.column` connects matching rows.
-- Aliases (`orders o`) keep queries short.
-- `INNER JOIN` keeps only matches; `LEFT JOIN` keeps every row of the left table.
+- `JOIN table ON a.id = b.a_id` connects matching rows.
+- `LEFT JOIN` keeps every left row, with `NULL` where nothing matches.
+- Short names keep a query with many tables readable.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="sql-join-01" />
-<Exercise id="sql-join-02" />
+<Exercise id="sql-join-04" />
+
+<Exercise id="sql-join-05" />
+
+<Exercise id="sql-join-06" />
+
+<Exercise id="sql-join-07" />

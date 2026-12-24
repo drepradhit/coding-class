@@ -1,0 +1,467 @@
+import { ask, gap, order, solve } from "@/lib/exercise-pack";
+
+/** Checks build their trees with this: node(value, left, right). */
+const node = "const node = (value, left = null, right = null) => ({ value, left, right });";
+
+/** Modules 5 to 8: recursion, searching, sorting, trees, graphs and the project. */
+export const lanjutan = [
+  ask(
+    "dsa-rec-04",
+    ["Kenapa tidak berhenti?", "Why does it not stop?"],
+    ["`count(n)` berisi `if (n === 0) return;` lalu `count(n - 2)`. Kenapa `count(5)` berakhir dengan `Maximum call stack size exceeded`?", "`count(n)` contains `if (n === 0) return;` and then `count(n - 2)`. Why does `count(5)` end in `Maximum call stack size exceeded`?"],
+    ["Tulis nilai `n`: 5, 3, 1, lalu?", "Write down `n`: 5, 3, 1, and then?"],
+    [
+      [["`n` melompati 0: 5, 3, 1, -1, -3, ...", "`n` jumps over 0: 5, 3, 1, -1, -3, ..."], ["Base case tidak pernah tercapai. `n <= 0` memperbaikinya.", "It never reaches the base case. `n <= 0` fixes it."]],
+      [["Angka 5 terlalu besar", "5 is too large"], ["`count(6)` berjalan baik-baik saja.", "`count(6)` works fine."]],
+      [["Rekursi tidak boleh memakai pengurangan", "Recursion may not subtract"], ["Boleh, asalkan base case-nya tercapai.", "It may, as long as you reach the base case."]],
+      [["Fungsinya tidak punya base case", "The function has no base case"], ["Ada, hanya saja tidak pernah tercapai untuk angka ganjil.", "It has one, but odd numbers never reach it."]],
+    ],
+  ),
+  gap(
+    "dsa-rec-05",
+    [
+      ["Dua bagian rekursi", "The two parts of recursion"],
+      ["Lengkapi fungsi yang menjumlahkan `1 + 2 + ... + n`.", "Complete the function that adds `1 + 2 + ... + n`."],
+      ["Jumlah sampai 0 adalah 0. Jumlah sampai `n` adalah `n` ditambah jumlah sampai `n - 1`.", "The sum up to 0 is 0. The sum up to `n` is `n` plus the sum up to `n - 1`."],
+      ["Baris pertama menghentikan, baris kedua mengecilkan masalahnya.", "The first line stops, the second makes the problem smaller."],
+    ],
+    "function sumTo(n) {\n  if (n <= 0) return [[0]];\n  return n + [[1]](n - [[2]]);\n}",
+    [["0"], ["sumTo"], ["1"]],
+  ),
+  solve(
+    "dsa-rec-06",
+    [
+      ["Pangkat", "Powers"],
+      ["Lengkapi `power(base, times)` dengan rekursi: `power(2, 3)` adalah `2 × 2 × 2`. Pangkat 0 selalu 1. Jangan pakai loop atau `**`.", "Complete `power(base, times)` with recursion: `power(2, 3)` is `2 × 2 × 2`. Anything to the power 0 is 1. Do not use a loop or `**`."],
+      ["`power(2, 3)` sama dengan `2 * power(2, 2)`.", "`power(2, 3)` is the same as `2 * power(2, 2)`."],
+      ["Setiap panggilan mengecilkan `times`, sampai 0.", "Each call makes `times` smaller, until 0."],
+    ],
+    "function power(base, times) {\n  \n}\n",
+    "function power(base, times) {\n  if (times === 0) return 1;\n  return base * power(base, times - 1);\n}\n",
+    [
+      [["`power(2, 3)` adalah 8", "`power(2, 3)` is 8"], "power(2, 3)", 8],
+      [["`power(5, 1)` adalah 5", "`power(5, 1)` is 5"], "power(5, 1)", 5],
+      [["Pangkat 0 adalah 1", "To the power 0 is 1"], "power(9, 0)", 1],
+    ],
+  ),
+  solve(
+    "dsa-rec-07",
+    [
+      ["Kategori di dalam kategori", "Categories in categories"],
+      ["Setiap kategori punya `price` dan `children`. Lengkapi `total(item)`: harganya sendiri ditambah semua yang ada di dalamnya, sedalam apa pun.", "Every category has a `price` and `children`. Complete `total(item)`: its own price plus everything inside it, however deep."],
+      ["Mulai dari `item.price`. Untuk setiap anak, tambahkan `total(child)`.", "Start with `item.price`. For each child add `total(child)`."],
+      ["Base case-nya tersembunyi: `children` yang kosong tidak memanggil apa pun.", "The base case is hidden: empty `children` call nothing."],
+    ],
+    "function total(item) {\n  let sum = item.price;\n  \n  return sum;\n}\n",
+    "function total(item) {\n  let sum = item.price;\n  for (const child of item.children) sum += total(child);\n  return sum;\n}\n",
+    [
+      [["Tanpa anak: harganya sendiri", "Without children: its own price"], "total({ price: 5, children: [] })", 5],
+      [["Dengan dua anak", "With two children"], "total({ price: 1, children: [{ price: 2, children: [] }, { price: 3, children: [] }] })", 6],
+      [["Tiga tingkat", "Three levels"], "total({ price: 1, children: [{ price: 1, children: [{ price: 40, children: [] }] }] })", 42],
+    ],
+  ),
+  ask(
+    "dsa-stackcall-04",
+    ["Naik atau turun?", "Up or down?"],
+    ["`show(n)`: kalau `n === 0`, berhenti. Lalu `show(n - 1)`, dan **setelahnya** `console.log(n)`. Apa yang dicetak `show(3)`?", "`show(n)`: if `n === 0`, stop. Then `show(n - 1)`, and **after that** `console.log(n)`. What does `show(3)` print?"],
+    ["Mencetak menunggu sampai panggilan di dalamnya selesai.", "Printing waits until the inner call is done."],
+    [
+      [["1, 2, 3", "1, 2, 3"], ["Yang paling dalam selesai pertama, jadi 1 dicetak duluan.", "The innermost finishes first, so 1 is printed first."]],
+      [["3, 2, 1", "3, 2, 1"], ["Itu kalau `console.log` ada sebelum panggilannya.", "That is when `console.log` comes before the call."]],
+      [["0, 1, 2, 3", "0, 1, 2, 3"], ["`show(0)` berhenti sebelum mencetak.", "`show(0)` stops before it prints."]],
+      [["Hanya 3", "Only 3"], ["Setiap panggilan melanjutkan baris setelahnya.", "Every call goes on with its next line."]],
+    ],
+  ),
+  gap(
+    "dsa-stackcall-05",
+    [
+      ["Isi tumpukannya", "Fill the pile"],
+      ["`fact(3)` memanggil `fact(2)`, lalu `fact(1)` yang menjawab 1. Isi jawaban saat naik kembali.", "`fact(3)` calls `fact(2)`, then `fact(1)`, which answers 1. Fill in the answers on the way back up."],
+      ["Setiap baris memakai jawaban dari baris di atasnya.", "Each line uses the answer from the line above."],
+      ["`fact(3)` masuk pertama dan selesai terakhir: itulah stack.", "`fact(3)` went in first and finishes last: that is a stack."],
+    ],
+    "fact(1) = 1\nfact(2) = 2 * [[0]] = [[1]]\nfact(3) = 3 * [[2]] = [[3]]",
+    [["1"], ["2"], ["2"], ["6"]],
+  ),
+  solve(
+    "dsa-stackcall-06",
+    [
+      ["Tumpukan buatan sendiri", "Your own pile"],
+      ["Rekursi yang sangat dalam bisa kehabisan tempat. Lengkapi `countAll(item)` **tanpa rekursi**: hitung `item` dan semua yang ada di dalam `children`, dengan tumpukan `waiting`.", "Very deep recursion can run out of room. Complete `countAll(item)` **without recursion**: count `item` and everything inside its `children`, using the pile `waiting`."],
+      ["Selama masih ada yang menunggu: ambil satu, hitung, lalu taruh semua anaknya di tumpukan.", "While something is waiting: take one, count it, then put all its children on the pile."],
+      ["Tumpukanmu ada di memori biasa, jadi 50.000 tingkat pun tidak masalah.", "Your pile lives in ordinary memory, so even 50,000 levels are no problem."],
+    ],
+    "function countAll(item) {\n  const waiting = [item];\n  let count = 0;\n  while (waiting.length > 0) {\n    \n  }\n  return count;\n}\n",
+    "function countAll(item) {\n  const waiting = [item];\n  let count = 0;\n  while (waiting.length > 0) {\n    const current = waiting.pop();\n    count++;\n    for (const child of current.children) waiting.push(child);\n  }\n  return count;\n}\n",
+    [
+      [["Satu item: 1", "One item: 1"], "countAll({ children: [] })", 1],
+      [["Bercabang: 4", "With branches: 4"], "countAll({ children: [{ children: [] }, { children: [{ children: [] }] }] })", 4],
+      [["50.000 tingkat tanpa error", "50,000 levels without an error"], "(() => { let item = { children: [] }; for (let i = 1; i < 50000; i++) item = { children: [item] }; return countAll(item); })()", 50000],
+    ],
+  ),
+  ask(
+    "dsa-memo-04",
+    ["Mana yang boleh diingat?", "Which may be remembered?"],
+    ["Fungsi mana yang cocok untuk memoization?", "Which function is a good fit for memoization?"],
+    ["Jawabannya harus selalu sama untuk masukan yang sama.", "The answer must always be the same for the same input."],
+    [
+      [["Menghitung `ways(n)` yang memanggil dirinya dua kali", "Working out `ways(n)`, which calls itself twice"], ["Masukan yang sama muncul berkali-kali, dan jawabannya tidak berubah.", "The same input comes back many times, and its answer never changes."]],
+      [["Mengambil jam sekarang", "Getting the current time"], ["Jawabannya berubah setiap saat.", "The answer changes all the time."]],
+      [["Melempar dadu", "Rolling a die"], ["Hasilnya memang harus berbeda.", "The result is meant to differ."]],
+      [["Mengirim email", "Sending an email"], ["Itu tindakan, bukan jawaban. Email kedua tidak akan terkirim.", "That is an action, not an answer. The second email would never go out."]],
+    ],
+  ),
+  order(
+    "dsa-memo-05",
+    [
+      ["Periksa, hitung, catat", "Check, work out, write down"],
+      ["Susun fungsi Fibonacci yang mengingat jawabannya.", "Order the Fibonacci function that remembers its answers."],
+      ["Catatannya dibuat di luar fungsi. Di dalam: base case, periksa, hitung, catat, kembalikan.", "The notes are made outside the function. Inside: base case, check, work out, write down, return."],
+      ["Kalau `memo` dibuat di dalam fungsi, catatannya selalu kosong.", "If you made `memo` inside the function, the notes would always be empty."],
+    ],
+    ["const memo = new Map();", "function fib(n) {", "  if (n < 2) return n;", "  if (memo.has(n)) return memo.get(n);", "  const answer = fib(n - 1) + fib(n - 2);", "  memo.set(n, answer);", "  return answer;", "}"],
+  ),
+  solve(
+    "dsa-memo-06",
+    [
+      ["Menaiki tangga", "Climbing stairs"],
+      ["Kamu naik 1 atau 2 anak tangga sekaligus. Lengkapi `ways(n)`: ada berapa cara mencapai anak tangga ke-`n`? Harus tetap cepat untuk `ways(70)`.", "You climb 1 or 2 stairs at a time. Complete `ways(n)`: in how many ways can you reach stair `n`? It must stay fast for `ways(70)`."],
+      ["Langkah terakhirmu datang dari `n - 1` atau `n - 2`. Simpan setiap jawaban di `memo`. `ways(0)` dan `ways(1)` adalah 1.", "Your last step comes from `n - 1` or `n - 2`. Keep every answer in `memo`. `ways(0)` and `ways(1)` are 1."],
+      ["Tanpa catatan, `ways(70)` butuh ratusan triliun panggilan. Dengan catatan, kurang dari 150.", "Without notes, `ways(70)` needs hundreds of trillions of calls. With them, fewer than 150."],
+    ],
+    "const memo = new Map();\n\nfunction ways(n) {\n  if (n <= 1) return 1;\n  \n}\n",
+    "const memo = new Map();\n\nfunction ways(n) {\n  if (n <= 1) return 1;\n  if (memo.has(n)) return memo.get(n);\n  const answer = ways(n - 1) + ways(n - 2);\n  memo.set(n, answer);\n  return answer;\n}\n",
+    [
+      [["2 anak tangga: 2 cara", "2 stairs: 2 ways"], "ways(2)", 2],
+      [["4 anak tangga: 5 cara", "4 stairs: 5 ways"], "ways(4)", 5],
+      [["70 anak tangga, tetap cepat", "70 stairs, still fast"], "ways(70)", 308061521170129],
+    ],
+  ),
+  gap(
+    "dsa-memo-07",
+    [
+      ["Isi dari bawah", "Fill it from the bottom"],
+      ["Tanpa rekursi: lengkapi supaya hanya dua angka terakhir yang diingat.", "Without recursion: complete it so you only remember the last two numbers."],
+      ["Yang sekarang menjadi yang sebelumnya. Yang baru adalah jumlah keduanya.", "The current one becomes the previous one. The new one is the sum of both."],
+      ["Waktunya `O(n)`, dan memorinya `O(1)`.", "It takes `O(n)` time and `O(1)` memory."],
+    ],
+    "let previous = 0, current = 1;\nfor (let i = 0; i < n; i++) {\n  [previous, current] = [[[0]], previous + [[1]]];\n}\nreturn [[2]];",
+    [["current"], ["current"], ["previous"]],
+  ),
+
+  ask(
+    "dsa-cari-04",
+    ["Berapa tebakan?", "How many guesses?"],
+    ["Sebuah daftar terurut berisi 1.000 harga. Paling banyak berapa langkah yang dibutuhkan binary search?", "A sorted list has 1,000 prices. How many steps does binary search need at most?"],
+    ["Bagi dua terus sampai tinggal satu: 1000, 500, 250, ...", "Keep halving until one is left: 1000, 500, 250, ..."],
+    [
+      [["10", "10"], ["2 pangkat 10 adalah 1.024, jadi 10 kali membelah sudah cukup.", "2 to the power 10 is 1,024, so halving 10 times is enough."]],
+      [["500", "500"], ["Itu rata-rata kalau dicari satu per satu.", "That is the average when you go one by one."]],
+      [["1.000", "1,000"], ["Itu yang terburuk kalau dicari satu per satu.", "That is the worst case when you go one by one."]],
+      [["2", "2"], ["Setelah dua langkah masih tersisa sekitar 250.", "After two steps about 250 are still left."]],
+    ],
+  ),
+  gap(
+    "dsa-cari-05",
+    [
+      ["Buang setengahnya", "Throw away half"],
+      ["Lengkapi binary search ini.", "Complete this binary search."],
+      ["Yang di tengah sudah dilihat, jadi jangan diikutkan lagi.", "You already looked at the middle, so leave it out."],
+      ["Tanpa `+ 1` dan `- 1`, loop-nya bisa tidak pernah selesai.", "Without `+ 1` and `- 1` the loop may never end."],
+    ],
+    "while (low [[0]] high) {\n  const mid = Math.floor((low + high) / [[1]]);\n  if (list[mid] === target) return mid;\n  if (list[mid] < target) low = mid [[2]];\n  else high = mid [[3]];\n}\nreturn -1;",
+    [["<="], ["2"], ["+ 1", "+1"], ["- 1", "-1"]],
+  ),
+  solve(
+    "dsa-cari-06",
+    [
+      ["Tulis binary search", "Write a binary search"],
+      ["`list` terurut. Lengkapi `search(list, target)` supaya mengembalikan nomornya, atau `-1`. Daftar yang dites punya 1.000.000 angka dan hanya mengizinkan 25 kali melihat.", "`list` is sorted. Complete `search(list, target)` so it returns the position, or `-1`. The list in the test has 1,000,000 numbers and allows only 25 looks."],
+      ["Simpan `list[mid]` di variabel supaya hanya dilihat satu kali setiap langkah.", "Keep `list[mid]` in a variable, so you look only once per step."],
+      ["20 langkah cukup untuk sejuta data.", "20 steps are enough for a million items."],
+    ],
+    "function search(list, target) {\n  let low = 0;\n  let high = list.length - 1;\n  \n  return -1;\n}\n",
+    "function search(list, target) {\n  let low = 0;\n  let high = list.length - 1;\n  while (low <= high) {\n    const mid = Math.floor((low + high) / 2);\n    const value = list[mid];\n    if (value === target) return mid;\n    if (value < target) low = mid + 1;\n    else high = mid - 1;\n  }\n  return -1;\n}\n",
+    [
+      [["Ketemu di tengah", "Found in the middle"], "search([3, 4, 7, 9, 12], 7)", 2],
+      [["Item pertama", "The first item"], "search([3, 4, 7, 9, 12], 3)", 0],
+      [["Item terakhir", "The last item"], "search([3, 4, 7, 9, 12], 12)", 4],
+      [["Tidak ada: -1", "Not there: -1"], "search([3, 4, 7, 9, 12], 8)", -1],
+      [["Daftar kosong: -1", "Empty list: -1"], "search([], 5)", -1],
+      [["Sejuta angka, paling banyak 25 kali melihat", "A million numbers, at most 25 looks"], "(() => { let looks = 0; const list = new Proxy({ length: 1000000 }, { get: (t, k) => { if (k === \"length\") return 1000000; if (++looks > 25) throw new Error(\"too many looks\"); return Number(k) * 2; } }); return search(list, 1500000); })()", 750000],
+    ],
+  ),
+  order(
+    "dsa-cari-07",
+    [
+      ["Yang pertama cukup mahal", "The first that is at least"],
+      ["Susun fungsi yang mencari nomor harga pertama yang paling sedikit `minimum`.", "Order the function that finds the position of the first price that is at least `minimum`."],
+      ["Terlalu kecil: buang sampai `mid`. Kalau tidak, `mid` mungkin jawabannya.", "Too small: throw away up to `mid`. Otherwise `mid` may be the answer."],
+      ["Di akhir `low` dan `high` bertemu di jawabannya.", "At the end `low` and `high` meet at the answer."],
+    ],
+    ["function firstAtLeast(prices, minimum) {", "  let low = 0, high = prices.length;", "  while (low < high) {", "    const mid = Math.floor((low + high) / 2);", "    if (prices[mid] < minimum) low = mid + 1;", "    else high = mid;", "  }", "  return low;", "}"],
+  ),
+  ask(
+    "dsa-urut-04",
+    ["Seratus ribu di depan", "A hundred thousand first"],
+    ["`[9000, 100000].sort()` menghasilkan `[100000, 9000]`. Kenapa?", "`[9000, 100000].sort()` gives `[100000, 9000]`. Why?"],
+    ["Bandingkan sebagai kata di kamus.", "Compare them as words in a dictionary."],
+    [
+      [["Tanpa aturan, angkanya dibandingkan sebagai teks", "Without a rule, numbers are compared as text"], ["`\"1\"` ada di depan `\"9\"`. Pakai `sort((a, b) => a - b)`.", "`\"1\"` comes before `\"9\"`. Use `sort((a, b) => a - b)`."]],
+      [["`sort` selalu mulai dari yang terbesar", "`sort` always starts with the largest"], ["`[1, 2].sort()` menghasilkan `[1, 2]`.", "`[1, 2].sort()` gives `[1, 2]`."]],
+      [["Angka di atas 9.999 tidak didukung", "Numbers above 9,999 are not supported"], ["Didukung, asalkan aturannya benar.", "They are, with the right rule."]],
+      [["Array harus berisi minimal tiga item", "An array needs at least three items"], ["Dua item pun bisa diurutkan.", "Two items can be sorted too."]],
+    ],
+  ),
+  gap(
+    "dsa-urut-05",
+    [
+      ["Terlaris, lalu nama", "Best seller, then name"],
+      ["Lengkapi: yang paling banyak terjual di depan. Kalau sama, urutkan menurut `name`.", "Complete it: the one sold most comes first. When equal, sort by `name`."],
+      ["Terbesar dulu berarti `b` dikurangi `a`. Bagian kedua dipakai saat hasilnya 0.", "Largest first means `b` minus `a`. The second part is used when the result is 0."],
+      ["`0 || x` menghasilkan `x`, jadi aturan kedua hanya dipakai saat seri.", "`0 || x` gives `x`, so the second rule is only used for a tie."],
+    ],
+    "cakes.sort((a, b) =>\n  [[0]].sold - [[1]].sold [[2]] a.name.localeCompare(b.name)\n);",
+    [["b"], ["a"], ["||"]],
+  ),
+  solve(
+    "dsa-urut-06",
+    [
+      ["Insertion sort", "Insertion sort"],
+      ["Lengkapi bagian dalamnya: geser semua yang lebih besar dari `card` ke kanan, lalu selipkan `card`. Jangan pakai `sort` atau `toSorted`.", "Complete the inner part: move everything larger than `card` to the right, then slip `card` in. Do not use `sort` or `toSorted`."],
+      ["Mulai dari `j = i - 1`. Selama `list[j] > card`, salin `list[j]` ke `list[j + 1]` dan turunkan `j`.", "Start at `j = i - 1`. While `list[j] > card`, copy `list[j]` to `list[j + 1]` and lower `j`."],
+      ["Yang di kiri `i` selalu sudah rapi, jadi `card` langsung menemukan tempatnya.", "What is left of `i` is always in order, so `card` finds its place right away."],
+    ],
+    "function insertionSort(list) {\n  for (let i = 1; i < list.length; i++) {\n    const card = list[i];\n    let j = i - 1;\n    \n  }\n  return list;\n}\n",
+    "function insertionSort(list) {\n  for (let i = 1; i < list.length; i++) {\n    const card = list[i];\n    let j = i - 1;\n    while (j >= 0 && list[j] > card) {\n      list[j + 1] = list[j];\n      j--;\n    }\n    list[j + 1] = card;\n  }\n  return list;\n}\n",
+    [
+      [["`[7, 3, 9, 1]` menjadi rapi", "`[7, 3, 9, 1]` gets sorted"], "insertionSort([7, 3, 9, 1])", [1, 3, 7, 9]],
+      [["Angka yang sama tetap ada", "Equal numbers are kept"], "insertionSort([2, 1, 2])", [1, 2, 2]],
+      [["Yang sudah rapi tetap sama", "What is sorted stays the same"], "insertionSort([1, 2, 3])", [1, 2, 3]],
+      [["Daftar kosong", "An empty list"], "insertionSort([])", []],
+    ],
+  ),
+  ask(
+    "dsa-urut-07",
+    ["Daftar yang ikut berubah", "The list that changed too"],
+    ["`const cheap = menu.sort(byPrice)`. Setelah itu, urutan `menu` di halaman lain ikut berubah. Apa solusinya?", "`const cheap = menu.sort(byPrice)`. Afterwards the order of `menu` on another page changed too. What fixes it?"],
+    ["`sort` bekerja di array aslinya.", "`sort` works on the original array."],
+    [
+      [["`menu.toSorted(byPrice)`", "`menu.toSorted(byPrice)`"], ["Membuat array baru, dan `menu` tidak tersentuh.", "It makes a new array and leaves `menu` alone."]],
+      [["Ganti `const` dengan `let`", "Replace `const` with `let`"], ["Itu tentang variabelnya, bukan isi array.", "That is about the variable, not what is in the array."]],
+      [["Panggil `sort` dua kali", "Call `sort` twice"], ["`menu` tetap berubah.", "`menu` still changes."]],
+      [["Beri nama lain untuk `cheap`", "Give `cheap` another name"], ["Keduanya tetap array yang sama.", "Both are still the same array."]],
+    ],
+  ),
+  ask(
+    "dsa-merge-04",
+    ["Kenapa `log n` tingkat?", "Why `log n` levels?"],
+    ["Merge sort membelah 8 item menjadi 4, 2, lalu 1. Berapa tingkat pembelahannya untuk 1.024 item?", "Merge sort splits 8 items into 4, 2 and then 1. How many levels of splitting for 1,024 items?"],
+    ["Berapa kali 1.024 bisa dibagi dua sampai menjadi 1?", "How often can you halve 1,024 until you reach 1?"],
+    [
+      [["10", "10"], ["2 pangkat 10 adalah 1.024. Setiap tingkat butuh `n` langkah, jadi `O(n log n)`.", "2 to the power 10 is 1,024. Each level takes `n` steps, so `O(n log n)`."]],
+      [["512", "512"], ["Itu jumlah item setelah satu kali belah.", "That is how many items are left after one split."]],
+      [["1.024", "1,024"], ["Itu kalau hanya satu item yang dilepas setiap kali.", "That is if you took off one item each time."]],
+      [["3", "3"], ["Itu untuk 8 item.", "That is for 8 items."]],
+    ],
+  ),
+  order(
+    "dsa-merge-05",
+    [
+      ["Belah, urutkan, gabungkan", "Split, sort, join"],
+      ["Susun fungsi merge sort. `merge` sudah ada.", "Order the merge sort function. `merge` already exists."],
+      ["Base case dulu. Bagian kiri diurutkan sebelum bagian kanan.", "Base case first. The left part is sorted before the right part."],
+      ["Satu item selalu terurut, jadi di situlah pembelahan berhenti.", "One item is always sorted, so that is where the splitting stops."],
+    ],
+    ["function mergeSort(list) {", "  if (list.length <= 1) return list;", "  const middle = Math.floor(list.length / 2);", "  const left = mergeSort(list.slice(0, middle));", "  const right = mergeSort(list.slice(middle));", "  return merge(left, right);", "}"],
+  ),
+  solve(
+    "dsa-merge-06",
+    [
+      ["Gabungkan dua daftar rapi", "Join two sorted lists"],
+      ["Lengkapi `merge(left, right)`. Keduanya sudah terurut. Hasilnya satu daftar terurut, tanpa memakai `sort`.", "Complete `merge(left, right)`. Both are sorted already. The result is one sorted list, without using `sort`."],
+      ["Bandingkan `left[i]` dengan `right[j]`, dan ambil yang lebih kecil. Setelah salah satu habis, tambahkan sisa yang lain.", "Compare `left[i]` with `right[j]` and take the smaller. Once one runs out, add what is left of the other."],
+      ["Setiap item diambil tepat satu kali: `O(n)`.", "Each item is taken exactly once: `O(n)`."],
+    ],
+    "function merge(left, right) {\n  const result = [];\n  let i = 0, j = 0;\n  \n  return result;\n}\n",
+    "function merge(left, right) {\n  const result = [];\n  let i = 0, j = 0;\n  while (i < left.length || j < right.length) {\n    if (j === right.length || (i < left.length && left[i] <= right[j])) result.push(left[i++]);\n    else result.push(right[j++]);\n  }\n  return result;\n}\n",
+    [
+      [["`[3, 7]` dan `[1, 9]`", "`[3, 7]` and `[1, 9]`"], "merge([3, 7], [1, 9])", [1, 3, 7, 9]],
+      [["Panjangnya berbeda", "Different lengths"], "merge([1], [2, 3, 4])", [1, 2, 3, 4]],
+      [["Salah satu kosong", "One is empty"], "merge([], [5, 6])", [5, 6]],
+      [["Angka yang sama tidak hilang", "Equal numbers are kept"], "merge([2, 2], [2])", [2, 2, 2]],
+    ],
+  ),
+  gap(
+    "dsa-merge-07",
+    [
+      ["Sisa yang tertinggal", "What is left over"],
+      ["Satu daftar habis lebih dulu. Lengkapi supaya sisa dari **keduanya** ikut.", "One list runs out first. Complete it so what is left of **both** comes along."],
+      ["Potong mulai dari penunjuk masing-masing.", "Cut from each list's own pointer."],
+      ["Salah satunya pasti kosong, jadi urutannya tetap benar.", "One of them is always empty, so the order stays right."],
+    ],
+    "return [...result, ...left.slice([[0]]), ...right.[[1]](j)];",
+    [["i"], ["slice"]],
+  ),
+
+  ask(
+    "dsa-pohon-04",
+    ["Ke kiri atau ke kanan?", "Left or right?"],
+    ["Binary search tree dengan akar 50, anak kiri 30, dan anak kanan 70. Di mana 60 ditaruh?", "A binary search tree has root 50, left child 30 and right child 70. Where does 60 go?"],
+    ["Bandingkan dengan 50 dulu, lalu dengan yang berikutnya.", "Compare it with 50 first, then with the next one."],
+    [
+      [["Di kiri 70", "To the left of 70"], ["Lebih besar dari 50, jadi ke kanan. Lebih kecil dari 70, jadi ke kiri.", "Larger than 50, so right. Smaller than 70, so left."]],
+      [["Di kanan 70", "To the right of 70"], ["Itu untuk yang lebih besar dari 70.", "That is for what is larger than 70."]],
+      [["Di kanan 30", "To the right of 30"], ["Itu untuk yang di antara 30 dan 50.", "That is for what is between 30 and 50."]],
+      [["Menggantikan 50", "In place of 50"], ["Akar tidak berubah saat ada yang ditambahkan.", "The root does not change when you add something."]],
+    ],
+  ),
+  gap(
+    "dsa-pohon-05",
+    [
+      ["Tinggi pohon", "The height of a tree"],
+      ["Lengkapi fungsi yang menghitung jumlah tingkat.", "Complete the function that counts the levels."],
+      ["Pohon kosong tingginya nol. Selain itu: satu, ditambah anak yang **paling** tinggi.", "An empty tree has height zero. Otherwise: one, plus the **tallest** child."],
+      ["Fungsi ini memanggil dirinya untuk kiri dan kanan, seperti bentuk pohonnya.", "It calls itself for left and right, just like the shape of the tree."],
+    ],
+    "function height(tree) {\n  if (tree === null) return [[0]];\n  return 1 + Math.[[1]](height(tree.left), [[2]](tree.right));\n}",
+    [["0"], ["max"], ["height"]],
+  ),
+  solve(
+    "dsa-pohon-06",
+    [
+      ["Cari di pohon", "Search a tree"],
+      ["Lengkapi `has(tree, value)` untuk binary search tree. Setiap node punya `value`, `left`, dan `right`. Di setiap node, pilih **satu** arah saja.", "Complete `has(tree, value)` for a binary search tree. Each node has `value`, `left` and `right`. At each node go in **one** direction only."],
+      ["Selama `tree` bukan `null`: kalau sama, selesai. Kalau lebih kecil, lanjut ke `tree.left`. Selain itu, `tree.right`.", "While `tree` is not `null`: if it is equal, you are done. If it is smaller, go on to `tree.left`. Otherwise `tree.right`."],
+      ["Setiap langkah membuang satu cabang penuh, seperti binary search.", "Each step throws away a whole branch, just like binary search."],
+    ],
+    "function has(tree, value) {\n  \n  return false;\n}\n",
+    "function has(tree, value) {\n  while (tree !== null) {\n    if (value === tree.value) return true;\n    tree = value < tree.value ? tree.left : tree.right;\n  }\n  return false;\n}\n",
+    [
+      [["Akarnya sendiri", "The root itself"], `(() => { ${node} return has(node(50, node(30), node(70)), 50); })()`, true],
+      [["Dua tingkat ke bawah", "Two levels down"], `(() => { ${node} return has(node(50, node(30, node(20), node(40)), node(70)), 40); })()`, true],
+      [["Tidak ada", "Not there"], `(() => { ${node} return has(node(50, node(30), node(70)), 60); })()`, false],
+      [["Pohon kosong", "An empty tree"], "has(null, 5)", false],
+      [["Cabang yang salah tidak dilihat", "The wrong branch is not looked at"], `(() => { ${node} const tree = node(50, node(30)); Object.defineProperty(tree, "right", { get() { throw new Error("looked right"); } }); return has(tree, 30); })()`, true],
+    ],
+  ),
+  solve(
+    "dsa-pohon-07",
+    [
+      ["Semua, dari yang terkecil", "All of them, smallest first"],
+      ["Lengkapi `inOrder(tree)` supaya mengembalikan semua nilai binary search tree dari yang terkecil, tanpa `sort`.", "Complete `inOrder(tree)` so it returns every value of a binary search tree from smallest to largest, without `sort`."],
+      ["Semua yang di kiri, lalu dirinya sendiri, lalu semua yang di kanan. `...` membuka isi array.", "Everything on the left, then itself, then everything on the right. `...` unpacks an array."],
+      ["Kiri selalu lebih kecil dan kanan selalu lebih besar, jadi hasilnya pasti terurut.", "Left is always smaller and right always larger, so the result has to be sorted."],
+    ],
+    "function inOrder(tree) {\n  if (tree === null) return [];\n  \n}\n",
+    "function inOrder(tree) {\n  if (tree === null) return [];\n  return [...inOrder(tree.left), tree.value, ...inOrder(tree.right)];\n}\n",
+    [
+      [["Tiga node", "Three nodes"], `(() => { ${node} return inOrder(node(50, node(30), node(70))); })()`, [30, 50, 70]],
+      [["Tiga tingkat", "Three levels"], `(() => { ${node} return inOrder(node(50, node(30, node(20), node(40)), node(70, null, node(90)))); })()`, [20, 30, 40, 50, 70, 90]],
+      [["Pohon kosong", "An empty tree"], "inOrder(null)", []],
+    ],
+  ),
+  ask(
+    "dsa-graf-04",
+    ["Berputar tanpa akhir", "Round and round"],
+    ["BFS-mu tidak pernah selesai di peta yang jalannya dua arah. Apa yang kurang?", "Your BFS never ends on a map where every road goes both ways. What is missing?"],
+    ["Dari toko ke pasar, lalu dari pasar ke ...?", "From shop to market, then from market to ...?"],
+    [
+      [["Sebuah `Set` untuk tempat yang sudah dilihat", "A `Set` of the places you have seen"], ["Tanpa itu, kamu terus kembali ke tempat sebelumnya.", "Without it you keep going back to where you were."]],
+      [["Sebuah `sort` sebelum mulai", "A `sort` before you start"], ["Urutan tetangga tidak mencegah berputar.", "The order of the neighbours does not stop the loop."]],
+      [["`pop`, bukan `shift`", "`pop` instead of `shift`"], ["Itu menjadikannya DFS, dan tetap berputar.", "That makes it a DFS, which loops too."]],
+      [["Laptop yang lebih cepat", "A faster laptop"], ["Loop tanpa akhir tidak selesai di laptop mana pun.", "An endless loop ends on no laptop."]],
+    ],
+  ),
+  order(
+    "dsa-graf-05",
+    [
+      ["Kunjungi semuanya", "Visit them all"],
+      ["Susun BFS yang mencetak setiap tempat satu kali.", "Order the BFS that prints each place once."],
+      ["Ambil dari depan, cetak, lalu lihat tetangganya. Tandai sebelum dimasukkan ke antrean.", "Take from the front, print, then look at the neighbours. Mark before you put one in the queue."],
+      ["Menandai saat **memasukkan** mencegah tempat yang sama masuk antrean dua kali.", "Marking when you **add** keeps the same place from joining the queue twice."],
+    ],
+    ["const queue = [start], seen = new Set([start]);", "while (queue.length > 0) {", "  const place = queue.shift();", "  console.log(place);", "  for (const next of map[place]) {", "    if (seen.has(next)) continue;", "    seen.add(next);", "    queue.push(next);", "  }", "}"],
+  ),
+  solve(
+    "dsa-graf-06",
+    [
+      ["Berapa perhentian?", "How many stops?"],
+      ["Lengkapi `stops(map, start, goal)`: jumlah jalan paling sedikit dari `start` ke `goal`, atau `-1` kalau tidak bisa dicapai. `distance` menyimpan jarak setiap tempat yang sudah dilihat.", "Complete `stops(map, start, goal)`: the smallest number of roads from `start` to `goal`, or `-1` if you cannot get there. `distance` holds how far each place you have seen is."],
+      ["Jarak tetangga yang baru adalah jarak tempat ini ditambah 1. `distance.has(next)` juga menggantikan `seen`.", "A new neighbour's distance is this place's distance plus 1. `distance.has(next)` also takes the place of `seen`."],
+      ["BFS melebar merata, jadi jarak pertama yang ditemukan pasti yang terpendek.", "BFS spreads evenly, so the first distance you find is always the shortest."],
+    ],
+    "function stops(map, start, goal) {\n  const distance = new Map([[start, 0]]);\n  const queue = [start];\n  while (queue.length > 0) {\n    const place = queue.shift();\n    if (place === goal) return distance.get(place);\n    \n  }\n  return -1;\n}\n",
+    "function stops(map, start, goal) {\n  const distance = new Map([[start, 0]]);\n  const queue = [start];\n  while (queue.length > 0) {\n    const place = queue.shift();\n    if (place === goal) return distance.get(place);\n    for (const next of map[place]) {\n      if (distance.has(next)) continue;\n      distance.set(next, distance.get(place) + 1);\n      queue.push(next);\n    }\n  }\n  return -1;\n}\n",
+    [
+      [["Tetangga langsung: 1", "Next door: 1"], "stops({ a: [\"b\"], b: [\"a\"] }, \"a\", \"b\")", 1],
+      [["Pilih jalan yang pendek: 2", "Takes the short way: 2"], "stops({ a: [\"b\", \"c\"], b: [\"a\", \"d\"], c: [\"a\", \"e\"], d: [\"b\", \"e\"], e: [\"c\", \"d\"] }, \"a\", \"e\")", 2],
+      [["Sudah di tujuan: 0", "Already there: 0"], "stops({ a: [] }, \"a\", \"a\")", 0],
+      [["Tidak terhubung: -1", "Not connected: -1"], "stops({ a: [\"b\"], b: [\"a\"], c: [] }, \"a\", \"c\")", -1],
+    ],
+  ),
+  gap(
+    "dsa-graf-07",
+    [
+      ["Melebar atau mendalam?", "Wide or deep?"],
+      ["Satu kata menentukan caranya. Isi method-nya, dan nama pencariannya (tiga huruf).", "One word decides the way. Fill in the method and the name of the search (three letters)."],
+      ["Antrean mengambil dari depan. Tumpukan mengambil dari belakang.", "A queue takes from the front. A stack takes from the back."],
+      ["BFS untuk jalan terpendek, DFS untuk menyusuri satu jalan sampai habis.", "BFS for the shortest path, DFS to follow one road to its end."],
+    ],
+    "const place = waiting.[[0]]();  // queue: breadth first\nconst place = waiting.[[1]]();  // stack: depth first, also called [[2]]",
+    [["shift"], ["pop"], ["DFS", "dfs"]],
+  ),
+
+  ask(
+    "dsa-proyek-04",
+    ["Pilih dari pertanyaannya", "Choose from the question"],
+    ["Kasir harus menemukan harga dari **kode barang**, ribuan kali sehari, dari 50.000 barang. Struktur mana yang terbaik?", "The till must find a price by **item code**, thousands of times a day, among 50,000 items. Which structure is best?"],
+    ["Kode barangnya selalu cocok persis.", "The item code is always an exact match."],
+    [
+      [["`Map` dari kode ke harga", "A `Map` from code to price"], ["Satu langkah untuk setiap barang.", "One step per item."]],
+      [["Array, dicari dengan `find`", "An array, searched with `find`"], ["Sampai 50.000 langkah setiap kali.", "Up to 50,000 steps each time."]],
+      [["Stack", "A stack"], ["Stack hanya memberi yang teratas.", "A stack only gives you the top one."]],
+      [["Queue", "A queue"], ["Queue hanya memberi yang terdepan.", "A queue only gives you the front one."]],
+    ],
+  ),
+  solve(
+    "dsa-proyek-05",
+    [
+      ["Tiga terlaris", "The top three"],
+      ["Lengkapi `top(orders, count)`. `orders` adalah daftar pesanan, dan setiap pesanan adalah daftar kue. Kembalikan `count` nama terlaris. Kalau jumlahnya sama, urutkan menurut abjad.", "Complete `top(orders, count)`. `orders` is a list of orders, and each order is a list of cakes. Return the `count` best-selling names. When equal, sort by letter."],
+      ["Hitung dengan `Map`. `[...counts]` memberi pasangan `[name, total]` yang bisa diurutkan. Lalu `slice` dan `map`.", "Count with a `Map`. `[...counts]` gives pairs `[name, total]` that you can sort. Then `slice` and `map`."],
+      ["Menghitung `O(n)`, lalu hanya nama yang **berbeda** yang diurutkan.", "Counting is `O(n)`, and after that you only sort the **different** names."],
+    ],
+    "function top(orders, count) {\n  const counts = new Map();\n  \n}\n",
+    "function top(orders, count) {\n  const counts = new Map();\n  for (const order of orders)\n    for (const cake of order) counts.set(cake, (counts.get(cake) ?? 0) + 1);\n  return [...counts]\n    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))\n    .slice(0, count)\n    .map(([name]) => name);\n}\n",
+    [
+      [["Yang terlaris di depan", "The best seller comes first"], "top([[\"pie\", \"donut\"], [\"donut\"], [\"tart\", \"donut\", \"pie\"]], 2)", ["donut", "pie"]],
+      [["Sama banyak: menurut abjad", "Equal: by letter"], "top([[\"tart\", \"bread\"]], 2)", ["bread", "tart"]],
+      [["Kurang dari yang diminta", "Fewer than you asked for"], "top([[\"pie\"]], 3)", ["pie"]],
+      [["Belum ada pesanan", "No orders yet"], "top([], 3)", []],
+    ],
+  ),
+  gap(
+    "dsa-proyek-06",
+    [
+      ["Kasir lengkap", "The whole till"],
+      ["Isi struktur yang dipakai: `Map`, `queue`, atau `stack`.", "Fill in the structure to use: `Map`, `queue` or `stack`."],
+      ["Harga dari nama, yang datang lebih dulu, dan yang terbaru lebih dulu.", "A price by name, first come first, and newest first."],
+      ["Pertanyaannya menentukan strukturnya, bukan sebaliknya.", "The question decides the structure, not the other way round."],
+    ],
+    "price of a cake by name   -> [[0]]\ncustomers waiting in line -> [[1]]\nundo the last sale        -> [[2]]",
+    [["Map", "map"], ["queue", "Queue"], ["stack", "Stack"]],
+  ),
+  ask(
+    "dsa-proyek-07",
+    ["Ukur dulu", "Measure first"],
+    ["Halaman produk terasa lambat. Ada loop di dalam loop untuk 12 kategori, dan `find` yang dipanggil 5.000 kali pada 20.000 produk. Mana yang diperbaiki dulu?", "The product page feels slow. There is a loop inside a loop over 12 categories, and a `find` that is called 5,000 times on 20,000 products. Which do you fix first?"],
+    ["Hitung langkahnya: 12 × 12, dan 5.000 × 20.000.", "Count the steps: 12 × 12, and 5,000 × 20,000."],
+    [
+      [["`find` yang dipanggil 5.000 kali", "The `find` that is called 5,000 times"], ["Sampai 100 juta langkah. Dengan `Map` menjadi 5.000.", "Up to 100 million steps. With a `Map` it becomes 5,000."]],
+      [["Loop di dalam loop, karena `O(n²)`", "The loop inside a loop, because it is `O(n²)`"], ["Hanya 144 langkah. Tidak akan terasa.", "Only 144 steps. Nobody would notice."]],
+      [["Keduanya sama penting", "Both matter equally"], ["Bedanya hampir sejuta kali lipat.", "They differ by a factor of almost a million."]],
+      [["Tidak ada, beli server yang lebih cepat", "Neither, buy a faster server"], ["Dua kali lebih cepat tidak sebanding dengan 20.000 kali lebih sedikit langkah.", "Twice as fast is nothing next to 20,000 times fewer steps."]],
+    ],
+  ),
+];

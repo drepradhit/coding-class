@@ -1,100 +1,168 @@
 ---
-title: Class dan Objek
-description: Rancang class dengan field, constructor, dan method, lalu lindungi datanya dengan private dan getter.
+title: "Class dan Objek"
+description: "Satukan data dengan aturannya, supaya stok tidak pernah minus."
 track: java
 module: Pemrograman Berorientasi Objek
 order: 1
-duration: 9
 level: menengah
-exercises: [java-class-01, java-class-02]
 tags: [class, object, constructor, this, private, getter, encapsulation]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [java-class-03, java-class-04, java-class-05]
+updatedAt: 2026-12-24
 ---
 
-## Class = cetakan, objek = hasilnya
+## Tujuan
 
-<Compare>
-<Side title="class Account" tone="sky">
+Kamu bisa membuat class yang menjaga datanya sendiri.
 
-Setiap rekening punya **pemilik** dan **saldo**, bisa **setor** dan **tarik**.
+## Sebelum mulai
 
-</Side>
-<Side title="new Account(...)" tone="teal">
+JDK dari [materi pertama](/belajar/java/dasar-java/halo-java), dan folder `belajar-java` terbuka di VS Code bersama terminalnya.
 
-Rekening Rani saldo 50.000. Rekening Bimo saldo 0. Masing-masing punya datanya sendiri.
+## Kue yang menjaga stoknya
 
-</Side>
-</Compare>
+Buat `Cake.java`:
 
 ```java
-public class Account {
-    private String owner;
-    private int balance;
+public class Cake {
+    private final String name;
+    private final int price;
+    private int stock;
 
-    public Account(String owner, int balance) {
-        this.owner = owner;
-        this.balance = balance;
+    public Cake(String name, int price, int stock) {
+        this.name = name;
+        this.price = price;
+        this.stock = stock;
     }
 
-    public void deposit(int amount) {
-        if (amount > 0) balance += amount;
-    }
-
-    public boolean withdraw(int amount) {
-        if (amount > balance) return false;
-        balance -= amount;
+    public boolean sell(int quantity) {
+        if (quantity < 1 || quantity > stock) return false;
+        stock -= quantity;
         return true;
     }
 
-    public int getBalance() {
-        return balance;
+    public String getName() { return name; }
+    public int getPrice() { return price; }
+    public int getStock() { return stock; }
+
+    @Override
+    public String toString() {
+        return name + " (sisa " + stock + ")";
     }
 }
 ```
 
+Lalu `Main.java` di folder yang sama:
+
 ```java
-Account rani = new Account("Rani", 50000);
-rani.deposit(20000);
-System.out.println(rani.withdraw(100000));
-System.out.println(rani.getBalance());
+public class Main {
+    public static void main(String[] args) {
+        Cake donut = new Cake("Donat", 7000, 5);
+
+        System.out.println("Jual 2: " + donut.sell(2));
+        System.out.println("Jual 9: " + donut.sell(9));
+        System.out.println(donut);
+    }
+}
+```
+
+```bash
+javac Main.java Cake.java
+```
+
+```bash
+java Main
 ```
 
 <Output>
-false
-70000
+Jual 2: true
+Jual 9: false
+Donat (sisa 3)
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="Field">Data milik objek</FlowStep>
-<FlowStep icon="user" title="Constructor">Dipanggil oleh new</FlowStep>
-<FlowStep icon="code" title="Method">Perilaku objek</FlowStep>
-</Flow>
+| Bagian | Artinya |
+|---|---|
+| `class Cake` | Cetakan. `new Cake(...)` membuat **objek** |
+| `Cake(String name, ...)` | **Constructor**, jalan saat objek dibuat |
+| `this.name = name` | Isi milik objek ini dengan masukan |
+| `private` | Hanya class ini yang boleh menyentuhnya |
+| `private final` | Diisi sekali, lalu tetap |
+| `toString()` | Dipakai saat objek ditampilkan |
 
-## this dan private
+## Kenapa `private`?
 
-<Chat>
-<Say who="kamu">`this.owner = owner` maksudnya apa?</Say>
-<Say who="bit">`this.owner` adalah field milik objek, `owner` adalah parameter. `this` membedakan keduanya.</Say>
-<Say who="kamu">Kenapa saldo dibuat private?</Say>
-<Say who="bit">Supaya tidak ada yang menulis `rani.balance = 999999999;`. Semua perubahan harus lewat `deposit` dan `withdraw`, yang sudah memeriksa aturannya.</Say>
-</Chat>
+Satu-satunya jalan mengurangi stok adalah `sell`, dan `sell` memeriksa jumlahnya. Buat `Cheat.java`:
 
-<Callout type="tip">
-Pola ini disebut **enkapsulasi**: field `private`, akses lewat method `public` seperti getter (`getBalance`).
-</Callout>
+```java
+public class Cheat {
+    public static void main(String[] args) {
+        Cake donut = new Cake("Donat", 7000, 5);
+        donut.stock = 999;
+    }
+}
+```
+
+```bash
+javac Cheat.java Cake.java
+```
+
+<Output>
+Cheat.java:4: error: stock has private access in Cake
+        donut.stock = 999;
+             ^
+</Output>
+
+## Data saja? Pakai `record`
+
+Buat `Receipt.java`:
+
+```java
+public class Receipt {
+    public static void main(String[] args) {
+        Line line = new Line("Donat", 2);
+        System.out.println(line.cake() + " x" + line.quantity());
+        System.out.println(line);
+        System.out.println(line.equals(new Line("Donat", 2)));
+    }
+}
+
+record Line(String cake, int quantity) {}
+```
+
+```bash
+java Receipt.java
+```
+
+<Output>
+Donat x2
+Line[cake=Donat, quantity=2]
+true
+</Output>
+
+Satu baris `record` memberi constructor, `cake()`, `quantity()`, `toString`, dan `equals`. Isinya tidak bisa diubah.
+
+<Exercise id="java-class-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `NullPointerException` | Objeknya belum dibuat | `new Cake(...)` |
+| Nama tetap `null` setelah constructor | `name = name;` | `this.name = name;` |
+| `constructor Cake in class Cake cannot be applied to given types` | Jumlah atau tipe isiannya berbeda | Samakan dengan constructor-nya |
 
 ## Ringkasan
 
 <Recap>
 
-- Class berisi field, constructor, dan method. Objek dibuat dengan `new`.
-- Constructor bernama sama dengan class dan tidak punya tipe hasil.
-- `this` merujuk ke objek itu sendiri.
-- Field `private` + method `public` = enkapsulasi.
+- Data `private`, tindakan `public`.
+- Constructor membuat objek yang langsung benar.
+- `record` untuk data yang tidak berubah.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="java-class-01" />
-<Exercise id="java-class-02" />
+<Exercise id="java-class-04" />
+
+<Exercise id="java-class-05" />

@@ -1,0 +1,253 @@
+---
+title: "Final Project: Rani's Till"
+description: "A till with several files, tests and a record of the income."
+track: swift
+module: Final Project
+order: 1
+level: menengah
+tags: [project, class, file, test]
+duration: 60
+exercises: [swift-proyek-01, swift-proyek-02, swift-proyek-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You build a complete till, from an empty folder to a finished program.
+
+## Before you start
+
+Swift from the [first lesson](/belajar/swift/dasar-swift/halo-swift), and the folder `learn-swift` open in VS Code together with its terminal.
+
+## 1. A new folder
+
+```bash
+mkdir till
+cd till
+```
+
+Open that folder in VS Code. You create three files:
+
+| File | What is in it |
+|---|---|
+| `Shop.swift` | The shop's rules |
+| `test/main.swift` | Proof that the rules are right |
+| `main.swift` | The menu and the questions |
+
+When a program has several files, the one that runs first **has to** be called `main.swift`.
+
+## 2. The shop's rules: `Shop.swift`
+
+```swift
+enum Refused: Error, Equatable {
+    case noSuchCake(number: Int)
+    case badQuantity(stock: Int)
+
+    var message: String {
+        switch self {
+        case .noSuchCake(let number): "There is no cake number \(number)"
+        case .badQuantity(let stock): "The quantity has to be 1 to \(stock)"
+        }
+    }
+}
+
+struct Cake {
+    let name: String
+    let price: Int
+    fileprivate(set) var stock: Int
+
+    init(_ name: String, price: Int, stock: Int) {
+        self.name = name
+        self.price = price
+        self.stock = stock
+    }
+}
+
+struct Shop {
+    private(set) var cakes: [Cake]
+    private(set) var income = 0
+
+    init(cakes: [Cake]) {
+        self.cakes = cakes
+    }
+
+    mutating func sell(number: Int, quantity: Int) throws -> Int {
+        guard cakes.indices.contains(number - 1) else { throw Refused.noSuchCake(number: number) }
+        let cake = cakes[number - 1]
+        guard quantity >= 1, quantity <= cake.stock else { throw Refused.badQuantity(stock: cake.stock) }
+
+        cakes[number - 1].stock -= quantity
+        let total = cake.price * quantity
+        income += total
+        return total
+    }
+}
+```
+
+`Refused` lists the reasons to say no. `throws` says that `sell` can fail. All checks are here, so the menu cannot get around them.
+
+## 3. Test first: `test/main.swift`
+
+```swift
+var shop = Shop(cakes: [Cake("Donut", price: 7000, stock: 3)])
+
+func check(_ name: String, _ ok: Bool) {
+    precondition(ok, "FAILED: \(name)")
+    print("ok: \(name)")
+}
+
+func refusal(number: Int, quantity: Int) -> Refused? {
+    do {
+        _ = try shop.sell(number: number, quantity: quantity)
+        return nil
+    } catch {
+        return error as? Refused
+    }
+}
+
+check("right total", try shop.sell(number: 1, quantity: 2) == 14000)
+check("stock goes down", shop.cakes[0].stock == 1)
+check("too many is refused", refusal(number: 1, quantity: 2) == .badQuantity(stock: 1))
+check("wrong number is refused", refusal(number: 9, quantity: 1) == .noSuchCake(number: 9))
+check("below zero is refused", refusal(number: 1, quantity: -5) == .badQuantity(stock: 1))
+check("right income", shop.income == 14000)
+```
+
+Compile it together with `Shop.swift`:
+
+```bash
+swiftc Shop.swift test/main.swift -o shop-test
+```
+
+```bash
+./shop-test
+```
+
+<Output>
+ok: right total
+ok: stock goes down
+ok: too many is refused
+ok: wrong number is refused
+ok: below zero is refused
+ok: right income
+</Output>
+
+Change `14000` to `1`, compile and run. The program stops and names the test that failed. Then change it back.
+
+## 4. The menu: `main.swift`
+
+```swift
+import Foundation
+
+func readNumber(_ question: String) -> Int {
+    print(question, terminator: "")
+    while let line = readLine() {
+        if let number = Int(line.trimmingCharacters(in: .whitespaces)) { return number }
+        print("Type a number: ", terminator: "")
+    }
+    return 0
+}
+
+func save(income: Int) throws {
+    let file = URL(fileURLWithPath: "income.txt")
+    let earlier = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+    try (earlier + "\(income)\n").write(to: file, atomically: true, encoding: .utf8)
+}
+
+var shop = Shop(cakes: [
+    Cake("Donut", price: 7000, stock: 10),
+    Cake("Pie", price: 12000, stock: 4),
+    Cake("Tart", price: 15000, stock: 2),
+])
+
+while true {
+    for (index, cake) in shop.cakes.enumerated() {
+        print("\(index + 1). \(cake.name) Rp\(cake.price) (stock \(cake.stock))")
+    }
+
+    let number = readNumber("Cake number, 0 to finish: ")
+    if number == 0 { break }
+
+    let quantity = readNumber("Quantity: ")
+    do {
+        print("Rp\(try shop.sell(number: number, quantity: quantity))\n")
+    } catch let refused as Refused {
+        print("Not possible: \(refused.message)\n")
+    }
+}
+
+print("Today's income: Rp\(shop.income)")
+do {
+    try save(income: shop.income)
+} catch {
+    print("Could not save income.txt: \(error.localizedDescription)")
+}
+```
+
+```bash
+swiftc Shop.swift main.swift -o cashier
+```
+
+```bash
+./cashier
+```
+
+<Output>
+1. Donut Rp7000 (stock 10)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 1
+Quantity: 2
+Rp14000
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: 3
+Quantity: 5
+Not possible: The quantity has to be 1 to 2
+
+1. Donut Rp7000 (stock 8)
+2. Pie Rp12000 (stock 4)
+3. Tart Rp15000 (stock 2)
+Cake number, 0 to finish: abc
+Type a number: 0
+Today's income: Rp14000
+</Output>
+
+On Windows, run `.\cashier`. The income is added to `income.txt`.
+
+## 5. Make it your own
+
+Choose one or more:
+
+- Show the best seller with a dictionary.
+- Read the cakes from a file.
+- Give 10% off above Rp50,000. Write the test **first**.
+- Do you have a Mac? Create an **App** project in Xcode, copy `Shop.swift` into it and use the same rules in an iPhone app.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `expressions are not allowed at the top level` | The file with the menu is not called `main.swift` | Rename it |
+| `cannot find 'Shop' in scope` | `Shop.swift` is not in the command | Write both files |
+| `call can throw but is not marked with 'try'` | A missing `try` | `try shop.sell(...)` inside a `do` |
+
+## Summary
+
+<Recap>
+
+- The rules are in `Shop.swift`, the menu in `main.swift`.
+- An enum for the reasons, `throws` to report them.
+- The tests use the same rules as the program.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="swift-proyek-01" />
+
+<Exercise id="swift-proyek-02" />
+
+<Exercise id="swift-proyek-03" />

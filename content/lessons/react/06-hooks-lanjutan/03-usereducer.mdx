@@ -1,165 +1,115 @@
 ---
-title: useReducer
-description: Mengelola state yang kompleks dengan reducer, alternatif useState untuk logika state yang bercabang.
+title: "useReducer"
+description: "Kumpulkan semua aturan keranjang di satu fungsi."
 track: react
 module: Hooks Lanjutan
 order: 3
-duration: 13
 level: menengah
-exercises: [react-usereducer-01, react-usereducer-02, react-usereducer-03]
 tags: [useReducer, reducer, dispatch, action, state]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-usereducer-04, react-usereducer-05, react-usereducer-06]
+updatedAt: 2026-12-24
 ---
 
-## State yang mulai rumit
+## Tujuan
 
-<Chat>
-<Say who="kamu">State-ku sekarang punya banyak bagian yang saling terhubung. Kalau satu berubah, yang lain juga ikut berubah. `useState` mulai terasa berantakan.</Say>
-<Say who="bit">Itulah waktunya `useReducer`. Bayangkan kasir warung yang menerima perintah: "tambah item", "kurangi item", "kosongkan keranjang". Satu fungsi yang menerima perintah dan mengubah state.</Say>
-</Chat>
+Kamu bisa mengelola state yang punya banyak cara berubah.
 
-## Anatomi useReducer
+## Sebelum mulai
 
-```jsx
-const [state, dispatch] = useReducer(reducer, initialState);
-```
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
 
-<Flow>
-<FlowStep icon="list" title="state">Nilai state saat ini</FlowStep>
-<FlowStep icon="terminal" title="dispatch">Fungsi untuk mengirim action</FlowStep>
-<FlowStep icon="code" title="reducer">Fungsi murni: (state, action) => state baru</FlowStep>
-<FlowStep icon="database" title="initialState">Nilai awal state</FlowStep>
-</Flow>
+## Satu tempat untuk semua aturan
 
-## Contoh: keranjang belanja
+Keranjang bisa ditambah, dihapus, dan dikosongkan. Dengan `useState`, aturannya tersebar di banyak handler. Reducer mengumpulkannya:
+
+<TryIt>
 
 ```jsx
 import { useReducer } from "react";
 
-const initialState = { items: [], total: 0 };
+const prices = { Donat: 7000, Pai: 12000 };
 
-function reducer(state, action) {
+function cartReducer(cart, action) {
   switch (action.type) {
-    case "TAMBAH_ITEM":
-      return {
-        items: [...state.items, action.item],
-        total: state.total + action.item.harga,
-      };
-    case "HAPUS_ITEM":
-      return {
-        items: state.items.filter((i) => i.id !== action.id),
-        total: state.total - state.items.find((i) => i.id === action.id).harga,
-      };
-    case "KOSONGKAN":
-      return initialState;
+    case "add":
+      return { ...cart, [action.name]: (cart[action.name] ?? 0) + 1 };
+    case "remove": {
+      const { [action.name]: _, ...rest } = cart;
+      return rest;
+    }
+    case "clear":
+      return {};
     default:
-      return state;
+      throw new Error("Aksi tidak dikenal: " + action.type);
   }
 }
 
-function KeranjangBelanja() {
-  const [state, dispatch] = useReducer(reducer, initialState);
-
-  function tambah(item) {
-    dispatch({ type: "TAMBAH_ITEM", item });
-  }
+export default function App() {
+  const [cart, dispatch] = useReducer(cartReducer, {});
+  const total = Object.entries(cart).reduce((sum, [name, quantity]) => sum + prices[name] * quantity, 0);
 
   return (
-    <div>
-      <button onClick={() => tambah({ id: 1, nama: "Beras", harga: 60000 })}>
-        + Beras
-      </button>
-      <button onClick={() => dispatch({ type: "KOSONGKAN" })}>
-        Kosongkan
-      </button>
-      <p>Total: Rp {state.total}</p>
-      <ul>
-        {state.items.map((item) => (
-          <li key={item.id}>{item.nama}</li>
-        ))}
-      </ul>
-    </div>
+    <main>
+      <button onClick={() => dispatch({ type: "add", name: "Donat" })}>+ Donat</button>
+      <button onClick={() => dispatch({ type: "add", name: "Pai" })}>+ Pai</button>
+      <button onClick={() => dispatch({ type: "remove", name: "Donat" })}>Hapus donat</button>
+      <button onClick={() => dispatch({ type: "clear" })}>Kosongkan</button>
+      <p>
+        {Object.entries(cart).map(([name, quantity]) => `${quantity} × ${name}`).join(", ") || "Kosong"} | Rp{total}
+      </p>
+    </main>
   );
 }
 ```
 
-<Output>
-[+ Beras] [Kosongkan]
-Total: Rp 0
+</TryIt>
 
-(setelah klik + Beras)
-Total: Rp 60000
-- Beras
-</Output>
+Alurnya:
 
-## useState vs useReducer
-
-<Compare>
-<Side title="useState" tone="sky" good>
-
-```jsx
-const [count, setCount] = useState(0);
-const [loading, setLoading] = useState(false);
-const [error, setError] = useState(null);
-// 3 variabel terpisah, mudah berantakan
-```
-
-Bagus untuk state independen yang sederhana.
-
-</Side>
-<Side title="useReducer" tone="teal" good>
-
-```jsx
-const [state, dispatch] = useReducer(reducer, {
-  count: 0,
-  loading: false,
-  error: null,
-});
-// satu tempat, satu aturan
-```
-
-Bagus saat banyak bagian state berubah bersama.
-
-</Side>
-</Compare>
+1. Tombol mengirim **aksi**: `dispatch({ type: "add", name: "Donat" })`.
+2. React memanggil `cartReducer(keranjangLama, aksi)`.
+3. Hasilnya menjadi keranjang yang baru.
 
 ## Aturan reducer
 
-<Steps>
+- Beri objek **baru**, jangan ubah yang lama.
+- Jangan memanggil server atau membaca jam di dalamnya. Masukan yang sama harus memberi hasil yang sama.
+- Lempar error untuk aksi yang tidak dikenal, supaya salah ketik ketahuan.
 
-1. Reducer harus **murni**: tidak ada side effect, tidak ada fetch, tidak mengubah state aslinya.
-2. Selalu kembalikan state baru, jangan mutasi `state` yang ada.
-3. `action` biasanya punya `type` (string) dan `payload` (data tambahan).
-4. Tambahkan `default: return state` supaya reducer aman dari action yang tidak dikenal.
+Karena reducer hanya fungsi biasa di luar komponen, kamu bisa mengujinya tanpa React.
 
-</Steps>
+## Kapan memakainya?
 
-```jsx
-// JANGAN — mutasi state
-function reducer(state, action) {
-  state.items.push(action.item); // salah!
-  return state;
-}
+| Keadaan | Pakai |
+|---|---|
+| Satu nilai, satu atau dua cara berubah | `useState` |
+| Beberapa nilai yang berubah bersama, banyak aksi | `useReducer` |
 
-// LAKUKAN — kembalikan state baru
-function reducer(state, action) {
-  return { ...state, items: [...state.items, action.item] };
-}
-```
+## Coba ubah
+
+Tambahkan aksi `"less"` yang mengurangi satu.
+
+<Exercise id="react-usereducer-04" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Keranjang menjadi `undefined` | Satu `case` tidak punya `return` | Setiap `case` harus memberi hasil |
+| Jumlahnya bertambah dua saat `dev` | Reducer mengubah objek yang lama | Salin dengan `...` |
 
 ## Ringkasan
 
 <Recap>
 
-- `useReducer` cocok untuk state yang kompleks atau banyak bagian yang berubah bersama.
-- Reducer adalah fungsi murni `(state, action) => stateBartu` tanpa side effect.
-- Kirim perintah dengan `dispatch(\{ type: "NAMA_ACTION", ...data \})`.
-- Reducer harus selalu mengembalikan state baru, tidak memutasi state lama.
+- `const [state, dispatch] = useReducer(reducer, awal)`.
+- Reducer: state lama dan aksi masuk, state baru keluar.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-usereducer-01" />
-<Exercise id="react-usereducer-02" />
-<Exercise id="react-usereducer-03" />
+<Exercise id="react-usereducer-05" />
+
+<Exercise id="react-usereducer-06" />

@@ -1,98 +1,121 @@
 ---
-title: Variabel dan Tipe
-description: Simpan data dengan tipe yang tepat, ubah teks menjadi angka dengan Parse, dan kenali tipe nullable.
+title: "Variabel, Tipe, dan Input"
+description: "Simpan nama, jumlah, dan harga, lalu tanyakan ke pengguna."
 track: csharp
 module: Dasar C#
 order: 2
-duration: 7
 level: pemula
-exercises: [csharp-variabel-01, csharp-variabel-02]
 tags: [int, double, decimal, bool, string, var, Parse, nullable]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-variabel-03, csharp-variabel-04, csharp-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## Tipe yang sering dipakai
+## Tujuan
 
-<Flow>
-<FlowStep icon="list" title="int">Bilangan bulat</FlowStep>
-<FlowStep icon="cpu" title="double">Pecahan untuk sains</FlowStep>
-<FlowStep icon="money" title="decimal">Pecahan untuk uang</FlowStep>
-<FlowStep icon="check" title="bool">true / false</FlowStep>
-<FlowStep icon="code" title="string">Teks</FlowStep>
-</Flow>
+Kamu bisa menyimpan data dengan tipe yang tepat, dan membaca ketikan pengguna.
+
+## Sebelum mulai
+
+.NET SDK dari [materi pertama](/belajar/csharp/dasar-csharp/halo-csharp), dan folder `belajar-csharp` terbuka di VS Code bersama terminalnya.
+
+## Simpan sebuah pesanan
+
+Buat `order.cs`:
 
 ```csharp
-int level = 4;
-double speed = 2.75;
-decimal price = 19999.99m;   // akhiran m untuk decimal
-bool isOnline = true;
-string hero = "Bit";
-const int MaxLevel = 50;
-var gems = 12;               // compiler menebak: int
+string name = "Sari";
+int quantity = 3;
+const int price = 7000;
+decimal discount = 0.1m;
+bool member = true;
+
+quantity++;
+var total = quantity * price;
+
+Console.WriteLine($"{name} ({name.Length} huruf)");
+Console.WriteLine($"Total: {total}");
+Console.WriteLine($"Anggota: {member}");
+Console.WriteLine($"Setelah diskon: {total * (1 - discount)}");
+Console.WriteLine($"{7 / 2} dan {7 % 2}");
 ```
 
-<Callout type="tip">
-Untuk uang, pakai `decimal`. `double` bisa menghasilkan selisih kecil seperti `0.1 + 0.2 = 0.30000000000000004`.
-</Callout>
-
-## Dari teks ke angka
-
-Input dari `Console.ReadLine()` selalu berupa `string`. Ubah dulu sebelum dihitung:
-
-```csharp
-string text = "25";
-int age = int.Parse(text);
-Console.WriteLine(age + 1);
-
-if (int.TryParse("dua puluh", out int n))
-    Console.WriteLine(n);
-else
-    Console.WriteLine("Bukan angka");
+```bash
+dotnet run order.cs
 ```
 
 <Output>
-26
-Bukan angka
+Sari (4 huruf)
+Total: 28000
+Anggota: True
+Setelah diskon: 25200.0
+3 dan 1
 </Output>
 
-<Compare>
-<Side title="int.Parse" tone="coral">
+| Tipe | Untuk |
+|---|---|
+| `int` | Bilangan bulat |
+| `decimal` | Uang. Angkanya diakhiri `m` |
+| `double` | Bilangan dengan koma, untuk ukuran dan berat |
+| `bool` | `true` atau `false` |
+| `string` | Teks |
+| `var` | C# yang menentukan, dari nilai di kanannya |
 
-Kalau teksnya bukan angka, program **error**.
+`const` berarti nilainya tidak bisa berubah. `/` pada dua `int` membuang komanya, dan `%` memberi sisanya.
 
-</Side>
-<Side title="int.TryParse" tone="teal" good>
+Laptopmu mungkin menampilkan `25200,0` dengan koma. C# mengikuti bahasa sistemmu.
 
-Menjawab true/false dan mengisi hasilnya lewat `out`. Aman untuk input pengguna.
+## Bertanya ke pengguna
 
-</Side>
-</Compare>
-
-## Nullable: boleh kosong
+Buat `ask.cs`:
 
 ```csharp
-int? bonus = null;          // int biasa tidak boleh null
-Console.WriteLine(bonus ?? 0);
+Console.Write("Nama: ");
+string name = Console.ReadLine() ?? "";
+
+Console.Write("Jumlah: ");
+if (!int.TryParse(Console.ReadLine(), out int quantity))
+{
+    Console.WriteLine("Itu bukan angka.");
+    return;
+}
+Console.WriteLine($"{name}: Rp{quantity * 7000}");
+```
+
+```bash
+dotnet run ask.cs
 ```
 
 <Output>
-0
+Nama: Sari Dewi
+Jumlah: 3
+Sari Dewi: Rp21000
 </Output>
 
-Tanda `?` di belakang tipe berarti "boleh kosong (null)". Operator `??` memberi nilai cadangan kalau isinya null.
+`int.TryParse` memberi dua hal: berhasil atau tidak, dan angkanya lewat `out`. `?? ""` memberi teks kosong kalau tidak ada yang diketik.
+
+<Exercise id="csharp-variabel-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `CS0029: Cannot implicitly convert type 'string' to 'int'` | `ReadLine` memberi teks | `int.TryParse` |
+| `CS0131: The left-hand side of an assignment must be a variable, property or indexer` | Mengubah `const` | Hapus `const` kalau memang harus berubah |
+| `CS0664: Literal of type double cannot be implicitly converted to type 'decimal'` | `m` kurang | `0.1m` |
 
 ## Ringkasan
 
 <Recap>
 
-- Tipe utama: `int`, `double`, `decimal`, `bool`, `string`.
-- `const` untuk nilai tetap, `var` untuk tebakan tipe.
-- `int.Parse` mengubah teks jadi angka; `int.TryParse` lebih aman.
-- `int?` boleh null, `??` memberi nilai cadangan.
+- `decimal` untuk uang, `int` untuk jumlah.
+- `$"{nama}"` untuk teks dengan nilai.
+- `int.TryParse` untuk ketikan pengguna.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="csharp-variabel-01" />
-<Exercise id="csharp-variabel-02" />
+<Exercise id="csharp-variabel-04" />
+
+<Exercise id="csharp-variabel-05" />

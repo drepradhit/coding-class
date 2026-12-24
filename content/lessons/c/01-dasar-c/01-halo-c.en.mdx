@@ -1,92 +1,171 @@
 ---
-title: Hello, C!
-description: Learn the structure of a C program, the main function, printf and compiling.
+title: "Install a compiler and run your first program"
+description: "From an empty laptop to your first C program printing in the terminal."
 track: c
 module: C Basics
 order: 1
-duration: 7
 level: pemula
-exercises: [c-halo-01, c-halo-02]
 tags: [c, main, printf, compile, include]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [c-halo-03, c-halo-04, c-halo-05]
+updatedAt: 2026-12-24
 ---
 
-C was born in 1972 and is still used for operating systems, drivers and small devices. Many universities teach it first because C shows how a computer works up close.
+## Goal
 
-## Your first C program
+By the end, your laptop has a C compiler, and you have written, compiled and run a program of your own.
+
+## Before you start
+
+- A laptop or computer with Windows, macOS or Linux. A phone will not work for this course.
+- [VS Code](https://code.visualstudio.com) to write code.
+- You can open a terminal and use `cd`. If not, do [Basic commands](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar) first.
+
+## Why do you need a compiler?
+
+A computer does not understand C text. A **compiler** translates a `.c` file into a program it can run.
+
+```text
+hello.c  →  gcc  →  hello  →  run it
+(text)   (compiler) (program)
+```
+
+So every time you change the code, you compile again.
+
+## 1. Install a compiler
+
+Follow only the part for your operating system.
+
+### Windows
+
+<Steps>
+
+1. Open [msys2.org](https://www.msys2.org), download the installer and run it. Leave the folder as `C:\msys64`.
+2. Open the **MSYS2 UCRT64** app from the Start menu.
+3. Type this command and press Enter. If it asks, press Enter again to agree.
+
+   ```bash
+   pacman -S mingw-w64-ucrt-x86_64-gcc
+   ```
+
+4. Open the Start menu, search for **environment variables** and choose **Edit the system environment variables**.
+5. Press **Environment Variables**, select **Path** in the top list, press **Edit**, then **New**.
+6. Enter `C:\msys64\ucrt64\bin` and press **OK** in every window.
+7. Close every terminal and VS Code, then open them again. Only new windows see the new path.
+
+</Steps>
+
+### macOS
+
+<Steps>
+
+1. Open the **Terminal** app.
+2. Type `xcode-select --install` and press Enter.
+3. Press **Install** in the window that appears and wait until it finishes.
+
+</Steps>
+
+### Linux (Ubuntu or Debian)
+
+```bash
+sudo apt update
+sudo apt install build-essential
+```
+
+## 2. Make sure it works
+
+Open a new terminal and type:
+
+```bash
+gcc --version
+```
+
+If you see a version number, the compiler is ready. On macOS it says `Apple clang`, and that is fine. If you see `not recognized` or `command not found`, check the table under Common mistakes.
+
+## 3. Write the program
+
+<Steps>
+
+1. Create a folder named `learn-c` in Documents.
+2. In VS Code, choose **File > Open Folder** and open that folder.
+3. Create a new file named `hello.c`. It must end in `.c`.
+4. Type the code below and save it with `Ctrl` + `S` (Mac: `Command` + `S`).
+
+</Steps>
 
 ```c
 #include <stdio.h>
 
 int main(void) {
     printf("Hello, C!\n");
+    printf("Rani's shop is open.\n");
     return 0;
 }
 ```
 
+| Line | Meaning |
+|---|---|
+| `#include <stdio.h>` | Borrows the tools for printing and reading text |
+| `int main(void)` | Where the program starts |
+| `printf("...")` | Prints text |
+| `\n` | Moves to a new line |
+| `return 0;` | Tells the system the program ended without problems |
+
+## 4. Compile and run
+
+In VS Code, open **Terminal > New Terminal**. It starts inside your `learn-c` folder.
+
+```bash
+gcc -Wall hello.c -o hello
+```
+
+If it works, nothing is printed. Silence means success. `-Wall` asks for warnings and `-o hello` names the program.
+
+Then run it:
+
+| System | Command |
+|---|---|
+| macOS and Linux | `./hello` |
+| Windows (PowerShell) | `.\hello` |
+
 <Output>
 Hello, C!
+Rani's shop is open.
 </Output>
 
-<Flow>
-<FlowStep icon="search" title="#include">Bring in the input/output library</FlowStep>
-<FlowStep icon="home" title="main()">The program's front door</FlowStep>
-<FlowStep icon="terminal" title="printf">Show text</FlowStep>
-<FlowStep icon="check" title="return 0">Finished without errors</FlowStep>
-</Flow>
+## 5. Break it on purpose
 
-<Chat>
-<Say who="kamu">What's `\n`?</Say>
-<Say who="bit">A **new line**. Without it, the next text sticks to the same line.</Say>
-</Chat>
+Delete the semicolon after `printf("Hello, C!\n")`, save and compile again. You will see a message like this:
 
-## C must be compiled
+```text
+hello.c:4:26: error: expected ';' after expression
+```
 
-<Compare>
-<Side title="Python / JS" tone="sky" good>
+Read it from the left: file `hello.c`, **line 4**, character 26, then the problem. The wording in `gcc` may differ a little. Put the semicolon back, compile and run again.
 
-An interpreter reads the code and runs it directly.
+## Common mistakes
 
-</Side>
-<Side title="C" tone="sun" good>
-
-A **compiler** first translates the code into a program file, which you then run.
-
-</Side>
-</Compare>
-
-<Steps>
-
-1. Save the code as `hello.c`.
-2. Compile: `gcc hello.c -o hello`
-3. Run: `./hello` (Windows: `hello.exe`)
-
-</Steps>
-
-C can't run in this browser, so every example comes with the **Output** you'd see on your computer. To try it yourself, install `gcc` or use an online compiler.
-
-## Writing rules
-
-- Every statement ends with a semicolon `;`.
-- Blocks are wrapped in curly braces.
-- Comments: `// one line` or `/* several lines */`.
-
-<Chat>
-<Say who="komputer">`error: expected ';' before 'return'`</Say>
-<Say who="bit">A missing semicolon is the most common C error. Check the line above the one it points to.</Say>
-</Chat>
+| Message | Cause | Fix |
+|---|---|---|
+| `gcc` is not recognized | The path is not set, or the terminal was not reopened | Repeat steps 4 to 7 of the Windows part |
+| `no such file or directory: 'hello.c'` | The terminal is in another folder, or the file is not saved | Type `ls`. You should see `hello.c` |
+| You still get the old result | You ran it without compiling again | Save, compile, then run |
+| `undefined reference to main`, or `_main` not found | `main` is misspelled, or the file was empty when compiled | Check the spelling of `main`, then save the file |
 
 ## Summary
 
 <Recap>
 
-- A C program starts at `main()`; `#include <stdio.h>` gives you `printf`.
-- C is compiled first (for example with `gcc`), then run.
-- End statements with `;` and group them with curly braces.
+- A compiler turns a `.c` file into a program.
+- The order is always: save, compile, run.
+- Error messages name a line number. Start reading there.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-halo-01" />
-<Exercise id="c-halo-02" />
+<Exercise id="c-halo-03" />
+
+<Exercise id="c-halo-04" />
+
+<Exercise id="c-halo-05" />

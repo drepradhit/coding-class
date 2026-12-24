@@ -1,0 +1,77 @@
+---
+title: "Cross-site scripting"
+description: "Find input that turns into code in someone else's browser, and stop it on output."
+track: cyber
+module: "Application defense"
+order: 3
+duration: 20
+level: pemula
+exercises: [cyber-p4-l03-02, cyber-p4-l03-03]
+tags: [cyber, defense]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can tell input shown as text from input run as code, and you know the fix.
+
+## Before you start
+
+You know that HTML uses `<` and `>`. That is enough.
+
+## Three kinds of XSS
+
+| Kind | The code comes from | Victim |
+|---|---|---|
+| Reflected | A clicked address | Whoever opens that link |
+| Stored | Saved data, such as a comment | Every visitor |
+| DOM | Page JavaScript that writes input into HTML | Whoever opens that page |
+
+Code running on the shop's page can do whatever its visitor can, such as change an email or read orders.
+
+## Look at the raw result
+
+<Run cmd={"curl -G --data-urlencode \"q=<b>bolu</b>\" http://toko.lab/cari\ncurl -G --data-urlencode \"q=<b>bolu</b>\" http://aman.lab/cari"} />
+
+On the weak shop `<b>` comes out intact. A browser would make the text bold, and would run a `<script>`. On the safe shop `<` becomes `&lt;`, so the browser only displays it.
+
+## The fix in code
+
+```js
+element.innerHTML = comment;    // Weak: read as HTML
+element.textContent = comment;  // Right: read as text
+```
+
+In React, `{comment}` is already safe. Watch out for `dangerouslySetInnerHTML`.
+
+If users really may use bold and italics, clean the HTML with a library such as DOMPurify. Add a **Content Security Policy** as a second layer.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p4-l03-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Blocking only the word `script` | Other tags can run code too, for example through `onerror` |
+| Escaping when saving | Escape on **output**, for the place it appears |
+| Using proof that steals real cookies | `alert(1)` or `<b>` is enough |
+
+## Summary
+
+<Recap>
+
+- XSS happens when input is displayed as HTML.
+- Escape on output. `textContent` and React's `{}` do it.
+- CSP and `HttpOnly` cookies limit damage; they do not replace the fix.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p4-l03-03" />

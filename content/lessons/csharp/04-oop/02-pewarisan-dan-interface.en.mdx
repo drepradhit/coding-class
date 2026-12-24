@@ -1,116 +1,132 @@
 ---
-title: Inheritance, Interfaces, and Enums
-description: Derive classes with virtual and override, define contracts with interfaces, and name choices with enums.
+title: "Interfaces, Inheritance and Enums"
+description: "One list for different things, and choices with a name."
 track: csharp
 module: Object-Oriented Programming
 order: 2
-duration: 9
 level: menengah
-exercises: [csharp-warisan-01, csharp-warisan-02]
 tags: [inheritance, virtual, override, abstract, interface, enum, polymorphism]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [csharp-warisan-03, csharp-warisan-04, csharp-warisan-05]
+updatedAt: 2026-12-24
 ---
 
-## Inheritance with virtual and override
+## Goal
+
+You can keep different things in one list and give names to choices.
+
+## Before you start
+
+The .NET SDK from the [first lesson](/belajar/csharp/dasar-csharp/halo-csharp), and the folder `learn-csharp` open in VS Code together with its terminal.
+
+## One list, many kinds
+
+Create `shapes.cs`:
 
 ```csharp
-abstract class Shape
+IProduct[] order = [new PlainCake(), new BirthdayCake(), new GiftBox(4)];
+foreach (IProduct product in order)
 {
-    public abstract double Area();
-    public virtual string Describe() => $"A shape with area {Area():0.##}";
+    Console.WriteLine($"{product.Label}: {product.Price}");
 }
 
-class Rect : Shape
+interface IProduct
 {
-    public double W { get; init; }
-    public double H { get; init; }
-    public override double Area() => W * H;
+    int Price { get; }
+    string Label { get; }
 }
 
-class Circle : Shape
+class PlainCake : IProduct
 {
-    public double R { get; init; }
-    public override double Area() => Math.PI * R * R;
-    public override string Describe() => "Circle, " + base.Describe();
+    public virtual int Price => 7000;
+    public string Label => "Cake";
 }
 
-Shape[] shapes = { new Rect { W = 3, H = 4 }, new Circle { R = 1 } };
-foreach (var s in shapes)
-    Console.WriteLine(s.Describe());
+class BirthdayCake : PlainCake
+{
+    public override int Price => 70000;
+}
+
+class GiftBox(int cakes) : IProduct
+{
+    public int Price => cakes * 7000 + 5000;
+    public string Label => "Box";
+}
+```
+
+```bash
+dotnet run shapes.cs
 ```
 
 <Output>
-A shape with area 12
-Circle, A shape with area 3.14
+Cake: 7000
+Cake: 70000
+Box: 33000
 </Output>
 
-<Flow>
-<FlowStep icon="puzzle" title="abstract">Children must fill it in</FlowStep>
-<FlowStep icon="fix" title="virtual">Children may replace it</FlowStep>
-<FlowStep icon="code" title="override">The child's version</FlowStep>
-<FlowStep icon="home" title="base.">Call the parent's version</FlowStep>
-</Flow>
+| You write | Meaning |
+|---|---|
+| `interface IProduct` | A promise: every product has a price and a label. Its name starts with `I` |
+| `: IProduct` | This class keeps the promise |
+| `virtual` | A class that inherits it may replace it |
+| `: PlainCake` | Inherits everything it has |
+| `override` | Replaces what was inherited |
 
-## interface: a contract of abilities
+The loop does not know which is a cake and which is a box. The object's own version runs.
 
-```csharp
-interface IDamageable
-{
-    int Hp { get; }
-    void TakeHit(int amount);
-}
+## An enum is a choice with a name
 
-class Crate : IDamageable
-{
-    public int Hp { get; private set; } = 30;
-    public void TakeHit(int amount) => Hp = Math.Max(0, Hp - amount);
-}
-```
-
-<Compare>
-<Side title="Parent class" tone="sky">
-
-Only **one**. Brings shared data and behavior.
-
-</Side>
-<Side title="Interface" tone="teal">
-
-As **many** as you like: `class Player : Character, IDamageable, ISaveable`. Interface names start with `I`.
-
-</Side>
-</Compare>
-
-## enum: named choices
+Create `payment.cs`:
 
 ```csharp
-enum Weather { Sunny, Rainy, Stormy }
-
-Weather today = Weather.Rainy;
-string advice = today switch
+string Describe(Payment payment) => payment switch
 {
-    Weather.Sunny => "Bring a hat",
-    Weather.Rainy => "Bring an umbrella",
-    _ => "Stay home",
+    Payment.Cash => "Cash",
+    Payment.Transfer => "Transfer",
+    _ => throw new ArgumentOutOfRangeException(nameof(payment)),
 };
-Console.WriteLine(advice);
+
+Console.WriteLine(Describe(Payment.Cash));
+Console.WriteLine(Payment.Transfer);
+Console.WriteLine((int)Payment.Transfer);
+
+enum Payment { Cash, Transfer }
+```
+
+```bash
+dotnet run payment.cs
 ```
 
 <Output>
-Bring an umbrella
+Cash
+Transfer
+1
 </Output>
+
+Without an enum, people write `"cash"`, `"Cash"` and `"CASH"` for the same thing. With an enum, a typo is refused at once. Inside, an enum is a number that starts at 0. That is why the `_` is still there, for numbers without a name.
+
+<Exercise id="csharp-warisan-03" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `CS0535: 'Candle' does not implement interface member 'IProduct.Price'` | The promise is not kept | Write `public int Price` |
+| `CS0506: cannot override inherited member ... because it is not marked virtual` | The parent does not allow it | Add `virtual` in the parent |
+| The parent's version runs | A missing `override` | Write `override` |
 
 ## Summary
 
 <Recap>
 
-- `class B : A` inherits from A. `virtual` may be replaced, `abstract` must be, both with `override`.
-- `base.Method()` calls the parent's version.
-- An interface (`IName`) is a contract; one class can fulfil many.
-- `enum` names a fixed set of choices.
+- An interface holds promises, a class keeps them.
+- `virtual` allows, `override` replaces.
+- An enum gives names to choices.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="csharp-warisan-01" />
-<Exercise id="csharp-warisan-02" />
+<Exercise id="csharp-warisan-04" />
+
+<Exercise id="csharp-warisan-05" />

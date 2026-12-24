@@ -1,126 +1,281 @@
 ---
-title: Forms and Validation
-description: Submit forms safely with CSRF, validate input, show error messages, and refill old values.
+title: "Forms and Validation"
+description: "Add, change and delete cakes on a page, with clear messages when the input is wrong."
 track: laravel
 module: Building an App
 order: 1
-duration: 11
 level: menengah
-exercises: [laravel-form-01, laravel-form-02, laravel-form-03]
 tags: [form, validation, csrf, old, error, redirect]
-updatedAt: 2026-12-06
+duration: 35
+exercises: [laravel-form-04, laravel-form-05, laravel-form-06, laravel-form-07]
+updatedAt: 2026-12-24
 ---
 
-## A new-post form
+## Goal
 
-```blade
-{{-- resources/views/posts/create.blade.php --}}
-<x-layout title="Write">
-  <form method="POST" action="{{ route('posts.store') }}">
-    @csrf
+Rani can manage the menu from a browser, without Tinker.
 
-    <label for="title">Title</label>
-    <input id="title" name="title" value="{{ old('title') }}">
-    @error('title')
-      <p class="error">{{ $message }}</p>
-    @enderror
+## Before you start
 
-    <label for="body">Body</label>
-    <textarea id="body" name="body">{{ old('body') }}</textarea>
-    @error('body')
-      <p class="error">{{ $message }}</p>
-    @enderror
+You carry on with the project `cake-shop` from the earlier lessons. No project yet? Start at [Install Laravel](/belajar/laravel/mulai-laravel/kenalan-laravel). Open its folder in VS Code, run `php artisan serve` in one terminal, and use a second one for other commands.
 
-    <button>Publish</button>
-  </form>
-</x-layout>
-```
+## Seven actions, always the same
 
-<Flow>
-<FlowStep icon="check" title="@csrf">A secret token, required on every POST form</FlowStep>
-<FlowStep icon="list" title="old('title')">Refills the field when validation fails</FlowStep>
-<FlowStep icon="bug" title="@error">A message under the wrong input</FlowStep>
-</Flow>
-
-<Callout type="important">
-Without `@csrf`, Laravel rejects the form with a **419 Page Expired** page. The token stops other sites from submitting forms on your users' behalf.
-</Callout>
-
-## Validating in the controller
+Managing data almost always takes these seven actions. One line in the routes creates them all:
 
 ```php
-public function store(Request $request)
+Route::resource('cakes', CakeController::class);
+```
+
+| Method and address | Action | Its job |
+|---|---|---|
+| GET `/cakes` | `index` | The list |
+| GET `/cakes/create` | `create` | An empty form |
+| POST `/cakes` | `store` | Save a new one |
+| GET `/cakes/1` | `show` | One cake |
+| GET `/cakes/1/edit` | `edit` | A filled form |
+| PUT `/cakes/1` | `update` | Save changes |
+| DELETE `/cakes/1` | `destroy` | Delete |
+
+## 1. The routes
+
+Replace the contents of `routes/web.php`:
+
+```php
+<?php
+
+use App\Http\Controllers\CakeController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/cakes');
+Route::resource('cakes', CakeController::class);
+```
+
+## 2. The controller
+
+Replace the contents of `app/Http/Controllers/CakeController.php`:
+
+```php
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Cake;
+use App\Models\Category;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+class CakeController extends Controller
 {
-    $data = $request->validate([
-        'title' => 'required|max:100',
-        'body'  => 'required|min:20',
-        'slug'  => 'required|alpha_dash|unique:posts,slug',
-    ]);
+    public function index()
+    {
+        return view('cakes.index', ['cakes' => Cake::with('category')->orderBy('name')->get()]);
+    }
 
-    $post = Post::create($data);
+    public function show(Cake $cake)
+    {
+        return view('cakes.show', ['cake' => $cake]);
+    }
 
-    return redirect()
-        ->route('posts.show', $post)
-        ->with('status', 'Post published!');
+    public function create()
+    {
+        return view('cakes.form', ['cake' => new Cake(), 'categories' => Category::orderBy('name')->get()]);
+    }
+
+    public function store(Request $request)
+    {
+        $cake = Cake::create($this->check($request));
+
+        return redirect()->route('cakes.show', $cake)->with('status', 'Cake added.');
+    }
+
+    public function edit(Cake $cake)
+    {
+        return view('cakes.form', ['cake' => $cake, 'categories' => Category::orderBy('name')->get()]);
+    }
+
+    public function update(Request $request, Cake $cake)
+    {
+        $cake->update($this->check($request, $cake));
+
+        return redirect()->route('cakes.show', $cake)->with('status', 'Changes saved.');
+    }
+
+    public function destroy(Cake $cake)
+    {
+        $cake->delete();
+
+        return redirect()->route('cakes.index')->with('status', 'Cake deleted.');
+    }
+
+    private function check(Request $request, ?Cake $cake = null): array
+    {
+        return $request->validate([
+            'name' => ['required', 'string', 'max:100', Rule::unique('cakes')->ignore($cake)],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'price' => ['required', 'integer', 'min:1'],
+            'stock' => ['required', 'integer', 'min:0'],
+            'category_id' => ['nullable', 'exists:categories,id'],
+        ]);
+    }
 }
 ```
 
-<Compare>
-<Side title="Validation passes" tone="teal" good>
+The important part is `check()`. `validate` checks the input. If something is wrong, Laravel goes back to the form with the messages, and the code below it does not run.
 
-`$data` holds only the validated fields. The code moves on to `create` and `redirect`.
+| Rule | Meaning |
+|---|---|
+| `required`, `nullable` | Must be there, may be empty |
+| `integer`, `min:1` | A whole number, at least 1 |
+| `max:100` | Text of at most 100 letters |
+| `Rule::unique('cakes')->ignore($cake)` | No other cake has this name |
+| `exists:categories,id` | The category does exist |
 
-</Side>
-<Side title="Validation fails" tone="coral">
+## 3. One form for two pages
 
-Laravel stops at the `validate` line, returns to the form, and brings the error messages and old input along.
+Create `resources/views/cakes/form.blade.php`:
 
-</Side>
-</Compare>
+```html
+<x-layout :title="$cake->exists ? 'Edit cake' : 'New cake'">
+    <form method="POST" action="{{ $cake->exists ? route('cakes.update', $cake) : route('cakes.store') }}">
+        @csrf
+        @if ($cake->exists)
+            @method('PUT')
+        @endif
 
-Common rules: `required`, `max:100`, `min:8`, `email`, `numeric`, `confirmed`, `unique:table,column`, `exists:table,column`, `image`, `nullable`.
+        <p>
+            <label>Name: <input name="name" value="{{ old('name', $cake->name) }}"></label>
+            @error('name') <strong>{{ $message }}</strong> @enderror
+        </p>
+        <p>
+            <label>Price: <input name="price" type="number" value="{{ old('price', $cake->price) }}"></label>
+            @error('price') <strong>{{ $message }}</strong> @enderror
+        </p>
+        <p>
+            <label>Stock: <input name="stock" type="number" value="{{ old('stock', $cake->stock ?? 0) }}"></label>
+            @error('stock') <strong>{{ $message }}</strong> @enderror
+        </p>
+        <p>
+            <label>Category:
+                <select name="category_id">
+                    <option value="">-</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected(old('category_id', $cake->category_id) == $category->id)>
+                            {{ $category->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </label>
+        </p>
+        <p><label>Description: <textarea name="description">{{ old('description', $cake->description) }}</textarea></label></p>
 
-## One-time messages
-
-```blade
-@if (session('status'))
-  <div class="alert">{{ session('status') }}</div>
-@endif
+        <button>Save</button>
+    </form>
+</x-layout>
 ```
 
-`->with('status', ...)` keeps the message for just the **next** request, perfect for "saved successfully" notices.
+| You write | Meaning |
+|---|---|
+| `@csrf` | A secret code, so other sites cannot send this form |
+| `@method('PUT')` | HTML forms only know GET and POST. This tells Laravel what you mean |
+| `old('name', ...)` | What was typed before, when the form comes back with a mistake |
+| `@error('name')` | Show the message for this field |
 
-## Updating and deleting
+## 4. Buttons and messages
 
-Browsers only know GET and POST. For PUT and DELETE, Blade adds a hidden field:
+Add a link and a success message to `resources/views/components/layout.blade.php`:
 
-```blade
-<form method="POST" action="{{ route('posts.update', $post) }}">
-  @csrf
-  @method('PUT')
-  ...
-</form>
+```html
+@props(['title'])
 
-<form method="POST" action="{{ route('posts.destroy', $post) }}">
-  @csrf
-  @method('DELETE')
-  <button>Delete</button>
-</form>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title }} | Rani's Shop</title>
+</head>
+<body>
+    <nav>
+        <a href="{{ route('cakes.index') }}">Menu</a>
+        <a href="{{ route('cakes.create') }}">New cake</a>
+    </nav>
+
+    @if (session('status'))
+        <p role="status">{{ session('status') }}</p>
+    @endif
+
+    <h1>{{ $title }}</h1>
+
+    {{ $slot }}
+</body>
+</html>
 ```
+
+And edit and delete buttons to `resources/views/cakes/show.blade.php`:
+
+```html
+<x-layout :title="$cake->name">
+    <p><x-price :amount="$cake->price" /></p>
+    <p>Stock: {{ $cake->stock }}</p>
+    <p>{{ $cake->description }}</p>
+
+    <a href="{{ route('cakes.edit', $cake) }}">Edit</a>
+    <form method="POST" action="{{ route('cakes.destroy', $cake) }}">
+        @csrf
+        @method('DELETE')
+        <button>Delete</button>
+    </form>
+</x-layout>
+```
+
+## 5. Try everything
+
+<Steps>
+
+1. Click **New cake**, leave the name empty, set the price to `0`, then save. Two messages appear, and the other fields keep their contents.
+2. Fill it in correctly. You move to that cake's page, with the text "Cake added."
+3. Reload. The message is gone, and there is no second cake.
+4. Change its price. Then delete the cake.
+
+</Steps>
+
+To write your own messages, send them as the second value: `validate([...], ['name.required' => 'Please enter a name.'])`.
+
+## Why both `$fillable` and `validate`?
+
+Imagine a table of users with a column `is_admin`, and you write `User::create($request->all())`. Anyone can add `is_admin=1` to what they send. Two fences prevent it:
+
+- `validate` only gives back the fields you named.
+- `$fillable` refuses columns that are not on the list.
+
+Never use `$request->all()` to save data.
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `419 Page Expired` | `@csrf` is missing | Add it inside the `<form>` |
+| The form does nothing and shows no message | There is no `@error` for the field that is wrong | `{{ dump($errors->all()) }}` shows them all |
+| `The PUT method is not supported` | The form goes to the wrong address | `route('cakes.update', $cake)` |
+| "The name has already been taken" when you change the price | `ignore($cake)` is missing | Use `Rule::unique('cakes')->ignore($cake)` |
 
 ## Summary
 
 <Recap>
 
-- Every POST form needs `@csrf`; PUT/DELETE also need `@method`.
-- `$request->validate([...])` checks input and returns to the form when it fails.
-- `@error('field')` + `$message` show the message; `old('field')` refills it.
-- `redirect()->route(...)->with(...)` redirects and carries a one-time message.
+- `Route::resource` creates seven routes.
+- `validate` checks, `@error` and `old()` show it again.
+- `@csrf` in every form, `@method` for PUT and DELETE.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="laravel-form-01" />
-<Exercise id="laravel-form-02" />
-<Exercise id="laravel-form-03" />
+<Exercise id="laravel-form-04" />
+
+<Exercise id="laravel-form-05" />
+
+<Exercise id="laravel-form-06" />
+
+<Exercise id="laravel-form-07" />

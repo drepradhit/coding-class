@@ -1,100 +1,131 @@
 ---
-title: Operators and Input
-description: Calculate with C operators and read keyboard input with scanf.
+title: "Calculate and read input"
+description: "Build a tiny cash register that works out a total and the change from typed numbers."
 track: c
 module: C Basics
 order: 3
-duration: 7
 level: pemula
-exercises: [c-input-01, c-input-02]
 tags: [operators, scanf, input, increment]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [c-input-03, c-input-04, c-input-05]
+updatedAt: 2026-12-24
 ---
 
-## Operators you'll use a lot
+## Goal
 
-<Flow>
-<FlowStep icon="cpu" title="+ - * / %">Arithmetic</FlowStep>
-<FlowStep icon="search" title="== != > <">Comparison, giving 1 or 0</FlowStep>
-<FlowStep icon="puzzle" title="&& || !">Logic: and, or, not</FlowStep>
-<FlowStep icon="fix" title="++ -- +=">Short add/subtract</FlowStep>
-</Flow>
+You can read numbers from the keyboard with `scanf` and avoid the whole-number division trap.
+
+## Before you start
+
+Create a file `cashier.c` in your `learn-c` folder.
+
+## Operators
+
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `+` `-` `*` | Add, subtract, multiply | `3 * 4` | `12` |
+| `/` | Divide | `7 / 2` | `3` |
+| `%` | Remainder | `7 % 2` | `1` |
+
+Notice that `7 / 2` gives `3`, not `3.5`. When both numbers are whole, C drops the fraction. Write `7 / 2.0` if you need `3.5`.
+
+## Reading a number
 
 ```c
-int score = 10;
-score += 5;   // score = score + 5
-score++;      // score = score + 1
-printf("%d\n", score);
-printf("%d\n", 17 % 5);
-printf("%d\n", score > 10 && score < 20);
+int amount;
+scanf("%d", &amount);
 ```
 
-<Output>
-16
-2
-1
-</Output>
+`&` means "address of". `scanf` must know **where** to store the number. The pointer lesson explains why. For now, remember: `scanf` for numbers always takes `&`.
 
-<Chat>
-<Say who="kamu">Why does a comparison give 1?</Say>
-<Say who="bit">Classic C has no built-in boolean type. True = `1`, false = `0`. Since C99 there's `<stdbool.h>` with `true` and `false`.</Say>
-</Chat>
-
-## Reading input with scanf
+## A tiny cash register
 
 ```c
 #include <stdio.h>
 
 int main(void) {
-    int age;
-    char name[30];
+    int amount, price, paid;
 
-    printf("Name: ");
-    scanf("%29s", name);
-    printf("Age: ");
-    scanf("%d", &age);
+    printf("How many: ");
+    if (scanf("%d", &amount) != 1) return 1;
+    printf("Price each: ");
+    if (scanf("%d", &price) != 1) return 1;
 
-    printf("Hi %s, next year you'll be %d\n", name, age + 1);
+    int total = amount * price;
+    printf("Total: %d\n", total);
+
+    printf("Cash received: ");
+    if (scanf("%d", &paid) != 1) return 1;
+    printf("Change: %d\n", paid - total);
+    return 0;
+}
+```
+
+`scanf` reports how many numbers it could read. `!= 1` means the person did not type a number, so the program stops.
+
+Type `3`, `15`, then `50`:
+
+<Output>
+How many: 3
+Price each: 15
+Total: 45
+Cash received: 50
+Change: 5
+</Output>
+
+## Change in bills
+
+`/` and `%` work as a pair. For a change of 5 in bills of 2:
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int change = 5;
+    printf("Bills of 2: %d\n", change / 2);
+    printf("Left: %d\n", change % 2);
     return 0;
 }
 ```
 
 <Output>
-Name: Rudi
-Age: 18
-Hi Rudi, next year you'll be 19
+Bills of 2: 2
+Left: 1
 </Output>
 
-<Compare>
-<Side title="Numbers" tone="sky" good>
+## Change it
 
-`scanf("%d", &age);`
+<Steps>
 
-Use `&` (the variable's address).
+1. Add a wrapping fee of 2 to the total.
+2. Enter too little cash, such as `10`. What does it print? We fix that in the next lesson.
+3. Type `abc` as the amount. The program should stop instead of calculating with a strange number.
 
-</Side>
-<Side title="Text" tone="sun" good>
+</Steps>
 
-`scanf("%29s", name);`
+## Common mistakes
 
-A text array takes no `&`. Limit its length so it can't overflow.
-
-</Side>
-</Compare>
-
-`&` means "memory address". You'll get to know it better in the pointers lesson.
+| What you see | Cause | Fix |
+|---|---|---|
+| The program crashes after you type a number | `&` is missing in `scanf` | Write `&amount` |
+| An average is always whole | A whole number divided by a whole number | Divide by `2.0`, or use `double` |
+| Wrong total: `2 + 3 * 4` gives 14 | Multiplication comes before addition | Use parentheses: `(2 + 3) * 4` |
+| `%lf` and `%f` mixed up | `scanf` needs `%lf` for a `double` | `scanf("%lf", &weight)`, then `printf("%f", weight)` |
 
 ## Summary
 
 <Recap>
 
-- Operators: arithmetic, comparison (1/0), logic `&& || !`, and shortcuts `++ += -=`.
-- `scanf` reads input; number variables get `&`, text arrays don't.
-- `%s` in `scanf` stops at a space; limit the length like `%29s`.
+- Whole divided by whole stays whole. Get the remainder with `%`.
+- `scanf` uses `&` to know where to store a number.
+- Check the result of `scanf` so bad input never enters a calculation.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="c-input-01" />
-<Exercise id="c-input-02" />
+<Exercise id="c-input-03" />
+
+<Exercise id="c-input-04" />
+
+<Exercise id="c-input-05" />

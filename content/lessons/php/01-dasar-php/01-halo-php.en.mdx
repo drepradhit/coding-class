@@ -1,95 +1,181 @@
 ---
-title: Hello, PHP
-description: How PHP works on the server, PHP tags, echo, mixing PHP into HTML, and running files with the built-in server.
+title: "Install PHP and Make Your First Page"
+description: "From an empty laptop to your first web page made by PHP."
 track: php
 module: PHP Basics
 order: 1
-duration: 8
 level: pemula
-exercises: [php-halo-01, php-halo-02]
 tags: [php, echo, server, php tag, php -S]
-updatedAt: 2026-12-06
+duration: 25
+exercises: [php-halo-04, php-halo-05, php-halo-06, php-halo-07]
+updatedAt: 2026-12-24
 ---
 
-## A language that works in the kitchen
+## Goal
 
-<Scene action="wave" say="I work behind the scenes!">
-Visitors only see the dish (HTML). PHP is the cook in the server's kitchen: it prepares the page to order, then serves the result.
-</Scene>
+Your laptop can run PHP, and you see a page you made yourself in the browser.
 
-<Flow>
-<FlowStep icon="desktop" title="Browser">Asks for `/index.php`</FlowStep>
-<FlowStep icon="cpu" title="Server">Runs the PHP code</FlowStep>
-<FlowStep icon="code" title="Result">Plain HTML</FlowStep>
-<FlowStep icon="desktop" title="Browser">Shows the page</FlowStep>
-</Flow>
+## Before you start
 
-## Your first program
+- A laptop with Windows, macOS or Linux.
+- [VS Code](https://code.visualstudio.com) to write code.
+- You can open a terminal and use `cd`. Not yet? First do [Basic commands](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+- Basic HTML from the [HTML](/belajar/html) course.
+
+## What does PHP do?
+
+HTML is the same for everyone. PHP **makes** HTML that differs per person: your name, what is in your cart, your orders.
+
+```text
+browser  →  asks for a page  →  the server runs PHP
+browser  ←  finished HTML    ←  the server
+```
+
+The browser never sees your PHP code, only the result. That is why a PHP page has to go through a server and does not open with a double click.
+
+## 1. Install PHP
+
+This is the way the makers of Laravel recommend. It installs PHP and Composer together. Follow the part for your system.
+
+### Windows
+
+<Steps>
+
+1. Open the Start menu, type **PowerShell**, right-click it and choose **Run as administrator**.
+2. Paste this command and press Enter:
+
+   ```powershell
+   Set-ExecutionPolicy Bypass -Scope Process -Force; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows'))
+   ```
+
+3. Wait until it is done. Then close PowerShell.
+
+</Steps>
+
+### macOS
+
+```bash
+/bin/bash -c "$(curl -fsSL https://php.new/install/mac)"
+```
+
+### Linux
+
+```bash
+/bin/bash -c "$(curl -fsSL https://php.new/install/linux)"
+```
+
+## 2. Check that it works
+
+Close all terminals and VS Code, then open them again. Type:
+
+```bash
+php --version
+```
+
+Do you see `PHP 8.` followed by more numbers? PHP is ready. This course needs version 8.3 or newer.
+
+## 3. Your first program
+
+<Steps>
+
+1. Make a folder `learn-php` in Documents.
+2. In VS Code choose **File → Open Folder** and open that folder.
+3. Create a file `hello.php`, put the code below in it and save.
+
+</Steps>
 
 ```php
 <?php
-echo "Hello, world!";
-echo "<br>";
-echo "PHP version " . PHP_VERSION;
+echo "Hello, PHP!\n";
+echo "Rani's cake shop is open.\n";
+```
+
+| You write | Meaning |
+|---|---|
+| `<?php` | From here on, this is PHP code |
+| `echo` | Send this text as the result |
+| `\n` | A new line, in the terminal |
+| `;` | The end of a command. Required |
+
+In VS Code open **Terminal → New Terminal** and run:
+
+```bash
+php hello.php
 ```
 
 <Output>
-Hello, world!
-PHP version 8.3.14
+Hello, PHP!
+Rani's cake shop is open.
 </Output>
 
-PHP code sits between `<?php` and `?>`. Every statement ends with a semicolon. When a file holds only PHP, the closing `?>` can (and should) be left out.
+## 4. Your first web page
 
-## PHP inside HTML
+Create a file `index.php` in the same folder:
 
 ```php
 <!DOCTYPE html>
-<html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rani's Shop</title>
+</head>
 <body>
-  <h1>Senja Coffee Shop</h1>
-  <p>Time now: <?= date('H:i') ?></p>
-  <?php if (date('H') < 12): ?>
-    <p>Good morning, grab breakfast!</p>
-  <?php endif; ?>
+  <h1>Rani's Cake Shop</h1>
+  <p>Today is <?= date("d-m-Y") ?>.</p>
+  <p>3 donuts: Rp<?= 3 * 7000 ?></p>
 </body>
 </html>
 ```
 
-`<?= ... ?>` is a short way to print one value, the same as `<?php echo ... ?>`.
+`<?= ... ?>` is short for `<?php echo ... ?>`. Everything outside those marks is sent as it is.
 
-## Running PHP on your computer
+Start PHP's built-in server:
 
 ```bash
-php -v                     # check PHP is installed
-php hello.php              # run it in the terminal
-php -S localhost:8000      # built-in server, open it in a browser
+php -S localhost:8000
 ```
 
-<Callout type="tip">
-The built-in `php -S` server is enough for learning. Real projects usually run on Apache or Nginx, or on handy bundles like Laragon and XAMPP.
-</Callout>
+Open [http://localhost:8000](http://localhost:8000) in your browser. You see today's date and `Rp21000`.
 
-## Comments
+Right-click the page and choose **View page source**. There is no PHP in it, only the result.
 
-```php
-// a one-line comment
-# also one line
-/* a comment
-   over several lines */
+The server now uses this terminal. Press `Ctrl` + `C` to stop it, or open a second terminal for other commands. After changing code, just save and reload the page.
+
+## 5. Break it on purpose
+
+Remove the semicolon on line 2 of `hello.php`, save, and run `php hello.php`:
+
+```text
+Parse error: syntax error, unexpected token "echo", expecting "," or ";" in hello.php on line 3
 ```
+
+PHP stopped at **line 3**, where it met an `echo` it did not expect. The mistake is right before that, at the end of line 2. Put the semicolon back.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `php` is not recognized, or `command not found` | You did not reopen the terminal | Close all terminals and VS Code, open them again |
+| The code itself shows in the browser | You opened the file directly (`file://`) | Use the address `http://localhost:8000` |
+| `Could not open input file: hello.php` | The terminal is in another folder | Type `ls`. You should see `hello.php` |
+| `Address already in use` | Another server uses number 8000 | Use `php -S localhost:8001` |
 
 ## Summary
 
 <Recap>
 
-- PHP runs on the server and sends HTML to the browser.
-- Code goes between `<?php` and `?>`; statements end with `;`.
-- `echo` prints; `<?= $x ?>` prints inside HTML.
-- `php -S localhost:8000` starts a server for learning.
+- PHP runs on the server and sends HTML. The browser only sees the result.
+- `php file.php` is for the terminal, `php -S localhost:8000` for the browser.
+- Code starts with `<?php`. `<?= ... ?>` shows one value inside HTML.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="php-halo-01" />
-<Exercise id="php-halo-02" />
+<Exercise id="php-halo-04" />
+
+<Exercise id="php-halo-05" />
+
+<Exercise id="php-halo-06" />
+
+<Exercise id="php-halo-07" />

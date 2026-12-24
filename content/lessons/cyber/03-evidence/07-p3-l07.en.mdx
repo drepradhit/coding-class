@@ -1,0 +1,79 @@
+---
+title: "Comparer and proof of change"
+description: "Find small differences between two responses that look alike."
+track: cyber
+module: "Reading evidence"
+order: 7
+duration: 15
+level: pemula
+exercises: [cyber-p3-l07-02, cyber-p3-l07-03]
+tags: [cyber, evidence]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can compare two responses and tell real clues from normal changes.
+
+## Before you start
+
+You already know `diff`. In Burp the same job is done by **Comparer**.
+
+## Example: a login message that leaks
+
+Two failed logins should look the same. If they do not, someone can try many names and learn who has an account. This is **user enumeration**.
+
+<Run cmd={"curl -d \"user=siti&password=x\" http://toko.lab/login\ncurl -d \"user=tono&password=x\" http://toko.lab/login"} />
+
+One says the password is wrong (*Password salah*), the other says the user was not found (*User tidak ditemukan*). So `siti` has an account and `tono` does not.
+
+## Using Comparer in Burp
+
+<Steps>
+
+1. In **Repeater**, send the first login. Right-click the **response** and choose **Send to Comparer**.
+2. Change the user name, send again, and **Send to Comparer** too.
+3. Open the **Comparer** tab. The last two items are selected as **L** and **R**.
+4. Read the highlighted part. That is the difference.
+
+</Steps>
+
+## Normal differences
+
+Not every difference means something. These change by themselves:
+
+- the time in the `Date` header
+- request numbers or random numbers
+- a fresh session cookie
+
+To test it, send the **exact same** request twice. Whatever still changes is not caused by your input.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p3-l07-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Changing user and password together | Change only the user; keep the password |
+| Comparing only the visible text | Compare status, length and headers too |
+| Trying hundreds of names as proof | Two are enough: one that exists, one that does not |
+
+## Summary
+
+<Recap>
+
+- Comparer and `diff` show what differs.
+- Failed login messages must be the same for every account.
+- Send the same request twice to learn which changes are normal.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p3-l07-03" />

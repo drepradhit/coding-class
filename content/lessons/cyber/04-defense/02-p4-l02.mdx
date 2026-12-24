@@ -1,33 +1,87 @@
 ---
 title: "SQL injection"
-description: "Kenali cara aplikasi menjaga struktur SQL saat nama mengandung tanda kutip."
+description: "Lihat bagaimana tanda kutip bisa mengubah perintah database, dan perbaiki dengan parameter."
 track: cyber
 module: "Pertahanan aplikasi"
 order: 2
-duration: 10
-level: menengah
-exercises: [cyber-p4-l02-01]
+duration: 20
+level: pemula
+exercises: [cyber-p4-l02-02, cyber-p4-l02-03]
 tags: [cyber, defense]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Kenali cara aplikasi menjaga struktur SQL saat nama mengandung tanda kutip.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa menunjukkan SQL injection dengan cara yang aman, dan menulis query yang tidak bisa disisipi.
 
-<CyberScene id="cyber-p4-l02-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu cukup tahu bahwa database dibaca dengan perintah seperti `SELECT ... WHERE ...`. Dalami di course [SQL](/belajar/sql) kalau mau.
 
-<Exercise id="cyber-p4-l02-01" />
+## Apa yang terjadi di server?
+
+Kode yang lemah menyusun perintah dengan menempelkan teks:
+
+```js
+"SELECT * FROM pengguna WHERE user='" + nama + "' AND password='" + sandi + "'"
+```
+
+Kalau nama diisi `admin'-- `, database menerima ini:
+
+```sql
+SELECT * FROM pengguna WHERE user='admin'-- ' AND password='x'
+```
+
+- Tanda kutip menutup teks `admin` lebih awal.
+- `-- ` membuat semua setelahnya menjadi komentar. Pemeriksaan password hilang.
+
+## Cara menguji dengan aman
+
+Mulai dari satu tanda kutip. Kalau server menjawab dengan error database, inputmu kemungkinan masuk ke dalam perintah.
+
+<Run cmd={"curl --data-urlencode \"user=a'b\" -d \"password=x\" http://toko.lab/login"} />
+
+<Callout type="warning">
+Jangan mencoba perintah yang menghapus atau mengubah data, walau di lab. Bukti login atau satu pesan error sudah cukup.
+</Callout>
+
+## Perbaikannya di kode
+
+```js
+db.query("SELECT * FROM pengguna WHERE user = ?", [nama]);
+```
+
+Tanda `?` disebut **parameter**. Perintahnya dikirim lebih dulu, lalu nilainya menyusul terpisah. Apa pun isi `nama`, ia tidak pernah menjadi bagian dari perintah.
+
+Nama kolom atau urutan (`ORDER BY`) tidak bisa memakai parameter. Untuk itu, pilih dari daftar yang kamu tulis sendiri.
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p4-l02-02" />
+
+## Kesalahan yang sering terjadi
+
+| Kesalahan | Yang benar |
+|---|---|
+| Menghapus tanda kutip dari input | Pakai parameter. Nama seperti O'Brien tetap sah |
+| Lupa spasi setelah `--` | Tulis `-- ` dengan spasi |
+| Menganggap ORM selalu aman | Query mentah di dalam ORM tetap bisa lemah |
 
 ## Ringkasan
 
 <Recap>
 
-- Binding menjaga input sebagai data.
-- Menghapus satu karakter bukan pengganti parameter binding.
+- Celahnya muncul saat input ditempel ke dalam perintah.
+- Parameter memisahkan perintah dari data.
+- Uji ulang dua hal: serangan ditolak, pengguna sah tetap bisa masuk.
 
 </Recap>
 
-<CyberNotes area="defense" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p4-l02-03" />

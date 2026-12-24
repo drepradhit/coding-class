@@ -1,0 +1,142 @@
+---
+title: "Merge Sort"
+description: "Belah, urutkan, lalu gabungkan: cara mengurutkan sejuta data dengan cepat."
+track: dsa
+module: Mencari dan Mengurutkan
+order: 3
+level: menengah
+tags: [merge sort, divide and conquer, stabil]
+duration: 12
+exercises: [dsa-merge-04, dsa-merge-05, dsa-merge-06, dsa-merge-07]
+updatedAt: 2026-12-24
+---
+
+## Tujuan
+
+Kamu bisa menggabungkan dua daftar terurut, dan memakainya untuk menulis merge sort.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
+
+## Dua tumpukan yang sudah rapi
+
+Menggabungkan dua daftar yang **sudah terurut** itu mudah: bandingkan yang terdepan dari masing-masing, ambil yang lebih kecil, ulangi.
+
+<TryIt>
+
+```js
+function merge(left, right) {
+  const result = [];
+  let i = 0, j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) result.push(left[i++]);
+    else result.push(right[j++]);
+  }
+  return [...result, ...left.slice(i), ...right.slice(j)];
+}
+
+console.log(merge([3, 7], [1, 9]));
+```
+
+</TryIt>
+
+| Langkah | Terdepan kiri | Terdepan kanan | Diambil | Hasil |
+|---|---|---|---|---|
+| 1 | 3 | 1 | 1 | 1 |
+| 2 | 3 | 9 | 3 | 1 3 |
+| 3 | 7 | 9 | 7 | 1 3 7 |
+| Sisanya | habis | 9 | 9 | 1 3 7 9 |
+
+`left[i++]` berarti: ambil `left[i]`, lalu naikkan `i`. Setiap item diambil sekali, jadi `O(n)`.
+
+## Belah sampai tinggal satu
+
+Daftar dengan satu item pasti sudah terurut. Itulah base case-nya.
+
+<TryIt>
+
+```js
+function merge(left, right) {
+  const result = [];
+  let i = 0, j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) result.push(left[i++]);
+    else result.push(right[j++]);
+  }
+  return [...result, ...left.slice(i), ...right.slice(j)];
+}
+
+function mergeSort(list) {
+  if (list.length <= 1) return list;
+  const middle = Math.floor(list.length / 2);
+  const left = mergeSort(list.slice(0, middle));
+  const right = mergeSort(list.slice(middle));
+  console.log("gabung", left.join(" "), "+", right.join(" "));
+  return merge(left, right);
+}
+
+console.log(mergeSort([7, 3, 9, 1]));
+```
+
+</TryIt>
+
+```text
+        7 3 9 1
+       /       \
+     7 3       9 1       belah
+    /   \     /   \
+   7     3   9     1     satu item: terurut
+    \   /     \   /
+     3 7       1 9       gabung
+       \       /
+        1 3 7 9          gabung
+```
+
+## Kenapa `O(n log n)`?
+
+- Setiap **tingkat** menggabungkan semua `n` item: `n` langkah.
+- Jumlah tingkatnya adalah berapa kali `n` bisa dibelah dua: `log n`.
+
+| `n` | Insertion sort (terburuk) | Merge sort |
+|---|---|---|
+| 1.000 | sekitar 500.000 | sekitar 10.000 |
+| 1.000.000 | sekitar 500 miliar | sekitar 20 juta |
+
+Yang dibayar: `slice` dan `result` memakai memori tambahan `O(n)`.
+
+## Urutan yang tetap
+
+`<=` di `merge` membuat dua item yang sama tetap dalam urutan aslinya. Sifat ini disebut **stabil**. Penting saat mengurutkan object: dua pesanan dengan harga sama tetap berurutan menurut waktu datang.
+
+## Belah dan taklukkan
+
+Polanya disebut *divide and conquer*: belah masalah, selesaikan bagiannya, gabungkan jawabannya. Kamu akan melihatnya lagi di pohon.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Maximum call stack size exceeded` | Base case hanya `length === 1`, dan daftarnya kosong | `length <= 1` |
+| Ada item yang hilang | Lupa sisa setelah salah satu habis | Tambahkan `left.slice(i)` dan `right.slice(j)` |
+| Daftar aslinya tidak berubah | `mergeSort` mengembalikan yang baru | Simpan hasilnya |
+
+## Ringkasan
+
+<Recap>
+
+- Menggabungkan dua daftar terurut: `O(n)`.
+- Belah sampai satu item, lalu gabungkan kembali: `O(n log n)`.
+- Lebih cepat dari insertion sort untuk data besar, dengan memori tambahan.
+
+</Recap>
+
+## Latihan
+
+<Exercise id="dsa-merge-04" />
+
+<Exercise id="dsa-merge-05" />
+
+<Exercise id="dsa-merge-06" />
+
+<Exercise id="dsa-merge-07" />

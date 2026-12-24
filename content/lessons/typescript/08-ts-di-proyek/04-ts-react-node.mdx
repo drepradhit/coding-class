@@ -1,156 +1,138 @@
 ---
-title: TypeScript di React dan Node
-description: Sekilas memakai TypeScript di komponen React (props, state, event) dan di proyek Node (@types/node, tipe request).
+title: "TypeScript di React dan Node"
+description: "Pakai semua yang kamu pelajari di komponen dan di server."
 track: typescript
 module: TypeScript di Proyek
 order: 4
-duration: 15
 level: menengah
-exercises: [typescript-react-01, typescript-react-02, typescript-react-03]
 tags: [react, node, props, useState, "@types/node", tsx]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-react-04, typescript-react-05, typescript-react-06]
+updatedAt: 2026-12-24
 ---
 
-## Tipe di tempat kerja nyata
+## Tujuan
 
-<Chat>
-<Say who="kamu">Kebanyakan lowongan minta React atau Node dengan TypeScript. Apa yang berbeda dibanding TypeScript biasa?</Say>
-<Say who="bit">Alat tipenya sama. Bedanya hanya tempat memakainya: **props** dan **state** di React, serta **tipe bawaan** di Node. Pelajaran ini peta singkatnya, bukan kursus lengkap React atau Node.</Say>
-</Chat>
+Kamu tahu di mana tipe ditulis di dua tempat yang paling sering: komponen React dan server Node.
 
-Seperti memakai peralatan dapur yang sama untuk dua restoran berbeda: pisau tetap pisau, hanya menunya yang lain.
+## Sebelum mulai
 
-Kode React dengan TypeScript berada di file `.tsx`, dan di sini ditampilkan sebagai blok biasa, karena tidak bisa dijalankan langsung di halaman ini.
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
 
-## Props bertipe
+## Di React
 
-```tsx
-type BadgeProps = {
-  label: string;
-  tone?: "ok" | "warn";
-};
-
-function Badge({ label, tone = "ok" }: BadgeProps) {
-  return <span className={tone}>{label}</span>;
-}
-
-<Badge label="Lunas" />
-<Badge label="Lunas" tone="merah" />
-<Badge label={5} />
-```
-
-<Output>
-error TS2322: Type '"merah"' is not assignable to type '"ok" | "warn"'.
-error TS2322: Type 'number' is not assignable to type 'string'.
-</Output>
-
-Props diperlakukan seperti argumen fungsi. Union literal membuat pilihan nilai muncul di autocomplete editor.
-
-## State bertipe
+Tipe terpenting adalah **props**: apa yang diterima sebuah komponen.
 
 ```tsx
 import { useState } from "react";
 
-const [count, setCount] = useState(0);            // inferred: number
-const [user, setUser] = useState<User | null>(null);
-```
+type Cake = { id: number; name: string; price: number };
 
-Gunakan generic saat nilai awalnya tidak cukup menjelaskan tipenya, misalnya `null` untuk data yang belum dimuat.
+type CakeCardProps = {
+  cake: Cake;
+  onAdd: (cake: Cake) => void;
+};
 
-## Event
+function CakeCard({ cake, onAdd }: CakeCardProps) {
+  return (
+    <button type="button" onClick={() => onAdd(cake)}>
+      {cake.name}: Rp{cake.price}
+    </button>
+  );
+}
 
-```tsx
-function Search() {
-  const [text, setText] = useState("");
+export function Shop({ cakes }: { cakes: Cake[] }) {
+  const [cart, setCart] = useState<Cake[]>([]);
 
   return (
-    <input
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-    />
+    <main>
+      {cakes.map((cake) => (
+        <CakeCard key={cake.id} cake={cake} onAdd={(added) => setCart([...cart, added])} />
+      ))}
+      <p>Isi keranjang: {cart.length}</p>
+    </main>
   );
 }
 ```
 
-Di dalam JSX, tipe `e` sudah disimpulkan dari `onChange`, jadi biasanya tidak perlu ditulis.
+| Tempat | Yang ditulis |
+|---|---|
+| Props | Satu `type`, dipasang setelah `{ ... }` |
+| `useState<Cake[]>([])` | Array kosong tidak bisa ditebak, jadi tulis isinya |
+| `useState(0)` | Tidak perlu. Sudah ditebak `number` |
+| `onAdd` | Tipe fungsi: menerima kue, tidak memberi apa-apa |
 
-<Flow>
-<FlowStep icon="code" title="Props">`type Props = \{ ... \}`</FlowStep>
-<FlowStep icon="database" title="State">`useState<Tipe>(awal)`</FlowStep>
-<FlowStep icon="hp" title="Event">tipe ikut dari atribut seperti `onChange`</FlowStep>
-</Flow>
+File yang berisi JSX berakhiran `.tsx`. Belum kenal React? Kamu akan bertemu lagi dengan ini di course [React](/belajar/react).
 
-## TypeScript di Node
+## Di Node
 
-Node punya objek bawaan (`process`, `Buffer`, modul `fs`) yang tidak dikenal TypeScript secara otomatis. Pasang tipenya:
-
-```text
-npm install -D typescript @types/node
-```
-
-Setelah itu:
+Buat `src/server.ts` di proyek `belajar-ts`:
 
 ```ts
-import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
 
-const raw = readFileSync("menu.json", "utf-8");   // string
-const menus = JSON.parse(raw) as Menu[];
-const port = Number(process.env.PORT ?? 3000);
+type Cake = { id: number; name: string; price: number };
+
+const cakes: Cake[] = [{ id: 1, name: "Donat", price: 7000 }];
+
+function readPort(value: string | undefined): number {
+  const port = Number(value ?? 3000);
+  if (!Number.isInteger(port)) throw new Error(`PORT salah: ${value}`);
+  return port;
+}
+
+const server = createServer((request, response) => {
+  const found = request.url === "/cakes";
+  response.writeHead(found ? 200 : 404, { "content-type": "application/json" });
+  response.end(JSON.stringify(found ? cakes : { error: "not found" }));
+});
+
+const port = readPort(process.env.PORT);
+server.listen(port, () => console.log(`http://localhost:${port}/cakes`));
 ```
 
-`JSON.parse` menghasilkan `any`, jadi `as Menu[]` hanya kepercayaan. Untuk data dari luar, periksa bentuknya dengan type guard atau library validasi.
+Periksa dan jalankan:
 
-<Callout type="info">
-Framework seperti Express, Vite, dan Next.js punya paket tipe sendiri atau sudah membawanya. Cek dokumentasi masing-masing saat mulai.
-</Callout>
-
-## Kesalahan umum
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
-
-```tsx
-function Badge(props: any) { ... }
-const [user, setUser] = useState(null);
-setUser({ name: "Rani" });
+```bash
+npx tsc
+node src/server.ts
 ```
 
-</Side>
-<Side title="Benar" tone="teal" good>
+Buka [localhost:3000/cakes](http://localhost:3000/cakes). Hentikan dengan **Ctrl + C**.
 
-```tsx
-function Badge(props: BadgeProps) { ... }
-const [user, setUser] = useState<User | null>(null);
-setUser({ name: "Rani" });
-```
+`process.env.PORT` selalu `string | undefined`. `readPort` memeriksanya sekali di awal, jadi sisa program memakai angka yang pasti.
 
-</Side>
-</Compare>
+## Pola yang sama di mana-mana
 
-`useState(null)` menyimpulkan tipe `null` saja, jadi `setUser` menolak objek.
+1. Data dari luar (form, server, `process.env`) diperiksa di pintu masuk.
+2. Setelah itu, tipenya bisa dipercaya di seluruh program.
 
-<Steps>
+## Selesai. Lalu apa?
 
-1. Definisikan tipe props, lalu pakai di parameter komponen.
-2. Beri generic pada `useState` bila nilai awalnya `null` atau array kosong.
-3. Biarkan tipe event disimpulkan dari atribut JSX.
-4. Di Node, pasang `@types/node`.
+Ambil salah satu proyek JavaScript-mu. Ganti nama satu file menjadi `.ts`, jalankan `npx tsc`, dan perbaiki yang ditunjuknya. Kamu mungkin menemukan bug yang sudah lama ada.
 
-</Steps>
+<Exercise id="typescript-react-04" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Argument of type 'Cake' is not assignable to parameter of type 'never'` | `useState([])` tanpa tipe | `useState<Cake[]>([])` |
+| `'>' expected` di baris yang berisi JSX | JSX ditulis di file `.ts` | Ganti nama file-nya menjadi `.tsx` |
+| `EADDRINUSE` | Port 3000 sedang dipakai program lain | Hentikan program itu, atau jalankan dengan `PORT` lain |
 
 ## Ringkasan
 
 <Recap>
 
-- React: tipe props, `useState<T>`, dan event yang disimpulkan.
-- Union literal pada props memberi autocomplete.
-- Node membutuhkan `@types/node` agar API bawaannya dikenal.
-- Data dari luar program tetap harus diperiksa saat berjalan.
+- React: beri tipe pada props, dan pada state yang mulai kosong.
+- Node: periksa `process.env` dan data masuk di awal.
+- Periksa di pintu, percaya di dalam.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-react-01" />
-<Exercise id="typescript-react-02" />
-<Exercise id="typescript-react-03" />
+<Exercise id="typescript-react-05" />
+
+<Exercise id="typescript-react-06" />

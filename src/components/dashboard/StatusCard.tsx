@@ -21,7 +21,7 @@ export function StatusCard({ totalLessons }: { totalLessons: number }) {
   return (
     <Panel as="section" title={<h2 id="status">{m.status.title}</h2>}
       meta={
-        <Link href="/karakter" className="font-pixel text-body-lg underline-offset-4 hover:underline">
+        <Link href="/karakter" className="-my-2 grid min-h-11 place-items-center px-2 font-pixel text-body-lg underline-offset-4 hover:underline">
           {m.status.edit}
           <span className="sr-only">{m.status.editHidden}</span>
         </Link>

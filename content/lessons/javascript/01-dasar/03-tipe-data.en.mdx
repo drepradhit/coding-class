@@ -1,170 +1,127 @@
 ---
-title: Data Types
-description: Meet string, number, boolean, null, undefined and friends, check them with typeof, then convert one type into another.
+title: "Data types"
+description: "Tell numbers from text so your sums come out right."
 track: javascript
 module: JavaScript Basics
 order: 3
-duration: 14
 level: pemula
-exercises: [javascript-tipe-01, javascript-tipe-02, javascript-tipe-03]
 tags: ["data types", string, number, boolean, typeof, conversion]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-tipe-05, javascript-tipe-06, javascript-tipe-07]
+updatedAt: 2026-12-24
 ---
 
-## Jars hold different things
+## Goal
 
-<Chat>
-<Say who="kamu">I tried `"5" + 3` and got `"53"`, not 8. How?</Say>
-<Say who="bit">Because `"5"` in quotes is **text**, not a number. To JavaScript, text plus anything means "join". Every value has a **type**, and the type decides what you can do with it.</Say>
-</Chat>
+You can recognise a value's type and turn text into a number.
 
-In a kitchen you wouldn't pour sugar into the soy sauce bottle. Each container holds a certain kind of thing. JavaScript is the same. Numbers can be added, text can be joined, and yes-or-no values can be used to make decisions.
+## Before you start
 
-## The types you'll use most
+You can make variables from [Variables](/belajar/javascript/dasar/variabel).
 
-<TryIt>
-```js
-const name = "Rani";        // string: text
-const age = 17;             // number: integer
-const price = 12500.5;      // number: decimal too
-const isMember = true;      // boolean: true or false
-let address;                // undefined: not filled yet
-const coupon = null;        // null: empty on purpose
-
-console.log(name, age, price, isMember, address, coupon);
-```
-</TryIt>
-
-<Flow>
-<FlowStep icon="list" title="string">Text in quotes: `"Rani"`, `'kopi'`, `"08123"`</FlowStep>
-<FlowStep icon="money" title="number">Whole or decimal numbers: `17`, `12500.5`, `-3`</FlowStep>
-<FlowStep icon="check" title="boolean">Only two values: `true` or `false`</FlowStep>
-<FlowStep icon="search" title="undefined">The box exists but hasn't been filled</FlowStep>
-<FlowStep icon="bag" title="null">Left empty on purpose by the programmer</FlowStep>
-</Flow>
-
-The difference between `undefined` and `null` is subtle. Think of a sign-up form. A field you haven't touched is `undefined`. A field where you wrote a dash because you truly have nothing to put is `null`.
-
-<Callout type="info">
-There are three more types. `bigint` holds giant numbers beyond the normal number limit, written with an `n` at the end like `9007199254740993n`. `symbol` makes unique markers, rarely used by beginners. And `object`, a collection of data, which gets its own module later.
-</Callout>
-
-## Checking a type with typeof
-
-When in doubt, ask JavaScript with `typeof`:
+## 5 + 5 = 55?
 
 <TryIt>
+
 ```js
-console.log(typeof "Rani");     // string
-console.log(typeof "17");       // string, because of the quotes
-console.log(typeof 17);         // number
-console.log(typeof true);       // boolean
-console.log(typeof undefined);  // undefined
-console.log(typeof 10n);        // bigint
-console.log(typeof null);       // object (an old bug!)
+console.log(5 + 5);
+console.log("5" + "5");
+console.log("5" + 5);
 ```
+
 </TryIt>
 
-`typeof null` gives `"object"`. It's a bug from JavaScript's very first version that was never fixed so old sites wouldn't break. Just remember it as the exception.
+`5` is a number, `"5"` is text. The `+` sign adds numbers but **joins** text. If either one is text, the result is text.
 
-## The type travels with the value
+This happens a lot, because everything people type into a form arrives as text.
 
-In JavaScript a type sticks to the **value**, not the variable. A `let` variable that held a number may later hold text:
+## The types you will use
 
-<MemorySteps code={`let data = 42;\nconsole.log(typeof data);\ndata = "empat puluh dua";\nconsole.log(typeof data);`} steps={[{ line: 1, vars: { data: "42" }, note: "Box data holds a number." }, { line: 2, out: "number" }, { line: 3, vars: { data: '"empat puluh dua"' }, note: "Its content is replaced by a string. The type changes too." }, { line: 4, out: "string" }]} />
+| Type | Example | For |
+|---|---|---|
+| `string` | `"Tarts"` | Text |
+| `number` | `4000`, `2.5` | Numbers |
+| `boolean` | `true`, `false` | Yes or no |
+| `undefined` | `undefined` | Not filled in yet |
+| `null` | `null` | Empty on purpose |
 
-Flexible, but also a source of bugs. Good habit: one variable, one kind of content.
+Lists and objects have their own modules.
 
-## Converting types
-
-Data from forms or from the internet almost always arrives as a **string**, even when it holds a number. Convert it before doing math:
+## Ask for the type
 
 <TryIt>
+
 ```js
-const input = "25000";             // from a form, always text
+const name = "Tarts";
+const price = 50000;
+const isReady = true;
+let note;
 
-console.log(input + 5000);         // "250005000" (joined!)
-console.log(Number(input) + 5000); // 30000
-
-console.log(String(99) + " ribu"); // "99 ribu"
-console.log(Number("abc"));        // NaN: not a number
-console.log(parseInt("12 kg"));    // 12: reads digits from the front
-console.log(parseFloat("2.5 liter")); // 2.5
+console.log(typeof name);
+console.log(typeof price);
+console.log(typeof isReady);
+console.log(typeof note);
 ```
+
 </TryIt>
 
-<Compare>
-<Side title="To number" tone="sky">
+`let note;` was made without a value, so it holds `undefined`.
 
-- `Number("25")` gives `25`.
-- `parseInt("25px")` takes the whole number at the front: `25`.
-- `parseFloat("2.5kg")` takes the decimal at the front: `2.5`.
-- If it fails, you get `NaN` (*Not a Number*).
+`typeof null` gives `"object"`. That is an old JavaScript mistake that was never fixed. To check for `null`, write `value === null`.
 
-</Side>
-<Side title="To string and boolean" tone="sun">
-
-- `String(25)` gives `"25"`.
-- `Boolean(0)` gives `false`, `Boolean(1)` gives `true`.
-- `Boolean("")` gives `false`; text with anything in it is `true`.
-
-</Side>
-</Compare>
-
-## Silent conversion
-
-Sometimes JavaScript changes a type on its own without being asked. This is called **type coercion**:
+## Changing the type
 
 <TryIt>
+
 ```js
-console.log("5" + 3);   // "53": + with text means join
-console.log("5" - 3);   // 2: - only works on numbers, so "5" becomes 5
-console.log("5" * "2"); // 10
-console.log(true + 1);  // 2: true counts as 1
+const typed = "3";
+
+console.log(Number(typed) * 4000);
+console.log(Number("three"));
+console.log(String(4000) + " rupiah");
 ```
+
 </TryIt>
+
+| You write | Result |
+|---|---|
+| `Number("3")` | `3` |
+| `Number("three")` | `NaN`, short for "not a number" |
+| `String(4000)` | `"4000"` |
+
+If `NaN` shows up in your sums, some text could not become a number. `Number.isNaN(value)` checks for it.
+
+## Do it in your project
 
 <Steps>
 
-1. If either side of `+` is a string, the result is **joined text**.
-2. The operators `-`, `*` and `/` always try to turn both sides into numbers.
-3. To avoid surprises, convert types yourself with `Number()` or `String()` before calculating.
+1. In `script.js`, store `const typed = "6";`, as if a customer typed it.
+2. Show `typed + 1`, then `Number(typed) + 1`. See the difference.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
-
-- `const total = "10000" + "5000";` gives `"100005000"`.
-- Thinking `typeof null` is `"null"`.
-- Writing `True` or `TRUE`. Booleans are always lowercase.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `const total = Number("10000") + Number("5000");` gives `15000`.
-- Check for null with `value === null`.
-- Write `true` and `false`.
-
-</Side>
-</Compare>
+| What you see | Cause | Fix |
+|---|---|---|
+| `55` instead of `10` | Text was joined | `Number(...)` first |
+| `NaN` | The text is not a number | Check what is in it |
+| `undefined` | The variable has no value yet | Fill it before you use it |
 
 ## Summary
 
 <Recap>
 
-- Main types: `string`, `number`, `boolean`, `undefined`, `null`. There are also `bigint`, `symbol` and `object`.
-- `typeof` tells you a value's type. `typeof null` is `"object"`, an old bug.
-- Types stick to values, so a `let` variable can change type.
-- Convert with `Number()`, `parseInt()`, `parseFloat()`, `String()` and `Boolean()`.
-- `+` with a string means join. Convert to number first before adding.
+- `"5"` is text, `5` is a number.
+- `+` with text always joins.
+- `Number()` turns text into a number, and `NaN` means it failed.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-tipe-01" />
-<Exercise id="javascript-tipe-02" />
-<Exercise id="javascript-tipe-03" />
+<Exercise id="javascript-tipe-05" />
+
+<Exercise id="javascript-tipe-06" />
+
+<Exercise id="javascript-tipe-07" />

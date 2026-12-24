@@ -1,166 +1,105 @@
 ---
-title: Audio dan Video
-description: Memutar suara dan video langsung di halaman, lengkap dengan tombol kontrol, beberapa format cadangan, dan teks terjemahan.
+title: "Audio dan video"
+description: "Putar video di halaman dengan tombol, gambar awal, dan teks terjemahan."
 track: html
 module: Link dan Media
 order: 5
-duration: 12
 level: pemula
-exercises: [html-video-01, html-video-02, html-video-03]
 tags: [audio, video, controls, source, track]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [html-video-05, html-video-06, html-video-07]
+updatedAt: 2026-12-24
 ---
 
-## Dulu butuh plugin, sekarang cukup satu tag
+## Tujuan
 
-<Chat>
-<Say who="kamu">Bikin pemutar video itu susah, kan? Ada tombol play, volume, layar penuh...</Say>
-<Say who="bit">Dulu iya, sampai butuh plugin tambahan. Sekarang browser sudah punya pemutar bawaan. Kamu cukup menulis `<video>` dan satu atribut, semua tombolnya muncul sendiri.</Say>
-</Chat>
+Kamu bisa memasang video yang bisa dikendalikan pengunjung dan tidak menghabiskan kuota mereka.
+
+## Sebelum mulai
+
+Siapkan video pendek dari HP-mu, paling lama 10 detik. Simpan sebagai `toko-rani/video/dapur.mp4`. File `.mov` dari iPhone tidak selalu bisa diputar di semua browser, jadi ubah dulu ke `.mp4`.
 
 ## Video
 
-<TryIt>
 ```html
-<video
-  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-  controls
-  width="400"
->
-  Browser kamu belum mendukung video.
-</video>
-```
-</TryIt>
-
-- `src`: alamat file video.
-- `controls`: menampilkan tombol play, jeda, volume, dan layar penuh. Tanpa atribut ini, video muncul tanpa tombol sama sekali.
-- Teks di antara tag hanya tampil di browser yang terlalu tua untuk memutar video.
-
-### Atribut tambahan
-
-```text
-controls     tampilkan tombol kontrol
-autoplay     langsung diputar (browser hanya mengizinkan kalau muted)
-muted        tanpa suara
-loop         ulang terus dari awal
-poster       gambar sampul sebelum video diputar
-preload      none / metadata / auto: seberapa banyak dimuat di awal
-playsinline  di iPhone, putar di halaman, bukan langsung layar penuh
-```
-
-Semua kecuali `poster` dan `preload` adalah **atribut boolean**: cukup tulis namanya.
-
-<TryIt>
-```html
-<video
-  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-  autoplay
-  muted
-  loop
-  playsinline
-  width="300"
-></video>
-<p>Video latar seperti ini sering dipakai di halaman depan website.</p>
-```
-</TryIt>
-
-<Callout type="warning">
-Browser **memblokir** video yang langsung bersuara saat halaman dibuka, karena itu mengganggu. Kalau mau `autoplay`, wajib ditemani `muted`.
-</Callout>
-
-## Beberapa format dengan `<source>`
-
-Tidak semua browser mendukung format yang sama. Kamu bisa menyiapkan beberapa format, dan browser memakai **yang pertama** yang bisa ia putar:
-
-<TryIt>
-```html
-<video controls width="400" poster="https://picsum.photos/seed/bunga/400/225">
-  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm">
-  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-  Browser kamu belum mendukung video.
-</video>
-```
-</TryIt>
-
-<DomTree html={`<video controls><source src="bunga.webm" type="video/webm"><source src="bunga.mp4" type="video/mp4">Browser kamu belum mendukung video.</video>`} />
-
-Polanya sama dengan `<picture>` di materi sebelumnya: daftar pilihan dari atas ke bawah, dan yang pertama cocok yang dipakai. Atribut `type` membantu browser memutuskan tanpa harus mengunduh file dulu.
-
-## Teks terjemahan dengan `<track>`
-
-Teman tuli, orang yang menonton di kereta tanpa earphone, atau penonton dari negara lain butuh teks terjemahan. Tambahkan `<track>` yang menunjuk ke file teks berformat **WebVTT** (`.vtt`):
-
-```html
-<video controls width="400">
-  <source src="resep-rendang.mp4" type="video/mp4">
-  <track src="resep-rendang-id.vtt" kind="subtitles" srclang="id" label="Indonesia" default>
-  <track src="resep-rendang-en.vtt" kind="subtitles" srclang="en" label="English">
+<video controls width="640" height="360" poster="gambar/dapur.jpg" preload="metadata">
+  <source src="video/dapur.mp4" type="video/mp4" />
+  <track kind="captions" src="video/dapur.vtt" srclang="id" label="Indonesia" default />
+  Browsermu tidak mendukung video. <a href="video/dapur.mp4">Unduh videonya</a>.
 </video>
 ```
 
-Isi file `.vtt` sederhana sekali, berupa waktu dan teks:
+| Atribut atau elemen | Gunanya |
+|---|---|
+| `controls` | Menampilkan tombol putar, jeda, dan suara |
+| `poster` | Gambar sebelum video diputar |
+| `preload="metadata"` | Hanya mengambil durasi dan ukurannya dulu |
+| `<source>` | File videonya. Boleh lebih dari satu |
+| `<track>` | Teks untuk yang tidak mendengar suaranya |
+| Teks di dalamnya | Muncul hanya di browser yang tidak mendukung video |
+
+Tanpa `controls`, video tampil sebagai gambar diam yang tidak bisa diputar.
+
+## Video yang jalan sendiri
+
+Browser memblokir video bersuara yang jalan sendiri. Hiasan tanpa suara boleh, dengan dua atribut bersama: `autoplay muted`. Tambahkan `loop` supaya berulang, dan `playsinline` supaya iPhone tidak membukanya layar penuh.
+
+## Audio
+
+```html
+<audio controls src="audio/jingle.mp3"></audio>
+```
+
+## File teks terjemahan
+
+Isi `dapur.vtt`:
 
 ```text
 WEBVTT
 
-00:00:01.000 --> 00:00:04.000
-Pertama, haluskan bawang merah dan cabai.
+00:00.000 --> 00:03.000
+Rani menguleni adonan donat.
 
-00:00:04.500 --> 00:00:08.000
-Tumis bumbu sampai harum.
+00:03.000 --> 00:07.000
+Adonan didiamkan selama satu jam.
 ```
 
-## Audio
+Baris pertama harus `WEBVTT`, lalu satu baris kosong. Teks terjemahan hanya dimuat lewat server, jadi buka halamanmu dengan **Live Server**, bukan klik dua kali.
 
-Audio bekerja persis seperti video, hanya tanpa gambar:
+## Kerjakan di proyekmu
 
-<TryIt>
-```html
-<p>Dengarkan suara dinosaurus:</p>
-<audio controls src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3">
-  Browser kamu belum mendukung audio.
-</audio>
-```
-</TryIt>
+<Steps>
 
-Atribut `controls`, `autoplay`, `muted`, `loop`, dan `<source>` berlaku juga di sini.
+1. Buat folder `video`, lalu masukkan `dapur.mp4` dan `dapur.vtt`.
+2. Tambahkan `<h2>Dari dapur kami</h2>` dan kode videonya.
+3. Buka dengan Live Server, putar, lalu nyalakan teksnya lewat tombol di video.
 
-## Video dari YouTube?
+</Steps>
 
-Video yang diunggah ke YouTube tidak bisa dipasang dengan `<video>`, karena YouTube tidak memberikan file video-nya langsung. Untuk YouTube, kamu memakai `<iframe>`, yang dibahas di materi berikutnya.
+Video panjang lebih baik di YouTube, karena servernya memilih kualitas sesuai koneksi penonton. Caranya ada di materi berikutnya.
 
-<Compare>
-<Side title="Pakai <video>" tone="teal">
+## Kesalahan yang sering terjadi
 
-- File video milikmu sendiri (`.mp4`, `.webm`).
-- Kontrol penuh, tanpa iklan.
-- File besar membebani hosting-mu.
-
-</Side>
-<Side title="Pakai <iframe> YouTube" tone="sky">
-
-- Video yang sudah ada di YouTube.
-- Hemat hosting, YouTube yang menanggung.
-- Tampilan dan iklan mengikuti YouTube.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tidak ada tombol putar | `controls` lupa ditulis | Tambahkan `controls` |
+| Video tidak jalan sendiri | Ada suaranya | Tambahkan `muted` |
+| Teks terjemahan tidak muncul | Halaman dibuka sebagai file | Pakai Live Server |
 
 ## Ringkasan
 
 <Recap>
 
-- `<video>` dan `<audio>` memutar media langsung di halaman.
-- `controls` menampilkan tombol bawaan browser. Tanpanya, tidak ada tombol.
-- `autoplay` hanya diizinkan bersama `muted`.
-- Beberapa `<source>` dengan `type` memberi format cadangan. Yang pertama bisa diputar yang dipakai.
-- `<track>` menambahkan teks terjemahan dari file `.vtt`.
-- Video YouTube dipasang dengan `<iframe>`, bukan `<video>`.
+- Selalu beri `controls` pada video yang ditonton orang.
+- `autoplay` hanya bekerja bersama `muted`.
+- `<track>` membuat video bisa diikuti tanpa suara.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-video-01" />
-<Exercise id="html-video-02" />
-<Exercise id="html-video-03" />
+<Exercise id="html-video-05" />
+
+<Exercise id="html-video-06" />
+
+<Exercise id="html-video-07" />

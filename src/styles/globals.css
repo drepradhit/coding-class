@@ -49,6 +49,7 @@
   --code-bg: #1f2040;
   --code-tag: #ff9c8a;
 
+  --editor-size: 14px;
   --ring-focus: 0 0 0 3px var(--surface), 0 0 0 6px var(--sky-500);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --px: 3px;
@@ -189,6 +190,11 @@
     font-weight: 400;
   }
 
+  /* Learners copy these characters one by one, so -- and != must not merge. */
+  :where(code, pre, kbd, .font-mono, .cm-editor) {
+    font-variant-ligatures: none;
+  }
+
   ::selection {
     background: var(--sun-400);
     color: var(--ink);
@@ -198,9 +204,50 @@
     cursor: pointer;
   }
 
+  :where(a, button, label, summary) {
+    touch-action: manipulation;
+  }
+
   :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
     outline: 3px solid var(--sky-500);
     outline-offset: 5px;
+  }
+}
+
+/* iPhones zoom the whole page when a field with smaller text gets focus. */
+@media (pointer: coarse) {
+  :root {
+    --editor-size: 16px;
+  }
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Lessons keep only the level bar on top of a phone screen, so more of the text stays in view. */
+@media (width < 48rem) {
+  [data-shell]:has([data-lesson-grid]) [data-topbar] {
+    position: static;
+  }
+}
+
+/* A lab tool is open: beside the page on wide screens, over it on small ones. */
+@media (width >= 1024px) {
+  html[data-tool] body {
+    padding-right: var(--tool-w);
+  }
+  html[data-tool] :is([data-shell], [data-lesson-grid]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-tool] :is([data-shell] > :first-child, [data-lesson-sidebar]) {
+    display: none;
+  }
+}
+@media (width < 1024px) {
+  html[data-tool] {
+    overflow: hidden;
   }
 }
 
@@ -243,6 +290,17 @@
   shape-rendering: crispEdges;
 }
 
+/* A light edge shows that the code goes on to the right; it leaves when the end is reached. */
+@utility scroll-edge {
+  background-image: linear-gradient(to left, var(--code-bg) 40%, transparent), linear-gradient(to left, rgb(255 255 255 / 0.28), transparent);
+  background-position: right;
+  background-repeat: no-repeat;
+  background-size:
+    3rem 100%,
+    1.25rem 100%;
+  background-attachment: local, scroll;
+}
+
 @keyframes blink {
   50% {
     opacity: 0;
@@ -277,10 +335,6 @@
   &:where([data-rail] *) {
     @slot;
   }
-}
-
-[data-cyber] :is(button, textarea, select, summary) {
-  scroll-margin-block: 12rem;
 }
 
 .lesson-prose {
@@ -356,6 +410,45 @@
   }
   & tbody tr td:last-child {
     border-radius: 0 6px 6px 0;
+  }
+}
+
+@media (width < 40rem) {
+  .lesson-prose :is(h2, h3) {
+    scroll-margin-top: 7.5rem;
+  }
+  .lesson-prose table.stack {
+    &,
+    & tbody,
+    & tr,
+    & td {
+      display: block;
+    }
+    & thead {
+      display: none;
+    }
+    & tr {
+      padding: 0.625rem 0.75rem;
+    }
+    & tr:nth-child(odd) {
+      background: var(--surface);
+    }
+    & td {
+      position: relative;
+      min-height: 1.6em;
+      padding: 0.25rem 0 0.25rem 6.25rem;
+      overflow-wrap: anywhere;
+    }
+    & td::before {
+      content: attr(data-label);
+      position: absolute;
+      left: 0;
+      width: 5.75rem;
+      font-size: var(--text-small);
+      font-weight: 700;
+      line-height: 1.85;
+      color: var(--text-secondary);
+    }
   }
 }
 

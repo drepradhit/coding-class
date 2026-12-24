@@ -1,224 +1,117 @@
 ---
-title: State Itu Foto, Bukan Video
-description: Memahami bahwa state di satu render adalah nilai tetap, kenapa setState tidak langsung mengubah variabel, dan kapan memakai updater function.
+title: "State Itu Foto"
+description: "Kenapa tiga kali `setCount` hanya menambah satu, dan cara membetulkannya."
 track: react
 module: State dan Event
 order: 3
-duration: 16
 level: menengah
-exercises: [react-snapshot-01, react-snapshot-02, react-snapshot-03]
 tags: [state, snapshot, batching, "updater function"]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-snapshot-04, react-snapshot-05, react-snapshot-06]
+updatedAt: 2026-12-24
 ---
 
-## Tiga kali tambah, cuma naik satu
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku tulis `setCount(count + 1)` tiga kali berturut-turut di satu klik. Harusnya naik 3, kan? Kok cuma naik 1?</Say>
-<Say who="bit">Karena state di React itu seperti **foto**. Selama satu render, `count` adalah angka yang tercetak di foto itu, dan tidak berubah sampai foto berikutnya diambil. Ketiga baris itu membaca angka yang sama dari foto yang sama.</Say>
-</Chat>
+Kamu tahu kenapa state tidak langsung berubah, dan kapan memakai bentuk fungsi.
 
-## Buktikan sendiri
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
+
+## Tiga kali, tapi hanya naik satu
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Counter() {
-    const [count, setCount] = useState(0);
-
-    function addThree() {
-      setCount(count + 1);
-      setCount(count + 1);
-      setCount(count + 1);
-      console.log("count inside the handler:", count);
-    }
-
-    return (
-      <>
-        <p>Gorengan: {count}</p>
-        <button onClick={addThree}>+3 (gagal)</button>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
-</script>
-```
-</TryIt>
-
-Klik sekali. Layar menunjukkan 1, dan console menunjukkan `0`. Bahkan setelah memanggil `setCount`, variabel `count` di dalam handler **masih 0**.
-
-## Kenapa begitu?
-
-Setiap render adalah satu foto. Di render pertama, `count` adalah `0`. Semua kode di render itu, termasuk handler, melihat `count` sebagai `0`.
-
-<MemorySteps code={`// render #1: count = 0\nsetCount(count + 1); // setCount(0 + 1)\nsetCount(count + 1); // setCount(0 + 1)\nsetCount(count + 1); // setCount(0 + 1)\n// render #2: count = 1`} steps={[{ line: 1, vars: { count: "0" }, note: "Foto render pertama: count tercetak 0" }, { line: 2, note: "Minta React mengganti state menjadi 1" }, { line: 3, note: "count masih 0 di foto ini, jadi lagi-lagi minta 1" }, { line: 4, note: "Sama: minta 1" }, { line: 5, vars: { count: "1" }, note: "Render berikutnya: hasil akhirnya 1, bukan 3" }]} />
-
-`setCount` tidak mengubah variabel `count` saat ini. Ia **meminta** React memakai nilai baru di render berikutnya.
-
-## Batching: React menunggu handler selesai
-
-React tidak langsung menggambar ulang setiap kali `setCount` dipanggil. Ia mengumpulkan semua permintaan selama handler berjalan, lalu menggambar ulang **sekali** di akhir. Ini disebut **batching**.
-
-Seperti pelayan warung yang mencatat semua pesanan satu meja dulu, baru pergi ke dapur sekali jalan, bukan bolak-balik untuk setiap menu.
-
-<Flow>
-<FlowStep icon="user" title="Klik">Handler `addThree` mulai berjalan</FlowStep>
-<FlowStep icon="list" title="Mencatat antrean">Tiga permintaan masuk antrean React</FlowStep>
-<FlowStep icon="check" title="Handler selesai">React memproses antrean</FlowStep>
-<FlowStep icon="desktop" title="Satu render">Layar digambar ulang sekali</FlowStep>
-</Flow>
-
-## Solusinya: updater function
-
-Kalau nilai baru bergantung pada nilai sebelumnya, kirim **fungsi** ke setter, bukan nilai:
 
 ```jsx
-setCount((c) => c + 1);
-```
+import { useState } from "react";
 
-Fungsi ini disebut **updater function**. React memasukkannya ke antrean, lalu menjalankannya satu per satu, dan setiap fungsi menerima hasil dari fungsi sebelumnya.
+export default function App() {
+  const [count, setCount] = useState(0);
 
-<TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Counter() {
-    const [count, setCount] = useState(0);
-
-    function addThree() {
-      setCount((c) => c + 1);
-      setCount((c) => c + 1);
-      setCount((c) => c + 1);
-    }
-
-    return (
-      <>
-        <p>Gorengan: {count}</p>
-        <button onClick={addThree}>+3 (berhasil)</button>
-      </>
-    );
+  function addThree() {
+    setCount(count + 1);
+    setCount(count + 1);
+    setCount(count + 1);
+    console.log("di dalam handler:", count);
   }
 
-  ReactDOM.createRoot(document.getElementById("root")).render(<Counter />);
-</script>
+  return <button onClick={addThree}>Tambah 3: {count}</button>;
+}
 ```
+
 </TryIt>
 
-```text
-Antrean     menerima   mengembalikan
-c => c + 1      0           1
-c => c + 1      1           2
-c => c + 1      2           3
-```
+Setiap kali `App` dijalankan, `count` adalah **foto** nilai saat itu. Selama handler berjalan, fotonya tetap 0. Jadi ketiga baris itu berkata "jadikan 1".
 
-Namanya bebas. Banyak orang memakai huruf pertama nama state (`c` untuk `count`) atau awalan `prev`, misalnya `prevCount`.
+Console juga mencatat 0, karena yang dibaca masih foto yang lama.
 
-## Kapan memakai yang mana?
+## Pakai nilai terbaru
 
-<Steps>
-
-1. Nilai baru **tidak bergantung** pada nilai lama? Kirim nilai: `setName("Rani")`, `setCount(0)`.
-2. Nilai baru **dihitung dari** nilai lama? Updater function lebih aman: `setCount((c) => c + 1)`.
-3. Mengubah beberapa kali dalam satu handler, atau di dalam `setTimeout`? Wajib updater function.
-
-</Steps>
-
-## Foto di dalam setTimeout
-
-Snapshot juga menjelaskan perilaku yang membingungkan ini:
+Kirim fungsi. React memberinya nilai yang paling baru:
 
 <TryIt>
-```html
-<script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
-
-<div id="root"></div>
-
-<script type="text/babel">
-  const { useState } = React;
-
-  function Order() {
-    const [qty, setQty] = useState(1);
-
-    function confirmLater() {
-      setTimeout(() => {
-        alert(`Pesanan dikirim: ${qty} porsi`);
-      }, 3000);
-    }
-
-    return (
-      <>
-        <p>Porsi: {qty}</p>
-        <button onClick={() => setQty(qty + 1)}>Tambah porsi</button>
-        <button onClick={confirmLater}>Kirim (3 detik)</button>
-      </>
-    );
-  }
-
-  ReactDOM.createRoot(document.getElementById("root")).render(<Order />);
-</script>
-```
-</TryIt>
-
-Klik Kirim, lalu cepat-cepat klik Tambah porsi beberapa kali. Alert tetap menampilkan jumlah **saat Kirim diklik**. Fungsi di dalam `setTimeout` memegang foto dari render saat ia dibuat.
-
-## Kesalahan yang sering terjadi
-
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
 
 ```jsx
-setCount(count + 1);
-console.log(count); // still the old value
+import { useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  function addThree() {
+    setCount((current) => current + 1);
+    setCount((current) => current + 1);
+    setCount((current) => current + 1);
+  }
+
+  return <button onClick={addThree}>Tambah 3: {count}</button>;
+}
 ```
 
-Mengira `count` langsung berubah setelah setter dipanggil.
+</TryIt>
 
-</Side>
-<Side title="Benar" tone="teal" good>
+| Bentuk | Pakai kalau |
+|---|---|
+| `setCount(5)` | Nilai barunya tidak bergantung pada yang lama |
+| `setCount((current) => current + 1)` | Nilai barunya dihitung dari yang lama |
+
+## Kenapa React menunggu?
+
+React mengumpulkan semua perubahan di satu handler, lalu menggambar **satu kali**. Tiga `set...` tidak berarti tiga kali menggambar.
+
+Butuh nilai barunya di handler yang sama? Hitung dulu, simpan di variabel:
 
 ```jsx
 const next = count + 1;
 setCount(next);
-console.log(next); // the new value
+save(next);
 ```
 
-Simpan nilai baru di variabel kalau perlu dipakai lagi di handler yang sama.
+## Coba ubah
 
-</Side>
-</Compare>
+Di contoh pertama, ganti baris kedua dengan bentuk fungsi. Tebak hasilnya sebelum mengklik.
+
+<Exercise id="react-snapshot-04" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `console.log(count)` setelah `setCount` masih nilai lama | Fotonya belum diganti | Simpan nilai baru di variabel |
+| Klik cepat kehilangan hitungan di `setTimeout` | Memakai foto lama | Pakai bentuk fungsi |
 
 ## Ringkasan
 
 <Recap>
 
-- Di satu render, state adalah nilai tetap, seperti foto.
-- Setter tidak mengubah variabel saat ini. Ia meminta nilai baru untuk render berikutnya.
-- React mengumpulkan semua update dalam satu handler dan me-render sekali (batching).
-- Kalau nilai baru dihitung dari nilai lama, pakai updater function: `setCount((c) => c + 1)`.
-- Fungsi di `setTimeout` melihat state dari render saat fungsi itu dibuat.
+- Di dalam satu handler, nilai state tidak berubah.
+- Bentuk fungsi memakai nilai terbaru.
+- React menggambar satu kali setelah handler selesai.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-snapshot-01" />
-<Exercise id="react-snapshot-02" />
-<Exercise id="react-snapshot-03" />
+<Exercise id="react-snapshot-05" />
+
+<Exercise id="react-snapshot-06" />

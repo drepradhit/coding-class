@@ -1,130 +1,118 @@
 ---
-title: Class dan Constructor
-description: Membuat blueprint objek dengan class, menginisialisasi properti dengan constructor, menulis method, dan membuat banyak instance dari satu class.
+title: "Class"
+description: "Buat cetakan untuk banyak object yang bentuknya sama."
 track: javascript
 module: OOP
 order: 1
-duration: 15
 level: menengah
-exercises: [javascript-class-01, javascript-class-02, javascript-class-03]
 tags: [class, constructor, method, instance, OOP, "object-oriented"]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-class-05, javascript-class-06, javascript-class-07]
+updatedAt: 2026-12-24
 ---
 
-## Blueprint untuk banyak objek
+## Tujuan
 
-<Chat>
-<Say who="kamu">Saya perlu membuat banyak objek produk dengan struktur yang sama. Harus bikin satu per satu?</Say>
-<Say who="bit">Tidak! Gunakan **class** sebagai cetakan (blueprint). Definisikan sekali, buat sebanyak yang kamu mau dengan kata kunci `new`.</Say>
-</Chat>
+Kamu bisa membuat class, membuat object darinya, dan tahu kapan class dibutuhkan.
 
-Bayangkan mencetak kue dengan cetakan. Cetakannya adalah `class`—bentuknya sama, tapi isinya bisa berbeda. Setiap kue yang dicetak adalah **instance**: satu objek nyata dari cetakan itu.
+## Sebelum mulai
 
-## Sintaks class dasar
+Kamu sudah mengenal method dan `this` dari materi [Method dan this](/belajar/javascript/object/method-dan-this).
+
+## Cetakan kue
+
+Satu cetakan, banyak kue. Class adalah cetakannya, object adalah kuenya:
 
 <TryIt>
+
 ```js
-class Produk {
-  constructor(nama, harga) {
-    this.nama = nama;
-    this.harga = harga;
-    this.stok = 0; // nilai default
+class Cake {
+  constructor(name, price) {
+    this.name = name;
+    this.price = price;
+    this.stock = 0;
   }
 
-  info() {
-    return `${this.nama} - Rp${this.harga.toLocaleString("id-ID")}`;
+  bake(qty) {
+    this.stock += qty;
   }
 
-  tambahStok(jumlah) {
-    this.stok += jumlah;
-    return this;  // untuk method chaining
+  label() {
+    return `${this.name}: ${this.stock} tersisa`;
   }
 }
 
-const kopi = new Produk("Kopi Arabika", 45000);
-const teh = new Produk("Teh Hijau", 25000);
+const donut = new Cake("Donat", 4000);
+const sponge = new Cake("Bolu", 38000);
 
-console.log(kopi.info());
-kopi.tambahStok(50);
-console.log("Stok kopi:", kopi.stok);
-console.log("Stok teh:", teh.stok); // terpisah dari kopi
+donut.bake(12);
+console.log(donut.label());
+console.log(sponge.label());
 ```
+
 </TryIt>
 
-Hal-hal penting:
+- `constructor` jalan sekali, saat `new Cake(...)` ditulis. Di sana isi awalnya dipasang.
+- `this` adalah object yang sedang dibuat atau dipakai.
+- Setiap object punya isi sendiri. Memanggang donat tidak mengubah bolu.
+- Nama class diawali huruf besar. Tidak ada koma di antara method.
 
-- `constructor` dipanggil otomatis saat `new`.
-- `this` di dalam class merujuk ke instance yang dibuat.
-- Setiap instance punya **salinan properti** sendiri, tapi **berbagi method**.
+## Class atau object biasa?
 
-## Method dapat dipanggil seperti fungsi
+| Keadaan | Pakai |
+|---|---|
+| Hanya data | Object biasa: `{ name, price }` |
+| Hanya satu, dengan beberapa kemampuan | Object dengan method |
+| Banyak, masing-masing dengan data dan kemampuan | Class |
+
+Banyak program JavaScript yang bagus tidak punya class sama sekali. Jangan membuatnya hanya supaya terlihat rapi.
+
+## Tolak data yang salah sejak awal
 
 <TryIt>
+
 ```js
-class Keranjang {
-  constructor() {
-    this.items = [];
-    this.diskon = 0;
-  }
-
-  tambah(item, harga) {
-    this.items.push({ item, harga });
-  }
-
-  total() {
-    const subtotal = this.items.reduce((sum, i) => sum + i.harga, 0);
-    return subtotal * (1 - this.diskon);
-  }
-
-  setDiskon(persen) {
-    this.diskon = persen / 100;
+class Cake {
+  constructor(name, price) {
+    if (price <= 0) throw new Error("Harga harus lebih dari 0");
+    this.name = name;
+    this.price = price;
   }
 }
 
-const keranjang = new Keranjang();
-keranjang.tambah("Kopi", 15000);
-keranjang.tambah("Roti", 8000);
-keranjang.setDiskon(10);
-console.log("Total:", keranjang.total()); // 20700
+try {
+  new Cake("Donat", -5);
+} catch (error) {
+  console.log(error.message);
+}
 ```
+
 </TryIt>
 
-<MemorySteps code={`class Produk {\n  constructor(nama, harga) {\n    this.nama = nama;\n    this.harga = harga;\n  }\n}\nconst kopi = new Produk("Kopi", 15000);\nconst teh  = new Produk("Teh",  8000);`} steps={[{ line: 1, vars: {}, note: "Class Produk didefinisikan" }, { line: 7, vars: { kopi: "Produk {nama:'Kopi',harga:15000}" }, note: "new Produk(...) membuat instance pertama" }, { line: 8, vars: { teh: "Produk {nama:'Teh',harga:8000}" }, note: "Instance kedua, terpisah dari kopi" }]} />
+Dengan begitu, `Cake` dengan harga negatif tidak pernah ada.
 
-## Perbedaan class dan object literal
+## Kesalahan yang sering terjadi
 
-```js
-// Object literal: satu objek, sekali pakai
-const kopi = { nama: "Kopi", harga: 15000 };
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Class constructor Cake cannot be invoked without 'new'` | `new` lupa | `new Cake(...)` |
+| `name is not defined` di method | `this.` lupa | `this.name` |
+| `Unexpected token ','` | Ada koma di antara method | Hapus |
 
-// Class: bisa dibuat berkali-kali dengan new
-class Produk { ... }
-const kopi = new Produk("Kopi", 15000);
-const teh  = new Produk("Teh", 8000);
-```
-
-<Steps>
-
-1. Definisikan class dengan `class NamaClass { }`.
-2. Tambahkan `constructor(param)` untuk menyimpan data awal.
-3. Gunakan `this.properti = nilai` di dalam constructor.
-4. Tambahkan method (fungsi di dalam class) untuk perilaku.
-5. Buat instance dengan `const obj = new NamaClass(arg)`.
-
-</Steps>
+## Ringkasan
 
 <Recap>
 
-- `class` adalah cetakan untuk membuat banyak objek serupa.
-- `constructor(...)` berjalan otomatis saat `new`, menyimpan data awal.
-- `this` di dalam class merujuk ke instance yang sedang dibuat/dipakai.
-- Method adalah fungsi di dalam class yang bisa dipanggil pada setiap instance.
-- Setiap instance punya properti sendiri; method dibagi antar instance.
+- Class adalah cetakan, `new` membuat object darinya.
+- `constructor` mengisi data awal lewat `this`.
+- Kalau hanya data, object biasa sudah cukup.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="javascript-class-01" />
-<Exercise id="javascript-class-02" />
-<Exercise id="javascript-class-03" />
+<Exercise id="javascript-class-05" />
+
+<Exercise id="javascript-class-06" />
+
+<Exercise id="javascript-class-07" />

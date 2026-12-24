@@ -1,158 +1,118 @@
 ---
-title: Display and Page Flow
-description: Understand block, inline and inline-block, and how to hide elements with display none and visibility.
+title: "Display"
+description: "Turn a link into a button and hide elements the right way."
 track: css
 module: Display and Position
 order: 1
-duration: 14
 level: pemula
-exercises: [css-display-01, css-display-02, css-display-03]
 tags: [display, block, inline, inline-block, visibility]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-display-05, css-display-06, css-display-07]
+updatedAt: 2026-12-24
 ---
 
-## Why won't the span get wider?
+## Goal
 
-<Chat>
-<Say who="kamu">I gave a `span` `width: 200px` and nothing changed. Is it broken?</Say>
-<Say who="bit">Not broken. Every element has a `display` type. A `span` is **inline**, and inline elements ignore width and height. Change its type and the size is obeyed right away.</Say>
-</Chat>
+You can make a link look like a button and choose the right way to hide something.
 
-## Like words and paragraphs
+## Before you start
 
-<Compare>
-<Side title="block" tone="sky">
+You know block and inline from the HTML course, lesson [Block and inline](/belajar/html/struktur-semantic/block-dan-inline).
 
-Like a paragraph: takes a **whole line** and starts on a new one. Accepts width, height, margin and padding.
-
-Examples: `div`, `p`, `h1`, `section`.
-
-</Side>
-<Side title="inline" tone="sun">
-
-Like a word inside a sentence: it **flows** with the text and is only as wide as its content. Width and height are ignored, and top-bottom margins have no effect.
-
-Examples: `span`, `a`, `strong`.
-
-</Side>
-</Compare>
-
-<DomTree html={`<body><h1>Title</h1><p>Hello <strong>Rani</strong></p></body>`} />
-
-## Try the three display types
+## Three basic kinds
 
 <TryIt>
+
 ```html
 <style>
-  .a, .b, .c { width: 140px; background: #bde6dc; margin: 4px; padding: 6px; }
-  .a { display: block; }
-  .b { display: inline; }
-  .c { display: inline-block; }
+  span { background: gold; width: 120px; padding: 8px; }
+  .b { display: inline-block; }
+  .c { display: block; }
 </style>
 
-<span class="a">block</span>
-<span class="b">inline</span>
-<span class="c">inline-block</span>
-<span class="c">inline-block</span>
+<p>One <span>inline</span> two</p>
+<p>One <span class="b">inline-block</span> two</p>
+<p>One <span class="c">block</span> two</p>
 ```
+
 </TryIt>
 
-Only `block` and `inline-block` obey `width: 140px`. `inline-block` is the middle road: still in line, but with a size like a box.
+| `display` | New line? | Does `width` work? |
+|---|---|---|
+| `inline` | No | No |
+| `inline-block` | No | Yes |
+| `block` | Yes | Yes |
 
-## Turning a link into a button
+## A link as a button
+
+`<a>` is inline, so its vertical `padding` runs into other lines. `inline-block` fixes that:
 
 <TryIt>
+
 ```html
 <style>
-  a {
+  .button {
     display: inline-block;
-    padding: 10px 18px;
-    background: teal;
+    padding: 12px 20px;
+    background: firebrick;
     color: white;
     text-decoration: none;
     border-radius: 8px;
   }
 </style>
 
-<a href="#">Order now</a>
+<p>Want to order?</p>
+<a class="button" href="#order">Order now</a>
 ```
+
 </TryIt>
 
-An inline link doesn't respect top and bottom padding properly. With `inline-block`, the padding counts fully.
+Buttons on a phone must be easy to press: at least about 44px tall.
 
-## Hiding elements
+## Three ways to hide
 
-<TryIt>
-```html
-<style>
-  .hapus { display: none; }
-  .samar { visibility: hidden; }
-  p { background: #fde4cf; margin: 4px 0; }
-</style>
+| Way | Visible? | Its space | Read by screen readers? |
+|---|---|---|---|
+| `display: none` | No | Gone | No |
+| `visibility: hidden` | No | Kept | No |
+| `opacity: 0` | No | Kept | **Yes**, and still clickable |
 
-<p>One</p>
-<p class="hapus">Two (display none)</p>
-<p class="samar">Three (visibility hidden)</p>
-<p>Four</p>
-```
-</TryIt>
+Use `display: none` for something that is not there right now. `opacity: 0` is only for animation.
 
-```text
-display: none         the element vanishes and so does its space
-visibility: hidden    the element is invisible, its space stays
-```
+The HTML attribute `hidden` works like `display: none`.
 
-<Callout type="info">
-`display: none` also hides the element from screen readers. Use it only when the element should truly not exist.
-</Callout>
-
-## Steps to choose a display
+## Do it in your project
 
 <Steps>
 
-1. Want the element alone on its own line? Use `block`.
-2. Want it to stay in line with text with no special size? Leave it `inline`.
-3. Want it in line but with full width, height and padding? Use `inline-block`.
-4. Want to remove it? Use `display: none`.
+1. Give the order link the class `button` and the styles above.
+2. Add `:hover` and `:focus-visible`.
+3. Open the phone view in DevTools. Make sure the button is easy to press.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| `width` does nothing | The element is inline | `inline-block` or `block` |
+| The button covers the text above | `padding` on an inline element | `display: inline-block` |
+| An invisible element can still be clicked | It uses `opacity: 0` | `display: none` |
 
-```css
-span { width: 200px; height: 50px; }
-```
-
-A `span` is inline, so the size is ignored.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```css
-span { display: inline-block; width: 200px; height: 50px; }
-```
-
-Change the display type first, and the size applies.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `block` takes a whole line, `inline` flows like a word.
-- `inline-block` stays in line but obeys width, height and padding.
-- `display: none` removes an element, `visibility: hidden` only hides it.
-- Width and height don't apply to inline elements.
+- `inline-block` flows in a line but has a size.
+- `display: none` removes the element and its space.
+- `opacity: 0` can still be clicked.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-display-01" />
-<Exercise id="css-display-02" />
-<Exercise id="css-display-03" />
+<Exercise id="css-display-05" />
+
+<Exercise id="css-display-06" />
+
+<Exercise id="css-display-07" />

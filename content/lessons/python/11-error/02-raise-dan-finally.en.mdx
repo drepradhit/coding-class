@@ -1,138 +1,145 @@
 ---
-title: raise, finally, and Reading Tracebacks
-description: Throw your own errors with raise, run cleanup with finally, and read a traceback from the bottom up.
+title: "Raise, Finally and Tracebacks"
+description: "Refuse wrong data, clean up afterwards and trace where an error came from."
 track: python
 module: Errors
 order: 2
-duration: 13
 level: menengah
-exercises: [python-raise-01, python-raise-02, python-raise-03]
 tags: [raise, finally, traceback, validation]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [python-raise-05, python-raise-06, python-raise-07]
+updatedAt: 2026-12-24
 ---
 
-## You sound the alarm
+## Goal
 
-<Chat>
-<Say who="kamu">Sometimes my code is valid Python but the data makes no sense, like a negative age.</Say>
-<Say who="bit">Throw your own error with `raise`. It's how your function says "this data isn't allowed".</Say>
-</Chat>
+You can refuse wrong data with a clear message and find the broken line.
 
-`raise` is like a guard sounding an alarm. Python doesn't know a negative age is strange, so you teach it.
+## Before you start
+
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
+
+## Refuse with raise
 
 <TryIt>
-```python
-def set_age(age):
-    if age < 0:
-        raise ValueError("Umur tidak boleh negatif")
-    return age
+
+```py
+def take_stock(stock, qty):
+    if qty < 1:
+        raise ValueError("At least 1")
+    if qty > stock:
+        raise ValueError(f"Only {stock} left")
+    return stock - qty
+
+print(take_stock(10, 4))
+print(take_stock(10, 15))
+```
+
+</TryIt>
+
+`raise` stops the function and sends the error to its caller. Stopping clearly beats a stock of -5 that nobody notices.
+
+## The caller decides
+
+<TryIt>
+
+```py
+def take_stock(stock, qty):
+    if qty > stock:
+        raise ValueError(f"Only {stock} left")
+    return stock - qty
 
 try:
-    set_age(-5)
-except ValueError as e:
-    print("Gagal:", e)
-
-print(set_age(20))
+    left = take_stock(10, 15)
+except ValueError as error:
+    print("Sorry:", error)
 ```
+
 </TryIt>
 
-## finally: always runs
+`as error` gives the error a name, and showing it gives the message you wrote.
 
-The `finally` block runs no matter what, error or not. It's good for cleanup.
+## else and finally
 
 <TryIt>
-```python
-def open_shop(ok):
-    print("Buka warung")
-    try:
-        if not ok:
-            raise RuntimeError("Listrik mati")
-        print("Melayani pelanggan")
-    except RuntimeError as e:
-        print("Masalah:", e)
-    finally:
-        print("Tutup warung")
 
-open_shop(True)
-print("---")
-open_shop(False)
+```py
+def read(text):
+    try:
+        number = int(text)
+    except ValueError:
+        print("Not a number")
+    else:
+        print("Got", number)
+    finally:
+        print("Done reading", text)
+
+read("6")
+read("six")
 ```
+
 </TryIt>
 
-<MemorySteps code={`try:\n    print("a")\n    raise ValueError("x")\nexcept ValueError:\n    print("b")\nfinally:\n    print("c")`} steps={[{ line: 2, out: "a" }, { line: 3, note: "The alarm sounds, the rest of try is skipped." }, { line: 5, out: "b", note: "except catches the ValueError." }, { line: 7, out: "c", note: "finally always runs at the end." }]} />
+`else` runs when nothing failed. `finally` **always** runs, so it suits closing or tidying something.
 
 ## Reading a traceback
 
-When an error isn't caught, Python prints a traceback. Read it **from the bottom up**.
+<TryIt>
 
-```text
-Traceback (most recent call last):
-  File "main.py", line 6, in <module>
-    total = average([])
-  File "main.py", line 3, in average
-    return sum(nums) / len(nums)
-ZeroDivisionError: division by zero
+```py
+def get_price(menu, name):
+    return menu[name]
+
+def get_total(menu, name, qty):
+    return get_price(menu, name) * qty
+
+print(get_total({"Donut": 4000}, "Pie", 2))
 ```
 
-- The last line: the error type and its message.
-- The `File` lines above it: where the code failed.
-- Trace upward to see who called what.
-
-<Callout type="info">
-An error message is a clue, not a punishment. Get used to reading the last line first.
-</Callout>
+</TryIt>
 
 <Steps>
 
-1. Check for senseless data, then `raise ErrorType("clear message")`.
-2. Catch it somewhere that can deal with it.
-3. Use `finally` for must-do steps like closing something.
-4. When an error appears, read the traceback from the bottom.
+1. Start at the **last** line: `KeyError: 'Pie'`. That is what happened.
+2. Go up one: `line 2, in get_price`. That is where.
+3. Go up again: `line 5`, then `line 7`. That is how it got there.
+
+</Steps>
+
+The cause is often higher up than the place. Here line 2 is fine: `"Pie"` is simply not on the menu that line 7 sent.
+
+## Do it in your project
+
+<Steps>
+
+1. In `shop.py`, create `take_stock` as above.
+2. Call it with `try` and `except ValueError as error`, and show the message.
+3. Remove the `try` for a moment, run it and read the traceback from the bottom.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `exceptions must derive from BaseException` | `raise "Wrong"` | `raise ValueError("Wrong")` |
+| The error has no message | `raise ValueError` without one | Write what you expected |
+| You search in a file that is not yours | The traceback includes Python's own code | Look for lines with your file's name |
 
-```python
-def set_age(age):
-    if age < 0:
-        print("error")
-    return age
-```
-
-It only prints, the program still accepts a negative age.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-def set_age(age):
-    if age < 0:
-        raise ValueError("negative")
-    return age
-```
-
-`raise` stops the function and tells the caller.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `raise ErrorType("message")` throws your own error.
-- `finally` always runs, error or not.
-- Tracebacks are read from the last line up.
-- Clear messages make bugs easier to find.
+- `raise ValueError("...")` refuses wrong data.
+- `except ValueError as error` gives you its message.
+- Read a traceback from the bottom: what, where, how.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-raise-01" />
-<Exercise id="python-raise-02" />
-<Exercise id="python-raise-03" />
+<Exercise id="python-raise-05" />
+
+<Exercise id="python-raise-06" />
+
+<Exercise id="python-raise-07" />

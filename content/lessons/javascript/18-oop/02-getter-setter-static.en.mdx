@@ -1,162 +1,136 @@
 ---
-title: Getter, Setter, and Static
-description: Defining virtual properties with getter, validating values with setter, creating class-level methods and properties with static, and protecting data with private fields.
+title: "Private data, getters and static"
+description: "Protect an object's content from careless changes."
 track: javascript
 module: OOP
 order: 2
-duration: 14
 level: menengah
-exercises: [javascript-getter-01, javascript-getter-02, javascript-getter-03]
 tags: [getter, setter, static, "private field", "#", class]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-getter-05, javascript-getter-06, javascript-getter-07]
+updatedAt: 2026-12-24
 ---
 
-## Smarter properties
+## Goal
 
-<Chat>
-<Say who="kamu">How do I stop users of my class from setting a property to an invalid value?</Say>
-<Say who="bit">Use a **setter**! A setter looks like a regular property when used, but behind the scenes it runs validation. Its partner the **getter** creates a virtual property calculated from other data.</Say>
-</Chat>
+You can hide data inside a class and open it through a safe way in.
 
-## Getter — computed property
+## Before you start
 
-<TryIt>
-```js
-class Circle {
-  constructor(radius) {
-    this._r = radius; // underscore = "private" convention
-  }
+You can write classes from [Classes](/belajar/javascript/oop/class-dan-constructor).
 
-  get radius() {
-    return this._r;
-  }
-
-  get area() {
-    return Math.PI * this._r ** 2;
-  }
-
-  get perimeter() {
-    return 2 * Math.PI * this._r;
-  }
-}
-
-const c = new Circle(5);
-console.log(c.radius);              // 5 — like a regular property
-console.log(c.area.toFixed(2));      // 78.54
-console.log(c.perimeter.toFixed(2)); // 31.42
-```
-</TryIt>
-
-Getters are called **without parentheses** — like accessing a property, not calling a function.
-
-## Setter — validate before saving
+## Private with `#`
 
 <TryIt>
+
 ```js
-class Temperature {
-  constructor(celsius) {
-    this._c = celsius;
+class Wallet {
+  #balance = 0;
+
+  add(amount) {
+    if (amount <= 0) throw new Error("The amount must be above 0");
+    this.#balance += amount;
   }
 
-  get celsius() { return this._c; }
-
-  set celsius(value) {
-    if (value < -273.15) {
-      throw new RangeError("Colder than absolute zero!");
-    }
-    this._c = value;
-  }
-
-  get fahrenheit() {
-    return (this._c * 9/5) + 32;
+  get balance() {
+    return this.#balance;
   }
 }
 
-const water = new Temperature(100);
-console.log(water.fahrenheit); // 212
+const wallet = new Wallet();
+wallet.add(50000);
+console.log(wallet.balance);
 
-water.celsius = 0;
-console.log(water.fahrenheit); // 32
-
-try {
-  water.celsius = -300; // Error!
-} catch (err) {
-  console.log(err.message);
-}
+wallet.balance = 999999;
+console.log(wallet.balance);
 ```
+
 </TryIt>
 
-## Static — belongs to the class, not instances
+`#balance` can only be used inside the class. Writing `wallet.#balance` outside is a `SyntaxError` at once. The only way to add money is `add`, and `add` checks the amount.
 
-A `static` method or property is called on the **class itself**, not on an instance:
+## A getter: read it like data
+
+You use `get balance()` **without brackets**: `wallet.balance`. As there is no `set`, filling it from outside is ignored. In a module it even throws a `TypeError`.
+
+A getter also suits values that are calculated:
 
 <TryIt>
+
 ```js
-class MathHelper {
-  static add(a, b) { return a + b; }
-  static PI = 3.14159;
-  static circleArea(r) { return MathHelper.PI * r * r; }
+class Item {
+  constructor(price, qty) {
+    this.price = price;
+    this.qty = qty;
+  }
+
+  get total() {
+    return this.price * this.qty;
+  }
 }
 
-// Called directly on the class
-console.log(MathHelper.add(3, 4));      // 7
-console.log(MathHelper.PI);              // 3.14159
-console.log(MathHelper.circleArea(5));   // ~78.5
-
-// const m = new MathHelper();
-// m.add(1, 2); // Error! add is on the class, not the instance
+const item = new Item(4000, 6);
+console.log(item.total);
+item.qty = 10;
+console.log(item.total);
 ```
+
 </TryIt>
 
-## Private fields with `#`
+The total is always right, because it is worked out on every read. Stored as `this.total`, it would not follow.
 
-Fields prefixed with `#` **cannot be accessed from outside the class**:
+## A setter: check when filled
+
+`set price(value) { ... }` runs when someone writes `cake.price = 5000`. It is useful for checks. For anything more than filling in a value, a method with a clear name is easier to understand.
+
+## Static: it belongs to the class
 
 <TryIt>
+
 ```js
-class BankAccount {
-  #balance = 0; // private field
+class Order {
+  static #next = 1;
 
-  deposit(amount) {
-    if (amount > 0) this.#balance += amount;
+  constructor(cake) {
+    this.id = Order.#next++;
+    this.cake = cake;
   }
 
-  withdraw(amount) {
-    if (amount > this.#balance) throw new Error("Insufficient funds");
-    this.#balance -= amount;
+  static fromText(text) {
+    return new Order(text.trim());
   }
-
-  get balance() { return this.#balance; }
 }
 
-const account = new BankAccount();
-account.deposit(500000);
-account.withdraw(200000);
-console.log(account.balance); // 300000
-// console.log(account.#balance); // SyntaxError!
+console.log(new Order("Donut").id);
+console.log(Order.fromText("  Sponge ").id);
 ```
+
 </TryIt>
 
-<Steps>
+You call `static` on the class, `Order.fromText(...)`, not on one object. The `Math.round` you use so often is static too.
 
-1. `get prop() { return ...; }` — getter, accessed without parentheses.
-2. `set prop(val) { ... }` — setter, called when `obj.prop = val`.
-3. `static method() { }` — class method, called with `ClassName.method()`.
-4. `#field` — private field, only accessible from inside the class.
+## Common mistakes
 
-</Steps>
+| What you see | Cause | Fix |
+|---|---|---|
+| `wallet.balance is not a function` | You called a getter with `()` | Remove the brackets |
+| `Maximum call stack size exceeded` | `set price(v) { this.price = v; }` calls itself | Store it in `this.#price` |
+| `Private field must be declared` | `#balance` is not written at the top | Write it at the start of the class |
+
+## Summary
 
 <Recap>
 
-- Getters create virtual properties calculated from other data.
-- Setters validate values before storing them in the internal property.
-- Static methods/properties belong to the class, not instances — good for utilities.
-- Private fields (`#`) protect internal data from outside access.
+- `#name` can only be reached from inside the class.
+- `get` is read without brackets and worked out each time.
+- `static` belongs to the class, not to an object.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-getter-01" />
-<Exercise id="javascript-getter-02" />
-<Exercise id="javascript-getter-03" />
+<Exercise id="javascript-getter-05" />
+
+<Exercise id="javascript-getter-06" />
+
+<Exercise id="javascript-getter-07" />

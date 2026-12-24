@@ -1,100 +1,153 @@
 ---
-title: Hello, C++
-description: Write your first C++ program, print text with cout, and read input with cin.
+title: "Install a Compiler and Run Your First Program"
+description: "From an empty laptop to your first C++ program in the terminal."
 track: cpp
 module: C++ Basics
 order: 1
-duration: 6
 level: pemula
-exercises: [cpp-halo-01, cpp-halo-02]
 tags: [cout, cin, iostream, main, namespace]
-updatedAt: 2026-12-06
+duration: 30
+exercises: [cpp-halo-03, cpp-halo-04, cpp-halo-05]
+updatedAt: 2026-12-24
 ---
 
-C++ started life as "C with extra features". It runs as fast as C but is nicer to write.
+## Goal
 
-## Your first program
+Your laptop has a C++ compiler, and you have written, compiled and run a program of your own.
+
+## Before you start
+
+- A laptop or computer. A phone will not work for this course.
+- [VS Code](https://code.visualstudio.com).
+- You can use `cd` in a terminal. Not yet? See [Basic commands](/belajar/mulai-ngoding/terminal-dasar/perintah-dasar).
+
+Did you install `gcc` in the C course? `g++` came with it. Go on to part 2.
+
+## 1. Install a compiler
+
+A computer does not understand C++ text. A **compiler** turns it into a program.
+
+### Windows
+
+<Steps>
+
+1. Open [msys2.org](https://www.msys2.org), download the installer and run it. Leave the folder as `C:\msys64`.
+2. Open **MSYS2 UCRT64** from the Start menu.
+3. Type this and press Enter. If it asks, press Enter again:
+
+   ```bash
+   pacman -S mingw-w64-ucrt-x86_64-gcc
+   ```
+
+4. In the Start menu, search for **environment variables** and choose **Edit the system environment variables**.
+5. Press **Environment Variables**, select **Path** in the top list, press **Edit**, then **New**.
+6. Enter `C:\msys64\ucrt64\bin` and press **OK** in every window.
+7. Close every terminal and VS Code, then open them again.
+
+</Steps>
+
+### macOS
+
+<Steps>
+
+1. Open the **Terminal** app.
+2. Type `xcode-select --install` and press Enter.
+3. Press **Install** and wait until it is done.
+
+</Steps>
+
+### Linux (Ubuntu or Debian)
+
+```bash
+sudo apt update
+sudo apt install build-essential
+```
+
+## 2. Make sure it works
+
+In a new terminal:
+
+```bash
+g++ --version
+```
+
+A version number? You are ready. On macOS it says `Apple clang`, and that is fine.
+
+## 3. Write the program
+
+<Steps>
+
+1. Create a folder `learn-cpp`.
+2. In VS Code choose **File → Open Folder** and open it.
+3. Create a file `hello.cpp`, type this code and save it.
+
+</Steps>
 
 ```cpp
 #include <iostream>
 
 int main() {
-    std::cout << "Hello, C++!" << std::endl;
-    std::cout << 7 * 6 << "\n";
-    return 0;
+    std::cout << "Hello, C++!\n";
+    std::cout << "A donut costs: Rp" << 7000 << "\n";
 }
+```
+
+| Part | Meaning |
+|---|---|
+| `#include <iostream>` | Borrows the tools for showing and reading |
+| `int main()` | The program starts here |
+| `std::cout <<` | Send it to the screen. You can chain more with `<<` |
+| `\n` | Go to a new line |
+| `std::` | It belongs to the Standard Library that comes with C++ |
+
+## 4. Compile it, then run it
+
+Open **Terminal → New Terminal** in VS Code:
+
+```bash
+g++ -std=c++20 -Wall hello.cpp -o hello
+```
+
+No message at all means it worked. Then run it. On Windows, type `.\hello`:
+
+```bash
+./hello
 ```
 
 <Output>
 Hello, C++!
-42
+A donut costs: Rp7000
 </Output>
 
-<Flow>
-<FlowStep icon="bag" title="#include">Grab the input/output tools</FlowStep>
-<FlowStep icon="home" title="main()">The program starts here</FlowStep>
-<FlowStep icon="terminal" title="std::cout <<">Send text to the screen</FlowStep>
-<FlowStep icon="check" title="return 0">Finished without errors</FlowStep>
-</Flow>
+| Part of the command | What it does |
+|---|---|
+| `-std=c++20` | Use the 2020 version of C++ |
+| `-Wall` | Show warnings |
+| `-o hello` | The name of the finished program |
 
-<Chat>
-<Say who="kamu">What's the `<<` sign?</Say>
-<Say who="bit">Picture an arrow pouring data into `cout`. You can chain many arrows on one line.</Say>
-<Say who="kamu">And `std::`?</Say>
-<Say who="bit">That's the "full address": `cout` lives in the `std` namespace, home of all of C++'s built-in tools.</Say>
-</Chat>
+<Exercise id="cpp-halo-03" />
 
-## Reading input
+## Common mistakes
 
-`cin` is the opposite of `cout`: its arrow is `>>`, and data flows from the keyboard into a variable.
-
-```cpp
-#include <iostream>
-#include <string>
-
-int main() {
-    std::string name;
-    int age;
-    std::cout << "Name: ";
-    std::cin >> name >> age;
-    std::cout << "Hi " << name << ", next year you'll be " << age + 1 << "\n";
-}
-```
-
-<Output>
-Name: Rani 16
-Hi Rani, next year you'll be 17
-</Output>
-
-<Compare>
-<Side title="cout <<" tone="teal">
-
-Data goes out to the screen.
-
-</Side>
-<Side title="cin >>" tone="sky">
-
-Data comes in from the keyboard into a variable. Stops at a space.
-
-</Side>
-</Compare>
-
-<Callout type="tip">
-Many examples write `using namespace std;` to skip typing `std::`. Fine for small exercises, but in big projects writing `std::` is safer because names won't clash.
-</Callout>
+| Message | Why | What to do |
+|---|---|---|
+| `g++` is not recognized | The path is not set, or you did not reopen the terminal | Repeat steps 4 to 7 of the Windows part |
+| `'cout' was not declared` or `use of undeclared identifier 'cout'` | The `std::` is missing | `std::cout` |
+| `expected ';'` | No semicolon on that line or the one above | Add it |
+| You still get the old result | You did not compile again | Save, compile, run |
 
 ## Summary
 
 <Recap>
 
-- A C++ program starts at `main()`.
-- `std::cout << ...` prints, `std::cin >> ...` reads.
-- `"\n"` or `std::endl` starts a new line.
-- `std::` means the tool comes from the Standard Library.
+- Save, compile with `g++`, then run.
+- `std::cout <<` shows something.
+- An error names a line number. Start there.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="cpp-halo-01" />
-<Exercise id="cpp-halo-02" />
+<Exercise id="cpp-halo-04" />
+
+<Exercise id="cpp-halo-05" />

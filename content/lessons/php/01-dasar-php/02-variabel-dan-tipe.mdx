@@ -1,106 +1,164 @@
 ---
-title: Variabel dan Tipe
-description: Variabel bertanda dolar, tipe data PHP, kutip satu vs dua, menggabung string, dan perbandingan == vs ===.
+title: "Variabel dan Tipe"
+description: "Simpan nama dan harga, gabungkan menjadi kalimat, dan hindari jebakan ==."
 track: php
 module: Dasar PHP
 order: 2
-duration: 9
 level: pemula
-exercises: [php-variabel-01, php-variabel-02]
 tags: [variabel, string, int, float, bool, array, var_dump, ===]
-updatedAt: 2026-12-06
+duration: 18
+exercises: [php-variabel-04, php-variabel-05, php-variabel-06, php-variabel-07]
+updatedAt: 2026-12-24
 ---
 
-## Semua variabel diawali $
+## Tujuan
+
+Kamu bisa menyimpan nilai, menghitungnya, dan menampilkannya sebagai struk.
+
+## Sebelum mulai
+
+PHP sudah terpasang, dan folder `belajar-php` terbuka di VS Code. Belum? Ikuti [Pasang PHP](/belajar/php/dasar-php/halo-php). Simpan setiap contoh sebagai file, lalu jalankan dengan `php nama-file.php`.
+
+## Setiap variabel diawali `$`
+
+Buat file `struk.php`:
 
 ```php
-$name = "Rani";        // string
-$age = 17;             // int
-$height = 158.5;       // float
-$isMember = true;      // bool
-$hobbies = ["musik", "coding"];   // array
-$nothing = null;       // null
+<?php
+$name = "Donat";
+$price = 7000;
+$weight = 0.25;
+$fresh = true;
 
-var_dump($age, $isMember);
+$quantity = 3;
+$total = $price * $quantity;
+
+echo "$quantity x $name = Rp$total\n";
+```
+
+```bash
+php struk.php
 ```
 
 <Output>
-int(17)
+3 x Donat = Rp21000
+</Output>
+
+Tidak ada kata khusus untuk membuat variabel. Begitu diberi nilai, variabelnya ada. `$name` dan `$Name` adalah dua variabel yang berbeda.
+
+## Tipe datanya
+
+`var_dump` menunjukkan nilai **dan** tipenya. Ini alat terbaikmu saat bingung.
+
+```php
+<?php
+var_dump("Donat");
+var_dump(7000);
+var_dump(0.25);
+var_dump(true);
+var_dump(null);
+```
+
+<Output>
+string(5) "Donat"
+int(7000)
+float(0.25)
+bool(true)
+NULL
+</Output>
+
+`string(5)` berarti teks sepanjang 5 byte. `null` berarti "belum ada nilainya".
+
+## Kutip satu atau kutip dua?
+
+```php
+<?php
+$name = "Donat";
+echo "Kue: $name\n";
+echo 'Kue: $name\n', "\n";
+echo "Dua {$name}s\n";
+echo "Kue: " . $name . "\n";
+```
+
+<Output>
+Kue: Donat
+Kue: $name\n
+Dua Donats
+Kue: Donat
+</Output>
+
+- Kutip dua mengganti variabel dengan isinya, dan mengerti `\n`.
+- Kutip satu menampilkan apa adanya.
+- `{$name}` memberi batas yang jelas kalau ada huruf setelahnya.
+- Titik `.` menyambung teks. Tanda `+` hanya untuk angka.
+
+## Hitungan
+
+```php
+<?php
+echo 7 / 2, "\n";
+echo intdiv(7, 2), "\n";
+echo 7 % 2, "\n";
+echo round(10 / 3, 2), "\n";
+echo "Rp" . number_format(21000, 0, ",", "."), "\n";
+```
+
+<Output>
+3.5
+3
+1
+3.33
+Rp21.000
+</Output>
+
+`%` adalah sisa bagi. `number_format` membuat angka besar mudah dibaca: angka, jumlah desimal, tanda desimal, tanda ribuan.
+
+## `==` atau `===`?
+
+```php
+<?php
+var_dump("1" == 1);
+var_dump("1" === 1);
+var_dump("10" == "10.0");
+var_dump(null == false);
+```
+
+<Output>
+bool(true)
+bool(false)
+bool(true)
 bool(true)
 </Output>
 
-`var_dump` menunjukkan tipe dan nilainya, cocok untuk mengecek isi variabel saat belajar.
+`==` mengubah tipenya dulu, lalu membandingkan. Hasilnya bisa mengejutkan. `===` meminta nilai **dan** tipe yang sama. Biasakan memakai `===`.
 
-## Kutip satu vs kutip dua
+Isian dari form selalu berupa teks. Ubah dulu dengan `(int) $quantity` sebelum dihitung.
 
-<Compare>
-<Side title="Kutip dua" tone="teal">
+## Kesalahan yang sering terjadi
 
-```php
-echo "Halo, $name!";
-// Halo, Rani!
-```
-
-Variabel di dalamnya diganti nilainya. `\n` jadi baris baru.
-
-</Side>
-<Side title="Kutip satu" tone="sky">
-
-```php
-echo 'Halo, $name!';
-// Halo, $name!
-```
-
-Teks dicetak apa adanya. Sedikit lebih cepat dan aman dari kejutan.
-
-</Side>
-</Compare>
-
-## Menggabung dan menghitung
-
-```php
-$item = "Kopi susu";
-$price = 18000;
-$qty = 3;
-
-$total = $price * $qty;
-echo "Pesan " . $qty . " " . $item . "\n";
-echo "Total: Rp" . number_format($total, 0, ',', '.') . "\n";
-echo 10 / 4, " ", intdiv(10, 4), " ", 10 % 4;
-```
-
-<Output>
-Pesan 3 Kopi susu
-Total: Rp54.000
-2.5 2 2
-</Output>
-
-<Callout type="important">
-Di PHP, `.` menggabung string dan `+` hanya untuk angka. `"Total: " + $total` justru memicu error.
-</Callout>
-
-## == atau ===?
-
-```php
-var_dump("5" == 5);    // bool(true)  nilainya sama setelah diubah tipe
-var_dump("5" === 5);   // bool(false) tipenya beda: string vs int
-var_dump(0 == "");     // bool(false) di PHP 8
-```
-
-Biasakan memakai `===` dan `!==`. Hasilnya bisa ditebak karena PHP tidak mengubah tipe diam-diam.
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `Undefined variable $pirce` | Salah ketik, atau belum diisi | Samakan ejaannya |
+| `Unsupported operand types: string + string` | `+` dipakai untuk menyambung teks | Pakai titik `.` |
+| `$name` tampil apa adanya | Memakai kutip satu | Ganti dengan kutip dua |
+| `Undefined constant "price"` | Lupa `$` | `$price` |
 
 ## Ringkasan
 
 <Recap>
 
-- Variabel diawali `$`; tipenya mengikuti nilai yang disimpan.
-- Kutip dua mengganti variabel, kutip satu tidak.
-- `.` menggabung string; `/`, `intdiv`, `%` untuk pembagian.
-- Pakai `===` supaya tipe ikut dibandingkan.
+- `$nama = nilai;`. Tipenya mengikuti nilainya.
+- Kutip dua membaca variabel, titik menyambung teks.
+- `var_dump` menunjukkan nilai dan tipe. Bandingkan dengan `===`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="php-variabel-01" />
-<Exercise id="php-variabel-02" />
+<Exercise id="php-variabel-04" />
+
+<Exercise id="php-variabel-05" />
+
+<Exercise id="php-variabel-06" />
+
+<Exercise id="php-variabel-07" />

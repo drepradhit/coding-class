@@ -1,180 +1,158 @@
 ---
-title: useEffect dan Side Effect
-description: Menjalankan kode di luar render, seperti menyimpan data, mengatur timer, atau berlangganan event.
+title: "useEffect"
+description: "Hubungkan komponen dengan dunia luar: jam, judul halaman, dan penyimpanan browser."
 track: react
 module: useEffect dan Fetch Data
 order: 1
-duration: 15
 level: pemula
-exercises: [react-useeffect-01, react-useeffect-02, react-useeffect-03]
 tags: [useEffect, side effect, cleanup, dependency]
-updatedAt: 2026-12-07
+duration: 25
+exercises: [react-useeffect-04, react-useeffect-05, react-useeffect-06]
+updatedAt: 2026-12-24
 ---
 
-## Efek samping dalam komponen
+## Tujuan
 
-<Chat>
-<Say who="kamu">Komponen React cuma mengurus tampilan, kan? Kalau aku mau mengubah judul tab atau memasang timer, di mana aku menulisnya?</Say>
-<Say who="bit">Di `useEffect`. Bayangkan komponen selesai melukis layar, lalu ia menoleh dan berkata: "Oh ya, aku juga harus menyalakan musik latar." Itulah side effect.</Say>
-</Chat>
+Kamu bisa memulai sesuatu saat komponen muncul, dan menghentikannya saat dia hilang.
 
-**Side effect** adalah semua hal yang terjadi **di luar** proses menggambar UI: mengubah `document.title`, memasang timer, membuka koneksi, atau menyimpan ke localStorage.
+## Sebelum mulai
 
-React memisahkan ini ke `useEffect` supaya render tetap bersih dan dapat diprediksi.
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
 
-## Bentuk dasar
+## Untuk apa effect?
 
-```jsx
-import { useEffect } from "react";
+Komponen menghitung tampilan. Kadang kamu butuh sesuatu di **luar** React ikut berjalan: penghitung waktu, judul tab, penyimpanan browser, sambungan ke server. Itulah tugas `useEffect`.
 
-function WarungBudi() {
-  useEffect(() => {
-    document.title = "Warung Budi — Buka!";
-  });
-
-  return <h1>Selamat datang di Warung Budi</h1>;
-}
-```
-
-<Output>
-Judul tab browser berubah menjadi "Warung Budi — Buka!" setiap kali komponen dirender.
-</Output>
-
-Argumen pertama `useEffect` adalah **fungsi efek**. React menjalankannya setelah setiap render.
-
-## Dependency array: kapan efek dijalankan
-
-Argumen kedua adalah **dependency array**. Ia menentukan kapan efek diulang.
-
-<Flow>
-<FlowStep icon="code" title="Tanpa array">Jalan setelah SETIAP render</FlowStep>
-<FlowStep icon="list" title="Array kosong []">Jalan sekali saat komponen pertama muncul</FlowStep>
-<FlowStep icon="check" title="[nilai]">Jalan ulang saat nilai di array berubah</FlowStep>
-</Flow>
+<TryIt>
 
 ```jsx
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-function KontakView({ userId }) {
-  const [nama, setNama] = useState("");
-
-  // Jalan ulang setiap userId berubah
-  useEffect(() => {
-    document.title = `Profil: ${userId}`;
-  }, [userId]);
-
-  return <p>ID pengguna: {userId}</p>;
-}
-```
-
-<Output>
-Judul tab diperbarui setiap kali userId berubah, bukan setiap kali komponen apa pun di-render.
-</Output>
-
-<Callout type="tip">
-Selalu masukkan semua variabel yang dipakai di dalam efek ke dependency array. ESLint dengan plugin `react-hooks` akan mengingatkanmu kalau ada yang terlewat.
-</Callout>
-
-## Fungsi cleanup
-
-Beberapa efek perlu dibersihkan: timer, langganan event, atau koneksi. Kembalikan fungsi dari efek untuk membersihkannya.
-
-```jsx
-import { useState, useEffect } from "react";
-
-function Jam() {
-  const [detik, setDetik] = useState(0);
+function Clock() {
+  const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setDetik((s) => s + 1);
-    }, 1000);
+    console.log("mulai");
+    const timer = setInterval(() => setSeconds((current) => current + 1), 1000);
 
-    // cleanup: bersihkan timer saat komponen hilang
-    return () => clearInterval(interval);
-  }, []); // array kosong = pasang sekali
+    return () => {
+      console.log("berhenti");
+      clearInterval(timer);
+    };
+  }, []);
 
-  return <p>Sudah berjalan: {detik} detik</p>;
+  return <p>Terbuka selama {seconds} detik</p>;
+}
+
+export default function App() {
+  const [show, setShow] = useState(true);
+
+  return (
+    <main>
+      <button onClick={() => setShow(!show)}>{show ? "Tutup" : "Buka"}</button>
+      {show && <Clock />}
+    </main>
+  );
 }
 ```
 
-<Output>
-0, 1, 2, 3... angka bertambah setiap detik.
-Saat komponen dihapus dari layar, timer berhenti.
-</Output>
+</TryIt>
 
-<Compare>
-<Side title="Lupa cleanup" tone="coral" good={false}>
+Buka console, lalu tekan **Tutup**. Muncul `berhenti`.
 
-```jsx
-useEffect(() => {
-  const id = setInterval(tick, 1000);
-  // tidak ada return
-}, []);
-```
+| Bagian | Kapan jalan |
+|---|---|
+| Isi effect | Setelah komponen tampil |
+| Fungsi yang di-`return` | Saat komponen hilang, atau sebelum effect diulang |
+| `[]` di akhir | Menentukan kapan effect diulang |
 
-Timer terus berjalan meski komponen sudah hilang. Ini **memory leak**.
+Tanpa `clearInterval`, penghitungnya terus berjalan walaupun komponennya sudah hilang.
 
-</Side>
-<Side title="Dengan cleanup" tone="teal" good>
+## Daftar di akhir
 
-```jsx
-useEffect(() => {
-  const id = setInterval(tick, 1000);
-  return () => clearInterval(id);
-}, []);
-```
+| Ditulis | Effect jalan |
+|---|---|
+| `[]` | Saat muncul |
+| `[count]` | Saat muncul, dan setiap `count` berubah |
+| Tidak ditulis | Setiap kali digambar. Hampir selalu salah |
 
-Timer berhenti saat komponen hilang. Aman.
+Tulis di sana semua props dan state yang dipakai di dalam effect.
 
-</Side>
-</Compare>
-
-## Urutan kejadian
-
-<Flow>
-<FlowStep icon="code" title="1. Render">Komponen dihitung dan UI digambar</FlowStep>
-<FlowStep icon="check" title="2. Efek jalan">useEffect dipanggil setelah render</FlowStep>
-<FlowStep icon="fix" title="3. State berubah?">React render ulang komponen</FlowStep>
-<FlowStep icon="bug" title="4. Cleanup">Efek lama dibersihkan sebelum efek baru jalan</FlowStep>
-</Flow>
-
-## Kapan TIDAK memakai useEffect
-
-<Callout type="warning">
-Jangan pakai `useEffect` untuk menghitung nilai dari state atau props yang sudah ada. Itu cukup ditulis sebagai variabel biasa di dalam komponen, atau pakai `useMemo`.
-</Callout>
+<TryIt>
 
 ```jsx
-// JANGAN — tidak perlu useEffect untuk ini
-function HargaTotal({ harga, qty }) {
-  const [total, setTotal] = useState(0);
+import { useEffect, useState } from "react";
+
+export default function App() {
+  const [count, setCount] = useState(() => Number(localStorage.getItem("count") ?? 0));
+
   useEffect(() => {
-    setTotal(harga * qty);
-  }, [harga, qty]);
-  return <p>Total: Rp {total}</p>;
-}
+    localStorage.setItem("count", count);
+    document.title = `Keranjang (${count})`;
+  }, [count]);
 
-// LAKUKAN — cukup hitung langsung
-function HargaTotal({ harga, qty }) {
-  const total = harga * qty;
-  return <p>Total: Rp {total}</p>;
+  return <button onClick={() => setCount(count + 1)}>Donat: {count}</button>;
 }
 ```
+
+</TryIt>
+
+`useState(() => ...)` membaca penyimpanan satu kali saja, saat komponen pertama muncul.
+
+## Kenapa `mulai` muncul dua kali?
+
+Saat `npm run dev`, React sengaja memasang, melepas, lalu memasang lagi setiap komponen. Kalau pembersihannya benar, kamu tidak merasakan bedanya. Di versi `build`, itu terjadi satu kali.
+
+## Kapan tidak perlu effect
+
+Nilai yang bisa dihitung dari state tidak butuh effect:
+
+<TryIt>
+
+```jsx
+import { useState } from "react";
+
+const cakes = ["Donat", "Pai", "Tart"];
+
+export default function App() {
+  const [query, setQuery] = useState("");
+  const found = cakes.filter((name) => name.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <main>
+      <input aria-label="Cari kue" value={query} onChange={(event) => setQuery(event.target.value)} />
+      <p>{found.join(", ") || "Tidak ada"}</p>
+    </main>
+  );
+}
+```
+
+</TryIt>
+
+Aturan praktis: karena **klik**? Tulis di event handler. Bisa **dihitung**? Hitung langsung. Harus **tersambung** dengan sesuatu di luar? Baru effect.
+
+<Exercise id="react-useeffect-04" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Berputar tanpa henti | `setCount` di effect tanpa daftar, atau yang mengubah isi daftarnya sendiri | Periksa daftarnya, atau hitung langsung |
+| Penghitung makin cepat | Tidak dibersihkan | `return () => clearInterval(timer)` |
+| Nilainya selalu yang lama | State kurang di daftar | Tambahkan, atau pakai bentuk fungsi `setX((x) => ...)` |
 
 ## Ringkasan
 
 <Recap>
 
-- `useEffect` menjalankan kode side effect setelah komponen selesai menggambar UI.
-- Tanpa dependency array: jalan setiap render. Array kosong `[]`: jalan sekali. `[nilai]`: jalan saat nilai berubah.
-- Kembalikan fungsi dari efek untuk membersihkan timer, langganan, atau koneksi.
-- Jangan pakai useEffect untuk menghitung nilai dari state atau props yang ada.
+- Effect untuk menyambung ke luar React.
+- `return` membersihkan, daftar di akhir menentukan kapan diulang.
+- Yang bisa dihitung, hitung langsung.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-useeffect-01" />
-<Exercise id="react-useeffect-02" />
-<Exercise id="react-useeffect-03" />
+<Exercise id="react-useeffect-05" />
+
+<Exercise id="react-useeffect-06" />

@@ -1,88 +1,114 @@
 ---
-title: Fungsi
-description: Tulis fungsi dengan tipe parameter dan tipe hasil, dan pahami bedanya ekspresi dan pernyataan di Rust.
+title: "Fungsi"
+description: "Beri nama pada langkah, dan kembalikan hasil tanpa return."
 track: rust
 module: Alur dan Fungsi
 order: 2
-duration: 6
 level: pemula
-exercises: [rust-fungsi-01, rust-fungsi-02]
 tags: [fn, parameter, return, expression, statement]
-updatedAt: 2026-12-06
+duration: 15
+exercises: [rust-fungsi-03, rust-fungsi-04, rust-fungsi-05]
+updatedAt: 2026-12-24
 ---
 
-## Bentuk fungsi
+## Tujuan
+
+Kamu bisa membuat fungsi dengan tipe yang jelas, dan memberi lebih dari satu hasil.
+
+## Sebelum mulai
+
+Rust dari [materi pertama](/belajar/rust/dasar-rust/halo-rust), dan folder `belajar-rust` terbuka di VS Code bersama terminalnya.
+
+## Empat fungsi
+
+Buat `src/bin/total.rs`:
 
 ```rust
-fn damage(attack: i32, defense: i32) -> i32 {
-    let raw = attack - defense;
-    raw.max(0)
+fn total(price: u32, quantity: u32) -> u32 {
+    price * quantity
 }
 
-fn greet(name: &str) {
-    println!("Halo, {name}!");
+fn print_order(customer: &str, quantity: u32) {
+    println!("{customer}: {quantity}");
+}
+
+fn try_sell(stock: u32, quantity: u32) -> Option<u32> {
+    if quantity > stock {
+        return None;
+    }
+    Some(stock - quantity)
+}
+
+fn range(prices: &[u32]) -> (u32, u32) {
+    let mut cheapest = prices[0];
+    let mut dearest = prices[0];
+    for &price in prices {
+        cheapest = cheapest.min(price);
+        dearest = dearest.max(price);
+    }
+    (cheapest, dearest)
 }
 
 fn main() {
-    println!("{}", damage(40, 15));
-    greet("Bimo");
+    println!("{}", total(7000, 2));
+    print_order("Sari", 3);
+    println!("{:?}", try_sell(5, 2));
+    println!("{:?}", try_sell(1, 2));
+
+    let (cheapest, dearest) = range(&[12000, 7000, 15000]);
+    println!("{cheapest} sampai {dearest}");
 }
+```
+
+```bash
+cargo run -q --bin total
 ```
 
 <Output>
-25
-Halo, Bimo!
+14000
+Sari: 3
+Some(3)
+None
+7000 sampai 15000
 </Output>
 
-<Flow>
-<FlowStep icon="code" title="fn">Kata kunci fungsi</FlowStep>
-<FlowStep icon="list" title="attack: i32">Setiap parameter wajib bertipe</FlowStep>
-<FlowStep icon="check" title="-> i32">Tipe hasil</FlowStep>
-</Flow>
+| Tulisan | Artinya |
+|---|---|
+| `price: u32` | Setiap masukan wajib punya tipe |
+| `-> u32` | Tipe hasilnya |
+| `price * quantity` tanpa `;` | Baris terakhir menjadi hasil |
+| `return None;` | Keluar lebih awal |
+| `Option<u32>` | Mungkin ada angkanya (`Some`), mungkin tidak (`None`) |
+| `(u32, u32)` | Dua hasil sekaligus, disebut **tuple** |
+| `&[u32]` | Pinjam sebuah daftar. Penjelasannya di [Borrowing](/belajar/rust/ownership/borrowing) |
+| `{:?}` | Tampilkan nilai apa adanya, untuk memeriksa |
 
-## Baris terakhir tanpa titik koma
+## Titik koma mengubah arti
 
-<Chat>
-<Say who="kamu">`raw.max(0)` nggak ada `return`, nggak ada titik koma. Lupa?</Say>
-<Say who="bit">Sengaja. Di Rust, **ekspresi terakhir** dalam blok menjadi hasilnya. Kalau diberi titik koma, ia berubah jadi pernyataan dan tidak menghasilkan apa-apa.</Say>
-</Chat>
+Dengan `price * quantity;` hasilnya dibuang, dan fungsi tidak memberi apa-apa. Rust menolak: `error[E0308]: mismatched types`, `expected u32, found ()`, dengan saran `remove this semicolon to return this value`.
 
-<Compare>
-<Side title="raw.max(0)" tone="teal" good>
+<Exercise id="rust-fungsi-03" />
 
-Ekspresi: nilainya dikembalikan dari fungsi.
+## Kesalahan yang sering terjadi
 
-</Side>
-<Side title="raw.max(0);" tone="coral" good={false}>
-
-Pernyataan: menghasilkan `()` (kosong), jadi compiler protes "expected i32, found ()".
-
-</Side>
-</Compare>
-
-`return` tetap ada untuk keluar lebih awal:
-
-```rust
-fn grade(score: u32) -> char {
-    if score >= 90 {
-        return 'A';
-    }
-    if score >= 75 { 'B' } else { 'C' }
-}
-```
+| Pesan | Sebab | Solusi |
+|---|---|---|
+| `E0308: expected u32, found ()` | `;` di baris terakhir | Hapus `;` |
+| `E0061: this function takes 2 arguments but 1 argument was supplied` | Masukan kurang. Rust tidak punya nilai bawaan | Isi semuanya |
+| `attempt to subtract with overflow` | `u32` menjadi minus | Periksa dulu, seperti `try_sell` |
 
 ## Ringkasan
 
 <Recap>
 
-- `fn nama(param: Tipe) -> TipeHasil { ... }`.
-- Tipe parameter wajib ditulis.
-- Ekspresi terakhir tanpa titik koma menjadi nilai kembali.
-- `return` dipakai untuk keluar lebih awal.
+- Baris terakhir tanpa `;` adalah hasil fungsi.
+- Semua masukan dan hasil punya tipe.
+- `Option` untuk hasil yang mungkin tidak ada.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="rust-fungsi-01" />
-<Exercise id="rust-fungsi-02" />
+<Exercise id="rust-fungsi-04" />
+
+<Exercise id="rust-fungsi-05" />

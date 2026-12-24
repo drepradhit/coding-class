@@ -1,158 +1,102 @@
 ---
-title: Membuat Custom Hook
-description: Mengekstrak logika yang berulang ke dalam custom hook agar bisa dipakai ulang di banyak komponen.
+title: "Membuat Hook Sendiri"
+description: "Pindahkan logika yang berulang ke satu fungsi yang diawali \"use\"."
 track: react
 module: Custom Hooks
 order: 1
-duration: 13
 level: menengah
-exercises: [react-custom-hook-01, react-custom-hook-02, react-custom-hook-03]
 tags: [custom hook, useLocalStorage, useWindowSize, reuse]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-custom-hook-04, react-custom-hook-05, react-custom-hook-06, react-custom-hook-07]
+updatedAt: 2026-12-24
 ---
 
-## Logika yang dipakai di banyak tempat
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku punya logika fetch yang sama di tiga komponen berbeda. Harus disalin tiga kali?</Say>
-<Say who="bit">Tidak. Pindahkan logika itu ke custom hook. Custom hook adalah fungsi JavaScript biasa yang di dalamnya ada hook bawaan React. Namanya harus diawali `use`.</Say>
-</Chat>
+Kamu punya `useLocalStorage`, dan bisa memakainya di komponen mana pun.
 
-## Aturan custom hook
+## Sebelum mulai
 
-<Steps>
+Contoh di halaman ini langsung jalan di browser. Mau mencobanya di laptop? Tempel ke `src/App.jsx` di proyek dari [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
 
-1. Namanya harus diawali `use` (contoh: `useFetch`, `useCounter`, `useLocalStorage`).
-2. Boleh memanggil hook lain di dalamnya (`useState`, `useEffect`, dan sejenisnya).
-3. Setiap komponen yang memanggil custom hook mendapat **salinan state sendiri** — tidak berbagi.
-4. Simpan di folder `src/hooks/` dengan nama file yang sama.
+## Logika yang ditulis dua kali
 
-</Steps>
+Menyimpan state ke browser butuh satu `useState` dan satu `useEffect`. Kalau dua komponen membutuhkannya, pindahkan ke sebuah hook:
 
-## Contoh: useCounter
-
-Ini contoh paling sederhana: logika counter yang dipakai di beberapa tempat.
+<TryIt>
 
 ```jsx
-// src/hooks/useCounter.js
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-function useCounter(initialValue = 0) {
-  const [count, setCount] = useState(initialValue);
+function useLocalStorage(key, start) {
+  const [value, setValue] = useState(() => JSON.parse(localStorage.getItem(key)) ?? start);
 
-  function tambah() { setCount((c) => c + 1); }
-  function kurang() { setCount((c) => c - 1); }
-  function reset() { setCount(initialValue); }
-
-  return { count, tambah, kurang, reset };
-}
-
-export default useCounter;
-```
-
-```jsx
-// di komponen mana pun
-import useCounter from "./hooks/useCounter";
-
-function PenghitungPengunjung() {
-  const { count, tambah, kurang, reset } = useCounter(0);
-
-  return (
-    <div>
-      <p>Pengunjung hari ini: {count}</p>
-      <button onClick={tambah}>+</button>
-      <button onClick={kurang}>-</button>
-      <button onClick={reset}>Reset</button>
-    </div>
-  );
-}
-```
-
-<Output>
-Pengunjung hari ini: 0  [+] [-] [Reset]
-(setelah klik + tiga kali)
-Pengunjung hari ini: 3  [+] [-] [Reset]
-</Output>
-
-## Contoh: useLocalStorage
-
-Menyimpan state ke localStorage supaya bertahan saat halaman direfresh:
-
-```jsx
-// src/hooks/useLocalStorage.js
-import { useState } from "react";
-
-function useLocalStorage(key, initialValue) {
-  const [nilai, setNilai] = useState(() => {
-    try {
-      const tersimpan = localStorage.getItem(key);
-      return tersimpan ? JSON.parse(tersimpan) : initialValue;
-    } catch {
-      return initialValue;
-    }
-  });
-
-  function simpan(value) {
-    setNilai(value);
+  useEffect(() => {
     localStorage.setItem(key, JSON.stringify(value));
-  }
+  }, [key, value]);
 
-  return [nilai, simpan];
+  return [value, setValue];
 }
 
-export default useLocalStorage;
-```
-
-```jsx
-function PengaturanTema() {
-  const [tema, setTema] = useLocalStorage("tema", "terang");
+export default function App() {
+  const [count, setCount] = useLocalStorage("count", 0);
+  const [name, setName] = useLocalStorage("name", "");
 
   return (
-    <button onClick={() => setTema(tema === "terang" ? "gelap" : "terang")}>
-      Tema: {tema}
-    </button>
+    <main>
+      <button onClick={() => setCount(count + 1)}>Donat: {count}</button>
+      <input aria-label="Nama" value={name} onChange={(event) => setName(event.target.value)} />
+      <p>{name}</p>
+    </main>
   );
 }
 ```
 
-<Output>
-[Tema: terang]
-(setelah klik dan refresh halaman)
-[Tema: gelap]  ← nilai masih tersimpan
-</Output>
+</TryIt>
 
-## Kapan mengekstrak ke custom hook?
+Di proyekmu, letakkan di file sendiri: `src/useLocalStorage.js`, dengan `export` di depannya.
 
-<Compare>
-<Side title="Salin-tempel (hindari)" tone="coral" good={false}>
+## Aturannya
 
-Logika fetch yang sama ada di `HalamanProduk`, `HalamanBerita`, dan `HalamanPengguna`. Setiap bug harus diperbaiki di tiga tempat.
+- Namanya diawali `use`. Dari situ React dan editor tahu bahwa aturan hook berlaku.
+- Boleh memakai hook lain di dalamnya.
+- Memberi apa saja: satu nilai, array, atau objek.
 
-</Side>
-<Side title="Custom hook (disarankan)" tone="teal" good>
+Hook membagikan **logika**, bukan datanya. Dua komponen yang memanggil `useLocalStorage("a", 0)` punya state masing-masing. Untuk berbagi data, pakai [Context](/belajar/react/context/context-api).
 
-Logika ada di `useFetch`. Tiga komponen memanggil `useFetch(url)`. Bug diperbaiki di satu tempat.
+## Kapan dibuat?
 
-</Side>
-</Compare>
+- Pasangan `useState` dan `useEffect` yang sama muncul dua kali.
+- Komponennya sulit dibaca karena penuh urusan teknis.
 
-<Callout type="tip">
-Tanda bahwa waktunya membuat custom hook: kamu menyalin blok `useState` + `useEffect` yang sama ke komponen kedua atau ketiga.
-</Callout>
+Hook yang hanya membungkus satu `useState` tidak menambah apa-apa.
+
+## Coba ubah
+
+Buat `useToggle(start)` yang memberi `[on, toggle]`, lalu pakai untuk membuka dan menutup sebuah paragraf.
+
+<Exercise id="react-custom-hook-04" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Invalid hook call` | Hook dipanggil di luar komponen | Panggil di bagian atas komponen atau hook lain |
+| Peringatan hook tidak muncul di editor | Namanya tidak diawali `use` | Ganti namanya |
 
 ## Ringkasan
 
 <Recap>
 
-- Custom hook adalah fungsi yang diawali `use` dan memanggil hook bawaan React di dalamnya.
-- Tiap komponen yang memanggil custom hook punya state sendiri, tidak berbagi.
-- Gunakan untuk mengekstrak logika berulang: fetch, localStorage, ukuran jendela, form, dan lainnya.
-- Simpan di `src/hooks/` supaya mudah ditemukan.
+- Hook buatan sendiri adalah fungsi `use...` yang memakai hook lain.
+- Yang dibagikan logikanya, bukan datanya.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-custom-hook-01" />
-<Exercise id="react-custom-hook-02" />
-<Exercise id="react-custom-hook-03" />
+<Exercise id="react-custom-hook-05" />
+
+<Exercise id="react-custom-hook-06" />
+
+<Exercise id="react-custom-hook-07" />

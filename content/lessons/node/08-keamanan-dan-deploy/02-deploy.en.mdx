@@ -1,0 +1,123 @@
+---
+title: "Put It Online"
+description: "Prepare your server, send it to GitHub and start it on a host."
+track: node
+module: Security and Deployment
+order: 2
+level: menengah
+tags: [deploy, hosting, port]
+duration: 25
+exercises: [node-deploy-01, node-deploy-02, node-deploy-03]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+Your server runs on the internet, and updates each time you `git push`.
+
+## Before you start
+
+- An Express project that works on your laptop.
+- A [GitHub](https://github.com) account, and you can use `git push`. Not yet? See the [Git](/belajar/git) course.
+
+## 1. Prepare the code
+
+A host picks the port itself, and sends a signal before it stops your server. An example `server.js`:
+
+```js
+import express from "express";
+
+const app = express();
+const port = Number(process.env.PORT ?? 3000);
+
+app.get("/health", (req, res) => res.json({ ok: true }));
+
+const server = app.listen(port, () => console.log("Ready on port", port));
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    console.log("Finishing the last requests...");
+    server.close(() => process.exit(0));
+  });
+}
+```
+
+```bash
+node server.js
+```
+
+<Output>
+&#123;"ok":true&#125;
+</Output>
+
+| Part | Why |
+|---|---|
+| `process.env.PORT` | The host's port |
+| `/health` | The host checks whether your server is alive |
+| `SIGTERM` | Requests that are running get to finish |
+
+## 2. Complete `package.json`
+
+```bash
+npm pkg set scripts.start="node server.js"
+npm pkg set engines.node=">=22.13"
+```
+
+## 3. Check before you send
+
+```bash
+git status
+```
+
+`node_modules` and `.env` **must not** be in the list. If they are, add them to `.gitignore`. Then:
+
+```bash
+git add .
+git commit -m "Ready to go online"
+git push
+```
+
+## 4. Start it on a host
+
+These steps use [Render](https://render.com). Other hosts are similar.
+
+1. Sign up and connect your GitHub account.
+2. Choose **New → Web Service** and pick your repository.
+3. **Build Command:** `npm install`. **Start Command:** `npm start`.
+4. Choose the free plan.
+5. Under **Environment**, fill in what is in your `.env`, except `PORT`.
+6. Press the button that creates it, and wait until the log shows your ready message.
+
+Open the address you get, with `/health` added.
+
+## What you need to know
+
+- The free plan puts a server to sleep when nobody uses it. The first request after that is slow.
+- The disk on the free plan is emptied at every restart. **Your SQLite file goes with it.** For real data, use a paid disk or a separate database such as PostgreSQL.
+
+<Exercise id="node-deploy-01" />
+
+## Common mistakes
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Missing script: "start"` | `scripts` is not complete | Repeat step 2 |
+| The host says no port is open | The port is fixed at `3000` | `process.env.PORT` |
+| Works on your laptop, `ERR_MODULE_NOT_FOUND` on the host | Capitals differ in a file name | Match it with the `import`. Linux tells them apart |
+| It stops because a setting is missing | `.env` is not sent along, as it should be | Fill it in under **Environment** |
+
+## Summary
+
+<Recap>
+
+- The port comes from `process.env.PORT`.
+- Fill in `.env` at the host, do not send it through Git.
+- A free disk does not keep your data.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="node-deploy-02" />
+
+<Exercise id="node-deploy-03" />

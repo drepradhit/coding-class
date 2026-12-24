@@ -1,0 +1,149 @@
+---
+title: "Sorting"
+description: "Use sort correctly, and see how it works with insertion sort."
+track: dsa
+module: Searching and Sorting
+order: 2
+level: menengah
+tags: [sort, insertion sort, comparator]
+duration: 13
+exercises: [dsa-urut-04, dsa-urut-05, dsa-urut-06, dsa-urut-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You can sort numbers, text and objects with `sort`, and write insertion sort yourself.
+
+## Before you start
+
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
+
+## The first trap
+
+<TryIt>
+
+```js
+const prices = [9000, 15000, 4000, 100000];
+prices.sort();
+console.log(prices);
+```
+
+</TryIt>
+
+That is wrong! Without a rule, `sort` treats everything as **text**. `"100000"` comes before `"15000"`, because `0` is smaller than `5` at the second character.
+
+## Give it a rule
+
+The rule is a function that takes two items and returns a number:
+
+| Result | Meaning |
+|---|---|
+| Negative | `a` before `b` |
+| Positive | `b` before `a` |
+| 0 | Keep the order |
+
+<TryIt>
+
+```js
+const prices = [9000, 15000, 4000, 100000];
+
+console.log(prices.toSorted((a, b) => a - b)); // cheapest first
+console.log(prices.toSorted((a, b) => b - a)); // most expensive first
+console.log(prices);                            // the original stays
+```
+
+</TryIt>
+
+`sort` changes the array itself. `toSorted` makes a new one.
+
+## Text and objects
+
+<TryIt>
+
+```js
+const cakes = [
+  { name: "tart", sold: 3 },
+  { name: "donut", sold: 40 },
+  { name: "bread", sold: 3 },
+];
+
+// best seller first, and by name when they are equal
+cakes.sort((a, b) => b.sold - a.sold || a.name.localeCompare(b.name));
+for (const cake of cakes) console.log(cake.name, cake.sold);
+```
+
+</TryIt>
+
+The part after `||` is used when the first part gives 0, so when the amounts are equal.
+
+## How does a computer sort?
+
+**Insertion sort** works like arranging cards in your hand: take the next card, move the bigger ones to the right, and slip it in.
+
+<TryIt>
+
+```js
+function insertionSort(list) {
+  for (let i = 1; i < list.length; i++) {
+    const card = list[i];
+    let j = i - 1;
+    while (j >= 0 && list[j] > card) {
+      list[j + 1] = list[j]; // move to the right
+      j--;
+    }
+    list[j + 1] = card;      // slip it in
+    console.log(list.join(" "));
+  }
+  return list;
+}
+
+insertionSort([7, 3, 9, 1]);
+```
+
+</TryIt>
+
+| `i` | Card | What moves | Result |
+|---|---|---|---|
+| 1 | 3 | 7 | 3 7 9 1 |
+| 2 | 9 | nothing | 3 7 9 1 |
+| 3 | 1 | 9, 7, 3 | 1 3 7 9 |
+
+The cards to the left of `i` are always in order.
+
+## How fast is it?
+
+| The data | Steps for insertion sort | Big-O |
+|---|---|---|
+| In reverse | Each card moves everything to its left | `O(n²)` |
+| Almost in order | Hardly anything moves | `O(n)` |
+
+The built-in `sort` uses a faster way, `O(n log n)`. You will build a version of it in the next lesson. In real code, always use the built-in `sort`.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| `100000` before `9000` | `sort()` without a rule | `sort((a, b) => a - b)` |
+| A list somewhere else changed too | `sort` changes the original | `toSorted`, or copy first with `[...list]` |
+| The order does not change | The rule returns `a > b` (true/false) | Return a number: `a - b` |
+
+## Summary
+
+<Recap>
+
+- Without a rule, `sort` treats items as text.
+- A rule returns negative, positive or 0.
+- Insertion sort slips items in one by one: `O(n²)`, but fast when almost in order.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dsa-urut-04" />
+
+<Exercise id="dsa-urut-05" />
+
+<Exercise id="dsa-urut-06" />
+
+<Exercise id="dsa-urut-07" />

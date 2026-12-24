@@ -1,0 +1,76 @@
+---
+title: "CIA triad"
+description: "Three questions for judging any security event, and how to prove the answers."
+track: cyber
+module: "Security foundations"
+order: 4
+duration: 15
+level: pemula
+exercises: [cyber-p1-l04-02, cyber-p1-l04-03]
+tags: [cyber, foundation]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can name which part an incident affects, with proof.
+
+## Before you start
+
+You already know `cat` and `curl`. Here you add one tool: `diff`.
+
+## Three questions
+
+| Part | Question | Example of it failing |
+|---|---|---|
+| **C**onfidentiality | Can only the right people see it? | A stranger reads customer addresses |
+| **I**ntegrity | Is the data still correct? | Cake prices change by themselves |
+| **A**vailability | Can people use the service? | The shop does not open |
+
+One event can affect more than one. Ransomware, for example, locks data (A) and often steals it too (C).
+
+## How to prove each one
+
+**Confidentiality:** try to open something without the right to. Being refused is correct.
+
+<Run cmd={"curl -i http://toko.lab/pesanan/1001"} />
+
+`401 Unauthorized` means the server wants you to log in first (*Masuk dulu*). That is the result we want.
+
+**Integrity:** compare with a copy you trust. `diff` shows only the lines that differ.
+
+<Run before={"echo \"Stok 10\" > asli.txt\necho \"Stok 99\" > sekarang.txt"} cmd={"diff asli.txt sekarang.txt"} />
+
+`1c1` means line 1 changed. `<` comes from the first file, `>` from the second. When nothing differs, `diff` prints nothing.
+
+**Availability:** request the page and see whether the code is `200`.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p1-l04-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Thinking backups protect secrecy | Backups help availability and integrity. A leaked backup is a confidentiality problem |
+| Thinking an empty `diff` is an error | It means both files are identical |
+| Stopping after one broken part | Check all three; more than one can fail |
+
+## Summary
+
+<Recap>
+
+- Confidentiality: who can see it. Integrity: is it still correct. Availability: can it be used.
+- Every conclusion needs proof that can be repeated.
+- `diff old new` shows the lines that changed.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p1-l04-03" />

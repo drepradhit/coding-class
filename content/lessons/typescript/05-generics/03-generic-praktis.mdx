@@ -1,238 +1,131 @@
 ---
-title: Generic di Dunia Nyata
-description: Tipe dan interface generic, nilai default untuk parameter tipe, Promise, dan pola respons API yang dipakai di banyak proyek.
+title: "Generic di Dunia Nyata"
+description: "Hasil yang bisa gagal, data dari server, dan fungsi pengelompok yang bisa dipakai lagi."
 track: typescript
 module: Generics
 order: 3
-duration: 16
 level: menengah
-exercises: [typescript-generic-02, typescript-praktis-02, typescript-praktis-03]
 tags: [generics, "generic type", Promise, api, fetch]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [typescript-praktis-04, typescript-praktis-05, typescript-praktis-06]
+updatedAt: 2026-12-24
 ---
 
-## Generic bukan hanya untuk fungsi
+## Tujuan
 
-<Chat>
-<Say who="kamu">Semua API di aplikasiku mengembalikan bentuk yang sama: ada `ok`, ada `data`. Tapi isi `data`-nya beda-beda. Harus bikin tipe untuk setiap endpoint?</Say>
-<Say who="bit">Cukup **satu tipe generic**: `ApiResponse<T>`. Bagian yang sama ditulis sekali, dan bagian yang berubah (`data`) menjadi T. Lalu `ApiResponse<User>`, `ApiResponse<Menu[]>`, dan seterusnya tinggal dipakai.</Say>
-</Chat>
+Kamu punya tiga alat generic yang bisa dibawa ke proyek mana pun.
 
-## Tipe generic
+## Sebelum mulai
 
-Parameter tipe bisa ditaruh di `type` dan `interface`, bukan hanya fungsi:
+Proyek `belajar-ts` dari [Pasang TypeScript](/belajar/typescript/pengenalan/setup-tsc) terbuka di VS Code. Tulis setiap contoh di `src/main.ts`, periksa dengan `npx tsc`, lalu jalankan dengan `node src/main.ts`.
 
-```ts
-type ApiResponse<T> = {
-  ok: boolean;
-  data: T;
-  message: string;
-};
+## 1. Hasil yang bisa gagal
 
-type User = { id: number; name: string };
-type Menu = { id: number; name: string; price: number };
-
-const userRes: ApiResponse<User> = {
-  ok: true,
-  data: { id: 1, name: "Rani" },
-  message: "berhasil",
-};
-
-const menuRes: ApiResponse<Menu[]> = {
-  ok: true,
-  data: [{ id: 7, name: "Kopi", price: 8000 }],
-  message: "berhasil",
-};
-```
-
-Berbeda dari fungsi, T pada tipe **tidak ditebak**. Kamu yang menulisnya: `ApiResponse<User>`.
-
-<Compare>
-<Side title="Tanpa generic" tone="coral" good={false}>
+`Result<T>` memaksa pemanggil memeriksa dulu sebelum memakai isinya:
 
 ```ts
-type UserResponse = { ok: boolean; data: User; message: string };
-type MenuResponse = { ok: boolean; data: Menu[]; message: string };
-type OrderResponse = { ok: boolean; data: Order; message: string };
-```
+type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
-Menyalin bentuk yang sama berkali-kali.
-
-</Side>
-<Side title="Dengan generic" tone="teal" good>
-
-```ts
-type ApiResponse<T> = { ok: boolean; data: T; message: string };
-
-type UserResponse = ApiResponse<User>;
-type MenuResponse = ApiResponse<Menu[]>;
-```
-
-Satu cetakan, banyak pemakaian.
-
-</Side>
-</Compare>
-
-Interface juga bisa:
-
-```ts
-interface Box<T> {
-  label: string;
-  content: T;
+function parsePrice(text: string): Result<number> {
+  const price = Number(text);
+  if (text.trim() === "" || Number.isNaN(price)) {
+    return { ok: false, error: `"${text}" bukan angka` };
+  }
+  return { ok: true, data: price };
 }
 
-const kotakKopi: Box<string[]> = { label: "Biji kopi", content: ["arabika", "robusta"] };
-```
-
-## Promise dan fetch
-
-`Promise<T>` adalah generic bawaan yang paling sering kamu temui. Fungsi `async` selalu mengembalikan `Promise<T>`, dan `await` membuka bungkusnya menjadi T:
-
-```ts
-async function getUser(id: number): Promise<User> {
-  const res = await fetch(`/api/users/${id}`);
-  return res.json();
+for (const text of ["7000", "tujuh"]) {
+  const result = parsePrice(text);
+  console.log(result.ok ? result.data * 2 : result.error);
 }
-
-const user = await getUser(1);   // user: User
-```
-
-Fungsi pembantu generic membuat semua pemanggilan API bertipe:
-
-```ts
-async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error("Gagal memuat " + url);
-  return res.json();
-}
-
-const menus = await getJson<Menu[]>("/api/menu");      // menus: Menu[]
-const promo = await getJson<{ code: string }>("/api/promo");
-```
-
-<Callout type="warning">
-`res.json()` bertipe `Promise<any>`, jadi TypeScript **percaya saja** pada T yang kamu tulis. Kalau server mengirim bentuk lain, TypeScript tidak tahu. Untuk data penting, periksa bentuknya saat program berjalan, misalnya dengan type guard atau library validasi seperti Zod.
-</Callout>
-
-Lihat bagaimana Promise dibuka dengan `await` di JavaScript:
-
-<TryIt>
-```js
-function getMenu() {
-  // pretend this is a slow server
-  return new Promise((resolve) => {
-    setTimeout(() => resolve([{ name: "Kopi", price: 8000 }]), 300);
-  });
-}
-
-async function main() {
-  const promise = getMenu();
-  console.log("Sebelum await:", promise instanceof Promise);
-  const menus = await promise;
-  console.log("Sesudah await:", menus[0].name, menus[0].price);
-}
-
-main();
-```
-</TryIt>
-
-## Nilai default untuk T
-
-Parameter tipe boleh punya nilai bawaan, seperti parameter fungsi:
-
-```ts
-type ApiResponse<T = unknown> = { ok: boolean; data: T; message: string };
-
-const r: ApiResponse = { ok: false, data: null, message: "server sibuk" };   // T = unknown
-```
-
-## Generic dengan batasan di tipe
-
-`extends` juga berlaku di tipe generic:
-
-```ts
-type Paginated<T extends { id: number }> = {
-  items: T[];
-  page: number;
-  total: number;
-};
-
-type MenuPage = Paginated<Menu>;   // boleh, Menu punya id
-type Broken = Paginated<string>;
 ```
 
 <Output>
-error TS2344: Type 'string' does not satisfy the constraint `'{ id: number; }'`.
+14000
+"tujuh" bukan angka
 </Output>
 
-## Fungsi generic yang mengubah bentuk
+`Result<number>` dan `Result<Cake>` memakai cetakan yang sama.
 
-Pola yang sering ada di proyek: mengelompokkan data. Lihat bagaimana T mengalir dari masukan ke keluaran:
+## 2. Data dari server
+
+Banyak contoh menulis `(await response.json()) as Cake[]`. Itu hanya **janji**, tidak ada yang memeriksanya. Fungsi ini benar-benar memeriksa:
 
 ```ts
-function groupBy<T, K extends string>(items: T[], getKey: (item: T) => K): Record<K, T[]> {
-  const result = {} as Record<K, T[]>;
-  for (const item of items) {
-    const key = getKey(item);
-    (result[key] ??= []).push(item);
-  }
-  return result;
+type Cake = { name: string; price: number };
+
+async function getJson<T>(url: string, check: (value: unknown) => value is T): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data: unknown = await response.json();
+  if (!check(data)) throw new Error("Bentuk datanya salah");
+  return data;
 }
 
-const byCategory = groupBy(menus, (m) => (m.price > 10000 ? "mahal" : "murah"));
-// byCategory: Record<"mahal" | "murah", Menu[]>
+function isCakes(value: unknown): value is Cake[] {
+  return Array.isArray(value) && value.every((cake) => typeof cake?.name === "string" && typeof cake?.price === "number");
+}
+
+const url = 'data:application/json,[{"name":"Donut","price":7000}]';
+const cakes = await getJson(url, isCakes);
+console.log(cakes[0]?.name);
 ```
 
-Tidak perlu menghafal fungsi ini. Yang penting: kamu bisa **membaca** tanda tangannya dan tahu bahwa hasilnya objek berisi array Menu, dengan kunci `"mahal"` atau `"murah"`. `Record` akan dibahas di modul Utility Types.
+<Output>
+Donut
+</Output>
 
-## Kesalahan umum
+Alamat `data:` di contoh hanya supaya kamu bisa menjalankannya tanpa server. Untuk data yang besar, pustaka seperti Zod menulis pemeriksaannya untukmu.
 
-<Compare>
-<Side title="Keliru" tone="coral" good={false}>
+## 3. Kelompokkan apa saja
 
 ```ts
-const r: ApiResponse = { ... };        // tanpa default: error
-async function load(): User { ... }
-const res: ApiResponse<T> = { ... };   // T dari mana?
+function groupBy<T>(items: T[], keyOf: (item: T) => string): Record<string, T[]> {
+  const groups: Record<string, T[]> = {};
+  for (const item of items) {
+    (groups[keyOf(item)] ??= []).push(item);
+  }
+  return groups;
+}
+
+const orders = [
+  { customer: "Budi", total: 14000 },
+  { customer: "Sari", total: 7000 },
+  { customer: "Budi", total: 12000 },
+];
+
+const byCustomer = groupBy(orders, (order) => order.customer);
+console.log(byCustomer["Budi"]?.length);
 ```
 
-</Side>
-<Side title="Benar" tone="teal" good>
+<Output>
+2
+</Output>
 
-```ts
-const r: ApiResponse<User> = { ... };
-async function load(): Promise<User> { ... }
-const res: ApiResponse<Menu[]> = { ... };
-```
+`?.` dibutuhkan karena mungkin tidak ada pesanan atas nama itu.
 
-</Side>
-</Compare>
+<Exercise id="typescript-praktis-04" />
 
-Kalau tipe generic tidak punya default, kamu wajib mengisi T (TS2314: `Generic type 'ApiResponse' requires 1 type argument(s)`).
+## Kesalahan yang sering terjadi
 
-<Steps>
-
-1. Temukan bentuk yang sama dengan satu bagian yang berubah.
-2. Jadikan bagian itu T: `type Wrapper<T> = \{ ...; data: T \}`.
-3. Pakai dengan mengisi T: `Wrapper<User>`.
-4. Untuk fungsi async, tipe hasilnya `Promise<T>`.
-
-</Steps>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `Property 'data' does not exist on type 'Result<number>'` | `ok` belum diperiksa | `if (result.ok)` dulu |
+| `cakes.map is not a function` saat berjalan | `as Cake[]` dipakai tanpa memeriksa | Pakai fungsi pemeriksa seperti `isCakes` |
+| `fetch` tidak gagal untuk alamat yang salah | 404 tetap dianggap jawaban | Periksa `response.ok` |
 
 ## Ringkasan
 
 <Recap>
 
-- `type` dan `interface` bisa punya parameter tipe: `ApiResponse<T>`.
-- Pada tipe, T ditulis sendiri; pada fungsi, T biasanya ditebak.
-- `Promise<T>` dibuka dengan `await` menjadi T.
-- T dari `res.json()` hanya dipercaya, tidak diperiksa saat berjalan.
-- Parameter tipe bisa punya default (`T = unknown`) dan batasan (`T extends ...`).
+- `Result<T>` membuat kegagalan terlihat di tipenya.
+- Data dari luar masuk sebagai `unknown`, lalu diperiksa. `as` tidak memeriksa apa pun.
+- Fungsi generic yang kecil bisa dipakai di semua proyek.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="typescript-generic-02" />
-<Exercise id="typescript-praktis-02" />
-<Exercise id="typescript-praktis-03" />
+<Exercise id="typescript-praktis-05" />
+
+<Exercise id="typescript-praktis-06" />

@@ -1,149 +1,103 @@
 ---
-title: Lazy Loading dan Code Splitting
-description: Memuat komponen secara on-demand untuk mempercepat waktu muat pertama aplikasi React.
+title: "Muat Saat Dibutuhkan"
+description: "Pisahkan bagian yang besar supaya halaman pertama cepat terbuka."
 track: react
 module: Performa React
 order: 1
-duration: 12
 level: menengah
-exercises: [react-lazy-01, react-lazy-02, react-lazy-03]
 tags: [lazy, Suspense, code splitting, dynamic import, React.memo]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [react-lazy-04, react-lazy-05, react-lazy-06]
+updatedAt: 2026-12-24
 ---
 
-## Semua sekaligus vs saat dibutuhkan
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aplikasiku makin besar dan lama dimuat. Halaman login kenapa harus memuat kode untuk halaman admin yang mungkin tidak pernah dibuka?</Say>
-<Say who="bit">Betul, tidak perlu. Itu namanya code splitting: memotong kode jadi potongan kecil dan memuat potongan yang dibutuhkan saja. `React.lazy` dan `Suspense` adalah alatnya.</Say>
-</Chat>
+Grafik yang besar baru diunduh saat dibuka.
 
-## React.lazy dan Suspense
+## Sebelum mulai
+
+Kerjakan di proyek `toko-react` di laptopmu. Di sini hasil `npm run build` dilihat langsung.
+
+## Masalahnya
+
+Secara bawaan, semua komponen menjadi satu file JavaScript. Pengunjung yang hanya melihat menu ikut mengunduh halaman laporan.
+
+## `lazy` dan `Suspense`
+
+Buat `src/Chart.jsx`:
 
 ```jsx
-import { lazy, Suspense } from "react";
+export default function Chart() {
+  return <p>Grafik penjualan</p>;
+}
+```
 
-// Komponen dimuat secara async saat pertama kali dirender
-const HalamanAdmin = lazy(() => import("./pages/HalamanAdmin"));
-const HalamanLaporan = lazy(() => import("./pages/HalamanLaporan"));
+Ganti `src/App.jsx`:
 
-function App() {
+```jsx
+import { lazy, Suspense, useState } from "react";
+
+const Chart = lazy(() => import("./Chart.jsx"));
+
+export default function App() {
+  const [show, setShow] = useState(false);
+
   return (
-    <Suspense fallback={<div>Memuat halaman...</div>}>
-      <Routes>
-        <Route path="/admin" element={<HalamanAdmin />} />
-        <Route path="/laporan" element={<HalamanLaporan />} />
-      </Routes>
-    </Suspense>
+    <main>
+      <button onClick={() => setShow(true)}>Lihat grafik</button>
+      {show && (
+        <Suspense fallback={<p>Memuat grafik...</p>}>
+          <Chart />
+        </Suspense>
+      )}
+    </main>
   );
 }
 ```
 
-<Output>
-Pertama kali buka /admin:
-  "Memuat halaman..."  (sambil mengunduh kode HalamanAdmin)
-  → Halaman Admin muncul
+- `lazy(() => import(...))` menunda unduhan sampai komponennya dipakai.
+- `Suspense` menampilkan `fallback` selama menunggu.
 
-Buka /laporan:
-  "Memuat halaman..."  (sambil mengunduh kode HalamanLaporan)
-  → Halaman Laporan muncul
-</Output>
+`lazy` ditulis di **luar** komponen, dan file-nya harus memakai `export default`.
 
-`<Suspense>` menampilkan `fallback` sementara komponen lazy sedang diunduh.
+## Buktikan
 
-## React.memo: skip render ulang komponen
-
-Kalau komponen menerima props yang sama, kenapa harus dirender ulang?
-
-```jsx
-import { memo } from "react";
-
-const KartuProduk = memo(function KartuProduk({ nama, harga }) {
-  console.log("Kartu dirender:", nama);
-  return (
-    <div>
-      <h3>{nama}</h3>
-      <p>Rp {harga}</p>
-    </div>
-  );
-});
+```bash
+npm run build
 ```
 
-```jsx
-function DaftarProduk({ produk, filter }) {
-  return (
-    <div>
-      <input value={filter} onChange={...} />
-      {produk.map((p) => (
-        <KartuProduk key={p.id} nama={p.nama} harga={p.harga} />
-      ))}
-    </div>
-  );
-}
-```
+Di daftar hasilnya ada dua file JavaScript: satu `index-...js` dan satu `Chart-...js`. Jalankan `npm run preview`, buka tab **Network**, lalu klik tombolnya. File kedua baru diunduh saat itu.
 
-<Output>
-Saat mengetik di input filter:
-  Tanpa memo: semua KartuProduk ikut render ulang
-  Dengan memo: tidak ada yang render ulang (props tidak berubah)
-</Output>
+## Mana yang dipisah?
 
-`React.memo` melakukan perbandingan dangkal (`===`) antara props lama dan baru. Kalau sama, skip render.
+- Halaman lain, terutama yang jarang dibuka.
+- Bagian yang memakai paket besar: grafik, editor, peta.
 
-## Kapan menggunakan memo?
+Jangan memisah tombol kecil. Setiap file tambahan juga butuh waktu.
 
-<Compare>
-<Side title="Cocok untuk memo" tone="teal" good>
+## Kesalahan yang sering terjadi
 
-- Komponen yang mahal untuk dirender (banyak kalkulasi)
-- Komponen yang sering menerima props yang sama
-- Item dalam list panjang
-
-</Side>
-<Side title="Tidak perlu memo" tone="coral" good={false}>
-
-- Komponen yang hampir selalu menerima props berbeda
-- Komponen kecil yang cepat dirender
-- Komponen yang menerima fungsi sebagai props (pakai `useCallback` juga)
-
-</Side>
-</Compare>
-
-## Tips performa lainnya
-
-```jsx
-// 1. Key yang stabil (jangan pakai index)
-produk.map((p) => <Kartu key={p.id} />)   // bagus
-produk.map((p, i) => <Kartu key={i} />)   // hindari
-
-// 2. Hindari objek/array inline di props
-// Setiap render membuat objek baru → memo tidak bekerja
-<Kartu style={{ color: "red" }} />  // objek baru tiap render!
-const style = { color: "red" };     // definisikan di luar atau pakai useMemo
-<Kartu style={style} />
-
-// 3. Virtualisasi untuk list sangat panjang
-// Pakai react-virtual atau @tanstack/react-virtual
-// untuk render hanya item yang terlihat di layar
-```
-
-<Callout type="tip">
-Ukur dulu sebelum mengoptimasi. Buka DevTools React, aktifkan "Highlight updates when components render". Kamu akan melihat komponen mana yang sering render ulang tanpa perlu.
-</Callout>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Isinya dimuat ulang setiap kali `App` digambar | `lazy` di dalam komponen | Pindahkan ke luar |
+| `A component suspended while responding to synchronous input` | `Suspense` belum ada di atasnya | Bungkus dengan `Suspense` |
+| Tetap satu file | Komponennya juga diimpor dengan cara biasa | Hapus `import` yang biasa |
 
 ## Ringkasan
 
 <Recap>
 
-- `React.lazy(() => import("./Komponen"))` memuat komponen secara on-demand.
-- Bungkus dengan `<Suspense fallback={...}>` untuk menampilkan loading sementara.
-- `React.memo` mencegah render ulang kalau props tidak berubah.
-- Ukur performa dulu dengan DevTools React sebelum mengoptimasi.
+- `lazy(() => import("./X.jsx"))` di luar komponen.
+- `Suspense` dengan `fallback`.
+- Pisahkan halaman dan paket yang besar.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-lazy-01" />
-<Exercise id="react-lazy-02" />
-<Exercise id="react-lazy-03" />
+<Exercise id="react-lazy-04" />
+
+<Exercise id="react-lazy-05" />
+
+<Exercise id="react-lazy-06" />

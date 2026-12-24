@@ -1,102 +1,100 @@
 ---
-title: GitHub, Push and Clone
-description: Store a repository on GitHub with push, and download other people's projects with clone.
+title: "GitHub and push"
+description: "Create an account, make an empty repo, then send your project from your laptop."
 track: mulai-ngoding
 module: Git and GitHub
 order: 3
-duration: 12
 level: pemula
-exercises: [mulai-ngoding-github-01, mulai-ngoding-github-02, mulai-ngoding-github-03]
 tags: [github, push, pull, clone, remote]
-updatedAt: 2026-12-07
+duration: 15
+exercises: [mulai-ngoding-github-04, mulai-ngoding-github-05, mulai-ngoding-github-06]
+updatedAt: 2026-12-24
 ---
 
-So far your project's history lives on one laptop. If the laptop breaks, everything is gone. GitHub keeps it online, and doubles as a portfolio others can see.
+## Goal
 
-<Chat>
-<Say who="kamu">So GitHub is like Google Drive for code?</Say>
-<Say who="bit">Similar, but smarter. It understands commit history, so several people can work on the same project without overwriting each other.</Say>
-</Chat>
+You can send a project to GitHub, send later changes, and get a project with `git clone`.
 
-## From laptop to GitHub
+## Before you start
 
-<Flow>
-<FlowStep icon="user" title="Create an account">Sign up free at github.com</FlowStep>
-<FlowStep icon="home" title="Create an empty repo">The New repository button</FlowStep>
-<FlowStep icon="terminal" title="Connect and send">`remote add`, then `push`</FlowStep>
-</Flow>
+You can use `git add` and `git commit`. In the terminal on this page the GitHub repo is only a copy, so you can practise before you have an account.
 
-## Sending a project to GitHub
+## Why GitHub?
 
-After creating an empty repository on GitHub, copy its address, then run this in your project's terminal:
+- If your laptop breaks, your code is still there.
+- Others can look at it and help.
+- Future employers can see what you have learned.
 
-```bash
-git init
-git add .
-git commit -m "First commit"
-git branch -M main
-git remote add origin https://github.com/rani/toko-kue.git
-git push -u origin main
-```
+## The flow
+
+| Order | What you do | Where |
+|---|---|---|
+| 1 | Create an empty repo | GitHub's website |
+| 2 | `git remote add origin <address>` | Terminal, once |
+| 3 | `git push -u origin main` | Terminal, the first time |
+| 4 | `git push` | Terminal, after every new commit |
+
+- A **remote** is the repo's address online. It is usually called `origin`.
+- **Push** means sending commits from your laptop to the remote.
+
+<Run before={"git init --bare https://github.com/budi/resep.git\ngit config --global user.name \"Budi\"\ngit config --global user.email \"budi@contoh.com\"\nmkdir resep\ncd resep\ngit init\necho \"Donut 5000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut to menu\""} cmd={"git remote add origin https://github.com/budi/resep.git\ngit push -u origin main"} />
+
+`-u` makes Git remember the destination. After that, `git push` is enough.
+
+## Practice
+
+Press **Open terminal** and work through the steps one at a time.
+
+<Exercise id="mulai-ngoding-github-04" />
+
+## Do it on the real GitHub
 
 <Steps>
 
-1. `git remote add origin ...` gives the name `origin` to the GitHub repository address.
-2. `git push` sends commits from the laptop to `origin`.
-3. The `-u` option remembers the destination, so next time `git push` is enough.
+1. Open [github.com](https://github.com), press **Sign up** and follow the steps until your email is verified.
+2. Press the **+** at the top right, then **New repository**.
+3. Fill in **Repository name**, such as `learn-web`.
+4. Choose **Public**. Do **not** tick anything else, so the repo is truly empty.
+5. Press **Create repository**, then copy the address that ends in `.git`.
+6. In your laptop's terminal, go into your project and run `git remote add origin` and `git push -u origin main` as above, with your own address.
+7. Refresh the GitHub page. Your files are there.
 
 </Steps>
 
-<Callout type="info">
-GitHub asks for authentication on the first push. Follow the on-screen instructions, usually through the browser or a personal access token. Never share that token.
-</Callout>
+On your first `push`, Git asks you to log in. On Windows a browser window opens by itself. On macOS and Linux the easiest way is to install [GitHub CLI](https://cli.github.com) and run `gh auth login`. Your GitHub password does not work in the terminal.
 
-## Downloading a project: clone and pull
-
-<Compare>
-<Side title="git clone" tone="sky">
-
-- Copies a repository you don't have yet
-- Done once at the start
-
-</Side>
-<Side title="git pull" tone="sun">
-
-- Fetches the latest commits into an existing repo
-- Done each time before you continue working
-
-</Side>
-</Compare>
+## Getting an existing project
 
 ```bash
-git clone https://github.com/rani/toko-kue.git
-cd toko-kue
-git pull
+git clone https://github.com/budi/resep.git
 ```
 
-## Don't upload secrets
+`clone` copies the whole repo with its history. Use it once per project. After that, `git pull` gets the newest commits.
 
-A public repository can be seen by anyone. Never commit passwords, API keys or `.env` files. List files to ignore in a file named `.gitignore`:
+<Callout type="warning">
+Anyone can read a **Public** repo. Never commit passwords, API keys or personal data.
+</Callout>
 
-```text
-.env
-node_modules/
-.DS_Store
-```
+## Common mistakes
 
-## Recap
+| What you see | Cause | Fix |
+|---|---|---|
+| `remote origin already exists` | The remote was added before | Check with `git remote -v`, or change it with `git remote set-url origin <address>` |
+| `src refspec main does not match any` | No commit yet, or your branch is called `master` | Commit first, or run `git branch -M main` |
+| `rejected` when you push | GitHub has commits your laptop does not | `git pull`, then `git push` |
+
+## Summary
 
 <Recap>
 
-- GitHub stores repositories online and serves as a portfolio.
-- `git remote add origin` connects, `git push` sends.
-- `git clone` copies a new repo, `git pull` fetches updates.
-- Never commit secret data. Use `.gitignore`.
+- A commit is saved on your laptop, a push sends it to GitHub.
+- The first time `git push -u origin main`, after that `git push`.
+- `clone` once at the start, `pull` each time you continue.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="mulai-ngoding-github-01" />
-<Exercise id="mulai-ngoding-github-02" />
-<Exercise id="mulai-ngoding-github-03" />
+<Exercise id="mulai-ngoding-github-05" />
+
+<Exercise id="mulai-ngoding-github-06" />

@@ -1,107 +1,147 @@
 ---
-title: Stack
-description: "The LIFO pile: last in, first out, with the balanced-brackets case."
+title: "Stacks"
+description: "Last in, first out: build an undo button and a bracket checker."
 track: dsa
 module: Linked List, Stack, Queue
 order: 2
-duration: 13
 level: pemula
-exercises: [dsa-stack-01, dsa-stack-02, dsa-stack-03]
 tags: [stack, LIFO, push, pop]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [dsa-stack-04, dsa-stack-05, dsa-stack-06, dsa-stack-07]
+updatedAt: 2026-12-24
 ---
+
+## Goal
+
+You can recognise a problem that needs a stack and solve it with `push` and `pop`.
+
+## Before you start
+
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
 
 ## A pile of plates
 
-<Chat>
-<Say who="kamu">Why would we need a structure that only lets us take from one side?</Say>
-<Say who="bit">That's its strength. Plates at a warung: you only put on and take from the top. A simple rule makes many problems easy, like the Undo button.</Say>
-</Chat>
-
-```text
- push --> | Sari |  <-- pop
-          | Budi |
-          | Rani |
-          +------+
-```
-
-<KeyTerm term="LIFO">Last In, First Out: the last element to enter is the first to leave.</KeyTerm>
-
-## Basic operations
-
-In JavaScript an array is enough: `push` puts on top, `pop` takes from the top. Both are `O(1)`.
+A new plate goes on top. You also take from the top. So the **last one in is the first one out** (LIFO).
 
 <TryIt>
+
 ```js
-const stack = [];
-stack.push("Rani");
-stack.push("Budi");
-stack.push("Sari");
-console.log(stack.pop());       // Sari: last in, first out
-console.log(stack[stack.length - 1]); // peek: Budi
-console.log(stack.length);
+const plates = [];
+plates.push("red");
+plates.push("blue");
+plates.push("green");
+
+console.log(plates.pop());
+console.log(plates.pop());
+console.log(plates);
 ```
+
 </TryIt>
 
-<MemorySteps code={`stack.push("A");\nstack.push("B");\nstack.push("C");\nstack.pop();\nstack.pop();`} steps={[{ line: 1, vars: { stack: "[A]" } }, { line: 2, vars: { stack: "[A, B]" } }, { line: 3, vars: { stack: "[A, B, C]" } }, { line: 4, vars: { stack: "[A, B]" }, note: "C leaves first." }, { line: 5, vars: { stack: "[A]" }, note: "Then B." }]} />
+An array is all you need for a stack, as long as you only use its end.
 
-## Case: balanced brackets
+| Operation | Code | Big-O |
+|---|---|---|
+| Put on | `stack.push(x)` | `O(1)` |
+| Take off | `stack.pop()` | `O(1)` |
+| Peek at the top | `stack.at(-1)` | `O(1)` |
+| Empty? | `stack.length === 0` | `O(1)` |
 
-Each opening bracket goes on the stack, each closing bracket must match the top.
+## An undo button
+
+Every change goes on the pile. Undo takes the newest one.
 
 <TryIt>
+
+```js
+let title = "Cake Shop";
+const history = [];
+
+function rename(next) {
+  history.push(title); // keep the old one
+  title = next;
+}
+function undo() {
+  if (history.length === 0) return;
+  title = history.pop();
+}
+
+rename("Rani's Cake Shop");
+rename("Rani's Cke Shop");
+undo();
+console.log(title);
+undo();
+console.log(title);
+undo();
+console.log(title);
+```
+
+</TryIt>
+
+The third undo does nothing, because the pile is empty.
+
+## A bracket checker
+
+Your editor knows when a bracket is still open. The rule: a closing bracket must match the **last** one that was opened.
+
+<TryIt>
+
 ```js
 function balanced(text) {
   const pairs = { ")": "(", "]": "[", "}": "{" };
-  const stack = [];
-  for (const ch of text) {
-    if ("([{".includes(ch)) stack.push(ch);
-    else if (pairs[ch]) {
-      if (stack.pop() !== pairs[ch]) return false;
-    }
+  const open = [];
+  for (const char of text) {
+    if ("([{".includes(char)) open.push(char);
+    else if (pairs[char] && open.pop() !== pairs[char]) return false;
   }
-  return stack.length === 0;
+  return open.length === 0;
 }
 
-console.log(balanced("(a[b]{c})"));
-console.log(balanced("(a[b)]"));
+console.log(balanced("add(prices[0])"));
+console.log(balanced("add(prices[0)]"));
+console.log(balanced("add((1)"));
 ```
+
 </TryIt>
 
-<Steps>
+For `(prices[0)]`:
 
-1. Read characters one by one.
-2. Opening bracket: `push`.
-3. Closing bracket: `pop` and check the pair.
-4. At the end, the stack must be empty.
+| Character | What happens | Pile |
+|---|---|---|
+| `(` | Put on | `(` |
+| `[` | Put on | `( [` |
+| `)` | Take off `[`, but it should be `(` | No match, `false` |
 
-</Steps>
+## Where else are stacks used?
+
+- The **Back** button in your browser.
+- The **call stack**: functions that call other functions. See the recursion lessons.
+- Walking through folders inside folders.
 
 ## Common mistakes
 
-<Compare>
-<Side title="pop on an empty stack" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `pop` gives `undefined` | The pile is empty | Check `length` first |
+| The order is the reverse of what you want | You need the first one in | That is a queue, the next lesson |
+| `(((` counts as correct | You did not check what is left | End with `open.length === 0` |
 
-Returns `undefined` and can hide bugs.
-
-</Side>
-<Side title="Check first" tone="teal" good>
-
-Check `stack.length` before `pop` when needed.
-
-</Side>
-</Compare>
+## Summary
 
 <Recap>
 
-- Stack: LIFO, access only from the top.
-- `push` and `pop` are `O(1)`.
-- Used for undo, bracket checking, and (soon) the recursion call stack.
+- Stack: last in, first out.
+- `push`, `pop` and `at(-1)` are all `O(1)`.
+- The sign: you need the **newest** one first.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="dsa-stack-01" />
-<Exercise id="dsa-stack-02" />
-<Exercise id="dsa-stack-03" />
+<Exercise id="dsa-stack-04" />
+
+<Exercise id="dsa-stack-05" />
+
+<Exercise id="dsa-stack-06" />
+
+<Exercise id="dsa-stack-07" />

@@ -1,214 +1,127 @@
 ---
-title: Styling Forms and Focus
-description: Build forms that are comfortable to fill in, care about keyboard accessibility, and maintain sufficient color contrast.
+title: "Styling forms and focus"
+description: "Build an order form that is easy to fill in by finger or keyboard."
 track: css
 module: Best Practices
 order: 2
-duration: 14
 level: pemula
-exercises: [css-form-01, css-form-02, css-form-03]
 tags: [form, input, focus, accessibility, contrast, outline, best-practices]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [css-form-05, css-form-06, css-form-07]
+updatedAt: 2026-12-24
 ---
 
-## Forms that frustrate users
+## Goal
 
-<Chat>
-<Say who="kamu">My form looks pretty after I removed all the default borders. But a reviewer said there's an accessibility problem?</Say>
-<Say who="bit">When you remove `outline`, keyboard users can't tell which input is focused. That's a serious problem. Let's build a form that looks good and works for everyone.</Say>
-</Chat>
+Your order form is easy to press, shows which field is active and points out mistakes.
 
-## Resetting and styling forms
+## Before you start
 
-Form elements have different default styles in every browser. Reset first, then build your own look:
+Open the order page from the HTML course, `pages/order.html`, and `style.css`. Do not have it? Paste the form from the examples below into `index.html`.
 
-<TryIt>
-```html
-<style>
-  .form { max-width: 320px; display: flex; flex-direction: column; gap: 12px; }
-
-  .form label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #374151;
-    display: block;
-    margin-bottom: 4px;
-  }
-
-  .form input,
-  .form textarea,
-  .form select {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 8px 12px;
-    border: 1.5px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 14px;
-    font-family: inherit;
-    background: white;
-    color: #111827;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-
-  .form input:focus,
-  .form textarea:focus,
-  .form select:focus {
-    outline: none;
-    border-color: #0d9488;
-    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
-  }
-
-  .form button {
-    padding: 9px 20px;
-    background: #0d9488;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .form button:hover { background: #0f766e; }
-</style>
-
-<form class="form">
-  <div>
-    <label for="name">Name</label>
-    <input type="text" id="name" placeholder="Budi Santoso">
-  </div>
-  <div>
-    <label for="email">Email</label>
-    <input type="email" id="email" placeholder="budi@email.com">
-  </div>
-  <div>
-    <label for="message">Message</label>
-    <textarea id="message" rows="3" placeholder="Write your message..."></textarea>
-  </div>
-  <button type="submit">Send</button>
-</form>
-```
-</TryIt>
-
-## Don't remove outline — replace it!
-
-<Compare>
-<Side title="Dangerous" tone="coral" good={false}>
-
-```css
-input:focus { outline: none; }
-/* Keyboard users can't tell where they are */
-```
-
-</Side>
-<Side title="Safe and pretty" tone="teal" good>
-
-```css
-input:focus {
-  outline: none;
-  border-color: #0d9488;
-  box-shadow: 0 0 0 3px rgba(13,148,136,.15);
-}
-/* Still clearly visible for keyboard users */
-```
-
-</Side>
-</Compare>
-
-<Callout type="important">
-**Never remove focus without replacing it.** This violates WCAG accessibility guidelines and makes the page unusable with just a keyboard.
-</Callout>
-
-## Visual validation: red for errors
+## Comfortable fields
 
 <TryIt>
+
 ```html
 <style>
-  .field { margin-bottom: 12px; }
-  label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; }
-
+  label { display: block; margin-bottom: 4px; font-weight: bold; }
+  input, button { font: inherit; }
   input {
     width: 100%;
     box-sizing: border-box;
-    padding: 8px 12px;
-    border: 1.5px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 14px;
-    font-family: inherit;
+    padding: 12px;
+    border: 2px solid #78716c;
+    border-radius: 8px;
   }
-
-  input:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13,148,136,.15); }
-
-  .error input { border-color: #dc2626; }
-  .error input:focus { box-shadow: 0 0 0 3px rgba(220,38,38,.15); }
-  .error-msg { color: #dc2626; font-size: 12px; margin-top: 4px; }
+  input:focus-visible {
+    outline: 3px solid royalblue;
+    outline-offset: 2px;
+  }
 </style>
 
-<div class="field">
-  <label>Name</label>
-  <input type="text" value="Rani Dewi">
-</div>
-<div class="field error">
-  <label>Email</label>
-  <input type="email" value="not-an-email">
-  <p class="error-msg">Invalid email format.</p>
-</div>
+<label for="name">Name</label>
+<input id="name" name="name" />
 ```
+
 </TryIt>
 
-## Color contrast: at least 4.5:1
+- `font: inherit` makes fields use your page's font. Without it, browsers use their own small one.
+- `padding: 12px` makes them tall enough for a finger.
+- Labels sit **above** the field, so they stay readable on a phone.
 
-Text that's hard to read isn't just an aesthetic problem — it makes the page unusable for people with limited vision:
+## The focus sign
 
-```text
-WCAG AA minimum contrast:
-- Normal text: 4.5:1
-- Large text (18px+ or 14px bold): 3:1
-- UI components (borders, icons): 3:1
+People who use `Tab` must know where they are. Never write `outline: none` without a replacement.
+
+`:focus-visible` shows for the keyboard but usually not for a mouse click on a button. So there is no reason to remove it.
+
+## Mark what is wrong
+
+<TryIt>
+
+```html
+<style>
+  input { padding: 10px; border: 2px solid gray; }
+  input:user-invalid { border-color: firebrick; }
+  .help { display: none; color: firebrick; }
+  input:user-invalid + .help { display: block; }
+</style>
+
+<label for="email">Email</label><br />
+<input id="email" type="email" required aria-describedby="email-help" />
+<p class="help" id="email-help">✕ Write the full email, such as rani@example.com</p>
 ```
 
-<Compare>
-<Side title="Fails contrast" tone="coral" good={false}>
+</TryIt>
 
-```css
-color: #9ca3af;      /* light grey on white */
-/* ratio ~ 2.8:1 — fails */
-```
+Type `rani`, then press `Tab`.
 
-</Side>
-<Side title="Passes contrast" tone="teal" good>
+| Selector | When it applies |
+|---|---|
+| `:invalid` | At once, before anyone types |
+| `:user-invalid` | After someone fills it in and moves on |
 
-```css
-color: #374151;      /* dark grey on white */
-/* ratio ~ 10:1 — passes */
-```
+Use `:user-invalid`. Scolding people before they start is rude.
 
-</Side>
-</Compare>
+The message uses a ✕ and words, not just red.
 
-<Callout type="tip">
-Free contrast checker tool: **WebAIM Contrast Checker** (webaim.org/resources/contrastchecker). Use it before finalizing text colors in your design.
-</Callout>
+## Checkbox colours
+
+`accent-color: firebrick;` recolours checkboxes, radios and sliders in one line.
+
+## Do it in your project
 
 <Steps>
 
-1. Set `width: 100%` and `box-sizing: border-box` on all inputs.
-2. Never remove `outline` — replace it with a colored border and a `box-shadow` ring.
-3. Use red (`#dc2626`) for error states and green for success.
-4. Check text contrast is at least 4.5:1 with a color checker tool.
+1. Add the field, label and focus styles above.
+2. Put `accent-color: var(--brand)` in `:root`.
+3. Fill in the form with only the keyboard: `Tab` to move, space to tick, `Enter` to send. You must always know where you are.
 
 </Steps>
 
+## Common mistakes
+
+| What you see | Cause | Fix |
+|---|---|---|
+| Fields leave the screen | `width: 100%` plus `padding` | `box-sizing: border-box` |
+| All fields are red from the start | You used `:invalid` | `:user-invalid` |
+| An iPhone zooms the page | The text is below 16px | `font: inherit` at 1rem |
+
+## Summary
+
 <Recap>
 
-- Reset form default styles with `border`, `padding`, `font-family: inherit` and `box-sizing: border-box`.
-- Replace `outline` with `border-color` + `box-shadow` so focus remains visible.
-- Visual validation: red for errors, descriptive labels, error messages below the input.
-- Text contrast of at least 4.5:1 for visual accessibility.
+- `font: inherit` and generous `padding`.
+- Never remove `outline` without a replacement.
+- `:user-invalid` plus a written message.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="css-form-01" />
-<Exercise id="css-form-02" />
-<Exercise id="css-form-03" />
+<Exercise id="css-form-05" />
+
+<Exercise id="css-form-06" />
+
+<Exercise id="css-form-07" />

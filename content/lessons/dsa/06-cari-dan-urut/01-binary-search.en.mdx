@@ -1,0 +1,131 @@
+---
+title: "Binary Search"
+description: "Find one item in a million in 20 steps by throwing away half each time."
+track: dsa
+module: Searching and Sorting
+order: 1
+level: menengah
+tags: [binary search, searching, log n]
+duration: 12
+exercises: [dsa-cari-04, dsa-cari-05, dsa-cari-06, dsa-cari-07]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+You can write a correct binary search, and you know what it needs: sorted data.
+
+## Before you start
+
+The examples on this page run in your browser. You need basic JavaScript: `for`, functions and arrays from the [JavaScript](/belajar/javascript) course.
+
+## Guess the number
+
+Your friend thinks of a number from 1 to 100 and only says "higher" or "lower". You guess 50, then 25 or 75, and so on. Each guess throws away half: 7 guesses at most.
+
+## Two ways to search
+
+| | One by one | Binary search |
+|---|---|---|
+| Needs | Nothing | **Sorted** data |
+| Steps for 1,000 items | up to 1,000 | up to 10 |
+| Steps for 1,000,000 items | up to 1,000,000 | up to 20 |
+| Big-O | `O(n)` | `O(log n)` |
+
+## The code
+
+`low` and `high` mark the part that is still possible.
+
+<TryIt>
+
+```js
+function search(prices, target) {
+  let low = 0;
+  let high = prices.length - 1;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    console.log("low", low, "high", high, "look at", prices[mid]);
+    if (prices[mid] === target) return mid;
+    if (prices[mid] < target) low = mid + 1;  // drop the left part
+    else high = mid - 1;                      // drop the right part
+  }
+  return -1;
+}
+
+const prices = [3000, 4000, 7000, 9000, 12000, 15000, 25000, 90000];
+console.log(search(prices, 15000));
+```
+
+</TryIt>
+
+| Step | `low` | `high` | `mid` | Value | Decision |
+|---|---|---|---|---|---|
+| 1 | 0 | 7 | 3 | 9000 | Too small, `low = 4` |
+| 2 | 4 | 7 | 5 | 15000 | Found at number 5 |
+
+Change `15000` to `8000`. Once `low` passes `high` nothing is possible any more, and the result is `-1`.
+
+## Three details that often go wrong
+
+1. `low <= high`, not `<`. If one item is left, you still have to look at it.
+2. `mid + 1` and `mid - 1`. You already looked at `mid`, so leave it out. Otherwise the loop may never end.
+3. `Math.floor`. A box number must be a whole number.
+
+## Find the edge
+
+Binary search can also answer "the **first** that is at least X", even if X itself is not there.
+
+<TryIt>
+
+```js
+function firstAtLeast(prices, minimum) {
+  let low = 0;
+  let high = prices.length;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (prices[mid] < minimum) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+const prices = [3000, 4000, 7000, 9000, 12000];
+const i = firstAtLeast(prices, 5000);
+console.log(i, prices[i]);
+```
+
+</TryIt>
+
+Here it is `high = mid`, because `mid` itself may be the answer.
+
+## Should you sort first?
+
+Sorting takes time too. For a single search, go one by one. For thousands of searches, sort once and use binary search. If you always look for an exact match, a `Map` is faster still.
+
+## Common mistakes
+
+| What you see | Why | Fix |
+|---|---|---|
+| Sometimes it is not found, though it is there | The data is not sorted | Sort it first |
+| The loop never ends | `low = mid` | `low = mid + 1` |
+| The last item is never found | `while (low < high)` | `while (low <= high)` |
+
+## Summary
+
+<Recap>
+
+- Look in the middle, throw away half, repeat: `O(log n)`.
+- Only for sorted data.
+- `low <= high`, `mid + 1` and `mid - 1`.
+
+</Recap>
+
+## Exercises
+
+<Exercise id="dsa-cari-04" />
+
+<Exercise id="dsa-cari-05" />
+
+<Exercise id="dsa-cari-06" />
+
+<Exercise id="dsa-cari-07" />

@@ -1,125 +1,126 @@
 ---
-title: Adding, Removing and Finding Items
-description: Use push, pop, shift, unshift, splice, slice, includes, indexOf and join to manage arrays.
+title: "Adding and removing"
+description: "Manage a queue and a shopping basket."
 track: javascript
 module: Arrays
 order: 2
-duration: 15
 level: pemula
-exercises: [javascript-push-01, javascript-push-02, javascript-push-03]
 tags: [push, pop, splice, slice, includes]
-updatedAt: 2026-12-07
+duration: 10
+exercises: [javascript-push-05, javascript-push-06, javascript-push-07]
+updatedAt: 2026-12-24
 ---
 
-## A queue that keeps changing
+## Goal
 
-<Chat>
-<Say who="kamu">I want to add things to my shopping array and cross some off. How?</Say>
-<Say who="bit">Arrays have many **methods**, which are functions attached to the array. Think of a queue at a warung: new people join at the back, and the front person gets served.</Say>
-</Chat>
+You can add, remove and find items in a list.
 
-<Flow>
-<FlowStep icon="walk" title="push">A new person joins the back of the queue</FlowStep>
-<FlowStep icon="shop" title="shift">The person at the front is served</FlowStep>
-<FlowStep icon="check" title="pop">The person at the back leaves</FlowStep>
-</Flow>
+## Before you start
 
-## The back end and the front end
+You know arrays from [Arrays](/belajar/javascript/array/dasar-array).
+
+## At the ends
 
 <TryIt>
-```js
-const queue = ["Rani", "Budi"];
 
-queue.push("Sari");        // add to the end
+```js
+const queue = ["Budi", "Sari"];
+
+queue.push("Tono");
 console.log(queue);
 
-const left = queue.pop();  // remove from the end, returns it
-console.log(left, queue);
-
-queue.unshift("Dewi");     // add to the front
+const first = queue.shift();
+console.log("Served:", first);
 console.log(queue);
-
-const served = queue.shift(); // remove from the front, returns it
-console.log(served, queue);
 ```
+
 </TryIt>
 
-<MemorySteps code={`const q = ["A", "B"];\nq.push("C");\nq.shift();\nconsole.log(q);`} steps={[{ line: 1, vars: { q: "[A, B]" } }, { line: 2, vars: { q: "[A, B, C]" }, note: "push adds at the back." }, { line: 3, vars: { q: "[B, C]" }, note: "shift takes from the front." }, { line: 4, out: "[ 'B', 'C' ]" }]} />
+| You write | What it does | Hands back |
+|---|---|---|
+| `push(x)` | Add at the back | The new count |
+| `pop()` | Take from the back | The item it took |
+| `unshift(x)` | Add at the front | The new count |
+| `shift()` | Take from the front | The item it took |
 
-<Callout type="warning">
-`push`, `pop`, `shift`, `unshift` and `splice` **change the original array**. `slice` does not; it makes a copy.
-</Callout>
+All four **change** the original list.
 
-## Cutting and inserting
+## In the middle
 
 <TryIt>
+
 ```js
-const menu = ["kopi", "teh", "susu", "jus", "air"];
+const cakes = ["Donut", "Sponge", "Tart", "Pie"];
 
-const part = menu.slice(1, 3);   // copy index 1 up to (not including) 3
-console.log(part, menu);
+cakes.splice(1, 2);
+console.log(cakes);
 
-menu.splice(1, 2);               // at index 1, remove 2 items
-console.log(menu);
-
-menu.splice(1, 0, "boba");       // at index 1, remove 0, insert "boba"
-console.log(menu);
+cakes.splice(1, 0, "Brownies");
+console.log(cakes);
 ```
+
 </TryIt>
 
-## Finding items
+`splice(start, howMany, ...new)`: from which number, how many to remove, then what to insert.
+
+`slice` (without the p) is different: it **copies** a part and leaves the original alone. `cakes.slice(0, 2)` gives the first two.
+
+## Searching
 
 <TryIt>
-```js
-const fruits = ["apel", "jeruk", "apel"];
 
-console.log(fruits.includes("jeruk"));  // true
-console.log(fruits.indexOf("apel"));    // 0 (first match)
-console.log(fruits.indexOf("durian"));  // -1 means not found
-console.log(fruits.join(" + "));        // "apel + jeruk + apel"
-console.log(fruits.reverse());          // reverses in place
+```js
+const cakes = ["Donut", "Sponge", "Tart"];
+
+console.log(cakes.includes("Sponge"));
+console.log(cakes.indexOf("Tart"));
+console.log(cakes.indexOf("Pie"));
 ```
+
 </TryIt>
+
+`indexOf` gives the number, or `-1` if it is not there. Check for `-1` before removing: `splice(-1, 1)` removes the **last** item.
+
+## Removing without changing the original
+
+`cakes.filter((cake) => cake !== "Sponge")` hands back a new list without Sponge. This is the most common way. The next lesson covers it.
+
+## Joining
+
+`["Donut", "Sponge"].join(", ")` gives the text `Donut, Sponge`.
+
+## Do it in your project
 
 <Steps>
 
-1. Add items with `push` (back) or `unshift` (front).
-2. Take items with `pop` (back) or `shift` (front).
-3. Cut a copy with `slice(start, end)`, change in place with `splice(index, deleteCount, ...newItems)`.
-4. Search with `includes` (yes/no) or `indexOf` (position, or -1).
+1. Make `const cart = [];` and a function `addToCart(name)` that uses `push`.
+2. Make `removeFromCart(name)`: find the number and remove only if it is not `-1`.
+3. Try to remove a cake that is not there. The basket must not change.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Cause | Fix |
+|---|---|---|
+| The last item disappears by accident | `splice(-1, 1)` | Check for `-1` first |
+| `const x = cart.push("Pie")` holds a number | `push` hands back the count | Use `cart` itself |
+| `slice` removes nothing | It copies | `splice` |
 
-- `const copy = list.splice(0, 2)` when you only wanted to look at the first two. The original changes too.
-- `if (list.indexOf("a"))` to check presence. Position 0 counts as false.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-- `list.slice(0, 2)` to copy without damaging the original.
-- `if (list.includes("a"))` or `indexOf("a") !== -1`.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `push` and `pop` work at the back, `unshift` and `shift` at the front.
-- `splice` changes the original array, `slice` only makes a copy.
-- `includes` answers yes or no, `indexOf` gives a position or -1.
-- `join` glues the items into one string.
+- `push` and `pop` at the back, `unshift` and `shift` at the front.
+- `splice` changes, `slice` copies.
+- `indexOf` gives `-1` when it is not there.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="javascript-push-01" />
-<Exercise id="javascript-push-02" />
-<Exercise id="javascript-push-03" />
+<Exercise id="javascript-push-05" />
+
+<Exercise id="javascript-push-06" />
+
+<Exercise id="javascript-push-07" />

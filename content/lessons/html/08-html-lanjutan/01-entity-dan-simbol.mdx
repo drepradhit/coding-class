@@ -1,138 +1,108 @@
 ---
-title: Entity dan Simbol
-description: Menulis karakter khusus seperti tanda kurung sudut, spasi yang tidak boleh putus, hak cipta, dan emoji.
+title: "Entity dan simbol"
+description: "Tampilkan tanda kurang dari, hak cipta, dan simbol lain dengan benar."
 track: html
 module: HTML Lanjutan
 order: 1
-duration: 10
 level: pemula
-exercises: [html-entity-01, html-entity-02, html-entity-03]
 tags: [entity, simbol, nbsp, emoji, karakter]
-updatedAt: 2026-12-07
+duration: 8
+exercises: [html-entity-05, html-entity-06, html-entity-07]
+updatedAt: 2026-12-24
 ---
 
-## Karakter yang "dipesan" HTML
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aku mau menulis `5 < 10` di halaman, tapi kok tulisannya hilang sebagian?</Say>
-<Say who="bit">Karena browser mengira `<` adalah awal sebuah tag! Beberapa karakter sudah "dipesan" HTML untuk tugas khusus. Untuk menampilkannya sebagai teks biasa, kamu perlu kode pengganti yang disebut **entity**.</Say>
-</Chat>
+Kamu bisa menampilkan karakter yang biasanya dibaca browser sebagai kode.
 
-Entity selalu berbentuk sama: diawali `&`, lalu nama atau nomor, lalu diakhiri `;`.
+## Sebelum mulai
 
-<TryIt>
-```html
-<p>5 &lt; 10 dan 10 &gt; 5</p>
-<p>Tag paragraf ditulis &lt;p&gt;</p>
-<p>Toko Roti &amp; Kue</p>
-<p>Ia berkata, &quot;Halo!&quot;</p>
-```
-</TryIt>
+Cukup browser. Semua contoh ada di halaman ini.
 
-## Lima entity wajib hafal
+## Kenapa tulisannya hilang?
 
-```text
-&lt;    <    less than, kurang dari
-&gt;    >    greater than, lebih dari
-&amp;   &    ampersand, tanda "dan"
-&quot;  "    tanda kutip ganda
-&apos;  '    tanda kutip tunggal (apostrof)
-```
-
-<Callout type="info">
-Kapan `&amp;` wajib dipakai? Kalau `&` diikuti huruf yang kebetulan membentuk nama entity, seperti `&copy`. Supaya aman, biasakan menulis `&amp;` di teks, terutama di alamat link yang punya beberapa parameter: `?kota=bdg&amp;hal=2`.
-</Callout>
-
-## Spasi yang tidak boleh putus: `&nbsp;`
-
-Ingat browser meringkas spasi? Ada satu spasi khusus yang tidak ikut diringkas dan **tidak boleh dipisah ke baris berbeda**: `&nbsp;` (*non-breaking space*).
+Browser menganggap `<` sebagai awal tag. Kalau kamu ingin menulis kata `<h1>` di halaman, tulis dengan **entity**:
 
 <TryIt>
+
 ```html
-<p style="width: 160px; border: 2px dashed gray">
-  Harganya Rp 25.000 dan diskon 10 %.
-</p>
-<p style="width: 160px; border: 2px dashed gray">
-  Harganya Rp&nbsp;25.000 dan diskon 10&nbsp;%.
-</p>
+<p>Judul utama memakai <h1>.</p>
+<p>Judul utama memakai &lt;h1&gt;.</p>
 ```
+
 </TryIt>
 
-Di kotak pertama, "Rp" bisa terpisah dari angkanya di baris berbeda. Di kotak kedua, `&nbsp;` merekatkan mereka seperti lem.
+Baris pertama rusak, karena browser membuat judul sungguhan. Baris kedua menampilkan tulisannya.
 
-<Compare>
-<Side title="Pakai nbsp untuk" tone="teal" good>
+Entity selalu diawali `&` dan diakhiri `;`.
 
-- Mata uang dan angka: `Rp&nbsp;25.000`
-- Angka dan satuan: `10&nbsp;kg`, `5&nbsp;menit`
-- Gelar dan nama yang tidak boleh terpisah
+| Entity | Hasil | Kapan |
+|---|---|---|
+| `&lt;` | tanda kurang dari | Menampilkan kode |
+| `&gt;` | tanda lebih dari | Menampilkan kode |
+| `&amp;` | tanda dan | Menampilkan tulisan entity, atau `&` di alamat |
+| `&quot;` | tanda kutip | Kutip di dalam nilai atribut |
+| `&nbsp;` | spasi yang tidak boleh putus | Angka dan satuannya |
 
-</Side>
-<Side title="Jangan pakai nbsp untuk" tone="coral" good={false}>
+## Simbol lain boleh langsung diketik
 
-- Menggeser teks: `&nbsp;&nbsp;&nbsp;&nbsp;Judul`
-- Membuat jarak antar kata. Itu tugas CSS.
+Selama ada `<meta charset="utf-8" />`, kamu bisa mengetik ©, é, →, dan emoji langsung. `&copy;` juga boleh, hasilnya sama.
 
-</Side>
-</Compare>
+Kalau muncul tulisan seperti `Â©`, artinya `charset` belum ditulis atau file tidak disimpan sebagai UTF-8.
 
-## Simbol-simbol berguna
+## Spasi yang tidak putus
+
+HTML menggabungkan banyak spasi menjadi satu. `&nbsp;` menjaga dua kata tetap di baris yang sama:
 
 <TryIt>
+
 ```html
-<p>&copy; 2026 Dapur Rani</p>
-<p>Coding Class&reg; dan CodeBuddy&trade;</p>
-<p>Suhu: 30&deg;C</p>
-<p>Harga: &euro;5 atau &pound;4</p>
-<p>Panah: &larr; &uarr; &rarr; &darr;</p>
-<p>Matematika: 3 &times; 4 = 12, 12 &divide; 3 = 4, x &ne; y</p>
-<p>Tanda hubung panjang: 2020&ndash;2026 &mdash; seru!</p>
+<div style="width: 90px; border: 1px solid gray">
+  <p>Berat adonan 500 gram</p>
+  <p>Berat adonan 500&nbsp;gram</p>
+</div>
 ```
+
 </TryIt>
 
-Setiap karakter juga punya **nomor** Unicode, dan bisa ditulis dengan nomor itu: `&#169;` sama dengan `&copy;`, dan `&#8594;` sama dengan `&rarr;`.
+Jangan memakai deretan `&nbsp;` untuk memberi jarak. Jarak diatur dengan CSS.
 
-## Emoji dan UTF-8
+## Simbol dan pembaca layar
 
-Karena halamanmu memakai `<meta charset="UTF-8">`, kamu bisa langsung mengetik hampir semua karakter tanpa entity, termasuk emoji dan aksara daerah:
+Emoji dibacakan namanya. Kalau hanya hiasan, sembunyikan: `<span aria-hidden="true">🍩</span>`.
 
-<TryIt>
-```html
-<p>Resep favorit 🍜 nomor 1!</p>
-<p>Aksara Jawa: ꦲꦤꦕꦫꦏ</p>
-<p>Huruf Arab: مرحبا</p>
-<p>Atau pakai nomor: &#127836; &#128512;</p>
-```
-</TryIt>
-
-<Callout type="warning">
-Emoji tampil berbeda di setiap HP dan komputer, dan pembaca layar membacakan namanya ("mangkuk mi panas"). Pakai secukupnya, dan jangan jadikan emoji satu-satunya cara menyampaikan informasi penting.
-</Callout>
-
-## Jadi kapan harus pakai entity?
+## Kerjakan di proyekmu
 
 <Steps>
 
-1. **Wajib**: `&lt;` dan `&gt;` saat menampilkan tanda kurung sudut, dan `&amp;` untuk tanda `&`.
-2. **Sangat berguna**: `&nbsp;` untuk merekatkan angka dan satuannya.
-3. **Bebas**: simbol lain seperti `&copy;` atau emoji boleh diketik langsung kalau charset-mu UTF-8. Entity berguna kalau simbolnya sulit diketik di keyboard.
+1. Tulis `© 2026` di `<footer>`.
+2. Beri `&nbsp;` antara angka dan satuan di resepmu.
+3. Pastikan `<meta charset="utf-8" />` ada di semua halaman.
 
 </Steps>
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Tulisan `<b>` hilang dari halaman | Dibaca sebagai tag | Tulis `&lt;b&gt;` |
+| Muncul `&copy` apa adanya di beberapa tempat | Titik koma lupa | Selalu akhiri dengan `;` |
+| Muncul `Â©` | Charset salah | Tambahkan `<meta charset="utf-8" />` |
 
 ## Ringkasan
 
 <Recap>
 
-- Entity diawali `&` dan diakhiri `;`, misalnya `&lt;` untuk `<`.
-- `&lt;`, `&gt;`, dan `&amp;` wajib untuk menampilkan `<`, `>`, dan `&` sebagai teks.
-- `&nbsp;` adalah spasi yang tidak bisa putus, untuk merekatkan angka dan satuan.
-- Simbol seperti `&copy;`, `&deg;`, dan `&rarr;` bisa ditulis dengan nama atau nomor.
-- Dengan UTF-8, emoji dan aksara daerah bisa diketik langsung.
+- `&lt;` dan `&gt;` menampilkan kurung siku.
+- Dengan UTF-8, simbol lain bisa langsung diketik.
+- `&nbsp;` menahan dua kata, bukan alat pengatur jarak.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="html-entity-01" />
-<Exercise id="html-entity-02" />
-<Exercise id="html-entity-03" />
+<Exercise id="html-entity-05" />
+
+<Exercise id="html-entity-06" />
+
+<Exercise id="html-entity-07" />

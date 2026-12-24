@@ -1,129 +1,171 @@
 ---
-title: Linked List
-description: Rantai node yang saling menunjuk, dan kapan ia lebih baik atau lebih buruk dari array.
+title: "Linked List"
+description: "Sambungkan data seperti gerbong kereta, sisipkan, hapus, dan balik arahnya."
 track: dsa
 module: Linked List, Stack, Queue
 order: 1
-duration: 15
 level: pemula
-exercises: [dsa-linked-01, dsa-linked-02, dsa-linked-03]
 tags: [linked list, node, pointer]
-updatedAt: 2026-12-07
+duration: 13
+exercises: [dsa-linked-04, dsa-linked-05, dsa-linked-06, dsa-linked-07]
+updatedAt: 2026-12-24
 ---
 
-## Permainan kereta
+## Tujuan
 
-<Chat>
-<Say who="kamu">Array menggeser banyak item saat menyisip. Ada cara yang lebih enak?</Say>
-<Say who="bit">Linked list! Seperti kereta: tiap gerbong menyimpan isi dan tahu gerbong berikutnya. Menyisip cuma melepas satu sambungan dan memasang yang baru.</Say>
-</Chat>
+Kamu bisa membuat linked list, menelusurinya, serta menyisipkan dan menghapus satu gerbong.
+
+## Sebelum mulai
+
+Contoh di halaman ini langsung jalan di browser. Kamu perlu JavaScript dasar: `for`, fungsi, dan array dari course [JavaScript](/belajar/javascript).
+
+## Gerbong kereta
+
+Setiap **node** menyimpan dua hal: isinya, dan penunjuk ke node berikutnya. Node pertama disebut `head`. Penunjuk terakhir bernilai `null`, artinya "tidak ada lagi".
 
 ```text
 head
-  |
-  v
-[Rani|*]-->[Budi|*]-->[Sari|*]-->null
+ ↓
+[Rani] → [Budi] → [Sari] → null
 ```
 
-<KeyTerm term="Node">Satu kotak di linked list: berisi nilai dan penunjuk ke node berikutnya.</KeyTerm>
+Tidak seperti array, node-nya tidak harus bersebelahan di memori.
 
-## Membuat dan menelusuri
+## Buat dan telusuri
 
 <TryIt>
+
 ```js
-class Node {
-  constructor(value) {
-    this.value = value;
-    this.next = null;
-  }
-}
+const sari = { name: "Sari", next: null };
+const budi = { name: "Budi", next: sari };
+const head = { name: "Rani", next: budi };
 
-const a = new Node("Rani");
-const b = new Node("Budi");
-const c = new Node("Sari");
-a.next = b;
-b.next = c;
-
-let current = a; // start at head
-while (current !== null) {
-  console.log(current.value);
-  current = current.next; // follow the link
+let node = head;
+while (node !== null) {
+  console.log(node.name);
+  node = node.next;
 }
 ```
+
 </TryIt>
 
-<MemorySteps code={`let current = a;\nlog(current.value)\ncurrent = current.next;\nlog(current.value)\ncurrent = current.next;\nlog(current.value)\ncurrent = current.next;`} steps={[{ line: 1, vars: { current: "Rani" } }, { line: 2, out: "Rani" }, { line: 3, vars: { current: "Budi" }, note: "Ikuti penunjuk next." }, { line: 4, out: "Budi" }, { line: 5, vars: { current: "Sari" } }, { line: 6, out: "Sari" }, { line: 7, vars: { current: "null" }, note: "null berarti ujung rantai, berhenti." }]} />
+| Putaran | `node` | Dicetak | Lalu `node` menjadi |
+|---|---|---|---|
+| 1 | Rani | Rani | Budi |
+| 2 | Budi | Budi | Sari |
+| 3 | Sari | Sari | `null`, berhenti |
 
-## Menyisip di depan: O(1)
+Mengambil node ke-500 berarti melewati 499 node sebelumnya: `O(n)`.
+
+## Sisipkan di depan
 
 <TryIt>
-```js
-class Node {
-  constructor(value, next = null) {
-    this.value = value;
-    this.next = next;
-  }
-}
 
-let head = new Node("Budi", new Node("Sari"));
-head = new Node("Rani", head); // new node points to the old head
-for (let n = head; n; n = n.next) console.log(n.value);
+```js
+let head = { name: "Budi", next: { name: "Sari", next: null } };
+
+const rani = { name: "Rani", next: head }; // 1. sambungkan ke yang lama
+head = rani;                               // 2. pindahkan head
+
+for (let n = head; n; n = n.next) console.log(n.name);
 ```
+
 </TryIt>
 
-Tidak ada pergeseran. Tapi mengambil item ke-500 harus menelusuri 500 sambungan: `O(n)`.
+Dua langkah, berapa pun panjangnya: `O(1)`. Tidak ada yang digeser.
 
-<Compare>
-<Side title="Array" tone="sky">
+## Sisipkan di tengah
 
-- Akses indeks `O(1)`
-- Sisip depan `O(n)`
-- Memori berdempetan
+Urutannya penting. Sambungkan yang baru **dulu**, baru ubah yang lama.
 
-</Side>
-<Side title="Linked list" tone="sun">
+```text
+1. dewi.next = budi.next     [Budi] → [Sari]
+                                      ↗
+                             [Dewi] ─
+2. budi.next = dewi          [Budi] → [Dewi] → [Sari]
+```
 
-- Akses indeks `O(n)`
-- Sisip depan `O(1)`
-- Node tersebar, tiap node punya penunjuk
+<TryIt>
 
-</Side>
-</Compare>
+```js
+const sari = { name: "Sari", next: null };
+const budi = { name: "Budi", next: sari };
 
-<Steps>
+const dewi = { name: "Dewi", next: null };
+dewi.next = budi.next;
+budi.next = dewi;
 
-1. Buat node baru.
-2. Arahkan `next` node baru ke node sasaran.
-3. Arahkan penunjuk sebelumnya ke node baru. Urutan ini penting, kalau terbalik rantai putus.
+for (let n = budi; n; n = n.next) console.log(n.name);
+```
 
-</Steps>
+</TryIt>
 
-## Kesalahan umum
+Coba tukar kedua baris itu. `dewi.next` akan menunjuk ke dirinya sendiri, dan loop-nya tidak pernah selesai. Course ini menghentikannya untukmu setelah beberapa detik.
 
-<Compare>
-<Side title="Memutus rantai" tone="coral" good={false}>
+## Hapus sebuah node
 
-`head = newNode` sebelum `newNode.next = head`: sisa list hilang.
+Lompati node itu: buat yang sebelumnya menunjuk ke yang sesudahnya.
 
-</Side>
-<Side title="Sambung dulu, pindahkan kemudian" tone="teal" good>
+<TryIt>
 
-`newNode.next = head;` lalu `head = newNode;`.
+```js
+let head = { name: "Rani", next: { name: "Budi", next: { name: "Sari", next: null } } };
 
-</Side>
-</Compare>
+function remove(head, name) {
+  if (head === null) return null;
+  if (head.name === name) return head.next;
+  for (let n = head; n.next; n = n.next) {
+    if (n.next.name === name) {
+      n.next = n.next.next;
+      break;
+    }
+  }
+  return head;
+}
+
+head = remove(head, "Budi");
+for (let n = head; n; n = n.next) console.log(n.name);
+```
+
+</TryIt>
+
+Menghapus `head` adalah kasus khusus: `head`-nya sendiri yang berubah.
+
+## Array atau linked list?
+
+| | Array | Linked list |
+|---|---|---|
+| Ambil item ke-`i` | `O(1)` | `O(n)` |
+| Sisipkan di depan | `O(n)` | `O(1)` |
+| Sisipkan setelah node yang kamu pegang | `O(n)` | `O(1)` |
+| Memori | Hemat | Setiap node juga menyimpan penunjuk |
+
+Untuk pekerjaan sehari-hari pakai array. Linked list muncul di dalam struktur lain, seperti queue dan LRU cache, dan di wawancara kerja.
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| Sisa rantainya hilang | `head` dipindah sebelum disambung | Sambungkan yang baru dulu |
+| `Cannot read properties of null` | Membaca `.next` dari `null` | Periksa `node !== null` |
+| Loop tidak selesai | Ada node yang menunjuk ke belakang | Periksa urutan menyambungnya |
+
+## Ringkasan
 
 <Recap>
 
-- Linked list: node dengan nilai dan penunjuk `next`.
-- Sisip/hapus di depan `O(1)`, akses ke-i `O(n)`.
-- Ujung rantai bernilai `null`.
-- Urutan menyambung penunjuk penting.
+- Node menyimpan isi dan `next`. Rantai berakhir di `null`.
+- Sisip dan hapus hanya mengubah satu atau dua penunjuk.
+- Mencari posisinya tetap `O(n)`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dsa-linked-01" />
-<Exercise id="dsa-linked-02" />
-<Exercise id="dsa-linked-03" />
+<Exercise id="dsa-linked-04" />
+
+<Exercise id="dsa-linked-05" />
+
+<Exercise id="dsa-linked-06" />
+
+<Exercise id="dsa-linked-07" />

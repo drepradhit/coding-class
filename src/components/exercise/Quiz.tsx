@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import type { Exercise } from "@/lib/exercise";
 import { cn } from "@/lib/utils";
 import { ExerciseShell, useExerciseFeedback } from "./ExerciseShell";
-import { Rich } from "./Rich";
+import { plain, Rich } from "./Rich";
 
 type QuizExercise = Extract<Exercise, { type: "quiz" }>;
 
@@ -37,10 +37,6 @@ export function Quiz({
   return (
     <ExerciseShell
       {...e}
-      exercise={e}
-      boss={!!onResult}
-      attempt={picked === null ? "" : e.options[picked]!.text}
-      feedback={checked === null ? "" : e.options[checked]!.explain}
       explain={e.options.find((o) => o.correct)!.explain}
       scope={scope}
       mood={checked !== null ? mood : null}
@@ -58,7 +54,7 @@ export function Quiz({
         }}
       >
         <fieldset className="flex flex-col gap-2">
-          <legend className="sr-only">{e.prompt.replaceAll("`", "")}</legend>
+          <legend className="sr-only">{plain(e.prompt)}</legend>
           {order.map((i, pos) => {
             const o = e.options[i]!;
             const state =

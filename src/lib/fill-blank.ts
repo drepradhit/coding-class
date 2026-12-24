@@ -22,7 +22,7 @@ export function blankMode(id: string, answers: string[]) {
   )
     return "keyword";
   if (
-    /^uiux-|^mulai-ngoding-(stack|web|domain|keyboard|vscode|internet)-/.test(
+    /^uiux-|^mulai-ngoding-(stack|domain|keyboard)-/.test(
       id,
     )
   )

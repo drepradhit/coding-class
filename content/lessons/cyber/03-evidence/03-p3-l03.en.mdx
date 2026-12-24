@@ -1,0 +1,84 @@
+---
+title: "Reading HTTP history"
+description: "Limit the history to the allowed target, then find requests worth checking."
+track: cyber
+module: "Reading evidence"
+order: 3
+duration: 20
+level: pemula
+exercises: [cyber-p3-l03-02, cyber-p3-l03-03]
+tags: [cyber, evidence]
+updatedAt: 2026-12-24
+---
+
+## Goal
+
+After this lesson you can set the scope in Burp and pick the important requests out of a long history.
+
+## Before you start
+
+Burp and Juice Shop are running as in [the previous lesson](/belajar/cyber/evidence/p3-l02). Intercept is **off**.
+
+## Collect some history
+
+Use Juice Shop in Burp's browser for two minutes: search for a product, open one, and register an account through **Account > Login > Not yet a customer?**. Use a made-up email such as `budi@latihan.test`.
+
+Now open **Proxy > HTTP history**. There may be dozens of lines.
+
+## Limit it to the allowed target
+
+<Steps>
+
+1. Open **Target > Site map**.
+2. In the left panel, right-click `http://localhost:3000` and choose **Add to scope**.
+3. If asked about out-of-scope traffic, choose **Yes** so the rest is not recorded.
+4. Return to **HTTP history**. Click the filter box above the table and choose **Show only in-scope items**.
+
+</Steps>
+
+**It worked if** every remaining line has the host `http://localhost:3000`.
+
+This is more than tidiness. With the right scope you do not touch another site by accident.
+
+## Which lines are interesting?
+
+| Sign | Why |
+|---|---|
+| `POST`, `PUT`, `PATCH`, `DELETE` | They change data |
+| A number in the path or query | It might be swapped for someone else's |
+| Login or account related | It concerns identity |
+| Status `4xx` or `5xx` | The server refused or failed |
+
+Images, CSS and fonts can usually be skipped.
+
+Click a line to see its request on the left and response on the right.
+
+## Guided practice
+
+Press **Open terminal** and work through the steps one at a time. This terminal only reaches the practice sites, so nobody else's system is touched.
+
+<Exercise id="cyber-p3-l03-02" />
+
+## Common mistakes
+
+| Mistake | Do this |
+|---|---|
+| Checking every line one by one | Filter by scope, method and status first |
+| Thinking filtered lines were deleted | A filter only hides. Clear it to see them again |
+| Registering with a real email and password | Always use made-up data in a practice app |
+
+## Summary
+
+<Recap>
+
+- Set the scope first, then read the history.
+- Start with requests that change data or carry an ID.
+- Status `200` only means the server processed it, not that the change happened.
+
+</Recap>
+
+## Exercises
+
+One question to check that the idea stuck.
+
+<Exercise id="cyber-p3-l03-03" />

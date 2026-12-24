@@ -1,118 +1,73 @@
 ---
-title: git stash
-description: Setting unfinished edits aside for a while so you can switch branches with a clean folder.
+title: "git stash"
+description: "Put half-finished work aside, do what is urgent, then carry on."
 track: git
 module: Good Habits
 order: 3
-duration: 11
 level: menengah
-exercises: [git-stash-01, git-stash-02, git-stash-03]
 tags: [stash, branch, interruption]
-updatedAt: 2026-12-07
+duration: 8
+exercises: [git-stash-04, git-stash-05, git-stash-06]
+updatedAt: 2026-12-24
 ---
 
-## A sudden interruption
+## Goal
 
-<Chat>
-<Say who="kamu">I'm halfway through editing the menu and Budi suddenly asks me to fix a bug on main. Git refuses to let me switch branches!</Say>
-<Say who="bit">Your edits aren't committed, and Git is afraid of overwriting them. Instead of a half-baked commit, set them aside with `git stash`.</Say>
-</Chat>
+You can change branches with work that is not ready to commit.
 
-<Scene action="carry" say="Put the stuff in a locker first.">
+## Before you start
 
-You're carrying lots of things when someone asks you to help at the cashier. You leave the items in a locker, help out, then pick them up again. A stash is your locker.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## Something urgent
 
-<KeyTerm term="Stash">A temporary storage for uncommitted edits. Your working folder is clean until you take them out again.</KeyTerm>
+Rani is changing the menu on `promo` when a price on `main` turns out to be wrong. The work is not ready to commit.
 
-## The stash flow
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit switch -c promo\necho \"Tart 90000\" >> menu.txt"} cmd={"git status -s\ngit stash push -m \"Tart not finished\"\ngit status -s\ngit stash list"} />
 
-<Flow>
-<FlowStep icon="bag" title="stash">Store the edits, folder becomes clean</FlowStep>
-<FlowStep icon="fix" title="Do the other job">Switch branch, fix, commit</FlowStep>
-<FlowStep icon="check" title="stash pop">Come back and take your edits</FlowStep>
-</Flow>
+`git stash` puts the change in a separate place and your folder is clean again. Now you can `git switch main`, fix it, commit and come back.
 
-```bash
-git status
-```
+## Carry on
 
-<Output>
-On branch fitur-menu
-Changes not staged for commit:
-	modified:   menu.html
-</Output>
+<Run before={"git config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit switch -c promo\necho \"Tart 90000\" >> menu.txt\ngit stash push -m \"Tart not finished\"\ngit switch main"} cmd={"git switch promo\ngit stash pop\ngit status -s"} />
 
-```bash
-git stash
-git switch main
-```
+| Command | For |
+|---|---|
+| `git stash pop` | Bring back the latest and take it off the list |
+| `git stash apply` | Bring it back but keep it on the list |
+| `git stash list` | See what is stored |
+| `git stash -u` | Include new files that are not recorded |
 
-<Output>
-Saved working directory and index state WIP on fitur-menu: 4be90a1 Add menu list
-Switched to branch 'main'
-</Output>
+## Stash or commit?
 
-When the bug is handled, go back and take your edits:
+Stash is for minutes or hours. For longer, commit on your branch: a stash is easy to forget and is never pushed.
 
-```bash
-git switch fitur-menu
-git stash pop
-```
+## Practice
 
-<Output>
-On branch fitur-menu
-Changes not staged for commit:
-	modified:   menu.html
-Dropped refs/stash (3f9c1d2a8b7e)
-</Output>
+Press **Open terminal** and work through the steps one at a time.
 
-## Other stash commands
-
-```bash
-git stash list          # see everything in the stash
-git stash push -m "menu draft"   # stash with a name
-git stash apply         # restore but keep it in the stash
-git stash drop          # throw the newest stash away
-```
-
-<Callout type="info">
-By default stash only stores tracked files. New files you never added stay where they are. Add `-u` to include them.
-</Callout>
+<Exercise id="git-stash-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Causes trouble" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| A new file stayed in the folder | `stash` skips untracked files | `git stash -u` |
+| A conflict when you `pop` | The same line changed | Solve it like [any conflict](/belajar/git/branch/konflik). The stash is still there |
+| You forgot what a stash holds | It has no name | `git stash push -m "..."` |
 
-- A half-baked "wip" commit just to switch branches
-- Forgetting a stash exists, so the edits seem lost
-- Piling up many unnamed stashes
-
-</Side>
-<Side title="Better" tone="teal" good>
-
-- `git stash`, handle the interruption, then `git stash pop`
-- Check `git stash list` when unsure
-- Name them with `git stash push -m`
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- `git stash` stores uncommitted edits and cleans the folder.
-- `git stash pop` restores the edits and removes them from the list.
-- `git stash list` shows the stash. `apply` restores without removing.
-- Add `-u` to include new files.
+- `git stash` puts aside, `git stash pop` brings back.
+- Name it with `push -m`.
+- Longer than a day? Just commit on a branch.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-stash-01" />
-<Exercise id="git-stash-02" />
-<Exercise id="git-stash-03" />
+<Exercise id="git-stash-05" />
+
+<Exercise id="git-stash-06" />

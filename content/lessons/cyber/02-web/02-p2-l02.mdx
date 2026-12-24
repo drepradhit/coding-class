@@ -1,33 +1,94 @@
 ---
 title: "URL dan query parameter"
-description: "Tentukan bagian URL yang sampai ke server dan yang tetap di browser."
+description: "Bongkar alamat web jadi bagian-bagiannya, dan kirim nilai lewat query dengan benar."
 track: cyber
 module: "Cara kerja web"
 order: 2
-duration: 14
+duration: 12
 level: pemula
-exercises: [cyber-p2-l02-01]
+exercises: [cyber-p2-l02-02, cyber-p2-l02-03]
 tags: [cyber, web]
-updatedAt: 2026-12-14
+updatedAt: 2026-12-24
 ---
 
-**Tentukan bagian URL yang sampai ke server dan yang tetap di browser.**
+## Tujuan
 
-## Contoh dan simulasi
+Setelah materi ini, kamu bisa membaca tiap bagian URL dan mengirim nilai yang berisi spasi atau tanda khusus.
 
-<CyberScene id="cyber-p2-l02-01" />
+## Sebelum mulai
 
-## Latihan
+Kamu sudah tahu bentuk request HTTP dari [materi sebelumnya](/belajar/cyber/web/p2-l01).
 
-<Exercise id="cyber-p2-l02-01" />
+## Bagian-bagian URL
+
+```text
+https://toko.lab:443/cari?q=nastar&hal=2#hasil
+```
+
+| Bagian | Nilai | Dikirim ke server? |
+|---|---|---|
+| Scheme | `https` | Menentukan cara menyambung |
+| Host | `toko.lab` | Ya, di header `Host` |
+| Port | `443` | Untuk menyambung. Biasanya tidak ditulis |
+| Path | `/cari` | Ya |
+| Query | `q=nastar&hal=2` | Ya |
+| Fragment | `#hasil` | **Tidak** |
+
+Query dimulai dengan `?`. Tiap pasangan berbentuk `nama=nilai`, dipisahkan `&`.
+
+## Mengirim query
+
+<Run cmd={"curl \"http://aman.lab/cari?q=kastengel\""} />
+
+Tanda kutip itu penting. Tanpa kutip, terminal salah paham dengan tanda `&` dan `?`.
+
+## Karakter khusus
+
+Spasi dan beberapa tanda tidak boleh ditulis langsung di URL. Gantinya adalah kode persen.
+
+| Karakter | Ditulis |
+|---|---|
+| spasi | `%20` |
+| `&` | `%26` |
+| `#` | `%23` |
+| `'` | `%27` |
+
+Tidak perlu menghafal. `curl` bisa mengubahnya untukmu dengan `-G --data-urlencode`:
+
+<Run cmd={"curl -G --data-urlencode \"q=bolu pandan\" http://aman.lab/cari"} />
+
+`-G` artinya "kirim datanya sebagai query, bukan body". Cara ini dipakai terus di area Pertahanan.
+
+<Callout type="warning">
+Query tersimpan di riwayat browser dan log server. Jangan menaruh password atau token di sana.
+</Callout>
+
+## Praktik bertahap
+
+Tekan **Buka terminal** dan kerjakan langkahnya satu per satu. Terminal ini hanya terhubung ke web latihan, jadi tidak ada sistem orang lain yang tersentuh.
+
+<Exercise id="cyber-p2-l02-02" />
+
+## Kesalahan yang sering terjadi
+
+| Pesan | Artinya | Yang harus dilakukan |
+|---|---|---|
+| `parse error near '&'` | URL tidak dibungkus kutip | Tulis `"http://..."` |
+| `curl: (3) URL rejected` | Ada spasi di URL | Pakai `%20` atau `--data-urlencode` |
+| Server menerima nilai terpotong | Ada `#` atau `&` di dalam nilai | Ubah jadi `%23` atau `%26` |
 
 ## Ringkasan
 
 <Recap>
 
-- URL terdiri dari scheme, host, port opsional, path, query, fragment.
-- Path dan query memiliki fungsi berbeda.
+- Path dan query dikirim ke server, fragment tidak.
+- Bungkus URL dengan tanda kutip.
+- `-G --data-urlencode "nama=nilai"` mengurus karakter khusus.
 
 </Recap>
 
-<CyberNotes area="web" />
+## Latihan
+
+Satu soal untuk mengecek apakah idenya sudah nyangkut.
+
+<Exercise id="cyber-p2-l02-03" />

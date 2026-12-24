@@ -1,128 +1,86 @@
 ---
-title: Pull Requests
-description: Proposing changes from a branch so the team can review them before they reach main.
+title: "Pull Requests"
+description: "Ask for your change to be checked before it goes into main."
 track: git
 module: Collaboration
 order: 1
-duration: 14
 level: menengah
-exercises: [git-pr-01, git-pr-02, git-pr-03]
 tags: [github, pull request, collaboration, branch]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [git-pr-04, git-pr-05, git-pr-06]
+updatedAt: 2026-12-24
 ---
 
-## Knock before you enter
+## Goal
 
-<Chat>
-<Say who="kamu">When I'm done on a feature branch, why not just `git merge` into main?</Say>
-<Say who="bit">You can, but teams usually add one step in between: a **pull request** (PR). You ask "please merge this branch into main", and a teammate reads your changes first.</Say>
-</Chat>
+You can send a branch and open a pull request that is easy to check.
 
-<Scene action="ready" say="The boss will take a look first.">
+## Before you start
 
-In a game you can't just walk into the boss room. You sign in at the guard's desk, the guard checks your gear, then the door opens. A pull request is that guard's desk for `main`.
+The terminal on this page works right away, with nothing to install. To try it on your laptop, first follow [Install and Set Up Git](/belajar/git/pengenalan/install-dan-konfigurasi).
 
-</Scene>
+## What is a pull request?
 
-## The flow
+A **pull request** (PR) is a page on GitHub that says: "Here is my change on the branch `add-tart`. May it go into `main`?" There, people can see the difference, ask questions and approve it.
 
-<Flow>
-<FlowStep icon="code" title="Branch">Build the feature on your own branch</FlowStep>
-<FlowStep icon="globe" title="Push">Send that branch to GitHub</FlowStep>
-<FlowStep icon="list" title="Open a PR">Add a title and description</FlowStep>
-<FlowStep icon="check" title="Merge">After review, merge into main</FlowStep>
-</Flow>
+A PR is a GitHub feature, not a Git command. Your part in the terminal is only sending the branch.
 
-<KeyTerm term="Pull request">A proposal on GitHub to merge the changes of one branch into another, with discussion and review attached.</KeyTerm>
+## Send the branch
 
-## Preparing the branch
+<Run before={"git init -q --bare https://github.com/rani/shop.git\ngit config --global user.name \"Rani\"\ngit config --global user.email rani@example.com\ngit config --global init.defaultBranch main\nmkdir shop\ncd shop\ngit init\necho \"Donut 4000\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add donut\"\necho \"Pie 15000\" >> menu.txt\ngit commit -am \"Add pie\"\ngit remote add origin https://github.com/rani/shop.git\ngit push -u origin main\ngit switch -c add-tart\necho \"Tart 90000\" >> menu.txt\ngit commit -am \"Add tart\""} cmd={"git log --oneline main..add-tart\ngit push -u origin add-tart"} />
 
-```bash
-git switch main
-git pull
-git switch -c fitur-promo
-```
+The first line shows the commits that will be in the PR: those on your branch but not on `main`.
 
-Edit `promo.html`, then save your work:
-
-```bash
-git add promo.html
-git commit -m "Add weekend promo page"
-git push -u origin fitur-promo
-```
-
-<Output>
-remote: Create a pull request for 'fitur-promo' on GitHub by visiting:
-remote:   https://github.com/rani/warung/pull/new/fitur-promo
-To https://github.com/rani/warung.git
- * [new branch]      fitur-promo -> fitur-promo
-branch 'fitur-promo' set up to track 'origin/fitur-promo'.
-</Output>
-
-## Opening the PR on GitHub
+## Open the PR on GitHub
 
 <Steps>
 
-1. Open the repo on GitHub. A yellow **Compare & pull request** banner appears. Click it.
-2. Check `base: main` and `compare: fitur-promo`. That means fitur-promo will be merged into main.
-3. Write a short title, for example "Add weekend promo page".
-4. Fill in the description: what changed and why.
-5. Click **Create pull request**.
+1. Open your repo on GitHub. A yellow bar appears with the button **Compare & pull request**. Not there? Open the tab **Pull requests → New pull request**.
+2. Make sure the direction is **base: main ← compare: add-tart**.
+3. Write a title that names the result: `Add tart to the menu`.
+4. Fill in the description and press **Create pull request**.
+5. Open the tab **Files changed** and read your own change before anyone else does.
 
 </Steps>
 
-A good description is short but clear:
+A description that helps:
 
 ```text
-What: adds promo.html with three bundle deals.
-Why: the warung starts a promo on Saturday.
-How to check: open promo.html, prices must show in Rp.
+What: adds Tart 90000 to menu.txt.
+Why: many people order it for birthdays.
+How to check: open menu.txt, last line.
 ```
 
-## The tabs on a PR page
+## Repairing a PR
 
-```text
-Conversation   comments and discussion
-Commits        the commits on this branch
-Files changed  changed lines (green = added, red = removed)
-```
+You do not need a new PR. Commit on the same branch and `git push`. The PR updates itself.
 
-<Callout type="tip">
-One PR should cover one thing. Small PRs get reviewed faster and rarely cause conflicts.
-</Callout>
+## Practice
+
+Press **Open terminal** and work through the steps one at a time.
+
+<Exercise id="git-pr-04" />
 
 ## Common mistakes
 
-<Compare>
-<Side title="Causes trouble" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `There isn't anything to compare` | You did not push the commit, or it is on `main` | `git push`, and check the branch |
+| The PR holds unrelated changes | You made the branch from another branch | Make a new branch from the latest `main` |
+| The PR is too large to read | Many things at once | Split it: one PR for one thing |
 
-- Opening a PR from a branch with many unrelated things
-- A title like "update" with no description
-- Forgetting to pull main before branching
-
-</Side>
-<Side title="Better" tone="teal" good>
-
-- One branch, one purpose
-- A specific title and a short description
-- `git switch main` and `git pull` before `git switch -c`
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A pull request is a merge proposal that gets reviewed first.
-- Flow: branch, commit, push, open PR, merge.
-- Check `base` and `compare` before creating the PR.
-- Write a clear title and description. One PR, one purpose.
+- Branch, commit, push, then open the PR.
+- The title names the result, the description says why.
+- New commits on the same branch update the PR.
 
 </Recap>
 
 ## Exercises
 
-<Exercise id="git-pr-01" />
-<Exercise id="git-pr-02" />
-<Exercise id="git-pr-03" />
+<Exercise id="git-pr-05" />
+
+<Exercise id="git-pr-06" />

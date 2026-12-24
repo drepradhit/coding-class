@@ -11,6 +11,42 @@ const keepSource: ShikiTransformer = {
   },
 };
 
+type Node = { type: string; tagName?: string; value?: string; properties?: Record<string, unknown>; children?: Node[] };
+const find = (node: Node, tag: string): Node[] => (node.children ?? []).flatMap((c) => (c.tagName === tag ? [c] : find(c, tag)));
+const text = (node: Node): string => node.value ?? (node.children ?? []).map(text).join("");
+
+/** Wide tables turn into cards on a phone, where every cell carries its own column name. Small ones still fit as they are. */
+const stackWideTables = () => (tree: Node) => {
+  for (const table of find(tree, "table")) {
+    const names = find(table, "th").map(text);
+    const rows = find(table, "tr").map((row) => find(row, "td"));
+    const width = names.reduce((sum, name, i) => sum + Math.max(name.length, ...rows.map((r) => (r[i] ? text(r[i]).length : 0))), 0);
+    if (names.length < 3 || names.length > 4 || width <= 45) continue;
+    table.properties = { ...table.properties, className: ["stack"] };
+    for (const row of rows) row.forEach((cell, i) => (cell.properties = { ...cell.properties, "data-label": names[i] }));
+  }
+};
+
+/** Velite starts every file at once. Compile a few at a time, or Node runs out of memory. */
+const mdxBody = () => {
+  const schema = s.mdx();
+  const parse = schema._parse.bind(schema);
+  const waiting: (() => void)[] = [];
+  let free = 8;
+  schema._parse = async (input) => {
+    if (free > 0) free--;
+    else await new Promise<void>((resolve) => waiting.push(resolve));
+    try {
+      return await parse(input);
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else free++;
+    }
+  };
+  return schema;
+};
+
 const splitLocale = (name: string) =>
   name.endsWith(".en")
     ? { name: name.slice(0, -3), locale: "en" as const }
@@ -65,9 +101,8 @@ const lessons = defineCollection({
       updatedAt: s.isodate(),
       path: s.path(),
       toc: s.toc({ maxDepth: 3 }),
-      metadata: s.metadata(),
       raw: s.raw(),
-      body: s.mdx(),
+      body: mdxBody(),
     })
     .transform(({ raw, ...data }) => ({
       ...data,
@@ -89,6 +124,7 @@ export default defineConfig({
   mdx: {
     rehypePlugins: [
       rehypeSlug,
+      stackWideTables,
       [
         rehypeShiki,
         {

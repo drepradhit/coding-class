@@ -1,108 +1,138 @@
 ---
-title: List, Set, dan Map
-description: Simpan data dengan List, Set, dan Map, olah dengan where dan map, dan susun list dengan spread serta collection if.
+title: "List, Set, dan Map"
+description: "Simpan daftar kue, cari harganya, lalu saring dan urutkan."
 track: dart
 module: Null dan Koleksi
 order: 2
-duration: 8
 level: menengah
-exercises: [dart-koleksi-01, dart-koleksi-02]
 tags: [List, Set, Map, where, map, spread, collection if]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [dart-koleksi-03, dart-koleksi-04, dart-koleksi-05]
+updatedAt: 2026-12-24
 ---
 
-## List
+## Tujuan
+
+Kamu bisa memilih koleksi yang tepat, dan mengolahnya tanpa perulangan panjang.
+
+## Sebelum mulai
+
+Dart SDK dari [materi pertama](/belajar/dart/dasar-dart/halo-dart), dan folder `belajar-dart` terbuka di VS Code bersama terminalnya.
+
+## Tiga koleksi
+
+Buat `cakes.dart`:
 
 ```dart
-var bag = <String>['roti', 'peta'];
-bag.add('kunci');
-bag.remove('roti');
-print('$bag ${bag.length} ${bag.first}');
-print(bag.contains('peta'));
+void main() {
+  final cakes = ['Donat', 'Pai'];
+  cakes.add('Tart');
+  cakes.remove('Pai');
+  print(cakes);
+  print('${cakes.first}, ${cakes.length}');
+
+  final prices = {'Donat': 7000, 'Tart': 15000};
+  prices['Pai'] = 12000;
+  print(prices['Bolu']);
+  for (final MapEntry(:key, :value) in prices.entries) {
+    print('$key = $value');
+  }
+
+  final customers = {'Sari', 'Budi', 'Sari'};
+  print(customers.length);
+}
+```
+
+```bash
+dart run cakes.dart
 ```
 
 <Output>
-[peta, kunci] 2 peta
-true
+[Donat, Tart]
+Donat, 2
+null
+Donat = 7000
+Tart = 15000
+Pai = 12000
+2
 </Output>
 
-## Set dan Map
+| Koleksi | Bentuk | Untuk |
+|---|---|---|
+| `List` | `['a', 'b']` | Urutan, mulai dari nomor 0 |
+| `Map` | `{'a': 1}` | Mencari nilai lewat kunci |
+| `Set` | `{'a', 'b'}` | Hanya yang berbeda |
+
+Kunci yang tidak ada memberi `null`, bukan error.
+
+## Saring, ubah, urutkan
+
+Buat `chain.dart`:
 
 ```dart
-var tags = <String>{'flutter', 'dart', 'flutter'};
-print(tags);
+void main() {
+  final prices = {'Tart': 15000, 'Donat': 7000, 'Pai': 12000};
 
-var stock = <String, int>{'kopi': 10, 'teh': 4};
-stock['susu'] = 6;
-stock.update('teh', (v) => v - 1);
-print(stock);
-print(stock['roti'] ?? 0);
-stock.forEach((k, v) => print('$k: $v'));
+  final cheap = prices.entries
+      .where((cake) => cake.value <= 12000)
+      .map((cake) => cake.key)
+      .toList();
+  print(cheap);
+
+  final total = prices.values.fold(0, (sum, price) => sum + price);
+  print('Total: $total');
+
+  final sorted = prices.keys.toList()..sort((a, b) => prices[a]!.compareTo(prices[b]!));
+  print(sorted);
+
+  final extra = true;
+  print(['Donat', if (extra) 'Teh', for (final n in [1, 2]) 'Lilin $n']);
+}
+```
+
+```bash
+dart run chain.dart
 ```
 
 <Output>
-\{flutter, dart\}
-\{kopi: 10, teh: 3, susu: 6\}
-0
-kopi: 10
-teh: 3
-susu: 6
+[Donat, Pai]
+Total: 34000
+[Donat, Pai, Tart]
+[Donat, Teh, Lilin 1, Lilin 2]
 </Output>
 
-<Flow>
-<FlowStep icon="list" title="List [ ]">Urut, boleh kembar</FlowStep>
-<FlowStep icon="check" title="Set">Unik, tanpa kembar</FlowStep>
-<FlowStep icon="search" title="Map">Kunci → nilai</FlowStep>
-</Flow>
+| Langkah | Yang dilakukan |
+|---|---|
+| `where(syarat)` | Simpan yang lolos |
+| `map(ubah)` | Ubah setiap isi |
+| `toList()` | Jadikan daftar lagi |
+| `fold(awal, gabung)` | Gabungkan menjadi satu nilai |
+| `..sort(...)` | Urutkan, lalu beri daftarnya sendiri |
 
-## where dan map
+`if` dan `for` boleh ditulis langsung di dalam daftar. Di Flutter, cara ini dipakai untuk menampilkan tombol hanya kalau perlu.
 
-```dart
-var prices = [12000, 3000, 45000, 8000];
-var cheap = prices.where((p) => p < 10000).toList();
-var labels = cheap.map((p) => 'Rp$p').toList();
-var total = prices.reduce((a, b) => a + b);
-print('$labels $total');
-```
+<Exercise id="dart-koleksi-03" />
 
-<Output>
-[Rp3000, Rp8000] 68000
-</Output>
+## Kesalahan yang sering terjadi
 
-<Callout type="info">
-`where` dan `map` menghasilkan **Iterable** yang malas (dihitung saat dibutuhkan). Tambahkan `.toList()` kalau butuh List.
-</Callout>
-
-## Spread dan collection if
-
-Pola ini sering dipakai Flutter untuk menyusun daftar widget:
-
-```dart
-var isAdmin = true;
-var base = ['Beranda', 'Profil'];
-var menu = [
-  ...base,
-  if (isAdmin) 'Panel Admin',
-  for (var i = 1; i <= 2; i++) 'Catatan $i',
-];
-print(menu);
-```
-
-<Output>
-[Beranda, Profil, Panel Admin, Catatan 1, Catatan 2]
-</Output>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `RangeError (length): Invalid value` | Nomor di luar isi | Periksa `length` dulu |
+| Hasil `where` tampil dengan kurung `( )` | Belum menjadi daftar | `.toList()` |
+| `The argument type 'int?' can't be assigned` | Nilai dari map mungkin kosong | `prices[nama] ?? 0` |
 
 ## Ringkasan
 
 <Recap>
 
-- `List`, `Set`, dan `Map` dengan tipe di dalam kurung sudut.
-- `where` menyaring, `map` mengubah, `reduce` menggabungkan; `toList()` untuk hasil List.
-- `...list` menyebar isi; `if` dan `for` bisa dipakai di dalam list.
+- `List` urut, `Map` dicari lewat kunci, `Set` tanpa kembar.
+- `where`, `map`, lalu `toList`.
+- `map[kunci]` mungkin `null`.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="dart-koleksi-01" />
-<Exercise id="dart-koleksi-02" />
+<Exercise id="dart-koleksi-04" />
+
+<Exercise id="dart-koleksi-05" />

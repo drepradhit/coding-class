@@ -1,105 +1,156 @@
 ---
-title: val, var, dan Tipe
-description: Bedakan val dan var, biarkan Kotlin menebak tipe, dan ubah teks jadi angka dengan aman.
+title: "val, var, dan Tipe"
+description: "Simpan nama, jumlah, dan harga, lalu tanyakan ke pengguna."
 track: kotlin
 module: Dasar Kotlin
 order: 2
-duration: 6
 level: pemula
-exercises: [kotlin-variabel-01, kotlin-variabel-02]
 tags: [val, var, Int, Double, String, Boolean, toInt]
-updatedAt: 2026-12-06
+duration: 20
+exercises: [kotlin-variabel-03, kotlin-variabel-04, kotlin-variabel-05]
+updatedAt: 2026-12-24
 ---
 
-## val atau var
+## Tujuan
 
-<Compare>
-<Side title="val" tone="teal" good>
+Kamu bisa menyimpan data dengan tipe yang tepat, dan membaca ketikan pengguna.
 
-**Value**: diisi sekali, tidak bisa diganti. Pakai ini sebagai default.
+## Sebelum mulai
 
-</Side>
-<Side title="var" tone="sky">
+Compiler Kotlin dari [materi pertama](/belajar/kotlin/dasar-kotlin/halo-kotlin), dan folder `belajar-kotlin` terbuka di VS Code bersama terminalnya.
 
-**Variable**: boleh diganti. Pakai hanya kalau nilainya memang berubah.
+## Simpan sebuah pesanan
 
-</Side>
-</Compare>
+Buat `order.kt`:
 
 ```kotlin
-val name = "Bit"
-var hp = 100
-hp -= 25
-// name = "Rani"   // error: Val cannot be reassigned
-println("$name HP $hp")
+fun main() {
+    val name = "Sari"
+    var quantity = 3
+    val price = 7000
+    val discount = 0.1
+    val member: Boolean = true
+
+    quantity += 1
+    val total = quantity * price
+
+    println("$name (${name.length} huruf)")
+    println("Total: $total")
+    println("Anggota: $member")
+    println("Setelah diskon: ${total * (1 - discount)}")
+    println("${7 / 2} dan ${7 / 2.0}")
+}
+```
+
+```bash
+kotlinc order.kt -include-runtime -d order.jar
+```
+
+```bash
+java -jar order.jar
 ```
 
 <Output>
-Bit HP 75
+Sari (4 huruf)
+Total: 28000
+Anggota: true
+Setelah diskon: 25200.0
+3 dan 3.5
 </Output>
 
-## Tipe ditebak, tetap ketat
+| Kata | Artinya |
+|---|---|
+| `val` | Nilainya tetap. Pakai ini dulu |
+| `var` | Nilainya boleh berubah |
+
+| Tipe | Untuk |
+|---|---|
+| `Int` | Bilangan bulat |
+| `Double` | Bilangan dengan koma |
+| `Boolean` | `true` atau `false` |
+| `String` | Teks |
+
+Kotlin menebak tipenya dari nilainya. `val member: Boolean` menuliskannya sendiri.
+
+## `val` tidak bisa diubah
+
+Buat `fixed.kt`:
 
 ```kotlin
-val level = 3              // Int
-val speed = 1.5            // Double
-val online = true          // Boolean
-val grade: Char = 'A'
-val price: Long = 3_000_000_000
+fun main() {
+    val price = 7000
+    price = 8000
+}
 ```
 
-<Flow>
-<FlowStep icon="list" title="Int / Long">Bilangan bulat</FlowStep>
-<FlowStep icon="money" title="Double">Pecahan</FlowStep>
-<FlowStep icon="check" title="Boolean">true / false</FlowStep>
-<FlowStep icon="code" title="String">Teks</FlowStep>
-</Flow>
-
-<Callout type="tip">
-Garis bawah di angka (`3_000_000_000`) hanya untuk memudahkan membaca. Nilainya sama saja.
-</Callout>
-
-## Teks ke angka
-
-```kotlin
-val a = "42".toInt()
-val b = "empat".toIntOrNull()
-println(a + 1)
-println(b)
-println(b ?: 0)
+```bash
+kotlinc fixed.kt -include-runtime -d fixed.jar
 ```
 
 <Output>
-43
-null
-0
+fixed.kt:3:5: error: 'val' cannot be reassigned.
+    price = 8000
+    ^^^^^
 </Output>
 
-<Compare>
-<Side title="toInt()" tone="coral">
+## Bertanya ke pengguna
 
-Kalau bukan angka, program error.
+Buat `ask.kt`:
 
-</Side>
-<Side title="toIntOrNull()" tone="teal" good>
+```kotlin
+fun main() {
+    print("Nama: ")
+    val name = readln()
 
-Kalau bukan angka, hasilnya `null`. Beri cadangan dengan `?:`.
+    print("Jumlah: ")
+    val quantity = readln().toIntOrNull()
 
-</Side>
-</Compare>
+    if (quantity == null) {
+        println("Itu bukan angka.")
+        return
+    }
+    println("$name: Rp${quantity * 7000}")
+}
+```
+
+```bash
+kotlinc ask.kt -include-runtime -d ask.jar
+```
+
+```bash
+java -jar ask.jar
+```
+
+<Output>
+Nama: Sari Dewi
+Jumlah: 3
+Sari Dewi: Rp21000
+</Output>
+
+`readln()` selalu memberi teks. `toIntOrNull()` mengubahnya menjadi angka, atau `null` kalau tidak bisa.
+
+<Exercise id="kotlin-variabel-03" />
+
+## Kesalahan yang sering terjadi
+
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `'val' cannot be reassigned.` | Mengubah `val` | `var`, kalau memang harus berubah |
+| `7 / 2` memberi `3` | Keduanya `Int` | `7 / 2.0` |
+| `NumberFormatException` | `toInt()` pada teks yang bukan angka | `toIntOrNull()` |
 
 ## Ringkasan
 
 <Recap>
 
-- `val` tidak bisa diganti, `var` bisa. Utamakan `val`.
-- Kotlin menebak tipe, tapi tipe tetap ketat.
-- `toInt()` mengubah teks jadi angka; `toIntOrNull()` lebih aman.
-- `?:` memberi nilai cadangan untuk null.
+- `val` dulu, `var` kalau berubah.
+- `$nama` atau `${hitungan}` di dalam teks.
+- `toIntOrNull()` untuk ketikan pengguna.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="kotlin-variabel-01" />
-<Exercise id="kotlin-variabel-02" />
+<Exercise id="kotlin-variabel-04" />
+
+<Exercise id="kotlin-variabel-05" />

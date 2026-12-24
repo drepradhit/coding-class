@@ -1,160 +1,154 @@
 ---
-title: Classes and Objects
-description: Make your own blueprints with class, fill in data through __init__, and add behaviour with methods.
+title: "Classes and Objects"
+description: "Put data and what it can do into one mould."
 track: python
 module: OOP
 order: 1
-duration: 15
 level: menengah
-exercises: [python-class-01, python-class-02, python-class-03]
 tags: [class, object, init, self, method]
-updatedAt: 2026-12-07
+duration: 11
+exercises: [python-class-05, python-class-06, python-class-07]
+updatedAt: 2026-12-24
 ---
 
-## The cake mold and the cake
+## Goal
 
-<Chat>
-<Say who="kamu">I have lots of product data: name, price, stock. Using dictionaries everywhere is messy.</Say>
-<Say who="bit">Make a class. A class is a mold, and each product it makes is called an object.</Say>
-</Chat>
+You can make a mould and make many objects from it.
 
-A cake mold defines the shape, and a cake is what the mold produces. One mold can make many cakes, each with different fillings.
+## Before you start
 
-<Compare>
-<Side title="Class" tone="sky">
+The examples on this page run in your browser. For **Do it in your project** you need Python and the `learn-python` folder from [Hello, Python](/belajar/python/pengenalan/halo-python).
 
-The mold or blueprint: `class Product:`
-
-</Side>
-<Side title="Object" tone="sun">
-
-What the mold makes: `kopi = Product("Kopi", 18000)`
-
-</Side>
-</Compare>
-
-## Your first class
+## The mould and the cakes
 
 <TryIt>
-```python
-class Product:
+
+```py
+class Cake:
     def __init__(self, name, price):
         self.name = name
         self.price = price
 
-kopi = Product("Kopi", 18000)
-teh = Product("Teh", 8000)
-print(kopi.name, kopi.price)
-print(teh.name, teh.price)
-```
-</TryIt>
-
-`__init__` runs automatically when an object is created. `self` is the object being made, and `self.name = name` stores data inside it.
-
-<MemorySteps code={`class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n\nkopi = Product("Kopi", 18000)\nprint(kopi.price)`} steps={[{ line: 1, note: "The Product mold is saved, no object yet." }, { line: 6, note: "Product(...) makes a new object and calls __init__." }, { line: 3, vars: { "self.name": "'Kopi'" }, note: "self points to that new object." }, { line: 4, vars: { "self.price": "18000" } }, { line: 6, vars: { kopi: "Product(Kopi, 18000)" } }, { line: 7, out: "18000" }]} />
-
-## Methods: what an object can do
-
-<TryIt>
-```python
-class Product:
-    def __init__(self, name, price, stock):
-        self.name = name
-        self.price = price
-        self.stock = stock
-
-    def sell(self, qty):
-        if qty > self.stock:
-            return "Stok kurang"
-        self.stock -= qty
+    def get_total(self, qty):
         return self.price * qty
 
-    def describe(self):
-        return f"{self.name}: Rp{self.price:,}, stok {self.stock}"
-
-kopi = Product("Kopi", 18000, 10)
-print(kopi.describe())
-print(kopi.sell(3))
-print(kopi.describe())
-print(kopi.sell(20))
+donut = Cake("Donut", 4000)
+pie = Cake("Pie", 15000)
+print(donut.name, donut.get_total(6))
+print(pie.name, pie.get_total(2))
 ```
+
 </TryIt>
 
-A method is a function inside a class. Its first parameter is always `self`, but you don't fill it in when calling.
+| Part | Means |
+|---|---|
+| `class Cake:` | The mould. Its name starts with a capital |
+| `__init__` | Runs once, when an object is made |
+| `self` | The object you are working on |
+| `self.name = name` | Store it in this object |
 
-## Every object has its own data
+You do not pass `self`. `donut.get_total(6)` passes `donut` as `self` for you.
+
+## Each object has its own data
 
 <TryIt>
-```python
-class Counter:
+
+```py
+class Shelf:
     def __init__(self):
-        self.count = 0
+        self.stock = 0
 
-    def add(self):
-        self.count += 1
+    def add(self, qty):
+        self.stock += qty
 
-a = Counter()
-b = Counter()
-a.add()
-a.add()
-b.add()
-print(a.count, b.count)   # 2 1
+front = Shelf()
+back = Shelf()
+front.add(10)
+print(front.stock, back.stock)
 ```
+
 </TryIt>
 
-<Callout type="tip">
-Class names start each word with a capital letter (`ShoppingCart`). Method and attribute names are lowercase with underscores.
-</Callout>
+## Rules in one place
+
+<TryIt>
+
+```py
+class Shelf:
+    def __init__(self, stock):
+        self.stock = stock
+
+    def take(self, qty):
+        if qty > self.stock:
+            raise ValueError(f"Only {self.stock} left")
+        self.stock -= qty
+
+shelf = Shelf(5)
+shelf.take(3)
+print(shelf.stock)
+shelf.take(3)
+```
+
+</TryIt>
+
+Anyone who takes through `take` passes the same check.
+
+## Readable when shown
+
+<TryIt>
+
+```py
+class Cake:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __str__(self):
+        return f"{self.name} ({self.price})"
+
+print(Cake("Donut", 4000))
+```
+
+</TryIt>
+
+Remove `__str__` and run it. It shows `<...Cake object at 0x...>`.
+
+## Do you need a class?
+
+Only data: a dictionary or tuple is enough. Data **and** behaviour that belong together: a class.
+
+## Do it in your project
 
 <Steps>
 
-1. `class Name:` creates the mold.
-2. `__init__(self, ...)` stores starting data on `self`.
-3. Add methods with `def name(self, ...)`.
-4. Create objects with `Name(...)` then call `object.method()`.
+1. Create `shelf.py` with a class `Shelf` that has `add` and `take`.
+2. Make two shelves with different stock and check that they do not affect each other.
+3. Handle the `ValueError` when you take too many.
 
 </Steps>
 
 ## Common mistakes
 
-<Compare>
-<Side title="Wrong" tone="coral" good={false}>
+| What you see | Why | Fix |
+|---|---|---|
+| `takes 1 positional argument but 2 were given` | `self` is missing in the `def` | `def add(self, qty):` |
+| `NameError: name 'stock' is not defined` | No `self.` | `self.stock` |
+| `has no attribute 'name'` | `__init__` is misspelled | Two underscores on each side |
 
-```python
-class Product:
-    def __init__(name, price):
-        self.name = name
-```
-
-The `self` parameter is missing, so `self` isn't recognized.
-
-</Side>
-<Side title="Right" tone="teal" good>
-
-```python
-class Product:
-    def __init__(self, name, price):
-        self.name = name
-```
-
-`self` is always the first parameter of a method.
-
-</Side>
-</Compare>
-
-## Recap
+## Summary
 
 <Recap>
 
-- A class is a mold, an object is what it produces.
-- `__init__` sets up starting data, `self` points to the object itself.
-- Methods are functions owned by a class.
-- Each object keeps its own data.
+- A `class` is a mould, `Cake(...)` makes an object.
+- `__init__` fills in the first data through `self`.
+- Put rules in methods so they are always checked.
 
 </Recap>
 
-## Practice
+## Exercises
 
-<Exercise id="python-class-01" />
-<Exercise id="python-class-02" />
-<Exercise id="python-class-03" />
+<Exercise id="python-class-05" />
+
+<Exercise id="python-class-06" />
+
+<Exercise id="python-class-07" />

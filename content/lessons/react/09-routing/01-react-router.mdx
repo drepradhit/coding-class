@@ -1,167 +1,153 @@
 ---
-title: React Router
-description: Membuat aplikasi multi-halaman dengan React Router, navigasi antara halaman tanpa reload.
+title: "Beberapa Halaman"
+description: "Buat beranda dan menu dengan alamat sendiri, tanpa memuat ulang."
 track: react
 module: Routing
 order: 1
-duration: 14
 level: menengah
-exercises: [react-router-01, react-router-02, react-router-03]
 tags: [routing, React Router, Link, BrowserRouter, Route]
-updatedAt: 2026-12-07
+duration: 20
+exercises: [react-router-04, react-router-05, react-router-06]
+updatedAt: 2026-12-24
 ---
 
-## Navigasi tanpa reload
+## Tujuan
 
-<Chat>
-<Say who="kamu">Aplikasi React-ku hanya punya satu halaman. Bagaimana cara membuat banyak halaman seperti website biasa, tapi tanpa reload?</Say>
-<Say who="bit">Pakai React Router. Bayangkan peta warung makan: setiap meja punya nomor, dan kamu bisa berpindah meja tanpa keluar dan masuk lagi ke warung.</Say>
-</Chat>
+Tokomu punya beberapa halaman, dan tombol kembali di browser berfungsi.
 
-React Router adalah library paling populer untuk routing di React. Routing di sini berarti menampilkan komponen yang berbeda berdasarkan URL saat ini, tanpa reload halaman.
+## Sebelum mulai
 
-## Instalasi
+Kerjakan di proyek `toko-react` di laptopmu. Belum punya? Ikuti [Buat Proyek React](/belajar/react/pengenalan/setup-vite).
+
+## 1. Pasang
 
 ```bash
-npm install react-router-dom
+npm install react-router
 ```
 
-## Setup dasar
+## 2. Bungkus aplikasinya
+
+Ganti `src/main.jsx`:
 
 ```jsx
-// main.jsx
-import { BrowserRouter } from "react-router-dom";
-import App from "./App";
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
+import "./index.css";
+import App from "./App.jsx";
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>,
 );
 ```
 
-```jsx
-// App.jsx
-import { Routes, Route } from "react-router-dom";
-import Beranda from "./pages/Beranda";
-import TentangKami from "./pages/TentangKami";
-import TidakDitemukan from "./pages/TidakDitemukan";
+`BrowserRouter` memperhatikan alamat di browser.
 
-function App() {
+## 3. Hubungkan alamat dengan komponen
+
+Ganti `src/App.jsx`:
+
+```jsx
+import { NavLink, Route, Routes } from "react-router";
+
+function Home() {
+  return <h1>Toko Rani</h1>;
+}
+
+function Menu() {
+  return <h1>Menu</h1>;
+}
+
+function NotFound() {
+  return <h1>Halaman tidak ada</h1>;
+}
+
+export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Beranda />} />
-      <Route path="/tentang" element={<TentangKami />} />
-      <Route path="*" element={<TidakDitemukan />} />
-    </Routes>
+    <>
+      <nav>
+        <NavLink to="/">Beranda</NavLink> <NavLink to="/menu">Menu</NavLink>
+      </nav>
+      <main>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/menu" element={<Menu />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+    </>
   );
 }
 ```
 
-<Output>
-URL: /          → menampilkan Beranda
-URL: /tentang   → menampilkan TentangKami
-URL: /apa-saja  → menampilkan TidakDitemukan
-</Output>
+Buka `/menu` lewat tautannya, lalu tekan tombol kembali. Coba juga alamat asal seperti `/abc`.
 
-## Link: navigasi tanpa reload
+| Bagian | Gunanya |
+|---|---|
+| `<Route path="/menu" element={...} />` | Komponen untuk alamat itu |
+| `path="*"` | Semua alamat lain |
+| `<Link to="...">` | Pindah tanpa memuat ulang |
+| `<NavLink to="...">` | Sama, dan mendapat class `active` saat dibuka |
 
-Jangan pakai `<a href>` untuk navigasi antar halaman di React Router. Pakai `<Link>`:
+Tandai halaman yang sedang dibuka di `src/index.css`:
 
-```jsx
-import { Link } from "react-router-dom";
-
-function NavBar() {
-  return (
-    <nav>
-      <Link to="/">Beranda</Link>
-      <Link to="/tentang">Tentang Kami</Link>
-      <Link to="/produk">Produk</Link>
-    </nav>
-  );
+```css
+nav a.active {
+  font-weight: 700;
 }
 ```
 
-`<a href>` akan me-reload seluruh halaman dan menghancurkan state React. `<Link>` hanya mengubah URL dan merender ulang komponen yang berubah.
+## Pindah lewat kode
 
-## NavLink: link yang tahu posisinya
-
-`<NavLink>` seperti `<Link>` tapi otomatis menambahkan class `active` saat URL cocok:
+Setelah form dikirim, pakai `useNavigate`:
 
 ```jsx
-import { NavLink } from "react-router-dom";
+import { useNavigate } from "react-router";
 
-function NavBar() {
-  return (
-    <nav>
-      <NavLink to="/" end style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>
-        Beranda
-      </NavLink>
-      <NavLink to="/tentang" style={({ isActive }) => ({ fontWeight: isActive ? "bold" : "normal" })}>
-        Tentang
-      </NavLink>
-    </nav>
-  );
-}
-```
-
-Prop `end` di link Beranda memastikan ia hanya aktif di `/` persis, bukan di `/tentang` atau `/produk`.
-
-## Navigasi programatik
-
-Untuk berpindah halaman dari kode (setelah submit form, misalnya):
-
-```jsx
-import { useNavigate } from "react-router-dom";
-
-function FormLogin() {
+export default function Checkout() {
   const navigate = useNavigate();
 
-  function handleSubmit(e) {
-    e.preventDefault();
-    // ... proses login
-    navigate("/dasbor"); // pindah ke halaman dasbor
+  function handleSubmit(event) {
+    event.preventDefault();
+    navigate("/menu");
   }
 
-  return <form onSubmit={handleSubmit}>...</form>;
+  return (
+    <form onSubmit={handleSubmit}>
+      <button>Pesan</button>
+    </form>
+  );
 }
 ```
 
-<Compare>
-<Side title="Jangan pakai a href" tone="coral" good={false}>
+Untuk hal yang bisa diklik, tetap pakai `Link`. Pengunjung bisa membukanya di tab baru.
 
-```jsx
-<a href="/tentang">Tentang</a>
-```
+## Kesalahan yang sering terjadi
 
-Halaman dimuat ulang. State React hilang. Seperti keluar dan masuk lagi ke aplikasi.
-
-</Side>
-<Side title="Pakai Link" tone="teal" good>
-
-```jsx
-<Link to="/tentang">Tentang</Link>
-```
-
-Hanya URL yang berubah. State tetap ada. Komponen yang perlu saja yang render ulang.
-
-</Side>
-</Compare>
+| Gejala | Sebab | Solusi |
+|---|---|---|
+| `useRoutes() may be used only in the context of a <Router> component` | `BrowserRouter` belum dipasang | Pasang di `main.jsx` |
+| Halaman memuat ulang dan state hilang | Memakai `<a href>` | `<Link to>` |
+| 404 saat `/menu` dibuka langsung di hosting | Server mencari file `menu` | Atur hosting supaya semua alamat memberi `index.html` |
 
 ## Ringkasan
 
 <Recap>
 
-- Bungkus aplikasi dengan `BrowserRouter` di `main.jsx`.
-- Gunakan `Routes` dan `Route` untuk mendefinisikan halaman berdasarkan URL.
-- Pakai `<Link to="/path">` untuk navigasi supaya tidak ada reload.
-- `<NavLink>` menambahkan `isActive` untuk styling link yang sedang aktif.
-- `useNavigate()` untuk navigasi dari kode, misalnya setelah login berhasil.
+- `BrowserRouter` di luar, `Routes` dan `Route` di dalam.
+- `Link` untuk pindah, `NavLink` untuk menu.
+- `path="*"` untuk halaman yang tidak ada.
 
 </Recap>
 
 ## Latihan
 
-<Exercise id="react-router-01" />
-<Exercise id="react-router-02" />
-<Exercise id="react-router-03" />
+<Exercise id="react-router-04" />
+
+<Exercise id="react-router-05" />
+
+<Exercise id="react-router-06" />
